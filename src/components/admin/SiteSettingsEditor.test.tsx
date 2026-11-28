@@ -22,10 +22,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('@/lib/fetchJson', () => ({ fetchJson: vi.fn(), parseOkJson: vi.fn() }))
-// The Today home is held back from the site (features.ts); its settings are
-// tested with it switched on, and once with it off.
-const features = vi.hoisted(() => ({ todayHome: true }))
-vi.mock('@/lib/features', () => ({ features }))
 vi.mock('@/lib/previewDraft', () => ({
   previewUrl: (community: string) => `/${community}?preview=1`,
   writePreviewDraft: vi.fn(),
@@ -98,14 +94,9 @@ describe('SiteSettingsEditor — Home page', () => {
 
   it('on a phone: the name and logo, the search box, Right now under it, and the tabs', async () => {
     const user = userEvent.setup()
-    features.todayHome = false
-    try {
-      await renderEditor()
-      await show(user, 'Phone')
-      expect(boxes()).toEqual(['Name and logo', 'Search box', 'Under the search', 'Tabs'])
-    } finally {
-      features.todayHome = true
-    }
+    await renderEditor()
+    await show(user, 'Phone')
+    expect(boxes()).toEqual(['Name and logo', 'Search box', 'Under the search', 'Tabs'])
   })
 
   it('says which boxes are on both, and only those', async () => {
@@ -374,64 +365,6 @@ describe('SiteSettingsEditor — Home page', () => {
     expect(screen.getByTitle('Site preview')).toHaveAttribute('src', '/philly?preview=1')
   })
 
-  // The Today home is a phone's home page only.
-  it('the Today home box is with the phone’s boxes', async () => {
-    const user = userEvent.setup()
-    await renderEditor()
-    expect(screen.queryByTestId('home-style')).toBeNull()
-    await show(user, 'Phone')
-    expect(boxes()).toEqual(['Name and logo', 'Search box', 'Under the search', 'Today home', 'Tabs'])
-  })
-
-  // Held back (features.ts): nothing to choose, so the box isn't there.
-  it('while the Today home is held back, there is no Today home box', async () => {
-    const user = userEvent.setup()
-    features.todayHome = false
-    try {
-      await renderEditor()
-      await show(user, 'Phone')
-      expect(screen.queryByTestId('home-style')).not.toBeInTheDocument()
-      expect(screen.queryByTestId('today-blocks')).not.toBeInTheDocument()
-    } finally {
-      features.todayHome = true
-    }
-  })
-
-  it('choosing the Today home and saving sends it', async () => {
-    const user = userEvent.setup()
-    await renderEditor()
-    await show(user, 'Phone')
-    const choice = within(screen.getByTestId('home-style'))
-    expect(choice.getByRole('radio', { name: /^Classic/ })).toBeChecked()
-    await user.click(choice.getByRole('radio', { name: /^Today/ }))
-    await saveWith(user, { ...SITE_SETTINGS_DEFAULTS, homeStyle: 'today' })
-    expect(sentBody().homeStyle).toBe('today')
-  })
-
-  it('Before candles’ items are one line of names, saved as a list', async () => {
-    const user = userEvent.setup()
-    await renderEditor()
-    await show(user, 'Phone')
-    const input = screen.getByRole('textbox', { name: /^Before candles looks for/ })
-    expect(input).toHaveValue('Challah, Wine, Chicken')
-    await user.clear(input)
-    await user.type(input, 'Challah, Grape juice, ')
-    expect(input).toHaveValue('Challah, Grape juice, ')
-    await saveWith(user, { ...SITE_SETTINGS_DEFAULTS, beforeCandleItems: ['Challah', 'Grape juice'] })
-    expect(sentBody().beforeCandleItems).toEqual(['Challah', 'Grape juice'])
-  })
-
-  it('each Today block can be left off, and is saved as off', async () => {
-    const user = userEvent.setup()
-    await renderEditor()
-    await show(user, 'Phone')
-    const blocks = within(screen.getByTestId('today-blocks'))
-    expect(blocks.getAllByRole('checkbox').map((c) => (c as HTMLInputElement).checked)).toEqual([true, true, true, true, true, true, true])
-    await user.click(blocks.getByRole('checkbox', { name: /^Open now/ }))
-    await saveWith(user, { ...SITE_SETTINGS_DEFAULTS, todayHidden: ['openNow'] })
-    expect(sentBody().todayHidden).toEqual(['openNow'])
-    expect(blocks.getByRole('checkbox', { name: /^Open now/ })).not.toBeChecked()
-  })
 })
 
 describe('SiteSettingsEditor — the header', () => {

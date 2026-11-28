@@ -17,12 +17,10 @@ import { useLearnAfterPause } from '@/lib/useLearnAfterPause'
 import { answersWell, candidatePrompts, pickPrompts } from '@/lib/searchPrompts'
 import { PHONE_MOST } from '@/components/home/SearchPrompts'
 import HeroHeading from '@/components/home/HeroHeading'
-import TodayBlocks from '@/components/home/TodayBlocks'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
 import TrustBand, { DesktopTrustBand } from '@/components/home/TrustBand'
 import { trustFacts } from '@/lib/phoneHome'
-import { PinnedBlock } from '@/components/home/PinnedPlaces'
 import DaveningTimesCard from '@/components/home/DaveningTimesCard'
 import SuggestListingCard from '@/components/home/SuggestListingCard'
 import MapCard from '@/components/home/MapCard'
@@ -37,9 +35,6 @@ import { useCategories } from '@/lib/useCategories'
 import { useHomeSections } from '@/lib/useHomeSections'
 import { BUILT_IN_BLOCKS, cardRows, type HomeBlockKind } from '@/lib/homeSections'
 import { useAllListings } from '@/lib/useAllListings'
-import { useChangeLog } from '@/lib/changesContext'
-import { features } from '@/lib/features'
-import { thisWeek, whatChanged } from '@/lib/whatChanged'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { useNavTransitionProps } from '@/lib/navTransitions'
 import { consumeHomeReveal } from '@/lib/homeRevealSignal'
@@ -51,7 +46,6 @@ import type { NavigateFn } from '@/types'
 import type { Flow } from '@/types'
 import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useCommunityTimezone } from '@/lib/communityContext'
-import { dayLine } from '@/lib/todayHome'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 
@@ -125,9 +119,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // alone.
   const [browseExpanded, setBrowseExpanded] = useState(false)
   const settings = useSiteSettings()
-  // The Today home (step 6), when the admin has switched it on — and it
-  // isn't held back from the site (see features.ts).
-  const today = features.todayHome && settings.homeStyle === 'today'
   const timezone = useCommunityTimezone()
   const entryCards = useEntryCards(onOpenFlow)
   const isMobile = useIsMobile()
@@ -322,11 +313,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           title: BUILT_IN_BLOCKS[kind].title,
           sharesRow: kind === 'subscribe',
         }))
-  // On the Today home its own blocks answer what Browse, Davening Times and
-  // Shabbat & Holiday Times did (TodayBlocks); Kept by the community,
-  // Suggest a listing and Stay in the loop stay below them, as the admin
-  // orders them.
-  const builtInOrder = today ? allBuiltIns.filter((b) => b.kind === 'listings' || b.kind === 'suggest' || b.kind === 'subscribe') : allBuiltIns
+  const builtInOrder = allBuiltIns
 
   // The phone's home under the search (the user, Oct 17): Right now (what's
   // open, or Shabbos), then every category as a tile, most places first
@@ -336,7 +323,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // has its page's), so the candles card still finds the eruv.
   const cardOrder = allCards ? groupCardsIntoSections(allCards, homeSections ?? []).flatMap((s) => s.cards.map((c) => c.id)) : []
   const orderedCategories = [...(categories ?? [])].sort((a, b) => rank(cardOrder, a.id) - rank(cardOrder, b.id))
-  // A place opened from the home's answers (Right now, or Today's blocks).
+  // A place opened from the home's answers (Right now).
   const openListing = (item: { id: string; name: string; category: string }) => {
     track('listing_opened', { listing: item.name, category: item.category, source: 'today' })
     countEvent(communitySlug, 'listing_view', item.id)
@@ -423,36 +410,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // only produces a false positive here if a real back-navigation also
   // happened to be pending at that exact instant, which is what the flag
   // means in the first place.
-  // ── The Today home's blocks (TodayBlocks) ──────────────────────────────
-  // Every category, in the admin's order, for its Browse.
-  const todayCards = today && allCards ? groupCardsIntoSections(allCards, homeSections ?? []).flatMap((s) => s.cards) : null
-  // "Food open now", asked of the site's own search, as if typed.
-  const openNowQuestion = 'Food open now'
-  const openNow = today && listings && schedule && !settings.todayHidden.includes('openNow') ? { question: openNowQuestion, result: ask(openNowQuestion).result } : null
-  // What changed in the last 7 days (step 7a), against the same clock.
-  const changeLog = useChangeLog()
-  const week = today && changeLog && schedule ? thisWeek(whatChanged(changeLog, timezone), schedule.now) : null
-  const todayBlocks = today && (
-    <TodayBlocks
-      listings={listings}
-      categories={categories ?? []}
-      communitySlug={communitySlug}
-      timezone={timezone}
-      from={coords ?? center}
-      schedule={schedule}
-      zmanim={zmanim.data}
-      items={settings.beforeCandleItems}
-      openNow={openNow}
-      cards={todayCards}
-      onOpenListing={openListing}
-      searching={searching}
-      pinned={<PinnedBlock communitySlug={communitySlug} from={coords ?? center} now={schedule?.now ?? null} />}
-      hidden={settings.todayHidden}
-      thisWeek={week}
-      region={region}
-    />
-  )
-
   const [backReveal, setBackReveal] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -509,8 +466,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           onSearchDismissedChange={setSearchDismissed}
           searchPrompts={prompts}
           onPickPrompt={pickPrompt}
-          today={today ? { dayLine: dayLine(schedule?.now ?? null, timezone, zmanim.data) } : undefined}
-          trust={!today && trust ? <TrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} /> : null}
+          trust={trust ? <TrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} /> : null}
         />
         {/* What the lines under the box found, for a screen reader. */}
         <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />
@@ -518,7 +474,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
         {/* ── How it stays right, on a computer (F1b, Nov 11): its own
                 band under the photo, before the cards. It took over from
                 the "Kept by the Community" card ('listings' below). */}
-        {!today && !isMobile && trust && (
+        {!isMobile && trust && (
           <div className="mt-10 hidden desktop:block">
             <DesktopTrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} />
           </div>
@@ -550,8 +506,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
             <CampaignBannerCard />
           </div>
         )}
-
-        {todayBlocks}
 
         {/* ── Browse everything (desktop), one card ──────────────────────────
                 `settings.heroTitle` titles the WHOLE card now, not just the
@@ -672,12 +626,10 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
               </div>
             )
           }
-          if (kind === 'davening') return !today && !isMobile && <DaveningTimesCard coords={coords} />
-          // The phone's Right now, side by side (board U1, Nov 14). On the
-          // held-back Today home its own blocks answer this.
+          if (kind === 'davening') return !isMobile && <DaveningTimesCard coords={coords} />
+          // The phone's Right now, side by side (board U1, Nov 14).
           if (kind === 'rightNow') {
             return (
-              !today &&
               !isMobile && (
                 <RightNow
                   wide
@@ -818,9 +770,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
                 which only a CSS
                 media query (not a value React doesn't know for certain
                 until after hydration) can guarantee. ─────────────────────── */}
-        {/* On the Today home the grid's place is taken by its blocks: a
-            phone sees search results here only once something is typed. */}
-        {(!today || q) && <section className="mt-5 space-y-5 desktop:hidden">{mobileResultsNode}</section>}
+        <section className="mt-5 space-y-5 desktop:hidden">{mobileResultsNode}</section>
       </main>
       </ViewTransition>
     </>

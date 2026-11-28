@@ -11,10 +11,7 @@ import {
   MAX_RIGHT_NOW,
   MAX_BEFORE_CANDLE_ITEMS,
   defaultHeroSplit,
-  isHomeStyle,
-  isTodayBlockId,
   type DesktopNavItem,
-  type TodayBlockId,
   type MobileTabConfig,
   type MapCardPhoto,
   type SiteSettings,
@@ -48,10 +45,10 @@ type Row = {
    *  site, and the redesign's one look retired it. The column stays rather
    *  than dropping data with a migration. */
   desktop_accent_color: string | null
-  /** Migration 067. Absent on a row read before it's applied. */
-  home_style?: string | null
+  /** Migration 067. Absent on a row read before it's applied. Its other
+   *  columns, home_style and today_hidden, were the Today home's, removed
+   *  Nov 28; nothing reads them. */
   before_candle_items?: unknown
-  today_hidden?: unknown
 }
 
 // jsonb comes back as whatever was written, and this column predates nothing —
@@ -112,13 +109,6 @@ export function toMapCardPhoto(raw: unknown): MapCardPhoto | null {
 /** The admin's item names: trimmed, no blanks or repeats, at most
  *  MAX_BEFORE_CANDLE_ITEMS. Null (never set, or 067 not applied) is the
  *  starting list; an empty list is the admin's own "none". */
-/** The Today blocks turned off: known ids only, each once. Anything else
- *  (null before migration 067, a hand-edited row) means none are. */
-export function toTodayHidden(raw: unknown): TodayBlockId[] {
-  if (!Array.isArray(raw)) return []
-  return [...new Set(raw.filter(isTodayBlockId))]
-}
-
 /** Right now's chosen categories: ids, each once, at most MAX_RIGHT_NOW.
  *  Null (the ready-made choice) for anything else, including no column. */
 export function toRightNowCategories(raw: unknown): string[] | null {
@@ -169,10 +159,8 @@ function toSettings(row: Row | null, fallback: SiteSettings = SITE_SETTINGS_DEFA
     // put Philadelphia's City Hall on every other community's home).
     desktopHeroImage: toHeroImage(row.desktop_hero_image),
     desktopMapImage: toMapCardPhoto(row.desktop_map_image),
-    homeStyle: isHomeStyle(row.home_style) ? row.home_style : 'classic',
     beforeCandleItems: toBeforeCandleItems(row.before_candle_items),
     rightNowCategories: toRightNowCategories(row.right_now_categories),
-    todayHidden: toTodayHidden(row.today_hidden),
   }
 }
 
@@ -242,15 +230,13 @@ export async function updateSiteSettings(
   const row = await readRow(community)
   const current = await settingsFrom(row, community)
   const merged: SiteSettings = { ...current, ...patch }
-  // The Today home's columns (migration 067) are written only when they
+  // Shabbos shopping's items (migration 067) are written only when they
   // change, so the rest of the settings still save on a database that
-  // doesn't have them yet. Changing one there says what's missing.
-  const today: Record<string, unknown> = {}
-  if (merged.homeStyle !== current.homeStyle) today.home_style = merged.homeStyle
+  // doesn't have the column yet. Changing them there says what's missing.
+  const candleItems: Record<string, unknown> = {}
   if (JSON.stringify(merged.beforeCandleItems) !== JSON.stringify(current.beforeCandleItems)) {
-    today.before_candle_items = merged.beforeCandleItems
+    candleItems.before_candle_items = merged.beforeCandleItems
   }
-  if (JSON.stringify(merged.todayHidden) !== JSON.stringify(current.todayHidden)) today.today_hidden = merged.todayHidden
   // The map card's photo (migration 095) the same way: written only when it
   // changes, so a database without the column still saves everything else.
   const mapPhoto: Record<string, unknown> = {}
@@ -285,7 +271,7 @@ export async function updateSiteSettings(
         desktop_hero_headline: merged.desktopHeroHeadline,
         desktop_hero_subhead: merged.desktopHeroSubhead,
         desktop_hero_image: merged.desktopHeroImage,
-        ...today,
+        ...candleItems,
         ...mapPhoto,
         ...rightNow,
         updated_at: new Date().toISOString(),
@@ -296,8 +282,8 @@ export async function updateSiteSettings(
     .single()
 
   if (error) {
-    if (Object.keys(today).length > 0 && /home_style|before_candle_items|today_hidden/.test(error.message)) {
-      throw new MissingTodayColumnsError()
+    if (Object.keys(candleItems).length > 0 && /before_candle_items/.test(error.message)) {
+      throw new MissingCandleItemsColumnError()
     }
     if (Object.keys(mapPhoto).length > 0 && /desktop_map_image/.test(error.message)) {
       throw new MissingMapPhotoColumnError()
@@ -310,11 +296,11 @@ export async function updateSiteSettings(
   return toSettings(data as Row)
 }
 
-/** The Today home's settings were changed on a database without migration
+/** Shabbos shopping's items were changed on a database without migration
  *  067 (supabase/migrations/20240101000067_today_home.sql). */
-export class MissingTodayColumnsError extends Error {
+export class MissingCandleItemsColumnError extends Error {
   constructor() {
-    super('The home page style isn’t set up on this site yet.')
+    super('Shabbos shopping’s items aren’t set up on this site yet.')
   }
 }
 

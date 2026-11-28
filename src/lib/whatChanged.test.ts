@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeDay, changeSentence, changeTime, changesWithin, fitParts, FIT_CHARS, thisWeek, whatChanged, type ChangeLogRow } from './whatChanged'
+import { changeDay, changeSentence, changeTime, changesWithin, fitParts, FIT_CHARS, whatChanged, type ChangeLogRow } from './whatChanged'
 
 const NY = 'America/New_York'
 let nextId = 1
@@ -161,17 +161,6 @@ describe('this week on Today', () => {
     ],
     NY,
   )
-
-  it('the newest three, one per place, and how many in the last 7 days', () => {
-    const week = thisWeek(changes, NOW)!
-    expect(week.total).toBe(5)
-    expect(week.shown.map((c) => c.listing.name)).toEqual(['ACME', 'ALDI', 'Costco'])
-  })
-
-  it('any change in the last 7 days shows it; none, no block', () => {
-    expect(thisWeek(changes.slice(0, 1), NOW)?.total).toBe(1)
-    expect(thisWeek(changes.slice(-1), NOW)).toBeNull()
-  })
 
   it('the page’s 30 days', () => {
     expect(changesWithin(changes, NOW, 30)).toHaveLength(6)

@@ -501,6 +501,13 @@ old number can still be looked up. When an item is done, move it to
   one shows cut off; a computer shows the three that fit.
 - **What changed / "what's happening in Philly"** stays off the phone home
   until the activity log has real traffic.
-- **Migration 067** runs only when Today is turned on (was item 55).
+- **The Today home is gone** (the user, Nov 28: "I'm not sure we really
+  need today with the rest of the things we have"). Its code, its switch in
+  `features.ts` and its Site box were removed; Right now, the candles card
+  and Shabbos shopping stay on the home. Migration 119 drops 067's
+  `home_style` and `today_hidden`; 067's other column,
+  `before_candle_items`, is Shabbos shopping's and stays. The user ran 067
+  on live and 119 on dev and live (Nov 28), so admins can change Shabbos
+  shopping's items on live now (was item 55).
 - **One contact email for every community** for now: there is one
   community, all phillyjewishguide (the user, Nov 23; a rebrand later).

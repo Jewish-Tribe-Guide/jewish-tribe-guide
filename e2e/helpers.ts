@@ -61,12 +61,11 @@ async function apiGet(request: APIRequestContext, url: string): Promise<Record<s
   return (await res.json()) as Record<string, unknown>
 }
 
-/** Opens later pages in this tab with the home set to `style` (and any other
- *  settings given), the way the admin's Preview does: a draft in
- *  sessionStorage, read only when the URL has ?preview=1. Never a save, so
- *  it writes nothing; and a test of one home doesn't depend on which one the
- *  admin has chosen. Load the page with `?preview=1` after calling this.
- *  `withSections` changes the home's sections the same way. */
+/** Opens later pages in this tab with the settings given, the way the
+ *  admin's Preview does: a draft in sessionStorage, read only when the URL
+ *  has ?preview=1. Never a save, so it writes nothing. Load the page with
+ *  `?preview=1` after calling this. `withSections` changes the home's
+ *  sections the same way. */
 export async function previewSettings(
   page: Page,
   community: string,

@@ -1,25 +1,20 @@
-// Features that are built but held back from the live site (Oct 13): browse,
-// contribute and search come first. Nothing is deleted; each switch turns its
-// feature back on everywhere it shows. They're switched on, and worked on, on
-// redesign/today-home.
+// Features that are built but held back from the live site. Nothing is
+// deleted; each switch turns its feature back on everywhere it shows.
 //
-// Read at render time (features.todayHome), never copied into a module-level
+// Read at render time (features.formsTab), never copied into a module-level
 // constant, so a test can turn one on or off.
+//
+// The Today home (step 6), held back here from Oct 13, was removed Nov 28
+// (the user: "I'm not sure we really need today with the rest of the
+// things we have"). Its Right now, candles card and Shabbos shopping stay
+// on the home.
 
 type Features = {
-  /** The home that changes with the day (step 6): its blocks, Pinned on the
-   *  home and the Pinned page, and its settings in the admin's Site tab. Off,
-   *  every visitor gets the classic home, whatever SiteSettings.homeStyle
-   *  says. Before turning it on: live doesn't have migration 067
-   *  (today_home), which its settings save needs. Run it on live first
-   *  (decided Nov 21). */
-  todayHome: boolean
   /** Site's Forms tab (the user, Oct 31: hidden for now). Its page still
    *  answers at its address, and a form already published stays live. */
   formsTab: boolean
 }
 
 export const features: Features = {
-  todayHome: false,
   formsTab: false,
 }

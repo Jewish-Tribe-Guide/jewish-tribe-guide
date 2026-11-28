@@ -15,7 +15,7 @@ import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
 import { TilePhoto } from './sections'
 import { HOME_LABEL } from './CategoryTiles'
-import { CandlesCard } from './TodayBlocks'
+import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
 import { usePreviewDay } from '@/lib/contentContext'
 import { previewNow } from '@/lib/previewDay'
@@ -36,7 +36,6 @@ import { useHydrated } from '@/lib/useHydrated'
 //     (FridayEruv), and Shabbos shopping (board U3f, Nov 14).
 //   Shabbos or Yom Tov: the card alone, with the eruv as of candle lighting.
 //     Nothing open, nothing to buy.
-// The candles card is the held-back Today home's (TodayBlocks).
 
 type Props = {
   listings: readonly DirectoryResource[] | null

@@ -24,9 +24,8 @@ export type MapCardPhoto = { url: string; alt: string; credit?: string }
 export type SiteSettings = {
   /** Site name — the header title, footer name, and copyright line. */
   name: string
-  /** The Today home's heading (held back, features.ts). Not edited in the
-   *  admin since Nov 4: the phone's heading for screen readers is the big
-   *  line now. */
+  /** The home's old heading. Not edited in the admin since Nov 4: the
+   *  phone's heading for screen readers is the big line now. */
   heroTitle: string
   /** What a shared link said under the name until Nov 4, and still does
    *  while the big line and the line under it are both empty (see
@@ -72,11 +71,7 @@ export type SiteSettings = {
    *  (board G3, Nov 11). Null draws the card's plain map glyph instead.
    *  Needs migration 095; reads as null without it. */
   desktopMapImage: MapCardPhoto | null
-  /** Which home page visitors get: the home as it was ('classic'), or the
-   *  one that changes with the day ('today', step 6). Previewed from the Site
-   *  tab before it's saved; one save switches back. */
-  homeStyle: HomeStyle
-  /** Today's "Before candles" answer, on a Friday or Erev Yom Tov: the items
+  /** Right now's Shabbos shopping, on a Friday or Erev Yom Tov: the items
    *  it looks for, in order. The guide can't tell which items are for
    *  Shabbos, so an admin names them. */
   beforeCandleItems: string[]
@@ -85,16 +80,6 @@ export type SiteSettings = {
    *  first two categories whose places say their hours. Needs migration
    *  098; reads as null without it. */
   rightNowCategories: string[] | null
-  /** The Today home's blocks an admin has turned off. Each shows on the
-   *  days it's for unless it's here; their order follows the day. */
-  todayHidden: TodayBlockId[]
-}
-
-export const HOME_STYLES = ['classic', 'today'] as const
-export type HomeStyle = (typeof HOME_STYLES)[number]
-
-export function isHomeStyle(value: unknown): value is HomeStyle {
-  return (HOME_STYLES as readonly unknown[]).includes(value)
 }
 
 /** How many answers Right now shows on a weekday. */
@@ -102,23 +87,6 @@ export const MAX_RIGHT_NOW = 2
 
 /** Where Before candles starts until an admin changes it. */
 export const DEFAULT_BEFORE_CANDLE_ITEMS = ['Challah', 'Wine', 'Chicken']
-
-/** The Today home's blocks, in the order they come on a Friday, each with
- *  when it shows, for the admin's on/off list. */
-export const TODAY_BLOCKS = [
-  { id: 'candles', label: 'Today card', when: 'Candles and the countdown on Friday and Erev Yom Tov; havdalah on Shabbos and Yom Tov.' },
-  { id: 'beforeCandles', label: 'Before candles', when: 'Friday and Erev Yom Tov, until candle lighting: a row for each item below, saying how many stores open now have it.' },
-  { id: 'nextMinyan', label: 'Next minyan', when: 'Every day: the next one anywhere, and the nearest shul’s.' },
-  { id: 'openNow', label: 'Open now', when: 'Weekdays: food open now, titled by the meal (“Lunch, open now”). Never on Shabbos or Yom Tov.' },
-  { id: 'pinned', label: 'Pinned', when: 'Only when the visitor has pinned something, on their device.' },
-  { id: 'changes', label: 'This week', when: 'Places added, edited or taken out in the last 7 days: the newest three, and All to What changed. Only when something changed.' },
-  { id: 'browse', label: 'Browse', when: 'The categories, in your sections; on a phone, a short row ending in All.' },
-] as const
-export type TodayBlockId = (typeof TODAY_BLOCKS)[number]['id']
-
-export function isTodayBlockId(value: unknown): value is TodayBlockId {
-  return TODAY_BLOCKS.some((b) => b.id === value)
-}
 
 /** More than this and Before candles stops being one answer. */
 export const MAX_BEFORE_CANDLE_ITEMS = 6
@@ -269,10 +237,8 @@ export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   desktopHeroSubhead: heroSplit.subhead,
   desktopHeroImage: community.heroImage,
   desktopMapImage: null,
-  homeStyle: 'classic',
   beforeCandleItems: DEFAULT_BEFORE_CANDLE_ITEMS,
   rightNowCategories: null,
-  todayHidden: [],
 }
 
 /** Bump when the icon RENDERING changes — the inset, the trim, the padding
@@ -313,7 +279,7 @@ export function iconVersion(logoUrl: string | null | undefined): string {
   return `${Math.abs(hash).toString(36)}-${ICON_RENDER_VERSION}`
 }
 
-/** What changed (step 7a) is held back from the site (features.ts), but an
+/** What changed (step 7a) isn't linked from the site by default, but an
  *  admin can put it on a phone tab or a header link to see it, and take it
  *  off again (the user, Nov 15). Its page answers while either has it. */
 export function changesLinked(settings: Pick<SiteSettings, 'mobileTabs' | 'desktopNavItems'>): boolean {

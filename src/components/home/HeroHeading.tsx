@@ -43,13 +43,7 @@ type Props = {
    *  Enter. */
   searchPrompts?: string[]
   onPickPrompt?: (prompt: string) => void
-  /** The Today home (SiteSettings.homeStyle): the day as a small line over
-   *  the title ("Tuesday, Oct 6 · 25 Tishrei · sunset 6:35 PM"), the Ask box
-   *  the biggest thing after it, and nothing else in the hero. Null until
-   *  the page knows what day it is. Undefined for the classic home. */
-  today?: { dayLine: string | null }
-  /** The phone's top line, who keeps the guide right (TrustBand). The
-   *  classic home only. */
+  /** The phone's top line, who keeps the guide right (TrustBand). */
   trust?: ReactNode
 }
 
@@ -99,7 +93,6 @@ export default function HeroHeading({
   onSearchDismissedChange,
   searchPrompts = [],
   onPickPrompt,
-  today,
   trust = null,
 }: Props) {
   const { desktopHeroHeadline: headline, desktopHeroImage: heroImage } = settings
@@ -177,31 +170,12 @@ export default function HeroHeading({
 
   return (
     <>
-      {/* Mobile, Today: the day, the title, the Ask box; no mission. Left
-          aligned, so the blocks under it read as one column. */}
-      {today && (
-        <section className="pt-5 desktop:hidden" data-testid="today-hero">
-          {/* Held open while the day isn't known yet, so the title doesn't
-              jump down when it arrives. */}
-          <p className="min-h-5 text-[0.84375rem] font-semibold text-slate-500">{today.dayLine}</p>
-          <h1 className="mt-0.5 text-[1.625rem] font-extrabold leading-tight tracking-tight text-ink">{settings.heroTitle}</h1>
-          {ui.search.landing && (
-            <div ref={phoneShellRef} className="mt-3" {...phoneFocus}>
-              <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={reopen} />
-              {phonePanel}
-              <SearchPrompts prompts={phonePrompts} onPick={pickPrompt} className="mt-2.5" oneLine />
-            </div>
-          )}
-        </section>
-      )}
-
       {/* Mobile: who keeps the guide right (TrustBand), then the search
           and what to try. No headline and no mission (the user, Oct 17):
           the header already names the guide, and a returning visitor came
           to find something, not to be told what this is. The big line stays
           as the page's heading for screen readers and search engines (the
           admin's separate Title for it went, Nov 4). */}
-      {!today && (
       <section className="pt-4 desktop:hidden" data-testid="phone-hero" data-spot="top">
         <h1 className="sr-only">{headline || settings.heroTitle}</h1>
         {trust}
@@ -213,7 +187,6 @@ export default function HeroHeading({
           </div>
         )}
       </section>
-      )}
 
       {/* Desktop: the headline, the big search and what to try, centred
           over the photo, dimmed (board C on the desk canvas, the user, Nov
@@ -258,7 +231,6 @@ export default function HeroHeading({
         {/* Wider than the search (880 against 688) so the 48px headline sits on
             one line, about the box's width, instead of wrapping (Nov 11). */}
         <div className="mx-auto flex min-h-[360px] max-w-[880px] flex-col items-center px-4 pt-[72px] pb-14 text-center">
-          {today && <p className="mb-2 min-h-6 text-[1rem] font-semibold text-white/80">{today.dayLine}</p>}
           <h1 className="text-[3rem] font-extrabold leading-tight tracking-tight text-white text-balance">{headline}</h1>
           {ui.search.landing && (
             <div ref={searchShellRef} className="relative mt-6 w-full max-w-[688px] text-left">
