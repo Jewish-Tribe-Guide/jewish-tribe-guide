@@ -73,8 +73,10 @@ async function giveSource(user: ReturnType<typeof userEvent.setup>, value: strin
   expect(field.closest('[data-testid="row-source-foot"]')).not.toBeNull()
   await user.clear(field)
   await user.type(field, value)
+  // The field's Done keeps it; then the row's (one Done at a time, Nov 28).
   await user.click(screen.getByRole('button', { name: 'Done' }))
   await waitFor(() => expect(screen.queryByTestId('source-field')).toBeNull())
+  await user.click(screen.getByRole('button', { name: 'Done' }))
 }
 
 function renderAdd(onClose = vi.fn(), category = shul) {
@@ -162,6 +164,9 @@ describe('Add a place', () => {
     await user.click(within(open).getByRole('button', { name: 'Add a page' }))
     expect(screen.getByTestId('source-field')).toHaveAttribute('placeholder', 'A page’s link')
     expect(within(open).queryByRole('button', { name: 'Add a page' })).toBeNull()
+    // The row's Done waits while the field has its own.
+    expect(screen.getAllByRole('button', { name: 'Done' })).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Done' }))
     await user.click(screen.getByRole('button', { name: 'Done' }))
     // Left empty, nothing changes, and the field's gone again.
     await user.click(screen.getByTestId('editor-add-minyans:weekday'))
@@ -169,29 +174,31 @@ describe('Add a place', () => {
     await user.click(screen.getByRole('button', { name: 'Add a page' }))
     await user.type(screen.getByTestId('source-field'), 'https://ohev.org/davening')
     await user.click(screen.getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(screen.queryByTestId('source-field')).toBeNull())
+    await user.click(screen.getByRole('button', { name: 'Done' }))
     await user.click(screen.getByTestId('editor-add-minyans:weekday'))
     expect(screen.getAllByTestId('row-source').map((p) => p.textContent)).toEqual(['Checked nightly from ohev.org/davening'])
     expect(screen.queryByTestId('source-field')).toBeNull()
     expect(posts()).toEqual([])
   })
 
-  // Nov 25: opened, there was no way out but Done.
-  it('a field opened by mistake: a click away closes it while empty, Escape always', async () => {
+  // Nov 25: opened, there was no way out but Done. Nov 28 (the user):
+  // Cancel, as a kosher list's field has, in place of a click away.
+  it('a field opened by mistake: Cancel or Escape closes it; a click away doesn’t', async () => {
     const user = userEvent.setup()
     renderAdd()
     await user.click(screen.getByRole('button', { name: 'Fill it in yourself' }))
     await user.click(screen.getByTestId('editor-add-minyans:weekday'))
     const away = screen.getByText('Usual weekday times')
     await user.click(screen.getByRole('button', { name: 'Add a page' }))
-    expect(screen.getByTestId('source-field')).toBeTruthy()
-    await user.click(away)
-    expect(screen.queryByTestId('source-field')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Add a page' })).toBeTruthy()
-    // Something typed stays through a click away; Escape drops it.
-    await user.click(screen.getByRole('button', { name: 'Add a page' }))
     await user.type(screen.getByTestId('source-field'), 'https://ohev.org/davening')
     await user.click(away)
     expect(screen.getByTestId('source-field')).toHaveValue('https://ohev.org/davening')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByTestId('source-field')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add a page' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Add a page' }))
+    await user.type(screen.getByTestId('source-field'), 'https://ohev.org/davening')
     await user.type(screen.getByTestId('source-field'), '{Escape}')
     expect(screen.queryByTestId('source-field')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Done' }))
@@ -430,6 +437,8 @@ describe('Add a place', () => {
       expect(posts().map(([, b]) => b.url)).toEqual([undefined, 'https://ohev.org/davening'])
       answers[0]({ state: 'done', details: { minyanim: [{ id: 'a', tefillah: 'shacharis', days: ['mon'], time: '7:00am' }] } })
       answers[1]({ state: 'none' })
+      await waitFor(() => expect(screen.queryByTestId('source-field')).toBeNull())
+      await user.click(screen.getByRole('button', { name: 'Done' }))
       await user.click(screen.getByTestId('editor-add-minyans:weekday'))
       await waitFor(() => expect(sourceWords()).toBe('No minyan times on ohev.org/davening · Add a page'))
     })
@@ -503,8 +512,9 @@ describe('Add a place', () => {
       await user.click(await screen.findByRole('button', { name: 'Add a page or an email' }))
       await user.type(screen.getByTestId('source-field'), 'office@ohev.org')
       await user.click(screen.getByRole('button', { name: 'Done' }))
-      // Still empty of times, it stays under the rows not filled in.
       await waitFor(() => expect(screen.queryByTestId('source-field')).toBeNull())
+      await user.click(screen.getByRole('button', { name: 'Done' }))
+      // Still empty of times, it stays under the rows not filled in.
       await user.click(screen.getByTestId('editor-add-minyans:this_week'))
       await waitFor(() => expect(sourceWords()).toContain('office@ohev.org'))
     }

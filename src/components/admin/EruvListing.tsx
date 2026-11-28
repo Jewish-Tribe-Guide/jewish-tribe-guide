@@ -246,9 +246,10 @@ export default function EruvListing({
       if (!fields.isOpen(row, 'start')) controls.push(<IconAction key="edit" kind="edit" of={title} onClick={() => fields.reveal(row, start)} />)
     }
     if (specs.add && !fields.isOpen(row, 'add')) controls.push(control(id === 'status' ? 'Add a page or an email' : 'Add a page', () => fields.reveal(row, specs.add!)))
+    // Editing it, the line loses its buttons, as a kosher list's row does.
     return (
       <div className="space-y-1.5">
-        <SourceWords line={line} controls={controls} />
+        <SourceWords line={line} controls={fields.holds(row) ? [] : controls} />
         {specs.change && fields.field(row, specs.change)}
         {specs.start && fields.field(row, specs.start)}
         {specs.add && fields.field(row, specs.add)}
@@ -391,6 +392,7 @@ export default function EruvListing({
                     })
                   }}
                   finishing={finishing}
+                  doneHidden={fields.holds(rowOf(r.id, r.title))}
                   source={{ line: lineOf(r.id, r.title, r.source) }}
                 >
                   {r.body}
@@ -549,7 +551,7 @@ export function AddEruv({ token, category, onBack, onAdded }: { token: string; c
     const email = sourceKind(source) === 'email'
     const page = email ? source : shortUrl(source)
     const change = fields.isOpen(rowOf('status'), 'status') ? [] : [<IconAction key="edit" kind="edit" onClick={reveal('status')} />]
-    const idle = <SourceWords line={{ text: page }} controls={[<IconAction key="read" kind="read" onClick={() => void readStatusNow()} />, ...change]} />
+    const idle = <SourceWords line={{ text: page }} controls={change.length ? [<IconAction key="read" kind="read" onClick={() => void readStatusNow()} />, ...change] : []} />
     if (statusRead?.state === 'done') status.word = statusRead.words
     const r = statusRead
     status.line =
@@ -611,6 +613,7 @@ export function AddEruv({ token, category, onBack, onAdded }: { token: string; c
         })
       }}
       finishing={finishing}
+      doneHidden={fields.holds(rowOf(r.id))}
       source={r.line ? { line: r.line } : undefined}
     >
       {r.body}

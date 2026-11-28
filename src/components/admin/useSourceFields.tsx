@@ -1,19 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { EditorRow } from '@/lib/editorRows'
 import type { Attempt } from './sourceActions'
+import { sourceFieldClass } from './AdminUI'
 
 // ── A source, given in the row itself (board N4, Nov 25) ────────────────────
 // Where a row needs a source, its opened box has a field under the thin
 // line: "A page’s link", or "A page’s link or an email" for this week's
 // schedule, opened by "Add a page" (Nov 25: not there till it's asked for).
-// Change on a line opens the same field, filled in. No Save, no
-// Cancel: the row's Done saves what it holds, and an empty or unchanged
-// field changes nothing. A click anywhere else closes a field that's still
-// empty or unchanged, and Escape closes it whatever it holds (Nov 25: once
-// opened there was no way out but Done). It replaces the Change and Add a
-// source screens.
+// Change on a line opens the same field, filled in. An open field has
+// its own Done (reads what it holds) and Cancel (puts it back), as a
+// kosher list's has on Watches, and the row's Done waits till it closes:
+// one Done at a time (the user, Nov 28, replacing Nov 25's click away).
+// Escape is Cancel. It replaces the Change and Add a source screens.
 
 export type FieldSpec = {
   /** What it saves as, within its row: one row can have two (a week's
@@ -58,33 +58,15 @@ export function addSourceWords(row: EditorRow): string {
   return sourcePlaceholder(row) === 'A page’s link or an email' ? 'Add a page or an email' : 'Add a page'
 }
 
+/** Done and Cancel under an open field: a kosher list's on Watches. */
+export const FIELD_BUTTON = 'inline-flex items-center justify-center min-h-10 px-3.5 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60'
+
 type Open = { value: string; first: string; attempt: Attempt; emails?: boolean }
 
 export function useSourceFields({ account = null }: { account?: string | null } = {}) {
   // Per row, by key: the fields showing and what they hold.
   const [open, setOpen] = useState<Record<string, Record<string, Open>>>({})
   const [error, setError] = useState<{ row: string; text: string } | null>(null)
-
-  // When the last field was opened: the click that opened it isn't a
-  // click away from it.
-  const openedAt = useRef(0)
-  const anyOpen = Object.values(open).some((r) => Object.keys(r).length > 0)
-  useEffect(() => {
-    if (!anyOpen) return
-    // A click, not a press: a press closing the field would move what's
-    // under it (Done) before the click lands.
-    const away = (e: MouseEvent) => {
-      if (e.timeStamp < openedAt.current) return
-      if (e.target instanceof Element && e.target.closest('[data-source-field]')) return
-      setOpen((o) => {
-        const next: typeof o = {}
-        for (const [row, keys] of Object.entries(o)) next[row] = Object.fromEntries(Object.entries(keys).filter(([, f]) => f.value.trim() && f.value.trim() !== f.first.trim()))
-        return next
-      })
-    }
-    document.addEventListener('click', away)
-    return () => document.removeEventListener('click', away)
-  }, [anyOpen])
 
   const set = (row: string, key: string, next: Open | null) =>
     setOpen((o) => {
@@ -96,11 +78,13 @@ export function useSourceFields({ account = null }: { account?: string | null } 
 
   /** Change on a line: its field, filled in. */
   function reveal(row: EditorRow, spec: FieldSpec) {
-    openedAt.current = performance.now()
     set(row.id, spec.key, { value: spec.value, first: spec.value, attempt: spec.attempt, emails: spec.emails })
   }
 
   const isOpen = (row: EditorRow, key: string) => !!open[row.id]?.[key]
+  /** A field open in the row: its Done and Cancel stand in for the row's. */
+  const holds = (row: EditorRow) => Object.keys(open[row.id] ?? {}).length > 0
+  const [reading, setReading] = useState<string | null>(null)
 
   /** The field: shown when it's been revealed, or `shown` (a row with no
    *  source, which needs one). */
@@ -108,6 +92,7 @@ export function useSourceFields({ account = null }: { account?: string | null } 
     const now = open[row.id]?.[spec.key]
     if (!now && !shown) return null
     const value = now?.value ?? ''
+    const busy = reading === `${row.id}\u0000${spec.key}`
     return (
       <div className="space-y-1.5" data-source-field>
         <input
@@ -117,17 +102,21 @@ export function useSourceFields({ account = null }: { account?: string | null } 
             set(row.id, spec.key, { value: e.target.value, first: now?.first ?? '', attempt: now?.attempt ?? spec.attempt, emails: spec.emails })
           }}
           onKeyDown={(e) => {
+            if (e.key === 'Enter' && now) {
+              e.preventDefault()
+              void doneOne(row, spec.key)
+              return
+            }
             if (e.key !== 'Escape') return
             e.preventDefault()
-            setError(null)
-            set(row.id, spec.key, null)
+            cancel(row, spec.key)
           }}
           placeholder={spec.placeholder}
           aria-label={spec.placeholder}
           inputMode="url"
           autoCapitalize="none"
           autoCorrect="off"
-          className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none"
+          className={sourceFieldClass}
           data-testid="source-field"
         />
         {(() => {
@@ -140,41 +129,72 @@ export function useSourceFields({ account = null }: { account?: string | null } 
           )
         })()}
         {error?.row === row.id && <p className="m-0 text-[0.8125rem] font-semibold text-red-700">{error.text}</p>}
+        {now && (
+          <div className="flex gap-2 pt-0.5">
+            <button type="button" disabled={busy} onClick={() => void doneOne(row, spec.key)} className={`${FIELD_BUTTON} border border-primary bg-primary text-white`}>
+              {busy ? 'Reading…' : 'Done'}
+            </button>
+            <button type="button" disabled={busy} onClick={() => cancel(row, spec.key)} className={`${FIELD_BUTTON} border border-slate-300 bg-white text-slate-900`}>
+              Cancel
+            </button>
+          </div>
+        )}
       </div>
     )
   }
 
-  /** Done: each field the row holds, saved; the row stays open, saying
-   *  why, if one couldn't be. `shown`: the fields it offers untapped. */
-  async function done(row: EditorRow, shown: FieldSpec[] = []): Promise<boolean> {
-    const fields: Record<string, Open> = { ...Object.fromEntries(shown.map((f) => [f.key, { value: '', first: '', attempt: f.attempt, emails: f.emails }])), ...(open[row.id] ?? {}) }
-    for (const [key, f] of Object.entries(fields)) {
-      const value = f.value.trim()
-      if (!value || value === f.first.trim()) {
-        set(row.id, key, null)
-        continue
-      }
-      const note = emailNote(f.emails ?? takesEmail(row), value, account)
-      if (note?.refused) {
-        setError({ row: row.id, text: note.text })
-        return false
-      }
-      try {
-        const result = await f.attempt(value)
-        if (result.failed) {
-          set(row.id, key, { ...f, first: value, attempt: result.next ?? f.attempt })
-          setError({ row: row.id, text: 'Couldn’t read that page' })
-          return false
-        }
-      } catch (err) {
-        setError({ row: row.id, text: err instanceof Error ? err.message : 'Could not save it.' })
-        return false
-      }
+  /** One field, saved: read what it holds (unless empty or unchanged), and
+   *  closed. False keeps it open, saying why. */
+  async function save(row: EditorRow, key: string, f: Open): Promise<boolean> {
+    const value = f.value.trim()
+    if (!value || value === f.first.trim()) {
       set(row.id, key, null)
+      return true
     }
+    const note = emailNote(f.emails ?? takesEmail(row), value, account)
+    if (note?.refused) {
+      setError({ row: row.id, text: note.text })
+      return false
+    }
+    try {
+      const result = await f.attempt(value)
+      if (result.failed) {
+        set(row.id, key, { ...f, first: value, attempt: result.next ?? f.attempt })
+        setError({ row: row.id, text: 'Couldn’t read that page' })
+        return false
+      }
+    } catch (err) {
+      setError({ row: row.id, text: err instanceof Error ? err.message : 'Could not save it.' })
+      return false
+    }
+    set(row.id, key, null)
     setError(null)
     return true
   }
 
-  return { field, reveal, isOpen, done }
+  /** The field's own Done. */
+  async function doneOne(row: EditorRow, key: string) {
+    const f = open[row.id]?.[key]
+    if (!f) return
+    setReading(`${row.id}\u0000${key}`)
+    await save(row, key, f)
+    setReading(null)
+  }
+
+  /** The field's Cancel (and Escape): what it held before, closed. */
+  function cancel(row: EditorRow, key: string) {
+    setError(null)
+    set(row.id, key, null)
+  }
+
+  /** The row's Done: each field the row holds, saved; the row stays open,
+   *  saying why, if one couldn't be. `shown`: the fields it offers untapped. */
+  async function done(row: EditorRow, shown: FieldSpec[] = []): Promise<boolean> {
+    const fields: Record<string, Open> = { ...Object.fromEntries(shown.map((f) => [f.key, { value: '', first: '', attempt: f.attempt, emails: f.emails }])), ...(open[row.id] ?? {}) }
+    for (const [key, f] of Object.entries(fields)) if (!(await save(row, key, f))) return false
+    setError(null)
+    return true
+  }
+
+  return { field, reveal, isOpen, holds, done }
 }

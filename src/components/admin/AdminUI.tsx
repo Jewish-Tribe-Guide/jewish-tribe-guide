@@ -307,6 +307,12 @@ export function AdminEmpty({ children = 'Nothing to do.' }: { children?: React.R
   )
 }
 
+/** A source's address field, in a place's row and on a job's page (a
+ *  kosher list): the same box in both (the user, Nov 28). Its focus is the
+ *  border, never a ring outside it, which the row above crowded. */
+export const sourceFieldClass =
+  'h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none'
+
 export const adminInputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[0.9375rem] text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary'
 

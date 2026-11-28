@@ -9,6 +9,7 @@ import type { NightKindView } from '@/lib/nightKinds'
 import AddWatchPage from './AddWatchPage'
 import JobPage from './JobPage'
 import { forgetWatchJobs } from './useWatchJobs'
+import { sourceFieldClass } from './AdminUI'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -144,6 +145,9 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     await u.click((await screen.findAllByRole('button', { name: 'Edit KCL’s list' }))[0])
     const field = screen.getByTestId('kosher-list-field')
     expect(field).toHaveValue('https://www.kcl.org/list')
+    // The same box as a place's source field (the user, Nov 28): its focus
+    // a border, not a ring the row above crowded.
+    expect(field.className).toBe(sourceFieldClass)
     await u.clear(field)
     await u.type(field, 'https://kcl.org/places')
     await u.click(screen.getByRole('button', { name: 'Done' }))
