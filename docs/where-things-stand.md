@@ -284,6 +284,179 @@ old number can still be looked up. When an item is done, move it to
 85. UES (made up, on dev only, 2 listings): delete it in the site
     owner's console (Communities). Harmless meanwhile; nothing relies
     on it.
+108. **Watches, part 1: a tab of its own** (the user, Nov 28). DRAWN,
+    not built, waiting on the user: canvas "Watches tab, part 1"
+    (https://claude.ai/artifact/K1cEQ8ECRiwCqeJrkR73v9), boards W1–W7.
+    Watches leaves Reports for the sidebar and the phone's bottom bar; the
+    tab is one list with a search ("Is it watched?"). A watch is a switch,
+    one line on what it does, and what it watches (search, Add, rows that
+    open one place: Read now · Change · Stop watching). A place nothing
+    reads isn't in the watch (Places' Not checked has it), and read
+    problems and a watch that didn't run go to To do. Kosher shows its
+    lists and the places they matched, with "Not this place" and no Add
+    (item 107). Hospitals gets Add a hospital.
+    Second pass (W8–W10, same canvas): remove from the watch's own list
+    (Edit on the heading, a swipe on a phone, Undo instead of a confirm);
+    a row opens the place in Places; one watch per kosher list; the
+    Watches list as names with a count on the right.
+    Third pass (W11–W12): the list grouped by what visitors see (Every
+    place, Shuls, Food, Mikvahs, Hospitals, Eruv, Links), each row with
+    its coverage ("12 of 16 shuls", "All 4"); a watch opens with the
+    places it doesn't watch first, marked Not watched. Not built.
+    W11b: the list quieter, a note only where something needs the admin
+    ("4 not watched", "Off"); full counts live inside each watch.
+    W11c: names only (and "Off"): the tab is for setting up and looking
+    up, not a queue. Gaps live inside each watch, a broken watch goes to
+    To do.
+    W11d + W13: seven rows (Hours and phone, one row for Google and
+    the website reads; Kosher certification opens its three lists; Eruv
+    "Status").
+    W14: Hours and phone opened: "127 of 137 places", Edit, search, then
+    Not watched, Its own website, Google (first 8, Show all).
+    W14b, W12b, W15: no Not watched on a watch's page; the heading is a
+    plain count ("127 places", "12 shuls") and Add lists what isn't
+    watched yet (W15 for Hours and phone, W4a for shuls).
+    W14c + W16: Hours and phone opens its two watches (Google, Their
+    own websites), as Kosher certification opens its lists; Google has
+    a page and switch of its own. The Watches search should match watch
+    names too.
+    Compiled Nov 28 on the canvas page "Going with" (earlier boards
+    moved to "How we got here"): 28 boards, 1-18, the set to build
+    from, gaps drawn (Their own websites, Menus, Mikvah hours, Eruv
+    status, Links, Edit with a grey bin, swipe, Undo, Add steps). Not
+    built. Still open: a new community's first day, kosher
+    certificates (107).
+    Places as the list (J1–J10, Nov 28, canvas page "Places as the
+    list", now where it opens): Watches holds only the jobs (what each
+    reads, its switch, its settings: Newsletters' senders, Kosher's
+    lists); a job's page links to Places filtered ("Shuls it reads 12
+    ›") instead of listing places. Places' Checked by gains Newsletter
+    and splits Certifier's list into each list, and its rows show their
+    sources. A place gets "Kept current by" (Edit, a grey bin each,
+    "Watch a page or a newsletter"), where a watch starts and stops.
+    Minyan times' Add opens Places, Synagogues, Not checked. Newsletter
+    senders are stand-ins (the seed has none). Not built; replaces the
+    place lists on g04, g05, g08–g11, g13 if the user goes with it.
+    K1–K2 (same page, Nov 28), simpler still, replacing J1–J6: a watch
+    is a switch and one line, all on the Watches tab, grouped; no
+    watch pages, Add, lists or count rows (a new kosher list is a new
+    watch, built by us; a newsletter sender is the shul's, added from
+    its "Kept current by"). Places' Checked by becomes "Kept current
+    by", its choices are the watches' names with the same one line,
+    and "Not checked" becomes "Nothing". Not built.
+    K3–K5 (same page, the user: K1 "too noisy"): Watches is names
+    only, grouped ("Off" the one word on a row); each opens its own page
+    with its one line and its switch. Places' menu keeps the names under
+    the same headings, with a line only on Nothing. Not built.
+    L1–L4 (same page, the user's idea): a watch is a job, named by what
+    it keeps current, and its sources are how. Eight jobs: Hours and
+    phone (Google, its own website; open or closed inside it), Minyan
+    times (website, newsletter), Menus, Kosher certification (three
+    lists), Mikvah hours, Bikkur Cholim details (Refuah), Eruv status, Broken
+    links. One switch per job, sources named on its page with none of
+    their own; the Watches search finds sources too. Places' menu lists
+    jobs with their sources indented ("Minyan times: Newsletter"
+    answers which newsletters), rows name jobs only, and a place's
+    "Kept current by" is grouped by job. Not built.
+    The model, agreed: Watches are jobs, a job has several sources,
+    and sources belong to places; admins add sources, never jobs. M1–M5
+    (phone): a place's "+ Add a source" asks what it keeps current
+    (only that kind of place's jobs), then from where (only that job's
+    sources), then the page or the sender's email. Open: the user finds
+    the one menu with sources indented under jobs confusing, and
+    suggests two filters, a job and a source.
+    L1 and L2 approved. L3b (drawn Nov 28) replaces L3: Places has two
+    menus, Watch (the jobs, plus Nothing) and Source (Google, Website,
+    Newsletter, each kosher list, Refuah), each narrowing the other; on
+    a phone, one Filters sheet. Dropped: L4, M1–M5 and J9's "Kept
+    current by" box. A place already shows each field's source with
+    Read now · Change · Remove, so adding a source stays there. Not
+    built. L3cp (phone, Nov 28) replaces L3bp: the chosen filters are
+    not written beside Filters (its count says how many), and Add sits
+    at the end of that row.
+    Going with (user, Nov 28): L1, L2, L3b and L3cp. The canvas now
+    holds only those ten boards on one page, "Going with" (version 37);
+    the earlier rounds are in its version history.
+    L2b (drawn Nov 28, beside L2): the switch leaves the phone header
+    and the computer title row for the page's first card, "Watching",
+    with the job's one line under it in the same card. On with nothing
+    to read shows "Waiting for a place". That needs nothing stored:
+    every job starts on today (jobOff.ts keeps only the offs), and a
+    job with no places reads nothing.
+    L2c (Nov 28): "Waiting for a place" (unclear: it didn't say why)
+    becomes "Runs when…", naming what starts the job, with the job's
+    line left out in that state. Most: "Runs when the first place is
+    added"; Minyan times: "…once the first shul has a website or
+    newsletter"; Bikkur Cholim details: "…the first hospital" (Refuah is read
+    per hospital); Kosher certification: "Runs when a kosher list is
+    added" (a list's run files every place the site lacks to To do, so
+    Food needn't have any). Kosher certification's From ends with
+    "+ Add a kosher list".
+    L2d (Nov 28, the user): a list has no switch and opens nothing.
+    Its row is name, site and last read, then Read now · Change ·
+    Remove, as a place's source has; Remove shows Undo. Today's page
+    (/admin/watches/job/kosher) has "Stop" per list and "Turn off this
+    job" at the bottom: Stop becomes Remove, Turn off becomes the
+    Watching switch.
+    L2e (Nov 28, the user), replacing L2d's row: no Read now (Change
+    reads the new address straight away). On the computer, Change and
+    Remove sit at the right of each list's row; on a phone the rows are
+    plain and a swipe shows them. Open: whether a place's source drops
+    Read now too.
+    L2f (Nov 28, the user): in "Runs when…" the job's own line stays,
+    so a new admin sees what the job does before it has run.
+    L2g (Nov 28, the user): "Edit", not "Change". The phone swipe is
+    today's SwipeRow: round buttons with a caption, Edit (blue, a new
+    pencil glyph) and Remove (red, ×). Computer: Edit · Remove as words
+    at the right; L2h replaces that.
+    L2h (Nov 28, the user): on the computer each list's row ends in a
+    grey pencil and ×, always shown; hovering one darkens it in a circle
+    and names it.
+    L2i (Nov 28, the user): a place's source line ends in the same
+    icons, ↻ Read now, pencil Edit (was Change), × Remove, on the
+    computer and the phone. Read now stays on a place's sources (the
+    user: "those sources should have read now"); kosher lists have none.
+    **The user OK'd building all of it (Nov 28: "this all sounds
+    good"):** the Watches list by what visitors see, each job's page
+    (Watching card, line, From, Runs when…), the kosher page, the
+    source icons, and Places' Watch and Source filters.
+    Hover labels (Nov 28, the user: "sometimes your hovers take a long
+    time"): the browser's own `title=` labels wait ~1s. (Counted again:
+    3 in the admin, not ~45 as first said, the rest being other props.)
+    **Built:** `HoverLabel` shows after 0.15s, at once between
+    neighbouring icons, on keyboard focus too, never on touch; the
+    rich-text toolbar, the drag handle and Save without updating use it.
+    `IconAction` is the ↻ / pencil / × button, and a place's and an
+    eruv's source line (and Add a place's) end in it (L2i).
+    **Built Nov 28 (all of it):** Watches is its own sidebar item and
+    phone tab, between Places and Site (gone from Reports), grouped as
+    drawn with a search for jobs and sources (`watchList.ts`). Each
+    job's page is the Watching card (switch, line, Off · last read, or
+    Runs when…) and From, what it reads, on every job (plain rows, not
+    links: the user, Nov 28; Broken links' is "Links on each listing"). Kosher certification's lists have Edit and Remove (pencil
+    and × on a computer, a swipe on a phone), Undo and "+ Add a kosher
+    list" (`KosherLists.tsx`). Places has Watch and Source in place of
+    Checked by, each row saying its jobs, and on a phone one Filters
+    sheet with Add beside it. Renamed on the way (the user, Nov 28):
+    Hospital details → Bikkur Cholim details; Hours and phone → Basic
+    information, its line naming name, hours, phone and website. Minyan
+    times' Newsletter → Email, and Places' Source: Email is a shul's
+    emails and an eruv's (an eruv read only by email had counted as
+    watched by nothing). Where
+    the build differs from the boards: From rows are plain (the boards
+    drew links); the Watches rows are links, with a chevron only on a
+    phone (the admin's rows lift on
+    hover on a computer); the community email card stays at the top of
+    Watches while the email isn't set up; job pages no longer list
+    places (Places does, filtered).
+107. **Watches, part 2: a place's own kosher certificate** (the user,
+    Nov 28; after part 1, the Watches tab). Today a hechsher is checked
+    only when Keystone-K's, KCL's or Mekor's list has the place; any
+    other shows Not checked, and its certificate link is only opened on
+    Sundays. Proposed: read the certificate page weekly (agency, still
+    this place, expiry), so adding a place to the kosher watch means
+    giving it its certificate link. Count the "not listed" Food places
+    first.
 106. Everything under the website's email, not a personal Gmail (the
     user, Nov 28; later). Admin sign-in first: add the site's email to
     `SUPERADMIN_EMAILS` (Vercel) and philly's admin list (a live write,

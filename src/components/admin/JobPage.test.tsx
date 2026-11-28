@@ -20,6 +20,10 @@ vi.mock('@/lib/fetchJson', () => ({ fetchJson: vi.fn(), parseOkJson: vi.fn() }))
 const lastNight = new Date(Date.now() - 3_600_000).toISOString()
 const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'times', name: 'Shul times', about: '', when: '3:00 AM', count: '15 of 16 read', trouble: null, misses: [], tracked: [], nights: [], fixes: [], lastAt: lastNight, schedule: 'Runs every night at 3:00 AM', ...over })
 const TIMES = view({ tracked: ['Kesher', 'Mekor'].map((name) => ({ name, status: 'Read', bad: false, page: `place/${name}` })) })
+const KOSHER = view({ id: 'kosher', tracked: [
+  { name: 'Keystone-K’s list', status: 'Read Nov 27', bad: false, page: '', watch: { id: 'k', active: true, url: 'https://keystone-k.org/list' } },
+  { name: 'KCL’s list', status: 'Read Nov 27', bad: false, page: '', watch: { id: 'kcl', active: true, url: 'https://www.kcl.org/list' } },
+] })
 const shul = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, href: '', website: null, pages: [], off: false, offSince: null, reason: null, fields: [], ...over })
 const page = { watch: { active: true }, source: 'https://x.org' }
 const email = { active: true, pageChangedAt: lastNight }
@@ -56,95 +60,139 @@ afterEach(() => {
   forgetWatchJobs()
 })
 
-describe('a Watches row, opened (board W4)', () => {
-  it('is titled as its Watches row, and says when it last read', async () => {
+describe('a job on Watches, opened (boards L2b, L2f)', () => {
+  it('is its name, the Watching card with its line, and From, plain rows: what it reads, not links (Nov 28)', async () => {
     serve([TIMES])
     show('times')
     expect(await screen.findByRole('heading', { name: 'Minyan times' })).toBeInTheDocument()
-    expect(screen.getByText('Read every night · last night')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Minyan times on' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('From each shul’s website or emails.')
+    // Running well, it says nothing more.
+    expect(screen.queryByTestId('watching-state')).toBeNull()
+    const from = screen.getByRole('region', { name: 'From' })
+    expect(within(from).getAllByTestId('job-source').map((r) => r.textContent)).toEqual(['Website', 'Email'])
+    expect(within(from).queryByRole('link')).toBeNull()
+    expect(within(from).queryByRole('button')).toBeNull()
+    // The places it covers are Places' Watch filter now.
+    expect(screen.queryByRole('region', { name: /Nothing to read|Read ·/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Turn off|\+ Add a shul/ })).toBeNull()
   })
 
-  it('a job that didn’t run says so instead', async () => {
+  it('a job that didn’t run says so on its card', async () => {
     serve([view({ fixes: [{ name: 'Minyan times', page: '', why: 'Didn’t run since Nov 20', whole: true }], tracked: TIMES.tracked })])
     show('times')
-    expect(await screen.findByText('Didn’t run since Nov 20')).toBeInTheDocument()
+    expect(await screen.findByTestId('watching-state')).toHaveTextContent('Didn’t run since Nov 20')
   })
 
-  it('lists the shuls with nothing to read, and why, each opening the place', async () => {
+  it('one with nothing read and no run yet says when it runs, and keeps its line (L2f)', async () => {
+    serve([view({ lastAt: null, tracked: [] })])
+    show('times')
+    expect(await screen.findByTestId('watching-state')).toHaveTextContent(/^Runs once the first shul has a website or email$/)
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('From each shul’s website or emails.')
+  })
+
+  it('the switch turns off both its jobs at once, nothing asked, and From stays', async () => {
+    // Last read: the later of its two jobs.
+    serve([{ ...TIMES, lastAt: '2026-11-26T12:00:00Z' }, view({ id: 'newsletters', lastAt: '2026-11-27T12:00:00Z' })])
+    show('times')
+    const u = userEvent.setup()
+    await u.click(await screen.findByRole('switch', { name: 'Minyan times on' }))
+    expect(posts).toEqual([{ action: 'job-off', kind: 'times' }, { action: 'job-off', kind: 'newsletters' }])
+    expect(mockRouter.push).not.toHaveBeenCalled()
+    expect(screen.getByRole('switch', { name: 'Minyan times on' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByTestId('watching-state')).toHaveTextContent(/^Off · last read Nov 27$/)
+    expect(screen.getByRole('region', { name: 'From' })).toBeInTheDocument()
+  })
+
+  it('one already off turns back on from the same switch', async () => {
+    serve([TIMES], ['times', 'newsletters'])
+    show('times')
+    const sw = await screen.findByRole('switch', { name: 'Minyan times on' })
+    expect(sw).toHaveAttribute('aria-checked', 'false')
+    await userEvent.click(sw)
+    expect(posts).toEqual([{ action: 'job-on', kind: 'times' }, { action: 'job-on', kind: 'newsletters' }])
+  })
+
+  it('a job’s other half opens the job it’s part of', async () => {
     serve([TIMES])
-    show('times')
-    const missing = await screen.findByRole('region', { name: 'Nothing to read · 2' })
-    expect(within(missing).getByRole('link', { name: /Leyv Ha-Ir/ })).toHaveAttribute('href', '/philly/admin/watches/place/leyv?from=job/times')
-    expect(within(missing).getByText('No website')).toBeInTheDocument()
-    expect(within(missing).getByText('Its website wouldn’t open: 503')).toBeInTheDocument()
+    show('newsletters')
+    expect(await screen.findByRole('heading', { name: 'Minyan times' })).toBeInTheDocument()
+    cleanup()
+    forgetWatchJobs()
+    serve([view({ id: 'google' })])
+    show('sites')
+    expect(await screen.findByRole('heading', { name: 'Basic information' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'From' })).getAllByTestId('job-source').map((a) => a.textContent)).toEqual(['Google', 'Its own website'])
   })
 
-  it('lists what’s read, from where, six until asked for all', async () => {
-    serve([TIMES])
-    show('times')
-    const read = await screen.findByRole('region', { name: 'Read · 7' })
-    expect(within(read).getByRole('link', { name: /Mekor Habracha/ })).toHaveTextContent('Website and emails')
-    expect(within(read).queryByText('Shul F')).toBeNull()
-    await userEvent.click(within(read).getByRole('button', { name: 'Show all 7' }))
-    expect(within(read).getByText('Shul F')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Last 14 nights' })).toBeNull()
+  it('Kosher certification: each list with its site and last read, Edit and Remove at its end, and Add (L2h)', async () => {
+    serve([KOSHER])
+    show('kosher')
+    const rows = await screen.findAllByTestId('kosher-list')
+    expect(rows.map((r) => r.textContent)).toEqual(['KCL’s listkcl.org · Read Nov 27', 'Keystone-K’s listkeystone-k.org · Read Nov 27'])
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('From each kosher agency’s list, every night.')
+    // No Read now: the job reads every list each night.
+    expect(screen.queryByRole('button', { name: /Read now/ })).toBeNull()
+    expect(within(rows[0]).getByRole('button', { name: 'Edit KCL’s list' })).toHaveAttribute('data-action', 'edit')
+    // A phone's swipe (Edit and Remove circles) needs a real browser: jsdom has no layout to swipe.
   })
 
-  it('Eruv up or down lists every eruv, one with no source under Nothing to read', async () => {
-    const kinds = [view({ id: 'eruvs', name: 'Eruvs', tracked: [{ name: 'Lower Merion', status: 'Read', bad: false, page: 'place/lm' }] })]
-    serve(kinds, [], (url) => {
-      if (url.includes('/api/admin/watches/eruv')) return { available: true, timezone: 'America/New_York', eruvim: [{ id: 'lm', name: 'Lower Merion', statusUrl: 'https://lm.org', statusEmail: null, statusErrorAt: null }, { id: 'ne', name: 'Northeast', statusUrl: null, statusEmail: null, statusErrorAt: null }], findings: [], watches: [] }
-      if (url.includes('/api/admin/categories')) return { categories: [{ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruv Information' }] }
-    })
-    show('eruvs')
-    expect(await screen.findByRole('heading', { name: 'Eruv up or down' })).toBeInTheDocument()
-    const missing = await screen.findByRole('region', { name: 'Nothing to read · 1' })
-    expect(within(missing).getByRole('link', { name: /Northeast/ })).toHaveAttribute('href', '/philly/admin/watches/place/ne?from=job/eruvs')
-    expect(within(screen.getByRole('region', { name: 'Read · 1' })).getByRole('link', { name: /Lower Merion/ })).toHaveTextContent('Status page')
-    // Eruvs are added in Places, like any place (Nov 9).
-    expect(screen.getByRole('link', { name: '+ Add an eruv' })).toHaveAttribute('href', '/philly/admin/places?add=eruv-information')
-  })
-
-  it('a job not yet set up says its step, and adds from its header', async () => {
-    serve([], [], (url) => (url.includes('/api/admin/watches/hours') ? { name: 'Shul times', places: [] } : undefined))
-    show('times')
-    expect(await screen.findByText('Add each shul’s times page')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: '+ Add a shul' }))
-    expect(screen.getByLabelText('Which shul')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add it' })).toBeDisabled()
-  })
-
-  it('stops a kosher list and reads a stopped one again', async () => {
-    serve([view({ id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Keystone-K’s list', status: 'Read', bad: false, page: '', watch: { id: 'k', active: true } }, { name: 'Mekor’s list', status: 'Stopped', bad: false, page: '', watch: { id: 'm', active: false } }] })])
+  it('Edit reads the new address at once, in place of the old', async () => {
+    serve([KOSHER])
     show('kosher')
     const u = userEvent.setup()
-    await u.click(await screen.findByRole('button', { name: 'Stop' }))
-    await u.click(await screen.findByRole('button', { name: 'Read again' }))
-    expect(posts).toEqual([{ action: 'pause', id: 'k' }, { action: 'resume', id: 'm' }])
+    await u.click((await screen.findAllByRole('button', { name: 'Edit KCL’s list' }))[0])
+    const field = screen.getByTestId('kosher-list-field')
+    expect(field).toHaveValue('https://www.kcl.org/list')
+    await u.clear(field)
+    await u.type(field, 'https://kcl.org/places')
+    await u.click(screen.getByRole('button', { name: 'Done' }))
+    expect(posts).toEqual([{ action: 'add', url: 'https://kcl.org/places', purpose: 'kosher' }, { action: 'remove', id: 'kcl' }])
   })
 
-  it('turning it off says what it costs first, and can be left on', async () => {
-    serve([TIMES])
-    show('times')
+  it('Remove asks nothing, and Undo puts it back', async () => {
+    serve([KOSHER])
+    show('kosher')
     const u = userEvent.setup()
-    await u.click(await screen.findByRole('button', { name: 'Turn off this job' }))
-    expect(screen.getByText('Turn off Minyan times? 2 places won’t be checked.')).toBeInTheDocument()
-    expect(posts).toEqual([])
-    await u.click(screen.getByRole('button', { name: 'Leave it on' }))
-    await u.click(screen.getByRole('button', { name: 'Turn off this job' }))
-    await u.click(screen.getByRole('button', { name: 'Turn it off' }))
-    expect(posts).toEqual([{ action: 'job-off', kind: 'times' }])
-    expect(mockRouter.push).toHaveBeenCalledWith('/philly/admin/watches')
+    await u.click((await screen.findAllByRole('button', { name: 'Remove KCL’s list' }))[0])
+    expect(posts).toEqual([{ action: 'remove', id: 'kcl' }])
+    expect(await screen.findByText(/removed$/)).toBeInTheDocument()
+    await u.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(posts.at(-1)).toEqual({ action: 'add', url: 'https://www.kcl.org/list', purpose: 'kosher' })
   })
 
-  it('one already off says so, and turns back on from here', async () => {
-    serve([TIMES], ['times'])
-    show('times')
-    expect(await screen.findByText('Turned off')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Turn off this job' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Turn it back on' }))
-    expect(posts).toEqual([{ action: 'job-on', kind: 'times' }])
-    expect(mockRouter.push).toHaveBeenCalledWith('/philly/admin/watches')
+  it('+ Add a kosher list reads the address given', async () => {
+    serve([view({ id: 'kosher', lastAt: null, tracked: [] })])
+    show('kosher')
+    const u = userEvent.setup()
+    expect(await screen.findByTestId('watching-state')).toHaveTextContent('Runs when a kosher list is added')
+    await u.click(screen.getByRole('button', { name: 'Add a kosher list' }))
+    await u.type(screen.getByTestId('kosher-list-field'), 'https://star-k.org/list')
+    await u.click(screen.getByRole('button', { name: 'Add it' }))
+    expect(posts).toEqual([{ action: 'add', url: 'https://star-k.org/list', purpose: 'kosher' }])
+  })
+
+  it('every job says what it reads under From', async () => {
+    serve([view({ id: 'eruvs', name: 'Eruvs', tracked: [{ name: 'Lower Merion', status: 'Read', bad: false, page: 'place/lm' }] })])
+    show('eruvs')
+    expect(await screen.findByRole('heading', { name: 'Eruv status' })).toBeInTheDocument()
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('From the eruv’s website and emails.')
+    expect(within(screen.getByRole('region', { name: 'From' })).getAllByTestId('job-source').map((r) => r.textContent)).toEqual(['Website', 'Email'])
+    for (const [id, from] of [['menus', ['Website']], ['hours', ['Website']], ['hospitals', ['Refuah']]] as const) {
+      cleanup()
+      forgetWatchJobs()
+      serve([view({ id })])
+      show(id)
+      await screen.findByTestId('watching-line')
+      expect(within(screen.getByRole('region', { name: 'From' })).getAllByTestId('job-source').map((r) => r.textContent), id).toEqual(from)
+    }
+    cleanup()
+    forgetWatchJobs()
+    // Broken links opens any link on a listing, not only websites.
+    serve([view({ id: 'links' })])
+    show('links')
+    await screen.findByTestId('watching-line')
+    expect(within(screen.getByRole('region', { name: 'From' })).getAllByTestId('job-source').map((r) => r.textContent)).toEqual(['Links on each listing'])
   })
 })
 
