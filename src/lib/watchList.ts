@@ -12,7 +12,7 @@ import type { PlaceCoverage } from './fieldCoverage'
 // place's own website (when Google hasn't got it), Minyan times is the
 // shuls' websites and their newsletters. The switch turns both.
 
-export type WatchSourceKey = 'google' | 'website' | 'newsletter' | 'email' | 'refuah' | 'links' | `list:${string}`
+export type WatchSourceKey = 'google' | 'website' | 'email' | 'refuah' | 'links' | `list:${string}`
 
 export type WatchJob = {
   /** Its page (watches/job/<id>): the first nightly job it is. */
@@ -56,9 +56,9 @@ export const WATCH_JOBS: readonly WatchJob[] = [
     runsWhen: 'Runs once the first shul has a website or email',
     from: [
       { key: 'website', label: 'Website' },
-      // Its key stays `newsletter` (addresses, coverage); it says Email, as
-      // Eruv status does (the user, Nov 28).
-      { key: 'newsletter', label: 'Email' },
+      // Email, as Eruv status's: one Source in Places for both (the user,
+      // Nov 28).
+      { key: 'email', label: 'Email' },
     ],
     also: ['Website', 'Newsletter', 'Email'],
   },
@@ -158,7 +158,7 @@ export function placeWatches(c: Pick<PlaceCoverage, 'fields' | 'lists'>): { jobs
         sources.add('website')
       } else if (by === 'newsletter') {
         jobs.add('times')
-        sources.add('newsletter')
+        sources.add('email')
       } else if (by === 'certifier') {
         jobs.add('kosher')
         for (const l of c.lists) sources.add(`list:${l}`)
@@ -181,16 +181,16 @@ export const isPlaceWatchChoice = (v: unknown): v is PlaceWatchChoice => v === '
 
 /** The Source menu: every place, or one read from this. */
 export type PlaceSourceChoice = 'any' | WatchSourceKey
-const SOURCE_LABELS: Record<string, string> = { google: 'Google', website: 'Website', newsletter: 'Email', email: 'Email', refuah: 'Refuah' }
+const SOURCE_LABELS: Record<string, string> = { google: 'Google', website: 'Website', email: 'Email', refuah: 'Refuah' }
 export const isPlaceSourceChoice = (v: unknown): v is PlaceSourceChoice => typeof v === 'string' && (v === 'any' || v in SOURCE_LABELS || (v.startsWith('list:') && v.length > 5))
 /** "Google", "KCL’s list". */
 export const sourceLabel = (key: WatchSourceKey) => (key.startsWith('list:') ? key.slice(5) : SOURCE_LABELS[key])
 
 /** The Source menu's choices, in the drawn order: Google, Website,
- *  Newsletter, each kosher list, Refuah. */
+ *  Email, each kosher list, Refuah. */
 export function sourceChoices(keys: Iterable<WatchSourceKey>): WatchSourceKey[] {
   const all = [...new Set(keys)]
-  const rank = (k: WatchSourceKey) => (k.startsWith('list:') ? 3 : ['google', 'website', 'newsletter', '', 'refuah'].indexOf(k))
+  const rank = (k: WatchSourceKey) => (k.startsWith('list:') ? 3 : ['google', 'website', 'email', '', 'refuah'].indexOf(k))
   return all.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
 

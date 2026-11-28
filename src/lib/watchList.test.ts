@@ -77,7 +77,7 @@ describe('a place, by the jobs that check it', () => {
   const f = (key: string, by: FieldCoverage['by'], main = false): FieldCoverage => ({ key, label: key, by, main })
   it('a website read for times is Minyan times; for a phone, Basic information', () => {
     const shul = placeWatches({ fields: [f('times', ['website', 'newsletter'], true), f('phone', ['google']), f('email', ['website'])], lists: [] })
-    expect(shul).toEqual({ jobs: ['google', 'times'], sources: ['website', 'newsletter', 'google'] })
+    expect(shul).toEqual({ jobs: ['google', 'times'], sources: ['website', 'email', 'google'] })
     expect(placeWatchLine(shul.jobs)).toBe('Basic information · Minyan times')
   })
   it('a mikvah’s hours, a menu, a hechsher by its lists, Refuah, links', () => {
@@ -94,15 +94,16 @@ describe('a place, by the jobs that check it', () => {
     expect(fitsPlaceWatch(w, 'times', 'any')).toBe(false)
     expect(fitsPlaceWatch(w, 'nothing', 'any')).toBe(true)
     expect(fitsPlaceWatch({ ...w, unchecked: false }, 'nothing', 'any')).toBe(false)
-    expect(fitsPlaceWatch(w, 'any', 'newsletter')).toBe(false)
+    expect(fitsPlaceWatch(w, 'any', 'email')).toBe(false)
     expect(fitsPlaceWatch(undefined, 'any', 'any')).toBe(true)
     expect(fitsPlaceWatch(undefined, 'nothing', 'any')).toBe(false)
   })
   it('what an address may ask for, and the sources in the drawn order', () => {
     expect([isPlaceWatchChoice('times'), isPlaceWatchChoice('nothing'), isPlaceWatchChoice('nope')]).toEqual([true, true, false])
     expect([isPlaceSourceChoice('list:KCL’s list'), isPlaceSourceChoice('list:'), isPlaceSourceChoice('refuah'), isPlaceSourceChoice('x')]).toEqual([true, false, true, false])
-    // A shul's emails say Email in Places' Source menu, as on Minyan times' page.
-    expect(sourceLabel('newsletter')).toBe('Email')
-    expect(sourceChoices(['refuah', 'list:KCL’s list', 'newsletter', 'google', 'website', 'list:Keystone-K’s list'])).toEqual(['google', 'website', 'newsletter', 'list:KCL’s list', 'list:Keystone-K’s list', 'refuah'])
+    // A shul's emails and an eruv's are one Source, Email.
+    expect(sourceLabel('email')).toBe('Email')
+    expect(isPlaceSourceChoice('newsletter')).toBe(false)
+    expect(sourceChoices(['refuah', 'list:KCL’s list', 'email', 'google', 'website', 'list:Keystone-K’s list'])).toEqual(['google', 'website', 'email', 'list:KCL’s list', 'list:Keystone-K’s list', 'refuah'])
   })
 })

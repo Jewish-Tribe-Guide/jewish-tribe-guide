@@ -439,7 +439,10 @@ old number can still be looked up. When an item is done, move it to
     Checked by, each row saying its jobs, and on a phone one Filters
     sheet with Add beside it. Renamed on the way (the user, Nov 28):
     Hospital details → Bikkur Cholim details; Hours and phone → Basic
-    information, its line naming name, hours, phone and website. Where
+    information, its line naming name, hours, phone and website. Minyan
+    times' Newsletter → Email, and Places' Source: Email is a shul's
+    emails and an eruv's (an eruv read only by email had counted as
+    watched by nothing). Where
     the build differs from the boards: From rows are plain (the boards
     drew links); the Watches rows are links, with a chevron only on a
     phone (the admin's rows lift on
