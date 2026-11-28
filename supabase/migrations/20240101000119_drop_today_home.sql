@@ -16,3 +16,5 @@
 alter table site_settings drop constraint if exists site_settings_home_style_check;
 alter table site_settings drop column if exists home_style;
 alter table site_settings drop column if exists today_hidden;
+
+insert into public.migration_ran (name) values ('20240101000119_drop_today_home') on conflict (name) do nothing;
