@@ -145,6 +145,9 @@ type Props = {
   /** A row's Done, before it closes: saves what its source field holds
    *  (board N4, Nov 25). False keeps it open, the reason in its line. */
   rowDone?: (row: EditorRow) => Promise<boolean>
+  /** A source field is open in the row, with its own Done and Cancel:
+   *  the row's Done waits till it closes (the user, Nov 28). */
+  rowHolding?: (row: EditorRow) => boolean
   /** The contact box a row each (editorRows). */
   splitContact?: boolean
   /** editorRows' allSections. */
@@ -304,6 +307,7 @@ export default function ListingEditor({
   adminSave,
   rowAside,
   rowDone,
+  rowHolding,
   rowSource,
   splitContact,
   allSections,
@@ -682,6 +686,7 @@ export default function ListingEditor({
       onClose={closeRow}
       onDone={() => void finishRow(r)}
       finishing={finishing}
+      doneHidden={!!rowHolding?.(r)}
       onRemove={r.id === stays ? () => removeRow(r) : removable(r) && !rowIsEmpty(r, values) ? () => clearRow(r) : undefined}
       removeLabel={`Remove ${rowTitle(r)}`}
       source={rowSource ? { line: rowSource(r, changed.has(r.id)) } : undefined}>
@@ -1000,9 +1005,11 @@ export default function ListingEditor({
       {!child &&
         foot(
           <div className="space-y-1">
-            <button type="button" disabled={finishing} onClick={() => void finishRow(row)} className={SUBMIT_PILL}>
-              {finishing ? 'Saving…' : 'Done'}
-            </button>
+            {!rowHolding?.(row) && (
+              <button type="button" disabled={finishing} onClick={() => void finishRow(row)} className={SUBMIT_PILL}>
+                {finishing ? 'Saving…' : 'Done'}
+              </button>
+            )}
             {noMinyanLink(row)}
           </div>,
         )}

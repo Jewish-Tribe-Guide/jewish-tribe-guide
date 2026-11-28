@@ -449,6 +449,13 @@ old number can still be looked up. When an item is done, move it to
     hover on a computer); the community email card stays at the top of
     Watches while the email isn't set up; job pages no longer list
     places (Places does, filtered).
+    Source fields, one look (the user, Nov 28: "take the good from
+    each"): a place's, an eruv's and Add a place's source field are the
+    kosher list's box (`sourceFieldClass`, a whole border on focus,
+    nothing cut off) and have its Done and Cancel; a click away no
+    longer closes one. While a field is open the row's own Done hides
+    ("one Done"), so closing a row after changing its source is the
+    field's Done, then the row's.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any

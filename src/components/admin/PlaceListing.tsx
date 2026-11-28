@@ -661,6 +661,7 @@ export default function PlaceListing({
         }}
         rowSource={rowSource}
         rowDone={rowDone}
+          rowHolding={fields.holds}
         adminSave={{
           label: 'Update the listing',
           via: ({ payload }) =>

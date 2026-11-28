@@ -391,6 +391,7 @@ export default function EruvListing({
                     })
                   }}
                   finishing={finishing}
+                  doneHidden={fields.holds(rowOf(r.id, r.title))}
                   source={{ line: lineOf(r.id, r.title, r.source) }}
                 >
                   {r.body}
@@ -611,6 +612,7 @@ export function AddEruv({ token, category, onBack, onAdded }: { token: string; c
         })
       }}
       finishing={finishing}
+      doneHidden={fields.holds(rowOf(r.id))}
       source={r.line ? { line: r.line } : undefined}
     >
       {r.body}

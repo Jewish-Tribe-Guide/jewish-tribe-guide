@@ -5,6 +5,7 @@ import type { NightKindView } from '@/lib/nightKinds'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import { PlusIcon } from '@/components/icons'
 import { AdminGroup, sourceFieldClass } from './AdminUI'
+import { FIELD_BUTTON } from './useSourceFields'
 import IconAction from './IconAction'
 import { useAdminApi } from './useAdminApi'
 
@@ -27,7 +28,7 @@ function site(url: string): string {
 
 type List = { id: string; name: string; url: string; status: string; bad: boolean }
 
-const button = 'inline-flex items-center justify-center min-h-10 px-3.5 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60'
+const button = FIELD_BUTTON
 
 function AddressField({ start, busy, error, onDone, onCancel, done }: { start: string; busy: boolean; error: string | null; onDone: (url: string) => void; onCancel: () => void; done: string }) {
   const [url, setUrl] = useState(start)

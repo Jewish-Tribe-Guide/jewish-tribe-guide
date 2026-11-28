@@ -506,6 +506,7 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
       }}
       rowSource={rowSource}
       rowDone={(row) => fields.done(row)}
+      rowHolding={fields.holds}
     />
   )
 }

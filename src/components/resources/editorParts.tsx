@@ -83,6 +83,7 @@ export function EditorOpenCard({
   source,
   onDone,
   finishing = false,
+  doneHidden = false,
 }: {
   title: ReactNode
   tags?: ReactNode
@@ -90,6 +91,9 @@ export function EditorOpenCard({
   /** Done, where it does more than close (saves a source field first). */
   onDone?: () => void
   finishing?: boolean
+  /** No Done while a field in it has its own Done and Cancel (one Done
+   *  at a time, the user, Nov 28). */
+  doneHidden?: boolean
   /** A row opened from "Not on the listing yet": "Remove Kosher", a link
    *  under Done (Nov 25: beside it, it read as a second main button, and
    *  "Remove" alone as removing the place), takes what was put in back out
@@ -124,9 +128,11 @@ export function EditorOpenCard({
           {inside}
           {source.line && <RowSourceFoot>{source.line}</RowSourceFoot>}
         </div>
-        <button type="button" disabled={finishing} onClick={onDone ?? onClose} className={`${SUBMIT_PILL} mt-2 w-full`}>
-          {finishing ? 'Saving…' : 'Done'}
-        </button>
+        {!doneHidden && (
+          <button type="button" disabled={finishing} onClick={onDone ?? onClose} className={`${SUBMIT_PILL} mt-2 w-full`}>
+            {finishing ? 'Saving…' : 'Done'}
+          </button>
+        )}
         {remove}
       </div>
     )
@@ -134,9 +140,11 @@ export function EditorOpenCard({
   return (
     <div ref={cardRef} data-testid={testId} className={`scroll-my-4 ${card}`}>
       {inside}
-      <button type="button" disabled={finishing} onClick={onDone ?? onClose} className="h-11 w-full cursor-pointer rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary">
-        {finishing ? 'Saving…' : 'Done'}
-      </button>
+      {!doneHidden && (
+        <button type="button" disabled={finishing} onClick={onDone ?? onClose} className="h-11 w-full cursor-pointer rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary">
+          {finishing ? 'Saving…' : 'Done'}
+        </button>
+      )}
       {remove}
     </div>
   )
