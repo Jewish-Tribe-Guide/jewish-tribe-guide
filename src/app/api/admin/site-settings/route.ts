@@ -3,8 +3,8 @@ import { adminRead, adminWrite } from '@/lib/adminRoute'
 import { revalidatePath } from 'next/cache'
 import { routes } from '@/lib/routes'
 import { filesInRow, removeLaterIfUnused } from '@/lib/storedFiles'
-import { MissingMapPhotoColumnError, MissingRightNowColumnError, MissingTodayColumnsError, getSiteSettingsUncached, toBeforeCandleItems, toRightNowCategories, updateSiteSettings } from '@/lib/siteSettingsStore'
-import { MAX_BEFORE_CANDLE_ITEMS, MAX_RIGHT_NOW, MAX_MOBILE_TABS, isHomeStyle, isTodayBlockId, type DesktopNavItem, type SiteSettings } from '@/lib/siteSettings'
+import { MissingMapPhotoColumnError, MissingRightNowColumnError, MissingCandleItemsColumnError, getSiteSettingsUncached, toBeforeCandleItems, toRightNowCategories, updateSiteSettings } from '@/lib/siteSettingsStore'
+import { MAX_BEFORE_CANDLE_ITEMS, MAX_RIGHT_NOW, MAX_MOBILE_TABS, type DesktopNavItem, type SiteSettings } from '@/lib/siteSettings'
 
 // Recursive shape check — a 'link' item needs a target, a tab ('more-menu')
 // holds all links or all headings, a heading holds links, nothing goes
@@ -123,9 +123,6 @@ export const PATCH = adminWrite(async (request: Request, { community }) => {
     }
   }
 
-  if (body.homeStyle !== undefined && !isHomeStyle(body.homeStyle)) {
-    return Response.json({ ok: false, errors: ['The home page has to be Classic or Today.'] }, { status: 400 })
-  }
   if (body.beforeCandleItems !== undefined) {
     const items = body.beforeCandleItems
     if (!Array.isArray(items) || items.some((i) => typeof i !== 'string')) {
@@ -146,13 +143,6 @@ export const PATCH = adminWrite(async (request: Request, { community }) => {
     }
     body.rightNowCategories = toRightNowCategories(ids)
   }
-  if (body.todayHidden !== undefined) {
-    const ids = body.todayHidden
-    if (!Array.isArray(ids) || !ids.every(isTodayBlockId)) {
-      return Response.json({ ok: false, errors: ['Only the Today home’s own blocks can be turned off.'] }, { status: 400 })
-    }
-    body.todayHidden = [...new Set(ids)]
-  }
 
   try {
     const before = await filesInRow('site_settings', { community_id: community.slug })
@@ -170,7 +160,7 @@ export const PATCH = adminWrite(async (request: Request, { community }) => {
     revalidatePath(routes.changes(community.slug))
     return Response.json({ ok: true, settings })
   } catch (err) {
-    if (err instanceof MissingTodayColumnsError || err instanceof MissingMapPhotoColumnError || err instanceof MissingRightNowColumnError) {
+    if (err instanceof MissingCandleItemsColumnError || err instanceof MissingMapPhotoColumnError || err instanceof MissingRightNowColumnError) {
       return Response.json({ ok: false, errors: [err.message] }, { status: 409 })
     }
     reportServerError('[admin/site-settings] PATCH failed:', err)

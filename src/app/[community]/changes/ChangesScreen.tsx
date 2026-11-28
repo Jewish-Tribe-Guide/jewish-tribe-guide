@@ -2,16 +2,13 @@
 
 import { useSetTabHeader } from '@/lib/headerVisibility'
 import { useTabLabel } from '@/lib/useTabLabel'
-import Link from 'next/link'
 import ChangeRow from '@/components/changes/ChangeRow'
 import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
 import { useChangeLog } from '@/lib/changesContext'
 import { useCategories } from '@/lib/useCategories'
 import { useNow } from '@/lib/useNow'
-import { routes } from '@/lib/routes'
 import { CHANGES_PAGE_DAYS, changeDay, changeTime, changesWithin, whatChanged, type Change } from '@/lib/whatChanged'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
-import { features } from '@/lib/features'
 import PhotoHeader from '@/components/PhotoHeader'
 import ValidatedRow from '@/components/changes/ValidatedRow'
 import type { NightRow } from '@/lib/validatedNights'
@@ -64,13 +61,6 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
           title and the count under it. */}
       <PhotoHeader eyebrow={count} title="What changed">
         <div data-testid="changes-page">
-          {/* Back to the Today home it was made for; opened from a tab while
-              Today is held back, it's a tab screen like You, with no way back. */}
-          {features.todayHome && (
-            <Link href={routes.home(community.slug)} className="mb-2 block text-[0.9375rem] font-bold text-primary hover:underline">
-              ‹ Today
-            </Link>
-          )}
           <div className="desktop:hidden">
             {/* A phone's title is the header's (useSetTabHeader, the user,
                 Nov 16); this h1 is for a screen reader. */}

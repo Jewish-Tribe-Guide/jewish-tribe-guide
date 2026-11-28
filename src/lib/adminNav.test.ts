@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { adminAreas, adminNavPosition, adminTabs, superAdminTabs, type AdminArea, type AdminTab } from './adminNav'
 
-const features = vi.hoisted(() => ({ todayHome: false }))
+const features = vi.hoisted(() => ({ formsTab: false }))
 vi.mock('./features', () => ({ features }))
 
 // Real bug: the Communities tab used to render for every community's admin,

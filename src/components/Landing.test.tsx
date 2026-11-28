@@ -43,10 +43,6 @@ vi.mock('next/navigation', () => ({
 // into these independent cards, so this preserves that.
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
-// Pinned, not read from features.ts, so these hold on a branch that has the
-// Today home switched back on too.
-const features = vi.hoisted(() => ({ todayHome: false }))
-vi.mock('@/lib/features', () => ({ features }))
 // Recorded, not run: the tests read what the search-miss log was told.
 vi.mock('@/lib/useLogSearchMiss', () => ({ useLogSearchMiss: vi.fn() }))
 // Zmanim come from a network request; each test says what it has. Loading
@@ -128,18 +124,6 @@ function renderLanding(
 }
 
 describe('Landing', () => {
-  // The Today home is held back from the site (features.ts, Oct 13): a
-  // community whose saved setting still says Today (dev's did) gets the
-  // classic home, and the photo band's "Explore by Category".
-  it('the classic home even when the saved home is Today, while Today is held back', () => {
-    renderLanding(undefined, {
-      content: { categories: [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })], settings: { ...SITE_SETTINGS_DEFAULTS, homeStyle: 'today' } },
-    })
-    expect(screen.queryByTestId('today-home')).not.toBeInTheDocument()
-    expect(screen.getByTestId('browse-everything-card')).toBeInTheDocument()
-    expect(screen.getByTestId('home-browse-list')).toBeInTheDocument()
-  })
-
   // The phone home (the user, Oct 17): no headline and no mission at the
   // top, but who keeps the guide right. The title stays as the page's
   // heading, for screen readers and search engines.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categories, categoryWithListings, categoryWithMapPoints, defaultCommunity, previewSettings, serverMarkup, ready, needs } from './helpers'
+import { categories, categoryWithListings, categoryWithMapPoints, defaultCommunity, serverMarkup, ready, needs } from './helpers'
 
 // eruv/zmanim — see FIXED_VIEW_KINDS in src/lib/routes.ts. Kept in sync by
 // hand rather than imported: these are the literal strings the home screen's
@@ -248,12 +248,10 @@ test.describe('URLs', () => {
     needs(eruv, `no eruv-kind category configured for ${community}`)
     if (!eruv) return
 
-    // The classic home screen has the full category index — desktop's
-    // "Browse everything" grid, mobile's own grid inline — so it's where this
-    // tile lives now that there's no separate All Categories page. Asked for
-    // as such: the Today home has no grid on a phone.
-    await previewSettings(page, community, { homeStyle: 'classic' })
-    await page.goto(`/${community}?preview=1`)
+    // The home screen has the full category index — desktop's "Browse
+    // everything" grid, mobile's own grid inline — so it's where this tile
+    // lives now that there's no separate All Categories page.
+    await page.goto(`/${community}`)
     await ready(page)
     // Desktop's grid caps at a handful of tiles behind a trailing "All
     // categories" tile (see CategoryTileRow) — a low-listing-count category like eruv

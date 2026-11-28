@@ -249,58 +249,45 @@ describe('the Today home settings', () => {
     return writeBuilder
   }
 
-  it('reads as the classic home and the starting items on a row from before 067', async () => {
+  it('reads the starting items on a row from before 067', async () => {
     mockFrom.mockReturnValue(chainable({ data: rawRow, error: null }))
     const settings = await getSiteSettingsUncached('philly')
-    expect(settings.homeStyle).toBe('classic')
     expect(settings.beforeCandleItems).toEqual(['Challah', 'Wine', 'Chicken'])
   })
 
   it('reads what an admin saved, tidied: no blanks or repeats, at most six', async () => {
     mockFrom.mockReturnValue(
       chainable({
-        data: { ...rawRow, home_style: 'today', before_candle_items: [' Challah', 'challah', '', 'Wine', 'Grape juice', 'Fish', 'Chicken', 'Cake', 'Kugel'] },
+        data: { ...rawRow, before_candle_items: [' Challah', 'challah', '', 'Wine', 'Grape juice', 'Fish', 'Chicken', 'Cake', 'Kugel'] },
         error: null,
       }),
     )
     const settings = await getSiteSettingsUncached('philly')
-    expect(settings.homeStyle).toBe('today')
     expect(settings.beforeCandleItems).toEqual(['Challah', 'Wine', 'Grape juice', 'Fish', 'Chicken', 'Cake'])
   })
 
-  it('the Today blocks turned off: known ones only, once each; none before 067', async () => {
-    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, today_hidden: ['openNow', 'openNow', 'weather', 7, 'pinned'] }, error: null }))
-    expect((await getSiteSettingsUncached('philly')).todayHidden).toEqual(['openNow', 'pinned'])
-    mockFrom.mockReturnValue(chainable({ data: rawRow, error: null }))
-    expect((await getSiteSettingsUncached('philly')).todayHidden).toEqual([])
-  })
-
-  it('an unknown style reads as classic', async () => {
-    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, home_style: 'fancy' }, error: null }))
-    expect((await getSiteSettingsUncached('philly')).homeStyle).toBe('classic')
-  })
-
-  it('a save that doesn’t change them leaves both columns out', async () => {
-    const write = saveWith(rawRow)
-    await updateSiteSettings('philly', { heroTitle: 'New Hero', homeStyle: 'classic' })
+  // The Today home's columns (home_style, today_hidden) stay in the
+  // database, unread and never written, since it was removed (Nov 28).
+  it('a save that doesn’t change the items leaves their column out, and never writes Today’s', async () => {
+    const write = saveWith({ ...rawRow, home_style: 'today', today_hidden: ['openNow'] })
+    await updateSiteSettings('philly', { heroTitle: 'New Hero' })
     const written = (write.upsert as ReturnType<typeof vi.fn>).mock.calls[0][0]
     expect(written).not.toHaveProperty('home_style')
     expect(written).not.toHaveProperty('before_candle_items')
     expect(written).not.toHaveProperty('today_hidden')
   })
 
-  it('a save that changes them writes them', async () => {
+  it('a save that changes the items writes them', async () => {
     const write = saveWith(rawRow)
-    await updateSiteSettings('philly', { homeStyle: 'today', beforeCandleItems: ['Challah'], todayHidden: ['openNow'] })
-    expect(write.upsert).toHaveBeenCalledWith(expect.objectContaining({ home_style: 'today', before_candle_items: ['Challah'], today_hidden: ['openNow'] }), { onConflict: 'community_id' })
+    await updateSiteSettings('philly', { beforeCandleItems: ['Challah'] })
+    expect(write.upsert).toHaveBeenCalledWith(expect.objectContaining({ before_candle_items: ['Challah'] }), { onConflict: 'community_id' })
   })
 
-  it('changing them before 067 says what’s missing', async () => {
-    saveWith(rawRow, { data: null, error: { message: 'column "home_style" of relation "site_settings" does not exist' } })
-    await expect(updateSiteSettings('philly', { homeStyle: 'today' })).rejects.toThrow('isn’t set up on this site yet')
-    saveWith(rawRow, { data: null, error: { message: 'column "today_hidden" of relation "site_settings" does not exist' } })
-    await expect(updateSiteSettings('philly', { todayHidden: ['pinned'] })).rejects.toThrow('isn’t set up on this site yet')
+  it('changing the items before 067 says what’s missing', async () => {
+    saveWith(rawRow, { data: null, error: { message: 'column "before_candle_items" of relation "site_settings" does not exist' } })
+    await expect(updateSiteSettings('philly', { beforeCandleItems: ['Challah'] })).rejects.toThrow('Shabbos shopping’s items aren’t set up on this site yet.')
   })
+
 })
 
 describe('the map card photo (migration 095)', () => {

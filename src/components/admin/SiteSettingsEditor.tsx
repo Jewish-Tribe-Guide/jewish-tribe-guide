@@ -20,10 +20,9 @@ import { previewUrl, writePreviewDraft } from '@/lib/previewDraft'
 import { PREVIEW_DAY_WORDS, type PreviewDay } from '@/lib/previewDay'
 import SaveBar, { useLeaveGuard } from './SaveBar'
 import { AdminBox, AdminField, AdminPreviewButton, adminInputClass } from './AdminUI'
-import { features } from '@/lib/features'
 import { useIsDesktop } from '@/lib/useIsMobile'
 import ImageUploadField from '@/components/ImageUploadField'
-import { DEFAULT_MOBILE_TABS, MAX_BEFORE_CANDLE_ITEMS, TODAY_BLOCKS } from '@/lib/siteSettings'
+import { DEFAULT_MOBILE_TABS } from '@/lib/siteSettings'
 
 // Site's Home page (the drawing 2sssenojcQzzeHtHAT8gnp): the home page and
 // the header over it, each named by what a visitor sees, with the page itself
@@ -58,25 +57,6 @@ export function countChanges(
 export function changedSettings(saved: SiteSettings, draft: SiteSettings): Partial<SiteSettings> {
   const keys = Object.keys(draft) as (keyof SiteSettings)[]
   return Object.fromEntries(keys.filter((k) => JSON.stringify(saved[k]) !== JSON.stringify(draft[k])).map((k) => [k, draft[k]]))
-}
-
-/** The items as one line, "Challah, Wine, Chicken". What was typed stays
- *  while it still says the same list, so a comma or a space isn't swallowed
- *  mid-word; after an Undo or a save it's the list again. */
-function BeforeCandleItemsInput({ items, onChange }: { items: string[]; onChange: (items: string[]) => void }) {
-  const [typed, setTyped] = useState(items.join(', '))
-  const parsed = (t: string) => t.split(',').map((i) => i.trim()).filter(Boolean).slice(0, MAX_BEFORE_CANDLE_ITEMS)
-  const shown = JSON.stringify(parsed(typed)) === JSON.stringify(items) ? typed : items.join(', ')
-  return (
-    <input
-      value={shown}
-      onChange={(e) => {
-        setTyped(e.target.value)
-        onChange(parsed(e.target.value))
-      }}
-      className={adminInputClass}
-    />
-  )
 }
 
 type CardScreen = 'rightNow' | 'map'
@@ -416,53 +396,6 @@ export default function SiteSettingsEditor({ token }: { token: string }) {
                   </div>
                 </AdminBox>
               </div>
-
-              {/* Held back from the site for now (see features.ts). */}
-              {features.todayHome && (
-                <AdminBox title="Today home">
-                  <div className="flex flex-col gap-4 p-4">
-                    <fieldset data-testid="home-style">
-                      <legend className="sr-only">Home page</legend>
-                      {(
-                        [
-                          ['classic', 'Classic', 'The search, then every category.'],
-                          ['today', 'Today', 'Changes with the day: the next minyan, before candles on Friday, what’s open now.'],
-                        ] as const
-                      ).map(([value, label, help]) => (
-                        <label key={value} className="flex items-start gap-2.5 py-1.5">
-                          <input type="radio" name="home-style" value={value} checked={draft.homeStyle === value} onChange={() => set('homeStyle', value)} className="mt-1" />
-                          <span>
-                            <span className="block text-sm font-medium text-slate-900">{label}</span>
-                            <span className="block text-[0.75rem] text-muted">{help}</span>
-                          </span>
-                        </label>
-                      ))}
-                    </fieldset>
-                    <AdminField label="Before candles looks for">
-                      <BeforeCandleItemsInput items={draft.beforeCandleItems} onChange={(items) => set('beforeCandleItems', items)} />
-                    </AdminField>
-                    <fieldset data-testid="today-blocks">
-                      <legend className="block text-[0.8125rem] font-semibold text-slate-700 mb-1">On the Today home</legend>
-                      {TODAY_BLOCKS.map((block) => (
-                        <label key={block.id} className="flex items-start gap-2.5 py-1">
-                          <input
-                            type="checkbox"
-                            checked={!draft.todayHidden.includes(block.id)}
-                            onChange={(e) =>
-                              set('todayHidden', e.target.checked ? draft.todayHidden.filter((id) => id !== block.id) : [...draft.todayHidden, block.id])
-                            }
-                            className="mt-1"
-                          />
-                          <span>
-                            <span className="block text-sm font-medium text-slate-900">{block.label}</span>
-                            <span className="block text-[0.75rem] text-muted">{block.when}</span>
-                          </span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  </div>
-                </AdminBox>
-              )}
 
               {/* No count beside the title (the user, Nov 4); five at most says so when it's reached. */}
               <div {...spotOn(null)}>

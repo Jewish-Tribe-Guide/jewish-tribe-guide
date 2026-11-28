@@ -3,43 +3,16 @@ import type { CategoryConfig } from '@/lib/categories'
 import { itemsField } from '@/lib/listingView'
 import { listingHas } from '@/lib/itemFilter'
 import { businessClosure, hoursOpenNow } from '@/lib/hours'
-import { haversineMiles, milesText, type LatLng } from '@/lib/geo'
+import { haversineMiles, type LatLng } from '@/lib/geo'
 import { dayInTimezone } from '@/lib/activity'
 import { groupListings } from '@/lib/listGroups'
 import { routes } from '@/lib/routes'
 
-// ── The Today home (step 6) ─────────────────────────────────────────────────
-// The home page that changes with the day, behind SiteSettings.homeStyle.
-// What it says is worked out here, so each kind of day can be tested with a
-// fixed clock.
-
-/** The small line above the title: "Tuesday, Oct 6 · 25 Tishrei · sunset
- *  6:35 PM". Friday and Shabbos say "Shabbos" and leave sunset to the
- *  candles card; so does Yom Tov. The Hebrew date and sunset come with the
- *  zmanim, so until they arrive the line is the date alone. Null before
- *  there's a clock (the server render), so nothing says the wrong day. */
-export function dayLine(now: number | null, timezone: string, zmanim: ZmanimData | null): string | null {
-  if (now === null) return null
-  const at = new Date(now)
-  const weekday = at.toLocaleDateString('en-US', { weekday: 'long', timeZone: timezone })
-  const date = at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: timezone })
-  const shabbos = weekday === 'Saturday'
-  const parts = [`${shabbos ? 'Shabbos' : weekday}, ${date}`]
-  // "25 Tishrei 5787": the year says nothing anyone needs today. Only when
-  // the zmanim are today's: a cached copy from yesterday would be a day off.
-  const hebrew = zmanim && zmanimAreFor(zmanim, at, timezone) ? zmanim.hebrewDate.replace(/\s+\d{4}$/, '') : ''
-  if (hebrew) parts.push(hebrew)
-  const ordinaryDay = !shabbos && weekday !== 'Friday' && !zmanim?.isYomTov
-  const sunset = zmanim?.dailyZmanim.find((z) => z.label === 'Sunset')?.time
-  if (hebrew && ordinaryDay && sunset) parts.push(`sunset ${sunset}`)
-  return parts.join(' · ')
-}
-
-/** Whether these zmanim are for the day it is: their weekday matches. */
-function zmanimAreFor(zmanim: ZmanimData, at: Date, timezone: string): boolean {
-  const weekday = at.toLocaleDateString('en-US', { weekday: 'short', timeZone: timezone })
-  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][zmanim.dayOfWeek] === weekday
-}
+// ── The home's answers for the day ─────────────────────────────────────────
+// Written for the Today home (step 6, removed Nov 28); what's left is the
+// home's: where Shabbos stands (Right now, the candles card), Shabbos
+// shopping, and Browse's lines. Worked out here, so each kind of day can be
+// tested with a fixed clock.
 
 // ── Shabbos and Yom Tov ─────────────────────────────────────────────────────
 
@@ -166,30 +139,6 @@ export function beforeCandles(
 export function candleItemHref(communitySlug: string, row: CandleItemRow): string {
   const p = new URLSearchParams({ openNow: '1', [`has_${row.fieldKey}`]: row.item })
   return `${routes.slug(communitySlug, row.category.id)}?${p}`
-}
-
-/** "10 stores open · closest 0.2 mi"; "1 store open · 0.4 mi". */
-export function candleItemLine(row: CandleItemRow): string {
-  const count = `${row.stores} ${row.stores === 1 ? 'store' : 'stores'} open`
-  if (row.closest == null) return count
-  return `${count} · ${row.stores === 1 ? '' : 'closest '}${milesText(row.closest)}`
-}
-
-/** "Challah, wine and chicken": the first capitalised, as a list reads. */
-export function itemList(items: readonly string[]): string {
-  const said = items.map((i, n) => (n === 0 ? i : i.toLowerCase()))
-  return said.length <= 1 ? (said[0] ?? '') : `${said.slice(0, -1).join(', ')} and ${said.at(-1)}`
-}
-
-// ── Open now ────────────────────────────────────────────────────────────────
-
-/** What the open-now block is called at this time of day: the meal people
- *  are looking for. Late at night it's just what's open. */
-export function openNowTitle(minutes: number): string {
-  if (minutes >= 5 * 60 && minutes < 11 * 60) return 'Breakfast, open now'
-  if (minutes >= 11 * 60 && minutes < 16 * 60) return 'Lunch, open now'
-  if (minutes >= 16 * 60 && minutes < 22 * 60) return 'Dinner, open now'
-  return 'Open now'
 }
 
 /** A Browse row's second line: what the category's own page says first, its

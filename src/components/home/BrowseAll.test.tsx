@@ -12,9 +12,6 @@ import { clearEruvStatuses } from '@/lib/useEruvStatuses'
 import BrowseAll from './BrowseAll'
 import { placeTime } from '@/test/placeTime'
 
-const features = vi.hoisted(() => ({ todayHome: false }))
-vi.mock('@/lib/features', () => ({ features }))
-
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
   usePathname: () => '/philly/browse',

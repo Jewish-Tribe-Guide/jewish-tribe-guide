@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { defaultCommunity, previewSettings, ready, needs } from './helpers'
+import { defaultCommunity, ready, needs } from './helpers'
 
 // "Explore by Category" (CategoryTileRow, desktop only): photo tiles, five
 // across in two rows (board W7l, Nov 15) — the first 9 cards and an "All categories" tile
@@ -11,9 +11,7 @@ test.describe('home — Browse everything grid', { tag: '@desktop' }, () => {
 
   test('caps at 9 photo tiles, five across in two rows, with "All categories" last; it expands to every tile', async ({ page }) => {
     const community = await defaultCommunity(page)
-    // The classic home's grid, whichever home the admin has chosen.
-    await previewSettings(page, community, { homeStyle: 'classic' })
-    await page.goto(`/${community}?preview=1`)
+    await page.goto(`/${community}`)
     await ready(page)
 
     const card = page.getByTestId('browse-everything-card')

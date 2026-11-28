@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ZmanimData } from '@/types'
-import { beforeCandles, browseLine, candleItemHref, candleItemLine, dayLine, itemList, openNowTitle, shabbosMoment, type CandleItemRow } from './todayHome'
+import { beforeCandles, browseLine, candleItemHref, shabbosMoment, type CandleItemRow } from './todayHome'
+import { milesText } from './geo'
 import { hrefFilters, withFilters } from './searchLands'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from './categories'
@@ -17,39 +18,6 @@ const zmanim = (over: Partial<ZmanimData> = {}) =>
     shabbos: { candleLighting: null, havdalah: null },
     ...over,
   }) as ZmanimData
-
-describe('the day line', () => {
-  it('a weekday: the date, the Hebrew date without the year, and sunset', () => {
-    expect(dayLine(Date.parse('2026-10-06T16:30:00Z'), NY, zmanim())).toBe('Tuesday, Oct 6 · 25 Tishrei · sunset 6:35 PM')
-  })
-
-  it('Friday leaves sunset to the candles card', () => {
-    expect(dayLine(Date.parse('2026-10-09T17:30:00Z'), NY, zmanim({ hebrewDate: '28 Tishrei 5787', dayOfWeek: 5, isFriday: true }))).toBe('Friday, Oct 9 · 28 Tishrei')
-  })
-
-  it('Saturday is Shabbos', () => {
-    expect(dayLine(Date.parse('2026-10-10T15:00:00Z'), NY, zmanim({ hebrewDate: '29 Tishrei 5787', dayOfWeek: 6, isShabbos: true }))).toBe('Shabbos, Oct 10 · 29 Tishrei')
-  })
-
-  it('Yom Tov leaves sunset out too', () => {
-    expect(dayLine(Date.parse('2026-10-06T16:30:00Z'), NY, zmanim({ isYomTov: true }))).toBe('Tuesday, Oct 6 · 25 Tishrei')
-  })
-
-  it('the community’s day, not the device’s: 12:30 AM Tuesday in New York is Monday in Los Angeles', () => {
-    const at = Date.parse('2026-10-06T04:30:00Z')
-    expect(dayLine(at, NY, null)).toBe('Tuesday, Oct 6')
-    expect(dayLine(at, 'America/Los_Angeles', null)).toBe('Monday, Oct 5')
-  })
-
-  it('before the zmanim arrive, the date alone; yesterday’s zmanim are not used', () => {
-    expect(dayLine(Date.parse('2026-10-06T16:30:00Z'), NY, null)).toBe('Tuesday, Oct 6')
-    expect(dayLine(Date.parse('2026-10-07T16:30:00Z'), NY, zmanim())).toBe('Wednesday, Oct 7')
-  })
-
-  it('nothing before there’s a clock', () => {
-    expect(dayLine(null, NY, zmanim())).toBeNull()
-  })
-})
 
 // This week, as Hebcal gives it for Philadelphia: candles Friday Oct 9 at
 // 6:12 PM, havdalah Saturday at 7:09 PM; and a Yom Tov the next week.
@@ -111,6 +79,12 @@ describe('where the day stands', () => {
     expect(shabbosMoment(null, t('2026-10-09T13:30:00-04:00'), NY).kind).toBe('weekday')
   })
 })
+
+// A row as words, to read the rows (Today's own line formatter, gone with it).
+const candleItemLine = (row: CandleItemRow) => {
+  const count = `${row.stores} ${row.stores === 1 ? 'store' : 'stores'} open`
+  return row.closest == null ? count : `${count} · ${row.stores === 1 ? '' : 'closest '}${milesText(row.closest)}`
+}
 
 describe('before candles', () => {
   const items: CategoryField = { key: 'm', label: 'Items', type: 'tags', showCountInHeader: true }
@@ -221,25 +195,6 @@ describe('before candles', () => {
     expect(missing).toEqual(['Challah'])
   })
 
-  it('one store says its distance plainly; no place, no distance', () => {
-    const row = { item: 'Wine', category: grocery, fieldKey: 'm', stores: 1, closest: 0.4 }
-    expect(candleItemLine(row)).toBe('1 store open · 0.4 mi')
-    expect(candleItemLine({ ...row, stores: 4, closest: null })).toBe('4 stores open')
-  })
-
-  it('the items read as a list', () => {
-    expect(itemList(['Challah', 'Wine', 'Chicken'])).toBe('Challah, wine and chicken')
-    expect(itemList(['Challah'])).toBe('Challah')
-  })
-})
-
-describe('open now', () => {
-  it('is named for the meal', () => {
-    expect(openNowTitle(9 * 60)).toBe('Breakfast, open now')
-    expect(openNowTitle(12 * 60 + 30)).toBe('Lunch, open now')
-    expect(openNowTitle(19 * 60)).toBe('Dinner, open now')
-    expect(openNowTitle(23 * 60)).toBe('Open now')
-  })
 })
 
 describe('a Browse row’s live line: what the category’s own page says first', () => {

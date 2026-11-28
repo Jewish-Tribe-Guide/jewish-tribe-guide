@@ -16,9 +16,8 @@ export const CHANGE_KINDS: readonly ActivityKind[] = ['listing_added', 'listing_
 /** At most this many of Google's updates a day, so a sync can't fill a week. */
 export const GOOGLE_PER_DAY = 2
 
-/** How far back the page goes; the Today block shows the last 7 days. */
+/** How far back the page goes. */
 export const CHANGES_PAGE_DAYS = 30
-export const THIS_WEEK_DAYS = 7
 
 /** One row of the log, with the listing it's about (any status, so a removed
  *  place still has its name). */
@@ -121,16 +120,6 @@ export function whatChanged(rows: readonly ChangeLogRow[], timezone: string, opt
 export function changesWithin(changes: readonly Change[], now: number, days: number): Change[] {
   const since = now - days * 24 * 60 * 60 * 1000
   return changes.filter((c) => Date.parse(c.at) >= since && Date.parse(c.at) <= now)
-}
-
-/** Today's block: the last 7 days' count, and the newest three, one per
- *  place. Null when nothing changed in that time: no block at all. */
-export function thisWeek(changes: readonly Change[], now: number): { total: number; shown: Change[] } | null {
-  const week = changesWithin(changes, now, THIS_WEEK_DAYS)
-  if (week.length === 0) return null
-  const places = new Set<string>()
-  const shown = week.filter((c) => !places.has(c.listing.id) && places.add(c.listing.id)).slice(0, 3)
-  return { total: week.length, shown }
 }
 
 /** About two lines on a phone's This week row: what's said there before
