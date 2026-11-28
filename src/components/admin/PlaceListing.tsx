@@ -558,6 +558,10 @@ export default function PlaceListing({
     // from and when (the user, Nov 26: a newcomer has to see the line is
     // what the sticker is about). Only a green one: Not checked has no
     // source to name.
+    // Editing a source, its line keeps its words and loses its buttons, as
+    // a kosher list's row does (the user, Nov 28): Done and Cancel are the
+    // field's.
+    if (fields.holds(row)) controls.length = 0
     const sticker = failed ? null : stickerOf(source)
     const words = keptWords(said(line), sticker?.tone === 'green' ? sticker.text : null)
     return (
@@ -570,7 +574,7 @@ export default function PlaceListing({
         {specs.change && fields.field(row, specs.change)}
         {specs.start && fields.field(row, specs.start)}
         {specs.add && fields.field(row, specs.add)}
-        {source.also && <SourceWords line={said(source.also)} controls={[...readControl(source.also), ...changeOf('also'), ...removeOf(source.also)]} />}
+        {source.also && <SourceWords line={said(source.also)} controls={fields.holds(row) ? [] : [...readControl(source.also), ...changeOf('also'), ...removeOf(source.also)]} />}
         {specs.also && fields.field(row, specs.also)}
         {row.id === 'minyans:this_week' && !source.job.includes('Email') && emailLine()}
       </div>

@@ -584,6 +584,20 @@ describe('PlacePage', () => {
       expect(posts).toEqual([['/api/admin/watches/hours?job=times', { action: 'stop', resourceId: 'a', id: 'w1' }]])
     })
 
+    // The user, Nov 28: as a kosher list's row does, editing a source hides
+    // its line's buttons; Cancel brings them back.
+    it('editing a source, its line keeps its words and loses Read now and Remove', async () => {
+      await listingPage({ job: withTimes })
+      const user = userEvent.setup()
+      await user.click(screen.getAllByTestId('row-job').find((j) => j.dataset.job === 'Website')!.closest('button')!)
+      await user.click(within(screen.getByTestId('row-source')).getByRole('button', { name: /^Edit\b/ }))
+      expect(screen.getByTestId('source-field')).toBeTruthy()
+      expect(screen.getByTestId('row-source')).toHaveTextContent('kesher.example')
+      expect(screen.queryByTestId('row-source-actions')).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(iconsOn(screen.getByTestId('row-source-actions'))).toEqual(['read', 'edit', 'remove'])
+    })
+
     it('a page removed says Removed; Change and Done start it, and a failed read says so and stays open', async () => {
       const off = { ...shul, off: true }
       await renderPage('a', [place('a', 'Kesher Israel')], (url, init) => {

@@ -328,7 +328,8 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
           // Changing what a line says: the field takes its place (Nov 25:
           // "No minyan times on its website" over the field read as its label).
           if (line.change && fields.isOpen(row, line.change.slot)) return null
-          const controls = lineControls(row, line)
+          // Editing a source, the row's lines lose their buttons (Nov 28).
+          const controls = fields.holds(row) ? [] : lineControls(row, line)
           const said = { ...line, text: line.says ? line.text : fromWords(line.text) }
           const words = i === leadAt ? keptWords(said, kept) : said
           return (
