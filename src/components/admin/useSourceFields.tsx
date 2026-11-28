@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EditorRow } from '@/lib/editorRows'
 import type { Attempt } from './sourceActions'
+import { sourceFieldClass } from './AdminUI'
 
 // ── A source, given in the row itself (board N4, Nov 25) ────────────────────
 // Where a row needs a source, its opened box has a field under the thin
@@ -127,7 +128,7 @@ export function useSourceFields({ account = null }: { account?: string | null } 
           inputMode="url"
           autoCapitalize="none"
           autoCorrect="off"
-          className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none"
+          className={sourceFieldClass}
           data-testid="source-field"
         />
         {(() => {

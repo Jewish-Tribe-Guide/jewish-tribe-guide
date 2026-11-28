@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { NightKindView } from '@/lib/nightKinds'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import { PlusIcon } from '@/components/icons'
-import { AdminGroup, adminInputClass } from './AdminUI'
+import { AdminGroup, sourceFieldClass } from './AdminUI'
 import IconAction from './IconAction'
 import { useAdminApi } from './useAdminApi'
 
@@ -33,13 +33,13 @@ function AddressField({ start, busy, error, onDone, onCancel, done }: { start: s
   const [url, setUrl] = useState(start)
   return (
     <form
-      className="flex flex-col gap-2 px-4 pb-3"
+      className="flex flex-col gap-2 px-4 pb-3 pt-1"
       onSubmit={(e) => {
         e.preventDefault()
         onDone(url.trim())
       }}
     >
-      <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Its address" placeholder="the agency’s list of places" className={adminInputClass} data-testid="kosher-list-field" />
+      <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Its address" placeholder="the agency’s list of places" inputMode="url" autoCapitalize="none" autoCorrect="off" className={sourceFieldClass} data-testid="kosher-list-field" />
       {error && <p className="m-0 text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={busy || !url.trim()} className={`${button} border border-primary bg-primary text-white`}>
