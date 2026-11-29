@@ -109,6 +109,10 @@ work is in `docs/where-things-stand.md`.
   of that part; the newer source wins. Anything else is ignored. The hard
   parts: telling what a source gives whole, and finding the page that has
   it.
+- **Watches is about the watch; Places is about the place** (Nov 29). A
+  watch on the Watches tab is what it is, what it reads, and on or off.
+  Anything about one place (a page not read, a page that failed, what
+  changed) goes on that place in Places, never on the Watches tab.
 - **Watch everything that's out there, cheaply.** Every field needs
   something keeping it current. Google keeps what it owns on a listing
   (`details.googleFields`), and the website watch checks the rest. Address
