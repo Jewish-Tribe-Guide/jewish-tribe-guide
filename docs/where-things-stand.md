@@ -116,6 +116,10 @@ old number can still be looked up. When an item is done, move it to
     tab (docs/how-we-work.md). First check that night's run: Mike's,
     Center City Pretzel, Insomnia, Shlomo's and LUHV all read, and no
     "Ran out of reads".
+    Also that night: Chabad of the Main Line's schedule page and Authentic
+    Kosher Chinese's menu, turned back on in live Nov 29 (the user's OK)
+    now that refused pages are drawn. Read, or "turned away" again (then
+    the site blocks Vercel's servers as well).
     Then (the user, Nov 29): check the places with no watch, or a watch
     turned off. Some may have been given up on because of this false
     "didn't load". Try each one's page with the reader and the browser, and
