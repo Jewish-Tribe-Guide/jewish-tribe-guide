@@ -294,7 +294,7 @@ describe('each job’s latest runs in one query (migration 120)', () => {
     const { available, runs } = await listJobRuns('philly')
     expect(db.rpcCalls).toHaveLength(1)
     expect(db.calls.filter((c) => c.op === 'select')).toHaveLength(0)
-    expect(db.rpcCalls[0]).toMatchObject({ fn: 'latest_job_runs', args: { p_per_job: 3, p_community: 'philly' } })
+    expect(db.rpcCalls[0]).toMatchObject({ fn: 'latest_job_runs', args: { p_per_job: 1, p_community: 'philly' } })
     expect(available).toBe(true)
     expect(runs.watches.map((r) => r.id)).toEqual(['w1'])
     expect(runs['sync-hours'].map((r) => r.id)).toEqual(['s1'])
@@ -307,7 +307,7 @@ describe('each job’s latest runs in one query (migration 120)', () => {
     expect(runs['sync-hours']).toEqual([])
   })
 
-  // The combined jobs read runs Watches, Main dishes and Look again side by
+  // The combined jobs read runs the Watches list and Main dishes side by
   // side; inside its shareReads only an identical GET is read once.
   it('asks the same way whichever jobs a page shows, by GET, so the combined jobs read makes it once', async () => {
     db.rpc = { data: [], error: null }
@@ -336,14 +336,15 @@ describe('each job’s latest runs in one query (migration 120)', () => {
     expect(runs.get('watches')?.map((r) => r.id)).toEqual(['w1'])
   })
 
-  // Nov 29: the screens use a job's latest run and the email its last
-  // three; the 14 the screens read were for a history none of them drew.
-  it('the screens read the three runs the email does, no more, in the same request', async () => {
+  // Nov 29: the screens use only a job's newest run; the email compares
+  // the newest with the two before. The 14 the screens read were for a
+  // history none of them drew.
+  it('the screens read each job’s newest run, the email its last three', async () => {
     db.rpc = { data: [], error: null }
     await listJobRuns('philly')
     await recentJobRuns('philly')
-    expect(db.rpcCalls[0].args.p_per_job).toBe(3)
-    expect(db.rpcCalls[1].args).toEqual(db.rpcCalls[0].args)
+    expect(db.rpcCalls[0].args.p_per_job).toBe(1)
+    expect(db.rpcCalls[1].args.p_per_job).toBe(3)
   })
 
   it('without migration 120, reads a query a job as before', async () => {

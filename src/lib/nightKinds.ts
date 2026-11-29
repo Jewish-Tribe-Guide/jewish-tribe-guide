@@ -399,7 +399,8 @@ export function ranOutText(warning: string | null | undefined): string | null {
 /** Last night's watches run, for what it didn't read (missedLastNight). */
 export type LastNight = { startedAt: string; ranOut: string | null }
 
-/** The newest watches run that finished. */
+/** The newest watches run, once it has finished; null while it's running
+ *  or when it crashed (the screens read only the newest, RUNS_SHOWN). */
 export function lastNight(runs: readonly JobRun[] | undefined): LastNight | null {
   const run = (runs ?? []).find((r) => r.finishedAt)
   return run ? { startedAt: run.startedAt, ranOut: ranOutText(run.warning) } : null

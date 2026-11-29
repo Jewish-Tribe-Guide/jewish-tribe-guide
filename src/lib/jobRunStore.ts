@@ -19,12 +19,17 @@ import { NIGHTLY_JOBS, type JobId, type JobOutcome, type JobRun, type RunKinds }
 /** How long a job's runs are kept. */
 export const KEEP_DAYS = 60
 
-/** How many runs of each job the admin screens get back. The Watches list
- *  and a job's page use the latest (jobHealth), Main dishes the newest
- *  finished one (lastNight), and the nightly email the last three
- *  (jobAlert), so all read three: the same request, which the combined jobs
- *  read makes once (Nov 29; it was 14, for a history no screen shows). */
-export const RUNS_SHOWN = 3
+/** How many runs of each job the admin screens get back: the newest. The
+ *  Watches list and a job's page read it for the job's red note ("Didn’t
+ *  run since…", "Failed") and nothing else; Main dishes for which places
+ *  last night's run didn't reach, which says nothing while a run is still
+ *  going or after one that crashed (Nov 29; it was 14, for a night-by-night
+ *  history no screen showed). */
+export const RUNS_SHOWN = 1
+
+/** How many the nightly email reads: it compares the newest with the two
+ *  before it to say a job broke or works again (jobAlert). */
+export const EMAIL_RUNS = 3
 
 type Row = {
   id: string
@@ -198,7 +203,7 @@ export async function listJobRuns(community?: string, only?: readonly JobId[]): 
  *  None without migration 086. */
 export async function recentJobRuns(community?: string): Promise<Map<JobId, JobRun[]>> {
   const out = new Map<JobId, JobRun[]>()
-  const results = await latestRuns(RUNS_SHOWN, community, false)
+  const results = await latestRuns(EMAIL_RUNS, community, false)
   for (const [i, { data, error }] of results.entries()) {
     if (error) {
       if (runTableMissing(error.message)) return new Map()
