@@ -260,14 +260,11 @@ old number can still be looked up. When an item is done, move it to
     6. Later: retire the Gmail script, after checking nothing else signs
        in with that Gmail.
 87. Settings, a few minutes each (the user will do them, Nov 24):
-    - Sentry: turn on the quota emails, 80% and 100% (Settings →
-      Account → Notifications → Quota);
-    - Vercel: add `SENTRY_API_TOKEN` (the read-only one in
-      `.env.local`) to the live deployment, for Sundays' speed email;
     - Supabase: check the live project's region is US East, near
       Vercel's `iad1`, or every admin read pays the distance;
-    - Sentry: resolve JAVASCRIPT-NEXTJS-12 and -13, both from before
-      fixes now live;
+    - Sentry: JAVASCRIPT-NEXTJS-12 and -13 (N+1) still came in on
+      Nov 28, after PR 442; the likeliest source is the Watches tab's
+      seven job-run reads (`listJobRuns`), one query per job;
     - Main dishes: Read now on the three menus stopped since Nov 4;
     - try the phone home's "+ Add" hiding as you scroll, on a phone.
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
