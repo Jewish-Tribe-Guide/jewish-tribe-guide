@@ -287,8 +287,8 @@ old number can still be looked up. When an item is done, move it to
       events; after a week of `ai_read` rows, work out what a read costs
       and set the read caps from it (the user, Nov 29: "an informed
       decision with numbers instead of a guess");
-    - Main dishes: Read now on the three menus stopped since Nov 4;
-    - try the phone home's "+ Add" hiding as you scroll, on a phone.
+    - Main dishes: Read now on the three menus stopped since Nov 4. (The
+      phone "+ Add" hiding as you scroll: tried on a phone Nov 29, fine.)
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
     Bundt Cakes, Cherry-K there and Keystone-K here.
 35. Magical Sweet Shop's hechsher: call 856-309-1100, or ask Mekor.
