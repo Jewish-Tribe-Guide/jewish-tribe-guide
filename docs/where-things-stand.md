@@ -116,6 +116,10 @@ old number can still be looked up. When an item is done, move it to
     tab (docs/how-we-work.md). First check that night's run: Mike's,
     Center City Pretzel, Insomnia, Shlomo's and LUHV all read, and no
     "Ran out of reads".
+    Then (the user, Nov 29): check the places with no watch, or a watch
+    turned off. Some may have been given up on because of this false
+    "didn't load". Try each one's page with the reader and the browser, and
+    list the ones that read fine, to turn back on.
 
 95. **Kept current: what's left is "later, or not at all"** (agreed Nov
     25). An email from an unknown sender linked by its domain or postal
