@@ -281,18 +281,11 @@ old number can still be looked up. When an item is done, move it to
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase: check the live project's region is US East, near
       Vercel's `iad1`, or every admin read pays the distance;
-    - Run [migration 120](../supabase/migrations/20240101000120_latest_job_runs.sql)
-      on dev and live: the Watches tab (and the nightly email) then
-      read every job's runs in one query, not seven, which is Sentry's
-      N+1 on `GET /api/admin/watches/jobs` (JAVASCRIPT-NEXTJS-12 and
-      -13, still coming in Nov 29 after PR 442). Resolve both in Sentry
-      after a day without new events;
-    - Run [migration 121](../supabase/migrations/20240101000121_ai_read.sql)
-      on dev and live: each nightly AI read is then kept with its tokens
-      (`ai_read`). After a week, work out what a read costs and set the
-      read caps from it (the user, Nov 29: "an informed decision with
-      numbers instead of a guess"); every night 4 pages go unread for
-      want of reads;
+    - Migrations 120 and 121 ran on dev and live (Nov 29). Next: resolve
+      JAVASCRIPT-NEXTJS-12 and -13 in Sentry after a day without new
+      events; after a week of `ai_read` rows, work out what a read costs
+      and set the read caps from it (the user, Nov 29: "an informed
+      decision with numbers instead of a guess");
     - Main dishes: Read now on the three menus stopped since Nov 4;
     - try the phone home's "+ Add" hiding as you scroll, on a phone.
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
