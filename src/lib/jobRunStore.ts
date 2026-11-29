@@ -77,10 +77,26 @@ async function startRun(job: JobId, now: Date, community?: string): Promise<stri
 
 const COLUMNS = 'id, job, started_at, finished_at, ok, summary, warning, error'
 
-/** Each of `jobs`' latest `limit` runs, a query a job: a community's own
- *  and the whole site's when `community` is given. Falls back without the
- *  columns migrations 087 (kinds) and 101 (community_id) add. */
-async function latestRuns(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[] = NIGHTLY_JOBS) {
+type Read = { data: unknown[] | null; error: { message: string } | null }
+
+/** Each of `jobs`' latest `limit` runs, one result a job: a community's own
+ *  and the whole site's when `community` is given. One query, through
+ *  migration 120's latest_job_runs (Nov 29: Sentry's N+1 on the Watches
+ *  tab, seven reads a load); without it, a query a job as before. */
+async function latestRuns(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[] = NIGHTLY_JOBS): Promise<Read[]> {
+  const { data, error } = await getAdminClient().rpc('latest_job_runs', { p_jobs: jobs.map((j) => j.id), p_per_job: limit, p_community: community ?? null })
+  if (!error) {
+    const rows = (data ?? []) as Row[]
+    const newestFirst = (a: Row, b: Row) => b.started_at.localeCompare(a.started_at)
+    return jobs.map((j) => ({ data: rows.filter((r) => r.job === j.id).sort(newestFirst), error: null }))
+  }
+  if (!schemaMissing('latest_job_runs', error.message)) return jobs.map(() => ({ data: null, error }))
+  return latestRunsAJobAtATime(limit, community, withKinds, jobs)
+}
+
+/** Migration 120 not run: each job's runs, a query a job. Falls back
+ *  without the columns migrations 087 (kinds) and 101 (community_id) add. */
+async function latestRunsAJobAtATime(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[]): Promise<Read[]> {
   const read = (kinds: boolean, own: boolean) =>
     Promise.all(
       jobs.map((j) => {
@@ -93,7 +109,7 @@ async function latestRuns(limit: number, community: string | undefined, withKind
   let results = await read(kinds, own)
   if (own && results.some((r) => communityColumnMissing(r.error?.message))) results = await read(kinds, (own = false))
   if (kinds && results.some((r) => kindsColumnMissing(r.error?.message))) results = await read((kinds = false), own)
-  return results
+  return results as Read[]
 }
 
 async function finishRun(id: string, outcome: JobOutcome, now: Date): Promise<void> {

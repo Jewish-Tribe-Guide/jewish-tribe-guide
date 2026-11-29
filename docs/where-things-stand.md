@@ -262,10 +262,12 @@ old number can still be looked up. When an item is done, move it to
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase: check the live project's region is US East, near
       Vercel's `iad1`, or every admin read pays the distance;
-    - Sentry: JAVASCRIPT-NEXTJS-12 and -13 (N+1) still came in on
-      Nov 29, after PR 442. Both are `GET /api/admin/watches/jobs`
-      (sentry:check now says where): the Watches tab's seven job-run
-      reads (`listJobRuns`), one query per job;
+    - Run [migration 120](../supabase/migrations/20240101000120_latest_job_runs.sql)
+      on dev and live: the Watches tab (and the nightly email) then
+      read every job's runs in one query, not seven, which is Sentry's
+      N+1 on `GET /api/admin/watches/jobs` (JAVASCRIPT-NEXTJS-12 and
+      -13, still coming in Nov 29 after PR 442). Resolve both in Sentry
+      after a day without new events;
     - Main dishes: Read now on the three menus stopped since Nov 4;
     - try the phone home's "+ Add" hiding as you scroll, on a phone.
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
