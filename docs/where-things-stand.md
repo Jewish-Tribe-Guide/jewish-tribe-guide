@@ -109,7 +109,11 @@ old number can still be looked up. When an item is done, move it to
 ### Building now
 
 109. **To do: "didn't load" only when a site failed** (OK'd Nov 29, to
-    build after the first nightly run with PR 478's browser fix). To do
+    build Nov 30, after the first nightly run with PR 478's browser fix).
+    Decided Nov 29: no "not read lately" filter or row line in Places, and
+    nothing new in To do. Not reaching a page is the run's problem, shown on
+    the job's Watches line and in the nightly email. Revisit only if
+    "Ran out of reads" or "not reached" survives the fix. To do
     shows "Website didn't load" for a page the run simply didn't reach
     (watchHealth's `stale`, watchPlaces.ts). Only a real failure goes to
     To do; Places already says "not read since …". Nothing on the Watches
