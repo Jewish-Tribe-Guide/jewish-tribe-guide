@@ -12,7 +12,7 @@ const db = vi.hoisted(() => ({
   /** latest_job_runs (migration 120): each call's arguments, and what it
    *  answers. Unset, the function isn't there, as before 120 ran, so the
    *  tests above it read a query a job. */
-  rpcCalls: [] as { fn: string; args: Record<string, unknown> }[],
+  rpcCalls: [] as { fn: string; args: Record<string, unknown>; options?: Record<string, unknown> }[],
   rpc: null as { data: Record<string, unknown>[] | null; error: { message: string } | null } | null,
 }))
 
@@ -35,8 +35,8 @@ function chain(call: Call) {
 
 vi.mock('./supabase/admin', () => ({
   getAdminClient: () => ({
-    rpc: (fn: string, args: Record<string, unknown>) => {
-      db.rpcCalls.push({ fn, args })
+    rpc: (fn: string, args: Record<string, unknown>, options?: Record<string, unknown>) => {
+      db.rpcCalls.push({ fn, args, options })
       return Promise.resolve(db.rpc ?? { data: null, error: NO_FUNCTION })
     },
     from: () => ({
@@ -300,11 +300,32 @@ describe('each job’s latest runs in one query (migration 120)', () => {
     expect(runs['sync-hours'].map((r) => r.id)).toEqual(['s1'])
   })
 
-  it('asks for the jobs the page shows, and sorts each job’s runs newest first', async () => {
-    db.rpc = { data: [run('old', 'watches', '2026-11-20T07:00:00Z'), run('new', 'watches', '2026-11-28T07:00:00Z')], error: null }
+  it('keeps the jobs the page shows, and sorts each job’s runs newest first', async () => {
+    db.rpc = { data: [run('old', 'watches', '2026-11-20T07:00:00Z'), run('new', 'watches', '2026-11-28T07:00:00Z'), run('s1', 'sync-hours', '2026-11-28T06:00:00Z')], error: null }
     const { runs } = await listJobRuns(undefined, ['watches'])
-    expect(db.rpcCalls[0].args).toEqual({ p_jobs: ['watches'], p_per_job: 14, p_community: null })
     expect(runs.watches.map((r) => r.id)).toEqual(['new', 'old'])
+    expect(runs['sync-hours']).toEqual([])
+  })
+
+  // The combined jobs read runs Watches, Main dishes and Look again side by
+  // side; inside its shareReads only an identical GET is read once.
+  it('asks the same way whichever jobs a page shows, by GET, so the combined jobs read makes it once', async () => {
+    db.rpc = { data: [], error: null }
+    await listJobRuns('philly')
+    await listJobRuns('philly', ['watches'])
+    await listJobRuns('philly', ['look-again'])
+    expect(db.rpcCalls).toHaveLength(3)
+    for (const call of db.rpcCalls) {
+      expect(call.args).toEqual(db.rpcCalls[0].args)
+      expect(call.options).toMatchObject({ get: true })
+    }
+    expect(db.rpcCalls[0].args.p_jobs).toEqual(expect.arrayContaining(['watches', 'look-again', 'sync-hours']))
+  })
+
+  it('leaves the community off, rather than sending the word null, for the whole site', async () => {
+    db.rpc = { data: [], error: null }
+    await listJobRuns()
+    expect(db.rpcCalls[0].args.p_community).toBeUndefined()
   })
 
   it('the nightly email reads its last three of each in one query too', async () => {

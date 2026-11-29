@@ -82,9 +82,20 @@ type Read = { data: unknown[] | null; error: { message: string } | null }
 /** Each of `jobs`' latest `limit` runs, one result a job: a community's own
  *  and the whole site's when `community` is given. One query, through
  *  migration 120's latest_job_runs (Nov 29: Sentry's N+1 on the Watches
- *  tab, seven reads a load); without it, a query a job as before. */
+ *  tab, seven reads a load); without it, a query a job as before.
+ *
+ *  It always asks for every job's, then keeps `jobs`', and asks by GET: the
+ *  admin's combined jobs read (/api/admin/watches/jobs) runs the Watches,
+ *  Main dishes and Look again routes side by side, each wanting different
+ *  jobs, and inside its shareReads an identical GET goes to the database
+ *  once (sharedReads.ts). Asked for their own jobs, or by POST (supabase's
+ *  default for a function), they'd be three reads. Every job's 14 runs is
+ *  under a hundred small rows. */
 async function latestRuns(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[] = NIGHTLY_JOBS): Promise<Read[]> {
-  const { data, error } = await getAdminClient().rpc('latest_job_runs', { p_jobs: jobs.map((j) => j.id), p_per_job: limit, p_community: community ?? null })
+  // An undefined argument is left off the address, so the function's own
+  // default (null) applies: a null here would be sent as the word "null".
+  const args = { p_jobs: NIGHTLY_JOBS.map((j) => j.id), p_per_job: limit, p_community: community }
+  const { data, error } = await getAdminClient().rpc('latest_job_runs', args, { get: true })
   if (!error) {
     const rows = (data ?? []) as Row[]
     const newestFirst = (a: Row, b: Row) => b.started_at.localeCompare(a.started_at)
