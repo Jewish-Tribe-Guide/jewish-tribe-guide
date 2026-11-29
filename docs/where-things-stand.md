@@ -279,8 +279,9 @@ old number can still be looked up. When an item is done, move it to
     6. Later: retire the Gmail script, after checking nothing else signs
        in with that Gmail.
 87. Settings, a few minutes each (the user will do them, Nov 24):
-    - Supabase: check the live project's region is US East, near
-      Vercel's `iad1`, or every admin read pays the distance;
+    - Supabase regions checked (Nov 29): live is us-east-1, beside
+      Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
+      a cross-country trip per read; visitors never do. Left as is;
     - Migrations 120 and 121 ran on dev and live (Nov 29). Next: resolve
       JAVASCRIPT-NEXTJS-12 and -13 in Sentry after a day without new
       events; after a week of `ai_read` rows, work out what a read costs
