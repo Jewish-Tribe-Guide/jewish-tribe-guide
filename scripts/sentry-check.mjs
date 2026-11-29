@@ -12,6 +12,8 @@
 // Sentry account. NOT the same as SENTRY_AUTH_TOKEN, which is scoped only
 // for the build's source-map upload and can't read issues (see .env.example).
 
+import { issueLines } from './sentryIssueLines.mjs'
+
 const ORG = process.env.SENTRY_ORG
 const PROJECT = process.env.SENTRY_PROJECT
 const TOKEN = process.env.SENTRY_API_TOKEN
@@ -68,12 +70,7 @@ const issues = await get('issues/', query('is:unresolved environment:production'
 const csp = await get('issues/', query('is:unresolved event.type:csp'))
 
 function list(items) {
-  for (const issue of items) {
-    const seen = issue.count === '1' ? '1 event' : `${issue.count} events`
-    console.log(`  ${issue.shortId}  ${issue.title}`)
-    console.log(`    ${seen} · last seen ${new Date(issue.lastSeen).toLocaleString()}`)
-    console.log(`    ${issue.permalink}\n`)
-  }
+  for (const issue of items) console.log(issueLines(issue).join('\n') + '\n')
 }
 
 if (issues.length === 0) {

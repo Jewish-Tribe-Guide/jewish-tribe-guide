@@ -263,8 +263,9 @@ old number can still be looked up. When an item is done, move it to
     - Supabase: check the live project's region is US East, near
       Vercel's `iad1`, or every admin read pays the distance;
     - Sentry: JAVASCRIPT-NEXTJS-12 and -13 (N+1) still came in on
-      Nov 28, after PR 442; the likeliest source is the Watches tab's
-      seven job-run reads (`listJobRuns`), one query per job;
+      Nov 29, after PR 442. Both are `GET /api/admin/watches/jobs`
+      (sentry:check now says where): the Watches tab's seven job-run
+      reads (`listJobRuns`), one query per job;
     - Main dishes: Read now on the three menus stopped since Nov 4;
     - try the phone home's "+ Add" hiding as you scroll, on a phone.
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
