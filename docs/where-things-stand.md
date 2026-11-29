@@ -64,7 +64,9 @@ old number can still be looked up. When an item is done, move it to
     watches: the same page reads the same way"). Since Nov 25, five
     more general rules from that night's findings (`docs/history.md`,
     "Shul watches: what Nov 25 read wrong").
-86. **After 82: rehearse a second city before inviting anyone.** Pick a
+86. **After 82: rehearse a second city before inviting anyone.**
+    How the watches apply to a new city, and what nothing watches:
+    `docs/watches.md` (Nov 29). Pick a
     real one (Teaneck, Baltimore), paste its real lists into a hidden
     community, and let it run two weeks with no hand-fixing. Count what
     lands in To do, what's wrong and what it costs. Things it will show:

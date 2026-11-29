@@ -1,0 +1,149 @@
+# How the watches work
+
+Written Nov 29 from the code (not from memory), because this was the one
+part of the site that couldn't be explained in a few lines. It says how a
+watch decides where it applies, what each one reads and writes, what
+nothing watches, and which parts would hold up in a city we've never seen.
+File and line references are to the code as of commit `6db98627`.
+
+## The one idea
+
+A watch never looks at a field's **name** or a page's **address**. It
+goes by two things the admin already chose when setting up a category:
+
+1. **A field's type.** Every field is one of: text, phone, long text,
+   number, yes/no, choice, tags, web address, hours, minyanim, photo,
+   contacts (`src/lib/categories.ts:13`).
+2. **A category's kind.** Shuls, Food, Groceries, Mikvahs, Hotels,
+   Hospitals or Plain, picked when the category is made
+   (`src/lib/placeKinds.ts`). A category from before kinds existed takes
+   its kind from its address ("synagogues" is Shuls, "mikveh" is Mikvahs,
+   anything unfamiliar is Plain).
+
+So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
+to a watch **if the field's type is minyanim**. If someone makes it a plain
+text field, nothing watches it. A watch can't read a sentence as times,
+and doesn't try.
+
+The ready-made templates (`src/lib/categoryTemplates.ts`) already give
+every kind the field types its watches look for: a Synagogue gets a
+minyanim field, a Mikvah gets women's, men's and keilim hours, Food gets
+a hechsher and a dish list. A category built from a template is watched
+from the first night. One built from scratch is watched only as far as
+its field types allow.
+
+## Each job: where it applies, what it reads, what it changes
+
+Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
+
+| Job | Applies to | Reads | Keeps current | Set up by |
+| --- | --- | --- | --- | --- |
+| **Basic information** (Google) | Every place matched to Google (has a Google place id) | Google Places, every morning | Name, hours, phone, website, open or closed | Matching on Add, or Find it on Google |
+| **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** shuls, mikvahs and hospitals, which have jobs of their own (`hoursJob.ts:245`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
+| **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
+| **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes only, waiting on Main dishes; nothing is ever taken off | Automatic once the place has a menu link |
+| **Kosher certification** | Categories of kind **Food** (`kosherJob.ts:123`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field (key `kosherCert`), and new places on a list | Code for each list (below) |
+| **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
+| **Bikkur Cholim details** | Categories of kind **Hospitals** | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
+| **Eruv status** | Each eruv | The eruv's status page or emails | Up or down | An admin gives the page or sender |
+| **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
+
+What every job has in common:
+
+- **Read cheaply, read with AI only on a change.** The page's words are
+  fingerprinted each morning for nothing; the AI reads only a page whose
+  words changed (`listingPageWatch.ts`, `menuWatch.ts`). A capped number
+  of AI reads per night; past the cap, the rest wait for the next night.
+- **A person approves every change.** What differs goes to To do as a
+  suggestion; nothing writes to a listing on its own except Google's own
+  fields, which Google keeps.
+- **Agreement dates it.** A page that agrees with the listing stamps
+  "checked <date>, from their website", so a visitor sees it's current.
+- **Each job has one switch.** Off means it reads nothing, and its places
+  show as Not checked in Places.
+
+## What nothing watches, and nothing says so
+
+This is the biggest gap, and it's quiet.
+
+Places' "Not checked" (`src/lib/fieldCoverage.ts`) only knows about a
+fixed set of things that go out of date: **minyan times, hours, phone,
+website, email, hechsher, menu, hospital contacts.** Anything else on a
+listing is neither watched nor counted as unwatched:
+
+- a choice or yes/no field (a shul's mechitza, a hotel's Shabbos
+  elevator, a grocery's "has a bakery"),
+- a grocery's kosher items (a tags field that isn't dishes),
+- a number, a text field, anything on a Plain category,
+- the address (never checked, on purpose).
+
+So if a new community adds a field, the site never says "nothing keeps
+this current". That was a fair choice while every field was one we'd
+thought about, since most such fields rarely change. It stops being safe
+as admins add their own.
+
+## A new community's first night
+
+What a city we've never seen would get, if its admin pastes in shuls,
+food and mikvahs from the templates:
+
+- **Works with no setup:** Google for every place it matches; the website
+  read for what Google lacks; a shul's schedule page searched for from its
+  website; menus once a menu link exists; mikvah pages; Refuah's hospitals
+  (if Refuah covers the city); broken links.
+- **Needs the admin:** eruv pages and senders; shul newsletters (each
+  sender's address); a page the automatic search didn't find.
+- **Doesn't work at all:** kosher lists. Keystone-K, KCL and Mekor each
+  have a reader written for their page, and new places they find are
+  filed into Philly's Food page by its address (`kosherJob.ts:128`).
+  "Add a kosher list" accepts any address, but any list other than those
+  three is only watched for *the page changing*: the admin gets "the page
+  changed", not "this place lost its hechsher".
+- **Unknown:** how well the shul reader does on sites it has never seen.
+  See below.
+
+## How much is general, and how much is Philly
+
+Three layers, from sound to unproven:
+
+**1. Where a watch applies: general.** Field types and kinds, no
+category names, no field names except the hechsher's `kosherCert` and the
+plain `hours` key (which every template uses). A search of the watch code
+for a category address turns up nothing. This part was rebuilt for other
+communities on Nov 22 (item 68).
+
+**2. The sources: some general, some written for Philly.**
+Google, a place's own website, emails, Refuah and broken links work for
+any city. The three kosher lists are code for three Philly agencies. The
+eruv reader is general in shape, but every eruv it has read is Philly's.
+
+**3. How well a page is read: tuned on Philly.**
+The shul times code is where the dated fixes are: about 30 across
+`schedules.ts` and `scheduleUpdate.ts`, more in the mikvah and page
+readers. None names a shul: each turned one site's quirk into a general
+rule ("a date-only line doesn't make a page new", "a week read mid-week is
+compared with the week we hold"). But every rule was learned from about 30
+Philly sites, so they are general in form and untested beyond them. This
+is item 82 (review it as one piece) and item 86 (a second city for two
+weeks).
+
+## What would close the gaps (not decided)
+
+Recommendations only; none is built, and none is on the tracker yet.
+
+1. **Say what nothing keeps current.** Places' "Not checked" should
+   cover every field a person typed, not a fixed list, with a way to mark
+   a field "rarely changes" (a mechitza). Moves the trust line: the admin
+   sees every fact without a source.
+2. **Steer times into the right field.** When an admin makes a field
+   with "time", "minyan" or "davening" in its name on a Shuls category,
+   offer the minyanim type. Small; closes the "Weekday time" case.
+3. **Kosher lists an admin can add.** One general list reader (a page of
+   places and their hechsher, read by the AI on a change and matched by
+   name and address), with the three Philly readers kept as they are, and
+   new places filed into the community's own Food page. Needed before 86.
+4. **Item 82 and 86 as planned.** The review makes the shul rules
+   readable as a short list; the rehearsal shows which ones fail.
+
+The order I'd go in: 2 (an afternoon), 1 (a few days, needs a drawing),
+then 82, then 3 as part of preparing 86.

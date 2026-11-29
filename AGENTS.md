@@ -531,6 +531,12 @@ These were all real gaps at one point and are named in old commit history / memo
 
 **If you close a gap like this, update this section in the same commit** — this file is read as authoritative instructions, so a stale "still missing" claim here is actively worse than no claim at all.
 
+# The watches
+
+`docs/watches.md` says how each watch decides where it applies (field
+types and category kinds, never names), what nothing watches, and what is
+Philly-only. Update it when a job, a source or a coverage rule changes.
+
 # Running the site
 
 `docs/operations.md` lists what watches the live site (uptime, the nightly
