@@ -1,7 +1,6 @@
 import { reportServerError } from '@/lib/serverError'
 import { adminRead, adminWrite, unchanged } from '@/lib/adminRoute'
 import { enforceRateLimit } from '@/lib/rateLimit'
-import { listJobRuns } from '@/lib/jobRunStore'
 import { listEruvimForAdmin, saveStatusRead, updateEruv } from '@/lib/eruvStore'
 import { readEruvPage } from '@/lib/eruvReader'
 import { GoogleJobError, notThisPlace, pickGooglePlace } from '@/lib/googleJobRun'
@@ -10,8 +9,9 @@ import { answerFound, saveStopped } from '@/lib/lookAgainStore'
 import { isFoundPage, type LookKind } from '@/lib/lookAgain'
 
 // GET /api/admin/watches/look-again — Look again's page (lookAgain.ts): all
-//     it tries or has stopped trying, with its last runs. `available` is
-//     false before migration 092. Admin only.
+//     it tries or has stopped trying. `available` is false before
+//     migration 092. Admin only. It reads no runs: the page shows none
+//     (Nov 29), and the Watches list's note comes from the runs route.
 //
 // POST /api/admin/watches/look-again  body: { action, kind, id }
 //     'try'     Read it now: tried at once, as a night would.
@@ -33,8 +33,7 @@ const TRY_LIMIT = { limit: 20, windowSec: 600 }
 
 export const GET = adminRead(async (request: Request, { community }) => {
   try {
-    const [loaded, { runs }] = await Promise.all([loadLookAgain(community.slug), listJobRuns(community.slug, ['look-again'])])
-    return Response.json({ ok: true, ...loaded, runs: runs['look-again'] ?? [] })
+    return Response.json({ ok: true, ...(await loadLookAgain(community.slug)) })
   } catch (err) {
     reportServerError('[admin/watches/look-again] GET failed:', err)
     return Response.json({ ok: false, errors: ['Could not load Look again.'] }, { status: 502 })

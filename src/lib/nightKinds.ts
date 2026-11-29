@@ -1,4 +1,3 @@
-import { dayInTimezone } from './isoDay'
 import { jobHealth, nextRunAt, NIGHTLY_JOBS, type JobId, type NightlyJob, type JobRun, type KindCount, type NightKindId, type RunKinds } from './jobRuns'
 import { watchGroupOf, type ReadsOf } from './watchGroups'
 import { isIgnoredSender, isNewsletterWatch } from './newsletter'
@@ -19,9 +18,9 @@ import type { Validated } from './validatedDuring'
 // rest are all the 3 AM watches run, which stays one job (the user, Oct
 // 24). Last night is worked out from the sources as they are now (each
 // watch's last read, each listing's last Google answer), so a source read
-// again since stops showing as missed. The nights before need what each
-// run read, so each run saves its count per community and kind
-// (job_run.kinds, migration 087). The menus never read are Menus' too:
+// again since stops showing as missed. Each run saves its count per
+// community and kind (job_run.kinds, migration 087); only the latest is
+// shown (the 14-night history no screen drew went Nov 29). The menus never read are Menus' too:
 // the read-menus job reads a few each night (the user, Oct 25). Walks
 // have no line.
 // Since Oct 25 it's "What's tracked" (the user): a line per kind opens to
@@ -126,7 +125,6 @@ export type TrackedSource = { name: string; status: string; bad: boolean; page: 
 /** A kosher list's own watch, for its Stop and Read again: a list isn't
  *  one place's, so it's turned off here (the Kosher page's switch). */
 export type ListSwitch = { id: string; active: boolean; url: string }
-export type KindNight = { date: string; result: string; tone: 'good' | 'bad' | 'none' }
 
 export type NightKindView = {
   id: NightKindId
@@ -141,9 +139,8 @@ export type NightKindView = {
   misses: KindMiss[]
   /** Everything it tracks, what needs a look first. */
   tracked: TrackedSource[]
-  nights: KindNight[]
   /** What goes under Needs fixing: a source wrong two nights running, or
-   *  the whole job not having run. One bad night only shows in `nights`. */
+   *  the whole job not having run. */
   fixes: KindFix[]
   /** Its last run, or a newsletter's last email; null, not yet. */
   lastAt: string | null
@@ -157,7 +154,6 @@ export type NightKindView = {
 export type KindFix = KindMiss & { whole?: boolean }
 
 const ZONE = 'America/New_York'
-const dayKey = (t: number) => dayInTimezone(ZONE, t)
 const dayName = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: ZONE })
 const weekdayOf = (t: number) => new Date(t).toLocaleDateString('en-US', { weekday: 'long', timeZone: ZONE })
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: ZONE })
@@ -167,44 +163,6 @@ function countLine(kind: NightKind, c: KindCount): string {
   const unit = kind.unit ? `${kind.unit} ` : ''
   if (kind.id === 'google' && c.read === c.of) return `${c.of} ${unit}read`
   return `${c.read} of ${c.of} ${unit}read`
-}
-
-/** One night's line from what its run saved. */
-function nightResult(kind: NightKind, community: string, run: JobRun, latest: boolean): Omit<KindNight, 'date'> {
-  if (!run.finishedAt) return latest ? { result: 'Running', tone: 'none' } : { result: 'Started, didn’t finish', tone: 'bad' }
-  if (run.ok === false) return { result: 'Failed', tone: 'bad' }
-  if (!run.kinds) return { result: 'Not counted', tone: 'none' }
-  const c = run.kinds[community]?.[kind.id]
-  if (!c) return { result: 'Nothing to read', tone: 'none' }
-  return { result: kind.id === 'google' && c.read === c.of ? `${c.read} read` : `${c.read} of ${c.of} read`, tone: c.read === c.of ? 'good' : 'bad' }
-}
-
-const byDay = (runs: readonly JobRun[]) => {
-  const days = new Map<string, JobRun>()
-  for (const r of runs) if (!days.has(dayKey(Date.parse(r.startedAt)))) days.set(dayKey(Date.parse(r.startedAt)), r)
-  return days
-}
-
-/** Its last 14 nights, newest first: from the first night recorded, and
- *  today only once it has run. `newMenus`: for Menus, the read-menus
- *  job's runs, a night's first reads said after its count. */
-export function kindNights(kind: NightKind, community: string, runs: readonly JobRun[], now: number, newMenus: readonly JobRun[] = []): KindNight[] {
-  if (!runs.length) return []
-  const days = byDay(runs)
-  const firstReads = byDay(newMenus)
-  const first = dayKey(Date.parse(runs[runs.length - 1].startedAt))
-  const nights: KindNight[] = []
-  for (let i = 0; i < 14; i++) {
-    const t = now - i * 86_400_000
-    const key = dayKey(t)
-    if (key < first) break
-    const run = days.get(key)
-    if (!run && i === 0) continue
-    const night = run ? nightResult(kind, community, run, run === runs[0]) : { result: 'Didn’t run', tone: 'bad' as const }
-    const read = firstReads.get(key)?.kinds?.[community]?.menus?.read
-    nights.push({ date: dayName(t), ...night, ...(read && /read$/.test(night.result) ? { result: `${night.result} · ${read} new ${read === 1 ? 'menu' : 'menus'} read` } : {}) })
-  }
-  return nights
 }
 
 /** A watch's name on the tab, its place's: "Menu · Say She Ate", "Beth
@@ -390,7 +348,6 @@ function newsletterView(kind: NightKind, watches: readonly Watch[], listings?: L
     trouble,
     misses: tracked.filter((t) => t.bad).map((t) => ({ name: t.name, why: t.status, page: t.page })),
     tracked,
-    nights: [],
     fixes: tracked.filter((t) => t.bad).map((t) => ({ name: t.name, why: t.status, page: t.page })),
     lastAt: latest ?? null,
     schedule: scheduleLine(null, 0),
@@ -406,7 +363,7 @@ function linksView(kind: NightKind, job: NightlyJob, runs: readonly JobRun[], li
       return { name: `${l.place} · ${l.field}`, status: s.text, bad: s.bad, page: placePath(l.resourceId) }
     })
     .sort(byNeed)
-  const base = { id: kind.id, name: kind.name, about: kind.about, tracked, nights: [], schedule: scheduleLine(job, now) }
+  const base = { id: kind.id, name: kind.name, about: kind.about, tracked, schedule: scheduleLine(job, now) }
   const n = `${links.length} link${links.length === 1 ? '' : 's'}`
   const last = runs[0]
   const health = jobHealth(job, runs, now)
@@ -540,7 +497,7 @@ export function nightKinds(
     if (kind.id === 'links') return linksView(kind, job, own, links, now)
     const last = own[0]
     const tracked = kind.id === 'google' ? trackedGoogle(google) : trackedWatches(kind, watches, kind.id === 'menus' ? unread : [], listings)
-    const base = { id: kind.id, name: kind.name, about: kind.about, tracked, nights: kindNights(kind, community, own, now, kind.id === 'menus' ? (runs['read-menus'] ?? []) : []), schedule: kind.id === 'eruvs' ? scheduleLine(job, now).replace(/^Runs every night/, 'Maps, hotlines and alerts, every night') : scheduleLine(job, now), ...(kind.id === 'eruvs' ? { scheduleMore: 'Status, when someone looks' } : {}) }
+    const base = { id: kind.id, name: kind.name, about: kind.about, tracked, schedule: kind.id === 'eruvs' ? scheduleLine(job, now).replace(/^Runs every night/, 'Maps, hotlines and alerts, every night') : scheduleLine(job, now), ...(kind.id === 'eruvs' ? { scheduleMore: 'Status, when someone looks' } : {}) }
     const health = jobHealth(job, own, now)
     if (!last || health.state === 'never') return { ...base, fixes: [], lastAt: null, when: null, count: 'Not run yet', trouble: null, misses: [] }
     const when = timeOf(last.startedAt)

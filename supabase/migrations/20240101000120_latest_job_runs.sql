@@ -1,8 +1,8 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Each job's latest runs in one query (Nov 29 2026, src/lib/jobRunStore.ts).
 --
--- The admin Watches tab shows the last 14 runs of each of seven jobs, and
--- the nightly email reads the last three of each. "The latest N of each"
+-- The admin Watches tab reads the latest runs of each of seven jobs, and
+-- the nightly email the last three of each. "The latest N of each"
 -- isn't one PostgREST query, so both read the runs a query a job: seven
 -- reads per load, which Sentry flags as an N+1 (JAVASCRIPT-NEXTJS-12 and
 -- -13, both GET /api/admin/watches/jobs).

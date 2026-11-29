@@ -4,7 +4,7 @@ import { NIGHT_KINDS } from './nightKinds'
 import { findWatches, fitsPlaceWatch, isPlaceSourceChoice, isPlaceWatchChoice, listedJobs, placeWatches, placeWatchLine, sourceChoices, sourceLabel, WATCH_JOBS, watchAside, watchJobOf, watchSources, watchState } from './watchList'
 import type { FieldCoverage } from './fieldCoverage'
 
-const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'times', name: '', about: '', when: null, count: '', trouble: null, misses: [], tracked: [], nights: [], fixes: [], lastAt: null, schedule: '', ...over })
+const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'times', name: '', about: '', when: null, count: '', trouble: null, misses: [], tracked: [], fixes: [], lastAt: null, schedule: '', ...over })
 const read = (name: string) => ({ name, status: 'Read', bad: false, page: '' })
 const job = (id: string) => WATCH_JOBS.find((j) => j.id === id)!
 

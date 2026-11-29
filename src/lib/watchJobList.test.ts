@@ -3,7 +3,7 @@ import { makeCategory } from '@/test/providerFixtures'
 import type { NightKindView } from './nightKinds'
 import { jobLists, lastRunWord } from './watchJobList'
 
-const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'google', name: 'Google', about: '', when: null, count: '', trouble: null, misses: [], tracked: [], nights: [], fixes: [], lastAt: null, schedule: '', ...over })
+const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'google', name: 'Google', about: '', when: null, count: '', trouble: null, misses: [], tracked: [], fixes: [], lastAt: null, schedule: '', ...over })
 const tracked = [{ name: 'x', status: '', bad: false, page: '' }]
 const shuls = makeCategory({
   id: 'synagogue',

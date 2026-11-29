@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Nov 23: the page shows Look again's runs only, so it reads only those.
-// It read all seven jobs', which Sentry flagged as an N+1 (seven job_run
-// reads a load).
+// Nov 23: it read all seven jobs' runs, which Sentry flagged as an N+1
+// (seven job_run reads a load), then Look again's only. Nov 29: the page
+// shows no runs at all, so it reads none.
 const m = vi.hoisted(() => ({ getAdminUserForCommunity: vi.fn(), listJobRuns: vi.fn(), loadLookAgain: vi.fn() }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: () => 'philly', resolveCommunity: async () => ({ slug: 'philly' }) }))
@@ -19,9 +19,10 @@ beforeEach(() => {
 })
 
 describe('GET /api/admin/watches/look-again', () => {
-  it('reads Look again’s runs, not every job’s', async () => {
+  it('reads no job runs', async () => {
     const body = await (await GET(new Request('http://x/api/admin/watches/look-again'))).json()
-    expect(m.listJobRuns).toHaveBeenCalledWith('philly', ['look-again'])
-    expect(body.runs).toEqual([{ id: 'r' }])
+    expect(body).toMatchObject({ ok: true, available: true })
+    expect(m.listJobRuns).not.toHaveBeenCalled()
+    expect(body.runs).toBeUndefined()
   })
 })

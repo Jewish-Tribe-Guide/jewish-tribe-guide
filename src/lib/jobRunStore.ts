@@ -19,8 +19,12 @@ import { NIGHTLY_JOBS, type JobId, type JobOutcome, type JobRun, type RunKinds }
 /** How long a job's runs are kept. */
 export const KEEP_DAYS = 60
 
-/** How many runs of each job the tab gets back. */
-export const RUNS_SHOWN = 14
+/** How many runs of each job the admin screens get back. The Watches list
+ *  and a job's page use the latest (jobHealth), Main dishes the newest
+ *  finished one (lastNight), and the nightly email the last three
+ *  (jobAlert), so all read three: the same request, which the combined jobs
+ *  read makes once (Nov 29; it was 14, for a history no screen shows). */
+export const RUNS_SHOWN = 3
 
 type Row = {
   id: string
@@ -194,7 +198,7 @@ export async function listJobRuns(community?: string, only?: readonly JobId[]): 
  *  None without migration 086. */
 export async function recentJobRuns(community?: string): Promise<Map<JobId, JobRun[]>> {
   const out = new Map<JobId, JobRun[]>()
-  const results = await latestRuns(3, community, false)
+  const results = await latestRuns(RUNS_SHOWN, community, false)
   for (const [i, { data, error }] of results.entries()) {
     if (error) {
       if (runTableMissing(error.message)) return new Map()

@@ -100,7 +100,7 @@ describe('recordJobRun', () => {
     expect(finish.filters).toEqual([['eq', 'id', 'run-1']])
   })
 
-  // Oct 25: what it read of each kind, for the Watches tab's last 14 nights.
+  // Oct 25: what it read of each kind, for each kind's line on the Watches tab.
   it('saves what the run read of each kind of source', async () => {
     const kinds = { philly: { eruvs: { of: 5, read: 1 } } }
     await recordJobRun('watches', async () => null, () => ({ ok: true, summary: 'Checked 1 of 5', kinds }), clock())
@@ -294,7 +294,7 @@ describe('each job’s latest runs in one query (migration 120)', () => {
     const { available, runs } = await listJobRuns('philly')
     expect(db.rpcCalls).toHaveLength(1)
     expect(db.calls.filter((c) => c.op === 'select')).toHaveLength(0)
-    expect(db.rpcCalls[0]).toMatchObject({ fn: 'latest_job_runs', args: { p_per_job: 14, p_community: 'philly' } })
+    expect(db.rpcCalls[0]).toMatchObject({ fn: 'latest_job_runs', args: { p_per_job: 3, p_community: 'philly' } })
     expect(available).toBe(true)
     expect(runs.watches.map((r) => r.id)).toEqual(['w1'])
     expect(runs['sync-hours'].map((r) => r.id)).toEqual(['s1'])
@@ -334,6 +334,16 @@ describe('each job’s latest runs in one query (migration 120)', () => {
     expect(db.rpcCalls[0].args).toMatchObject({ p_per_job: 3, p_community: 'philly' })
     expect(db.calls.filter((c) => c.op === 'select')).toHaveLength(0)
     expect(runs.get('watches')?.map((r) => r.id)).toEqual(['w1'])
+  })
+
+  // Nov 29: the screens use a job's latest run and the email its last
+  // three; the 14 the screens read were for a history none of them drew.
+  it('the screens read the three runs the email does, no more, in the same request', async () => {
+    db.rpc = { data: [], error: null }
+    await listJobRuns('philly')
+    await recentJobRuns('philly')
+    expect(db.rpcCalls[0].args.p_per_job).toBe(3)
+    expect(db.rpcCalls[1].args).toEqual(db.rpcCalls[0].args)
   })
 
   it('without migration 120, reads a query a job as before', async () => {

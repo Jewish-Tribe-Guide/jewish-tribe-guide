@@ -63,7 +63,7 @@ afterEach(() => {
 
 describe('LookAgainPage', () => {
   it('one list, each row its kind, why and when, and what it left out', async () => {
-    await renderPage({ available: true, items: ITEMS, leftOut: ['Young Professionals Philly', 'Kosher Deals WhatsApp'], runs: [] })
+    await renderPage({ available: true, items: ITEMS, leftOut: ['Young Professionals Philly', 'Kosher Deals WhatsApp'] })
     expect(screen.getByTestId('look-tonight')).toHaveTextContent(/Tonight, \d{1,2}:00 AM · 2 due/)
     expect(screen.getByTestId('look-tonight')).toHaveTextContent('3 in all')
     const list = screen.getByRole('region', { name: 'Look again' })
@@ -81,7 +81,7 @@ describe('LookAgainPage', () => {
 
   it('narrowed by kind and by name', async () => {
     const user = userEvent.setup()
-    await renderPage({ available: true, items: ITEMS, leftOut: ['Young Professionals Philly'], runs: [] })
+    await renderPage({ available: true, items: ITEMS, leftOut: ['Young Professionals Philly'] })
     await user.click(screen.getByRole('button', { name: /^Kind/ }))
     expect(screen.getAllByRole('menuitemradio').map((o) => o.textContent)).toEqual(['All kinds', 'Eruv status page (1)', 'Menus that couldn’t be read (1)', 'Not on Google (1)'])
     await user.click(screen.getByRole('menuitemradio', { name: /^Menus/ }))
@@ -96,7 +96,7 @@ describe('LookAgainPage', () => {
   })
 
   it('a row opens in place: its last try in full, its next, Read it now and Stop trying', async () => {
-    await renderPage({ available: true, items: ITEMS, leftOut: [], runs: [] }, { found: false, read: false })
+    await renderPage({ available: true, items: ITEMS, leftOut: [] }, { found: false, read: false })
     fireEvent.click(screen.getAllByRole('button', { name: /Shlomo/ })[0])
     const opened = screen.getByTestId('look-opened')
     expect(opened).toHaveTextContent('Last try, Oct 24An online grocery catalog, not a menu of prepared dishes.')
@@ -111,7 +111,7 @@ describe('LookAgainPage', () => {
   })
 
   it('Read it now that finds it says it waits in To do', async () => {
-    await renderPage({ available: true, items: ITEMS, leftOut: [], runs: [] }, { found: true })
+    await renderPage({ available: true, items: ITEMS, leftOut: [] }, { found: true })
     fireEvent.click(screen.getAllByRole('button', { name: /Elkins Park/ })[0])
     await act(async () => fireEvent.click(within(screen.getByTestId('look-opened')).getByRole('button', { name: 'Read it now' })))
     expect(screen.getByRole('status')).toHaveTextContent('Found it. It’s waiting in To do.')
@@ -119,7 +119,7 @@ describe('LookAgainPage', () => {
 
   it('one stopped starts again from Stopped trying', async () => {
     const user = userEvent.setup()
-    await renderPage({ available: true, items: ITEMS, leftOut: [], runs: [] })
+    await renderPage({ available: true, items: ITEMS, leftOut: [] })
     await user.click(screen.getByRole('button', { name: /^Trying/ }))
     await user.click(screen.getByRole('menuitemradio', { name: /^Stopped trying \(1\)/ }))
     fireEvent.click(screen.getByRole('button', { name: /CKids Philly/ }))
@@ -128,7 +128,7 @@ describe('LookAgainPage', () => {
   })
 
   it('before its table, says it isn’t set up', async () => {
-    await renderPage({ available: false, items: [], leftOut: [], runs: [] })
+    await renderPage({ available: false, items: [], leftOut: [] })
     expect(screen.getByText('Look again isn’t set up on this site yet.')).toBeInTheDocument()
   })
 })

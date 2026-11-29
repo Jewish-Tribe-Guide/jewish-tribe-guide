@@ -19,7 +19,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/fetchJson', () => ({ fetchJson: vi.fn(), parseOkJson: vi.fn() }))
 
 const lastNight = new Date(Date.now() - 3_600_000).toISOString()
-const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'times', name: 'Shul times', about: '', when: '3:00 AM', count: '15 of 16 read', trouble: null, misses: [], tracked: [], nights: [], fixes: [], lastAt: lastNight, schedule: 'Runs every night at 3:00 AM', ...over })
+const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'times', name: 'Shul times', about: '', when: '3:00 AM', count: '15 of 16 read', trouble: null, misses: [], tracked: [], fixes: [], lastAt: lastNight, schedule: 'Runs every night at 3:00 AM', ...over })
 const TIMES = view({ tracked: ['Kesher', 'Mekor'].map((name) => ({ name, status: 'Read', bad: false, page: `place/${name}` })) })
 const KOSHER = view({ id: 'kosher', tracked: [
   { name: 'Keystone-K’s list', status: 'Read Nov 27', bad: false, page: '', watch: { id: 'k', active: true, url: 'https://keystone-k.org/list' } },
