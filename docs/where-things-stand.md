@@ -499,6 +499,12 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
+- **A site that refuses the reader is drawn in a browser** (the user, Nov
+  29, dropping Oct's "never a way round a block"). A 401, 403 or 429 on a
+  menu link or a watched listing page is drawn, by the nightly run's rules
+  (nightDraw.ts). Still never: an ordering app, a "prove you're a person"
+  page, a page that isn't there (404, 406, 500). Finding a menu on a website
+  (findMenus) and admin Read now don't draw a refused page yet.
 - **Phone home order:** trust line, search, Right now, tiles. Search stays
   right under the trust line.
 - **Trust line stays two lines** ("Kept up by the community" over "155

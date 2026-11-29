@@ -23,6 +23,7 @@ import {
 import { checkFrom, pageCheck } from '@/lib/listingPageWatch'
 import { samePage } from '@/lib/hoursJob'
 import { pageRenderer } from '@/lib/renderPage'
+import { drawnInTurn } from '@/lib/nightDraw'
 import { itemsField } from '@/lib/listingView'
 import type { Watch, WatchCheck, WatchOutcome } from '@/lib/watches'
 import type { CategoryConfig } from '@/lib/categories'
@@ -38,7 +39,7 @@ import { readAll } from '@/lib/readAll'
  *  `drawUntil`: the time after which no menu page is drawn in a browser
  *  (renderPage.ts): the run's own last start (watchesRun.ts), so a draw
  *  never takes the run past its time. Every page that needs drawing is
- *  drawn before it, one at a time (drawOneAtATime).
+ *  drawn before it, one at a time (nightDraw.ts).
  *  `searches`: how many websites it may search again for a menu whose page
  *  stopped opening (a few pages each, and one of the run's AI reads). */
 export type MenuReadBudget = { aiReads: number; menuReads?: number; drawUntil?: number; searches?: number; compares?: number; timesReads?: number }
@@ -85,26 +86,7 @@ export function newMenuReadBudget(drawUntil?: number): MenuReadBudget {
   return { aiReads: MENU_AI_READS_PER_RUN, searches: MENU_SEARCHES_PER_RUN, compares: LISTING_COMPARES_PER_RUN, timesReads: TIMES_READS_PER_RUN, menuReads: MENU_READS_PER_RUN, ...(drawUntil === undefined ? {} : { drawUntil }) }
 }
 
-// ── Every menu that needs a browser, one at a time (Nov 29) ─────────────────
-// Until Nov 29 a run drew one page a night (MENU_RENDERS_PER_RUN), a limit
-// set on Oct 20 when the run had a minute for every watch. It has five
-// minutes now and ends in about 90 seconds, and Philly's five menus a
-// script draws (Mike's, Center City Pretzel, Insomnia, Shlomo's, LUHV)
-// took turns: each read every fifth night, four unread every night, and
-// after two nights To do showed them as not loading. Measured locally,
-// each drew in 2–5 seconds. Now a run draws every one before drawUntil,
-// one browser at a time: six watches run side by side, and six browsers
-// at once in one function is memory nothing has measured.
-let browserFree: Promise<void> = Promise.resolve()
-
-/** Waits for the run's one browser; the answer frees it. */
-function drawOneAtATime(): Promise<() => void> {
-  let free!: () => void
-  const mine = new Promise<void>((r) => (free = r))
-  const turn = browserFree.then(() => free)
-  browserFree = browserFree.then(() => mine)
-  return turn
-}
+// Pages drawn in a browser: every one before drawUntil, one at a time (nightDraw.ts).
 
 /** Gives every food place its menu watch, on its menu link or else the page
  *  its latest reading found the menu on (menuWatch.ts), and takes away the
@@ -226,38 +208,10 @@ async function readMenuWatch(
   // of time or a read isn't a failure: it's read on a run with room. Nor for want
   // of the browser itself (dev's runner had none, Nov 2): that's ours, and
   // held against the place it put a false "Main dishes didn't load" in To do.
-  let undrawn = false
-  // The run's one browser, while this menu has it (drawOneAtATime).
-  const browser: { free?: () => void } = {}
   const renderer = opts.renderer === undefined ? pageRenderer() : opts.renderer
-  const render: Render | null =
-    renderer?.render
-      ? async (url, trouble) => {
-          if (budget && !opts.full) {
-            const late = () => budget.drawUntil !== undefined && Date.now() > budget.drawUntil
-            if (late()) {
-              undrawn = true
-              return null
-            }
-            // No read left to read it: not drawn, for a run with one.
-            held.from ??= holdMenuRead(budget)
-            if (!held.from) {
-              undrawn = true
-              return null
-            }
-            browser.free ??= await drawOneAtATime()
-            // Waited past the run's last start for its turn: the next night's.
-            if (late()) {
-              undrawn = true
-              return null
-            }
-          }
-          return renderer.render!(url, (t) => {
-            if (t.why === 'no_browser') undrawn = true
-            trouble?.(t)
-          })
-        }
-      : null
+  // No read left to read it: not drawn, for a run with one.
+  const drawing = renderer?.render ? drawnInTurn(renderer.render, budget && !opts.full ? budget : null, () => !!(held.from ??= holdMenuRead(budget!))) : null
+  const render: Render | null = drawing?.render ?? null
   const apiKey = 'apiKey' in opts ? opts.apiKey : process.env.OPENAI_API_KEY
   // Why it couldn't be read, the first reason, for the watch's error.
   const trouble: { t?: Trouble } = {}
@@ -266,12 +220,12 @@ async function readMenuWatch(
   let afterwards = ''
   try {
     source = await readMenuPage(watch.url, { fetchImpl: opts.fetchImpl, render, trouble: (t) => void (trouble.t ??= t) })
-    if (!source && !undrawn) afterwards = await lookElsewhere(watch, listing, category, budget, { apiKey, full: opts.full, fetchImpl: opts.fetchImpl, render })
+    if (!source && !drawing?.state.undrawn) afterwards = await lookElsewhere(watch, listing, category, budget, { apiKey, full: opts.full, fetchImpl: opts.fetchImpl, render })
   } finally {
     await renderer?.close()
-    browser.free?.()
+    drawing?.done()
   }
-  if (!source && undrawn) return { ok: true, filed: 0, skipped: true }
+  if (!source && drawing?.state.undrawn) return { ok: true, filed: 0, skipped: true }
   if (!source) {
     return {
       ok: false,

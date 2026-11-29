@@ -15,9 +15,10 @@ import type { WatchOutcome } from './watches'
  *  ("compatible;"). Not a disguise: the guide's name is in it.
  *
  *  Some shul sites still refuse now and then (a firewall scoring requests:
- *  the same address gave 200 and 406 minutes apart). That is not worked
- *  around: the watch shows as not working, the admin is told, and that
- *  shul's times come from its newsletter or the Add box instead. */
+ *  the same address gave 200 and 406 minutes apart). A refusal (401, 403,
+ *  429) is drawn in a browser since Nov 29 (readListingPage); any other
+ *  answer, Sons of Israel's 406 among them, shows the watch as not working
+ *  and the admin is told. */
 export const WATCH_FETCH_HEADERS: Record<string, string> = {
   'user-agent':
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 PhillyJewishGuide/1.0',

@@ -3,7 +3,9 @@ import { dayInTimezone } from '@/lib/isoDay'
 import { resolveCommunity } from '@/lib/communityStore'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { getResourceRowById, listApprovedResources, normalizeRow } from '@/lib/resourceStore'
-import { fetchPublic, htmlToText, troubleClause, type MenuSource, type Trouble } from '@/lib/menuReader'
+import { fetchPublic, htmlToText, troubleClause, type MenuSource, type Render, type Trouble } from '@/lib/menuReader'
+import { pageRenderer } from '@/lib/renderPage'
+import { drawnInTurn } from '@/lib/nightDraw'
 import { menuHash } from '@/lib/menuWatch'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import type { CommunityPlace } from '@/lib/shulWeekReading'
@@ -100,8 +102,14 @@ export function calendarEmptyNote({ from, to, next }: CalendarEmpty): string {
  *  site's runs to thousands of words, crowding out the times in what the
  *  AI is given, and a new menu item isn't a change to the page.
  *  `pictures`: a shul's page, whose calendar may be posted as pictures. */
-export async function readListingPage(url: string, opts: { timezone: string; fetchImpl?: typeof fetch; now?: number; pictures?: boolean; trouble?: (t: Trouble) => void }): Promise<PageSource | null> {
-  const page = await fetchPublic(url, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS, trouble: opts.trouble })
+export async function readListingPage(url: string, opts: { timezone: string; fetchImpl?: typeof fetch; now?: number; pictures?: boolean; trouble?: (t: Trouble) => void; render?: Render | null }): Promise<PageSource | null> {
+  let refused = false
+  const fetched = await fetchPublic(url, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS, trouble: (t) => ((refused ||= t.why === 'refused'), opts.trouble?.(t)) })
+  // Turned the reader away (401, 403, 429): drawn in a browser when the
+  // caller can, as readMenuPage does (Nov 29). Chabad of the Main Line's
+  // schedule answered the reader 403 and a browser in full.
+  const drawn = !fetched && refused && opts.render ? await opts.render(url, opts.trouble) : null
+  const page = fetched ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
   if (!page) return null
   if (page.type === 'pdf') return { url: page.url, text: null, pdf: page.body }
   const today = dayInTimezone(opts.timezone, opts.now ?? Date.now())
@@ -373,7 +381,7 @@ export function listedAs(listing: DirectoryResource, reads: PageReads): string {
 export async function runListingPageWatch(
   watch: Pick<Watch, 'communityId' | 'url' | 'resourceId' | 'pageHash'> & Partial<Pick<Watch, 'createdBy' | 'lastCheck'>>,
   budget?: MenuReadBudget,
-  opts: { fetchImpl?: typeof fetch; apiKey?: string | undefined; now?: number; full?: boolean } = {},
+  opts: { fetchImpl?: typeof fetch; apiKey?: string | undefined; now?: number; full?: boolean; renderer?: ReturnType<typeof pageRenderer> | null } = {},
 ): Promise<WatchOutcome> {
   if (!watch.resourceId) return { ok: false, error: 'Tie this watch to the listing it keeps current' }
   const row = await getResourceRowById(watch.resourceId, watch.communityId)
@@ -391,7 +399,19 @@ export async function runListingPageWatch(
   // Why it couldn't, when the site said (the user, Oct 23: Shivtei
   // Yeshuron's page read at 8:31 and "couldn't be read" at 10:54).
   let trouble: Trouble | null = null
-  const source = await readListingPage(watch.url, { timezone: where.timezone, fetchImpl: opts.fetchImpl, now: opts.now, pictures: reads.kind === 'times', trouble: (t) => void (trouble ??= t) })
+  // A page that turns the reader away is drawn in a browser: always for
+  // "Check now", by the nightly run's rules for the run (nightDraw.ts).
+  const renderer = opts.renderer === undefined ? pageRenderer() : opts.renderer
+  const drawing = renderer?.render ? drawnInTurn(renderer.render, budget && !opts.full ? budget : null) : null
+  let source: PageSource | null
+  try {
+    source = await readListingPage(watch.url, { timezone: where.timezone, fetchImpl: opts.fetchImpl, now: opts.now, pictures: reads.kind === 'times', trouble: (t) => void (trouble ??= t), render: drawing?.render ?? null })
+  } finally {
+    await renderer?.close()
+    drawing?.done()
+  }
+  // Not drawn for want of time or the browser: not the page's failure.
+  if (!source && drawing?.state.undrawn) return { ok: true, filed: 0, skipped: true }
   if (!source) {
     const why: Trouble | null = trouble
     return {

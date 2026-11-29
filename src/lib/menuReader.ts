@@ -125,8 +125,9 @@ export async function publicUrl(raw: string, resolve: Lookup): Promise<URL | nul
  *  the guide's name in it, taking a PDF or a picture too. It used to say
  *  "compatible; … menu reader", and four food places' sites (Judah, House
  *  of Kosher, Diane's, I Want Moore, Oct 20) refused that and nothing else.
- *  A site that still refuses, or asks a visitor to prove they're a person,
- *  isn't worked around. */
+ *  A site that still refuses is drawn in a browser when the caller can
+ *  (the user, Nov 29, dropping "never a way round a block"); one that asks
+ *  a visitor to prove they're a person is still given up on. */
 export const MENU_FETCH_HEADERS: Record<string, string> = {
   ...WATCH_FETCH_HEADERS,
   accept: 'text/html,application/xhtml+xml,application/pdf;q=0.9,image/webp,image/*;q=0.8,*/*;q=0.5',
@@ -622,8 +623,19 @@ export async function readMenuPage(url: string, opts: Reach = {}): Promise<MenuS
     return null
   }
   if (isPictureAddress(url)) return { url, text: null, pdf: null, pictures: [url] }
-  const page = await fetchPublic(url, opts)
-  if (!page) return null
+  let refused = false
+  const page = await fetchPublic(url, { ...opts, trouble: (t) => ((refused ||= t.why === 'refused'), opts.trouble?.(t)) })
+  if (!page) {
+    // Turned the reader away (401, 403, 429): many sites turn away anything
+    // that isn't a browser, so it's drawn in one when the caller can (Nov
+    // 29). Authentic Kosher Chinese's menu answered the reader 403 and a
+    // browser in full. readListingPage does the same.
+    if (!refused || !opts.render) return null
+    const drawn = await opts.render(url, opts.trouble)
+    const read = drawn && pageAsMenu(drawn, true)
+    if (drawn && !read) opts.trouble?.({ why: 'drawn_empty' })
+    return read
+  }
   if (page.type === 'pdf') return { url: page.url, text: null, pdf: page.body }
   const menu = pageAsMenu(page, true)
   if (menu) return menu

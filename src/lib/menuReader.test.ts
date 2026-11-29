@@ -692,13 +692,21 @@ describe('a page drawn by a script', () => {
     expect(render).toHaveBeenCalledTimes(3)
   })
 
-  it('a menu link with nothing on it is drawn; a site that refuses the reader is never drawn', async () => {
+  it('a menu link with nothing on it is drawn', async () => {
     const render = vi.fn().mockResolvedValue(drawn('https://mikes.example/menu', menuWords))
     expect(await readMenuPage('https://mikes.example/menu', { fetchImpl: vi.fn().mockResolvedValue(page(empty)), resolve: publicDns, render })).toMatchObject({ url: 'https://mikes.example/menu', text: expect.stringContaining('Shawarma') })
-    const refused = vi.fn()
-    expect(await readMenuPage('https://pizza.example/', { fetchImpl: vi.fn().mockResolvedValue(new Response('no', { status: 403 })), resolve: publicDns, render: refused })).toBeNull()
-    expect(await findMenus('https://pizza.example/', { fetchImpl: vi.fn().mockResolvedValue(new Response('no', { status: 403 })), resolve: publicDns, render: refused })).toEqual([])
-    expect(refused).not.toHaveBeenCalled()
+  })
+
+  // Nov 29 (the user: drop "never a way round a block"): Authentic Kosher
+  // Chinese's menu answered the reader 403 and a browser in full.
+  it('a menu link that turns the reader away is drawn; one that isn’t there isn’t', async () => {
+    const render = vi.fn().mockResolvedValue(drawn('https://akchinese.example/', menuWords))
+    const refused = vi.fn().mockResolvedValue(new Response('no', { status: 403 }))
+    expect(await readMenuPage('https://akchinese.example/', { fetchImpl: refused, resolve: publicDns, render })).toMatchObject({ text: expect.stringContaining('Shawarma') })
+    expect(render).toHaveBeenCalledWith('https://akchinese.example/', undefined)
+    const gone = vi.fn()
+    expect(await readMenuPage('https://pizza.example/', { fetchImpl: vi.fn().mockResolvedValue(new Response('no', { status: 404 })), resolve: publicDns, render: gone })).toBeNull()
+    expect(gone).not.toHaveBeenCalled()
   })
 })
 
