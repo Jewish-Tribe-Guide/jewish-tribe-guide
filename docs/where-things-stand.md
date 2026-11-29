@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Nov 25, 2026.
+Last updated: Nov 29, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -271,11 +271,9 @@ old number can still be looked up. When an item is done, move it to
        I read the server name from it for `INBOUND_AUTH_SERVERS`.
     4. Move JCOR's groups.io list and each shul newsletter to the new
        address, one at a time, unsubscribing the Gmail (a list on both
-       is read twice). Done Nov 28: JCOR, BZBI, Kol Tzedek. Left:
-       Mekor, the Shtiebel, Society Hill (Constant Contact). Sons of
-       Israel's watch is off. A sign-up's "confirm" email is forwarded
-       to the admins (PR 471); before that, click it in Resend ›
-       Receiving.
+       is read twice). Done: JCOR, BZBI, Kol Tzedek (Nov 28), Mekor,
+       the Shtiebel, Society Hill (Nov 29). Sons of Israel's watch is
+       off. Next: check each one's first issue arrives and is read once.
     5. Nothing to clear: the site's own address now wins over a saved
        one (Nov 28).
     6. Later: retire the Gmail script, after checking nothing else signs
