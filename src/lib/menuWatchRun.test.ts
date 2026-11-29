@@ -77,6 +77,14 @@ beforeEach(() => {
   m.resources = [row]
 })
 
+// Nov 29: at 8 a night, every night left 4 menus unread (the user raised
+// it to 12, while ai_read gathers what a read costs).
+describe('the menus’ own reads a night', () => {
+  it('are twelve', () => {
+    expect(newMenuReadBudget().menuReads).toBe(12)
+  })
+})
+
 describe('runMenuWatch', () => {
   it('the first read only sets the fingerprint: no AI', async () => {
     const out = await runMenuWatch(watch, undefined, { apiKey: 'k' })

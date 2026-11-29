@@ -46,8 +46,11 @@ export type MenuReadBudget = { aiReads: number; menuReads?: number; renders?: nu
  *  checked last, so on Oct 26 the shul and mikvah pages had spent the
  *  run's reads before any menu that changed got one: 1 of 22 reads was a
  *  menu, and a changed menu waited night after night (Goldie's, since
- *  Oct 22). */
-export const MENU_READS_PER_RUN = 8
+ *  Oct 22). 12 since Nov 29 (the user): at 8, every night of the week
+ *  before left 4 menus unread, which after two nights To do showed as
+ *  not loading. What a read costs is kept since (aiReadLog.ts), to set
+ *  this from numbers. */
+export const MENU_READS_PER_RUN = 12
 
 /** Takes up to `n` AI reads for a menu, its own first (MENU_READS_PER_RUN),
  *  then the run's: how many it got. */

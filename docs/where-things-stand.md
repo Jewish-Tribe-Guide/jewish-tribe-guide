@@ -272,8 +272,8 @@ old number can still be looked up. When an item is done, move it to
       on dev and live: each nightly AI read is then kept with its tokens
       (`ai_read`). After a week, work out what a read costs and set the
       read caps from it (the user, Nov 29: "an informed decision with
-      numbers instead of a guess"); every night 4 pages go unread for
-      want of reads;
+      numbers instead of a guess"). Menus' own reads went from 8 to 12
+      a night meanwhile (Nov 29), since every night left 4 unread;
     - Main dishes: Read now on the three menus stopped since Nov 4;
     - try the phone home's "+ Add" hiding as you scroll, on a phone.
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
