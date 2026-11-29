@@ -1,6 +1,7 @@
 import { formatAnchorRule, parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
 import { datesBetween, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 import { DEFAULT_READER_MODEL } from './readQuestion'
+import { noteAiRead, type ModelUsage } from './aiReadLog'
 import { isGroupLink, linkFromMessage } from './minyanLinks'
 import { isJoinLink } from './calendarFeed'
 import { dateText, type ScheduleDay, type ScheduleMinyan, type SpecialSchedule } from './schedules'
@@ -624,13 +625,15 @@ function fridayOnItsOwn(times: ReadRegularTime[]): void {
 }
 
 async function callReader(messages: unknown[], { apiKey, model, fetchImpl }: { apiKey: string; model: string; fetchImpl: typeof fetch }): Promise<unknown> {
+  const asked = Date.now()
   const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ model, messages, response_format: { type: 'json_object' } }),
     signal: AbortSignal.timeout(45_000),
   })
-  const body = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[] }
+  const body = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[]; usage?: ModelUsage }
+  noteAiRead({ reader: 'schedule', model, ms: Date.now() - asked, ok: res.ok, usage: body.usage })
   if (!res.ok) throw new Error(`Schedule reader: ${res.status}`)
   try {
     return JSON.parse(body.choices?.[0]?.message?.content ?? 'null')

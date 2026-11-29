@@ -6,6 +6,7 @@ import { words } from './ask'
 import { addedItemName, cleanItemName } from './itemMarks'
 import { listedAlready, sameDish } from './dishProposal'
 import { DEFAULT_READER_MODEL } from './readQuestion'
+import { noteAiRead, type ModelUsage } from './aiReadLog'
 import { WATCH_FETCH_HEADERS } from './websiteWatch'
 
 // ── Reading a food place's main dishes off its own menu (agreed Oct 1) ───────
@@ -752,13 +753,15 @@ async function fetchPictures(urls: readonly string[], opts: { fetchImpl?: typeof
 }
 
 async function askModel(source: MenuSource, placeName: string, apiKey: string, model: string, fetchImpl: typeof fetch, listed: readonly string[]): Promise<MenuReading> {
+  const asked = Date.now()
   const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ model, messages: menuMessages(source, placeName, listed), response_format: { type: 'json_object' } }),
     signal: AbortSignal.timeout(45_000),
   })
-  const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] }
+  const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[]; usage?: ModelUsage }
+  noteAiRead({ reader: 'menu', url: source.url ?? null, model, ms: Date.now() - asked, ok: res.ok, usage: body.usage })
   if (!res.ok) throw new Error(`Menu reader: ${res.status} ${body.error?.message ?? ''}`.trim())
   let raw: unknown = null
   try {

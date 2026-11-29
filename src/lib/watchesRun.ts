@@ -39,6 +39,7 @@ import { syncRefuahWatches } from '@/lib/refuahMatchRun'
 import { syncHoursWatches } from '@/lib/hoursJobRun'
 import { syncEruvWebsiteWatches } from '@/lib/eruvWebsiteRun'
 import { orderForRun, runSideBySide, sideBySideKeys } from '@/lib/watchRunOrder'
+import { aiReadsFor } from '@/lib/aiReadLog'
 import { recordJobRun } from '@/lib/jobRunStore'
 import { watchesOutcome, type WatchesRun } from '@/lib/jobRuns'
 import { countWatchKinds } from '@/lib/nightKinds'
@@ -135,7 +136,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
       // A watch that breaks is told of in the nightly email (nightlyEmail.ts).
       // What it found agreeing is kept for Activity (validatedDuring.ts).
       try {
-        const { result, validated: found } = await validatedDuring(() => runAndRecord(watch, undefined, budgetOf(watch.communityId)))
+        const { result, validated: found } = await validatedDuring(() => aiReadsFor(watch.url, () => runAndRecord(watch, undefined, budgetOf(watch.communityId))))
         if (found.length) validated.set(watch.id, found)
         return { id: watch.id, url: watch.url, ...result.outcome }
       } catch (err) {

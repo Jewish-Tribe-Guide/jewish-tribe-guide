@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { noteAiRead } from './aiReadLog'
 
 // The job_run table, faked: what's inserted, updated and pruned, and an
 // error to answer with when a test wants one.
-type Call = { op: 'insert' | 'update' | 'delete' | 'select'; values?: Record<string, unknown>; filters: [string, string, unknown][] }
+type Call = { op: 'insert' | 'update' | 'delete' | 'select'; values?: Record<string, unknown>; filters: [string, string, unknown][]; table?: string }
 const db = vi.hoisted(() => ({
   calls: [] as Call[],
   error: null as { message: string } | null,
@@ -39,9 +40,9 @@ vi.mock('./supabase/admin', () => ({
       db.rpcCalls.push({ fn, args, options })
       return Promise.resolve(db.rpc ?? { data: null, error: NO_FUNCTION })
     },
-    from: () => ({
-      insert: (values: Record<string, unknown>) => {
-        const call: Call = { op: 'insert', values, filters: [] }
+    from: (table: string) => ({
+      insert: (values: Record<string, unknown> | Record<string, unknown>[]) => {
+        const call: Call = Array.isArray(values) ? { op: 'insert', values: { rows: values }, filters: [], table } : { op: 'insert', values, filters: [], table }
         db.calls.push(call)
         return chain(call)
       },
@@ -101,6 +102,17 @@ describe('recordJobRun', () => {
   })
 
   // Oct 25: what it read of each kind, for each kind's line on the Watches tab.
+  // Nov 29: each AI read the run makes is kept with it (ai_read, migration
+  // 121), so the read caps can be set from what a read costs.
+  it('keeps each AI read the run made, with the run', async () => {
+    await recordJobRun('watches', async () => {
+      noteAiRead({ reader: 'menu', url: 'https://grill.example/menu', model: 'm', ms: 900, ok: true, usage: { prompt_tokens: 2500, completion_tokens: 300 } })
+      return null
+    }, () => ({ ok: true, summary: 'Checked 1' }), clock(), 'philly')
+    const kept = db.calls.find((c) => c.table === 'ai_read')
+    expect(kept?.values).toEqual({ rows: [expect.objectContaining({ run_id: 'run-1', job: 'watches', community_id: 'philly', url: 'https://grill.example/menu', input_tokens: 2500, output_tokens: 300 })] })
+  })
+
   it('saves what the run read of each kind of source', async () => {
     const kinds = { philly: { eruvs: { of: 5, read: 1 } } }
     await recordJobRun('watches', async () => null, () => ({ ok: true, summary: 'Checked 1 of 5', kinds }), clock())

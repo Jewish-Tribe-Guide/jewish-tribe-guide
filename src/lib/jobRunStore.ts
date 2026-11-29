@@ -1,4 +1,5 @@
 import { reportServerError } from './serverError'
+import { aiReadsDuring, saveAiReads } from './aiReadLog'
 import { schemaMissing } from './supabase/schemaMissing'
 import { cronHeartbeat } from './cronHeartbeat'
 import { getAdminClient } from './supabase/admin'
@@ -164,7 +165,8 @@ async function recordRun<T>(job: JobId, run: () => Promise<T>, outcome: (result:
   const id = await startRun(job, now(), community).catch((err) => (quietly(`couldn’t save ${job}’s start`)(err), null))
   let result: T
   try {
-    result = await run()
+    // Each AI read it makes is kept with the run (aiReadLog.ts).
+    result = await aiReadsDuring(run, (reads) => saveAiReads(reads, { id, job, community }))
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err)
     reportServerError(`[job ${job}] stopped with an error${community ? ` (${community})` : ''}:`, err)

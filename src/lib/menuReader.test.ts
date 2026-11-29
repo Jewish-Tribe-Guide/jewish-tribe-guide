@@ -1,3 +1,4 @@
+import { aiReadsDuring, type AiRead } from './aiReadLog'
 import { describe, expect, it, vi } from 'vitest'
 import { fetchPublic, publicFetch, findMenu, findMenus, htmlToText, isOrderingApp, isPrivateAddress, MAX_MENU_PAGES, MAX_MENU_PICTURES, menuLinks, menuMessages, menuPages, menuPictures, menuText, readMenu, readMenuPage, readMenus, tidyMenuReading, troubleClause, unreadMenuNote, type MenuSource, type Trouble } from './menuReader'
 
@@ -212,6 +213,15 @@ describe('what the AI said, kept to what holds up', () => {
     expect(user.content).toContain('Chicken or beef SHAWARMA plate')
     const [, pdfUser] = menuMessages({ url: 'u', text: null, pdf: 'JVBERg==' }, 'Judah') as { content: { type: string }[] }[]
     expect(pdfUser.content.map((c) => c.type)).toEqual(['text', 'file'])
+  })
+
+  // Nov 29: a nightly run keeps what each read used (aiReadLog.ts).
+  it('notes the tokens each call used, and the page it read', async () => {
+    const usage = { prompt_tokens: 4200, completion_tokens: 350, prompt_tokens_details: { cached_tokens: 0 } }
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: '{"dishes":[]}' } }], usage }), { status: 200 }))
+    const save = vi.fn(async (_reads: AiRead[]) => {})
+    await aiReadsDuring(() => readMenu(source, 'Judah', { apiKey: 'k', model: 'm', fetchImpl }), save)
+    expect(save.mock.calls[0][0]).toEqual([expect.objectContaining({ reader: 'menu', url: source.url, model: 'm', ok: true, usage })])
   })
 
   it('asks the model, and tidies its answer', async () => {
