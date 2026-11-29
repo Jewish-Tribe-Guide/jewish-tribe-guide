@@ -108,6 +108,15 @@ old number can still be looked up. When an item is done, move it to
 
 ### Building now
 
+109. **To do: "didn't load" only when a site failed** (OK'd Nov 29, to
+    build after the first nightly run with PR 478's browser fix). To do
+    shows "Website didn't load" for a page the run simply didn't reach
+    (watchHealth's `stale`, watchPlaces.ts). Only a real failure goes to
+    To do; Places already says "not read since …". Nothing on the Watches
+    tab (docs/how-we-work.md). First check that night's run: Mike's,
+    Center City Pretzel, Insomnia, Shlomo's and LUHV all read, and no
+    "Ran out of reads".
+
 95. **Kept current: what's left is "later, or not at all"** (agreed Nov
     25). An email from an unknown sender linked by its domain or postal
     address when exactly one place matches, otherwise To do with the guess
