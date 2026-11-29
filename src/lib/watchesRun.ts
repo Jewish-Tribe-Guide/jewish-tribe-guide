@@ -116,7 +116,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
   // Each community its own AI reads (Nov 20): shared, the first community's
   // pages could spend them all and leave another's changed menu unread.
   const budgets = new Map<string, MenuReadBudget>()
-  const budgetOf = (c: string) => budgets.get(c) ?? budgets.set(c, newMenuReadBudget()).get(c)!
+  const budgetOf = (c: string) => budgets.get(c) ?? budgets.set(c, newMenuReadBudget(started + START_NO_WATCH_AFTER_MS)).get(c)!
   // Without them, a listing's page goes by its label (watchGroupOf).
   const listings = await step('reading the listings', failedBefore, loadListings(watches.map((w) => w.communityId)), undefined)
   // What a community turned off isn't read, so it costs nothing (jobOff.ts).

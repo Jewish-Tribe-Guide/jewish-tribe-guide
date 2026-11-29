@@ -35,11 +35,13 @@ import { readAll } from '@/lib/readAll'
 /** How many AI reads this run has left: one object shared by a cron run's
  *  watches, the menus' and the shul and mikvah pages' (listingPageRun.ts)
  *  alike. A run without one ("Check now", one watch) isn't limited.
- *  `renders`: how many menu pages it may draw in a browser (renderPage.ts),
- *  each several seconds of a run that has a minute for every watch.
+ *  `drawUntil`: the time after which no menu page is drawn in a browser
+ *  (renderPage.ts): the run's own last start (watchesRun.ts), so a draw
+ *  never takes the run past its time. Every page that needs drawing is
+ *  drawn before it, one at a time (drawOneAtATime).
  *  `searches`: how many websites it may search again for a menu whose page
  *  stopped opening (a few pages each, and one of the run's AI reads). */
-export type MenuReadBudget = { aiReads: number; menuReads?: number; renders?: number; searches?: number; compares?: number; timesReads?: number }
+export type MenuReadBudget = { aiReads: number; menuReads?: number; drawUntil?: number; searches?: number; compares?: number; timesReads?: number }
 
 /** A menu's own AI reads per cron run, apart from the run's: taken first,
  *  and past them a menu takes from the run's as before. The menus are
@@ -74,15 +76,34 @@ export const LISTING_COMPARES_PER_RUN = 12
  *  night, shown as read (the user: "really misleading"). */
 export const TIMES_READS_PER_RUN = 40
 
-/** Menu pages a cron run may draw in a browser. */
-export const MENU_RENDERS_PER_RUN = 1
-
 /** Websites a cron run may search again. One left for want of budget fails
  *  as it did before, and is searched on a run with room. */
 export const MENU_SEARCHES_PER_RUN = 1
 
-export function newMenuReadBudget(): MenuReadBudget {
-  return { aiReads: MENU_AI_READS_PER_RUN, renders: MENU_RENDERS_PER_RUN, searches: MENU_SEARCHES_PER_RUN, compares: LISTING_COMPARES_PER_RUN, timesReads: TIMES_READS_PER_RUN, menuReads: MENU_READS_PER_RUN }
+/** `drawUntil`: when the run stops starting watches (MenuReadBudget). */
+export function newMenuReadBudget(drawUntil?: number): MenuReadBudget {
+  return { aiReads: MENU_AI_READS_PER_RUN, searches: MENU_SEARCHES_PER_RUN, compares: LISTING_COMPARES_PER_RUN, timesReads: TIMES_READS_PER_RUN, menuReads: MENU_READS_PER_RUN, ...(drawUntil === undefined ? {} : { drawUntil }) }
+}
+
+// ── Every menu that needs a browser, one at a time (Nov 29) ─────────────────
+// Until Nov 29 a run drew one page a night (MENU_RENDERS_PER_RUN), a limit
+// set on Oct 20 when the run had a minute for every watch. It has five
+// minutes now and ends in about 90 seconds, and Philly's five menus a
+// script draws (Mike's, Center City Pretzel, Insomnia, Shlomo's, LUHV)
+// took turns: each read every fifth night, four unread every night, and
+// after two nights To do showed them as not loading. Measured locally,
+// each drew in 2–5 seconds. Now a run draws every one before drawUntil,
+// one browser at a time: six watches run side by side, and six browsers
+// at once in one function is memory nothing has measured.
+let browserFree: Promise<void> = Promise.resolve()
+
+/** Waits for the run's one browser; the answer frees it. */
+function drawOneAtATime(): Promise<() => void> {
+  let free!: () => void
+  const mine = new Promise<void>((r) => (free = r))
+  const turn = browserFree.then(() => free)
+  browserFree = browserFree.then(() => mine)
+  return turn
 }
 
 /** Gives every food place its menu watch, on its menu link or else the page
@@ -201,27 +222,35 @@ async function readMenuWatch(
   if (!category || !keepsMenuLink(category)) return { ok: false, error: 'The place this menu belongs to has no list of dishes' }
 
   // A menu drawn by a script is drawn in a browser: always for "Check now",
-  // within the run's budget for the daily run. One left undrawn for want
-  // of budget isn't a failure: it's read on a run with room. Nor for want
+  // before the run's last start for the daily run. One left undrawn for want
+  // of time or a read isn't a failure: it's read on a run with room. Nor for want
   // of the browser itself (dev's runner had none, Nov 2): that's ours, and
   // held against the place it put a false "Main dishes didn't load" in To do.
   let undrawn = false
+  // The run's one browser, while this menu has it (drawOneAtATime).
+  const browser: { free?: () => void } = {}
   const renderer = opts.renderer === undefined ? pageRenderer() : opts.renderer
   const render: Render | null =
     renderer?.render
       ? async (url, trouble) => {
           if (budget && !opts.full) {
-            if ((budget.renders ?? 0) <= 0) {
+            const late = () => budget.drawUntil !== undefined && Date.now() > budget.drawUntil
+            if (late()) {
               undrawn = true
               return null
             }
-            // No read left to read it: the draw is kept for a menu with one.
+            // No read left to read it: not drawn, for a run with one.
             held.from ??= holdMenuRead(budget)
             if (!held.from) {
               undrawn = true
               return null
             }
-            budget.renders!--
+            browser.free ??= await drawOneAtATime()
+            // Waited past the run's last start for its turn: the next night's.
+            if (late()) {
+              undrawn = true
+              return null
+            }
           }
           return renderer.render!(url, (t) => {
             if (t.why === 'no_browser') undrawn = true
@@ -240,6 +269,7 @@ async function readMenuWatch(
     if (!source && !undrawn) afterwards = await lookElsewhere(watch, listing, category, budget, { apiKey, full: opts.full, fetchImpl: opts.fetchImpl, render })
   } finally {
     await renderer?.close()
+    browser.free?.()
   }
   if (!source && undrawn) return { ok: true, filed: 0, skipped: true }
   if (!source) {

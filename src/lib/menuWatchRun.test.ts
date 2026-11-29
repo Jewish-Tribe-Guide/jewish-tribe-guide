@@ -390,27 +390,54 @@ describe('syncMenuWatches', () => {
 })
 
 // Oct 20: a menu drawn by a script is drawn in a browser (renderPage.ts):
-// always for "Check now", within the budget for the daily run, where one
-// left undrawn isn't a failure (the run has a minute for every watch).
+// always for "Check now". Nov 29: the daily run draws every one before its
+// last start, one browser at a time; one left undrawn isn't a failure.
 describe('a menu drawn by a script', () => {
   const drawnPage = { url: URL_, body: `<p>${'Falafel plate. Shawarma laffa. '.repeat(10)}</p>` }
   // readMenuPage, as the real one: a page with nothing on it is drawn when it can be.
   const nearlyEmpty = async (_url: string, opts: { render?: ((u: string) => Promise<unknown>) | null }) => ((await opts.render?.(URL_)) ? page : null)
   const renderer = () => ({ render: vi.fn(async () => drawnPage), close: vi.fn(async () => {}) })
 
-  it('the daily run draws within its budget, then leaves the rest for a run with room, without failing them', async () => {
+  // Nov 29: one draw a night left Philly's five drawn menus taking turns,
+  // four unread every night.
+  it('the daily run draws every menu that needs it, not one a night', async () => {
     m.readMenuPage.mockImplementation(nearlyEmpty)
-    const budget = newMenuReadBudget()
-    expect(budget.renders).toBe(1)
-    const first = renderer()
-    expect(await runMenuWatch(watch, budget, { apiKey: 'k', renderer: first })).toEqual({ ok: true, filed: 0, pageHash: menuHash(page) })
-    expect(first.render).toHaveBeenCalledTimes(1)
-    expect(first.close).toHaveBeenCalled()
-    expect(budget.renders).toBe(0)
+    const budget = newMenuReadBudget(Date.now() + 60_000)
+    for (let i = 0; i < 5; i++) {
+      const r = renderer()
+      expect(await runMenuWatch(watch, budget, { apiKey: 'k', renderer: r })).toEqual({ ok: true, filed: 0, pageHash: menuHash(page) })
+      expect(r.render).toHaveBeenCalledTimes(1)
+      expect(r.close).toHaveBeenCalled()
+    }
+  })
 
-    const second = renderer()
-    expect(await runMenuWatch(watch, budget, { apiKey: 'k', renderer: second })).toEqual({ ok: true, filed: 0, skipped: true })
-    expect(second.render).not.toHaveBeenCalled()
+  it('draws one at a time: the next waits until the first’s browser is closed', async () => {
+    m.readMenuPage.mockImplementation(nearlyEmpty)
+    const budget = newMenuReadBudget(Date.now() + 60_000)
+    const events: string[] = []
+    let finish!: () => void
+    const slow = {
+      render: vi.fn(async () => (events.push('a draws'), await new Promise<void>((r) => (finish = r)), drawnPage)),
+      close: vi.fn(async () => void events.push('a closed')),
+    }
+    const quick = { render: vi.fn(async () => (events.push('b draws'), drawnPage)), close: vi.fn(async () => {}) }
+    const a = runMenuWatch(watch, budget, { apiKey: 'k', renderer: slow })
+    await vi.waitFor(() => expect(slow.render).toHaveBeenCalled())
+    const b = runMenuWatch({ ...watch, url: 'https://b.example/menu' }, budget, { apiKey: 'k', renderer: quick })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(quick.render).not.toHaveBeenCalled()
+    finish()
+    await Promise.all([a, b])
+    expect(events).toEqual(['a draws', 'a closed', 'b draws'])
+  })
+
+  it('draws none after the run’s last start, and leaves them unread without failing them', async () => {
+    m.readMenuPage.mockImplementation(nearlyEmpty)
+    const budget = newMenuReadBudget(Date.now() - 1)
+    const r = renderer()
+    expect(await runMenuWatch(watch, budget, { apiKey: 'k', renderer: r })).toEqual({ ok: true, filed: 0, skipped: true })
+    expect(r.render).not.toHaveBeenCalled()
+    expect(budget.menuReads).toBe(MENU_READS_PER_RUN)
   })
 
   // Nov 23: a drawn page comes out changed every time, so it always needs
@@ -437,16 +464,15 @@ describe('a menu drawn by a script', () => {
     }
     expect(await runMenuWatch({ ...watch, pageHash: 'old' }, budget, { apiKey: 'k', renderer: drawing })).toMatchObject({ ok: true, filed: 1 })
     expect(other).toEqual({ ok: true, filed: 0, skipped: true })
-    expect(budget).toMatchObject({ menuReads: 0, renders: 0 })
+    expect(budget).toMatchObject({ menuReads: 0 })
   })
 
-  it('doesn’t draw with no read left to read it, and keeps the draw for a menu that has one', async () => {
+  it('doesn’t draw with no read left to read it', async () => {
     m.readMenuPage.mockImplementation(nearlyEmpty)
     const budget = { ...newMenuReadBudget(), aiReads: 0, menuReads: 0 }
     const drawn = renderer()
     expect(await runMenuWatch({ ...watch, pageHash: 'old' }, budget, { apiKey: 'k', renderer: drawn })).toEqual({ ok: true, filed: 0, skipped: true })
     expect(drawn.render).not.toHaveBeenCalled()
-    expect(budget.renders).toBe(1)
   })
 
   it('gives the read back when the drawn menu didn’t need it', async () => {
@@ -454,7 +480,7 @@ describe('a menu drawn by a script', () => {
     const budget = newMenuReadBudget()
     // The first read sets the baseline: nothing for the AI to read.
     expect(await runMenuWatch(watch, budget, { apiKey: 'k', renderer: renderer() })).toEqual({ ok: true, filed: 0, pageHash: menuHash(page) })
-    expect(budget).toMatchObject({ menuReads: MENU_READS_PER_RUN, aiReads: newMenuReadBudget().aiReads, renders: 0 })
+    expect(budget).toMatchObject({ menuReads: MENU_READS_PER_RUN, aiReads: newMenuReadBudget().aiReads })
   })
 
   it('a browser that won’t start leaves the menu unread, not failing: it’s ours, so not the place’s broken check in To do', async () => {
@@ -467,7 +493,7 @@ describe('a menu drawn by a script', () => {
   it('“Check now” always draws; one that still can’t be read is a failure, as before', async () => {
     m.readMenuPage.mockImplementation(nearlyEmpty)
     const drawn = renderer()
-    const out = await runMenuWatch(watch, { aiReads: 0, renders: 0 }, { apiKey: 'k', renderer: drawn, full: true })
+    const out = await runMenuWatch(watch, { aiReads: 0, drawUntil: 0 }, { apiKey: 'k', renderer: drawn, full: true })
     expect(drawn.render).toHaveBeenCalledTimes(1)
     expect(out.ok).toBe(true)
 
