@@ -85,7 +85,7 @@ export function jobLists(categories: readonly Cat[], kinds: readonly NightKindVi
 /** A job waiting for its first night, with nothing to read yet. */
 function blank(id: NightKindId, name: string): NightKindView {
   const kind = NIGHT_KINDS.find((k) => k.id === id)!
-  return { id, name, about: kind.about, when: null, count: 'Not run yet', trouble: null, misses: [], tracked: [], nights: [], fixes: [], lastAt: null, schedule: '' }
+  return { id, name, about: kind.about, when: null, count: 'Not run yet', trouble: null, misses: [], tracked: [], fixes: [], lastAt: null, schedule: '' }
 }
 
 /** What a job's row says of its last run: "Last night", "Yesterday",

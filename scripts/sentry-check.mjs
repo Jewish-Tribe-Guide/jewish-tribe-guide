@@ -12,6 +12,8 @@
 // Sentry account. NOT the same as SENTRY_AUTH_TOKEN, which is scoped only
 // for the build's source-map upload and can't read issues (see .env.example).
 
+import { dropLines, issueLines } from './sentryIssueLines.mjs'
+
 const ORG = process.env.SENTRY_ORG
 const PROJECT = process.env.SENTRY_PROJECT
 const TOKEN = process.env.SENTRY_API_TOKEN
@@ -43,18 +45,14 @@ async function get(path, params) {
 const stats = await get('stats_v2/', [
   ['field', 'sum(quantity)'],
   ['groupBy', 'outcome'],
+  ['groupBy', 'reason'],
   ['category', 'error'],
   ['statsPeriod', '3d'],
   ['interval', '1d'],
 ])
-const dropped = (stats.groups ?? [])
-  .filter((g) => g.by.outcome === 'rate_limited')
-  .reduce((n, g) => n + (g.totals['sum(quantity)'] ?? 0), 0)
-if (dropped > 0) {
-  console.log(`\n  ✗ Sentry dropped ${dropped} event(s) over the quota in the last 3 days.`)
-  console.log('    Errors sent meanwhile were never recorded, so the list below is not the whole story.')
-  console.log('    See Stats in Sentry for what is using the quota.\n')
-}
+const drops = dropLines(stats)
+const dropped = drops.length > 0
+if (dropped) console.log('\n' + drops.join('\n') + '\n')
 
 const query = (q) => [
   ['query', q],
@@ -68,12 +66,7 @@ const issues = await get('issues/', query('is:unresolved environment:production'
 const csp = await get('issues/', query('is:unresolved event.type:csp'))
 
 function list(items) {
-  for (const issue of items) {
-    const seen = issue.count === '1' ? '1 event' : `${issue.count} events`
-    console.log(`  ${issue.shortId}  ${issue.title}`)
-    console.log(`    ${seen} · last seen ${new Date(issue.lastSeen).toLocaleString()}`)
-    console.log(`    ${issue.permalink}\n`)
-  }
+  for (const issue of items) console.log(issueLines(issue).join('\n') + '\n')
 }
 
 if (issues.length === 0) {
@@ -89,4 +82,4 @@ if (csp.length > 0) {
 if (issues.length > 0 || csp.length > 0) {
   console.log('  Investigate and fix what you can alongside the current change — see AGENTS.md.\n')
 }
-process.exit(dropped > 0 ? 1 : 0)
+process.exit(dropped ? 1 : 0)

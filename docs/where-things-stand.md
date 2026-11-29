@@ -108,6 +108,19 @@ old number can still be looked up. When an item is done, move it to
 
 ### Building now
 
+109. **To do: "didn't load" only when a site failed** (OK'd Nov 29, to
+    build after the first nightly run with PR 478's browser fix). To do
+    shows "Website didn't load" for a page the run simply didn't reach
+    (watchHealth's `stale`, watchPlaces.ts). Only a real failure goes to
+    To do; Places already says "not read since …". Nothing on the Watches
+    tab (docs/how-we-work.md). First check that night's run: Mike's,
+    Center City Pretzel, Insomnia, Shlomo's and LUHV all read, and no
+    "Ran out of reads".
+    Then (the user, Nov 29): check the places with no watch, or a watch
+    turned off. Some may have been given up on because of this false
+    "didn't load". Try each one's page with the reader and the browser, and
+    list the ones that read fine, to turn back on.
+
 95. **Kept current: what's left is "later, or not at all"** (agreed Nov
     25). An email from an unknown sender linked by its domain or postal
     address when exactly one place matches, otherwise To do with the guess
@@ -260,14 +273,20 @@ old number can still be looked up. When an item is done, move it to
     6. Later: retire the Gmail script, after checking nothing else signs
        in with that Gmail.
 87. Settings, a few minutes each (the user will do them, Nov 24):
-    - Sentry: turn on the quota emails, 80% and 100% (Settings →
-      Account → Notifications → Quota);
-    - Vercel: add `SENTRY_API_TOKEN` (the read-only one in
-      `.env.local`) to the live deployment, for Sundays' speed email;
     - Supabase: check the live project's region is US East, near
       Vercel's `iad1`, or every admin read pays the distance;
-    - Sentry: resolve JAVASCRIPT-NEXTJS-12 and -13, both from before
-      fixes now live;
+    - Run [migration 120](../supabase/migrations/20240101000120_latest_job_runs.sql)
+      on dev and live: the Watches tab (and the nightly email) then
+      read every job's runs in one query, not seven, which is Sentry's
+      N+1 on `GET /api/admin/watches/jobs` (JAVASCRIPT-NEXTJS-12 and
+      -13, still coming in Nov 29 after PR 442). Resolve both in Sentry
+      after a day without new events;
+    - Run [migration 121](../supabase/migrations/20240101000121_ai_read.sql)
+      on dev and live: each nightly AI read is then kept with its tokens
+      (`ai_read`). After a week, work out what a read costs and set the
+      read caps from it (the user, Nov 29: "an informed decision with
+      numbers instead of a guess"); every night 4 pages go unread for
+      want of reads;
     - Main dishes: Read now on the three menus stopped since Nov 4;
     - try the phone home's "+ Add" hiding as you scroll, on a phone.
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
@@ -480,6 +499,12 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
+- **A site that refuses the reader is drawn in a browser** (the user, Nov
+  29, dropping Oct's "never a way round a block"). A 401, 403 or 429 on a
+  menu link or a watched listing page is drawn, by the nightly run's rules
+  (nightDraw.ts). Still never: an ordering app, a "prove you're a person"
+  page, a page that isn't there (404, 406, 500). Finding a menu on a website
+  (findMenus) and admin Read now don't draw a refused page yet.
 - **Phone home order:** trust line, search, Right now, tiles. Search stays
   right under the trust line.
 - **Trust line stays two lines** ("Kept up by the community" over "155

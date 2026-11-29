@@ -694,6 +694,7 @@ export const COMMUNITY_SCOPED_TABLES = [
   'newsletter_setup',
   'look_again',
   'night_note',
+  'ai_read',
   'job_run',
   'message_read_time',
   'sent_message',

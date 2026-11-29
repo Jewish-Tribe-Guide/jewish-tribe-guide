@@ -1,15 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { noteAiRead } from './aiReadLog'
 
 // The job_run table, faked: what's inserted, updated and pruned, and an
 // error to answer with when a test wants one.
-type Call = { op: 'insert' | 'update' | 'delete' | 'select'; values?: Record<string, unknown>; filters: [string, string, unknown][] }
+type Call = { op: 'insert' | 'update' | 'delete' | 'select'; values?: Record<string, unknown>; filters: [string, string, unknown][]; table?: string }
 const db = vi.hoisted(() => ({
   calls: [] as Call[],
   error: null as { message: string } | null,
   rows: [] as Record<string, unknown>[],
   /** An error for one call alone: a column the table hasn't got. */
   errorFor: null as ((call: Call) => { message: string } | null) | null,
+  /** latest_job_runs (migration 120): each call's arguments, and what it
+   *  answers. Unset, the function isn't there, as before 120 ran, so the
+   *  tests above it read a query a job. */
+  rpcCalls: [] as { fn: string; args: Record<string, unknown>; options?: Record<string, unknown> }[],
+  rpc: null as { data: Record<string, unknown>[] | null; error: { message: string } | null } | null,
 }))
+
+const NO_FUNCTION = { message: 'Could not find the function public.latest_job_runs(p_community, p_jobs, p_per_job) in the schema cache' }
 
 function chain(call: Call) {
   const result = () => ({ data: call.op === 'insert' ? { id: 'run-1' } : db.rows, error: db.errorFor?.(call) ?? db.error })
@@ -28,9 +36,13 @@ function chain(call: Call) {
 
 vi.mock('./supabase/admin', () => ({
   getAdminClient: () => ({
-    from: () => ({
-      insert: (values: Record<string, unknown>) => {
-        const call: Call = { op: 'insert', values, filters: [] }
+    rpc: (fn: string, args: Record<string, unknown>, options?: Record<string, unknown>) => {
+      db.rpcCalls.push({ fn, args, options })
+      return Promise.resolve(db.rpc ?? { data: null, error: NO_FUNCTION })
+    },
+    from: (table: string) => ({
+      insert: (values: Record<string, unknown> | Record<string, unknown>[]) => {
+        const call: Call = Array.isArray(values) ? { op: 'insert', values: { rows: values }, filters: [], table } : { op: 'insert', values, filters: [], table }
         db.calls.push(call)
         return chain(call)
       },
@@ -74,6 +86,8 @@ afterEach(() => {
   db.error = null
   db.errorFor = null
   db.rows = []
+  db.rpcCalls.length = 0
+  db.rpc = null
   vi.restoreAllMocks()
 })
 
@@ -87,7 +101,18 @@ describe('recordJobRun', () => {
     expect(finish.filters).toEqual([['eq', 'id', 'run-1']])
   })
 
-  // Oct 25: what it read of each kind, for the Watches tab's last 14 nights.
+  // Oct 25: what it read of each kind, for each kind's line on the Watches tab.
+  // Nov 29: each AI read the run makes is kept with it (ai_read, migration
+  // 121), so the read caps can be set from what a read costs.
+  it('keeps each AI read the run made, with the run', async () => {
+    await recordJobRun('watches', async () => {
+      noteAiRead({ reader: 'menu', url: 'https://grill.example/menu', model: 'm', ms: 900, ok: true, usage: { prompt_tokens: 2500, completion_tokens: 300 } })
+      return null
+    }, () => ({ ok: true, summary: 'Checked 1' }), clock(), 'philly')
+    const kept = db.calls.find((c) => c.table === 'ai_read')
+    expect(kept?.values).toEqual({ rows: [expect.objectContaining({ run_id: 'run-1', job: 'watches', community_id: 'philly', url: 'https://grill.example/menu', input_tokens: 2500, output_tokens: 300 })] })
+  })
+
   it('saves what the run read of each kind of source', async () => {
     const kinds = { philly: { eruvs: { of: 5, read: 1 } } }
     await recordJobRun('watches', async () => null, () => ({ ok: true, summary: 'Checked 1 of 5', kinds }), clock())
@@ -267,5 +292,85 @@ describe('a community’s runs (migration 101)', () => {
     expect(available).toBe(true)
     expect(runs.watches[0]).toMatchObject({ id: 'r' })
     expect((await recentJobRuns('philly')).get('watches')).toHaveLength(1)
+  })
+})
+
+// Nov 29: Sentry's N+1 on GET /api/admin/watches/jobs. The Watches tab read
+// its seven jobs' runs a query a job; migration 120's latest_job_runs
+// reads them all in one.
+describe('each job’s latest runs in one query (migration 120)', () => {
+  const run = (id: string, job: string, at: string) => ({ id, job, started_at: at, finished_at: null, ok: true, summary: '', warning: null, error: null, kinds: null })
+
+  it('the Watches tab reads every job’s runs in one query, none a job at a time', async () => {
+    db.rpc = { data: [run('w1', 'watches', '2026-11-28T07:00:00Z'), run('s1', 'sync-hours', '2026-11-28T06:00:00Z')], error: null }
+    const { available, runs } = await listJobRuns('philly')
+    expect(db.rpcCalls).toHaveLength(1)
+    expect(db.calls.filter((c) => c.op === 'select')).toHaveLength(0)
+    expect(db.rpcCalls[0]).toMatchObject({ fn: 'latest_job_runs', args: { p_per_job: 1, p_community: 'philly' } })
+    expect(available).toBe(true)
+    expect(runs.watches.map((r) => r.id)).toEqual(['w1'])
+    expect(runs['sync-hours'].map((r) => r.id)).toEqual(['s1'])
+  })
+
+  it('keeps the jobs the page shows, and sorts each job’s runs newest first', async () => {
+    db.rpc = { data: [run('old', 'watches', '2026-11-20T07:00:00Z'), run('new', 'watches', '2026-11-28T07:00:00Z'), run('s1', 'sync-hours', '2026-11-28T06:00:00Z')], error: null }
+    const { runs } = await listJobRuns(undefined, ['watches'])
+    expect(runs.watches.map((r) => r.id)).toEqual(['new', 'old'])
+    expect(runs['sync-hours']).toEqual([])
+  })
+
+  // The combined jobs read runs the Watches list and Main dishes side by
+  // side; inside its shareReads only an identical GET is read once.
+  it('asks the same way whichever jobs a page shows, by GET, so the combined jobs read makes it once', async () => {
+    db.rpc = { data: [], error: null }
+    await listJobRuns('philly')
+    await listJobRuns('philly', ['watches'])
+    await listJobRuns('philly', ['look-again'])
+    expect(db.rpcCalls).toHaveLength(3)
+    for (const call of db.rpcCalls) {
+      expect(call.args).toEqual(db.rpcCalls[0].args)
+      expect(call.options).toMatchObject({ get: true })
+    }
+    expect(db.rpcCalls[0].args.p_jobs).toEqual(expect.arrayContaining(['watches', 'look-again', 'sync-hours']))
+  })
+
+  it('leaves the community off, rather than sending the word null, for the whole site', async () => {
+    db.rpc = { data: [], error: null }
+    await listJobRuns()
+    expect(db.rpcCalls[0].args.p_community).toBeUndefined()
+  })
+
+  it('the nightly email reads its last three of each in one query too', async () => {
+    db.rpc = { data: [run('w1', 'watches', '2026-11-28T07:00:00Z')], error: null }
+    const runs = await recentJobRuns('philly')
+    expect(db.rpcCalls[0].args).toMatchObject({ p_per_job: 3, p_community: 'philly' })
+    expect(db.calls.filter((c) => c.op === 'select')).toHaveLength(0)
+    expect(runs.get('watches')?.map((r) => r.id)).toEqual(['w1'])
+  })
+
+  // Nov 29: the screens use only a job's newest run; the email compares
+  // the newest with the two before. The 14 the screens read were for a
+  // history none of them drew.
+  it('the screens read each job’s newest run, the email its last three', async () => {
+    db.rpc = { data: [], error: null }
+    await listJobRuns('philly')
+    await recentJobRuns('philly')
+    expect(db.rpcCalls[0].args.p_per_job).toBe(1)
+    expect(db.rpcCalls[1].args.p_per_job).toBe(3)
+  })
+
+  it('without migration 120, reads a query a job as before', async () => {
+    db.rows = [run('w1', 'watches', '2026-11-28T07:00:00Z')]
+    const { available, runs } = await listJobRuns()
+    expect(available).toBe(true)
+    expect(db.rpcCalls).toHaveLength(1)
+    expect(db.calls.filter((c) => c.op === 'select').length).toBeGreaterThan(1)
+    expect(runs.watches.map((r) => r.id)).toEqual(['w1'])
+  })
+
+  it('a read that fails some other way is thrown, not taken for a missing function', async () => {
+    db.rpc = { data: null, error: { message: 'canceling statement due to statement timeout' } }
+    await expect(listJobRuns()).rejects.toThrow('statement timeout')
+    expect(db.calls.filter((c) => c.op === 'select')).toHaveLength(0)
   })
 })

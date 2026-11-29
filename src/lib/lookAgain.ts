@@ -8,7 +8,6 @@
 // Pure: the job, its page and To do all read it. The rows are look_again's
 // (migration 092, lookAgainStore.ts).
 
-import type { JobRun } from './jobRuns'
 
 export type LookKind = 'eruv' | 'menu' | 'google'
 
@@ -202,7 +201,7 @@ export const isFoundPage = (f: FoundPage | FoundPlace): f is FoundPage => 'url' 
 /** What its route answers. `leftOut`: the names of listings Google doesn't
  *  check at all, in a category with no address (groups, not places).
  *  `runs`: the job's latest first. */
-export type LookAgainLoaded = { available: boolean; items: LookItem[]; leftOut: string[]; runs?: JobRun[] }
+export type LookAgainLoaded = { available: boolean; items: LookItem[]; leftOut: string[] }
 
 /** Look again's run, per community, for the Watches tab's line. */
 export type LookAgainRun = { skipped: string } | { communities: readonly { community: string; tried: number; found: number; failed: number; left: number }[] }

@@ -278,7 +278,7 @@ describe('last night, a line per kind', () => {
     expect(kind(nightKinds('philly', { watches: [run({ ok: false, error: 'boom' })] }, [], google, NOW), 'Menus')).toMatchObject({ count: 'Failed', trouble: 'boom' })
     const cutOff = kind(nightKinds('philly', { watches: [run({ finishedAt: null, ok: null })] }, [eruv('a'), eruv('b', never)], google, NOW), 'Eruvs')
     expect(cutOff).toMatchObject({ count: '1 of 2 read', trouble: 'stopped before it finished · 1 never read' })
-    expect(kind(nightKinds('philly', {}, [], google, NOW), 'Google')).toMatchObject({ when: null, count: 'Not run yet', nights: [] })
+    expect(kind(nightKinds('philly', {}, [], google, NOW), 'Google')).toMatchObject({ when: null, count: 'Not run yet' })
   })
 })
 
@@ -338,52 +338,6 @@ describe('Menus, with the menus never read', () => {
     expect(menus({ startedAt: night(WATCHES_AT, 3) })).toBe('reading new menus didn’t run since Oct 22')
     expect(menus({ warning: 'Not set up: no OPENAI_API_KEY' })).toBe('reading new menus isn’t set up')
     expect(menus({})).toBeNull()
-  })
-
-  it('a night’s new menus read, after its count', () => {
-    const watches = [run({ kinds: { philly: { menus: { of: 51, read: 42 } } } }), run({ startedAt: night(WATCHES_AT, 1), kinds: { philly: { menus: { of: 51, read: 51 } } } })]
-    const firstReads = [run({ job: 'read-menus', startedAt: after(WATCHES_AT, 30), kinds: { philly: { menus: { of: 23, read: 3 } } } }), run({ job: 'read-menus', startedAt: night(after(WATCHES_AT, 30), 1), kinds: { philly: { menus: { of: 20, read: 0 } } } })]
-    expect(kind(nightKinds('philly', { watches, 'read-menus': firstReads }, [], [], NOW), 'Menus').nights).toEqual([
-      { date: 'Oct 25', result: '42 of 51 read · 3 new menus read', tone: 'bad' },
-      { date: 'Oct 24', result: '51 of 51 read', tone: 'good' },
-    ])
-  })
-})
-
-describe('a kind’s last 14 nights', () => {
-  const counted = (days: number, of: number, read: number) => run({ startedAt: night(WATCHES_AT, days), kinds: { philly: { eruvs: { of, read } }, ues: { eruvs: { of: 9, read: 9 } } } })
-
-  it('each night’s count, newest first, a night with no run as Didn’t run', () => {
-    const runs = [counted(0, 5, 1), counted(1, 5, 5), run({ startedAt: night(WATCHES_AT, 3), finishedAt: null, ok: null }), run({ startedAt: night(WATCHES_AT, 4), ok: false }), run({ startedAt: night(WATCHES_AT, 5) })]
-    expect(kind(nightKinds('philly', { watches: runs }, [], [], NOW), 'Eruvs').nights).toEqual([
-      { date: 'Oct 25', result: '1 of 5 read', tone: 'bad' },
-      { date: 'Oct 24', result: '5 of 5 read', tone: 'good' },
-      { date: 'Oct 23', result: 'Didn’t run', tone: 'bad' },
-      { date: 'Oct 22', result: 'Started, didn’t finish', tone: 'bad' },
-      { date: 'Oct 21', result: 'Failed', tone: 'bad' },
-      // From before migration 087.
-      { date: 'Oct 20', result: 'Not counted', tone: 'none' },
-    ])
-  })
-
-  it('this community’s count alone', () => {
-    expect(kind(nightKinds('ues', { watches: [counted(0, 5, 1)] }, [], [], NOW), 'Eruvs').nights).toEqual([{ date: 'Oct 25', result: '9 of 9 read', tone: 'good' }])
-  })
-
-  // At 1 AM tonight's run is still to come.
-  it('no line for today before it has run', () => {
-    const early = Date.parse('2026-10-26T05:00:00Z')
-    expect(kind(nightKinds('philly', { watches: [counted(0, 5, 5)] }, [], [], early), 'Eruvs').nights.map((n) => n.date)).toEqual(['Oct 25'])
-  })
-
-  it('Google’s, when it read every place', () => {
-    const google = run({ job: 'sync-hours', startedAt: GOOGLE_AT, kinds: { philly: { google: { of: 140, read: 140 } } } })
-    expect(kind(nightKinds('philly', { 'sync-hours': [google] }, [], [], NOW), 'Google').nights).toEqual([{ date: 'Oct 25', result: '140 read', tone: 'good' }])
-  })
-
-  it('fourteen at most', () => {
-    const runs = Array.from({ length: 20 }, (_, i) => counted(i, 5, 5))
-    expect(kind(nightKinds('philly', { watches: runs }, [], [], NOW), 'Eruvs').nights).toHaveLength(14)
   })
 })
 
@@ -495,7 +449,7 @@ describe('Newsletters', () => {
       // Not a shul: its emails are skipped, nothing is tracked.
       news('e', { createdBy: 'shul newsletters: not a shul', resourceId: null }),
     ])
-    expect(v).toMatchObject({ when: null, count: '4 newsletters · last in Oct 24', trouble: '1 to link · 1 quiet for a month · 1 couldn’t be read', nights: [] })
+    expect(v).toMatchObject({ when: null, count: '4 newsletters · last in Oct 24', trouble: '1 to link · 1 quiet for a month · 1 couldn’t be read' })
     expect(v.tracked).toEqual([
       { name: 'BZBI', status: 'Nothing in since Sep 20', bad: true, page: at('shul-b') },
       { name: 'd@shul.org', status: 'Not linked to a shul', bad: true, page: '' },
@@ -553,7 +507,7 @@ describe('Links', () => {
       link({ resourceId: 'p2', place: 'House of Kosher', url: 'http://houseofkosher.com/Philadelphia', error: 'Not found', failingSince: after(RUN_AT, 1) }),
       link({ resourceId: 'p3', place: 'Kosher Corner', key: 'whatsapp', field: 'Join group', error: 'Didn’t answer', failingSince: after(RUN_AT, 1) }),
     ])
-    expect(v).toMatchObject({ when: 'Oct 18, 5:00 AM', count: '3 links', trouble: '1 doesn’t open', nights: [] })
+    expect(v).toMatchObject({ when: 'Oct 18, 5:00 AM', count: '3 links', trouble: '1 doesn’t open' })
     expect(v.misses).toEqual([{ name: 'House of Kosher · Kosher Certification URL', why: 'Not found since Oct 18', page: 'place/p2' }])
     expect(v.tracked).toEqual([
       { name: 'House of Kosher · Kosher Certification URL', status: 'Not found since Oct 18', bad: true, page: 'place/p2' },

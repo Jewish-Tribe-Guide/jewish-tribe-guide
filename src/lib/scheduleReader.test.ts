@@ -1,3 +1,4 @@
+import { aiReadsDuring, aiReadsFor, type AiRead } from './aiReadLog'
 import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { readingMemo } from './readingMemo'
@@ -126,6 +127,23 @@ describe('what the AI read, kept to what holds up', () => {
     const images = [{ mime: 'image/png', b64: 'OCT' }, { mime: 'image/png', b64: 'NOV' }]
     const [, user] = regularMessages({ images }, DAYS, 'Mikveh Israel') as { content: { type: string; image_url?: { url: string } }[] }[]
     expect(user.content.map((c) => c.image_url?.url ?? c.type)).toEqual(['text', 'data:image/png;base64,OCT', 'data:image/png;base64,NOV'])
+  })
+
+  // Nov 29: a nightly run keeps what each read used (aiReadLog.ts), with
+  // the page the watch being read is on; a failed call is kept too.
+  it('notes the tokens each call used, with the watch’s page', async () => {
+    const usage = { prompt_tokens: 6100, completion_tokens: 900 }
+    const ok = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: '{"times":[]}' } }], usage })))
+    const bad = vi.fn().mockResolvedValue(new Response('{}', { status: 500 }))
+    const save = vi.fn(async (_reads: AiRead[]) => {})
+    await aiReadsDuring(() => aiReadsFor('https://shul.example/times', async () => {
+      await readSchedule({ text }, sukkos, 'K', { apiKey: 'k', model: 'm', fetchImpl: ok, newId: id })
+      await readSchedule({ text }, sukkos, 'K', { apiKey: 'k', model: 'm', fetchImpl: bad, newId: id }).catch(() => null)
+    }), save)
+    expect(save.mock.calls[0][0]).toEqual([
+      expect.objectContaining({ reader: 'schedule', url: 'https://shul.example/times', ok: true, usage }),
+      expect.objectContaining({ reader: 'schedule', url: 'https://shul.example/times', ok: false }),
+    ])
   })
 
   it('asks the model and tidies its answer, never echoing its error', async () => {

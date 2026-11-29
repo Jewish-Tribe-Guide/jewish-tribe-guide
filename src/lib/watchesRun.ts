@@ -39,6 +39,7 @@ import { syncRefuahWatches } from '@/lib/refuahMatchRun'
 import { syncHoursWatches } from '@/lib/hoursJobRun'
 import { syncEruvWebsiteWatches } from '@/lib/eruvWebsiteRun'
 import { orderForRun, runSideBySide, sideBySideKeys } from '@/lib/watchRunOrder'
+import { aiReadsFor } from '@/lib/aiReadLog'
 import { recordJobRun } from '@/lib/jobRunStore'
 import { watchesOutcome, type WatchesRun } from '@/lib/jobRuns'
 import { countWatchKinds } from '@/lib/nightKinds'
@@ -115,7 +116,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
   // Each community its own AI reads (Nov 20): shared, the first community's
   // pages could spend them all and leave another's changed menu unread.
   const budgets = new Map<string, MenuReadBudget>()
-  const budgetOf = (c: string) => budgets.get(c) ?? budgets.set(c, newMenuReadBudget()).get(c)!
+  const budgetOf = (c: string) => budgets.get(c) ?? budgets.set(c, newMenuReadBudget(started + START_NO_WATCH_AFTER_MS)).get(c)!
   // Without them, a listing's page goes by its label (watchGroupOf).
   const listings = await step('reading the listings', failedBefore, loadListings(watches.map((w) => w.communityId)), undefined)
   // What a community turned off isn't read, so it costs nothing (jobOff.ts).
@@ -135,7 +136,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
       // A watch that breaks is told of in the nightly email (nightlyEmail.ts).
       // What it found agreeing is kept for Activity (validatedDuring.ts).
       try {
-        const { result, validated: found } = await validatedDuring(() => runAndRecord(watch, undefined, budgetOf(watch.communityId)))
+        const { result, validated: found } = await validatedDuring(() => aiReadsFor(watch.url, () => runAndRecord(watch, undefined, budgetOf(watch.communityId))))
         if (found.length) validated.set(watch.id, found)
         return { id: watch.id, url: watch.url, ...result.outcome }
       } catch (err) {

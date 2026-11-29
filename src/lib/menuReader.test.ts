@@ -1,3 +1,4 @@
+import { aiReadsDuring, type AiRead } from './aiReadLog'
 import { describe, expect, it, vi } from 'vitest'
 import { fetchPublic, publicFetch, findMenu, findMenus, htmlToText, isOrderingApp, isPrivateAddress, MAX_MENU_PAGES, MAX_MENU_PICTURES, menuLinks, menuMessages, menuPages, menuPictures, menuText, readMenu, readMenuPage, readMenus, tidyMenuReading, troubleClause, unreadMenuNote, type MenuSource, type Trouble } from './menuReader'
 
@@ -212,6 +213,15 @@ describe('what the AI said, kept to what holds up', () => {
     expect(user.content).toContain('Chicken or beef SHAWARMA plate')
     const [, pdfUser] = menuMessages({ url: 'u', text: null, pdf: 'JVBERg==' }, 'Judah') as { content: { type: string }[] }[]
     expect(pdfUser.content.map((c) => c.type)).toEqual(['text', 'file'])
+  })
+
+  // Nov 29: a nightly run keeps what each read used (aiReadLog.ts).
+  it('notes the tokens each call used, and the page it read', async () => {
+    const usage = { prompt_tokens: 4200, completion_tokens: 350, prompt_tokens_details: { cached_tokens: 0 } }
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: '{"dishes":[]}' } }], usage }), { status: 200 }))
+    const save = vi.fn(async (_reads: AiRead[]) => {})
+    await aiReadsDuring(() => readMenu(source, 'Judah', { apiKey: 'k', model: 'm', fetchImpl }), save)
+    expect(save.mock.calls[0][0]).toEqual([expect.objectContaining({ reader: 'menu', url: source.url, model: 'm', ok: true, usage })])
   })
 
   it('asks the model, and tidies its answer', async () => {
@@ -682,13 +692,21 @@ describe('a page drawn by a script', () => {
     expect(render).toHaveBeenCalledTimes(3)
   })
 
-  it('a menu link with nothing on it is drawn; a site that refuses the reader is never drawn', async () => {
+  it('a menu link with nothing on it is drawn', async () => {
     const render = vi.fn().mockResolvedValue(drawn('https://mikes.example/menu', menuWords))
     expect(await readMenuPage('https://mikes.example/menu', { fetchImpl: vi.fn().mockResolvedValue(page(empty)), resolve: publicDns, render })).toMatchObject({ url: 'https://mikes.example/menu', text: expect.stringContaining('Shawarma') })
-    const refused = vi.fn()
-    expect(await readMenuPage('https://pizza.example/', { fetchImpl: vi.fn().mockResolvedValue(new Response('no', { status: 403 })), resolve: publicDns, render: refused })).toBeNull()
-    expect(await findMenus('https://pizza.example/', { fetchImpl: vi.fn().mockResolvedValue(new Response('no', { status: 403 })), resolve: publicDns, render: refused })).toEqual([])
-    expect(refused).not.toHaveBeenCalled()
+  })
+
+  // Nov 29 (the user: drop "never a way round a block"): Authentic Kosher
+  // Chinese's menu answered the reader 403 and a browser in full.
+  it('a menu link that turns the reader away is drawn; one that isn’t there isn’t', async () => {
+    const render = vi.fn().mockResolvedValue(drawn('https://akchinese.example/', menuWords))
+    const refused = vi.fn().mockResolvedValue(new Response('no', { status: 403 }))
+    expect(await readMenuPage('https://akchinese.example/', { fetchImpl: refused, resolve: publicDns, render })).toMatchObject({ text: expect.stringContaining('Shawarma') })
+    expect(render).toHaveBeenCalledWith('https://akchinese.example/', undefined)
+    const gone = vi.fn()
+    expect(await readMenuPage('https://pizza.example/', { fetchImpl: vi.fn().mockResolvedValue(new Response('no', { status: 404 })), resolve: publicDns, render: gone })).toBeNull()
+    expect(gone).not.toHaveBeenCalled()
   })
 })
 

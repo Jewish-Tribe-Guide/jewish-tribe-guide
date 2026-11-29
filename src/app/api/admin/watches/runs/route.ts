@@ -10,8 +10,8 @@ import { linkStandings } from '@/lib/linkCheckRun'
 import { jobsOff } from '@/lib/jobOff'
 
 // GET /api/admin/watches/runs — the Watches tab's What's tracked (Oct 25): a
-//     line per kind of source, its run's time, what was read, what wasn't
-//     and its last 14 nights (nightKinds.ts); Menus' never read are the
+//     line per kind of source, its run's time, what was read, and what wasn't
+//     (nightKinds.ts); Menus' never read are the
 //     food places whose menu was never read (menuPlaceRead.ts); a listing's
 //     page counts by its category (listingReads.ts); Links are the weekly
 //     link check's (linkCheck.ts). The jobs run for the whole

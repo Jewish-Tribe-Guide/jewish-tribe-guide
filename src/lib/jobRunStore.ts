@@ -1,4 +1,5 @@
 import { reportServerError } from './serverError'
+import { aiReadsDuring, saveAiReads } from './aiReadLog'
 import { schemaMissing } from './supabase/schemaMissing'
 import { cronHeartbeat } from './cronHeartbeat'
 import { getAdminClient } from './supabase/admin'
@@ -19,8 +20,17 @@ import { NIGHTLY_JOBS, type JobId, type JobOutcome, type JobRun, type RunKinds }
 /** How long a job's runs are kept. */
 export const KEEP_DAYS = 60
 
-/** How many runs of each job the tab gets back. */
-export const RUNS_SHOWN = 14
+/** How many runs of each job the admin screens get back: the newest. The
+ *  Watches list and a job's page read it for the job's red note ("Didn’t
+ *  run since…", "Failed") and nothing else; Main dishes for which places
+ *  last night's run didn't reach, which says nothing while a run is still
+ *  going or after one that crashed (Nov 29; it was 14, for a night-by-night
+ *  history no screen showed). */
+export const RUNS_SHOWN = 1
+
+/** How many the nightly email reads: it compares the newest with the two
+ *  before it to say a job broke or works again (jobAlert). */
+export const EMAIL_RUNS = 3
 
 type Row = {
   id: string
@@ -77,10 +87,37 @@ async function startRun(job: JobId, now: Date, community?: string): Promise<stri
 
 const COLUMNS = 'id, job, started_at, finished_at, ok, summary, warning, error'
 
-/** Each of `jobs`' latest `limit` runs, a query a job: a community's own
- *  and the whole site's when `community` is given. Falls back without the
- *  columns migrations 087 (kinds) and 101 (community_id) add. */
-async function latestRuns(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[] = NIGHTLY_JOBS) {
+type Read = { data: unknown[] | null; error: { message: string } | null }
+
+/** Each of `jobs`' latest `limit` runs, one result a job: a community's own
+ *  and the whole site's when `community` is given. One query, through
+ *  migration 120's latest_job_runs (Nov 29: Sentry's N+1 on the Watches
+ *  tab, seven reads a load); without it, a query a job as before.
+ *
+ *  It always asks for every job's, then keeps `jobs`', and asks by GET: the
+ *  admin's combined jobs read (/api/admin/watches/jobs) runs the Watches,
+ *  Main dishes and Look again routes side by side, each wanting different
+ *  jobs, and inside its shareReads an identical GET goes to the database
+ *  once (sharedReads.ts). Asked for their own jobs, or by POST (supabase's
+ *  default for a function), they'd be three reads. Every job's 14 runs is
+ *  under a hundred small rows. */
+async function latestRuns(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[] = NIGHTLY_JOBS): Promise<Read[]> {
+  // An undefined argument is left off the address, so the function's own
+  // default (null) applies: a null here would be sent as the word "null".
+  const args = { p_jobs: NIGHTLY_JOBS.map((j) => j.id), p_per_job: limit, p_community: community }
+  const { data, error } = await getAdminClient().rpc('latest_job_runs', args, { get: true })
+  if (!error) {
+    const rows = (data ?? []) as Row[]
+    const newestFirst = (a: Row, b: Row) => b.started_at.localeCompare(a.started_at)
+    return jobs.map((j) => ({ data: rows.filter((r) => r.job === j.id).sort(newestFirst), error: null }))
+  }
+  if (!schemaMissing('latest_job_runs', error.message)) return jobs.map(() => ({ data: null, error }))
+  return latestRunsAJobAtATime(limit, community, withKinds, jobs)
+}
+
+/** Migration 120 not run: each job's runs, a query a job. Falls back
+ *  without the columns migrations 087 (kinds) and 101 (community_id) add. */
+async function latestRunsAJobAtATime(limit: number, community: string | undefined, withKinds: boolean, jobs: readonly { id: JobId }[]): Promise<Read[]> {
   const read = (kinds: boolean, own: boolean) =>
     Promise.all(
       jobs.map((j) => {
@@ -93,7 +130,7 @@ async function latestRuns(limit: number, community: string | undefined, withKind
   let results = await read(kinds, own)
   if (own && results.some((r) => communityColumnMissing(r.error?.message))) results = await read(kinds, (own = false))
   if (kinds && results.some((r) => kindsColumnMissing(r.error?.message))) results = await read((kinds = false), own)
-  return results
+  return results as Read[]
 }
 
 async function finishRun(id: string, outcome: JobOutcome, now: Date): Promise<void> {
@@ -128,7 +165,8 @@ async function recordRun<T>(job: JobId, run: () => Promise<T>, outcome: (result:
   const id = await startRun(job, now(), community).catch((err) => (quietly(`couldn’t save ${job}’s start`)(err), null))
   let result: T
   try {
-    result = await run()
+    // Each AI read it makes is kept with the run (aiReadLog.ts).
+    result = await aiReadsDuring(run, (reads) => saveAiReads(reads, { id, job, community }))
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err)
     reportServerError(`[job ${job}] stopped with an error${community ? ` (${community})` : ''}:`, err)
@@ -167,7 +205,7 @@ export async function listJobRuns(community?: string, only?: readonly JobId[]): 
  *  None without migration 086. */
 export async function recentJobRuns(community?: string): Promise<Map<JobId, JobRun[]>> {
   const out = new Map<JobId, JobRun[]>()
-  const results = await latestRuns(3, community, false)
+  const results = await latestRuns(EMAIL_RUNS, community, false)
   for (const [i, { data, error }] of results.entries()) {
     if (error) {
       if (runTableMissing(error.message)) return new Map()

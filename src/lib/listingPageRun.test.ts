@@ -88,6 +88,8 @@ vi.mock('@/lib/watchStore', () => ({ otherShulReads: m.otherShulReads, otherShul
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate, replacePendingSuggestion: m.replacePendingSuggestion }))
 vi.mock('@/lib/email', () => ({}))
+// No browser unless a test gives one (opts.renderer).
+vi.mock('@/lib/renderPage', () => ({ pageRenderer: () => ({ render: null, close: async () => {} }) }))
 // A page that agrees dates the listing by name (Oct 23). Mocked so a call
 // is seen, not made.
 vi.mock('@/lib/sourceConfirm', () => ({ confirmFromSource: m.confirmFromSource }))
@@ -407,6 +409,44 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     expect(budget).toMatchObject({ timesReads: 0, aiReads: 1 })
     expect(await runListingPageWatch(changed, budget, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
     expect(budget).toMatchObject({ timesReads: 0, aiReads: 0 })
+  })
+
+  // Nov 29 (the user: drop "never a way round a block"): a page that turns
+  // the reader away is drawn in a browser. Chabad of the Main Line's
+  // schedule answered the reader 403 and a browser in full.
+  describe('a page that turns the reader away', () => {
+    const refusedFetch = async (_url: string, o: { trouble?: (t: unknown) => void }) => (o.trouble?.({ why: 'refused', status: 403 }), null)
+    const browser = () => ({ render: vi.fn(async (url: string) => ({ url, body: html })), close: vi.fn(async () => {}) })
+
+    it('is drawn in a browser and read as drawn', async () => {
+      m.fetchPublic.mockImplementation(refusedFetch)
+      const b = browser()
+      const out = await runListingPageWatch({ ...watch, pageHash: await hashOfPage() }, newMenuReadBudget(Date.now() + 60_000), { apiKey: 'k', now: NOW, renderer: b })
+      expect(b.render).toHaveBeenCalledWith(URL_, expect.any(Function))
+      expect(b.close).toHaveBeenCalled()
+      expect(out.ok).toBe(true)
+      expect(out).not.toMatchObject({ skipped: true })
+    })
+
+    it('a page that answers 404 or 500 isn’t drawn: it isn’t there', async () => {
+      m.fetchPublic.mockImplementation(async (_url: string, o: { trouble?: (t: unknown) => void }) => (o.trouble?.({ why: 'error', status: 404 }), null))
+      const b = browser()
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', renderer: b })).toEqual({ ok: false, error: 'Couldn’t read the page: it says the page isn’t there (404)' })
+      expect(b.render).not.toHaveBeenCalled()
+    })
+
+    it('after the run’s last start it isn’t drawn, and isn’t failed: the next night’s', async () => {
+      m.fetchPublic.mockImplementation(refusedFetch)
+      const b = browser()
+      expect(await runListingPageWatch(changed, newMenuReadBudget(Date.now() - 1), { apiKey: 'k', renderer: b })).toEqual({ ok: true, filed: 0, skipped: true })
+      expect(b.render).not.toHaveBeenCalled()
+    })
+
+    it('a browser that turns it away too is a failure, saying the site’s reason', async () => {
+      m.fetchPublic.mockImplementation(refusedFetch)
+      const b = { render: vi.fn(async (_u: string, t?: (x: { why: 'refused'; status: number }) => void) => (t?.({ why: 'refused', status: 403 }), null)), close: vi.fn(async () => {}) }
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', renderer: b })).toEqual({ ok: false, error: 'Couldn’t read the page: it turned the reader away (403)' })
+    })
   })
 
   it('says why when it can’t do its job', async () => {
