@@ -176,8 +176,15 @@ old number can still be looked up. When an item is done, move it to
        line's Change moves that) and takes the rest (`adminEruvStatus`,
        `adminMapLine`); an edit without the field leaves it as it is. A
        sender who wrote in is linked from the Status row as before. Add
-       is still `AddEruv` until H1. Next H1/H2, then the old eruv
-       screens and the Map tab's go. Live
+       is still `AddEruv` (now `src/components/admin/AddEruv.tsx`) until
+       H1. **Old screens gone** (Nov 30): the admin `EruvListing`, the
+       visitor's `EruvListing` and `MapEruvDetail` (the Map tab opens an
+       eruv's listing in `MapPlaceDetail`); a visitor's Add an eruv is a
+       listing's form. Left: H1/H2; the eruv website watch still files
+       hotline/alerts findings as `target_type: 'eruv'` suggestions, which
+       To do opens in `EruvEditor` (moving it to listing suggestions means
+       moving any waiting ones, a live write); then `EruvEditor`,
+       `NewEruvRows`, `ERUV_FIELD_TYPES` and the eruv submission paths go. Live
        dry run Nov 30: the same five eruvs, Status and Map added to the
        Eruv page. Order for live: migration 123, then the copy just
        before this merges (old code shows the copies twice for those

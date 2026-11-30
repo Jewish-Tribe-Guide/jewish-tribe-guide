@@ -28,7 +28,6 @@ import { useStepsInAddress } from '@/components/admin/useStepsInAddress'
 import { moveBackTo } from '@/components/admin/useScreenHistory'
 import { stepCount, withoutSteps } from '@/lib/stepAddress'
 import { useRouter } from 'next/navigation'
-import EruvEditor from '@/components/resources/EruvEditor'
 import { useListingDraft } from '@/components/resources/useListingDraft'
 import type { SendVia } from '@/components/resources/useListingSubmit'
 import FindPlace from '@/components/FindPlace'
@@ -228,7 +227,7 @@ const addTitle = (c: CategoryConfig) => (c.kind === 'eruv' ? 'Add an eruv' : `Ad
 /** What + Add can add: every category of places that takes additions, and
  *  the Eruv page when it does (Nov 9, the user: "why didn't you just make
  *  an add an eruv as an option within the regular add button just like the
- *  other categories"). An eruv is added with its own form, not a listing's. */
+ *  other categories"). Since Nov 30 (tracker 110) with a listing's form too. */
 export function addableCategories(categories: readonly CategoryConfig[] | null | undefined): CategoryConfig[] {
   return (categories ?? []).filter((c) => (c.kind === 'listing' || c.kind === 'eruv') && c.active !== false && resolveCapabilities(c.capabilities).add)
 }
@@ -1182,12 +1181,7 @@ export function TellUsBody({
           </div>
         </div>
       )}
-      {step === 'add' && adding?.category.kind === 'eruv' && (
-        <div data-testid="eruv-adding">
-          <EruvEditor eruv={null} page={adding.category} name={adding.place?.name ?? adding.name ?? aiPlace?.query ?? ''} onClose={onClose} />
-        </div>
-      )}
-      {step === 'add' && adding && adding.category.kind !== 'eruv' && (
+      {step === 'add' && adding && (
         <AddByHand
           key={`${adding.category.id}:${adding.place?.placeId ?? ''}`}
           category={adding.category}

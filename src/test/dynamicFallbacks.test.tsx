@@ -79,7 +79,7 @@ describe('every next/dynamic piece waits in its own place', () => {
 
   it('finds the pieces (a check that reads nothing passes for the wrong reason)', () => {
     expect(calls.length).toBeGreaterThan(5)
-    expect(calls.map((c) => c.file)).toContain(join('components', 'resources', 'EruvListing.tsx'))
+    expect(calls.map((c) => c.file)).toContain(join('components', 'SiteAddButton.tsx'))
     // One written another way (over several lines, `.then(m => m.X)`) would
     // slip past the pattern: that's a failure here, not a pass.
     const written = users.reduce((n, { source }) => n + (source.match(/\bdynamic\(/g)?.length ?? 0), 0)

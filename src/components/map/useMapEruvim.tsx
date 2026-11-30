@@ -5,7 +5,8 @@
 // same order.
 import { isEruv } from '@/lib/eruv'
 import { useEffect, useEffectEvent, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import MapEruvDetail from './MapEruvDetail'
+import MapPlaceDetail from './MapPlaceDetail'
+import type { DirectoryResource } from '@/types'
 import type { MapEruv } from './eruvLayer'
 import type { NearbyEruv } from './NearbyList'
 import type { MobileNearbySheetHandle } from './MobileNearbySheet'
@@ -38,6 +39,7 @@ export function useMapEruvim({
   allChipsOn,
   setSelected,
   showAllPlaces,
+  listings,
 }: {
   categories: ReturnType<typeof useCategories>
   countCommunity: string | null
@@ -60,6 +62,8 @@ export function useMapEruvim({
   allChipsOn: boolean
   setSelected: Dispatch<SetStateAction<Set<string> | null>>
   showAllPlaces: () => void
+  /** Every listing: an eruv opens as its own (tracker 110). */
+  listings: DirectoryResource[] | null
 }) {
   // ── Eruv lines (agreed Oct 7, canvas page "eruv", board 3) ──────────────
   // Each eruv's own map, as the eruv draws it, under the pins, its name in
@@ -156,9 +160,16 @@ export function useMapEruvim({
     if (isMobile) nearbySheetRef.current?.raise()
   }
   const eruvDetail = (id: string, onBack?: () => void, onEditor?: (editor: HostedEditor | null) => void) => {
+    // Its listing, opened as any place's (tracker 110: one screen for
+    // every category), its Status box first.
     const e = eruvData?.eruvim.find((x) => isEruv(x, id))
-    if (!e || !eruvData || clock === null) return null
-    return <MapEruvDetail eruv={e} color={colorById.get(eruvCategory?.id ?? '') ?? '#64748b'} now={new Date(clock)} timezone={eruvData.timezone} candles={eruvData.candles} onBack={onBack} onEditor={onEditor} />
+    const item = e && listings?.find((l) => l.id === e.id)
+    if (!item || !eruvCategory) return null
+    return (
+      <div data-testid="map-eruv-detail">
+        <MapPlaceDetail item={item} category={eruvCategory} color={colorById.get(eruvCategory.id) ?? '#64748b'} onBack={onBack} onEditor={onEditor} />
+      </div>
+    )
   }
 
   return { eruvCategory, eruvimWithLines, mapEruvim, listedEruvim, openEruvId, openEruv, tapEruvButton, eruvDetail }

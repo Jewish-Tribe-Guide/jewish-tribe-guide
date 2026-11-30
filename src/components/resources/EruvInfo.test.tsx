@@ -386,7 +386,7 @@ describe('EruvInfo', () => {
 // every category page's + Add box; its "Fill it in yourself" here is Add an
 // eruv, and what's sent goes to the queue.
 describe('EruvInfo — Add an eruv', () => {
-  const eruvPage = (over = {}) => ({ content: { categories: [makeCategory({ id: 'eruv', kind: 'eruv', pluralLabel: 'Eruvim', ...over })] } })
+  const eruvPage = (over = {}) => ({ content: { categories: [makeCategory({ id: 'eruv', kind: 'eruv', pluralLabel: 'Eruvim', hasAddress: false, ...over } as never)] } })
   const showAdding = ({ isMobile = false, over = {} } = {}) =>
     renderWithProviders(
       <ForcedViewport isMobile={isMobile}>
@@ -402,14 +402,18 @@ describe('EruvInfo — Add an eruv', () => {
     await user.click(screen.getByRole('button', { name: 'Add or update' }))
     const box = await screen.findByRole('dialog', { name: 'Add or update a place' })
     await user.click(within(box).getByRole('button', { name: 'Fill it in yourself' }))
-    const adding = await screen.findByTestId('eruv-adding')
-    expect(screen.getByRole('dialog', { name: 'Add an eruv' })).toBeInTheDocument()
+    // A listing's form (tracker 110, Nov 30).
+    const adding = screen.getByRole('dialog', { name: 'Add an eruv' })
+    await within(adding).findByTestId('editor-list')
     // No place search first: an eruv isn't on Google.
     expect(screen.queryByText('Find the place')).not.toBeInTheDocument()
-    await user.type(await within(adding).findByLabelText('Name'), 'Overbrook Eruv')
-    await user.click(within(adding).getByRole('button', { name: 'Send' }))
+    await user.click(within(adding).getByTestId('editor-row-name'))
+    await user.type(within(adding).getByLabelText('Name'), 'Overbrook Eruv')
+    await user.click(within(adding).getByRole('button', { name: 'Done' }))
+    await user.click(screen.getByRole('button', { name: 'Send' }))
     await vi.waitFor(() => expect(posted).toHaveLength(1))
-    expect(posted[0]).toMatchObject({ operation: 'create', targetType: 'eruv', payload: { name: 'Overbrook Eruv' } })
+    expect(posted[0]).toMatchObject({ operation: 'create', payload: { name: 'Overbrook Eruv', category: 'eruv' } })
+    expect((posted[0] as { targetType?: string }).targetType).not.toBe('eruv')
   })
 
   it('Back from Add an eruv goes back to the box’s first step', async () => {
@@ -418,10 +422,10 @@ describe('EruvInfo — Add an eruv', () => {
     await screen.findAllByTestId('eruv-row')
     await user.click(screen.getByRole('button', { name: 'Add or update' }))
     await user.click(await screen.findByRole('button', { name: 'Fill it in yourself' }))
-    await screen.findByTestId('eruv-adding')
+    await within(await screen.findByRole('dialog', { name: 'Add an eruv' })).findByTestId('editor-list')
     await user.click(within(screen.getByRole('dialog', { name: 'Add an eruv' })).getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('dialog', { name: 'Add or update a place' })).toBeInTheDocument()
-    expect(screen.queryByTestId('eruv-adding')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('editor-list')).not.toBeInTheDocument()
   })
 
   it('on a phone, the box is a sheet', async () => {

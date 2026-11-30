@@ -605,8 +605,9 @@ describe('Saw something? Tell us', () => {
 
     // Nov 9, the user: "why didn't you just make an add an eruv as an
     // option within the regular add button just like the other categories".
-    it('offers an eruv as a kind of place where the Eruv page takes additions, with its own form', () => {
-      const eruv = makeCategory({ id: 'eruv', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim' })
+    // Tracker 110 (Nov 30): with a listing's form, its Status a field of it.
+    it('offers an eruv as a kind of place where the Eruv page takes additions, with a listing’s form', () => {
+      const eruv = makeCategory({ id: 'eruv', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', hasAddress: false, detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] } as never)
       respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [tj] } : {})
       renderWithProviders(<TellUsSheet isOpen onClose={() => {}} />, { community: { slug: 'philly' }, content: { categories: [grocery, eruv] } })
       fireEvent.click(screen.getByRole('button', { name: 'Find the place' }))
@@ -614,7 +615,8 @@ describe('Saw something? Tell us', () => {
       fireEvent.click(screen.getByRole('button', { name: /not on Google/ }))
       fireEvent.click(within(screen.getByTestId('pick-kind')).getByRole('button', { name: 'Eruv' }))
       expect(screen.getByRole('dialog', { name: 'Add an eruv' })).toBeInTheDocument()
-      expect(within(screen.getByTestId('eruv-adding')).getByLabelText('Status page or email')).toBeInTheDocument()
+      expect(screen.queryByTestId('eruv-adding')).toBeNull()
+      expect(screen.getByTestId('editor-list')).toHaveTextContent('Status')
       // Back goes to the place search, as from any kind.
       fireEvent.click(screen.getByRole('button', { name: 'Back' }))
       expect(screen.getByTestId('find-place')).toBeInTheDocument()
