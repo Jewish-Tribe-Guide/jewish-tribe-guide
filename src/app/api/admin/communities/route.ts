@@ -101,6 +101,10 @@ export const POST = siteAdminRead(async (request: Request) => {
   } catch {
     return Response.json({ ok: false, errors: ['That city has no usable location.'] }, { status: 400 })
   }
+  // Who runs it, asked first (the user, Nov 29). The site owners folded in
+  // below don't count: they're there so they aren't locked out.
+  const submittedEmails = (Array.isArray(body.adminEmails) ? body.adminEmails : []).filter((e): e is string => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())).map((e) => e.trim())
+  if (!submittedEmails.length) return Response.json({ ok: false, errors: ['Add who runs it.'] }, { status: 400 })
   const mission = `A guide to Jewish ${city} — community resources for residents and visitors.`
 
   try {
@@ -111,7 +115,6 @@ export const POST = siteAdminRead(async (request: Request) => {
     // falling back to the superadmin list for it (adminAuth.ts's own doc on
     // why), which would silently lock every superadmin out of a community
     // console they just created.
-    const submittedEmails = Array.isArray(body.adminEmails) ? body.adminEmails : []
     const adminEmails = Array.from(new Set([...submittedEmails, ...getAllowedAdminEmails()]))
     const community = await createCommunity({
       slug,

@@ -473,10 +473,6 @@ old number can still be looked up. When an item is done, move it to
     - proposed, not built: the site refuses a community's own address as
       an admin or superadmin, and the inbound route never forwards mail
       sent from the site's own domain;
-    - `NOTIFICATION_TO`'s fallback in `src/lib/email.ts` is still
-      phillyjewishguide@gmail.com, used only where a community has no
-      admin to notify and the variable isn't set. Change it with the
-      admin list above, not before, or a notification could go nowhere;
     - list who owns and pays for each service (Vercel, Supabase live and
       dev, Resend and the domain, Google Cloud, PostHog), moving any on
       the old Gmail, before the Gmail is left alone for good.

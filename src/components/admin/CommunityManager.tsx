@@ -241,6 +241,11 @@ function NewCommunityForm({
     const pending = typed.trim().toLowerCase()
     if (pending && !addTyped()) return
     const adminEmails = pending && !admins.includes(pending) ? [...admins, pending] : admins
+    // Never made without someone to run it (the user, Nov 29).
+    if (!adminEmails.length) {
+      setTypedProblem('Add who runs it.')
+      return
+    }
     setSaving(true)
     try {
       const body = await api.post<{ community: Community }>(

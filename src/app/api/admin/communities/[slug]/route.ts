@@ -11,6 +11,7 @@ import {
   setCommunityEmailLists,
   setCommunityVisibility,
 } from '@/lib/communityStore'
+import { NeedsAnAdminError } from '@/lib/needsAnAdmin'
 
 function asEmailList(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined
@@ -97,6 +98,7 @@ export const PATCH = siteAdminWrite(async (request: NextRequest, _admin, ctx: Ro
       },
     })
   } catch (err) {
+    if (err instanceof NeedsAnAdminError) return Response.json({ ok: false, errors: [err.message] }, { status: 400 })
     reportServerError('[admin/communities/:slug] PATCH failed:', err)
     const message = err instanceof Error ? err.message : 'Could not update the community.'
     return Response.json({ ok: false, errors: [message] }, { status: 502 })

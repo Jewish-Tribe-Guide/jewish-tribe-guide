@@ -55,6 +55,7 @@ const {
   setAdminReviewNotifyPreference,
   listCommunityAdminEmails,
   setCommunityEmailLists,
+  removeCommunityAdminEmail,
   addCommunityAdminEmail,
   setCommunityVisibility,
   setCommunityDefaultLocation,
@@ -188,7 +189,14 @@ describe('createCommunity', () => {
     mapCenter: { lat: 39.369, lng: -76.715 },
     themeColor: '#1d4ed8',
     backgroundColor: '#f8fafc',
+    adminEmails: ['rivka@example.com'],
   }
+
+  it('never makes one with no admin', async () => {
+    mockFrom.mockReturnValue(chainable({ data: [philly], error: null }))
+    await expect(createCommunity({ ...validInput, adminEmails: [] })).rejects.toThrow('A community needs at least one admin.')
+    await expect(createCommunity({ ...validInput, adminEmails: undefined })).rejects.toThrow('A community needs at least one admin.')
+  })
 
   it('rejects a slug that collides with a reserved route', async () => {
     mockFrom.mockReturnValue(chainable({ data: [philly], error: null }))
@@ -447,7 +455,7 @@ describe('getCommunityNotifyRecipients', () => {
     expect(await getCommunityNotifyRecipients('philly')).toEqual(['jane@example.com'])
   })
 
-  it('returns an empty array (caller falls back to NOTIFICATION_TO) when admin_emails is empty', async () => {
+  it('returns an empty array when admin_emails is empty', async () => {
     mockFrom.mockReturnValue(chainable({ data: { admin_emails: [] }, error: null }))
     expect(await getCommunityNotifyRecipients('philly')).toEqual([])
   })
@@ -465,7 +473,7 @@ describe('getCommunityNotifyRecipients', () => {
     expect(await getCommunityNotifyRecipients('philly')).toEqual(['sam@example.com'])
   })
 
-  it('a muted list that covers everyone still returns [] (fall back to NOTIFICATION_TO)', async () => {
+  it('a muted list that covers everyone returns [] (email.ts then emails every admin)', async () => {
     mockFrom.mockReturnValue(
       chainable({
         data: {
@@ -639,9 +647,36 @@ describe('setCommunityEmailLists', () => {
 
   it('throws with the Supabase error message on failure', async () => {
     mockFrom.mockReturnValue(chainable({ data: null, error: { message: 'boom' } }))
-    await expect(setCommunityEmailLists('philly', { adminEmails: [] })).rejects.toThrow(
+    await expect(setCommunityEmailLists('philly', { adminEmails: ['jane@example.com'] })).rejects.toThrow(
       'Failed to update "philly"\'s email lists: boom',
     )
+  })
+
+  // Nov 29 (the user): a community always has an admin, so there's always
+  // someone a new submission is emailed to.
+  it('never empties the list', async () => {
+    const updateBuilder = chainable({ data: { ...philly }, error: null })
+    mockFrom.mockReturnValue(updateBuilder)
+    await expect(setCommunityEmailLists('philly', { adminEmails: [] })).rejects.toThrow('A community needs at least one admin.')
+    await expect(setCommunityEmailLists('philly', { adminEmails: ['  '] })).rejects.toThrow('A community needs at least one admin.')
+    expect(updateBuilder.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('removeCommunityAdminEmail', () => {
+  it('takes one off, and their notification choices with it', async () => {
+    const readBuilder = chainable({ data: { admin_emails: ['jane@example.com', 'sam@example.com'], notify_muted_emails: ['sam@example.com'], notify_review_emails: [] }, error: null })
+    const updateBuilder = chainable({ data: null, error: null })
+    mockFrom.mockReturnValueOnce(readBuilder).mockReturnValueOnce(updateBuilder)
+    expect(await removeCommunityAdminEmail('philly', 'SAM@example.com')).toEqual(['jane@example.com'])
+    expect(updateBuilder.update).toHaveBeenCalledWith({ admin_emails: ['jane@example.com'], notify_muted_emails: [], notify_review_emails: [] })
+  })
+
+  it('never takes off the last one', async () => {
+    const readBuilder = chainable({ data: { admin_emails: ['jane@example.com'], notify_muted_emails: [], notify_review_emails: [] }, error: null })
+    mockFrom.mockReturnValueOnce(readBuilder)
+    await expect(removeCommunityAdminEmail('philly', 'jane@example.com')).rejects.toThrow('A community needs at least one admin.')
+    expect(mockFrom).toHaveBeenCalledTimes(1)
   })
 })
 

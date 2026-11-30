@@ -9,6 +9,7 @@ import {
   setAdminNotifyPreference,
   setAdminReviewNotifyPreference,
 } from '@/lib/communityStore'
+import { NeedsAnAdminError } from '@/lib/needsAnAdmin'
 
 // GET /api/admin/team — this community's own admin login list, plus the
 // signed-in admin's own two notification preferences (myNotify,
@@ -98,8 +99,8 @@ export const POST = adminRead(async (request: Request, { community }) => {
 // Takes one email off this community's admin allowlist (the admin redesign's
 // step 5: Team has one list, add and remove, in place of the site owner's
 // Communities tab). Same auth as GET. Never the caller's own address: no one
-// can lock themselves out by mistake, and the last admin can't leave the
-// list empty.
+// can lock themselves out by mistake. Never the last one either
+// (NeedsAnAdminError), which the first rule already makes so from here.
 export const DELETE = adminRead(async (request: Request, { community, admin }) => {
   let body: { email?: unknown }
   try {
@@ -117,6 +118,7 @@ export const DELETE = adminRead(async (request: Request, { community, admin }) =
     const adminEmails = await removeCommunityAdminEmail(community.slug, email)
     return Response.json({ ok: true, adminEmails })
   } catch (err) {
+    if (err instanceof NeedsAnAdminError) return Response.json({ ok: false, errors: [err.message] }, { status: 400 })
     reportServerError('[admin/team] DELETE failed:', err)
     return Response.json({ ok: false, errors: ['Could not remove that admin.'] }, { status: 502 })
   }

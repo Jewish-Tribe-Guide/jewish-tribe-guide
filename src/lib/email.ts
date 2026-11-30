@@ -13,7 +13,7 @@ import {
 } from './submissionDiff'
 import { MENU_LINK_PROPOSED, SHOWN_WHEN_PROPOSED } from './syncFields'
 import { MENU_LINK_LABEL } from './menuLink'
-import { getCommunityNotifyRecipients, getReviewActionRecipients, resolveCommunity } from './communityStore'
+import { getCommunityAdminEmails, getCommunityNotifyRecipients, getReviewActionRecipients, resolveCommunity } from './communityStore'
 import { communityInboundAddress } from './inboundEmail'
 import { adminBase } from './adminNav'
 import { formatHoursSummary } from './hours'
@@ -222,6 +222,8 @@ export async function sendEmail({
    *  nothing new. */
   idempotencyKey?: string
 }): Promise<void> {
+  // No one to send it to (notificationRecipients, a community with no admin).
+  if (Array.isArray(to) && to.length === 0) return
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) throw new Error('Missing required environment variable: RESEND_API_KEY')
   const from = await sender(community)
@@ -351,14 +353,16 @@ function buildFeedbackHtml(
   </div>`
 }
 
-// Who a new submission for this community should email — falls back to the
-// site-wide NOTIFICATION_TO env var when admin_emails is empty, the same
-// thing every community effectively did before admin_emails existed, and
-// still the right answer for one that hasn't set it yet.
+// Who a new submission for this community should email: its admins with
+// notifications on. A community always has an admin (needsAnAdmin.ts, the
+// user, Nov 29), so with every one muted it's all of them rather than
+// nobody. The site-wide fallback (NOTIFICATION_TO, else the guide's old
+// Gmail) went with that rule; a community from before it with no admin at
+// all is sent nothing, and the submission waits on To do.
 async function notificationRecipients(communitySlug: string): Promise<string[]> {
   const recipients = await getCommunityNotifyRecipients(communitySlug)
   if (recipients.length > 0) return recipients
-  return [process.env.NOTIFICATION_TO || 'phillyjewishguide@gmail.com']
+  return getCommunityAdminEmails(communitySlug)
 }
 
 export async function sendNotification(

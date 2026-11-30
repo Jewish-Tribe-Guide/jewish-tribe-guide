@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache'
+import { NeedsAnAdminError } from './needsAnAdmin'
 import { schemaMissing } from './supabase/schemaMissing'
 import { CONFIG_COMMUNITY_SLUG } from './configCommunity'
 import { TAGS } from './cacheTags'
@@ -189,6 +190,10 @@ export async function resolveCommunity(slug: string | null | undefined): Promise
  *  comment on why a community moved from one shared login to a real
  *  per-person allowlist. Empty means "not configured yet", same meaning
  *  the old null singular value had. */
+function realAdmins(emails: readonly string[] | undefined): string[] {
+  return (emails ?? []).map((e) => e.trim()).filter(Boolean)
+}
+
 export async function getCommunityAdminEmails(slug: string): Promise<string[]> {
   const { data } = await getAdminClient().from('community').select('admin_emails').eq('slug', slug).maybeSingle()
   return (data as { admin_emails: string[] | null } | null)?.admin_emails ?? []
@@ -197,9 +202,8 @@ export async function getCommunityAdminEmails(slug: string): Promise<string[]> {
 /** Who gets emailed about a new submission for this community — its own
  *  admin_emails, filtered against notify_muted_emails (any individual admin
  *  can mute just their own inbox — see setAdminNotifyPreference — without
- *  touching anyone else's address). An empty admin_emails returns `[]`,
- *  which sendSubmissionNotification/sendNotification in email.ts read as
- *  "fall back to NOTIFICATION_TO". */
+ *  touching anyone else's address). `[]` when every admin has muted it;
+ *  email.ts then emails every admin (notificationRecipients). */
 export async function getCommunityNotifyRecipients(slug: string): Promise<string[]> {
   const { data } = await getAdminClient()
     .from('community')
@@ -349,7 +353,10 @@ export async function setCommunityEmailLists(
   updates: { adminEmails?: string[] },
 ): Promise<Community> {
   const update: { admin_emails?: string[] } = {}
-  if (updates.adminEmails) update.admin_emails = updates.adminEmails
+  if (updates.adminEmails) {
+    if (!realAdmins(updates.adminEmails).length) throw new NeedsAnAdminError()
+    update.admin_emails = updates.adminEmails
+  }
 
   const { data, error } = await getAdminClient().from('community').update(update).eq('slug', slug).select('*').single()
   if (error) throw new Error(`Failed to update "${slug}"'s email lists: ${error.message}`)
@@ -417,6 +424,7 @@ export async function removeCommunityAdminEmail(slug: string, email: string): Pr
   } | null
 
   const admin_emails = (row?.admin_emails ?? []).filter((e) => e.trim().toLowerCase() !== target)
+  if (!realAdmins(admin_emails).length) throw new NeedsAnAdminError()
   const notify_muted_emails = (row?.notify_muted_emails ?? []).filter((e) => e.trim().toLowerCase() !== target)
   const notify_review_emails = (row?.notify_review_emails ?? []).filter((e) => e.trim().toLowerCase() !== target)
 
@@ -539,6 +547,7 @@ export async function createCommunity(input: {
   }
 
   if (!input.name.trim()) throw new Error('Community name is required.')
+  if (!realAdmins(input.adminEmails).length) throw new NeedsAnAdminError()
   if (!isValidPinColor(input.themeColor)) throw new Error('Brand color must be a hex value like #1d4ed8.')
   if (!isValidPinColor(input.backgroundColor)) throw new Error('Background color must be a hex value like #f8fafc.')
   if (!isValidTimezone(input.timezone)) throw new Error(`"${input.timezone}" is not a valid timezone.`)
@@ -561,7 +570,7 @@ export async function createCommunity(input: {
       map_center: input.mapCenter,
       theme_color: input.themeColor,
       background_color: input.backgroundColor,
-      admin_emails: (input.adminEmails ?? []).map((e) => e.trim()).filter(Boolean),
+      admin_emails: realAdmins(input.adminEmails),
       sort_order: sortOrder,
       is_default: false,
       // Starts hidden from the switcher/sitemap — see the visibility

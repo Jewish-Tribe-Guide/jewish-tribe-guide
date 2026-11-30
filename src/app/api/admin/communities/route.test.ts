@@ -32,7 +32,7 @@ vi.mock('@/lib/communityCloning', () => ({ addMissingSiteScreens: m.addMissingSi
 vi.mock('@/lib/starterPack', () => ({ copyStarterPack: m.copyStarterPack }))
 
 const { GET, POST } = await import('./route')
-const body = { slug: 'baltimore', name: 'Baltimore Jewish Guide', city: { city: 'Baltimore', area: 'Maryland', lat: 39.29, lng: -76.61 } }
+const body = { slug: 'baltimore', name: 'Baltimore Jewish Guide', city: { city: 'Baltimore', area: 'Maryland', lat: 39.29, lng: -76.61 }, adminEmails: ['rivka@example.com'] }
 const post = (over: object = {}) => POST(new Request('http://x/api/admin/communities', { method: 'POST', body: JSON.stringify({ ...body, ...over }) }) as never, undefined as never)
 
 beforeEach(() => {
@@ -87,7 +87,7 @@ describe('POST /api/admin/communities: what follows from the city', () => {
         themeColor: '#1d4ed8',
         backgroundColor: '#f8fafc',
         mission: expect.stringContaining('Jewish Baltimore'),
-        adminEmails: ['super@x.co'],
+        adminEmails: ['rivka@example.com', 'super@x.co'],
       }),
     )
   })
@@ -102,6 +102,17 @@ describe('POST /api/admin/communities: what follows from the city', () => {
     const res = await post({ city: { city: 'Baltimore' } })
     expect(res.status).toBe(400)
     expect(await res.json()).toMatchObject({ errors: ['Pick the city from the list.'] })
+    expect(m.createCommunity).not.toHaveBeenCalled()
+  })
+
+  // Nov 29 (the user): who runs it is asked before it's made. The site
+  // owners added on top don't count: they're there so they aren't locked out.
+  it('refuses one with no admin given', async () => {
+    for (const adminEmails of [undefined, [], ['  '], ['not-an-email']]) {
+      const res = await post({ adminEmails })
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({ errors: ['Add who runs it.'] })
+    }
     expect(m.createCommunity).not.toHaveBeenCalled()
   })
 

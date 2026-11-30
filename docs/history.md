@@ -41,6 +41,18 @@ need the email… remove any of those things that… relied on the old way"):
 - The `newsletter_setup` table and the `contact_email` column stay in the
   database, unread; no migration.
 
+And a community always has an admin (Nov 29, the user: "you're not
+allowed to remove every admin and… before you create a community you
+need at least one admin"). The store refuses any write that would leave
+`admin_emails` empty (`NeedsAnAdminError`, `src/lib/needsAnAdmin.ts`):
+Team's Remove, the superadmin's edit, and making a community, which also
+asks "Add who runs it." on the form and in `POST /api/admin/communities`
+(a superadmin folded in doesn't count). With that, notifications no
+longer fall back to the old Gmail: they go to the admins who haven't
+muted them, or to every admin if all have; a community with no admin at
+all (none can be made now) gets no email. 6 tests red against the old
+rule, 2 against the old fallback.
+
 ## Kept current, on Add and the listing (Nov 25–28)
 
 **A shul's week isn't filed for a note or a day gone by** (Nov 28, the
