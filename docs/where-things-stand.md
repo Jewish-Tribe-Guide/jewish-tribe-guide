@@ -275,10 +275,13 @@ old number can still be looked up. When an item is done, move it to
        address, one at a time, unsubscribing the Gmail (a list on both
        is read twice). Done: JCOR, BZBI, Kol Tzedek (Nov 28), Mekor,
        the Shtiebel, Society Hill (Nov 29). Sons of Israel's watch is
-       off. Arrived by the new address: JCOR, Mekor, the Shtiebel (Nov
-       29). Still to see: BZBI, Kol Tzedek, Society Hill (Resend ›
-       Receiving). Then turn off the Gmail script's hourly trigger; keep
-       the Gmail account itself (item 106).
+       off. All six confirmed on the new address (Nov 29: JCOR, Mekor and
+       the Shtiebel by an issue, BZBI, Kol Tzedek and Society Hill by
+       their welcome emails in Resend › Receiving), and the Gmail is
+       unsubscribed from every one. Left: turn off the Gmail script's
+       hourly trigger, and take its status off Team › Community email
+       (it would turn amber, "Stopped checking", once the script
+       stops). Keep the Gmail account itself (item 106).
     5. Nothing to clear: the site's own address now wins over a saved
        one (Nov 28).
     6. Later: retire the Gmail script, after checking nothing else signs
