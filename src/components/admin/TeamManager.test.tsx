@@ -168,35 +168,39 @@ describe('TeamManager', () => {
   })
 })
 
-describe('TeamManager, the community email (board E2)', () => {
+describe('TeamManager, the community email (Nov 29: just the address)', () => {
   async function withOwn(own: Record<string, unknown>) {
     vi.mocked(fetchJson).mockImplementation(async (url) => (String(url).includes('community-email') ? own : {}))
     mockList(['me@example.com'])
     renderWithProviders(<TeamManager token="tok" me="me@example.com" />, { community: { slug: 'ues' } })
-    return screen.findByRole('region', { name: 'Community email' })
   }
 
-  it('above the admins: the address, what it’s for, and Change', async () => {
-    const box = await withOwn({ email: 'ues.guide@gmail.com', canSave: true, checkedAt: '2026-11-25T10:00:00Z', lastEmailAt: '2026-11-25T09:00:00Z' })
-    expect(box).toHaveTextContent('ues.guide@gmail.com')
-    expect(box).toHaveTextContent('Replies to the site’s emails')
-    expect(screen.getByRole('link', { name: 'Change' })).toHaveAttribute('href', '/ues/admin/team/email')
-    expect(screen.getByRole('link', { name: /The shuls’ and eruvs’ emails.*Last one Nov 25/ })).toHaveAttribute('href', '/ues/admin/team/email')
+  it('above the admins: the address and Copy, nothing else', async () => {
+    await withOwn({ email: 'ues@guide.example' })
+    const box = await screen.findByRole('region', { name: 'Community email' })
+    expect(box).toHaveTextContent('ues@guide.example')
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument()
+    // No page of its own, no lines about what it does, no Gmail.
+    expect(box.querySelectorAll('a')).toHaveLength(0)
+    expect(box).not.toHaveTextContent(/Replies|shuls|Gmail|Set it up|Change/)
     const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
     expect(regions.indexOf('Community email')).toBeLessThan(regions.indexOf('Admins'))
   })
 
-  // Tracker 100 (Nov 28): the site's own address has nothing to change.
-  it('the site’s own address: no Change, and its emails already read', async () => {
-    const box = await withOwn({ email: 'ues@guide.example', canSave: true, checkedAt: null, lastEmailAt: null, received: true })
-    expect(box).toHaveTextContent('ues@guide.example')
-    expect(screen.queryByRole('link', { name: 'Change' })).toBeNull()
-    expect(screen.getByRole('link', { name: /The shuls’ and eruvs’ emails/ })).not.toHaveTextContent('Not set up')
+  it('Copy copies the address', async () => {
+    // After setup(): user-event puts a clipboard of its own on navigator.
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    await withOwn({ email: 'ues@guide.example' })
+    await user.click(await screen.findByRole('button', { name: 'Copy' }))
+    expect(writeText).toHaveBeenCalledWith('ues@guide.example')
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
   })
 
-  it('not set up: Set it up', async () => {
-    const box = await withOwn({ email: null, canSave: true, checkedAt: null, lastEmailAt: null })
-    expect(box).toHaveTextContent('Not set up yet')
-    expect(screen.getByRole('link', { name: /Set it up/ })).toHaveAttribute('href', '/ues/admin/team/email')
+  it('no address (no receiving domain set): no box', async () => {
+    await withOwn({ email: null })
+    await screen.findByRole('region', { name: 'Admins' })
+    expect(screen.queryByRole('region', { name: 'Community email' })).toBeNull()
   })
 })

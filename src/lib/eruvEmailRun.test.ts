@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({ listEmailedEruvim: vi.fn(), saveEmailRead: vi.fn()
 vi.mock('@/lib/eruvStore', () => ({ listEmailedEruvim: m.listEmailedEruvim, saveEmailRead: m.saveEmailRead }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError }))
 
-const { eruvSenders, receiveEruvEmail } = await import('./eruvEmailRun')
+const { receiveEruvEmail } = await import('./eruvEmailRun')
 
 const TZ = 'America/New_York'
 const NE = {
@@ -63,14 +63,13 @@ describe('receiveEruvEmail', () => {
   })
 
   // A script copied before Nov 20 sends no header, and nothing then vouches
-  // for the sender: not read (the user, Nov 21), and Sentry asks for the
-  // script to be copied again.
+  // for the sender: not read (the user, Nov 21), and Sentry says so.
   it('with no check from Gmail to go by, doesn’t read it, and says so', async () => {
     for (const auth of [undefined, null, '', '  ']) {
       expect(await receiveEruvEmail('philly', email({ auth }), { timezone: TZ })).toMatchObject({ read: 'unverified' })
     }
     expect(m.saveEmailRead).not.toHaveBeenCalled()
-    expect(m.reportServerError).toHaveBeenCalledWith(expect.stringContaining('copy the Gmail script again'))
+    expect(m.reportServerError).toHaveBeenCalledWith(expect.stringContaining('no Authentication-Results'))
   })
 
   it('is not for it when the sender is no eruv’s: the newsletter reader takes it', async () => {
@@ -92,9 +91,5 @@ describe('receiveEruvEmail', () => {
     await receiveEruvEmail('philly', email({ subject: 'Eruv dinner', text: 'Thank our volunteers.' }), { timezone: TZ })
     expect(m.saveEmailRead.mock.calls[1][2]).toBeNull()
     expect(m.saveEmailRead.mock.calls[1][3]).toMatchObject({ subject: 'Eruv dinner' })
-  })
-
-  it('lists the senders for the Gmail script', async () => {
-    expect(await eruvSenders('philly')).toEqual(['jcor-ne-philadelphia@groups.io'])
   })
 })

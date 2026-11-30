@@ -253,40 +253,6 @@ old number can still be looked up. When an item is done, move it to
 
 ### You do
 
-102. Turn on the site's email address (100), in order (1-3 done
-    Nov 27-28, Production only; 116-118 on live too):
-    1. Resend › Domains: open `phillyjewishguide.com` (add it if the
-       site sends from another domain, with the records Resend lists),
-       turn on Receiving, and copy the MX record it shows into
-       Namecheap's Advanced DNS (host `@`). The domain has no MX today,
-       so no mail elsewhere is affected; from then on all mail to
-       `@phillyjewishguide.com` goes to Resend (the user, Nov 27).
-    2. Resend › Webhooks: add `https://<live site>/api/inbound/email`
-       for `email.received`; put its signing secret in Vercel as
-       `RESEND_WEBHOOK_SECRET`, and `INBOUND_EMAIL_DOMAIN` =
-       `phillyjewishguide.com`; redeploy. From then on the site's
-       emails come from `philly@phillyjewishguide.com` too. Also
-       `RESEND_RECEIVING_API_KEY`: a full-access key (Resend › API
-       Keys); the sending key can't read received mail (found Nov 27,
-       the first test email).
-    3. Send one email to `philly@phillyjewishguide.com` and tell me;
-       I read the server name from it for `INBOUND_AUTH_SERVERS`.
-    4. Move JCOR's groups.io list and each shul newsletter to the new
-       address, one at a time, unsubscribing the Gmail (a list on both
-       is read twice). Done: JCOR, BZBI, Kol Tzedek (Nov 28), Mekor,
-       the Shtiebel, Society Hill (Nov 29). Sons of Israel's watch is
-       off. All six confirmed on the new address (Nov 29: JCOR, Mekor and
-       the Shtiebel by an issue, BZBI, Kol Tzedek and Society Hill by
-       their welcome emails in Resend › Receiving), and the Gmail is
-       unsubscribed from every one. The Gmail script is retired
-       (Nov 29: trigger deleted, web app archived; the project, "Philly
-       Guide Script", is kept and shared with another account). Left: take
-       its status off Team › Community email, which turns amber,
-       "Stopped checking", from now. Keep the Gmail account itself (item
-       106).
-    5. Nothing to clear: the site's own address now wins over a saved
-       one (Nov 28).
-    6. Done Nov 29: the Gmail script retired (above).
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase regions checked (Nov 29): live is us-east-1, beside
       Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
@@ -507,6 +473,10 @@ old number can still be looked up. When an item is done, move it to
     - proposed, not built: the site refuses a community's own address as
       an admin or superadmin, and the inbound route never forwards mail
       sent from the site's own domain;
+    - `NOTIFICATION_TO`'s fallback in `src/lib/email.ts` is still
+      phillyjewishguide@gmail.com, used only where a community has no
+      admin to notify and the variable isn't set. Change it with the
+      admin list above, not before, or a notification could go nowhere;
     - list who owns and pays for each service (Vercel, Supabase live and
       dev, Resend and the domain, Google Cloud, PostHog), moving any on
       the old Gmail, before the Gmail is left alone for good.

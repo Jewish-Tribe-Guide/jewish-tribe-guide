@@ -27,11 +27,6 @@ import { attachmentOf } from '@/lib/receivedEmail'
 // Answers 200 for everything that's done with, mail to no community
 // included, so Resend doesn't send it again; a failure to read or forward
 // answers 500, and Resend tries again (a forward is sent once per email).
-//
-// The Gmail script (/api/inbound/newsletter) runs beside it until each list
-// has moved over: an eruv email that arrives both ways goes live once
-// (eruvEmailRun's `already`); a shul list should be subscribed to one or
-// the other, since the two count an email by different ids.
 
 export const maxDuration = 60
 

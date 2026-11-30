@@ -1,7 +1,7 @@
 import { reportServerError } from '@/lib/serverError'
 import type { NextRequest } from 'next/server'
 import { adminRead, adminWrite, unchanged } from '@/lib/adminRoute'
-import { latestEmailFrom } from '@/lib/gmailNow'
+import { latestEmailFrom } from '@/lib/latestEmail'
 import { readOwnSiteNow } from '@/lib/hoursJobRun'
 import { receiveNewsletter } from '@/lib/newsletterRun'
 import { approveSubmission, pendingForListing } from '@/lib/submissionStore'
@@ -15,8 +15,8 @@ import { loadSyncableListing, syncOneListing } from '@/lib/syncListing'
 //                                      does; after its Stops are saved.
 // POST { action: 'site' }              its own website read now, for a place
 //                                      whose times and hours aren't read.
-// POST { action: 'email', address }    its latest email, read and filed as if the
-//                                      hourly run had found it; says if there's none.
+// POST { action: 'email', address }    its latest email, read and filed as if it
+//                                      had just arrived; says if there's none.
 // POST { action: 'take' }              all of it on the listing, as approving
 //                                      each on To do would, in the order filed.
 

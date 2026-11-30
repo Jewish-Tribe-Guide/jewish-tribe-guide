@@ -532,15 +532,6 @@ describe('Add a place', () => {
       expect(body).toMatchObject({ slot: 'email', url: 'office@ohev.org' })
     })
 
-    it('no Gmail connected: where to connect it (EmailNoGmail14)', async () => {
-      const user = userEvent.setup()
-      reading({ state: 'no-gmail' })
-      renderAdd()
-      await giveEmail(user)
-      await readEmail(user)
-      expect(await screen.findByRole('link', { name: 'Set it up' })).toHaveAttribute('href', expect.stringContaining('/team/email'))
-    })
-
     it('found: fills in, and says the day it was sent (EmailFound14)', async () => {
       const user = userEvent.setup()
       reading({ state: 'found', on: 'Oct 30', account: 'guide@gmail.com', details: { minyanim: [{ id: 'a', tefillah: 'shacharis', days: ['mon'], time: '7:00am' }] } })

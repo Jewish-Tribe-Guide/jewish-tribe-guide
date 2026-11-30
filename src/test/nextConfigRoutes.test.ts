@@ -69,6 +69,14 @@ describe('next.config.ts redirects and rewrites', () => {
     expect(adminRedirects.filter((path) => !isAdminPage(path))).toEqual([])
   })
 
+  // Nov 29: the community email page and the Newsletters page went with the
+  // guide's Gmail. An old link lands on Team, and on Places' email sources.
+  it('the Gmail pages’ old addresses land somewhere that has what they had', () => {
+    expect(config).toContain("source: '/:community((?!api\\\\b).*)/admin/team/email', destination: '/:community/admin/team'")
+    expect(config).toContain("source: '/:community((?!api\\\\b).*)/admin/watches/newsletters', destination: '/:community/admin/places?source=email'")
+    expect(isAdminPage('team/email')).toBe(false)
+    expect(isAdminPage('watches/newsletters')).toBe(false)
+  })
 
   it('finds the sources and the API routes', () => {
     expect(sources).toContain('/:community((?!api\\b).*)/admin/eruvim')

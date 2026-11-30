@@ -38,8 +38,8 @@ import { NIGHT_KINDS } from '@/lib/nightKinds'
 //      (`lastCheck`). Adding a watch checks it the same way. Both are
 //      rate-limited: each can cost an AI read.
 // POST /api/admin/watches  body: { action: 'link', id, resourceId }
-//      Ties a newsletter sender to its shul and turns it on: its emails
-//      waiting in the guide's inbox are read within the hour.
+//      Ties a newsletter sender to its shul and turns it on: its next email
+//      is read as it arrives, and Read now on the place reads the one waiting.
 // POST /api/admin/watches  body: { action: 'ignore', id }
 //      A sender that isn't a shul: its emails are skipped. Remove undoes it.
 // POST /api/admin/watches  body: { action: 'job-off' | 'job-on', kind }

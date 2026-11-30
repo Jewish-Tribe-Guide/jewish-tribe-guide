@@ -5,8 +5,6 @@ import IconAction from './IconAction'
 import { statusPill } from '@/lib/eruvJob'
 import type { AdminPlace } from '@/lib/adminPlaces'
 import type { AdminEruv } from '@/lib/eruvStore'
-import { adminBase } from '@/lib/adminNav'
-import { useCommunitySlug } from '@/lib/communityContext'
 import { useSetScreenHeader } from '@/lib/headerVisibility'
 import { useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
@@ -429,7 +427,7 @@ export default function EruvListing({
 }
 
 type StatusRead =
-  | { state: 'reading' | 'failed' | 'no-gmail' }
+  | { state: 'reading' | 'failed' }
   | { state: 'done'; words: string; on?: string }
   | { state: 'no-email'; account: string | null }
   | { state: 'unclear'; on: string }
@@ -439,7 +437,6 @@ type StatusRead =
  *  After its own rows, one for each field an admin made on the Eruv page
  *  (`category`), as Places has once it's added (Nov 9). */
 export function AddEruv({ token, category, onBack, onAdded }: { token: string; category?: CategoryConfig; onBack: () => void; onAdded: () => Promise<void> | void }) {
-  const community = useCommunitySlug()
   const api = useAdminApi(token)
   const [draft, setDraft] = useState({ name: '', covers: '', status: '', map: '', hotline: '', alertsUrl: '', website: '' })
   const [details, setDetails] = useState<Record<string, unknown>>({})
@@ -493,7 +490,6 @@ export function AddEruv({ token, category, onBack, onAdded }: { token: string; c
     if (reply?.state === 'done') setStatusRead({ state: 'done', words: says })
     else if (reply?.state === 'found') setStatusRead({ state: 'done', words: says, on: reply.on })
     else if (reply?.state === 'no-email') setStatusRead({ state: 'no-email', account: reply.account ?? null })
-    else if (reply?.state === 'no-gmail') setStatusRead({ state: 'no-gmail' })
     else if (reply?.state === 'no-times') setStatusRead({ state: 'unclear', on: reply.on ?? '' })
     else setStatusRead({ state: 'failed' })
   }
@@ -566,11 +562,6 @@ export function AddEruv({ token, category, onBack, onAdded }: { token: string; c
         </>
       ) : r?.state === 'unclear' ? (
         <SourceWords line={{ text: `${source}’s ${r.on} email didn’t say` }} controls={change} />
-      ) : r?.state === 'no-gmail' ? (
-        <>
-          <SourceWords line={{ text: 'The guide’s Gmail isn’t set up' }} controls={[<a key="gmail" href={`${adminBase(community)}/team/email`} target="_blank" rel="noopener noreferrer" className={LINE_LINK}>Set it up</a>]} />
-          <SourceWords line={{ text: page, when: 'within the hour' }} controls={change} />
-        </>
       ) : r?.state === 'failed' ? (
         <>
           <SourceWords line={{ text: email ? 'Couldn’t look for its email' : 'Couldn’t read that page', red: true }} />

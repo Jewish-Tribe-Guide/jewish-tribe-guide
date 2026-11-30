@@ -45,8 +45,6 @@ async function renderTab(
     lookAgain = null as Record<string, unknown> | null,
     /** Google's places as To do reads them, for its broken checks. */
     todoGoogle = [] as unknown[],
-    /** The community email (GET /api/admin/community-email). */
-    own = { email: 'guide@gmail.com', canSave: true, checkedAt: ago(0.01), lastEmailAt: null } as Record<string, unknown>,
   } = {},
 ) {
   // To do's own reads, for the broken checks it counts (useTodo).
@@ -64,7 +62,6 @@ async function renderTab(
       posts.push({ url: String(url), body })
       return { ok: true, ...post }
     }
-    if (String(url).includes('/api/admin/community-email')) return { ok: true, ...own }
     if (String(url).includes('/api/admin/watches/look-again')) {
       if (!lookAgain) throw new Error('down')
       return { ok: true, ...lookAgain }
@@ -173,10 +170,12 @@ describe('WatchesManager', () => {
     expect(row(/^Minyan times/)).toHaveTextContent('Minyan timesLast run failed')
   })
 
-  it('a new community: each row says when it runs, and the community email comes first (L2f)', async () => {
-    await renderTab([], { categories: [], runs: { available: true, off: [], kinds: [] }, own: { email: null, canSave: true, checkedAt: null, lastEmailAt: null } })
-    const card = await screen.findByRole('link', { name: /The community email/ })
-    expect(card).toHaveAttribute('href', '/philly/admin/team/email')
+  // Nov 29: no community email card first. Every community has the site's
+  // own address, so there's no Gmail to set up.
+  it('a new community: each row says when it runs, with nothing to set up first (L2f)', async () => {
+    await renderTab([], { categories: [], runs: { available: true, off: [], kinds: [] } })
+    expect(screen.queryByRole('link', { name: /community email/i })).toBeNull()
+    expect(screen.queryByText(/Gmail|Set it up/)).toBeNull()
     expect(row(/^Basic information/)).toHaveTextContent('Runs when the first place is added')
     expect(row(/^Minyan times/)).toHaveTextContent('Runs once the first shul has a website or email')
     expect(row(/^Kosher certification/)).toHaveTextContent('Runs when a kosher list is added')

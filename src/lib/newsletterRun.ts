@@ -1,7 +1,7 @@
 // One shul newsletter, received: read for what it changes, and filed as
 // suggestions for an admin (newsletter.ts has the rules). Writes no
-// listing. Called by /api/inbound/newsletter, once per email the guide's
-// Gmail script sends. Server-only.
+// listing. Called by /api/inbound/email for each email the community's own
+// address receives, and by a place's Read now. Server-only.
 
 import { createHash } from 'node:crypto'
 import { dayInTimezone } from '@/lib/isoDay'
@@ -21,7 +21,6 @@ import type { SubmissionSource } from '@/lib/submissionSource'
 import { jobsOff } from '@/lib/jobOff'
 import { getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
 import { afterRun, type Watch } from '@/lib/watches'
-import { eruvSenders } from '@/lib/eruvEmailRun'
 import type { ResourceSubmission } from '@/types'
 import {
   isIgnoredSender,
@@ -31,7 +30,6 @@ import {
   newsletterUrl,
   senderAddress,
   timesWereRead,
-  watchedSenders,
 } from '@/lib/newsletter'
 
 export type NewsletterEmail = {
@@ -97,24 +95,14 @@ async function keepAttachment(a: NonNullable<NewsletterEmail['attachment']>): Pr
   return storage.getPublicUrl(path).data.publicUrl
 }
 
-/** The senders the Gmail script sends emails from: the shul newsletters
- *  (watchedSenders) and the eruvim whose status comes by email. */
-export async function newsletterSenders(community: string): Promise<string[]> {
-  const [{ watches }, eruvim] = await Promise.all([listWatches(community), eruvSenders(community)])
-  // Turned off here: the script stops sending its emails (jobOff.ts).
-  const shuls = jobsOff(watches).includes('newsletters') ? [] : watchedSenders(watches)
-  return [...new Set([...shuls, ...eruvim])]
-}
-
 /**
- * Receives one email. The script sends only watched senders' emails, so
- * one from a sender the guide doesn't have (removed since the script asked)
- * is left alone: no watch is added for it. A linked one is read, and the watch records it: the last email's
+ * Receives one email. One from a sender the guide doesn't have is left
+ * alone here: no watch is added for it. A linked one is read, and the watch records it: the last email's
  * time (pageChangedAt), what it filed, and the email itself (pageHash), so
  * the same one sent again files nothing.
  *
  * A reader that fails (the AI down) throws, with nothing filed, and the
- * watch records the failure: the script sends the email again next time.
+ * watch records the failure.
  */
 export async function receiveNewsletter(
   community: string,
@@ -131,6 +119,9 @@ export async function receiveNewsletter(
   if (!isNewsletterWatch(watch)) return { status: 'not_newsletter' }
   if (!watch.resourceId) return { status: 'unlinked', watchId: watch.id }
   if (!watch.active) return { status: 'paused' }
+  // Minyan times turned off here (jobOff.ts): its emails are taken in and
+  // read for nothing, as the nightly run reads nothing.
+  if (jobsOff((await listWatches(community)).watches).includes('newsletters')) return { status: 'paused' }
   const hash = emailHash(email.messageId)
   if (watch.pageHash === hash) return { status: 'already' }
 

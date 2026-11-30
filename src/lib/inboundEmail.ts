@@ -3,14 +3,14 @@
 // `<community>@<INBOUND_EMAIL_DOMAIN>` (phillyjewishguide.com): a
 // catch-all at the mail service (Resend), so a new community has one with
 // nothing to create. Resend hands each email to /api/inbound/email within
-// seconds, where the Gmail script (scripts/newsletter-apps-script.js)
-// checked hourly. The site sends from the same address (email.ts), so a
+// seconds (the guide's old Gmail and its hourly script went on Nov 29).
+// The site sends from the same address (email.ts), so a
 // visitor sees one address everywhere.
 //
 // What becomes of one:
 // - from an eruv's sender: read for up or down, live at once (eruvEmailRun);
 // - from a watched shul newsletter: read and filed for an admin
-//   (newsletterRun), as the script's are;
+//   (newsletterRun);
 // - anything else (a visitor answering "Just reply to this email", a
 //   shul's office writing in): forwarded to the community's admins, with
 //   Reply-To the sender, so the admin's Reply answers them.

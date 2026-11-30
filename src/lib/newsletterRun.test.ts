@@ -7,7 +7,6 @@ import type { Watch } from './watches'
 // the watch remembers of it. The readers are stood in for; applying the
 // times to the shul's own is the real thing (scheduleUpdate.ts).
 const m = vi.hoisted(() => ({
-  eruvSenders: vi.fn(),
   getWatchByUrl: vi.fn(),
   addWatch: vi.fn(),
   listWatches: vi.fn(),
@@ -32,14 +31,13 @@ vi.mock('@/lib/shulWeekReading', () => ({
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate }))
 vi.mock('@/lib/email', () => ({}))
-vi.mock('@/lib/eruvEmailRun', () => ({ eruvSenders: m.eruvSenders }))
 vi.mock('@/lib/supabase/admin', () => ({
   getAdminClient: () => ({ storage: { from: () => ({ upload: m.upload, getPublicUrl: (p: string) => ({ data: { publicUrl: `https://kept/${p}` } }) }) } }),
 }))
 
 import { JOB_OFF_CREATOR, jobOffUrl } from './jobOff'
 
-const { receiveNewsletter, emailHash, newsletterSenders } = await import('./newsletterRun')
+const { receiveNewsletter, emailHash } = await import('./newsletterRun')
 
 const SHUL = '0b6c4c1e-2f55-4a8e-9d57-3b7f0d6f4a21'
 const STORE = '5a1f0c2e-7b3d-4e8a-9c6f-1d2e3f4a5b6c'
@@ -107,6 +105,7 @@ const nothing = { proposals: [], model: 'x', ms: 0, usage: { input: 0, cachedInp
 beforeEach(() => {
   vi.resetAllMocks()
   m.getWatchByUrl.mockResolvedValue(watch)
+  m.listWatches.mockResolvedValue({ available: true, watches: [watch] })
   m.addWatch.mockImplementation(async (_c: string, w: Partial<Watch>) => ({ ...watch, ...w, id: 'new' }))
   m.updateWatch.mockResolvedValue(undefined)
   m.listApprovedResources.mockResolvedValue([shul, store])
@@ -117,19 +116,18 @@ beforeEach(() => {
   m.upload.mockResolvedValue({ error: null })
 })
 
-describe('newsletterSenders', () => {
-  it('stops asking for a shul’s newsletters where the job is off, and still takes eruv emails', async () => {
-    m.eruvSenders.mockResolvedValue(['eruv@x.org'])
-    m.listWatches.mockResolvedValue({ available: true, watches: [watch] })
-    expect(await newsletterSenders('philly')).toEqual(['info@mekorhabracha.org', 'eruv@x.org'])
-    m.listWatches.mockResolvedValue({ available: true, watches: [watch, { ...watch, id: 'off', createdBy: JOB_OFF_CREATOR, url: jobOffUrl('newsletters'), active: false }] })
-    expect(await newsletterSenders('philly')).toEqual(['eruv@x.org'])
-  })
-})
-
 describe('receiveNewsletter: who it’s from', () => {
-  // Only the Watches tab's senders are sent (newsletterSenders), so a
-  // stranger's email is a slip, not a new newsletter: it adds no row.
+  // Nov 29: the off switch used to work only by leaving a shul out of what
+  // the Gmail script was asked to send. The site's own address receives
+  // everything, so the switch is read here, where each email arrives.
+  it('reads nothing where Minyan times is turned off', async () => {
+    m.listWatches.mockResolvedValue({ available: true, watches: [watch, { ...watch, id: 'off', createdBy: JOB_OFF_CREATOR, url: jobOffUrl('newsletters'), active: false }] })
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'paused' })
+    expect(m.readShulWeek).not.toHaveBeenCalled()
+    expect(m.readMessage).not.toHaveBeenCalled()
+  })
+
+  // A stranger's email is not a new newsletter here: it adds no row.
   it('leaves a sender no one added alone: adds no watch and reads nothing', async () => {
     m.getWatchByUrl.mockResolvedValue(null)
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'unknown' })
@@ -137,20 +135,6 @@ describe('receiveNewsletter: who it’s from', () => {
     expect(m.addWatch).not.toHaveBeenCalled()
     expect(m.readShulWeek).not.toHaveBeenCalled()
     expect(m.readMessage).not.toHaveBeenCalled()
-  })
-
-  it('names the senders whose emails the script should send', async () => {
-    m.listWatches.mockResolvedValue({ watches: [watch, { ...watch, id: 'w2', url: 'mailto:new@shul.org', resourceId: null, active: false }], available: true })
-    m.eruvSenders.mockResolvedValue([])
-    expect(await newsletterSenders('philly')).toEqual(['info@mekorhabracha.org'])
-    expect(m.listWatches).toHaveBeenCalledWith('philly')
-  })
-
-  it('names the eruvim whose status comes by email too, each sender once', async () => {
-    m.listWatches.mockResolvedValue({ watches: [watch], available: true })
-    m.eruvSenders.mockResolvedValue(['jcor-ne-philadelphia@groups.io', 'info@mekorhabracha.org'])
-    expect(await newsletterSenders('philly')).toEqual(['info@mekorhabracha.org', 'jcor-ne-philadelphia@groups.io'])
-    expect(m.eruvSenders).toHaveBeenCalledWith('philly')
   })
 
   it('leaves an email from an unlinked sender to wait, a paused one and an ignored one alone', async () => {

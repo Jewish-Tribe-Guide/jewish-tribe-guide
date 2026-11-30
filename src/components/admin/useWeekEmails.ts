@@ -7,7 +7,7 @@ import type { useAdminApi } from './useAdminApi'
 
 // What a shul's this-week row says when no email reads it yet (Nov 25: it
 // was the Read from box's, which went once every row said its own source):
-// the guide's Gmail to sign up with, or a sender that came in linked to
+// the community's own address to sign up with, or a sender that came in linked to
 // nothing, to link here. Read once, and only for a place that takes emails.
 
 export type WeekEmails = { account: string | null; waiting: { id: string; sender: string } | null; loaded: boolean }

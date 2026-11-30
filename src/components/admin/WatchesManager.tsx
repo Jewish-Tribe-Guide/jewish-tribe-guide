@@ -1,15 +1,11 @@
 'use client'
 
-import { useCallback, useState } from 'react'
-import Link from 'next/link'
+import { useState } from 'react'
 import { adminBase } from '@/lib/adminNav'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { findWatches, listedJobs, watchAside, watchState, type WatchJob } from '@/lib/watchList'
-import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { AdminGroup, AdminRow } from './AdminUI'
-import type { CommunityEmailLoaded } from './CommunityEmailPage'
 import { JobsNotLoaded } from './WatchKinds'
-import { useAdminApi } from './useAdminApi'
 import { forgetWatchJobs, useWatchJobsAndReload } from './useWatchJobs'
 
 // ── Watches (tracker 108, board L1, Nov 28) ─────────────────────────────────
@@ -17,8 +13,9 @@ import { forgetWatchJobs, useWatchJobsAndReload } from './useWatchJobs'
 // place, Shuls, Food…), each row its name, with "Off" or "Runs when…" on
 // the right when it isn't running (or why, when it should be and isn't).
 // The search finds a job by its name, or by a source it reads ("Google"
-// finds Basic information, "From Google"). A community without its email set
-// up is asked for it first: the shuls' and eruvs' emails need it.
+// finds Basic information, "From Google"). Until Nov 29 a community without
+// the guide's Gmail set up was asked for it first; every community has the
+// site's own address now, so there is nothing to ask.
 //
 // What a job finds waits on To do, as before; the card saying so went with
 // the boards. The old pages (watches/add, watches/about, job/look-again)
@@ -33,15 +30,9 @@ const field = 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-[0
 
 export default function WatchesManager({ token }: { token: string }) {
   const community = useCommunitySlug()
-  const api = useAdminApi(token)
   const { jobs } = useWatchJobsAndReload(token)
   const base = adminBase(community)
   const [query, setQuery] = useState('')
-  const [own, setOwn] = useState<CommunityEmailLoaded | null>(null)
-  const loadOwn = useCallback(async () => {
-    setOwn((await api.get<CommunityEmailLoaded>('/api/admin/community-email', '').catch(() => null)) ?? null)
-  }, [api])
-  useLoadOnMount(loadOwn)
 
   if (jobs.runs === undefined) return <p className="text-sm text-muted">Loading…</p>
   if (jobs.runs === null) return <p className="text-sm text-red-700">Couldn’t load the watches.</p>
@@ -57,7 +48,6 @@ export default function WatchesManager({ token }: { token: string }) {
   }
   const found = findWatches(query, listed, views)
   const headings = [...new Set(listed.map((j) => j.heading))]
-  const card = 'flex items-center gap-3 rounded-[10px] border border-slate-200 bg-white px-4 py-3.5 min-h-11 text-slate-900 hover:bg-slate-50'
 
   return (
     <div className="flex flex-col gap-3">
@@ -75,15 +65,6 @@ export default function WatchesManager({ token }: { token: string }) {
           className="min-w-0 flex-1 border-0 bg-transparent outline-none"
         />
       </label>
-      {own && !(own.email && own.checkedAt) && !query.trim() && (
-        <Link href={`${base}/team/email`} className={card}>
-          <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-            <span className="text-base font-semibold">The community email</span>
-            <span className="text-sm text-slate-600">Needed for the shuls’ and eruvs’ emails</span>
-          </span>
-          <span className="shrink-0 inline-flex items-center min-h-10 rounded-lg bg-primary px-4 text-[0.9375rem] font-semibold text-white">Set it up</span>
-        </Link>
-      )}
       <JobsNotLoaded jobs={jobs} />
       {query.trim() ? (
         found.length ? (
