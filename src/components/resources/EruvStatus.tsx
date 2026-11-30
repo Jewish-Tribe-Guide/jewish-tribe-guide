@@ -1,6 +1,6 @@
 'use client'
 
-import { eruvView, isEruv, type Eruv } from '@/lib/eruv'
+import { eruvRowLine, eruvView, isEruv, type Eruv } from '@/lib/eruv'
 import { TONE_DOT, TONE_WORDS } from '@/lib/eruvTone'
 import { useEruvStatuses } from '@/lib/useEruvStatuses'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
@@ -18,6 +18,29 @@ export function EruvStatusLine({ eruv, now, timezone, candles }: { eruv: Eruv; n
         <span className={`text-[0.9375rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
       </p>
       {view.checked && <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted">{view.checked}</p>}
+    </div>
+  )
+}
+
+/** A row's answer on a page with a Status field (board P3, Nov 30):
+ *  "● Up", and under it when it was checked, never where (that's the
+ *  listing's). Nothing until the status and the clock are known. */
+export function StatusRowLines({ itemId }: { itemId: string }) {
+  const community = useCommunitySlug()
+  const live = useEruvStatuses(community)
+  const clock = useNow()
+  const eruv = live?.available ? live.eruvim.find((e) => isEruv(e, itemId)) : undefined
+  if (!live?.available || !eruv || clock === null) return null
+  const now = new Date(clock)
+  const view = eruvView(eruv, now, live.timezone, live.candles)
+  const line = eruvRowLine(eruv, now, live.timezone)
+  return (
+    <div data-testid="eruv-status" data-tone={view.tone}>
+      <p className="flex items-baseline gap-2">
+        <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${TONE_DOT[view.tone]}`} />
+        <span className={`text-[0.90625rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
+      </p>
+      {line && <p className="text-[0.8125rem] text-muted" data-testid="row-checked">{line}</p>}
     </div>
   )
 }

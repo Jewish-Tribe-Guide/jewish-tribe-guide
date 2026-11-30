@@ -205,9 +205,8 @@ test('the eruv: its page', async ({ page, request }) => {
   const box = await homeBox(page, community)
   await typeAndWait(page, box, 'is the eruv up')
   await box.press('Enter')
-  // /eruv, not the category's id (`eruv-information`), which is an empty
-  // directory: the bug a55b0b9 fixed, which this used to assert.
-  await page.waitForURL((url) => url.pathname === `/${community}/${fixedViewSlug('eruv')}`)
+  // The page's own id, since Nov 30 (tracker 110) the shared category page.
+  await page.waitForURL((url) => url.pathname === `/${community}/${eruv!.id}`)
   await expect(page.getByRole('heading', { level: 1 }).filter({ visible: true }).first()).toContainText(eruv!.pluralLabel)
 })
 

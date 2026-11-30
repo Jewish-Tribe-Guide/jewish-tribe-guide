@@ -7,7 +7,8 @@ import { hospitalChoices } from '@/lib/hospitalChoices'
 import { listCommunities } from '@/lib/communityStore'
 import { getSiteSettings } from '@/lib/siteSettingsStore'
 import { SITE_SETTINGS_DEFAULTS } from '@/lib/siteSettings'
-import { FIXED_VIEW_KINDS, RESERVED_SLUGS, routes } from '@/lib/routes'
+import { FIXED_VIEW_KINDS, KIND_ADDRESSES, RESERVED_SLUGS, routes } from '@/lib/routes'
+import { holdsListings } from '@/lib/categories'
 import { siteUrl } from '@/lib/siteUrl'
 import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildCategoryJsonLd } from '@/lib/structuredData'
@@ -29,14 +30,21 @@ import SlugScreen from './SlugScreen'
 // ─────────────────────────────────────────────────────────────────────────────
 
 type Resolved =
-  | { kind: 'category'; label: string; description: string }
+  // `id`: the page's own slug, which a short address (`/eruv`) leads to.
+  | { kind: 'category'; label: string; description: string; id: string }
   | { kind: 'form'; label: string; description: string }
-  // Hospitals / Eruv Information / Zmanim & Shabbos — see FIXED_VIEW_KINDS.
-  // `categoryId`: the page that gates it, whose listings it shows (the
-  // Eruv page's eruvs, Nov 30).
-  | { kind: 'view'; label: string; description: string; categoryId: string }
+  // Zmanim & Shabbos — see FIXED_VIEW_KINDS.
+  | { kind: 'view'; label: string; description: string }
 
 async function resolveSlug(community: string, slug: string): Promise<Resolved | null> {
+  // A short address (`/eruv`): the page of that kind, as at its own slug.
+  const addressKind = KIND_ADDRESSES[slug]
+  if (addressKind) {
+    const categories = await listCategories(community).catch(() => [])
+    const category = categories.find((c) => c.kind === addressKind && holdsListings(c))
+    if (!category) return null
+    return { kind: 'category', label: category.pluralLabel || category.label, description: category.description, id: category.id }
+  }
   // Checked before RESERVED_SLUGS, not after: these three slugs ARE reserved
   // (see FIXED_VIEW_KINDS), so the check below would otherwise 404 them before
   // this ever ran.
@@ -48,7 +56,7 @@ async function resolveSlug(community: string, slug: string): Promise<Resolved | 
     // stale as a link to a deleted category, so it 404s the same way.
     const category = categories.find((c) => c.kind === fixedKind)
     if (!category) return null
-    return { kind: 'view', label: category.pluralLabel || category.label, description: category.description, categoryId: category.id }
+    return { kind: 'view', label: category.pluralLabel || category.label, description: category.description }
   }
 
   if (RESERVED_SLUGS.has(slug)) return null
@@ -65,6 +73,7 @@ async function resolveSlug(community: string, slug: string): Promise<Resolved | 
       kind: 'category',
       label: category.pluralLabel || category.label,
       description: category.description,
+      id: category.id,
     }
   }
 
@@ -97,7 +106,7 @@ export async function generateMetadata(props: PageProps<'/[community]/[slug]'>):
     title,
     description,
     // Self-referencing canonical — see [community]/page.tsx's comment.
-    alternates: { canonical: `${siteUrl()}${routes.slug(community, slug)}` },
+    alternates: { canonical: `${siteUrl()}${routes.slug(community, resolved.kind === 'category' ? resolved.id : slug)}` },
     openGraph: { title, description, siteName, type: 'website' },
     twitter: { card: 'summary', title, description },
   }
@@ -125,7 +134,7 @@ export async function generateStaticParams() {
       // The fixed views' own slugs, not the id of the category that gates
       // them — that category's id is whatever the admin's label slugified to
       // (e.g. `eruv-information`), and isn't a real route on its own.
-      const fixedViewSlugs = Object.entries(FIXED_VIEW_KINDS)
+      const fixedViewSlugs = Object.entries({ ...FIXED_VIEW_KINDS, ...KIND_ADDRESSES })
         .filter(([, kind]) => categories.some((c) => c.kind === kind))
         .map(([slug]) => slug)
       return [...categories.map((c) => c.id), ...forms.map((f) => f.id), ...fixedViewSlugs].map((slug) => ({
@@ -154,11 +163,9 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
   //
   // null on failure, deliberately distinct from an empty category. See
   // ResourceLoader's `items` prop.
-  // A fixed view's are its page's: the Eruv page's eruvs, each opened on
-  // the shared listing (Nov 30).
   const listings =
-    resolved.kind === 'category' || resolved.kind === 'view'
-      ? await listApprovedResources(community, { category: resolved.kind === 'view' ? resolved.categoryId : slug }).catch((err) => {
+    resolved.kind === 'category'
+      ? await listApprovedResources(community, { category: resolved.id }).catch((err) => {
           console.error(`[${slug}] listings failed to load:`, err)
           return null
         })
@@ -180,7 +187,7 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
     const siteName = settings.name || communities.find((c) => c.slug === community)?.name || community
     jsonLdScript = buildJsonLdScript(
       buildCategoryJsonLd({
-        category: { id: slug, pluralLabel: resolved.label },
+        category: { id: resolved.id, pluralLabel: resolved.label },
         listings,
         community,
         siteName,
@@ -196,7 +203,7 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
     // painted its empty fallback first and then jumped (Nov 24).
     <>
       {jsonLdScript && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript }} />}
-      <SlugScreen slug={slug} kind={resolved.kind} listings={listings} hospitals={hospitals} />
+      <SlugScreen slug={resolved.kind === 'category' ? resolved.id : slug} kind={resolved.kind} listings={listings} hospitals={hospitals} />
     </>
   )
 }

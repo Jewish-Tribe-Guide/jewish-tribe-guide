@@ -77,7 +77,8 @@ export function categoryCards(categories: readonly CategoryConfig[]): CategoryCa
         keywords: [...new Set([...labelWords(c), ...(CATEGORY_KEYWORDS[kindKey(c)] ?? []), c.id.replaceAll('-', ' ')])],
       })),
     ...(zmanim ? [{ id: 'zmanim', view: 'zmanim', title: zmanim.pluralLabel, category: zmanim, keywords: ZMANIM_KEYWORDS }] : []),
-    ...(eruv ? [{ id: 'eruv', view: 'eruv', title: eruv.pluralLabel, category: eruv, keywords: ERUV_KEYWORDS }] : []),
+    // The Eruv page's own address, as any page's (tracker 110).
+    ...(eruv ? [{ id: 'eruv', view: eruv.id, title: eruv.pluralLabel, category: eruv, keywords: ERUV_KEYWORDS }] : []),
   ]
 }
 

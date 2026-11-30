@@ -3,7 +3,7 @@
 import { forwardRef, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
-import { PHOTO_FIELD_KEY, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
 import { itemDateFor, itemDateText } from '@/lib/itemMarks'
 import { isStale } from '@/lib/listingView'
@@ -24,6 +24,7 @@ import { useListingActions, type ListingAction } from './useListingActions'
 import SwipeRow, { type SwipeAction } from '@/components/SwipeRow'
 import Chip from './Chip'
 import { initialsOf, listingRowFacts, listingRowNote, type RowNote } from '@/lib/listingRow'
+import { StatusRowLines } from './EruvStatus'
 import { photoOnCard, thirdLineFields } from '@/lib/cardLines'
 import { FACT_TONE } from './rowFactTone'
 import { useIsMobile } from '@/lib/useIsMobile'
@@ -230,7 +231,10 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   useEffect(() => {
     if (pageRow && isMobile) whenLoadedAndIdle(MapPlaceDetail.preload)
   }, [pageRow, isMobile])
-  const rowNote = listingRowNote(item, category, now, { flagUnconfirmed })
+  // A page with a Status field (the Eruv page): the row's answer is the
+  // status, and its last line when it was checked (board P3), so no note.
+  const hasStatus = !!statusFieldOf(category)
+  const rowNote = hasStatus ? null : listingRowNote(item, category, now, { flagUnconfirmed })
   const note = rowNote && (pageRow || rowNote.kind === 'exception') ? rowNote : null
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
@@ -451,6 +455,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               </span>
             )}
             </div>
+            {hasStatus && <StatusRowLines itemId={item.id} />}
             {facts.length > 0 && (
               <p className="truncate text-[0.84375rem] text-slate-600" data-testid="row-facts">
                 {facts.map((fact, i) => (

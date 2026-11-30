@@ -372,7 +372,7 @@ export function searchLines(raw: string, ctx: LinesContext): SearchLine[] {
   // with its status, then the page of them all; the eruv in general is the
   // page, with each eruv's status under it (Oct 15).
   const eruv = byKind('eruv')
-  const eruvPageLine: SearchLine | null = eruv ? { key: 'eruv', kind: 'eruv', title: eruv.pluralLabel, sub: 'Each eruv’s status this week', href: routes.eruv(slug), categoryId: eruv.id } : null
+  const eruvPageLine: SearchLine | null = eruv ? { key: 'eruv', kind: 'eruv', title: eruv.pluralLabel, sub: 'Each eruv’s status this week', href: routes.slug(slug, eruv.id), categoryId: eruv.id } : null
   const statuses = eruv ? ctx.eruvim : null
   const eruvLines = (list: readonly Eruv[]) => (eruv && statuses ? list.map((e) => eruvLine(e, eruv, slug, statuses, ctx.options.now ?? new Date(0))) : [])
   const namedEruv = statuses ? namedEruvim(statuses.eruvim, q) : []

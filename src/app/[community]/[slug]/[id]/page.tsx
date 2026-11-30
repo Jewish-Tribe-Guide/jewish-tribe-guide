@@ -6,7 +6,8 @@ import { listCommunities } from '@/lib/communityStore'
 import { getSiteSettings } from '@/lib/siteSettingsStore'
 import { SITE_SETTINGS_DEFAULTS } from '@/lib/siteSettings'
 import { listingSlug, resolveListing } from '@/lib/listingSlug'
-import { fixedViewSlug, routes } from '@/lib/routes'
+import { routes } from '@/lib/routes'
+import { holdsListings } from '@/lib/categories'
 import { siteUrl } from '@/lib/siteUrl'
 import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildListingJsonLd } from '@/lib/structuredData'
@@ -43,7 +44,7 @@ async function resolve(community: string, slug: string, id: string) {
   const categories = await listCategories(community).catch(() => [])
   // The Eruv page's eruvs too (Nov 30): each is a listing, its own address
   // the Eruv page opened on it.
-  const category = categories.find((c) => c.id === slug && (c.kind === 'listing' || c.kind === 'eruv'))
+  const category = categories.find((c) => c.id === slug && holdsListings(c))
   if (!category) return null
 
   const listings = await listApprovedResources(community, { category: slug }).catch(() => null)
@@ -147,8 +148,8 @@ export default async function ListingPage(props: PageProps<'/[community]/[slug]/
       {/* No Suspense boundary: its empty fallback was painted first and the
           listing then pushed the footer away (Nov 24, layout-shift.spec). */}
       <SlugScreen
-        slug={resolved.category.kind === 'listing' ? slug : (fixedViewSlug(resolved.category.kind) ?? slug)}
-        kind={resolved.category.kind === 'listing' ? 'category' : 'view'}
+        slug={slug}
+        kind="category"
         listings={resolved.listings}
         initialItemId={resolved.item.id}
       />

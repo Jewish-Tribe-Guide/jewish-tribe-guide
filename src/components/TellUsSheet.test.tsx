@@ -614,7 +614,7 @@ describe('Saw something? Tell us', () => {
       fireEvent.change(screen.getByPlaceholderText('Search by name or address…'), { target: { value: 'Kosher Corner' } })
       fireEvent.click(screen.getByRole('button', { name: /not on Google/ }))
       fireEvent.click(within(screen.getByTestId('pick-kind')).getByRole('button', { name: 'Eruv' }))
-      expect(screen.getByRole('dialog', { name: 'Add an eruv' })).toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: 'Add to Eruvim' })).toBeInTheDocument()
       expect(screen.queryByTestId('eruv-adding')).toBeNull()
       expect(screen.getByTestId('editor-list')).toHaveTextContent('Status')
       // Back goes to the place search, as from any kind.

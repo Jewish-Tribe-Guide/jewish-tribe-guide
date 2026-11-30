@@ -354,7 +354,7 @@ describe('ShabbatTimesCard — the eruv line (L1)', () => {
 
     const line = screen.getByTestId('today-eruv')
     expect(line).toHaveAttribute('data-look', 'light')
-    expect(line).toHaveAttribute('href', '/test-community/eruv')
+    expect(line).toHaveAttribute('href', '/test-community/eruv-info')
     expect(card()).toHaveAttribute('href', '/test-community/zmanim')
     // Two links side by side in one box, never one inside the other.
     expect(card()).not.toContainElement(line)

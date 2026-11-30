@@ -186,6 +186,22 @@ old number can still be looked up. When an item is done, move it to
        box (`?form=create` at `/eruv`, `addableCategories` now in
        `categories.ts`); the admin's Fields has Status and Map as boxes of
        their own, first and last, not rows of Contact (`fieldBoxes.ts`).
+       **The Eruv page is the shared category page** (boards P1 and P3,
+       Nov 30; `EruvInfo` gone): a search box, a card per eruv whose
+       answer is its status and whose last line is "Checked 1:26 PM" (or
+       the day) or "From a visitor · Thu" (`eruvRowLine`), the category
+       map drawing each eruv's line (`AreaMap`) with a row and its eruv
+       picked out together, above the list on a phone with no Map button.
+       Each follows the kind of field, not the page: a Status field gives
+       rows their answer, a Map field gives the map lines and the map on
+       top (`statusFieldOf`, `mapFieldOf`). Its own id is its address,
+       and every link goes there; `/eruv` stays a short address to it
+       (`KIND_ADDRESSES`). A page of areas' + Add goes straight to the
+       form ("Fill it in yourself"), with no Find the place.
+       `src/test/eruvKindChecks.test.ts` lists every check left on the
+       eruv kind with its reason (the watch, the status service, the
+       home cards) and fails on a new one. Not the same as the board:
+       the hero says "5 places", as every page's does.
        Left: H1/H2; the eruv website watch still files
        hotline/alerts findings as `target_type: 'eruv'` suggestions, which
        To do opens in `EruvEditor` (moving it to listing suggestions means

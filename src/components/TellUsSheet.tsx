@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { kindFromGoogleTypes, kindOf } from '@/lib/placeKinds'
-import { addableCategories, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { addableCategories, mapFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
@@ -224,7 +224,10 @@ export { addableCategories }
 // The form's title, by the category's plural name (Oct 5): "Add a Food"
 // read badly, and "Add to Food", "Add to Synagogues", "Add to WhatsApp
 // Groups" read well for every category, a place or not.
-const addTitle = (c: CategoryConfig) => (c.kind === 'eruv' ? 'Add an eruv' : `Add to ${c.pluralLabel || c.label}`)
+const addTitle = (c: CategoryConfig) => `Add to ${c.pluralLabel || c.label}`
+// A page of areas (a Map field: the Eruv page): what it lists isn't on
+// Google, so its own Add goes straight to the form, with no Find the place.
+const ofAreas = (c: CategoryConfig | null | undefined) => !!c && !!mapFieldOf(c)
 
 /** A read that is one place's fields and nothing else opens that place's
  *  Edit listing with them filled in (Nov 27, board P6b): its rows marked
@@ -460,7 +463,7 @@ export function TellUsBody({
     if (s === 'find') return findPath()
     if (!adding && (s === 'kind' || s === 'add')) return null
     if (s === 'kind') return [...findPath(), 'kind']
-    if (s === 'add') return adding?.category.kind === 'eruv' && pageCategory?.kind === 'eruv' ? ['add'] : [...findPath(), 'add']
+    if (s === 'add') return ofAreas(adding?.category) && ofAreas(pageCategory) ? ['add'] : [...findPath(), 'add']
     if (!editing) return null
     return editFrom === 'result' ? [...resultPath, 'edit'] : editFrom === 'read' ? [...writePath, 'edit'] : [...findPath(), 'edit']
   }
@@ -763,7 +766,7 @@ export function TellUsBody({
       result: () => setStep('write', titleOf('write')),
       find: findFrom === root ? (findFirst ? (backFromStart ?? null) : () => setStep(root)) : () => setStep(findFrom, titleOf(findFrom)),
       kind: () => openFind(true),
-      add: editorStep ? editorStep.back : adding?.category.kind === 'eruv' && pageCategory?.kind === 'eruv' ? () => setStep('write') : () => openFind(true),
+      add: editorStep ? editorStep.back : ofAreas(adding?.category) && ofAreas(pageCategory) ? () => setStep('write') : () => openFind(true),
       edit: editorStep ? editorStep.back : () => (editFrom === 'result' ? setStep('result') : editFrom === 'read' ? setStep('write', titleOf('write')) : openFind(true)),
     }
     onBack(go[step])
@@ -798,14 +801,13 @@ export function TellUsBody({
     : !about && addable.length > 0 && !findFirst
       ? {
           // Named for what it opens (the user, Nov 10): "Fill it in
-          // yourself" here and again on the search meant two things. The
-          // Eruv page's goes straight to the form, so it keeps that name.
-          label: pageCategory?.kind === 'eruv' ? 'Fill it in yourself' : 'Find the place',
+          // yourself" here and again on the search meant two things. A
+          // page of areas' goes straight to the form, so it keeps that name.
+          label: ofAreas(pageCategory) ? 'Fill it in yourself' : 'Find the place',
           run: () => {
             setAiPlace(null)
-            // An eruv isn't on Google: the Eruv page's own goes straight to
-            // its form.
-            if (pageCategory?.kind === 'eruv') startAdding({}, pageCategory)
+            // An area isn't on Google: straight to the page's form.
+            if (pageCategory && ofAreas(pageCategory)) startAdding({}, pageCategory)
             else openFind()
           },
         }

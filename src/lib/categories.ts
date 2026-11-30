@@ -492,5 +492,24 @@ export function fieldIsVisible(field: CategoryField, details: Record<string, unk
  *  an add an eruv as an option within the regular add button just like the
  *  other categories"). Since Nov 30 (tracker 110) with a listing's form too. */
 export function addableCategories(categories: readonly CategoryConfig[] | null | undefined): CategoryConfig[] {
-  return (categories ?? []).filter((c) => (c.kind === 'listing' || c.kind === 'eruv') && c.active !== false && resolveCapabilities(c.capabilities).add)
+  return (categories ?? []).filter((c) => holdsListings(c) && c.active !== false && resolveCapabilities(c.capabilities).add)
+}
+
+/** Whether a page is a list of places, drawn by the shared category screen
+ *  (GenericDirectory): a listing page, or the Eruv page, whose eruvs are
+ *  listings like any place (tracker 110, Nov 30). What makes the Eruv
+ *  page's look its own is its fields (a Status, a Map), never its kind. */
+export function holdsListings(c: Pick<CategoryConfig, 'kind'>): boolean {
+  return c.kind === 'listing' || c.kind === 'eruv'
+}
+
+/** A page's Status field (an eruv's up or down), which its rows answer with. */
+export function statusFieldOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
+  return (c.detailFields ?? []).find((f) => f.type === 'eruvStatus') ?? null
+}
+
+/** A page's Map field (an area drawn as a line): its map draws each
+ *  listing's area, and on a phone comes above the list (board P3). */
+export function mapFieldOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
+  return (c.detailFields ?? []).find((f) => f.type === 'mapLine') ?? null
 }

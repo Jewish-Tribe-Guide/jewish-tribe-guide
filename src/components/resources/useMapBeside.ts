@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { CategoryConfig } from '@/lib/categories'
+import { mapFieldOf, type CategoryConfig } from '@/lib/categories'
 import { mapQueryString, routes } from '@/lib/routes'
 import { useSharedPreference } from '@/lib/useSharedPreference'
 import { createHighlight, useWide } from './CategoryMap'
@@ -34,14 +34,20 @@ export function useMapBeside({
   // Where the category has a map (an address and the Map capability). Below
   // lg it's simply not there; "Hide map" gives the list the whole width,
   // and this browser remembers it.
-  const hasMapColumn = caps.map && category.hasAddress !== false
+  // A page of areas (a Map field: the Eruv page) has its map whatever else
+  // it has: the Map field is what it's for (board P1).
+  const areas = !!mapFieldOf(category)
+  const hasMapColumn = areas || (caps.map && category.hasAddress !== false)
   // The same on every category page, including ones kept open for Back.
   const [mapHidden, storeMapHidden] = useSharedPreference('jpc:map-hidden', (raw) => raw === '1')
   const setMapHidden = (hidden: boolean) => storeMapHidden(hidden ? '1' : null)
   // How the width is shared between them: draggable, and dragged far
   // enough the map's way, hidden (useListMapSplit).
   const { gridRef: splitRef, gridStyle: splitStyle, handleProps: splitHandle } = useListMapSplit({ onHideMap: () => setMapHidden(true) })
-  const mapBeside = hasMapColumn && !mapHidden
+  // A page of areas has its map beside the list only where it's wide;
+  // narrower, above the list (board P3). A page of pins draws none there.
+  const wide = useWide()
+  const mapBeside = hasMapColumn && !mapHidden && (!areas || wide)
   // Cards or one flat list (RowLookSwitch): being tried on the preview.
   const [rowLook, setRowLook] = useRowLook()
   const flat = rowLook === 'list'
@@ -49,7 +55,6 @@ export function useMapBeside({
   // An open listing's "Within a walk" list, opened, on the map beside it
   // (walkOnMap.ts), where that map is on screen.
   const [walkShown, setWalkShown] = useState<WalkShown | null>(null)
-  const wide = useWide()
   const mapOnScreen = mapBeside && wide
   const walkOnMap = mapOnScreen ? { show: setWalkShown, highlight } : null
   // A pin's row, found: opened to (its group too), scrolled to, and
@@ -66,7 +71,9 @@ export function useMapBeside({
   }
   // The full Map page on the same places: this category, the search and
   // the filters.
-  const fullMapHref = `${routes.map(activeCommunity.slug)}${mapQueryString({
+  // A page of areas: the Map tab with their lines alone (Oct 15: under every
+  // pin they were hard to see).
+  const fullMapHref = areas ? `${routes.map(activeCommunity.slug)}${mapQueryString({ eruvim: 'only' })}` : `${routes.map(activeCommunity.slug)}${mapQueryString({
     categories: [category.id],
     query: search.trim() || null,
     openNow,
@@ -77,8 +84,10 @@ export function useMapBeside({
   // The phone's Map button, first in the list's row (board G1, Nov 16):
   // the Map tab on these places, with a ‹ back here. Where the category
   // has a map at all; a computer has it beside the list.
-  const phoneMapHref = hasMapColumn ? fullMapHref : undefined
+  // A page of areas has its map above the list on a phone instead (board P3).
+  const phoneMapHref = hasMapColumn && !areas ? fullMapHref : undefined
   return {
+    areas,
     hasMapColumn,
     mapHidden,
     setMapHidden,

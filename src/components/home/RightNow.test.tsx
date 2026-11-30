@@ -200,7 +200,7 @@ describe('Right now', () => {
     await within(section).findByText('1 up')
     expect(within(section).getAllByTestId('right-now-row').map((r) => [r.textContent, r.getAttribute('href')])).toEqual([
       ['SynagoguesMincha 1:45 PMMekor Habracha', '/test-community/synagogue?davening=1'],
-      ['Eruv Information1 up1 by phone', '/test-community/eruv'],
+      ['Eruv Information1 up1 by phone', '/test-community/eruv-information'],
     ])
     expect(section).not.toHaveTextContent('open now')
   })
@@ -233,7 +233,7 @@ describe('Right now', () => {
     // The answer, in place of a button to it (the user, Oct 17).
     const eruv = await within(card).findByTestId('today-eruv')
     expect(eruv).toHaveTextContent('Eruvim1 up1 by phone')
-    expect(eruv).toHaveAttribute('href', '/test-community/eruv')
+    expect(eruv).toHaveAttribute('href', '/test-community/eruv-information')
     expect(within(card).getAllByRole('link').map((a) => a.textContent)).toEqual([eruv.textContent, 'Minyanim', 'Zmanim'])
     // Board U3f (Nov 14): Before candles is Shabbos shopping, a button per
     // item to the stores open now that have it.

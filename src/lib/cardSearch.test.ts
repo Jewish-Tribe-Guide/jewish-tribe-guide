@@ -14,7 +14,7 @@ describe('categoryCards', () => {
       { id: 'medical', view: 'hospitals', title: 'Hospitals' },
       { id: 'synagogue', view: 'synagogue', title: 'Synagogues' },
       { id: 'zmanim', view: 'zmanim', title: 'Zmanim' },
-      { id: 'eruv', view: 'eruv', title: 'Eruv Information' },
+      { id: 'eruv', view: 'e', title: 'Eruv Information' },
     ])
   })
 

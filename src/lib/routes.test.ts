@@ -66,9 +66,11 @@ describe('slugRejectionReason', () => {
   })
 
   // Oct 15: a saved eruv on You linked to /philly/eruv-information, its
-  // category's id, which is an empty directory; the Eruv page is /eruv.
-  it('links a fixed view by its own slug, never its category’s id', () => {
-    expect(fixedViewSlug('eruv')).toBe('eruv')
+  // category's id, which was an empty directory then. Since Nov 30 (tracker
+  // 110) that is the Eruv page, and /eruv a short address leading to it.
+  it('links a fixed view by its own slug; the Eruv page is no longer one', () => {
+    expect(fixedViewSlug('eruv')).toBeNull()
+    expect(slugRejectionReason('eruv')).toMatch(/reserved/i)
     expect(fixedViewSlug('zmanim')).toBe('zmanim')
     expect(fixedViewSlug('listing')).toBeNull()
     expect(routes.eruv('philly')).toBe('/philly/eruv')

@@ -10,7 +10,6 @@ import { withMilesFromAddress } from '@/lib/listingTravel'
 import { useActiveCommunity, useContributions } from '@/lib/communityContext'
 import { withCommunity } from '@/lib/useCommunityData'
 import GenericDirectory from '@/components/resources/GenericDirectory'
-import EruvInfo from '@/components/resources/EruvInfo'
 import ZmanimCard from '@/components/ZmanimCard'
 import ResourceMapView from '@/components/map/ResourceMapView'
 import SiteHeader from '@/components/SiteHeader'
@@ -133,9 +132,7 @@ export default function CategoryPreview({
       .then(({ resources: listings }) => {
         if (!cancelled) {
           setRealListings(listings)
-          // The Eruv page's places are eruvim, counted by the editor
-          // itself; it has no listings to count over them.
-          if (category.kind !== 'eruv') onListingsRef.current?.(listings)
+          onListingsRef.current?.(listings)
         }
       })
       .catch(() => {
@@ -144,7 +141,7 @@ export default function CategoryPreview({
     return () => {
       cancelled = true
     }
-  }, [category.id, category.kind, community.slug])
+  }, [category.id, community.slug])
 
   function goToDirectory() {
     setAction(null)
@@ -160,29 +157,14 @@ export default function CategoryPreview({
   // A page with no places yet shows a made-up one, answering every field,
   // so the page can be seen before anyone adds a place (the user, Nov 9).
   // Never saved; the first real or previewed place replaces it.
-  const madeUp = category.kind !== 'eruv' && category.kind !== 'zmanim' && realListings?.length === 0 && localListings.length === 0
+  const madeUp = category.kind !== 'zmanim' && realListings?.length === 0 && localListings.length === 0
   // A 555 phone (never a real one); no address, which would give it
   // directions to a real street.
   const orMadeUp = (items: DirectoryResource[]) =>
     items.length ? items : [{ ...madeUpPlace(category, sampleName(category.label, category.pluralLabel)), ...(category.hasPhone !== false ? { phone: '(215) 555-0100' } : {}) }]
 
   let content: React.ReactNode
-  if (category.kind === 'eruv' && view === 'page') {
-    // The Eruv page's own list and map; its A listing and Editing tabs are
-    // every page's (below): an eruv is a listing on the shared screens
-    // (Nov 30).
-    content = (
-      <EruvInfo
-        key={view}
-        listings={realListings}
-        onUp={onClose}
-        title={category.pluralLabel}
-        icon={category.icon}
-        color={getCategoryColor([category], category.id)}
-        bandImageUrl={bandImageFor(category)}
-      />
-    )
-  } else if (category.kind === 'zmanim') {
+  if (category.kind === 'zmanim') {
     // Same fallback the real screen uses when no address is set
     // (FindResources' own zmanimCoords/locationLabel) — so the preview
     // shows real, meaningful times immediately rather than an empty state.

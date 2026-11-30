@@ -114,8 +114,8 @@ describe('ContributePicker', () => {
   })
 
   // Tracker 110 (the user, Nov 30: "I don't even see it in suggest a
-  // listing"): an eruv is a listing too, so the Eruv page is offered, and
-  // links to its own address (/eruv), not its id, which is no page.
+  // listing"): an eruv is a listing too, so the Eruv page is offered, at
+  // its own id like any page (the shared screen, board P1).
   it('offers the Eruv page, at its own address', () => {
     const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruv Information' })
     renderWithProviders(<ContributePicker onClose={vi.fn()} />, {
@@ -123,7 +123,7 @@ describe('ContributePicker', () => {
     })
 
     const link = screen.getByRole('link', { name: 'Eruv Information' })
-    expect(link).toHaveAttribute('href', expect.stringMatching(/\/eruv\?form=create$/))
+    expect(link).toHaveAttribute('href', expect.stringMatching(/\/eruv-information\?form=create$/))
   })
 
   it('shows the picker title', () => {
