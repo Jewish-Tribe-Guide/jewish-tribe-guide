@@ -1,3 +1,4 @@
+import { isEruv } from './eruv'
 import { reportServerError } from '@/lib/serverError'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { SYNC_INTERNAL_FIELDS } from './syncFields'
@@ -485,7 +486,7 @@ async function approveNow(
   // An eruv's, from Eruv status: Use this's rows, or the admin's Edit.
   if (submission.target_type === 'eruv' && submission.operation === 'update' && (only !== undefined || edited !== undefined)) {
     const sent = submission.payload as unknown as EruvSuggestion
-    const eruv = (await listEruvimForAdmin(submission.community_id)).eruvim.find((e) => e.id === sent.eruvId)
+    const eruv = (await listEruvimForAdmin(submission.community_id)).eruvim.find((e) => isEruv(e, sent.eruvId))
     if (!eruv) throw new ReviewEditError('The eruv this changes couldn’t be found.')
     const own = edited !== undefined ? eruvPageOwnFields(await listCategories(submission.community_id)) : []
     const next = eruvAsDecided(sent, eruv, { edited, only, own })
@@ -741,7 +742,7 @@ export async function decidePart(
 async function applyEruv(submission: SubmissionRow): Promise<void> {
   const s = submission.payload as Partial<EruvSuggestion>
   const id = s.eruvId ?? ''
-  const eruv = (await listEruvimForAdmin(submission.community_id)).eruvim.find((e) => e.id === id)
+  const eruv = (await listEruvimForAdmin(submission.community_id)).eruvim.find((e) => isEruv(e, id))
   if (!eruv) throw new Error(`Eruv not found: ${id}`)
   const details = s.details ? { ...(eruv.details ?? {}) } : null
   for (const [k, v] of Object.entries(s.details ?? {})) {

@@ -1,3 +1,4 @@
+import { isEruv } from './eruv'
 import { listEruvimForAdmin, saveEmailRead, saveLineMissing, saveLineRead, saveStatusRead, type AdminEruv } from './eruvStore'
 import { rereadKeptEmail } from './eruvEmail'
 import { readEruvPage } from './eruvReader'
@@ -30,6 +31,6 @@ export async function readEruvNow(community: string, timezone: string, eruv: Adm
 
 /** The same, by its id: nothing when there's no such eruv. */
 export async function readEruvNowById(community: string, timezone: string, id: string): Promise<void> {
-  const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => e.id === id)
+  const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => isEruv(e, id))
   if (eruv) await readEruvNow(community, timezone, eruv)
 }

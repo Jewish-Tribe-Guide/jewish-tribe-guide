@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import { replaceAddress } from '@/lib/replaceAddress'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -237,7 +238,11 @@ export default function PlacesList({ token }: { token: string }) {
   const eruvCategory = data.categories.find((c) => c.kind === 'eruv')
   const listingCategories = data.categories.filter((c) => c.kind === 'listing' || c === eruvCategory)
   const eruvs = eruvCategory ? (jobs.eruvim?.eruvim ?? []) : []
-  const places = eruvCategory ? [...data.places, ...eruvs.map((e) => eruvPlace(e, eruvCategory.id))].sort((a, b) => a.name.localeCompare(b.name)) : data.places
+  // Each eruv is a listing in its page too (Nov 29, tracker 110): shown
+  // once, as the eruv, until its own screen is the listing's.
+  const places = eruvCategory
+    ? [...data.places.filter((p) => p.category !== eruvCategory.id), ...eruvs.map((e) => eruvPlace(e, eruvCategory.id))].sort((a, b) => a.name.localeCompare(b.name))
+    : data.places
 
   if (adding && adding === eruvCategory?.id) {
     return (
@@ -259,7 +264,7 @@ export default function PlacesList({ token }: { token: string }) {
   if (adding === '') return <AddWhat categories={listingCategories} onPick={(id) => startAdding(id, true)} onBack={close} />
 
   const opened = openId ? places.find((p) => p.id === openId) : undefined
-  const openedEruv = opened && eruvs.find((e) => e.id === opened.id)
+  const openedEruv = opened && eruvs.find((e) => isEruv(e, opened.id))
   if (opened && openedEruv) return <EruvListing key={opened.id} place={opened} eruv={openedEruv} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changedEruv} />
   if (opened) return <PlaceListing key={opened.id} place={opened} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changed} />
 
@@ -268,7 +273,7 @@ export default function PlacesList({ token }: { token: string }) {
   // (Source: Email finds it beside the shuls whose emails are read).
   const off = jobs.runs?.off ?? []
   const eruvWatched = (id: string): PlaceWatched | undefined => {
-    const e = eruvs.find((x) => x.id === id)
+    const e = eruvs.find((x) => isEruv(x, id))
     if (!e || !coverage) return undefined
     const on = !off.includes('eruvs')
     const sources: WatchSourceKey[] = []

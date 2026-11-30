@@ -78,6 +78,12 @@ export const SYNC_INTERNAL_FIELDS = [
   // Which kind of person dated it (a visitor's tap, confirm_resource; a
   // visitor's approved edit, on approval). Never a submitter's to say.
   'confirmedBy',
+  // What the eruv watches read for a status or map line field
+  // (eruvFieldTypes.ts, Nov 29), by the field's key: whether it's up and
+  // when it was checked, the line and when it was read. A watch's, never a
+  // person's: an edit can't say an eruv is up.
+  'eruvRead',
+  'lineRead',
 ] as const
 
 /** Additionally hidden from the moderation diff, though a submitter MAY change

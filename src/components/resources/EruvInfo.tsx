@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import { useEffect, useRef, useState } from 'react'
 import type { ParamsOpts } from './GenericDirectory'
 import { ListingBar } from './ListingColumn'
@@ -136,7 +137,7 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
   const now = clock === null ? null : new Date(clock)
   const ready = loaded?.available && now ? loaded : null
   const eruvPage = useCategories()?.find((c) => c.kind === 'eruv')
-  const open = ready?.eruvim.find((e) => e.id === openId) ?? (ready && openFullest && eruvPage ? fullestEruv(ready.eruvim, eruvPage) : null)
+  const open = ready?.eruvim.find((e) => isEruv(e, openId)) ?? (ready && openFullest && eruvPage ? fullestEruv(ready.eruvim, eruvPage) : null)
   const contributions = useContributions()
   const canAdd = !!ready && contributions.add && !!eruvPage && resolveCapabilities(eruvPage.capabilities).add
   // The + Add box, kept on the page once opened so it slides away when

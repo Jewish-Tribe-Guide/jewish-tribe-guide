@@ -1,3 +1,4 @@
+import { isEruv } from './eruv'
 import { Resend } from 'resend'
 import type { SubmissionPayload } from './requests'
 import { PREFERRED_CONTACT_LABELS } from './requests'
@@ -517,7 +518,7 @@ export async function sendSubmissionNotification(submission: SubmissionRow): Pro
     title = payload.name ?? 'an eruv'
     subject = subjectLine(submissionRef(submission.case_number), `Eruv Edit Suggestion — ${title}`)
     const current = await listEruvimForAdmin(submission.community_id)
-      .then(({ eruvim }) => eruvim.find((e) => e.id === payload.eruvId) ?? null)
+      .then(({ eruvim }) => eruvim.find((e) => isEruv(e, payload.eruvId)) ?? null)
       .catch(() => null)
     proposedRows = `${row('Eruv', title)}
       ${eruvChanges(current, payload)

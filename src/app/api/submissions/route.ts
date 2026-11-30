@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { reportServerError } from '@/lib/serverError'
 import { getResourceById } from '@/lib/resourceStore'
 import { getCategoryById, listCategories } from '@/lib/categoryStore'
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
   if (targetType === 'eruv') {
     if (!contributions.edit) return Response.json({ ok: false, errors: ['This action is not available.'] }, { status: 403 })
     if (operation !== 'update' || !targetId) return Response.json({ ok: false, errors: ['Unknown operation.'] }, { status: 400 })
-    const eruv = (await listEruvim(community.slug)).eruvim.find((e) => e.id === targetId)
+    const eruv = (await listEruvim(community.slug)).eruvim.find((e) => isEruv(e, targetId))
     if (!eruv) return Response.json({ ok: false, errors: ['Eruv not found.'] }, { status: 404 })
     const read = readEruvSuggestion(body.payload, eruv, eruvPageOwnFields(await listCategories(community.slug)))
     if (!read.ok) return Response.json({ ok: false, errors: read.errors }, { status: 400 })

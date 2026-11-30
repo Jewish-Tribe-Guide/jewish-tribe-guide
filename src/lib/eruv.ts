@@ -56,6 +56,9 @@ export type Eruv = {
   /** What it holds for the fields its page's admin made ("Certified by"),
    *  by field key (eruvFields.ts). Absent when none. */
   details?: Record<string, unknown>
+  /** The id it had in the old eruv table (`center-city`), so a link or a
+   *  saved eruv from before still finds it (eruvStore.ts). */
+  legacyId?: string
 }
 
 // ── Reading a page ──────────────────────────────────────────────────────────
@@ -249,4 +252,11 @@ export function dialable(phone: string): string {
 export function shortDay(iso: string, tz: string): string {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso)
   return new Date(dateOnly ? `${iso}T12:00:00Z` : iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: dateOnly ? 'UTC' : tz })
+}
+
+/** Whether `id` names this eruv: its listing's id, or the id it had in the
+ *  old eruv table (`center-city`), which a link, a saved eruv, a pending
+ *  suggestion or a watch's finding from before Nov 29 still carries. */
+export function isEruv(e: Pick<Eruv, 'id' | 'legacyId'>, id: string | null | undefined): boolean {
+  return !!id && (e.id === id || e.legacyId === id)
 }

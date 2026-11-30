@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { closureText, closureWaits } from '@/lib/googleJob'
 import { dishProposal } from '@/lib/dishProposal'
 import { findingFor } from '@/lib/eruvJob'
@@ -406,7 +407,7 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
   }
 
   // An eruv's details, read from its website.
-  const eruv = jobs.eruvim?.eruvim.find((e) => e.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
   const ef = eruv && jobs.eruvim ? findingFor(jobs.eruvim.findings, id) : null
   if (eruv && ef) {
     const rows = detailsRows(eruv, { hotline: ef.hotline, alertsUrl: ef.alertsUrl }).filter((x) => x.mark !== 'same')
@@ -494,7 +495,7 @@ export function groupEdit(g: WaitGroup, id: string, jobs: Jobs): GroupEdit | nul
   }
   if (d.kind !== 'findings') return null
   if (g.job === 'eruv') {
-    const eruv = jobs.eruvim?.eruvim.find((e) => e.id === id)
+    const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
     const finding = jobs.eruvim?.findings.find((f) => f.id === d.ids[0])
     return eruv && finding ? { kind: 'eruv', eruv, finding } : null
   }

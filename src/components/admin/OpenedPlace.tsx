@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import { Fragment, useState } from 'react'
 import { sourceKind } from '@/lib/watchPurposes'
 import type { WatchedPlace } from '@/lib/watchPlaces'
@@ -522,7 +523,7 @@ export default function OpenedPlace({
           </button>
         )
       if (f.kind === 'eruv-email') {
-        const e = jobs.eruvim?.eruvim.find((x) => x.id === f.id)
+        const e = jobs.eruvim?.eruvim.find((x) => isEruv(x, f.id))
         return e ? <EruvKeptEmail eruv={e} timezone={jobs.eruvim!.timezone} busy={busy !== null} onSays={(says) => void run(key, () => post('/api/admin/eruvim', { id: f.id, action: 'email-says', says }))} /> : null
       }
       if (f.kind === 'eruv-find')
@@ -590,7 +591,7 @@ export default function OpenedPlace({
     const form = (p: Problem) => {
       const f = p.fix
       const key = `fix:${p.key}`
-      const e = f?.kind === 'eruv-find' ? jobs.eruvim?.eruvim.find((x) => x.id === f.id) : null
+      const e = f?.kind === 'eruv-find' ? jobs.eruvim?.eruvim.find((x) => isEruv(x, f.id)) : null
       const offered = e && found ? found.found.filter((x) => x.url !== e.statusUrl) : []
       const pages = e && found && (
         <div className="flex flex-col gap-2 pt-2.5 text-sm text-slate-700" data-testid="eruv-found">

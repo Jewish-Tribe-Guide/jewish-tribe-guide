@@ -1,169 +1,226 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The eruv table as it is before a later migration is run: Postgres refuses
-// a select or update naming a column it doesn't have, one column at a time,
-// the way PostgREST reports it. Each call is recorded, so a test can see
-// what was asked for, not only what came back.
-const table = vi.hoisted(() => ({
-  missing: new Set<string>(),
-  rows: [] as Record<string, unknown>[],
-  selects: [] as string[],
+// The listings and pages as the store reads them, and what it writes:
+// each patch_resource_details call (patchListing) and each plain update or
+// insert, recorded so a test sees what was asked for.
+const db = vi.hoisted(() => ({
+  category: [] as Record<string, unknown>[],
+  resource: [] as Record<string, unknown>[],
+  patches: [] as { p_id: string; p_set: Record<string, unknown>; p_unset: string[]; p_columns: unknown }[],
   updates: [] as Record<string, unknown>[],
+  inserts: [] as Record<string, unknown>[],
 }))
-const refuse = (cols: string[]) => {
-  const gone = cols.find((c) => table.missing.has(c))
-  return gone ? { data: null, error: { message: `column eruv.${gone} does not exist` } } : null
-}
-const report = vi.hoisted(() => vi.fn())
-vi.mock('./serverError', () => ({ reportServerError: report }))
 vi.mock('./supabase/admin', () => ({
   getAdminClient: () => ({
-    from: () => {
-      let result: { data: unknown; error: { message: string } | null } = { data: null, error: null }
+    rpc: async (_name: string, args: (typeof db.patches)[number]) => {
+      db.patches.push(args)
+      return { data: true, error: null }
+    },
+    from: (table: 'category' | 'resource') => {
+      let rows = [...db[table]]
       const builder: Record<string, unknown> = {}
-      const self = () => builder
       Object.assign(builder, {
-        select: (cols: string) => {
-          table.selects.push(cols)
-          const names = cols.split(',').map((c) => c.trim())
-          result = refuse(names) ?? { data: table.rows.map((r) => Object.fromEntries(names.map((n) => [n, r[n] ?? null]))), error: null }
-          return builder
-        },
-        update: (patch: Record<string, unknown>) => {
-          table.updates.push(patch)
-          result = refuse(Object.keys(patch)) ?? { data: null, error: null }
-          return builder
-        },
-        eq: self,
-        is: self,
-        not: self,
-        order: self,
-        then: (resolve: (v: unknown) => void) => resolve(result),
+        select: () => builder,
+        eq: (k: string, v: unknown) => ((rows = rows.filter((r) => r[k] === v)), builder),
+        in: (k: string, vs: unknown[]) => ((rows = rows.filter((r) => vs.includes(r[k]))), builder),
+        order: () => builder,
+        range: () => builder,
+        update: (patch: Record<string, unknown>) => (db.updates.push(patch), builder),
+        insert: async (row: Record<string, unknown>) => (db.inserts.push(row), { error: null }),
+        then: (resolve: (v: unknown) => void) => resolve({ data: rows, error: null }),
       })
       return builder
     },
   }),
 }))
 
-import { eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, updateEruv } from './eruvStore'
+import { eruvListingId as scriptId } from '../../scripts/eruvListing.mjs'
+import { addEruv, eruvListingId, eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, saveLineRead, saveStatusRead, updateEruv } from './eruvStore'
 
-afterEach(() => {
-  table.missing.clear()
-  table.rows = []
-  table.selects.length = 0
-  table.updates.length = 0
+const page = {
+  community_id: 'philly',
+  id: 'eruv-information',
+  kind: 'eruv',
+  fields: [
+    { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
+    { key: 'covers', label: 'Where it goes', type: 'textarea' },
+    { key: 'mikvah', label: 'Mikvah nearby', type: 'text' },
+    { key: 'eruvMap', label: 'Map', type: 'mapLine' },
+  ],
+}
+const file = { lines: [{ name: 'A', points: [[0, 0]] }] }
+const centerCity = () => ({
+  id: 'cc-uuid',
+  community_id: 'philly',
+  category: 'eruv-information',
+  name: 'Center City Eruv',
+  status: 'approved',
+  reviewed_at: '2026-11-01T00:00:00Z',
+  details: {
+    covers: 'Center City',
+    website: 'https://cc.example',
+    mikvah: 'Yes',
+    eruvStatus: { page: 'https://cc.example/status', dated: true },
+    eruvMap: { url: 'https://cc.example/map.kml', leaveOut: ['Old'] },
+    legacyId: 'center-city',
+    confirmedAt: '2026-11-02',
+    eruvRead: { eruvStatus: { status: 'up', words: 'It is up.', checkedAt: '2026-11-28T20:00:00Z' } },
+    lineRead: { eruvMap: { file, readAt: '2026-11-28T04:00:00Z' } },
+  },
+})
+const northeast = () => ({
+  id: 'ne-uuid',
+  community_id: 'philly',
+  category: 'eruv-information',
+  name: 'Northeast Eruv',
+  status: 'approved',
+  details: { eruvStatus: { email: 'ne@groups.example' }, eruvRead: { eruvStatus: { emailKept: { messageId: 'm1' } } } },
 })
 
-const NE = { community_id: 'philly', id: 'northeast', name: 'Northeast Eruv', line_url: 'https://www.google.com/maps/d/viewer?mid=abc', line: null, line_leave_out: [], active: true }
-const stored = { statusUrl: null, lineUrl: NE.line_url }
-
-// Oct 15: an admin-set line colour (migration 081). Nov 9: no longer an
-// admin's (a too-pale line is darkened by itself), so its column is never
-// read, and a colour stored before then changes nothing.
-describe('the eruv table', () => {
-  it('never reads a stored line colour or order', async () => {
-    table.rows = [{ ...NE, line_color: '#1d4ed8', sort_order: 1, line_hide_points: true }]
-    const [source] = await listEruvMapSources('philly')
-    expect(source).toMatchObject({ id: 'northeast', lineHidePoints: true })
-    expect(source).not.toHaveProperty('lineColor')
-    const { eruvim } = await listEruvimForAdmin('philly')
-    expect(eruvim[0]).not.toHaveProperty('lineColor')
-    expect(eruvim[0]).not.toHaveProperty('sortOrder')
-    expect(table.selects.join(' ')).not.toMatch(/line_color|sort_order/)
-  })
-
-  it('before 076, one missing column at a time', async () => {
-    table.missing = new Set(['line_hide_points', 'line_missing'])
-    table.rows = [NE]
-    const [source] = await listEruvMapSources('philly')
-    expect(source).toMatchObject({ id: 'northeast', lineHidePoints: false, lineMissing: [] })
-    expect(table.selects.at(-1)).not.toMatch(/line_hide_points|line_missing/)
-    expect(report).toHaveBeenCalledWith(expect.stringMatching(/^\[schema\] eruv\.line_hide_points isn’t in the database/))
-  })
-
-  it('saves an edit that leaves hidden markers alone, before 076', async () => {
-    table.missing.add('line_hide_points')
-    await updateEruv('philly', 'northeast', { name: 'Northeast', lineHidePoints: false }, stored)
-    expect(table.updates.at(-1)).toMatchObject({ name: 'Northeast' })
-    expect(table.updates.at(-1)).not.toHaveProperty('line_hide_points')
-  })
-
-  it('fails hidden markers it can’t keep, rather than dropping them without a word', async () => {
-    table.missing.add('line_hide_points')
-    await expect(updateEruv('philly', 'northeast', { lineHidePoints: true }, stored)).rejects.toThrow(/line_hide_points/)
-  })
+beforeEach(() => {
+  db.category = [page, { community_id: 'philly', id: 'shuls', kind: 'listing', fields: [{ key: 'hours', label: 'Hours', type: 'hours' }] }]
+  db.resource = [centerCity(), northeast(), { id: 'shul', community_id: 'philly', category: 'shuls', name: 'A shul', status: 'approved', details: {} }]
+  db.patches = []
+  db.updates = []
+  db.inserts = []
 })
 
-// Oct 19: an eruv's status by email (migration 084). The code goes out
-// before the migration is run: the Eruv page must still load, and no eruv
-// is read from email until it is.
-describe('the eruv table before migration 084', () => {
-  it('the public list still loads, every eruv read from its page', async () => {
-    table.missing = new Set(['status_email', 'status_email_kept'])
-    table.rows = [{ ...NE, status_url: 'https://www.centercityeruv.com/' }]
+describe('eruvs are the listings of a page with a status or map field', () => {
+  it('as the screens have always read them', async () => {
     const { eruvim, available } = await listEruvim('philly')
     expect(available).toBe(true)
-    expect(eruvim[0]).toMatchObject({ id: 'northeast', statusEmailed: false })
-    expect(table.selects.at(-1)).not.toMatch(/status_email/)
+    expect(eruvim.map((e) => e.name)).toEqual(['Center City Eruv', 'Northeast Eruv'])
+    expect(eruvim[0]).toMatchObject({
+      id: 'cc-uuid',
+      legacyId: 'center-city',
+      covers: 'Center City',
+      website: 'https://cc.example',
+      hotline: null,
+      statusUrl: 'https://cc.example/status',
+      statusDated: true,
+      status: 'up',
+      statusWords: 'It is up.',
+      statusCheckedAt: '2026-11-28T20:00:00Z',
+      statusEmailed: false,
+    })
   })
 
-  it('no eruv’s emails are read, and the admin tab still loads', async () => {
-    table.missing = new Set(['status_email', 'status_email_kept'])
-    table.rows = [NE]
-    expect(await listEmailedEruvim('philly')).toEqual([])
-    expect((await listEruvimForAdmin('philly')).eruvim[0]).toMatchObject({ statusEmail: null, statusEmailKept: null })
+  it('its own details are the page’s own fields only, never the site’s keys', async () => {
+    const [cc] = (await listEruvim('philly')).eruvim
+    expect(cc.details).toEqual({ mikvah: 'Yes' })
   })
 
-  it('an address it can’t keep fails the save, rather than being dropped', async () => {
-    table.missing = new Set(['status_email', 'status_email_kept'])
-    await expect(updateEruv('philly', 'northeast', { statusEmail: 'eruv@example.org' }, stored)).rejects.toThrow(/status_email/)
+  it('says one is emailed, never the address, to visitors', async () => {
+    const ne = (await listEruvim('philly')).eruvim[1]
+    expect(ne.statusEmailed).toBe(true)
+    expect(JSON.stringify(ne)).not.toContain('ne@groups.example')
+    expect((await listEmailedEruvim('philly')).map((e) => [e.name, e.statusEmail, e.statusEmailKept])).toEqual([['Northeast Eruv', 'ne@groups.example', { messageId: 'm1' }]])
+  })
+
+  it('gives the admin the map as last read, and what is left off', async () => {
+    const [cc] = (await listEruvimForAdmin('philly')).eruvim
+    expect(cc).toMatchObject({ lineUrl: 'https://cc.example/map.kml', rawLine: file, lineLeaveOut: ['Old'], lineHidePoints: false, active: true, updatedAt: '2026-11-28T20:00:00Z' })
+    expect((await listEruvMapSources('philly')).map((s) => s.id)).toEqual(['cc-uuid'])
+  })
+
+  it('a hidden one is the admin’s only', async () => {
+    db.resource[0].status = 'archived'
+    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['Northeast Eruv'])
+    expect((await listEruvimForAdmin('philly')).eruvim.find((e) => e.name === 'Center City Eruv')?.active).toBe(false)
+  })
+
+  it('a community with no such page has none, and says so', async () => {
+    db.category = db.category.filter((c) => c.kind !== 'eruv')
+    expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })
   })
 })
 
-describe('the eruv table after 084', () => {
-  it('the public list says which eruvim are emailed, never the address', async () => {
-    table.rows = [{ ...NE, status_email: 'jcor-ne-philadelphia@groups.io' }]
-    const { eruvim } = await listEruvim('philly')
-    expect(eruvim[0].statusEmailed).toBe(true)
-    expect(JSON.stringify(eruvim)).not.toContain('groups.io')
-    expect(await listEmailedEruvim('philly')).toMatchObject([{ id: 'northeast', statusEmail: 'jcor-ne-philadelphia@groups.io' }])
+describe('the watches write what they read in the site’s own keys', () => {
+  it('a status read, under the page’s status field', async () => {
+    await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'down', words: 'Down.', postedOn: '2026-11-29', at: '2026-11-29T18:00:00Z' })
+    expect(db.patches).toHaveLength(1)
+    expect(db.patches[0].p_id).toBe('cc-uuid')
+    expect(Object.keys(db.patches[0].p_set)).toEqual(['eruvRead'])
+    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'down', words: 'Down.', postedOn: '2026-11-29', checkedAt: '2026-11-29T18:00:00Z', error: null } })
   })
 
-  it('an email’s read saves its status as a page read does, and what’s kept', async () => {
-    await saveEmailRead('philly', 'northeast', { ok: true, status: 'down', words: 'The eruv is down', postedOn: '2026-10-09', at: '2026-10-09T17:30:00Z' }, null)
-    expect(table.updates.at(-1)).toMatchObject({ status: 'down', status_posted_on: '2026-10-09', status_checked_at: '2026-10-09T17:30:00Z', status_error: null, status_email_kept: null })
-    const kept = { messageId: 'g1', subject: 'Eruv dinner', sentAt: '2026-10-09T17:30:00Z', text: 'Thank our volunteers.', words: null }
-    await saveEmailRead('philly', 'northeast', null, kept)
-    expect(table.updates.at(-1)).toMatchObject({ status_email_kept: kept })
-    expect(table.updates.at(-1)).not.toHaveProperty('status')
+  it('a failed read keeps the last status', async () => {
+    await saveStatusRead('philly', 'cc-uuid', { ok: false, error: 'timeout', at: '2026-11-29T18:00:00Z' })
+    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'up', words: 'It is up.', checkedAt: '2026-11-28T20:00:00Z', errorAt: '2026-11-29T18:00:00Z', error: 'timeout' } })
+  })
+
+  it('by the id it had in the table too', async () => {
+    await saveStatusRead('philly', 'center-city', { ok: false, error: 'x', at: 't' })
+    expect(db.patches[0].p_id).toBe('cc-uuid')
+  })
+
+  it('an email’s read, and what was kept of it', async () => {
+    await saveEmailRead('philly', 'ne-uuid', { ok: true, status: 'up', words: null, postedOn: null, at: 't' }, null)
+    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'up', words: null, postedOn: null, checkedAt: 't', error: null, emailKept: null } })
+  })
+
+  it('a new copy of the map, and a failed read keeps the old one', async () => {
+    const next = { lines: [] }
+    await saveLineRead('philly', 'cc-uuid', { ok: true, file: next, at: 't' })
+    expect(db.patches[0].p_set.lineRead).toEqual({ eruvMap: { file: next, readAt: 't', error: null } })
+    await saveLineRead('philly', 'cc-uuid', { ok: false, error: 'gone', at: 't2' })
+    expect(db.patches[1].p_set.lineRead).toEqual({ eruvMap: { file, readAt: 't2', error: 'gone' } })
   })
 })
 
-// Oct 15: a colour changed in the admin was still the old one on the map,
-// since /api/eruv/maps is kept at the CDN for an hour. The maps are asked
-// for under this fingerprint of what an admin chose about them.
+describe('an admin’s edit', () => {
+  it('sets the fields, and a new status page starts afresh', async () => {
+    await updateEruv('philly', 'cc-uuid', { name: 'Center City', statusUrl: 'https://new.example/status', hotline: '215-555-0100' }, { statusUrl: 'https://cc.example/status', lineUrl: 'https://cc.example/map.kml' })
+    const { p_set, p_columns } = db.patches[0]
+    expect(p_columns).toEqual({ name: 'Center City' })
+    expect(p_set.eruvStatus).toEqual({ page: 'https://new.example/status', dated: true })
+    expect(p_set.hotline).toBe('215-555-0100')
+    expect(p_set.eruvRead).toEqual({ eruvStatus: {} })
+    expect(p_set).not.toHaveProperty('lineRead')
+  })
+
+  it('leaving out a part of the map keeps the copy of it', async () => {
+    await updateEruv('philly', 'cc-uuid', { lineUrl: 'https://cc.example/map.kml', lineLeaveOut: ['Old', 'Older'] }, { statusUrl: 'https://cc.example/status', lineUrl: 'https://cc.example/map.kml' })
+    expect(db.patches[0].p_set).toEqual({ eruvMap: { url: 'https://cc.example/map.kml', leaveOut: ['Old', 'Older'] } })
+  })
+
+  it('emails in place of the page', async () => {
+    await updateEruv('philly', 'cc-uuid', { statusUrl: null, statusEmail: 'cc@groups.example' }, { statusUrl: 'https://cc.example/status', lineUrl: null })
+    expect(db.patches[0].p_set.eruvStatus).toEqual({ email: 'cc@groups.example' })
+  })
+
+  it('its page’s own fields, all of them, and never the site’s keys', async () => {
+    await updateEruv('philly', 'cc-uuid', { details: { parking: 'Street' } }, { statusUrl: 'https://cc.example/status', lineUrl: 'https://cc.example/map.kml' })
+    expect(db.patches[0].p_set).toEqual({ parking: 'Street' })
+    expect(db.patches[0].p_unset).toEqual(['mikvah'])
+  })
+
+  it('hiding it archives the listing', async () => {
+    await updateEruv('philly', 'cc-uuid', { active: false }, { statusUrl: null, lineUrl: null })
+    expect(db.updates).toEqual([{ status: 'archived' }])
+  })
+
+  it('a new eruv is a listing in the Eruv page, its id made as the copy makes it', async () => {
+    expect(await addEruv('philly', 'south-philly', { name: 'South Philly Eruv', statusUrl: 'https://sp.example' })).toBe(true)
+    expect(db.inserts[0]).toMatchObject({
+      id: eruvListingId('philly', 'south-philly'),
+      category: 'eruv-information',
+      name: 'South Philly Eruv',
+      status: 'approved',
+      details: { eruvStatus: { page: 'https://sp.example' }, legacyId: 'south-philly' },
+    })
+    expect(eruvListingId('philly', 'south-philly')).toBe(scriptId('philly', 'south-philly'))
+  })
+})
+
 describe('eruvMapsVersion', () => {
   it('changes with what an admin chose about a map, and only that', async () => {
-    table.rows = [{ ...NE, status: 'up', status_checked_at: '2026-10-15T10:00:00Z' }]
     const before = await eruvMapsVersion('philly')
     expect(before).toMatch(/^[0-9a-f]{12}$/)
-    // Its status read again (every few hours): the same maps, the same address.
-    table.rows = [{ ...NE, status: 'down', status_checked_at: '2026-10-15T13:00:00Z' }]
+    ;(db.resource[0].details as Record<string, unknown>).lineRead = { eruvMap: { file: { lines: [] }, readAt: 'later' } }
+    ;(db.resource[0].details as Record<string, unknown>).eruvRead = { eruvStatus: { status: 'down' } }
     expect(await eruvMapsVersion('philly')).toBe(before)
-    for (const chosen of [{ line_leave_out: ['Old border'] }, { line_hide_points: true }, { active: false }, { line_url: 'https://www.google.com/maps/d/viewer?mid=new' }]) {
-      table.rows = [{ ...NE, ...chosen }]
-      expect(await eruvMapsVersion('philly'), JSON.stringify(chosen)).not.toBe(before)
-    }
-    // An eruv removed is a change too.
-    table.rows = []
+    ;(db.resource[0].details as Record<string, unknown>).eruvMap = { url: 'https://cc.example/map.kml' }
     expect(await eruvMapsVersion('philly')).not.toBe(before)
-  })
-
-  it('before migration 076, still one; without the table, none', async () => {
-    table.missing.add('line_hide_points')
-    table.rows = [NE]
-    expect(await eruvMapsVersion('philly')).toMatch(/^[0-9a-f]{12}$/)
-    table.missing.add('id')
-    expect(await eruvMapsVersion('philly')).toBeNull()
   })
 })

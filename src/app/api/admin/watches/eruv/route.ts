@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { reportServerError } from '@/lib/serverError'
 import { adminRead } from '@/lib/adminRoute'
 import { listEruvimForAdmin } from '@/lib/eruvStore'
@@ -56,7 +57,8 @@ export const POST = adminRead(async (request: Request, { community }) => {
   if (body?.action !== 'read' || typeof body.id !== 'string') return bad('Unknown action.')
   try {
     const [{ eruvim }, { watches }] = await Promise.all([listEruvimForAdmin(community.slug), listWatches(community.slug)])
-    const eruv = eruvim.find((e) => e.id === body.id)
+    const id = body.id
+    const eruv = eruvim.find((e) => isEruv(e, id))
     if (!eruv) return bad('No such eruv.')
     const url = eruvWebsiteUrl(eruv.website)
     if (!url) return bad('It has no website in the guide.')

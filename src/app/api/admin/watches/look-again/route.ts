@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { reportServerError } from '@/lib/serverError'
 import { adminRead, adminWrite, unchanged } from '@/lib/adminRoute'
 import { enforceRateLimit } from '@/lib/rateLimit'
@@ -74,7 +75,7 @@ export const POST = adminWrite(async (request: Request, { community }) => {
       return unchanged(Response.json({ ok: true }))
     }
     if (isFoundPage(found)) {
-      const eruv = (await listEruvimForAdmin(slug)).eruvim.find((e) => e.id === id)
+      const eruv = (await listEruvimForAdmin(slug)).eruvim.find((e) => isEruv(e, id))
       if (!eruv) return bad('That eruv isn’t in the guide any more.', 404)
       await updateEruv(slug, id, { statusUrl: found.url }, eruv)
       await saveStatusRead(slug, id, await readEruvPage(found.url, new Date()))

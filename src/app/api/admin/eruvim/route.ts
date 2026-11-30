@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { reportServerError } from '@/lib/serverError'
 import { adminRead } from '@/lib/adminRoute'
 import { addEruv, listEruvimForAdmin, removeEruv, saveEmailRead, updateEruv, type AdminEruv } from '@/lib/eruvStore'
@@ -38,7 +39,7 @@ export const GET = adminRead(async (_request: Request, { community }) => {
 })
 
 async function one(community: string, id: string): Promise<AdminEruv | null> {
-  return (await listEruvimForAdmin(community)).eruvim.find((e) => e.id === id) ?? null
+  return (await listEruvimForAdmin(community)).eruvim.find((e) => isEruv(e, id)) ?? null
 }
 
 export const POST = adminRead(async (request: Request, { community }) => {

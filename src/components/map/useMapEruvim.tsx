@@ -3,6 +3,7 @@
 // eruvim with a map, the layer's lines and list rows, and opening one.
 // Called where the block it came from sat, so the view's effects run in the
 // same order.
+import { isEruv } from '@/lib/eruv'
 import { useEffect, useEffectEvent, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import MapEruvDetail from './MapEruvDetail'
 import type { MapEruv } from './eruvLayer'
@@ -97,7 +98,7 @@ export function useMapEruvim({
   )
   const openEruvId = selectedPointId?.startsWith(ERUV_PREFIX) ? selectedPointId.slice(ERUV_PREFIX.length) : null
   const openEruv = (id: string) => {
-    const found = eruvimWithLines.find((x) => x.eruv.id === id)
+    const found = eruvimWithLines.find((x) => isEruv(x.eruv, id))
     const at = found ? (labelPoint(found.map) ?? found.map.lines[0]?.points[0]) : null
     if (!found || !at) return
     const e = found.eruv
@@ -155,7 +156,7 @@ export function useMapEruvim({
     if (isMobile) nearbySheetRef.current?.raise()
   }
   const eruvDetail = (id: string, onBack?: () => void, onEditor?: (editor: HostedEditor | null) => void) => {
-    const e = eruvData?.eruvim.find((x) => x.id === id)
+    const e = eruvData?.eruvim.find((x) => isEruv(x, id))
     if (!e || !eruvData || clock === null) return null
     return <MapEruvDetail eruv={e} color={colorById.get(eruvCategory?.id ?? '') ?? '#64748b'} now={new Date(clock)} timezone={eruvData.timezone} candles={eruvData.candles} onBack={onBack} onEditor={onEditor} />
   }

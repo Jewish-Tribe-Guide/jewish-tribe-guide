@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { scheduleProposal, type ProposalRow, type WeekProposal } from '@/lib/timesProposal'
 import { dayInTimezone } from '@/lib/isoDay'
 import { TIMES_PART_LABELS } from '@/lib/timesParts'
@@ -361,7 +362,7 @@ export function openedPlace(id: string, jobs: Jobs, now: number): Opened {
 
   // An eruv: its status, from its status page or its emails; its details
   // from its website; its map.
-  const eruv = jobs.eruvim?.eruvim.find((x) => x.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((x) => isEruv(x, id))
   if (eruv) {
     const d = jobs.eruvim!
     const pill = statusPill(eruv, new Date(now), d.timezone)

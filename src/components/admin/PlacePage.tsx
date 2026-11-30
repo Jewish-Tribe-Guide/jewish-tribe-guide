@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCommunitySlug } from '@/lib/communityContext'
@@ -45,7 +46,7 @@ export default function PlacePage({ token, id, from }: { token: string; id: stri
   // Something to do for it, as it was first seen: a read that fails from the
   // listing stays on the listing, which says so.
   const toDo = !!place && (state === 'waiting' || (state === 'not_checked' && openedPlace(id, jobs, now).problems.length > 0))
-  const eruv = jobs.eruvim?.eruvim.find((e) => e.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
   const eruvCategory = jobs.categories?.find((c) => c.kind === 'eruv')
   const listed = eruv ? eruvPlace(eruv, eruvCategory?.id ?? 'eruv') : jobs.places?.find((p) => p.id === id)
   const settled = !!all?.settled && jobs.places !== undefined

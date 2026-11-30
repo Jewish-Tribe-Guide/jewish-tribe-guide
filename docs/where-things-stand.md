@@ -123,11 +123,21 @@ old number can still be looked up. When an item is done, move it to
        before this code was deployed: until it is, live's layout read
        fails (it falls back to no hospitals) and the map loses the four
        old pins.
-    2. **Eruvs become listings** in the Eruv page: status and map line
-       become field types, the eruv watch reads any eruv status field,
-       eruv edits go through the ordinary queue, and the eruv table
-       retires last (production copy with the user's yes after a dry
-       run). Not started.
+    2. **Eruvs become listings** in the Eruv page (started Nov 29, on
+       `claude/eruv-listings`). Built: Eruv status and Map line are
+       kinds of field (`src/lib/eruvFieldTypes.ts`); each eruv row is
+       copied to a listing (`scripts/move-eruvs-to-listings.mjs`, the
+       conversion in `scripts/eruvListing.mjs`, the id made from the
+       old one, which stays as `legacyId` so old links and saved eruvs
+       still find it); the site and the watches read and write the
+       listings (`src/lib/eruvStore.ts`, readings in the site's own
+       keys `eruvRead` and `lineRead`). Copied on dev Nov 29. Left:
+       eruv edits through the ordinary queue and editor (the eruv-only
+       suggestion route and admin eruv screen go), then the live copy.
+       **Migration 123** (`supabase/migrations/20240101000123_eruv_readings_are_site_state.sql`)
+       must run on dev and live before the live copy, so an edit can't
+       overwrite what the watches read. Dropping the eruv and
+       eruv_suggestion tables is its own yes, after.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.

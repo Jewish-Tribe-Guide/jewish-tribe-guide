@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import type { CategoryConfig } from '@/lib/categories'
 import type { EditorRow } from '@/lib/editorRows'
 import { contactFields } from '@/lib/contactRead'
@@ -340,7 +341,7 @@ export function rowFinding(id: string, jobs: Jobs, row: EditorRow): { id: string
  *  Website, which nothing reads. */
 export function eruvSources(id: string, jobs: Jobs, now: number): { status: RowSource; map: RowSource; details: RowSource; website: RowSource } {
   const opened = openedPlace(id, jobs, now)
-  const eruv = jobs.eruvim?.eruvim.find((e) => e.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
   const off = !!jobs.runs?.off?.includes('eruvs')
   const box = (key: string) => opened.boxes.find((b) => b.key === key)
   const website = nothing()
