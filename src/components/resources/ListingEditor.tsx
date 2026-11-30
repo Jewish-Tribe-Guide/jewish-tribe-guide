@@ -29,6 +29,7 @@ import TurnstileWidget from '@/components/TurnstileWidget'
 import RemovalRequest from './RemovalRequest'
 import { DetailFieldInput } from './DetailFieldInput'
 import { EruvSayInput } from './EruvStatus'
+import { EruvMapInput } from './EruvMapInput'
 import ContactsEditor from './ContactsEditor'
 import ItemsEditor, { itemLists } from './ItemsEditor'
 import MinyanBoxEditor from './MinyanBoxEditor'
@@ -593,7 +594,7 @@ export default function ListingEditor({
   const marks = !!hosted?.marks && !creating
   function marked(type: CategoryField['type'] | 'name' | 'address' | 'phone', was: unknown, now: unknown, field?: CategoryField): { was: string | null } | null {
     if (!marks || sameFieldValue(type, was, now)) return null
-    if (type === 'textarea' || type === 'contacts' || type === 'minyanim') return { was: null }
+    if (type === 'textarea' || type === 'contacts' || type === 'minyanim' || type === 'mapLine') return { was: null }
     const before = field ? fmt(was, field) : String(was ?? '').trim() || '—'
     // A link as it's read: "keystone-k.org" (R5Link).
     const shown = type === 'url' ? before.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : before
@@ -719,7 +720,7 @@ export default function ListingEditor({
   // field the category requires.
   // Where an eruv's status is read from isn't a visitor's to take off: they
   // say Up or Down (board G2).
-  const removable = (r: EditorRow) => r.kind !== 'name' && !rowHas(r, 'address') && !r.fields.some((f) => f.required || (f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave))
+  const removable = (r: EditorRow) => r.kind !== 'name' && !rowHas(r, 'address') && !r.fields.some((f) => f.required || ((f.type === 'eruvStatus' || f.type === 'mapLine') && !creating && !adminSubmit && !adminSave))
   function clearRow(r: EditorRow) {
     for (const f of r.fields) setDetail(f.key, clearedValue(f, details[f.key]))
     if (rowHas(r, 'phone')) draft.setPhone('')
@@ -831,6 +832,8 @@ export default function ListingEditor({
       <ContactsEditor key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} onStep={stepFor[f.key]} reopen={childAskFor(null, f.key)} place={item.name || draft.name} />
     ) : f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave ? (
       <EruvSayInput key={f.key} itemId={item.id} label={label ?? f.label} labelHidden={labelHidden} initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
+    ) : f.type === 'mapLine' && !creating && !adminSubmit && !adminSave ? (
+      <EruvMapInput key={f.key} itemId={item.id} name={item.name} initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
     ) : asButtons(f) ? (
       <ChoiceButtons key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} labelHidden={labelHidden} />
     ) : (

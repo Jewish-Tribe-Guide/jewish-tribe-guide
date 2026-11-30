@@ -26,6 +26,8 @@ export type EruvMark = {
   color?: string
   /** The marker's picture (Google's stock icons), when it isn't a plain pin. */
   icon?: string
+  /** A visitor's note, not the eruv's: when the site took it (board G3). */
+  said?: string
 }
 export type EruvLineFile = { lines: EruvLine[]; marks?: EruvMark[] }
 

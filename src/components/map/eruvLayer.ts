@@ -35,6 +35,9 @@ type Handlers = {
    *  only eruvim. The Map tab, no: a tap there on empty map closes the open
    *  place, and drops a pin on a long press, and most places are in one. */
   areasClickable: boolean
+  /** Marking a spot (board G3): a tap on a line or an area is that spot,
+   *  not the eruv opening. */
+  onPoint?: (at: [number, number]) => void
 }
 
 /** What to redraw on: an eruv's map or status changing, not a new array of
@@ -47,6 +50,12 @@ export function eruvDrawKey(eruvim: MapEruv[]): string {
 
 /** A marker as their map shows it: their picture, or a pin in their colour. */
 function markContent(m: NonNullable<EruvLineFile['marks']>[number]): HTMLElement {
+  // A visitor's note (board G3): a red ring, the spot they tapped.
+  if (m.said) {
+    const ring = document.createElement('div')
+    ring.style.cssText = 'width:22px;height:22px;border-radius:11px;border:3px solid #dc2626;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.3);transform:translateY(50%);cursor:pointer'
+    return ring
+  }
   if (m.icon) {
     const img = document.createElement('img')
     img.src = m.icon
@@ -65,7 +74,8 @@ function noteContent(m: NonNullable<EruvLineFile['marks']>[number]): HTMLElement
   const box = document.createElement('div')
   box.style.cssText = 'max-width:260px;font:14px/1.4 system-ui,sans-serif;color:#0f172a'
   const title = document.createElement('div')
-  title.textContent = m.name
+  // A visitor's, with the day the site took it, in the viewer's own time.
+  title.textContent = m.said ? `${m.name}, ${new Date(m.said).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : m.name
   title.style.fontWeight = '700'
   box.appendChild(title)
   if (m.note) {
@@ -79,10 +89,10 @@ function noteContent(m: NonNullable<EruvLineFile['marks']>[number]): HTMLElement
 
 let notes: google.maps.InfoWindow | null = null
 
-export function drawEruvim(map: google.maps.Map, eruvim: MapEruv[], { onSelect, onHover, areasClickable }: Handlers): Map<string, DrawnEruv> {
+export function drawEruvim(map: google.maps.Map, eruvim: MapEruv[], { onSelect, onHover, areasClickable, onPoint }: Handlers): Map<string, DrawnEruv> {
   const drawn = new Map<string, DrawnEruv>()
   for (const e of eruvim) {
-    const select = () => onSelect(e.id)
+    const select = (ev?: google.maps.MapMouseEvent) => (onPoint && ev?.latLng ? onPoint([ev.latLng.lat(), ev.latLng.lng()]) : onSelect(e.id))
     const enter = () => onHover?.(e.id)
     const leave = () => onHover?.(null)
     const d: DrawnEruv = { lines: [], areas: [], marks: [], label: null, bounds: new google.maps.LatLngBounds() }
@@ -96,9 +106,9 @@ export function drawEruvim(map: google.maps.Map, eruvim: MapEruv[], { onSelect, 
           strokeOpacity: 0,
           fillColor: l.fill.color,
           fillOpacity: l.fill.opacity,
-          clickable: areasClickable,
+          clickable: areasClickable || !!onPoint,
         })
-        if (areasClickable) {
+        if (areasClickable || onPoint) {
           area.addListener('click', select)
           area.addListener('mouseover', enter)
           area.addListener('mouseout', leave)

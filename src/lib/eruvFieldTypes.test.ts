@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keepStatusSource, mapLineFieldOf, publicEruvStatus, readEruvStatus, readMapLine, statusFieldOf, visitorEruvStatus } from './eruvFieldTypes'
+import { isMapLineShaped, keepMapSource, keepStatusSource, mapLineFieldOf, visitorMapLine, publicEruvStatus, readEruvStatus, readMapLine, statusFieldOf, visitorEruvStatus } from './eruvFieldTypes'
 import { fmt } from './submissionDiff'
 
 describe('readEruvStatus', () => {
@@ -73,5 +73,41 @@ describe('the queue shows every part of them', () => {
   })
   it('names what is left off the map', () => {
     expect(fmt({ url: 'https://e.example/m.kml', leaveOut: ['Old'], hidePoints: true }, map)).toBe('https://e.example/m.kml · leaves off Old · no markers')
+  })
+})
+
+// Board G3 (Nov 30).
+describe('a visitor’s note on the map, or a newer map', () => {
+  const kept = { at: [39.95, -75.17] as [number, number], text: 'Wire down at 25th', on: '2026-11-20T10:00:00Z' }
+  const stored = { url: 'https://cc.example/map.kml', leaveOut: ['Old'], hidePoints: true, notes: [kept] }
+  const note = { at: [39.96, -75.18] as [number, number], text: 'Gap by the bridge', on: '1999-01-01T00:00:00Z' }
+
+  it('reads notes with a spot, words and a time, and nothing else', () => {
+    expect(readMapLine({ url: 'u', notes: [note, { at: [1], text: 'x', on: 'z' }, { at: [200, 0], text: 'x', on: note.on }, { at: [1, 2], text: ' ', on: note.on }] })).toEqual({ url: 'u', notes: [note] })
+  })
+
+  it('a new note is timed by the site; what of the map shows, and the notes on it, stay the listing’s', () => {
+    expect(visitorMapLine(stored, { url: stored.url, notes: [note] }, '2026-11-30T12:00:00Z')).toEqual({ ...stored, notes: [kept, { ...note, on: '2026-11-30T12:00:00Z' }] })
+    expect(visitorMapLine(stored, { url: stored.url, leaveOut: [], hidePoints: false }, 'now')).toEqual(stored)
+  })
+
+  it('a newer map’s address is the visitor’s to send', () => {
+    expect(visitorMapLine(stored, { url: 'https://www.google.com/maps/d/viewer?mid=new' }, 'now')?.url).toBe('https://www.google.com/maps/d/viewer?mid=new')
+  })
+
+  it('on approval: the edit’s notes and address, not a note an admin cleared since', () => {
+    const sent = { ...stored, url: 'https://new.example/map.kml', notes: [kept, { ...note, on: '2026-11-30T12:00:00Z' }] }
+    // The admin cleared `kept` and changed what shows while it waited.
+    expect(keepMapSource({ url: stored.url, leaveOut: ['Older'] }, sent, '2026-11-30T12:00:01Z')).toEqual({ url: 'https://new.example/map.kml', leaveOut: ['Older'], notes: [{ ...note, on: '2026-11-30T12:00:00Z' }] })
+  })
+
+  it('a map field’s value by its shape, and nothing that only has an address', () => {
+    expect(isMapLineShaped(stored)).toBe(true)
+    expect(isMapLineShaped({ url: 'u', alt: 'a photo' })).toBe(false)
+    expect(isMapLineShaped('u')).toBe(false)
+  })
+
+  it('the queue shows each note, with where it is', () => {
+    expect(fmt({ url: 'u', notes: [note] }, { key: 'eruvMap', label: 'Map', type: 'mapLine' })).toBe('u · note at 39.96000, -75.18000: “Gap by the bridge”')
   })
 })

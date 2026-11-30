@@ -40,8 +40,14 @@ export type MapRead = {
 
 /** What the guide shows of a saved map. A line too pale to see is only
  *  shown darker: what's kept is their file. */
-export function savedMap(source: Pick<EruvMapSource, 'lineLeaveOut' | 'lineHidePoints'>, file: EruvLineFile | null): EruvLineFile | null {
-  return file ? shownMap(readableLines(file), source.lineLeaveOut, source.lineHidePoints) : null
+export function savedMap(source: Pick<EruvMapSource, 'lineLeaveOut' | 'lineHidePoints'> & Partial<Pick<EruvMapSource, 'lineNotes' | 'lineSince'>>, file: EruvLineFile | null): EruvLineFile | null {
+  if (!file) return null
+  const shown = shownMap(readableLines(file), source.lineLeaveOut, source.lineHidePoints)
+  // Visitors' approved notes, as markers of their own, whether or not the
+  // eruv's markers show: until an admin clears one, or the eruv's map
+  // changes after it (board G3).
+  const notes = (source.lineNotes ?? []).filter((n) => !source.lineSince || n.on > source.lineSince).map((n) => ({ name: 'From a visitor', at: n.at, note: n.text, said: n.on }))
+  return notes.length ? { ...shown, marks: [...(shown.marks ?? []), ...notes] } : shown
 }
 
 /** One eruv's map, read now: shown from the read, or from the last good

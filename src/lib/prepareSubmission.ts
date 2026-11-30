@@ -5,7 +5,7 @@ import { validateSubmission } from './resourceStore'
 import { SERVER_ONLY_PAYLOAD_KEYS } from './submissionSource'
 import { submitterDetails } from './syncFields'
 import { normalizeUrl } from './validation'
-import { visitorEruvStatus } from './eruvFieldTypes'
+import { visitorEruvStatus, visitorMapLine } from './eruvFieldTypes'
 import type { ResourceSubmission } from '@/types'
 import type { CategoryConfig } from './categories'
 
@@ -42,6 +42,13 @@ export function prepareSubmission(
       // visitor's edit says only Up or Down (board G2).
       if (field.type === 'eruvStatus' && opts.operation === 'update') {
         const v = visitorEruvStatus(opts.stored?.[field.key], payload.details[field.key], opts.now ?? new Date().toISOString())
+        if (v) payload.details[field.key] = v
+        else delete payload.details[field.key]
+      }
+      // A map's notes and a newer map's address are a visitor's to send;
+      // what of the map shows stays the listing's (board G3).
+      if (field.type === 'mapLine' && opts.operation === 'update' && field.key in payload.details) {
+        const v = visitorMapLine(opts.stored?.[field.key], payload.details[field.key], opts.now ?? new Date().toISOString())
         if (v) payload.details[field.key] = v
         else delete payload.details[field.key]
       }

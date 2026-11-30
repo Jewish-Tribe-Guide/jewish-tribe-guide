@@ -42,7 +42,16 @@ export type MapLineValue = {
   leaveOut?: string[]
   /** The file's markers (points) left off. */
   hidePoints?: boolean
+  /** Visitors' notes at a spot on the map (board G3, Nov 30), each approved
+   *  by an admin. One shows until an admin clears it or the eruv's own map
+   *  changes after it (eruvLines.savedMap). */
+  notes?: MapNote[]
 }
+
+/** A visitor's word on something wrong at one spot, and when the site took it. */
+export type MapNote = { at: [number, number]; text: string; on: string }
+
+const MAX_NOTES = 20
 
 const text = (v: unknown, max: number): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
 
@@ -102,7 +111,61 @@ export function readMapLine(raw: unknown): MapLineValue | null {
   const url = text(r.url, 600)
   if (!url) return null
   const leaveOut = Array.isArray(r.leaveOut) ? [...new Set(r.leaveOut.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim().slice(0, 120)))].slice(0, 40) : []
-  return { url, ...(leaveOut.length > 0 && { leaveOut }), ...(r.hidePoints === true && { hidePoints: true }) }
+  const notes = readNotes(r.notes)
+  return { url, ...(leaveOut.length > 0 && { leaveOut }), ...(r.hidePoints === true && { hidePoints: true }), ...(notes.length > 0 && { notes }) }
+}
+
+const MAP_LINE_KEYS = new Set(['url', 'leaveOut', 'hidePoints', 'notes'])
+
+/** Whether a stored value is a map field's, by its shape alone: an address
+ *  and nothing a map field doesn't have. */
+export function isMapLineShaped(v: unknown): boolean {
+  return !!readMapLine(v) && Object.keys(v as object).every((k) => MAP_LINE_KEYS.has(k))
+}
+
+function readNotes(raw: unknown): MapNote[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .flatMap((n): MapNote[] => {
+      if (!n || typeof n !== 'object') return []
+      const r = n as Record<string, unknown>
+      const at = Array.isArray(r.at) && r.at.length === 2 && r.at.every((x) => typeof x === 'number' && Number.isFinite(x)) ? (r.at as [number, number]) : null
+      const words = text(r.text, 500)
+      if (!at || Math.abs(at[0]) > 90 || Math.abs(at[1]) > 180 || !words || typeof r.on !== 'string' || Number.isNaN(Date.parse(r.on))) return []
+      return [{ at: [at[0], at[1]], text: words, on: r.on }]
+    })
+    .slice(-MAX_NOTES)
+}
+
+const sameNote = (a: MapNote, b: MapNote) => a.at[0] === b.at[0] && a.at[1] === b.at[1] && a.text === b.text
+
+/** What a visitor's edit makes of a map field (board G3): a newer map's
+ *  address, and notes at spots, timed by the site when they're new. What of
+ *  the map shows, and the notes already on it, stay the listing's: those
+ *  are an admin's. */
+export function visitorMapLine(stored: unknown, sent: unknown, now: string): MapLineValue | null {
+  const was = readMapLine(stored)
+  const next = readMapLine(sent)
+  const url = next?.url ?? was?.url
+  if (!url) return null
+  const kept = was?.notes ?? []
+  const added = (next?.notes ?? []).filter((n) => !kept.some((k) => sameNote(k, n))).map((n) => ({ ...n, on: now }))
+  return readMapLine({ ...was, url, notes: [...kept, ...added] })
+}
+
+/** The same on approval, against the listing as it is then: its notes
+ *  (less any an admin cleared since) and what of the map shows are the
+ *  listing's; the address, and the notes sent with the edit (timed at or
+ *  after `sentAt`), the edit's. */
+export function keepMapSource(stored: unknown, sent: unknown, sentAt: string): MapLineValue | null {
+  const was = readMapLine(stored)
+  const next = readMapLine(sent)
+  const url = next?.url ?? was?.url
+  if (!url) return null
+  const kept = was?.notes ?? []
+  const from = Date.parse(sentAt) - 5 * 60_000
+  const added = (next?.notes ?? []).filter((n) => Date.parse(n.on) >= from && !kept.some((k) => sameNote(k, n)))
+  return readMapLine({ ...was, url, notes: [...kept, ...added] })
 }
 
 /** The field of a page holding its places' status, if it has one. */

@@ -294,6 +294,20 @@ describe('POST /api/submissions — accepted submissions', () => {
     expect(m.submitListingUpdate.mock.calls[0][2].details.eruvStatus).toEqual({ email: 'ne@groups.example', said: { status: 'down', at: '2026-11-27T20:10:00.000Z' } })
   })
 
+  // Board G3 (Nov 30): a visitor's note on an eruv's map, timed by the
+  // site; what of the map shows stays the listing's.
+  it('an eruv listing’s map: a visitor’s note is timed by the site; what shows stays the listing’s', async () => {
+    m.getResourceById.mockResolvedValue({ id: 'r1', category: 'eruv-information', eruvMap: { url: 'https://cc.example/map.kml', leaveOut: ['Old'] } })
+    m.getCategoryById.mockResolvedValue({ id: 'eruv-information', detailFields: [{ key: 'eruvMap', type: 'mapLine' }] })
+    vi.useFakeTimers({ now: new Date('2026-11-30T12:00:00Z'), toFake: ['Date'] })
+    try {
+      await post({ operation: 'update', targetId: 'r1', payload: { ...listing, category: 'eruv-information', details: { eruvMap: { url: 'https://cc.example/map.kml', notes: [{ at: [39.95, -75.17], text: 'Wire down', on: '1999-01-01T00:00:00Z' }] } } } })
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(m.submitListingUpdate.mock.calls[0][2].details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Old'], notes: [{ at: [39.95, -75.17], text: 'Wire down', on: '2026-11-30T12:00:00.000Z' }] })
+  })
+
   it('sends both emails after the response, and a failed email never fails the request', async () => {
     m.sendSubmissionNotification.mockRejectedValue(new Error('resend down'))
     vi.spyOn(console, 'error').mockImplementation(() => {})

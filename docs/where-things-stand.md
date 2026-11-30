@@ -156,9 +156,16 @@ old number can still be looked up. When an item is done, move it to
        again". Where the status is read from is never a visitor's: the
        public listing says only that it comes by email, never the
        address (it showed on dev's Eruv page before this), and the
-       submission and the approval keep the listing's. Next G3 (Map),
-       then the admin's screens, then the old eruv screens and the Map
-       tab's go. Live
+       submission and the approval keep the listing's. **G3** (Nov 30):
+       a visitor's Map row is the eruv's map, "Something wrong on the
+       map?" (tap the place, say what's wrong) and "Or a newer map",
+       through the queue. Approved, a note is a red ring on every map of
+       the eruv, "From a visitor, <date>" and their words, until an admin
+       clears it or the eruv's map changes after it (the map watch keeps
+       `since`; any change, not only one at that spot). What of the map
+       shows, and notes already on it, stay the admin's. Clearing a note
+       is the admin's place screen (next step). Next the admin's
+       screens, then the old eruv screens and the Map tab's go. Live
        dry run Nov 30: the same five eruvs, Status and Map added to the
        Eruv page. Order for live: migration 123, then the copy just
        before this merges (old code shows the copies twice for those

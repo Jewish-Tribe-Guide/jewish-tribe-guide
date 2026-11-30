@@ -123,6 +123,24 @@ describe('eruvs are the listings of a page with a status or map field', () => {
     expect((await listEruvMapSources('philly')).map((s) => s.id)).toEqual(['cc-uuid'])
   })
 
+  // Board G3 (Nov 30).
+  it('a map’s approved notes, and when the map last changed, go with it', async () => {
+    const note = { at: [39.95, -75.17], text: 'Wire down at 25th', on: '2026-11-30T10:00:00Z' }
+    const cc = db.resource[0] as { details: Record<string, unknown> }
+    cc.details.eruvMap = { url: 'https://cc.example/map.kml', notes: [note] }
+    cc.details.lineRead = { eruvMap: { file, readAt: 't', since: '2026-11-29T03:00:00Z' } }
+    const [source] = await listEruvMapSources('philly')
+    expect(source.lineNotes).toEqual([note])
+    expect(source.lineSince).toBe('2026-11-29T03:00:00Z')
+  })
+
+  it('an unchanged map keeps when it last changed', async () => {
+    const cc = db.resource[0] as { details: Record<string, unknown> }
+    cc.details.lineRead = { eruvMap: { file, readAt: 't', since: 's' } }
+    await saveLineRead('philly', 'cc-uuid', { ok: true, file: null, at: 't2' })
+    expect(db.patches[0].p_set.lineRead).toEqual({ eruvMap: { file, readAt: 't2', error: null, since: 's' } })
+  })
+
   // Board G2 (Nov 30).
   it('a visitor’s approved Up or Down stands until the eruv posts something new', async () => {
     const said = { status: 'down', at: '2026-11-28T21:00:00Z' }
@@ -190,7 +208,7 @@ describe('the watches write what they read in the site’s own keys', () => {
   it('a new copy of the map, and a failed read keeps the old one', async () => {
     const next = { lines: [] }
     await saveLineRead('philly', 'cc-uuid', { ok: true, file: next, at: 't' })
-    expect(db.patches[0].p_set.lineRead).toEqual({ eruvMap: { file: next, readAt: 't', error: null } })
+    expect(db.patches[0].p_set.lineRead).toEqual({ eruvMap: { file: next, readAt: 't', error: null, since: 't' } })
     await saveLineRead('philly', 'cc-uuid', { ok: false, error: 'gone', at: 't2' })
     expect(db.patches[1].p_set.lineRead).toEqual({ eruvMap: { file, readAt: 't2', error: 'gone' } })
   })

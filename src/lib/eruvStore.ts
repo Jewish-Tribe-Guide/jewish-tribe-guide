@@ -5,7 +5,7 @@ import type { Eruv, EruvStatus } from './eruv'
 import type { EruvLineFile } from './eruvLine'
 import { readingsToReset } from './eruvEdit'
 import type { KeptEmail } from './eruvEmail'
-import { mapLineFieldOf, readEruvStatus, readMapLine, statusFieldOf, type EruvStatusValue, type MapLineValue } from './eruvFieldTypes'
+import { mapLineFieldOf, readEruvStatus, readMapLine, statusFieldOf, type EruvStatusValue, type MapLineValue, type MapNote } from './eruvFieldTypes'
 import { patchListing } from './listingPatch'
 import { readAll } from './readAll'
 import { ERUV_FIELDS } from './eruvFields'
@@ -53,7 +53,15 @@ type StatusRead = {
   since?: string | null
 }
 /** What the watches last read of a map line field. */
-type LineRead = { file?: EruvLineFile | null; readAt?: string | null; error?: string | null; missing?: string[] }
+type LineRead = {
+  file?: EruvLineFile | null
+  readAt?: string | null
+  error?: string | null
+  missing?: string[]
+  /** When the eruv's map last changed: a visitor's note from before it is
+   *  taken off (board G3). Absent on reads from before Nov 30. */
+  since?: string | null
+}
 
 /** Everything an admin sets and sees about one eruv. `rawLine` is the last
  *  good read of its map, every part of it. */
@@ -87,6 +95,10 @@ export type EruvMapSource = {
   lineMissing: string[]
   /** Why its last read failed, if it did. */
   lineError: string | null
+  /** Visitors' notes on it, approved (board G3), and when its map last
+   *  changed: a note from before that is taken off. */
+  lineNotes: MapNote[]
+  lineSince: string | null
 }
 
 /** The keys an eruv's own columns had, by the fields that hold them now. */
@@ -240,7 +252,21 @@ export async function listEruvMapSources(community?: string): Promise<EruvMapSou
   return (await eruvListings(community, true)).flatMap((f) => {
     const e = fromAdminListing(f)
     return e.lineUrl
-      ? [{ communityId: f.row.community_id, id: e.id, name: e.name, lineUrl: e.lineUrl, rawLine: e.rawLine, lineLeaveOut: e.lineLeaveOut, lineHidePoints: e.lineHidePoints, lineMissing: e.lineMissing, lineError: e.lineError }]
+      ? [
+          {
+            communityId: f.row.community_id,
+            id: e.id,
+            name: e.name,
+            lineUrl: e.lineUrl,
+            rawLine: e.rawLine,
+            lineLeaveOut: e.lineLeaveOut,
+            lineHidePoints: e.lineHidePoints,
+            lineMissing: e.lineMissing,
+            lineError: e.lineError,
+            lineNotes: readings(f).map?.notes ?? [],
+            lineSince: readings(f).lRead.since ?? null,
+          },
+        ]
       : []
   })
 }
@@ -339,7 +365,9 @@ export async function saveLineRead(
   read: { ok: true; file: EruvLineFile | null; at: string } | { ok: false; error: string; at: string },
 ): Promise<void> {
   await patchEruv(community, id, (f) =>
-    withLineRead(f, f.row.details ?? {}, (r) => (read.ok ? { ...r, ...(read.file ? { file: read.file } : {}), readAt: read.at, error: null } : { ...r, readAt: read.at, error: read.error.slice(0, 300) })),
+    withLineRead(f, f.row.details ?? {}, (r) =>
+      read.ok ? { ...r, ...(read.file ? { file: read.file, since: read.at } : {}), readAt: read.at, error: null } : { ...r, readAt: read.at, error: read.error.slice(0, 300) },
+    ),
   )
 }
 
@@ -387,7 +415,7 @@ export function editedDetails(before: Details, keys: { status: string | null; ma
     const url = 'lineUrl' in edit ? edit.lineUrl : was?.url
     const leaveOut = 'lineLeaveOut' in edit ? edit.lineLeaveOut : was?.leaveOut
     const hidePoints = 'lineHidePoints' in edit ? edit.lineHidePoints : was?.hidePoints
-    const value: MapLineValue | null = url ? { url, ...(leaveOut?.length && { leaveOut }), ...(hidePoints && { hidePoints: true }) } : null
+    const value: MapLineValue | null = url ? { url, ...(leaveOut?.length && { leaveOut }), ...(hidePoints && { hidePoints: true }), ...(was?.notes && { notes: was.notes }) } : null
     if (value) next[keys.map] = value
     else delete next[keys.map]
   }

@@ -82,7 +82,9 @@ export function fmt(value: unknown, field?: CategoryField): string {
   }
   if (field?.type === 'mapLine') {
     const v = readMapLine(value)
-    return v ? [v.url, v.leaveOut?.length && `leaves off ${v.leaveOut.join(', ')}`, v.hidePoints && 'no markers'].filter(Boolean).join(' · ') : '—'
+    // Each note in full, with where it is, so an admin can find the spot.
+    const notes = (v?.notes ?? []).map((n) => `note at ${n.at[0].toFixed(5)}, ${n.at[1].toFixed(5)}: “${n.text}”`)
+    return v ? [v.url, v.leaveOut?.length && `leaves off ${v.leaveOut.join(', ')}`, v.hidePoints && 'no markers', ...notes].filter(Boolean).join(' · ') : '—'
   }
 
   if (Array.isArray(value)) return value.map((v) => resolveOptionLabel(field, v)).join(', ') || '—'
