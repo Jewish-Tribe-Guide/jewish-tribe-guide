@@ -328,7 +328,7 @@ export function watchKinds(jobs: WatchJobsIn, base: string, now: number): WatchK
     const d = jobs.eruvim
     for (const e of d.eruvim) {
       const watch = websiteWatchOf(e, d.watches)
-      const s = eruvStanding(e, { finding: findingFor(d.findings, e.id), watch, now: new Date(now), timezone: d.timezone })
+      const s = eruvStanding(e, { finding: findingFor(d.findings, e), watch, now: new Date(now), timezone: d.timezone })
       const sources: WatchSource[] = []
       if (e.statusUrl || watch?.active) sources.push('website')
       if (e.statusEmail) sources.push('email')

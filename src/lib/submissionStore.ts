@@ -138,13 +138,14 @@ export async function listSubmissionsByStatus(
   }
 
   // An eruv suggestion is read against the eruv as it is now.
-  const eruvById = submissions.some((s) => s.target_type === 'eruv') ? new Map((await listEruvimForAdmin(community)).eruvim.map((e) => [e.id, e])) : new Map()
+  // By either id: one sent before eruvs were listings names the old one.
+  const eruvim = submissions.some((s) => s.target_type === 'eruv') ? (await listEruvimForAdmin(community)).eruvim : []
 
   return submissions.map((s) => {
     if (s.target_type === 'eruv') {
       // A new eruv is read against nothing, even once one of its name is
       // added: it's what was suggested, not a change to that one.
-      const e = s.operation === 'create' ? undefined : eruvById.get((s.payload as Partial<EruvSuggestion>).eruvId ?? '')
+      const e = s.operation === 'create' ? undefined : eruvim.find((x) => isEruv(x, (s.payload as Partial<EruvSuggestion>).eruvId ?? ''))
       return { ...s, current: null, categoryLabel: categoryLabel(s, null), currentEruv: e ? { name: e.name, covers: e.covers, website: e.website, hotline: e.hotline, alertsUrl: e.alertsUrl, ...(e.details && { details: e.details }) } : null }
     }
     const current = s.target_id ? byId.get(s.target_id) ?? null : null

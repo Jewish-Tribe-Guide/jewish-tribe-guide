@@ -408,7 +408,7 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
 
   // An eruv's details, read from its website.
   const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
-  const ef = eruv && jobs.eruvim ? findingFor(jobs.eruvim.findings, id) : null
+  const ef = eruv && jobs.eruvim ? findingFor(jobs.eruvim.findings, eruv) : null
   if (eruv && ef) {
     const rows = detailsRows(eruv, { hotline: ef.hotline, alertsUrl: ef.alertsUrl }).filter((x) => x.mark !== 'same')
     if (rows.length) {

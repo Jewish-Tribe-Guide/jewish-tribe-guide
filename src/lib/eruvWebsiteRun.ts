@@ -6,6 +6,7 @@
 // Run daily by /api/cron/watches, which first gives each eruv's website its
 // watch (syncEruvWebsiteWatches), and on demand from the Eruv status page.
 
+import { isEruv } from './eruv'
 import { jobsOff } from '@/lib/jobOff'
 import { createHash } from 'node:crypto'
 import { getAdminClient } from '@/lib/supabase/admin'
@@ -100,7 +101,7 @@ export async function runEruvWebsiteWatch(community: string, url: string, fetche
   const lines = (r: EruvReading['changes'], e: AdminEruv) => Object.entries(r).map(([k, v]) => `${e.name}: ${LABEL[k]} ${e[k as 'hotline'] ?? 'none'} → ${v}`)
   for (const { eruv, reading } of differing) {
     const key = detailsKey(eruv.id, { ...pick(eruv), ...reading.changes })
-    const mine = filedEarlier.filter((s) => s.eruvId === eruv.id)
+    const mine = filedEarlier.filter((s) => isEruv(eruv, s.eruvId))
     if (mine.some((s) => s.status === 'pending' && detailsKey(eruv.id, pick(s.payload)) === key)) {
       outcomes.push('waiting')
       continue

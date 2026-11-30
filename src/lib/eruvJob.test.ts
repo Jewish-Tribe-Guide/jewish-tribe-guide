@@ -69,7 +69,9 @@ describe('finding its pieces', () => {
   })
 
   it('its newest finding', () => {
-    expect(findingFor([finding({ id: 'old', at: ago(9) }), finding({ id: 'new' }), finding({ id: 'other', eruvId: 'x', at: ago(0) })], 'lower-merion')?.id).toBe('new')
+    expect(findingFor([finding({ id: 'old', at: ago(9) }), finding({ id: 'new' }), finding({ id: 'other', eruvId: 'x', at: ago(0) })], { id: 'lower-merion' })?.id).toBe('new')
+    // One filed before eruvs were listings, by the id it had (Nov 30).
+    expect(findingFor([finding({ id: 'before' })], { id: 'lm-uuid', legacyId: 'lower-merion' })?.id).toBe('before')
     expect(updatesOf(BASE, null)).toBe(0)
   })
 })

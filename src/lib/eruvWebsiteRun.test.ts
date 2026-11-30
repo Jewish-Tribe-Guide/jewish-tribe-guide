@@ -108,6 +108,12 @@ describe('reading an eruv’s website', () => {
     expect(m.submitEruvUpdate).not.toHaveBeenCalled()
   })
 
+  it('knows one filed before eruvs were listings, by the id it had (Nov 30)', async () => {
+    m.eruvim = [{ ...LOWER_MERION, id: 'lm-uuid', legacyId: 'lower-merion' }]
+    m.earlier = [{ id: 's1', status: 'pending', payload: { eruvId: 'lower-merion', hotline: '(610) 555-0199', alertsUrl: null } }]
+    expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 0, check: { queue: 'waiting' } })
+  })
+
   it('a newer reading takes the place of one still waiting', async () => {
     m.earlier = [{ id: 's1', status: 'pending', payload: { eruvId: 'lower-merion', hotline: '(610) 555-0100', alertsUrl: null } }]
     expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 1, check: { queue: 'filed' } })

@@ -1,4 +1,4 @@
-import { eruvView, type EruvTone } from './eruv'
+import { eruvView, isEruv, type Eruv, type EruvTone } from './eruv'
 import type { AdminEruv } from './eruvStore'
 import { detailsRows } from './eruvWebsite'
 import { eruvSection, type JobCounts } from './watchJobs'
@@ -70,16 +70,17 @@ export function eruvStanding(
   return { tab: 'checked', pill: statusPill(e, now, timezone) }
 }
 
-/** The finding waiting for each eruv: its newest. */
-export function findingFor(findings: readonly EruvFinding[], eruvId: string): EruvFinding | null {
-  return findings.filter((f) => f.eruvId === eruvId).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null
+/** The finding waiting for each eruv: its newest. By either of its ids:
+ *  one filed before eruvs were listings names the old one. */
+export function findingFor(findings: readonly EruvFinding[], eruv: Pick<Eruv, 'id' | 'legacyId'>): EruvFinding | null {
+  return findings.filter((f) => isEruv(eruv, f.eruvId)).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null
 }
 
 /** The Watches tab's four counts, from the same standings the page shows. */
 export function eruvJobCounts(d: Pick<EruvJobLoaded, 'eruvim' | 'findings' | 'watches' | 'timezone'>, now: Date): JobCounts {
   const out: JobCounts = { checked: 0, toCheck: 0, cantRead: 0, didntLoad: 0 }
   for (const e of d.eruvim) {
-    const s = eruvStanding(e, { finding: findingFor(d.findings, e.id), watch: websiteWatchOf(e, d.watches), now, timezone: d.timezone })
+    const s = eruvStanding(e, { finding: findingFor(d.findings, e), watch: websiteWatchOf(e, d.watches), now, timezone: d.timezone })
     if (s.tab === 'to_check') out.toCheck++
     else if (s.tab === 'checked') out.checked++
     else if (s.didntLoad) out.didntLoad++

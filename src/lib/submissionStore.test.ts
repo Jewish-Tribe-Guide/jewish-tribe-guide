@@ -2050,6 +2050,14 @@ describe('an eruv suggestion', () => {
     expect(resource.in).not.toHaveBeenCalled()
   })
 
+  it('one sent before eruvs were listings finds its eruv by the id it had (Nov 30)', async () => {
+    mockFrom.mockImplementation((table: string) => (table === 'submission' ? chainable({ data: [sub], error: null }) : chainable({ data: [], error: null })))
+    mockListCategories.mockResolvedValue([])
+    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [{ ...eruv, id: 'cc-uuid', legacyId: 'center-city' }] })
+    const [card] = await listPendingSubmissions('philly')
+    expect(card.currentEruv?.website).toBe('https://old.example')
+  })
+
   it('approving puts its four rows on the eruv, and nothing else of it', async () => {
     let calls = 0
     const approveBuilder = chainable({ data: { ...sub, status: 'approved' }, error: null })
