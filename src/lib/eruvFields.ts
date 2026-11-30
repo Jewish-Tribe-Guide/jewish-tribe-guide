@@ -17,11 +17,17 @@ import { hasListingParts, parseListingParts, type ListingParts } from './listing
 // keeps its value in the eruv's `details` (migration 094), by its key, as a
 // listing keeps its own.
 
+// Since Nov 30 (tracker 110) the page also starts with its Status and Map,
+// the two kinds of field only an eruv has, by the keys the copy from the
+// old table used (scripts/eruvListing.mjs): a new community's Eruv page
+// needs one of them to hold eruvs at all (eruvStore's eruvPages).
 export const ERUV_FIELDS: readonly CategoryField[] = [
+  { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
   { key: 'covers', label: 'Where it goes', type: 'textarea' },
   { key: 'website', label: 'Website', type: 'url' },
   { key: 'hotline', label: 'Hotline', type: 'tel' },
-  { key: 'alertsUrl', label: 'Email alerts', type: 'url' },
+  { key: 'alertsUrl', label: 'Email alerts', type: 'url', linkLabel: 'Email alerts from the eruv' },
+  { key: 'eruvMap', label: 'Map', type: 'mapLine' },
 ]
 
 /** Where it goes in a box of its own, by that name, as it always was. */
@@ -84,13 +90,6 @@ export function readEruvDetails(raw: unknown): Record<string, string | boolean |
     }
   }
   return out
-}
-
-/** The own fields of a community's Eruv page, from its pages: none when it
- *  has no Eruv page. */
-export function eruvPageOwnFields(pages: readonly CategoryConfig[]): CategoryField[] {
-  const page = pages.find((c) => c.kind === 'eruv')
-  return page ? ownEruvFields(withEruvFields(page).detailFields) : []
 }
 
 /** The eruv to show the page on, as a listing page shows its most filled-in

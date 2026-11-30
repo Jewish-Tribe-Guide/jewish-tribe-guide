@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import type { CategoryConfig } from '@/lib/categories'
-import { resolveCapabilities } from '@/lib/categories'
+import { addableCategories, type CategoryConfig } from '@/lib/categories'
 import { useCategories } from '@/lib/useCategories'
 import { useCommunitySlug, useContributions } from '@/lib/communityContext'
-import { routes } from '@/lib/routes'
+import { fixedViewSlug, routes } from '@/lib/routes'
 import { categoryTint, getCategoryColor, getCategoryTilePhoto } from '@/lib/categoryColor'
 import { TilePhoto } from './sections'
 import { useDialogFocus } from '@/lib/useDialogFocus'
@@ -42,11 +41,9 @@ export default function ContributePicker({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const eligible = (categories ?? []).filter((c: CategoryConfig) => {
-    if (c.kind !== 'listing') return false
-    const caps = resolveCapabilities(c.capabilities)
-    return contributions.add && caps.add
-  })
+  // What + Add can add, the Eruv page included (tracker 110: an eruv is
+  // a listing too).
+  const eligible = contributions.add ? addableCategories(categories) : []
   const q = query.trim().toLowerCase()
   const filtered = q ? eligible.filter((c) => c.pluralLabel.toLowerCase().includes(q)) : eligible
 
@@ -86,7 +83,7 @@ export default function ContributePicker({ onClose }: { onClose: () => void }) {
             {filtered.map((c) => (
               <Link
                 key={c.id}
-                href={`${routes.slug(community, c.id)}?form=create`}
+                href={`${routes.slug(community, fixedViewSlug(c.kind) ?? c.id)}?form=create`}
                 onClick={onClose}
                 className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-slate-50"
               >

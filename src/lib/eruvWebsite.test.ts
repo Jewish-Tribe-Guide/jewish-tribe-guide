@@ -5,7 +5,6 @@ import {
   detailsKey,
   detailsKeysToUse,
   detailsRows,
-  eruvDetailsSuggestion,
   eruvWebsiteWatchChanges,
   readEruvDetails,
 } from './eruvWebsite'
@@ -67,12 +66,6 @@ describe('email alerts', () => {
 })
 
 describe('what it files', () => {
-  const eruv = { id: 'lower-merion', name: 'Lower Merion Eruv', covers: 'Bala Cynwyd', website: 'https://lowermerioneruv.org', hotline: '(610) 664-5626, option 3', alertsUrl: null }
-
-  it('the eruv as it is, with what changes', () => {
-    expect(eruvDetailsSuggestion(eruv, { hotline: '(610) 555-0199' })).toEqual({ eruvId: 'lower-merion', name: 'Lower Merion Eruv', covers: 'Bala Cynwyd', website: 'https://lowermerioneruv.org', hotline: '(610) 555-0199', alertsUrl: null })
-  })
-
   it('the same reading has the same key', () => {
     expect(detailsKey('a', { hotline: '1' })).toBe(detailsKey('a', { hotline: '1', alertsUrl: null }))
     expect(detailsKey('a', { hotline: '1' })).not.toBe(detailsKey('a', { hotline: '2' }))

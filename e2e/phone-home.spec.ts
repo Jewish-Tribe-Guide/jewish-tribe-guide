@@ -151,7 +151,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     if ((await categories(request, community)).some((c) => c.kind === 'eruv')) {
       const eruv = card.getByTestId('today-eruv')
       await expect(eruv).toHaveText(/^Eruvim\s*2 up\s*1 by phone$/)
-      await expect(eruv).toHaveAttribute('href', `/${community}/eruv`)
+      await expect(eruv).toHaveAttribute('href', `/${community}/${(await categories(request, community)).find((c) => c.kind === 'eruv')!.id}`)
       await expect(card.getByRole('link', { name: 'Eruv', exact: true })).toHaveCount(0)
     }
     await expect(now).not.toContainText('open now')

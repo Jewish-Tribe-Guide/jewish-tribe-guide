@@ -117,27 +117,9 @@ async function queue(slug: string, since: string, today: string): Promise<{ wait
       }
       g.rows.push({ finding, watchName: watchNameOf(s) })
       groups.set(key, g)
-    } else if (s.target_type === 'eruv') {
-      const name = String((s.payload as { name?: unknown }).name ?? 'An eruv')
-      const key = `eruv:${(s.payload as { eruvId?: string }).eruvId ?? name}`
-      if (!groups.has(key)) {
-        groups.set(key, {
-          rows: [
-            {
-              finding: { id: s.id, operation: s.operation, targetId: null, name, from: '', says: '', named: null, at: s.created_at, notes: [], lines: [{ key: 'eruv', label: 'Eruv details', before: '', after: '', choosable: false }] },
-              watchName: watchNameOf(s),
-            },
-          ],
-          path: toDo,
-          hoursKeys: new Set(),
-        })
-      }
     }
   }
-  const waiting = [...groups.entries()].map(([key, g]) => {
-    const row = waitingRow(g.rows, { today, path: g.path, hoursKeys: g.hoursKeys })
-    return key.startsWith('eruv:') ? { ...row, kind: 'eruv' as const } : row
-  })
+  const waiting = [...groups.values()].map((g) => waitingRow(g.rows, { today, path: g.path, hoursKeys: g.hoursKeys }))
   return { waiting, earlier, people }
 }
 

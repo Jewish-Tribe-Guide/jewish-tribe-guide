@@ -9,28 +9,31 @@ import type { EruvLineFile } from './eruvLine'
 // "Your eruv" ask for the same thing. Null until it arrives; `available`
 // false without migration 074, or when it can't be fetched.
 
-export type EruvStatuses = { available: false } | { available: true; timezone: string; candles: number | null; eruvim: Eruv[]; mapsVersion: string | null }
+/** `failed`: /api/eruv didn't answer (offline, say), as against no eruvim. */
+export type EruvStatuses = { available: false; failed?: boolean } | { available: true; timezone: string; candles: number | null; eruvim: Eruv[]; mapsVersion: string | null }
 
-const cache = new Map<string, Promise<EruvStatuses>>()
+// Kept a minute (the API's own CDN window), then asked again: an eruv's
+// status changes on a Friday, and a tab or an installed app stays open.
+const FRESH_MS = 60_000
+const cache = new Map<string, { at: number; answer: Promise<EruvStatuses> }>()
 // What arrived, to read at once rather than a render later: a sheet opened
 // after the page fetched them shows them without a loading bar.
 const arrived = new Map<string, EruvStatuses>()
 
 export function fetchEruvStatuses(communitySlug: string): Promise<EruvStatuses> {
-  let p = cache.get(communitySlug)
-  if (!p) {
-    p = fetch(`/api/eruv?community=${encodeURIComponent(communitySlug)}`)
-      .then((r) => r.json())
-      .then((b): EruvStatuses => (b?.ok && b.available ? { available: true, timezone: b.timezone, candles: b.candles ?? null, eruvim: b.eruvim, mapsVersion: b.mapsVersion ?? null } : { available: false }))
-      .catch((): EruvStatuses => ({ available: false }))
-    cache.set(communitySlug, p)
-    // A failure isn't kept: the next page asks again.
-    // Kept to read at once either way; a page that asks again replaces it.
-    p.then((s) => {
-      arrived.set(communitySlug, s)
-      if (!s.available) cache.delete(communitySlug)
-    })
-  }
+  const kept = cache.get(communitySlug)
+  if (kept && Date.now() - kept.at < FRESH_MS) return kept.answer
+  const p = fetch(`/api/eruv?community=${encodeURIComponent(communitySlug)}`)
+    .then((r) => r.json())
+    .then((b): EruvStatuses => (b?.ok && b.available ? { available: true, timezone: b.timezone, candles: b.candles ?? null, eruvim: b.eruvim, mapsVersion: b.mapsVersion ?? null } : { available: false }))
+    .catch((): EruvStatuses => ({ available: false, failed: true }))
+  cache.set(communitySlug, { at: Date.now(), answer: p })
+  // A failure isn't kept: the next to ask tries again. What arrived is
+  // kept to read at once either way; asking again replaces it.
+  p.then((s) => {
+    arrived.set(communitySlug, s)
+    if (!s.available && cache.get(communitySlug)?.answer === p) cache.delete(communitySlug)
+  })
   return p
 }
 

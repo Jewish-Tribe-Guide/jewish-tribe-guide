@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import type { CategoryConfig } from '@/lib/categories'
 import type { EditorRow } from '@/lib/editorRows'
 import { contactFields } from '@/lib/contactRead'
@@ -270,8 +271,15 @@ export function listingSources(id: string, jobs: Jobs, now: number, category: Ca
 
   /** What Read now reads, for a line that has a source to read. Google's and
    *  the link check's have none: they're not read place by place. */
+  /** An eruv's Status, Map, and its website (read for its news). */
+  function eruvRow(row: EditorRow): boolean {
+    return row.fields.some((f) => f.type === 'eruvStatus' || f.type === 'mapLine' || (f.key === websiteKeyOf(category) && category.detailFields.some((d) => d.type === 'eruvStatus')))
+  }
+
   function readFor(row: EditorRow, source: RowSource, line: SourceLine): ReadNow | undefined {
     if (['Nothing', 'Stopped', 'Google', 'Link check'].includes(source.job) || line.text === 'Google' || line.text === 'Link check') return undefined
+    // An eruv's are read by its own watch, every 15 minutes on a Friday.
+    if (eruvRow(row)) return undefined
     if (line.mail) return line.change?.value ? { what: 'its email', email: line.change.value } : undefined
     if (row.kind === 'items') return { what: 'its menu', step: { job: 'dishes', resourceId: id } }
     if (row.kind === 'minyans') return { what: 'its website', step: { job: 'times', resourceId: id } }
@@ -300,6 +308,12 @@ export function listingSources(id: string, jobs: Jobs, now: number, category: Ca
     if (row.fields.some((f) => f.key === 'kosherCert')) return kosherRow()
     if (row.fields.some((f) => f.type === 'contacts')) return kindOf(category) === 'hospitals' ? hospitalRow(row) : null
     if (row.fields.some((f) => f.type === 'hours')) return reads?.kind === 'hours' ? pagesRow('hours', null) : keptField('hours')
+    // An eruv's Status and Map, and its website (read for its news), are
+    // the Eruvs job's (tracker 110: an eruv opens on this screen too).
+    if (eruvRow(row)) {
+      const eruv = eruvSources(id, jobs, now)
+      return row.fields.some((f) => f.type === 'eruvStatus') ? eruv.status : row.fields.some((f) => f.type === 'mapLine') ? eruv.map : eruv.details
+    }
     if (row.fields.length !== 1) return null
     const f = row.fields[0]
     if (f.key === websiteKeyOf(category)) return keptField('website')
@@ -340,7 +354,7 @@ export function rowFinding(id: string, jobs: Jobs, row: EditorRow): { id: string
  *  Website, which nothing reads. */
 export function eruvSources(id: string, jobs: Jobs, now: number): { status: RowSource; map: RowSource; details: RowSource; website: RowSource } {
   const opened = openedPlace(id, jobs, now)
-  const eruv = jobs.eruvim?.eruvim.find((e) => e.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
   const off = !!jobs.runs?.off?.includes('eruvs')
   const box = (key: string) => opened.boxes.find((b) => b.key === key)
   const website = nothing()

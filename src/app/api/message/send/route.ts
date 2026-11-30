@@ -118,7 +118,7 @@ export async function POST(request: Request) {
         return Response.json({ ok: false, errors: ['This action is not available for this category.'] }, { status: 403 })
       }
       // The listing form's own preparation (/api/submissions).
-      const errors = prepareSubmission(submission, category, listing ? { operation: 'update', storedPlaceId: listing.placeId } : { operation: 'create' })
+      const errors = prepareSubmission(submission, category, listing ? { operation: 'update', storedPlaceId: listing.placeId, stored: listing } : { operation: 'create' })
       if (listing && !hasListingChanged(listing, submission, category.detailFields)) errors.push('No changes were made to this listing — nothing to submit.')
       if (errors.length) return Response.json({ ok: false, errors }, { status: 400 })
       checkedForms.push({ submission, targetId: listing?.id ?? null })

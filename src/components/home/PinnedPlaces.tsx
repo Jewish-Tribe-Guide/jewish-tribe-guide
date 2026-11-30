@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
@@ -47,7 +48,7 @@ export function usePinnedPlaces(): PinnedPlace[] | null {
     const item = byId.get(p.id)
     const category = item && byCategory.get(item.category)
     if (item && category) return [{ kind: 'listing', id: item.id, item, category }]
-    const eruv = eruvPage && p.categoryId === eruvPage.id ? eruvim?.eruvim.find((e) => e.id === p.id) : undefined
+    const eruv = eruvPage && p.categoryId === eruvPage.id ? eruvim?.eruvim.find((e) => isEruv(e, p.id)) : undefined
     return eruv && eruvPage && eruvim ? [{ kind: 'eruv', id: eruv.id, eruv, category: eruvPage, timezone: eruvim.timezone, candles: eruvim.candles }] : []
   })
 }

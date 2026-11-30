@@ -172,7 +172,7 @@ describe('readyEruvFields', () => {
 
   it('lists the four rows the page doesn’t have, other Eruv pages’ fields and listing pages’ an eruv can hold, no basics', () => {
     const offered = readyEruvFields(pages, covers)
-    expect(offered.map((f) => f.label)).toEqual(['Certified by', 'Denomination', 'Email alerts', 'Hotline', 'Short Description', 'Website'])
+    expect(offered.map((f) => f.label)).toEqual(['Certified by', 'Denomination', 'Email alerts', 'Hotline', 'Map', 'Short Description', 'Status', 'Website'])
     expect(offered.every((f) => !f.basic)).toBe(true)
     expect(offered.find((f) => f.label === 'Denomination')!.line).toBe('Schools, Synagogues · Orthodox, Conservative, Reform and 1 more')
   })
@@ -198,7 +198,7 @@ describe('readyEruvFields', () => {
   })
 
   it('narrows to one page, “Eruv” being the four and other Eruv pages’', () => {
-    expect(readyEruvFields(pages, covers, 'Eruv').map((f) => f.label)).toEqual(['Certified by', 'Email alerts', 'Hotline', 'Website'])
+    expect(readyEruvFields(pages, covers, 'Eruv').map((f) => f.label)).toEqual(['Certified by', 'Email alerts', 'Hotline', 'Map', 'Status', 'Website'])
     expect(readyEruvFields(pages, covers, 'Schools').map((f) => f.label)).toEqual(['Denomination'])
     expect(eruvPageMenu(pages)).toEqual(['Eruv', 'Food', 'Schools', 'Synagogues'])
   })

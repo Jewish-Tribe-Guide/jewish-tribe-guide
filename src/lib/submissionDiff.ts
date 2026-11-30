@@ -75,11 +75,16 @@ export function fmt(value: unknown, field?: CategoryField): string {
   // page, a new email address or a part left off the map is a change.
   if (field?.type === 'eruvStatus') {
     const v = readEruvStatus(value)
-    return v ? [statusSourceWords(v), v.dated && 'says it with a date'].filter(Boolean).join(' · ') : '—'
+    // A visitor's Up or Down first: it's what an edit of theirs proposes
+    // (board G2). When they said it is the card's own time.
+    const said = v?.said && `${v.said.status === 'up' ? 'Up' : 'Down'}, from a visitor`
+    return v ? [said, statusSourceWords(v), v.dated && 'says it with a date'].filter(Boolean).join(' · ') : '—'
   }
   if (field?.type === 'mapLine') {
     const v = readMapLine(value)
-    return v ? [v.url, v.leaveOut?.length && `leaves off ${v.leaveOut.join(', ')}`, v.hidePoints && 'no markers'].filter(Boolean).join(' · ') : '—'
+    // Each note in full, with where it is, so an admin can find the spot.
+    const notes = (v?.notes ?? []).map((n) => `note at ${n.at[0].toFixed(5)}, ${n.at[1].toFixed(5)}: “${n.text}”`)
+    return v ? [v.url, v.leaveOut?.length && `leaves off ${v.leaveOut.join(', ')}`, v.hidePoints && 'no markers', ...notes].filter(Boolean).join(' · ') : '—'
   }
 
   if (Array.isArray(value)) return value.map((v) => resolveOptionLabel(field, v)).join(', ') || '—'

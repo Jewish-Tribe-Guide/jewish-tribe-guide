@@ -1,4 +1,5 @@
-import type { CategoryConfig } from './categories'
+import { holdsListings, type CategoryConfig } from './categories'
+import { KIND_ADDRESSES } from './routes'
 import type { ScreenHeaderState } from './headerVisibility'
 import type { MobileTabConfig } from './siteSettings'
 
@@ -7,8 +8,8 @@ const noop = () => {}
 /** What a screen will put in the phone's header (useSetScreenHeader,
  *  useSetTabHeader), told from its address, for the paint before the
  *  screen has run and said so itself. The same titles those screens set:
- *  a category's page (and a listing's, with the guide's name over it), the
- *  eruv and zmanim pages, and a tab's own page. Anything else is null, the
+ *  a category's page (and a listing's, with the guide's name over it, the
+ *  Eruv page's included), the zmanim page, and a tab's own page. Anything else is null, the
  *  logo and the site's name, as before. */
 export function screenHeaderFromPath(
   pathname: string,
@@ -29,9 +30,11 @@ export function screenHeaderFromPath(
       return tab ? { title: tab } : { title: 'Feedback', onBack: noop }
     }
   }
-  const category = categories.find((c) => c.id === first)
+  // A short address (/eruv) is the page of its kind (routes.ts).
+  const kind = (KIND_ADDRESSES as Record<string, string>)[first]
+  const category = categories.find((c) => c.id === first) ?? (kind ? categories.find((c) => c.kind === kind) : undefined)
   if (!category) return null
-  if (category.kind === 'listing') return second ? { title: category.pluralLabel, onBack: noop, named: true } : { title: category.pluralLabel, onBack: noop }
-  if ((category.kind === 'eruv' || category.kind === 'zmanim') && !second) return { title: category.pluralLabel, onBack: noop }
+  if (holdsListings(category)) return second ? { title: category.pluralLabel, onBack: noop, named: true } : { title: category.pluralLabel, onBack: noop }
+  if (category.kind === 'zmanim' && !second) return { title: category.pluralLabel, onBack: noop }
   return null
 }

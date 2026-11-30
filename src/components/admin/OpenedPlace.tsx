@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import { Fragment, useState } from 'react'
 import { sourceKind } from '@/lib/watchPurposes'
 import type { WatchedPlace } from '@/lib/watchPlaces'
@@ -15,12 +16,6 @@ import { groupEdit, waitingGroups, type WaitBox, type WaitGroup } from './waitin
 import { waitingAnswers } from './waitingAnswers'
 import { withSave } from './findingEdits'
 import BoxEditSheet, { type BoxEdit } from '@/components/resources/BoxEditSheet'
-import EruvEditor, { type EruvValues } from '@/components/resources/EruvEditor'
-import MobileSheet from '@/components/resources/MobileSheet'
-import ActionDialog from '@/components/resources/ActionDialog'
-import { useIsMobile } from '@/lib/useIsMobile'
-import type { AdminEruv } from '@/lib/eruvStore'
-import type { EruvFinding } from '@/lib/eruvJob'
 import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
 import { useAdminApiFor } from './useAdminApi'
@@ -266,8 +261,6 @@ export default function OpenedPlace({
   // Edit's box, open here: `n` the group's finding it's on, `saved` how
   // many of them Save put in.
   const [editing, setEditing] = useState<{ item: DirectoryResource; category: CategoryConfig; edit: BoxEdit; n: number; saved: number } | null>(null)
-  const [eruvEditing, setEruvEditing] = useState<{ eruv: AdminEruv; finding: EruvFinding } | null>(null)
-  const isMobile = useIsMobile()
   const opened = openedPlace(place.id, jobs, now)
   const api = useAdminApiFor(token, community)
   const post = <T,>(path: string, body: Record<string, unknown>) => {
@@ -326,7 +319,6 @@ export default function OpenedPlace({
     const e = groupEdit(g, place.id, jobs)
     if (!e) return
     setError(null)
-    if (e.kind === 'eruv') return setEruvEditing({ eruv: e.eruv, finding: e.finding })
     try {
       const { item, category } = await api.get<{ item: DirectoryResource; category: CategoryConfig }>(`/api/admin/watches/google?item=${place.id}`, 'Could not open its listing.')
       const edits = e.makers.map((m) => m(item, category)).filter((x) => x !== null)
@@ -348,31 +340,9 @@ export default function OpenedPlace({
     if (editing?.saved) void onChanged()
     setEditing(null)
   }
-  const Sheet = isMobile ? MobileSheet : ActionDialog
   const editSheets = (
     <>
       {editing && <BoxEditSheet key={editing.n} item={editing.item} category={editing.category} edit={editing.edit} onClose={closeEdit} />}
-      <Sheet isOpen={!!eruvEditing} onClose={() => setEruvEditing(null)} title="Details">
-        {eruvEditing && (
-          <EruvEditor
-            eruv={eruvEditing.eruv}
-            onClose={() => setEruvEditing(null)}
-            adminSave={{
-              label: 'Save to the listing',
-              values: { hotline: eruvEditing.finding.hotline ?? '', alertsUrl: eruvEditing.finding.alertsUrl ?? '' },
-              onSave: async (values: EruvValues) => {
-                try {
-                  await api.send('PATCH', `/api/admin/submissions/${eruvEditing.finding.id}`, { status: 'approved', payload: values }, 'Could not save that.')
-                } catch (err) {
-                  return [err instanceof Error ? err.message : 'Could not save that.']
-                }
-                void onChanged()
-                return null
-              },
-            }}
-          />
-        )}
-      </Sheet>
     </>
   )
 
@@ -522,7 +492,7 @@ export default function OpenedPlace({
           </button>
         )
       if (f.kind === 'eruv-email') {
-        const e = jobs.eruvim?.eruvim.find((x) => x.id === f.id)
+        const e = jobs.eruvim?.eruvim.find((x) => isEruv(x, f.id))
         return e ? <EruvKeptEmail eruv={e} timezone={jobs.eruvim!.timezone} busy={busy !== null} onSays={(says) => void run(key, () => post('/api/admin/eruvim', { id: f.id, action: 'email-says', says }))} /> : null
       }
       if (f.kind === 'eruv-find')
@@ -590,7 +560,7 @@ export default function OpenedPlace({
     const form = (p: Problem) => {
       const f = p.fix
       const key = `fix:${p.key}`
-      const e = f?.kind === 'eruv-find' ? jobs.eruvim?.eruvim.find((x) => x.id === f.id) : null
+      const e = f?.kind === 'eruv-find' ? jobs.eruvim?.eruvim.find((x) => isEruv(x, f.id)) : null
       const offered = e && found ? found.found.filter((x) => x.url !== e.statusUrl) : []
       const pages = e && found && (
         <div className="flex flex-col gap-2 pt-2.5 text-sm text-slate-700" data-testid="eruv-found">

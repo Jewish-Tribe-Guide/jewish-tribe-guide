@@ -33,6 +33,7 @@
 //
 // Then look at the diff before committing it: it is published with the repo.
 
+import { eruvPageFields, eruvRowToListing } from './eruvListing.mjs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -65,13 +66,32 @@ export function scrubEmails(value, seen = new Map()) {
   return value
 }
 
+/** The eruv table's rows not yet listings, as listings, and their pages
+ *  given the Status and Map fields. */
+function eruvsAsListings(tables, categories) {
+  const have = new Set((tables.resource ?? []).map((r) => r.id))
+  const keys = Object.keys((tables.resource ?? [])[0] ?? {})
+  return (tables.eruv ?? []).flatMap((e) => {
+    const page = categories.find((c) => c.community_id === e.community_id && c.kind === 'eruv')
+    if (!page) return []
+    page.fields = eruvPageFields(page.fields)
+    const l = eruvRowToListing(e, page.id)
+    if (have.has(l.id)) return []
+    return [keys.length ? Object.fromEntries(keys.map((k) => [k, k in l ? l[k] : k === 'anchor_id' ? 'community' : null])) : l]
+  })
+}
+
 /** The rows of each kept table, kept and scrubbed. `tables` maps a table's
  *  name to its rows. */
 export function seedFrom(tables) {
   const keepCommunity = (r) => r.community_id == null || COMMUNITIES.includes(r.community_id)
   const categories = (tables.category ?? []).filter((c) => keepCommunity(c) && !TEST_CATEGORY.test(c.id))
   const categoryKeys = new Set(categories.map((c) => `${c.community_id}/${c.id}`))
-  const resources = (tables.resource ?? []).filter(
+  // A backup from before the eruvs became listings (Nov 29, tracker 110)
+  // has them in the eruv table only: they're made listings as the copy
+  // makes them (eruvListing.mjs), so the seed has them either way.
+  const eruvListings = eruvsAsListings(tables, categories)
+  const resources = [...(tables.resource ?? []), ...eruvListings].filter(
     (r) => keepCommunity(r) && categoryKeys.has(`${r.community_id}/${r.category}`) && !/^ZZ /.test(r.name ?? ''),
   )
   const resourceIds = new Set(resources.map((r) => r.id))

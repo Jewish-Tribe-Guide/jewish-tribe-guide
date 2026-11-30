@@ -796,124 +796,75 @@ describe('an eruv', () => {
     posts.length = 0
   })
 
-  // Item 95 (Nov 28): no Read from box; its jobs are on the rows. Its
-  // Website row edits the website; its Status row says what to sign up
-  // with while nothing gives its status, and links a sender who wrote in.
-  const withInbox = (newsletters: unknown[]) => (url: string, init?: RequestInit) => {
+  // Tracker 110 (Nov 30): an eruv is its listing in the Eruv page, opened
+  // on the shared place screen; Status and Map are its kinds of field.
+  const eruvCategory = makeCategory({
+    id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv Information', kind: 'eruv',
+    detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }, { key: 'website', label: 'Website', type: 'url' }],
+  } as never)
+  const lmListing = { id: 'lm', name: 'Lower Merion Eruv', category: 'eruv-information', status: 'approved', hasAddress: true, changedAt: at, listing: makeListing({ id: 'lm', name: 'Lower Merion Eruv', category: 'eruv-information', address: '', eruvStatus: { page: 'https://lowermerioneruv.org/status' }, eruvMap: { url: 'https://maps.example/lm.kml' }, website: 'https://lowermerioneruv.org/' } as never) }
+  const sent: [string, string | undefined, unknown][] = []
+  const onShared = (newsletters: unknown[] = []) => (url: string, init?: RequestInit) => {
     if (url.includes('/api/admin/community-email')) return { email: 'guide@gmail.com' }
     if (url.includes('/api/admin/watches/newsletters')) return { newsletters }
-    if (url.includes('/api/admin/categories')) return { ok: true, categories: [{ id: 'eruv-information', pluralLabel: 'Eruv Information', kind: 'eruv' }] }
+    if (url.includes('/api/admin/categories')) return { ok: true, categories: [eruvCategory] }
+    if (url.includes('/api/admin/listings') && !init?.method) return { ok: true, places: [lmListing], categories: [eruvCategory] }
     if (url.includes('/api/admin/watches/eruv') && !init?.method) return { available: true, timezone: 'America/New_York', eruvim: [LM, ELKINS, NORTHEAST], findings: [], watches: [site] }
-    if (init?.method === 'POST') {
-      posts.push([url.replace(/[?&]community=philly/, ''), JSON.parse(String(init.body))])
+    if (init?.method) {
+      sent.push([url.replace(/[?&]community=philly/, ''), init.method, JSON.parse(String(init.body))])
       return { ok: true }
     }
   }
+  afterEach(() => {
+    sent.length = 0
+  })
 
-  it('no Read from box; its status page, with no sign-up line beside it', async () => {
-    await renderPage('lm', [], withInbox([]))
+  it('opens on the shared place screen: Status and Map are the Eruvs job’s, with nothing to read now', async () => {
+    await renderPage('lm', [], onShared())
     const user = userEvent.setup()
     expect(screen.queryByRole('region', { name: 'Read from' })).toBeNull()
-    await user.click(screen.getByTestId('editor-row-status'))
-    expect(screen.getByTestId('editor-open-status')).not.toHaveTextContent('Sign up')
+    const status = await screen.findByTestId('editor-row-field:eruvStatus')
+    expect(within(status).getByTestId('row-job')).toHaveAttribute('data-job', 'Website')
+    await user.click(status)
+    expect(screen.getByTestId('row-source')).toHaveTextContent(`from its status page · last ${day(at)}`)
+    expect(screen.getByTestId('editor-open-field:eruvStatus')).not.toHaveTextContent('Sign up')
+    expect(within(screen.getByTestId('row-source')).queryByRole('button', { name: /^Read\b/ })).toBeNull()
+    // Dated is the admin's, saved with Update the listing.
+    const patched = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json' } }))
+    vi.stubGlobal('fetch', patched)
+    try {
+      await user.click(screen.getByRole('checkbox', { name: 'Its page dates each week’s post' }))
+      await user.click(screen.getByRole('button', { name: 'Done' }))
+      await user.click(screen.getByRole('button', { name: 'Update the listing' }))
+      await waitFor(() => expect(patched).toHaveBeenCalled())
+      const [url, init] = patched.mock.calls[0]
+      expect(String(url)).toContain('/api/admin/listings/lm')
+      expect(init?.method).toBe('PATCH')
+      expect(JSON.parse(String(init?.body)).payload.details.eruvStatus).toEqual({ page: 'https://lowermerioneruv.org/status', dated: true })
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('a sender who wrote in is linked from its Status row', async () => {
-    await renderPage('lm', [], withInbox([{ watchId: 'n1', email: 'eruv@lowermerioneruv.org', shul: null }]))
+    await renderPage('lm', [], onShared([{ watchId: 'n1', email: 'eruv@lowermerioneruv.org', shul: null }]))
     const user = userEvent.setup()
-    await user.click(screen.getByTestId('editor-row-status'))
-    const open = screen.getByTestId('editor-open-status')
+    await user.click(await screen.findByTestId('editor-row-field:eruvStatus'))
+    const open = screen.getByTestId('editor-open-field:eruvStatus')
     expect(open).toHaveTextContent('An email from eruv@lowermerioneruv.org came in')
     await user.click(within(open).getByRole('button', { name: 'Link it' }))
-    expect(posts).toEqual([
-      ['/api/admin/eruvim', { action: 'save', id: 'lm', edit: { statusEmail: 'eruv@lowermerioneruv.org' } }],
-      ['/api/admin/watches', { action: 'remove', id: 'n1' }],
+    expect(sent).toEqual([
+      ['/api/admin/eruvim', 'POST', { action: 'save', id: 'lm', edit: { statusEmail: 'eruv@lowermerioneruv.org' } }],
+      ['/api/admin/watches', 'POST', { action: 'remove', id: 'n1' }],
     ])
   })
 
-  // Nov 1, boards EruvListing6, EruvStatus5.
-  it('with nothing waiting, opens as a listing: every row the Eruvs job’s, but its Website', async () => {
-    await eruvPage('lm')
+  it('removes its map from its line', async () => {
+    await renderPage('lm', [], onShared())
     const user = userEvent.setup()
-    expect(screen.queryByTestId('place-open')).toBeNull()
-    const rowOf = (id: string) => screen.getByTestId(`editor-row-${id}`)
-    expect(rowOf('status')).toHaveTextContent('Status')
-    expect(rowOf('map')).toHaveTextContent('On the map')
-    expect(rowOf('hotline')).toHaveTextContent('(610) 664-5626')
-    for (const id of ['status', 'map', 'hotline', 'alertsUrl']) expect(within(rowOf(id)).getByTestId('row-job')).toHaveAttribute('data-job', 'Website')
-    expect(within(rowOf('website')).getByTestId('row-job')).toHaveAttribute('data-job', 'Nothing')
-
-    await user.click(rowOf('status'))
-    expect(screen.getByTestId('row-source')).toHaveTextContent(`Its status page · ${day(at)}`)
-    expectLineUnderCard()
-    await user.click(screen.getByRole('checkbox', { name: 'Its page dates each week’s post' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { action: 'save', id: 'lm', edit: { statusDated: true } }]])
-    posts.length = 0
-
-    // Its status to its emails: the page emptied. The field opens under
-    // its line, in the row, and Done saves it (item 95, Nov 28).
-    await user.click(within(screen.getByTestId('row-source')).getByRole('button', { name: /^Edit\b/ }))
-    expect(screen.getByTestId('editor-open-status')).toContainElement(screen.getByTestId('source-field'))
-    await user.clear(screen.getByTestId('source-field'))
-    await user.type(screen.getByTestId('source-field'), 'eruv@lowermerioneruv.org')
-    expect(screen.getByTestId('source-field-email')).toHaveTextContent(/^Sign up with the guide’s email to get its emails$/)
-    await user.click(screen.getByRole('button', { name: 'Done' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { id: 'lm', action: 'save', edit: { statusEmail: 'eruv@lowermerioneruv.org', statusUrl: '' } }]])
-  })
-
-  it('removes its map from its line; its website has a line and nothing to do', async () => {
-    await eruvPage('lm')
-    const user = userEvent.setup()
-    await user.click(screen.getByTestId('editor-row-map'))
+    await user.click(await screen.findByTestId('editor-row-field:eruvMap'))
     await user.click(within(screen.getByTestId('row-source')).getByRole('button', { name: /^Remove\b/ }))
-    expect(posts).toEqual([['/api/admin/eruvim', { id: 'lm', action: 'save', edit: { lineUrl: '' } }]])
-    posts.length = 0
-    await user.click(await screen.findByTestId('editor-row-website'))
-    expect(screen.getByTestId('row-source')).toHaveTextContent(/^Nothing reads this$/)
-  })
-
-  it('saves what was typed, and only that; the bin archives it after asking', async () => {
-    await eruvPage('lm')
-    const user = userEvent.setup()
-    await user.click(screen.getByTestId('editor-row-hotline'))
-    await user.clear(screen.getByLabelText('Hotline'))
-    await user.type(screen.getByLabelText('Hotline'), '215-555-0100')
-    await user.click(screen.getByRole('button', { name: 'Update the listing' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { action: 'save', id: 'lm', edit: { hotline: '215-555-0100' } }]])
-    expect(mockRouter.push).toHaveBeenCalled()
-  })
-
-  // Nov 9: a field made on the Eruv page (eruvFields.ts) is a row of its
-  // own, after the eruv's, saved in its details with what else it keeps.
-  it('a field made on the Eruv page is a row, saved in its details', async () => {
-    const certified = { key: 'certifiedBy', label: 'Certified by', type: 'text' }
-    const page = { id: 'eruv-information', pluralLabel: 'Eruv Information', kind: 'eruv', detailFields: [{ key: 'website', label: 'Website', type: 'url' }, certified] }
-    await renderPage('lm', [], (url, init) => {
-      if (url.includes('/api/admin/categories')) return { ok: true, categories: [page] }
-      if (url.includes('/api/admin/watches/eruv') && !init?.method) return { available: true, timezone: 'America/New_York', eruvim: [{ ...LM, details: { certifiedBy: 'Rabbi A', kept: 'Untouched' } }], findings: [], watches: [site] }
-      if (init?.method === 'POST') {
-        posts.push([url.replace(/[?&]community=philly/, ''), JSON.parse(String(init.body))])
-        return { ok: true }
-      }
-    })
-    const user = userEvent.setup()
-    const row = screen.getByTestId('editor-row-own-certifiedBy')
-    expect(row).toHaveTextContent('Certified by')
-    expect(row).toHaveTextContent('Rabbi A')
-    await user.click(row)
-    await user.clear(screen.getByLabelText('Certified by'))
-    await user.type(screen.getByLabelText('Certified by'), 'Rabbi B')
-    await user.click(screen.getByRole('button', { name: 'Update the listing' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { action: 'save', id: 'lm', edit: { details: { certifiedBy: 'Rabbi B', kept: 'Untouched' } } }]])
-  })
-
-  it('the bin asks first, then archives it', async () => {
-    await eruvPage('lm')
-    const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Archive it' }))
-    expect(posts).toEqual([])
-    await user.click(screen.getByRole('button', { name: 'Archive it' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { action: 'save', id: 'lm', edit: { active: false } }]])
+    expect(sent).toContainEqual(['/api/admin/eruvim', 'POST', { id: 'lm', action: 'save', edit: { lineUrl: '' } }])
   })
 
   // Oct 26: Elkins Park's eruv map page, gone (404) every night since Oct 25.

@@ -20,7 +20,7 @@ const SAVED: EruvLineFile = {
   marks: [{ name: 'Shul', at: [39.95, -75.15] }],
 }
 const source = (over: Partial<EruvMapSource> = {}): EruvMapSource => ({
-  communityId: 'philly', id: 'northeast', name: 'Northeast Eruv', lineUrl: 'https://www.google.com/maps/d/viewer?mid=abc', rawLine: SAVED, lineLeaveOut: [], lineHidePoints: false, lineMissing: [], lineError: null, ...over,
+  communityId: 'philly', id: 'northeast', name: 'Northeast Eruv', lineUrl: 'https://www.google.com/maps/d/viewer?mid=abc', rawLine: SAVED, lineLeaveOut: [], lineHidePoints: false, lineMissing: [], lineError: null, lineNotes: [], lineSince: null, ...over,
 })
 const call = async () => {
   const res = await GET(new Request('http://localhost/api/eruv/maps?community=philly'))

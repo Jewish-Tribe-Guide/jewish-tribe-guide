@@ -28,13 +28,15 @@ import Honeypot from '@/components/Honeypot'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import RemovalRequest from './RemovalRequest'
 import { DetailFieldInput } from './DetailFieldInput'
+import { EruvSayInput } from './EruvStatus'
+import { EruvMapInput } from './EruvMapInput'
 import ContactsEditor from './ContactsEditor'
 import ItemsEditor, { itemLists } from './ItemsEditor'
 import MinyanBoxEditor from './MinyanBoxEditor'
 import { useListingDraft, type ListingDraft } from './useListingDraft'
 import { useListingSubmit, useTurnstileActive, type SendVia } from './useListingSubmit'
 import { PlusIcon } from '@/components/icons'
-import { SUBMIT_PILL } from './submitPill'
+import { REMOVE_PILL, SUBMIT_PILL } from './submitPill'
 import { ChangedTag, EditorAddLine, EditorEmptyRows, EditorOpenCard, EditorRowCard, EditorSent, RowSourceFoot, editorFieldLabel, editorInputClass } from './editorParts'
 
 // ── Suggest an edit, the whole listing (agreed Oct 11, canvas page "editor") ─
@@ -148,6 +150,9 @@ type Props = {
   /** A source field is open in the row, with its own Done and Cancel:
    *  the row's Done waits till it closes (the user, Nov 28). */
   rowHolding?: (row: EditorRow) => boolean
+  /** An admin's own input for a field, where it has one (an eruv's Status
+   *  and Map on Places, whose source the row's line changes). */
+  adminInput?: (f: CategoryField, value: unknown, onChange: (v: unknown) => void) => ReactNode
   /** The contact box a row each (editorRows). */
   splitContact?: boolean
   /** editorRows' allSections. */
@@ -308,6 +313,7 @@ export default function ListingEditor({
   rowAside,
   rowDone,
   rowHolding,
+  adminInput,
   rowSource,
   splitContact,
   allSections,
@@ -592,7 +598,7 @@ export default function ListingEditor({
   const marks = !!hosted?.marks && !creating
   function marked(type: CategoryField['type'] | 'name' | 'address' | 'phone', was: unknown, now: unknown, field?: CategoryField): { was: string | null } | null {
     if (!marks || sameFieldValue(type, was, now)) return null
-    if (type === 'textarea' || type === 'contacts' || type === 'minyanim') return { was: null }
+    if (type === 'textarea' || type === 'contacts' || type === 'minyanim' || type === 'mapLine') return { was: null }
     const before = field ? fmt(was, field) : String(was ?? '').trim() || '—'
     // A link as it's read: "keystone-k.org" (R5Link).
     const shown = type === 'url' ? before.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : before
@@ -716,7 +722,9 @@ export default function ListingEditor({
   // other boxes have remove?"): it empties the row, which goes under "Not
   // on the listing yet" once closed. Never the name, the address or a
   // field the category requires.
-  const removable = (r: EditorRow) => r.kind !== 'name' && !rowHas(r, 'address') && !r.fields.some((f) => f.required)
+  // Where an eruv's status is read from isn't a visitor's to take off: they
+  // say Up or Down (board G2).
+  const removable = (r: EditorRow) => r.kind !== 'name' && !rowHas(r, 'address') && !r.fields.some((f) => f.required || ((f.type === 'eruvStatus' || f.type === 'mapLine') && !creating && !adminSubmit && !adminSave))
   function clearRow(r: EditorRow) {
     for (const f of r.fields) setDetail(f.key, clearedValue(f, details[f.key]))
     if (rowHas(r, 'phone')) draft.setPhone('')
@@ -824,8 +832,14 @@ export default function ListingEditor({
   }
 
   function plainInput(f: CategoryField, label?: string, labelHidden = false) {
+    const own = adminInput?.(f, details[f.key], (v) => setDetail(f.key, v))
+    if (own) return <div key={f.key}>{own}</div>
     return f.type === 'contacts' ? (
       <ContactsEditor key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} onStep={stepFor[f.key]} reopen={childAskFor(null, f.key)} place={item.name || draft.name} />
+    ) : f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave ? (
+      <EruvSayInput key={f.key} itemId={item.id} label={label ?? f.label} labelHidden={labelHidden} initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
+    ) : f.type === 'mapLine' && !creating && !adminSubmit && !adminSave ? (
+      <EruvMapInput key={f.key} itemId={item.id} name={item.name} initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
     ) : asButtons(f) ? (
       <ChoiceButtons key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} labelHidden={labelHidden} />
     ) : (
@@ -1100,7 +1114,7 @@ export default function ListingEditor({
             onCancel={removalControlled ? undefined : () => setRemovalOpen(false)}
             onDone={sender.markRemovalDone}
             submitSlot={sendSlot}
-            submitClassName={SUBMIT_PILL}
+            submitClassName={REMOVE_PILL}
           />
         </div>
       )}

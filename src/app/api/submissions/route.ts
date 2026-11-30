@@ -7,13 +7,7 @@ import {
   submitListingCreate,
   submitListingUpdate,
   submitListingDelete,
-  submitEruvUpdate,
-  submitEruvCreate,
 } from '@/lib/submissionStore'
-import { readNewEruv } from '@/lib/newEruv'
-import { listEruvim, listEruvimForAdmin } from '@/lib/eruvStore'
-import { readEruvSuggestion } from '@/lib/eruvSuggestion'
-import { eruvPageOwnFields } from '@/lib/eruvFields'
 import { after } from 'next/server'
 import { sendSubmissionNotification } from '@/lib/email'
 import { sendSubmissionConfirmation } from '@/lib/confirmationEmail'
@@ -38,12 +32,13 @@ type Body = {
 }
 
 // POST /api/submissions — public endpoint for proposing a change: add/edit/report
-// a listing, a fix to an eruv's listing (`targetType: 'eruv'`, an update;
-// eruvSuggestion.ts), or a new eruv (an eruv's create; newEruv.ts). Everything lands in the moderation queue as `pending`; nothing goes
+// a listing, an eruv's included (it's a listing on the Eruv page, tracker
+// 110). Everything lands in the moderation queue as `pending`; nothing goes
 // live until an admin approves. (`targetType: 'category'` is rejected outright —
 // suggesting a new category is no longer a public path; feedback comes through
-// the general feedback form instead. Older `category` rows may still exist in the
-// queue for moderators to clear, but nothing new can create one.)
+// the general feedback form instead. `targetType: 'eruv'` is too, since Nov 30:
+// an eruv's own suggestions went with its own editor, and none was left
+// waiting on dev or live.)
 export async function POST(request: Request) {
   // Each submission geocodes + emails, and floods the moderation queue if
   // abused — throttle per IP.
@@ -87,46 +82,8 @@ export async function POST(request: Request) {
   const email = normalizeEmail(body.submittedBy?.email)
   const submittedBy = email ? { email } : null
 
-  if (targetType === 'category') {
+  if (targetType === 'category' || targetType === 'eruv') {
     return Response.json({ ok: false, errors: ['This action is not available.'] }, { status: 403 })
-  }
-
-  if (targetType === 'eruv' && operation === 'create') {
-    const categories = await listCategories(community.slug)
-    const page = categories.find((c) => c.kind === 'eruv')
-    if (!contributions.add || !page || !resolveCapabilities(page.capabilities).add) return Response.json({ ok: false, errors: ['This action is not available.'] }, { status: 403 })
-    // Hidden ones too: adding one by the same name would fail at approval.
-    const listed = await listEruvimForAdmin(community.slug)
-    if (!listed.available) return Response.json({ ok: false, errors: ['This action is not available.'] }, { status: 403 })
-    const read = readNewEruv(body.payload, listed.eruvim, eruvPageOwnFields(categories))
-    if (!read.ok) return Response.json({ ok: false, errors: read.errors }, { status: 400 })
-    let submission: SubmissionRow
-    try {
-      submission = await submitEruvCreate(community.slug, read.suggestion, note?.trim() || null, submittedBy)
-    } catch (err) {
-      reportServerError('[submissions] new eruv insert failed:', err)
-      return Response.json({ ok: false, errors: ['Could not save your submission. Please try again.'] }, { status: 502 })
-    }
-    after(() => notify(submission))
-    return Response.json({ ok: true, id: submission.id })
-  }
-
-  if (targetType === 'eruv') {
-    if (!contributions.edit) return Response.json({ ok: false, errors: ['This action is not available.'] }, { status: 403 })
-    if (operation !== 'update' || !targetId) return Response.json({ ok: false, errors: ['Unknown operation.'] }, { status: 400 })
-    const eruv = (await listEruvim(community.slug)).eruvim.find((e) => e.id === targetId)
-    if (!eruv) return Response.json({ ok: false, errors: ['Eruv not found.'] }, { status: 404 })
-    const read = readEruvSuggestion(body.payload, eruv, eruvPageOwnFields(await listCategories(community.slug)))
-    if (!read.ok) return Response.json({ ok: false, errors: read.errors }, { status: 400 })
-    let submission: SubmissionRow
-    try {
-      submission = await submitEruvUpdate(community.slug, read.suggestion, note?.trim() || null, submittedBy)
-    } catch (err) {
-      reportServerError('[submissions] eruv insert failed:', err)
-      return Response.json({ ok: false, errors: ['Could not save your submission. Please try again.'] }, { status: 502 })
-    }
-    after(() => notify(submission))
-    return Response.json({ ok: true, id: submission.id })
   }
 
   // Curated-directory gate: refuse whichever contribution paths the community
@@ -202,6 +159,7 @@ export async function POST(request: Request) {
     const errors = prepareSubmission(payload, category, {
       operation: operation === 'create' ? 'create' : 'update',
       storedPlaceId: existingResource?.placeId,
+      stored: existingResource,
     })
     // The authoritative version of the guard the editors already apply
     // client-side (ListingEditor and BoxEditor keep Send off until something

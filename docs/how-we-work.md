@@ -81,6 +81,14 @@ work is in `docs/where-things-stand.md`.
 - **Ready-made first, the same everywhere.** Admin setup leads with what the
   site already has (search and a list), and "make your own" comes second.
   Communities shouldn't look different to visitors.
+- **One screen for every category; a change goes to all of them** (Nov 30).
+  A kind of place doesn't get its own copy of a screen. What really
+  differs is a kind of field (an eruv's Status and Map, a shul's minyan
+  times), drawn inside the shared screens. To change how one looks,
+  change the shared screen, so they all change. The user: "consistency
+  and uniformity is the best thing for right now. That's how we keep the
+  site easy and simple. And if something needs to be changed then they
+  should all be changed."
 - **Every screen of its own has an address**, through Next's router, so Back,
   Forward and reload work (see `AGENTS.md`). The user has hit this more than
   once. Prove it in a real browser.

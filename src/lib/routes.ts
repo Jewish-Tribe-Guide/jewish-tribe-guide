@@ -26,30 +26,31 @@
 import type { CategoryKind } from './categories'
 import { stepCount } from './stepAddress'
 
-/** The three cards (see resourceCards in home/sections.tsx) that open a fixed,
- *  hand-built screen rather than a normal listing directory — About Your
- *  Hospital, Eruv Information, Zmanim & Shabbos (see FindResources). Their URL
- *  slug is one of these literals, permanently, regardless of what an admin
- *  names the matching category — that category only supplies display text
- *  (its pluralLabel/description), the same way a card's label can be edited
- *  without moving what it links to.
+/** The fixed, hand-built screens (see FindResources) a card opens rather
+ *  than a list of places: Zmanim & Shabbos. Their URL slug is one of these
+ *  literals, permanently, regardless of what an admin names the matching
+ *  category, which only supplies display text (its pluralLabel and
+ *  description), the way a card's label can be edited without moving what
+ *  it links to.
  *
- *  This used to not matter: which screen was open lived in in-memory state,
- *  never a real URL, so nothing ever compared a category's slug against these
- *  literals. Giving every screen a shareable URL turned that into a real
- *  lookup — see resolveSlug in [slug]/page.tsx — and a category's slug is
- *  derived from its label (see createCategory), so "Eruv Information" became
- *  `eruv-information`, not `eruv`. The card kept linking to `/eruv`; nothing
- *  was ever there to resolve it. This map is what makes `/eruv` resolve to the
- *  eruv-kind category regardless of what that category's own slug is. */
+ *  A category's slug is derived from its label (see createCategory), so
+ *  "Zmanim & Shabbos" got a slug of its own; this map is what makes
+ *  `/zmanim` resolve to the zmanim-kind category whatever its slug is. */
 export const FIXED_VIEW_KINDS: Record<string, CategoryKind> = {
-  eruv: 'eruv',
   zmanim: 'zmanim',
 }
 
-/** A fixed view's own slug (`eruv`), for linking to it: never the id of the
- *  category that gates it, which is the admin's label slugified
- *  (`eruv-information`) and resolves as an ordinary, empty directory. */
+/** Short addresses for a page of one kind, leading to that page as it is
+ *  at its own address: `/eruv` is the Eruv page (`/eruv-information`), drawn
+ *  by the shared category screen like any list of places (board P1, Nov 30).
+ *  The Eruv page was a fixed screen of its own until then, and `/eruv` is
+ *  what the home's cards, shared links and saved searches have always said. */
+export const KIND_ADDRESSES: Record<string, CategoryKind> = {
+  eruv: 'eruv',
+}
+
+/** A fixed view's own slug (`zmanim`), for linking to it: never the id of the
+ *  category that gates it. Null for any other kind: link to the page's id. */
 export const fixedViewSlug = (kind: CategoryKind): string | null => Object.keys(FIXED_VIEW_KINDS).find((slug) => FIXED_VIEW_KINDS[slug] === kind) ?? null
 
 /** Slugs a category or form may never take, because a route already owns them.
@@ -67,9 +68,10 @@ export const RESERVED_SLUGS = new Set([
   'browse',
   // What changed in the guide (step 7a).
   'changes',
-  // The fixed views above — a listing category named "Eruv" would otherwise
-  // shadow the real Eruv Information screen at the same URL.
+  // The fixed views and short addresses above: a listing category named
+  // "Eruv" would otherwise shadow the Eruv page at the same URL.
   ...Object.keys(FIXED_VIEW_KINDS),
+  ...Object.keys(KIND_ADDRESSES),
   // The old Jewish Medical Resources screen lived here. Its content was
   // made-up placeholder details, so the screen is gone, but the URL stays
   // reserved for the real hospital pages rather than going to a category.

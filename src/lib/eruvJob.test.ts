@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { eruvJobCounts, eruvStanding, findingFor, statusPill, updatesOf, websiteWatchOf, type EruvFinding } from './eruvJob'
+import { eruvJobCounts, eruvStanding, findingFor, statusPill, updatesOf, websiteWatchOf, } from './eruvJob'
+import type { Finding, FindingLine } from './watchFindings'
 import type { AdminEruv } from './eruvStore'
 import type { Watch } from './watches'
 
@@ -15,18 +16,24 @@ const BASE: AdminEruv = {
   statusEmail: null, statusEmailKept: null,
 }
 const NO_SOURCE: AdminEruv = { ...BASE, id: 'northeast', name: 'Northeast Eruv', statusUrl: null, status: null, statusWords: null, statusCheckedAt: null }
-const finding = (over: Partial<EruvFinding> = {}): EruvFinding => ({ id: 's1', eruvId: 'lower-merion', at: ago(2), hotline: '(610) 555-0199', alertsUrl: null, ...over })
+// A suggestion its website's watch filed on its listing (tracker 110).
+const line = (key: string, after: string): FindingLine => ({ key, label: key, before: '', after, choosable: true })
+const HOTLINE = line('hotline', '(610) 555-0199')
+const finding = (over: Partial<Finding> = {}): Finding => ({
+  id: 's1', operation: 'update', targetId: 'lower-merion', name: 'Lower Merion Eruv', from: 'its website', says: 'Its page says',
+  named: 'Lower Merion Eruv', at: ago(2), notes: [], lines: [HOTLINE], ...over,
+})
 const watch = (over: Partial<Watch> = {}) => ({ id: 'w1', url: 'https://lowermerioneruv.org/', active: true, lastError: null, ...over }) as Watch
-const standing = (e: AdminEruv, f: EruvFinding | null = null, w: Watch | null = null) => eruvStanding(e, { finding: f, watch: w, now: NOW, timezone: TZ })
+const standing = (e: AdminEruv, f: Finding | null = null, w: Watch | null = null) => eruvStanding(e, { finding: f, watch: w, now: NOW, timezone: TZ })
 
 describe('its tab and pill', () => {
   it('an update from its website: To check, however its status reads', () => {
     expect(standing(BASE, finding())).toEqual({ tab: 'to_check', pill: { text: '1 update', tone: 'amber' } })
-    expect(standing(NO_SOURCE, finding({ eruvId: 'northeast', alertsUrl: 'https://eepurl.com/x' }))).toMatchObject({ tab: 'to_check', pill: { text: '2 updates' } })
+    expect(standing(NO_SOURCE, finding({ targetId: 'northeast', lines: [HOTLINE, line('alertsUrl', 'https://eepurl.com/x')] }))).toMatchObject({ tab: 'to_check', pill: { text: '2 updates' } })
   })
 
   it('a finding that matches the listing is no update', () => {
-    expect(standing(BASE, finding({ hotline: BASE.hotline }))).toMatchObject({ tab: 'checked' })
+    expect(standing(BASE, finding({ lines: [] }))).toMatchObject({ tab: 'checked' })
   })
 
   it('Can’t be read: no source, an email it couldn’t make out, or a page that didn’t load', () => {
@@ -69,8 +76,9 @@ describe('finding its pieces', () => {
   })
 
   it('its newest finding', () => {
-    expect(findingFor([finding({ id: 'old', at: ago(9) }), finding({ id: 'new' }), finding({ id: 'other', eruvId: 'x', at: ago(0) })], 'lower-merion')?.id).toBe('new')
-    expect(updatesOf(BASE, null)).toBe(0)
+    expect(findingFor([finding({ id: 'old', at: ago(9) }), finding({ id: 'new' }), finding({ id: 'other', targetId: 'x', at: ago(0) })], { id: 'lower-merion' })?.id).toBe('new')
+    expect(findingFor([finding({ targetId: null })], { id: 'lower-merion' })).toBeNull()
+    expect(updatesOf(null)).toBe(0)
   })
 })
 

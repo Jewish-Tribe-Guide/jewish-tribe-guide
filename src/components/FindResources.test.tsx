@@ -11,7 +11,7 @@ import FindResources from './FindResources'
 // FindResources is a router — which sub-screen renders for a given `view`,
 // and how the searchItem/searchQuery/searchForm props drive
 // it — not a renderer of any one of those screens itself. Every real
-// sub-screen (EruvInfo, ZmanimCard, ResourceLoader, ListingEditor) is its own component with its
+// sub-screen (ZmanimCard, ResourceLoader, ListingEditor) is its own component with its
 // own concerns and gets mocked out to a stub that surfaces just enough props
 // to assert the routing decision was right — same approach as Landing.test.tsx.
 //
@@ -22,7 +22,6 @@ import FindResources from './FindResources'
 // render this component with zero Dynamic API calls, so it can actually be
 // prerendered — see the comment on FindResources' own searchItem prop.
 
-vi.mock('@/components/resources/EruvInfo', () => ({ default: () => <p>EruvInfo</p> }))
 vi.mock('@/components/ZmanimCard', () => ({ default: () => <p>ZmanimCard</p> }))
 vi.mock('@/components/resources/ResourceLoader', () => ({
   default: ({
@@ -79,12 +78,26 @@ function listing(overrides: Partial<DirectoryResource> = {}): DirectoryResource 
   return { id: 'l1', category: 'grocery', name: 'Acme Grocery', anchorId: 'community', distance: 1, address: '1 Main St', ...overrides }
 }
 
-describe('FindResources — curated (non-category) views', () => {
-  it('shows the Eruv view for view="eruv"', () => {
-    renderWithProviders(<FindResources view="eruv" listings={null} anchor={anchor} onUp={vi.fn()} />)
-    expect(screen.getByText('EruvInfo')).toBeInTheDocument()
+describe('FindResources — the Eruv page (board P1, Nov 30)', () => {
+  const eruvPage = makeCategory({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruvim', hasAddress: false })
+  const center = listing({ id: 'cc-uuid', category: 'eruv-information', name: 'Center City Eruv', address: undefined, legacyId: 'center-city' })
+
+  it('is the shared category screen, at its own id: a list of places like any', () => {
+    renderWithProviders(<FindResources view="eruv-information" listings={[center]} anchor={anchor} onUp={vi.fn()} />, { content: { categories: [eruvPage] } })
+    expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
   })
 
+  // A saved eruv, an old suggestion's link: ?item=center-city, the id it
+  // had before it was a listing.
+  it('a link naming an eruv by its old id opens its listing', () => {
+    renderWithProviders(<FindResources view="eruv-information" listings={[center]} anchor={anchor} searchItem="center-city" onUp={vi.fn()} />, {
+      content: { categories: [eruvPage] },
+    })
+    expect(screen.getByText('ResourceLoader (reopenItemId=cc-uuid)')).toBeInTheDocument()
+  })
+})
+
+describe('FindResources — curated (non-category) views', () => {
   it('shows the Zmanim view for view="zmanim"', () => {
     renderWithProviders(<FindResources view="zmanim" listings={null} anchor={anchor} onUp={vi.fn()} />)
     expect(screen.getByText('ZmanimCard')).toBeInTheDocument()

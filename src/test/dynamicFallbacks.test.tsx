@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 // Oct 15: the first "Edit listing" on an eruv flashed the Eruv page with
-// nothing open before the editor came up. EruvEditor is a `next/dynamic`
+// nothing open before the editor came up. The editor was a `next/dynamic`
 // piece, and next/dynamic only puts a Suspense boundary of its own around a
 // piece given a `loading` (or `ssr: false`). Without one, the wait for its
 // code climbs to the nearest boundary above, and the ones above a screen
@@ -79,7 +79,7 @@ describe('every next/dynamic piece waits in its own place', () => {
 
   it('finds the pieces (a check that reads nothing passes for the wrong reason)', () => {
     expect(calls.length).toBeGreaterThan(5)
-    expect(calls.map((c) => c.file)).toContain(join('components', 'resources', 'EruvListing.tsx'))
+    expect(calls.map((c) => c.file)).toContain(join('components', 'SiteAddButton.tsx'))
     // One written another way (over several lines, `.then(m => m.X)`) would
     // slip past the pattern: that's a failure here, not a pass.
     const written = users.reduce((n, { source }) => n + (source.match(/\bdynamic\(/g)?.length ?? 0), 0)

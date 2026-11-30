@@ -21,10 +21,10 @@ export type TodoSearch = ClassifiedMiss & { words: TodoWord[]; readingKey?: stri
  *  words, and when; all it says, and who to reply to. */
 export type TodoResponse = { id: string; title: string; line: string; createdAt: string; text?: string[]; email?: string; name?: string }
 
-/** A new listing or a new eruv, as opposed to a change to one, a
- *  removal, an eruv fix or a new category. */
+/** A new listing, as opposed to a change to one, a removal or a new
+ *  category. */
 export function isNewPlace(s: Pick<EnrichedSubmission, 'operation' | 'target_type'>): boolean {
-  return s.operation === 'create' && (s.target_type === 'listing' || s.target_type === 'eruv')
+  return s.operation === 'create' && s.target_type === 'listing'
 }
 
 export function splitSubmissions(submissions: EnrichedSubmission[]): { newPlaces: EnrichedSubmission[]; changes: EnrichedSubmission[] } {
@@ -90,14 +90,13 @@ export function unmatchedPlaces(places: readonly { id: string; name: string; cat
 /** A suggestion's name, as its row shows it. */
 export function submissionName(s: EnrichedSubmission): string {
   if (s.target_type === 'category') return (s.payload as CategorySubmissionPayload).label
-  return (s.payload as Partial<ResourceSubmission>).name || s.current?.name || s.currentEruv?.name || 'A listing'
+  return (s.payload as Partial<ResourceSubmission>).name || s.current?.name || 'A listing'
 }
 
 /** What a change is to, in a few words: "Hours", "Hours, Phone and 2
  *  more", "Remove it". */
 export function changeWhat(s: EnrichedSubmission, category: CategoryConfig | undefined): string {
   if (s.target_type === 'category') return 'New category'
-  if (s.target_type === 'eruv') return 'Eruv'
   if (s.operation === 'delete') return 'Remove it'
   if (s.operation === 'create') return 'New place'
   const labels = [

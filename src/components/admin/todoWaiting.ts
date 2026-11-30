@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { didntLoad } from '@/lib/watchJobs'
 import { websiteWatchOf } from '@/lib/eruvJob'
 import type { Watch } from '@/lib/watches'
@@ -25,7 +26,7 @@ const earliest = (dates: readonly (string | null | undefined)[]) => dates.filter
 
 /** An eruv's website watch, when its website is one (none for a place). */
 export function eruvSiteWatches(id: string, jobs: Pick<Jobs, 'eruvim'>): Watch[] {
-  const e = jobs.eruvim?.eruvim.find((x) => x.id === id)
+  const e = jobs.eruvim?.eruvim.find((x) => isEruv(x, id))
   const w = e && jobs.eruvim ? websiteWatchOf(e, jobs.eruvim.watches) : null
   return w ? [w] : []
 }

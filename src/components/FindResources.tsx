@@ -8,14 +8,13 @@ import dynamic from 'next/dynamic'
 import type { EditorStep } from '@/components/resources/ListingEditor'
 import ActionDialog from '@/components/resources/ActionDialog'
 import MobileSheet from '@/components/resources/MobileSheet'
-import EruvInfo from '@/components/resources/EruvInfo'
 import ZmanimCard from '@/components/ZmanimCard'
 import { pickedTime } from '@/components/ZmanimBody'
 import UpButton from '@/components/UpButton'
 import TurnstileWidget, { type TurnstileHandle } from '@/components/TurnstileWidget'
 import type { DirectoryResource, DirectoryAnchor } from '@/types'
 import { useCategories } from '@/lib/useCategories'
-import { resolveCapabilities, bandImageFor } from '@/lib/categories'
+import { resolveCapabilities, bandImageFor, holdsListings } from '@/lib/categories'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useIsMobile } from '@/lib/useIsMobile'
 import type { ParamsOpts } from '@/components/resources/GenericDirectory'
@@ -163,7 +162,11 @@ export default function FindResources({
   //   ?form=<mode>    an add/edit form is open over the list
   //   ?davening=1     the Minyanim view, in place of the list
   //   ?day=<key>      the day it opens on
-  const reopenItemId = searchItem ?? initialItemId ?? null
+  // A link may name a listing by the id it had before it was one (an
+  // eruv's `center-city`, from before Nov 29: a saved eruv, an old
+  // suggestion's link), which the listing keeps as `legacyId`.
+  const namedId = searchItem ?? initialItemId ?? null
+  const reopenItemId = namedId ? (listings?.find((l) => l.id === namedId || l.legacyId === namedId)?.id ?? namedId) : null
   const initialSearch = searchQuery
   const initialOpenNow = searchOpenNow === '1'
   const openMinyanimView = searchDavening === '1'
@@ -328,20 +331,6 @@ export default function FindResources({
   }
 
   // ── Special (non-category) detail views ─────────────────────────────────────
-  if (view === 'eruv') {
-    const eruv = categories?.find((c) => c.kind === 'eruv')
-    return (
-      <EruvInfo
-        onUp={onUp}
-        title={eruv?.pluralLabel}
-        icon={eruv?.icon}
-        color={eruv ? getCategoryColor(categories, eruv.id) : undefined}
-        bandImageUrl={eruv ? bandImageFor(eruv) : undefined}
-        itemId={searchItem}
-        onParamsChange={setParams}
-      />
-    )
-  }
   if (view === 'zmanim') {
     // Pass raw coords (the visitor's address, or the community's center) so the
     // API computes zmanim directly — no hospital lookup.
@@ -361,7 +350,7 @@ export default function FindResources({
     )
   }
   // ── Database-backed categories (with add / edit) ───────────────────
-  const category = view ? categories?.find((c) => c.id === view && c.kind === 'listing') : undefined
+  const category = view ? categories?.find((c) => c.id === view && holdsListings(c)) : undefined
   if (category) {
     const caps = resolveCapabilities(category.capabilities)
     // Kept mounted across list ⇄ form transitions within this category (same

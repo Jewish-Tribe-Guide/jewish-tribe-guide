@@ -15,6 +15,7 @@ import type { Minyan } from './davening'
 import { rebasePart, type TimesPart } from './timesParts'
 import { hoursSections, sectionKeys, sectionOfKeys, type SectionSource } from './hoursSections'
 import { CONTACT_SECTION } from './contactRead'
+import { ERUV_WEBSITE_WATCH_NAME } from './eruvWebsite'
 import { itemsField } from './listingView'
 import { itemWording } from './itemMarks'
 
@@ -31,7 +32,7 @@ import { itemWording } from './itemMarks'
 // the queue, so nothing a watch finds goes unseen.
 
 /** The jobs whose pages show findings, and the watches that file them. */
-export type FindingJob = 'hours' | 'times' | 'dishes' | 'hospitals' | 'kosher' | 'sites'
+export type FindingJob = 'hours' | 'times' | 'dishes' | 'hospitals' | 'kosher' | 'sites' | 'eruv'
 
 export const FINDING_SOURCES: Record<FindingJob, readonly string[]> = {
   hours: [LISTING_PAGE_WATCH_NAME],
@@ -45,6 +46,9 @@ export const FINDING_SOURCES: Record<FindingJob, readonly string[]> = {
   // email and hours, where Google doesn't have them. They wait under its
   // kind's row on the Watches tab (the user, Oct 25).
   sites: [LISTING_PAGE_WATCH_NAME],
+  // An eruv's website: its hotline and alerts link, on its listing's
+  // Contact box (tracker 110, Nov 30).
+  eruv: [ERUV_WEBSITE_WATCH_NAME],
 }
 
 /** Where a finding came from, said of the place ("From its website"). */
@@ -55,6 +59,7 @@ const FROM: Record<string, string> = {
   [KEYSTONE_WATCH_NAME]: 'Keystone-K’s list',
   [MEKOR_WATCH_NAME]: 'Mekor Habracha’s list',
   [KCL_WATCH_NAME]: 'KCL’s list',
+  [ERUV_WEBSITE_WATCH_NAME]: 'its website',
 }
 
 /** The heading over what it says, beside "The listing says". */
@@ -65,6 +70,7 @@ const SAYS: Record<string, string> = {
   [KEYSTONE_WATCH_NAME]: 'Keystone-K says',
   [MEKOR_WATCH_NAME]: 'Mekor Habracha says',
   [KCL_WATCH_NAME]: 'KCL’s list says',
+  [ERUV_WEBSITE_WATCH_NAME]: 'Its page says',
 }
 
 export const watchNameOf = (s: Pick<SubmissionRow, 'submitted_by'>): string | null => s.submitted_by?.name ?? null

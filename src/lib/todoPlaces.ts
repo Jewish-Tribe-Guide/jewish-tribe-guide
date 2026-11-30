@@ -99,7 +99,7 @@ export function todoPlaces(
   for (const s of data.submissions) {
     const listing = s.target_type === 'listing' && s.operation !== 'create' && s.target_id
     const categoryId = (s.payload as Partial<ResourceSubmission>).category ?? s.current?.category ?? ''
-    const category = s.target_type === 'eruv' ? eruvCategory : s.target_type === 'listing' ? categoryId || null : null
+    const category = s.target_type === 'listing' ? categoryId || null : null
     const p = listing ? at(s.target_id!, submissionName(s), s.target_id!, category) : at(s.id, submissionName(s), null, category)
     p.things.push(...submissionThings(s, categoriesById.get(categoryId)))
     dated(p, s.created_at)

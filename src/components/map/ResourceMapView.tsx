@@ -865,6 +865,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     allChipsOn,
     setSelected,
     showAllPlaces,
+    listings,
   })
   const { topOpenNow, filterSections, topOpenNowNote, filtersOn } = useFilterSections({
     categories,

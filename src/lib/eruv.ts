@@ -53,9 +53,15 @@ export type Eruv = {
    *  the status shown is no longer current. */
   statusErrorAt: string | null
   statusError: string | null
+  /** Up or down as a visitor said it, approved by an admin, while it stands:
+   *  until the eruv posts something new (board G2, Nov 30). */
+  statusSaid?: { status: 'up' | 'down'; at: string }
   /** What it holds for the fields its page's admin made ("Certified by"),
    *  by field key (eruvFields.ts). Absent when none. */
   details?: Record<string, unknown>
+  /** The id it had in the old eruv table (`center-city`), so a link or a
+   *  saved eruv from before still finds it (eruvStore.ts). */
+  legacyId?: string
 }
 
 // ── Reading a page ──────────────────────────────────────────────────────────
@@ -202,6 +208,14 @@ export function eruvView(eruv: Eruv, now: Date, tz: string, candlesToday: number
   const site = eruv.statusUrl ? siteOf(eruv.statusUrl) : null
   const readLine = (iso: string) => (site ? `From ${site}, ${timeOf(iso, now, tz)} · ${every}` : checkedLine(iso))
 
+  // A visitor's word, approved, for the week it was said in: it says
+  // whose it is and how long it holds.
+  const said = eruv.statusSaid
+  if (said && localParts(new Date(said.at), tz).date >= weekStart(date, weekday)) {
+    const until = site ? `until ${site} posts again` : 'until the eruv posts again'
+    const checked = `From a visitor, ${timeOf(said.at, now, tz)}, approved by an admin · ${until}`
+    return said.status === 'down' ? { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', checked } : { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', checked }
+  }
   if (!eruv.statusUrl && eruv.statusEmailed) return emailedView(eruv, now, tz)
   if (!eruv.statusUrl) return { tone: 'grey', label: 'No status online', checked: null }
   const failedSince = eruv.statusErrorAt && (!eruv.statusCheckedAt || Date.parse(eruv.statusErrorAt) > Date.parse(eruv.statusCheckedAt))
@@ -215,6 +229,26 @@ export function eruvView(eruv: Eruv, now: Date, tz: string, candlesToday: number
     return { tone: 'amber', label: 'Not posted yet this week', checked }
   }
   return { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', checked }
+}
+
+/** A row's last line under its status (board P3, Nov 30): when, not where.
+ *  "Checked 1:26 PM", or the day when it's older ("Checked Thu"); a
+ *  visitor's word says so, "From a visitor · Thu", since that changes how
+ *  far you'd rely on it. Where it was read, and how often, are the opened
+ *  listing's (eruvView). Null when nothing was read: "No status online". */
+export function eruvRowLine(eruv: Eruv, now: Date, tz: string): string | null {
+  const { date, weekday } = localParts(now, tz)
+  const when = (iso: string) => {
+    const at = new Date(iso)
+    if (localParts(at, tz).date === date) return new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at)
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(at)
+  }
+  const said = eruv.statusSaid
+  if (said && localParts(new Date(said.at), tz).date >= weekStart(date, weekday)) return `From a visitor · ${when(said.at)}`
+  if (!eruv.statusUrl && !eruv.statusEmailed) return null
+  const failedSince = eruv.statusErrorAt && (!eruv.statusCheckedAt || Date.parse(eruv.statusErrorAt) > Date.parse(eruv.statusCheckedAt))
+  const last = failedSince ? eruv.statusErrorAt : eruv.statusCheckedAt
+  return last ? `Checked ${when(last)}` : null
 }
 
 /** An eruv whose status comes by email: its last email, for the week it
@@ -249,4 +283,11 @@ export function dialable(phone: string): string {
 export function shortDay(iso: string, tz: string): string {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso)
   return new Date(dateOnly ? `${iso}T12:00:00Z` : iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: dateOnly ? 'UTC' : tz })
+}
+
+/** Whether `id` names this eruv: its listing's id, or the id it had in the
+ *  old eruv table (`center-city`), which a link, a saved eruv, a pending
+ *  suggestion or a watch's finding from before Nov 29 still carries. */
+export function isEruv(e: Pick<Eruv, 'id' | 'legacyId'>, id: string | null | undefined): boolean {
+  return !!id && (e.id === id || e.legacyId === id)
 }

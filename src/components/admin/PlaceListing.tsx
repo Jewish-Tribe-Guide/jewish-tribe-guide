@@ -30,6 +30,8 @@ import { FindSheet } from './FindSheet'
 import { SignUpLine } from './SignUpLine'
 import { useWeekEmails } from './useWeekEmails'
 import { kindOf } from '@/lib/placeKinds'
+import { isEruv } from '@/lib/eruv'
+import { EruvMapAdmin, EruvStatusAdmin } from './EruvFieldInputs'
 
 // A listing as an admin sees it, wherever it's opened from: Places, or a job's
 // row with nothing waiting (boards Listing6, States6, Menu5, Change5, Stopped6,
@@ -329,7 +331,10 @@ export default function PlaceListing({
   const loaded = (['google', 'times', 'hours', 'dishes', 'kosher', 'hospitals', 'links', 'runs'] as const).every((k) => jobs[k] !== undefined)
   const sources = useMemo(() => (loaded && category ? listingSources(place.id, jobs, now, category, item as Record<string, unknown> & { id: string }) : null), [loaded, category, place.id, jobs, now, item])
   // A shul's emails, said on its this-week row while none reads it.
-  const [emails, reloadEmails] = useWeekEmails(api, !!category && kindOf(category) === 'shuls')
+  // And an eruv's, said on its Status row while none gives its status.
+  const statusField = category?.detailFields.find((f) => f.type === 'eruvStatus')
+  const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, place.id))
+  const [emails, reloadEmails] = useWeekEmails(api, !!category && (kindOf(category) === 'shuls' || !!statusField))
   // A row's source given or changed in the row itself, saved by its Done.
   const fields = useSourceFields({ account: emails.loaded ? emails.account : null })
   const [finding, setFinding] = useState(false)
@@ -577,6 +582,7 @@ export default function PlaceListing({
         {source.also && <SourceWords line={said(source.also)} controls={fields.holds(row) ? [] : [...readControl(source.also), ...changeOf('also'), ...removeOf(source.also)]} />}
         {specs.also && fields.field(row, specs.also)}
         {row.id === 'minyans:this_week' && !source.job.includes('Email') && emailLine()}
+        {row.fields.some((f) => f.type === 'eruvStatus') && eruv && !eruv.statusEmail && eruvEmailLine(row, !!specs.add)}
       </div>
     )
   }
@@ -594,6 +600,24 @@ export default function PlaceListing({
       return <SourceWords line={{ text: `An email from ${waiting.sender} came in` }} controls={[control('Link it', link)]} />
     }
     return account ? <SignUpLine account={account} /> : null
+  }
+
+  /** An eruv's Status with no email giving it: a sender waiting to be
+   *  linked (its emails are read for its status from then on), or, while
+   *  nothing gives it at all, the address to sign up with. */
+  function eruvEmailLine(row: EditorRow, nothing: boolean): ReactNode {
+    if (!emails.loaded) return null
+    const { waiting, account } = emails
+    if (waiting) {
+      const link = () =>
+        void lineAct(row, async () => {
+          await post('/api/admin/eruvim', { action: 'save', id: place.id, edit: { statusEmail: waiting.sender } })
+          await post('/api/admin/watches', { action: 'remove', id: waiting.id })
+          await reloadEmails()
+        })
+      return <SourceWords line={{ text: `An email from ${waiting.sender} came in` }} controls={[control('Link it', link)]} />
+    }
+    return nothing && account ? <SignUpLine account={account} /> : null
   }
 
   /** A row's Done: what its field holds, saved first. */
@@ -654,6 +678,13 @@ export default function PlaceListing({
           return <RowJob source={failed ? { ...source, unchecked: true } : source} checking={!!source.line.read && reading === key(source.line)} />
         }}
         rowSource={rowSource}
+        adminInput={(f, value, onChange) =>
+          f.type === 'eruvStatus' ? (
+            <EruvStatusAdmin eruv={eruv} now={now} timezone={jobs.eruvim?.timezone ?? 'UTC'} value={value} onChange={onChange} />
+          ) : f.type === 'mapLine' ? (
+            <EruvMapAdmin eruv={eruv} value={value} onChange={onChange} />
+          ) : null
+        }
         rowDone={rowDone}
           rowHolding={fields.holds}
         adminSave={{

@@ -42,9 +42,12 @@ type Props = {
    *  category page, CategoryMap). */
   onHide?: () => void
   className?: string
+  /** Marking a spot (board G3): a tap anywhere is that spot, ringed. */
+  onPick?: (at: [number, number]) => void
+  picked?: [number, number] | null
 }
 
-export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlightId = null, onHover, focusId = null, fullMapHref, onHide, className = '' }: Props) {
+export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlightId = null, onHover, focusId = null, fullMapHref, onHide, className = '', onPick, picked = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
   const drawnRef = useRef<Map<string, DrawnEruv>>(new Map())
@@ -53,6 +56,8 @@ export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlig
   const focusedRef = useRef(false)
   const onSelectRef = useRef(onSelect)
   const onHoverRef = useRef(onHover)
+  const onPickRef = useRef(onPick)
+  const pickedRef = useRef<google.maps.marker.AdvancedMarkerElement | null>(null)
   const eruvimRef = useRef(eruvim)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -60,6 +65,7 @@ export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlig
   useEffect(() => {
     onSelectRef.current = onSelect
     onHoverRef.current = onHover
+    onPickRef.current = onPick
     eruvimRef.current = eruvim
   })
 
@@ -78,12 +84,17 @@ export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlig
           streetViewControl: false,
           fullscreenControl: false,
           clickableIcons: false,
-          gestureHandling: 'greedy',
+          // Marking a spot, the map sits in a scrolling form: one finger
+          // scrolls the form, two move the map (Google's cooperative).
+          gestureHandling: onPickRef.current ? 'cooperative' : 'greedy',
         })
         // Drawn and framed after the map's first settle: a fit before it
         // (a link opening one eruv) left its tiles grey. Within a moment
         // either way, as ResourceMap's onIdleOrTimeout.
         const map = mapRef.current
+        map.addListener('click', (ev: google.maps.MapMouseEvent) => {
+          if (ev.latLng) onPickRef.current?.([ev.latLng.lat(), ev.latLng.lng()])
+        })
         let settled = false
         const settle = () => {
           if (settled || cancelled) return
@@ -114,9 +125,30 @@ export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlig
     drawnRef.current = drawEruvim(map, eruvimRef.current, {
       onSelect: (id) => onSelectRef.current(id),
       onHover: (id) => onHoverRef.current?.(id),
-      areasClickable: true,
+      areasClickable: !onPickRef.current,
+      ...(onPickRef.current && { onPoint: (at: [number, number]) => onPickRef.current?.(at) }),
     })
   }, [ready, drawKey])
+
+  // The spot marked, ringed as the eruv's map shows a visitor's note.
+  const pickedLat = picked?.[0]
+  const pickedLng = picked?.[1]
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    if (pickedLat === undefined || pickedLng === undefined) {
+      if (pickedRef.current) pickedRef.current.map = null
+      pickedRef.current = null
+      return
+    }
+    if (pickedRef.current) {
+      pickedRef.current.position = { lat: pickedLat, lng: pickedLng }
+      return
+    }
+    const ring = document.createElement('div')
+    ring.style.cssText = 'width:26px;height:26px;border-radius:13px;border:3px solid #dc2626;background:rgba(220,38,38,.15);transform:translateY(50%)'
+    pickedRef.current = new google.maps.marker.AdvancedMarkerElement({ map, position: { lat: pickedLat, lng: pickedLng }, content: ring, title: 'The spot' })
+  }, [ready, pickedLat, pickedLng])
 
   // The eruv being pointed at stands out; the others fade.
   useEffect(() => {

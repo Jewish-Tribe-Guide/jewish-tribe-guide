@@ -150,6 +150,26 @@ describe('eruvView', () => {
 // Northeast and Elkins Park post no page: their status is emailed (the user,
 // Oct 19), and nothing reads it again, so an email stands only through the
 // Shabbos it was sent for.
+// Board G2 (Nov 30): a visitor's Up or Down, approved, says whose it is
+// and how long it holds; only for the week it was said in.
+describe('eruvView, a visitor’s approved word', () => {
+  const friday3pm = at('2026-10-09T19:00:00Z')
+  it('down, from a visitor, until the eruv posts again', () => {
+    expect(eruvView(eruv({ statusSaid: { status: 'down', at: '2026-10-09T18:30:00Z' } }), friday3pm, TZ, CANDLES)).toEqual({
+      tone: 'red',
+      label: 'Down this Shabbos',
+      checked: 'From a visitor, 2:30 PM, approved by an admin · until centercityeruv.com posts again',
+    })
+  })
+  it('last week’s word is not this week’s status', () => {
+    expect(eruvView(eruv({ statusSaid: { status: 'down', at: '2026-10-02T18:30:00Z' } }), friday3pm, TZ, CANDLES)).toMatchObject({ tone: 'green', label: 'Up for this Shabbos' })
+  })
+  it('an eruv with no status page of its own holds it until the eruv posts', () => {
+    const none = eruv({ statusUrl: null, status: null, statusCheckedAt: null, statusSaid: { status: 'up', at: '2026-10-09T15:00:00Z' } })
+    expect(eruvView(none, friday3pm, TZ, CANDLES)).toMatchObject({ tone: 'green', checked: 'From a visitor, 11:00 AM, approved by an admin · until the eruv posts again' })
+  })
+})
+
 describe('eruvView, a status that comes by email', () => {
   const ne = (over: Partial<Eruv> = {}) =>
     eruv({ id: 'northeast', name: 'Northeast Eruv', statusUrl: null, statusEmailed: true, statusWords: 'The eruv is up', statusPostedOn: '2026-10-09', statusCheckedAt: '2026-10-09T17:30:00Z', ...over })

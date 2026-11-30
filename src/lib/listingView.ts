@@ -340,6 +340,10 @@ export function listingActions(item: DirectoryResource, category: CategoryConfig
     if (f.type === 'url') (f.linkInDetails ? inDetails : all).push({ kind: 'link', field: f, href: v })
     else if (f.type === 'text' && EMAIL.test(v)) all.push({ kind: 'email', field: f, address: v })
   }
+  // No address, no round buttons (board S1, Nov 30): with nowhere to go
+  // or call, a page's links are rows in its contact box. A page with a
+  // link to lead with (a group's Join) shows that instead (primaryLink).
+  if (category.hasAddress === false) return { buttons: [], extra: [...all, ...inDetails] }
   return { buttons: all.slice(0, 4), extra: [...all.slice(4), ...inDetails] }
 }
 

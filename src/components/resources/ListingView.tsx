@@ -89,6 +89,8 @@ import { useItemMarks, type ItemMarksApi } from './useItemMarks'
 import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
 import { TappedMinyanBox } from './TappedMinyan'
+import { EruvStatusBox } from './EruvStatus'
+import { dialable } from '@/lib/eruv'
 
 // ── An opened listing: the seven parts (see lib/listingView.ts) ─────────────
 // The phone's sheet, the map's panel, the desktop column and a listing's own
@@ -402,9 +404,12 @@ export default function ListingView({ item, category, color, place = null, upvot
         ))}
       </Card>
     )
+  // A place with no address and no link to lead with (an eruv) has no
+  // round buttons: its links are rows in its contact box (listingActions),
+  // and a Share alone was a row for nothing (board S1, Nov 30).
   const actions = join ? (
     joinRow
-  ) : (
+  ) : buttons.length === 0 && category.hasAddress === false ? null : (
     // Spread across a phone's width, where they fill it; in the desktop
     // column, a set gap from the left, or the gaps grow with the column
     // (720px with the map hidden). The gap leaves room between the 84px
@@ -460,6 +465,11 @@ export default function ListingView({ item, category, color, place = null, upvot
       <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-800">{caveat!.title ?? 'Not everything here is kosher.'}</p>
     </section>
   )
+
+  // A Status field's box (an eruv's, board S1, Nov 30): first, right under
+  // the name, whether it's up being what the listing is for.
+  const statusField = category.detailFields.find((f) => f.type === 'eruvStatus' && f.renderAs !== 'hidden')
+  const statusBox = statusField ? <EruvStatusBox itemId={item.id} onEdit={editBox ? () => editBox({ title: statusField.label, fields: [statusField] }) : undefined} /> : null
 
   // ── 3 · The main thing ─────────────────────────────────────────────────
   // The davening times and the items, as their own boxes or in one of the
@@ -730,7 +740,7 @@ export default function ListingView({ item, category, color, place = null, upvot
         <Row key={f.key}>
           {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
           {f.type === 'tel' ? (
-            <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="tap-44 inline-block text-primary hover:underline">{formatPhone(String(item[f.key]))}</a>
+            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-primary hover:underline">{phoneAsWritten(String(item[f.key]))}</a>
           ) : (
             <span dir="auto" className={f.type === 'textarea' ? 'whitespace-pre-line' : undefined}>{String(item[f.key]).trim()}</span>
           )}
@@ -864,7 +874,7 @@ export default function ListingView({ item, category, color, place = null, upvot
 
   // The join box is the listing's one box: no other box here has an Edit,
   // and Edit listing is under it (foot).
-  const onlyBox = !!foot && ![leadBoxView, caveatBox, mainSection, ...boxes, walks, shabbos, emptyItems, details, about].some(Boolean)
+  const onlyBox = !!foot && ![statusBox, leadBoxView, caveatBox, mainSection, ...boxes, walks, shabbos, emptyItems, details, about].some(Boolean)
 
   return (
     <div className="space-y-5" data-testid="listing-view">
@@ -873,6 +883,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       <TappedMinyanBox item={item} category={category} />
       {actions}
       {joinBox(onlyBox)}
+      {statusBox}
       {arranged ?? (
         <>
       {/* A link's own box, what isn't kosher and the main thing, in the
@@ -1140,6 +1151,10 @@ function ShareButton({ path, name, pill = false }: { path: string; name: string;
     </button>
   )
 }
+
+/** A phone field as written when it spells something ("215-EIRUV-11", an
+ *  eruv's hotline): formatted, it lost its letters. */
+const phoneAsWritten = (v: string) => (/[a-z]/i.test(v) ? v.trim() : formatPhone(v))
 
 function Row({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (

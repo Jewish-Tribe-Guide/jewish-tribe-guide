@@ -68,6 +68,8 @@ import ControlsBar from './ControlsBar'
 import CategoryHero from './CategoryHero'
 import EmptyList from './EmptyList'
 import MapBeside from './MapBeside'
+import { AreaMap, useWide } from './CategoryMap'
+import MapBoundary from '@/components/map/MapBoundary'
 import { sheetFilters } from './sheetFilters'
 import { useSearchSave } from './useSearchSave'
 import { useQuestionCard } from './useQuestionCard'
@@ -592,7 +594,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         }
       })
 
+  const wide = useWide()
   const {
+    areas,
     hasMapColumn,
     mapHidden,
     setMapHidden,
@@ -928,6 +932,15 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         </div>
       )}
       <div hidden={!!columnItem}>
+      {/* A page of areas, on a phone or a narrow window: its map above the
+          list, a little shorter than the Eruv page's was (board P3). */}
+      {areas && !wide && (
+        <MapBoundary>
+          <Suspense fallback={<div className="mb-3 h-[240px] animate-pulse rounded-2xl bg-slate-100" />}>
+            <AreaMap items={filtered} highlight={highlight} onSelect={openListing} fullMapHref={fullMapHref} className="mb-3 h-[240px]" />
+          </Suspense>
+        </MapBoundary>
+      )}
       {hasMapColumn && !minyanimView && listHeading}
       {minyanimView ? (
         <MinyanimView
@@ -1077,7 +1090,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             onClose={() => setTellOpen(false)}
             about={openItem ? { id: openItem.id, name: openItem.name } : undefined}
             category={category}
-            findFirst={!openItem && findQuery !== null}
+            // A page of areas has nothing on Google to find: its + opens on
+            // the box, whose Fill it in yourself goes straight to the form.
+            findFirst={!openItem && findQuery !== null && !areas}
             query={findQuery ?? undefined}
             placeholder={tellUsPlaceholder({ times: minyanimViewOn || (!!openItem && tellTimes), menu: !!openItem && tellMenu, about: openItem ?? undefined })}
             heading={openItem && tellTimes ? `Update ${openItem.name}’s times` : undefined}

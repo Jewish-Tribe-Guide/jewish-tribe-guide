@@ -12,6 +12,9 @@ const labels: { text: string; click: () => void; content: HTMLElement }[] = []
 const shapes: Record<string, unknown>[] = []
 const notes: string[] = []
 const fits: Bounds[] = []
+const mapClicks: ((ev: { latLng: { lat: () => number; lng: () => number } }) => void)[] = []
+const mapOptions: Record<string, unknown>[] = []
+const spots: unknown[] = []
 class Bounds {
   pts: unknown[] = []
   extend(p: unknown) { this.pts.push(p) }
@@ -43,6 +46,9 @@ beforeEach(() => {
   shapes.length = 0
   notes.length = 0
   fits.length = 0
+  mapClicks.length = 0
+  mapOptions.length = 0
+  spots.length = 0
   ;(globalThis as unknown as { google: unknown }).google = {
     maps: {
       importLibrary: async () => ({}),
@@ -53,7 +59,11 @@ beforeEach(() => {
         open() { notes.push(this.content?.textContent ?? '') }
         close() {}
       },
-      Map: class { fitBounds(b: Bounds) { calls.fitBounds++; fits.push(b) } },
+      Map: class {
+        constructor(_: unknown, o: Record<string, unknown>) { mapOptions.push(o) }
+        fitBounds(b: Bounds) { calls.fitBounds++; fits.push(b) }
+        addListener(_: string, fn: (typeof mapClicks)[number]) { mapClicks.push(fn) }
+      },
       LatLngBounds: Bounds,
       Polygon: Shape,
       Polyline: Shape,
@@ -70,6 +80,7 @@ beforeEach(() => {
             this.content = o.content
             this.title = o.title
             if (o.title === 'You') calls.markers++
+            if (o.title === 'The spot') spots.push(o.position)
           }
           addListener(_: string, fn: () => void) { labels.push({ text: this.content.textContent ?? '', click: fn, content: this.content }) }
         },
@@ -109,6 +120,19 @@ describe('EruvMap', () => {
     render(<EruvMap eruvim={list()} you={null} {...props} focusId="a" />)
     await settle()
     expect(fits.map(fitOf)).toEqual(['a'])
+  })
+
+  // Board G3 (Nov 30): a visitor marking a spot.
+  it('marking a spot: a tap is the spot, ringed, and the map lets the form scroll', async () => {
+    const onPick = vi.fn()
+    const view = render(<EruvMap eruvim={list()} you={null} {...props} onPick={onPick} />)
+    await settle()
+    expect(mapOptions[0].gestureHandling).toBe('cooperative')
+    mapClicks[0]({ latLng: { lat: () => 39.93, lng: () => -75.15 } })
+    expect(onPick).toHaveBeenCalledWith([39.93, -75.15])
+    view.rerender(<EruvMap eruvim={list()} you={null} {...props} onPick={onPick} picked={[39.93, -75.15]} />)
+    await settle()
+    expect(spots).toEqual([{ lat: 39.93, lng: -75.15 }])
   })
 
   it('Full map goes to the Map tab it’s given', async () => {

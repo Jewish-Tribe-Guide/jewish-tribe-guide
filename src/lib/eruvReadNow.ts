@@ -1,4 +1,4 @@
-import { listEruvimForAdmin, saveEmailRead, saveLineMissing, saveLineRead, saveStatusRead, type AdminEruv } from './eruvStore'
+import { saveEmailRead, saveLineMissing, saveLineRead, saveStatusRead, type AdminEruv } from './eruvStore'
 import { rereadKeptEmail } from './eruvEmail'
 import { readEruvPage } from './eruvReader'
 import { readEruvMap } from './eruvLines'
@@ -26,10 +26,4 @@ export async function readEruvNow(community: string, timezone: string, eruv: Adm
   const reread = eruv.statusEmailKept && rereadKeptEmail(eruv.statusEmailKept, timezone)
   if (reread) await saveEmailRead(community, eruv.id, reread, null)
   await readAndSaveMap(community, eruv, now)
-}
-
-/** The same, by its id: nothing when there's no such eruv. */
-export async function readEruvNowById(community: string, timezone: string, id: string): Promise<void> {
-  const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => e.id === id)
-  if (eruv) await readEruvNow(community, timezone, eruv)
 }

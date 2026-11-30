@@ -3,20 +3,25 @@ import { describe, expect, it } from 'vitest'
 import { SITE_STATE_KEYS, SYNC_INTERNAL_FIELDS } from './syncFields'
 
 // The keys moving out of `details` are listed twice: here for the site, and
-// in migration 110's site_state_keys() for the trigger that copies them. A
+// in site_state_keys() for the trigger that copies them, as the latest
+// migration to define it has it (110, then 123 for the eruv readings). A
 // key in one and not the other is a key the site reads from `state` that the
 // database never put there, or the reverse.
-const MIGRATION = 'supabase/migrations/20240101000110_resource_state.sql'
-
 function migrationKeys(): string[] {
-  const sql = readFileSync(MIGRATION, 'utf8')
-  const body = /function public\.site_state_keys\(\)[\s\S]*?array\[([\s\S]*?)\]::text\[\]/.exec(sql)
-  if (!body) throw new Error('site_state_keys() not found in migration 110')
+  const dir = 'supabase/migrations'
+  const latest = readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .map((f) => readFileSync(`${dir}/${f}`, 'utf8'))
+    .filter((sql) => /function public\.site_state_keys\(\)/.test(sql))
+    .pop()
+  const body = latest && /function public\.site_state_keys\(\)[\s\S]*?array\[([\s\S]*?)\]::text\[\]/.exec(latest)
+  if (!body) throw new Error('site_state_keys() not found in a migration')
   return [...body[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
 }
 
 describe('the site’s own keys', () => {
-  it('are the same in the site and in migration 110', () => {
+  it('are the same in the site and in the latest migration', () => {
     expect([...migrationKeys()].sort()).toEqual([...SITE_STATE_KEYS].sort())
   })
 

@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import { scheduleProposal, type ProposalRow, type WeekProposal } from '@/lib/timesProposal'
 import { dayInTimezone } from '@/lib/isoDay'
 import { TIMES_PART_LABELS } from '@/lib/timesParts'
@@ -361,7 +362,7 @@ export function openedPlace(id: string, jobs: Jobs, now: number): Opened {
 
   // An eruv: its status, from its status page or its emails; its details
   // from its website; its map.
-  const eruv = jobs.eruvim?.eruvim.find((x) => x.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((x) => isEruv(x, id))
   if (eruv) {
     const d = jobs.eruvim!
     const pill = statusPill(eruv, new Date(now), d.timezone)
@@ -402,7 +403,7 @@ export function openedPlace(id: string, jobs: Jobs, now: number): Opened {
     pages += own + (eruv.website && (!watch || watch.active) && !sameSite(eruv.statusUrl, eruv.website) ? 1 : 0)
     if (section === 'no_source') add = { job: 'eruv', email: true, label: 'Its status page, or the address its emails come from' }
 
-    const standing = eruvStanding(eruv, { finding: findingFor(d.findings, id), watch, now: new Date(now), timezone: d.timezone })
+    const standing = eruvStanding(eruv, { finding: findingFor(d.findings, eruv), watch, now: new Date(now), timezone: d.timezone })
     if (standing.tab === 'cant_read') {
       const status = [{ label: 'Status', value: eruv.status ? pill.text : '—' }]
       const readIt: Fix = { kind: 'read', step: { job: 'eruv', id } }

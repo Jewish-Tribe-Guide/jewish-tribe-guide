@@ -1,3 +1,4 @@
+import { isEruv } from './eruv'
 import { getAdminClient } from './supabase/admin'
 import { withinOrLate } from './lateWork'
 import { dayNumber, inTurn } from './inTurn'
@@ -66,7 +67,7 @@ export async function tryLook(
   let found: FoundPage | FoundPlace | null = null
   let read: boolean | undefined
   if (item.kind === 'eruv') {
-    const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => e.id === item.id)
+    const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => isEruv(e, item.id))
     if (eruv?.website) {
       const pages = await findEruvStatusPages(eruv.website)
       // A website that didn't open is a try that failed, not "nothing

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { makeCategory } from '@/test/providerFixtures'
 import type { CategorySubmissionPayload, ResourceSubmission, SubmissionRow } from '@/types'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
@@ -1252,6 +1253,86 @@ describe('approveSubmission: Google-sync field ownership', () => {
     expect(written.details.googleDescription).toBe('A neighbourhood shul.')
   })
 
+  // Board G2 (Nov 30): an edit from the "+ Add" box carries the eruv's
+  // status as the public sees it (no email address). On approval, where
+  // it's read from is the listing's as it is then; the Up or Down is the edit's.
+  it('edit: an eruv’s status keeps where it’s read from; the visitor’s Up or Down is applied', async () => {
+    const said = { status: 'down', at: '2026-11-27T20:10:00Z' }
+    const sub = baseSubmission({
+      operation: 'update',
+      target_id: 'res-1',
+      payload: listingPayload({ category: 'eruv-information', details: { eruvStatus: { emailed: true, said } } }) as unknown as Record<string, unknown>,
+    })
+    const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Northeast Eruv', category: 'eruv-information', details: { eruvStatus: { email: 'ne@groups.example' } } })
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }))
+
+    await approveSubmission('sub-1')
+
+    expect(lastCallArg(updateBuilder.update).details.eruvStatus).toEqual({ email: 'ne@groups.example', said })
+  })
+
+  // Board G3 (Nov 30): a visitor's note on the map is the edit's; what of
+  // the map shows, and a note an admin cleared while it waited, are not.
+  it('edit: an eruv’s map takes the visitor’s note, and keeps what shows as the listing has it', async () => {
+    const cleared = { at: [39.9, -75.1], text: 'Old note', on: '2026-11-01T00:00:00Z' }
+    const note = { at: [39.95, -75.17], text: 'Wire down at 25th', on: '2026-11-30T12:00:00Z' }
+    const sub = baseSubmission({
+      operation: 'update',
+      target_id: 'res-1',
+      created_at: '2026-11-30T12:00:01Z',
+      payload: listingPayload({ category: 'eruv-information', details: { eruvMap: { url: 'https://cc.example/map.kml', notes: [cleared, note] } } }) as unknown as Record<string, unknown>,
+    })
+    const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Center City Eruv', category: 'eruv-information', details: { eruvMap: { url: 'https://cc.example/map.kml', leaveOut: ['Old'] } } })
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvMap', label: 'Map', type: 'mapLine' }] }))
+
+    await approveSubmission('sub-1')
+
+    expect(lastCallArg(updateBuilder.update).details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Old'], notes: [note] })
+  })
+
+  // Tracker 110 (Nov 30): an admin's own Update the listing on Places sets
+  // what of the map shows, clears notes, and says whether the page is dated;
+  // where each is read from stays the listing's (its source line's Change).
+  it('an admin’s own edit: what shows, cleared notes and Dated are theirs; where it’s read from is not', async () => {
+    const note = { at: [39.95, -75.17], text: 'Wire down at 25th', on: '2026-11-30T12:00:00Z' }
+    const said = { status: 'down', at: '2026-11-27T20:10:00Z' }
+    const sub = baseSubmission({
+      operation: 'update',
+      target_id: 'res-1',
+      submitted_by: { name: 'admin@x.co', email: 'admin@x.co' },
+      payload: listingPayload({
+        category: 'eruv-information',
+        details: { eruvStatus: { page: 'https://elsewhere.example', dated: true }, eruvMap: { url: 'https://elsewhere.example/m.kml', leaveOut: ['Bridge'], hidePoints: true } },
+      }) as unknown as Record<string, unknown>,
+    })
+    const updateBuilder = mockUpdateFlow(sub, {
+      id: 'res-1',
+      name: 'Center City Eruv',
+      category: 'eruv-information',
+      details: { eruvStatus: { page: 'https://cc.example/status', said }, eruvMap: { url: 'https://cc.example/map.kml', notes: [note] } },
+    })
+    mockGetCategoryById.mockResolvedValue(
+      makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }] }),
+    )
+
+    await approveSubmission('sub-1', 'philly', 'admin@x.co')
+
+    const details = lastCallArg(updateBuilder.update).details
+    expect(details.eruvStatus).toEqual({ page: 'https://cc.example/status', dated: true })
+    expect(details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Bridge'], hidePoints: true })
+  })
+
+  it('an edit that doesn’t carry an eruv’s Status or Map leaves them as they are', async () => {
+    const stored = { eruvStatus: { email: 'ne@groups.example' }, eruvMap: { url: 'https://ne.example/map.kml', leaveOut: ['Old'] } }
+    const sub = baseSubmission({ operation: 'update', target_id: 'res-1', payload: listingPayload({ category: 'eruv-information', details: {} }) as unknown as Record<string, unknown> })
+    const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Northeast Eruv', category: 'eruv-information', details: stored })
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [] }))
+
+    await approveSubmission('sub-1')
+
+    expect(lastCallArg(updateBuilder.update).details).toMatchObject(stored)
+  })
+
   // ...but an edit that legitimately supplies one still wins. The intake form
   // now captures businessStatus when someone picks the place from Google.
   it('edit: a value the submission does supply beats the preserved one', async () => {
@@ -2032,177 +2113,6 @@ describe('activityForApproval', () => {
   })
 })
 
-// A fix to an eruv's listing (Oct 13): read against the eruv, and applied
-// to its four rows only.
-describe('an eruv suggestion', () => {
-  const eruv = { id: 'center-city', name: 'Center City Eruv', covers: 'Center City.', website: 'https://old.example', hotline: null, alertsUrl: null, statusUrl: 'https://status.example', lineUrl: 'https://map.example' }
-  const payload = { eruvId: 'center-city', name: 'Center City Eruv', covers: 'Center City.', website: 'https://new.example', hotline: '215', alertsUrl: null }
-  const sub = baseSubmission({ operation: 'update', target_type: 'eruv', payload })
-
-  it('the queue reads it against the eruv as it is now, never as a listing', async () => {
-    const resource = chainable({ data: [], error: null })
-    mockFrom.mockImplementation((table: string) => (table === 'submission' ? chainable({ data: [sub], error: null }) : resource))
-    mockListCategories.mockResolvedValue([])
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [eruv] })
-    const [card] = await listPendingSubmissions('philly')
-    expect(card.categoryLabel).toBe('Eruv')
-    expect(card.currentEruv).toEqual({ name: 'Center City Eruv', covers: 'Center City.', website: 'https://old.example', hotline: null, alertsUrl: null })
-    expect(resource.in).not.toHaveBeenCalled()
-  })
-
-  it('approving puts its four rows on the eruv, and nothing else of it', async () => {
-    let calls = 0
-    const approveBuilder = chainable({ data: { ...sub, status: 'approved' }, error: null })
-    mockFrom.mockImplementation((table: string) => {
-      if (table !== 'submission') throw new Error(`unexpected table ${table}`)
-      calls += 1
-      return calls === 1 ? chainable({ data: sub, error: null }) : approveBuilder
-    })
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [eruv] })
-    mockUpdateEruv.mockResolvedValue(undefined)
-    await approveSubmission('sub-1', 'philly', 'admin@example.org')
-    expect(mockUpdateEruv).toHaveBeenCalledWith(
-      'philly',
-      'center-city',
-      { covers: 'Center City.', website: 'https://new.example', hotline: '215', alertsUrl: null },
-      { statusUrl: 'https://status.example', lineUrl: 'https://map.example' },
-    )
-    expect(approveBuilder.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'approved' }))
-    expect(mockRecordActivity).not.toHaveBeenCalled()
-  })
-
-  // Oct 22, Eruv status: Use this takes only the rows its website changed,
-  // so one edited since it was read isn't put back; Edit saves the admin's.
-  const approveWith = async (edited: unknown, only?: string[], now: typeof eruv & { details?: Record<string, unknown> } = eruv, sent = sub, pages: unknown[] = []) => {
-    let calls = 0
-    const approveBuilder = chainable({ data: { ...sent, status: 'approved' }, error: null })
-    mockFrom.mockImplementation(() => (++calls === 1 ? chainable({ data: structuredClone(sent), error: null }) : approveBuilder))
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [now] })
-    mockListCategories.mockResolvedValue(pages)
-    mockUpdateEruv.mockResolvedValue(undefined)
-    await approveSubmission('sub-1', 'philly', 'admin@example.org', edited, only)
-    return { builder: approveBuilder }
-  }
-
-  it('Use this takes only the rows it’s given', async () => {
-    const { builder } = await approveWith(undefined, ['hotline'], { ...eruv, covers: 'Edited since.' })
-    expect(mockUpdateEruv).toHaveBeenCalledWith('philly', 'center-city', { covers: 'Edited since.', website: 'https://old.example', hotline: '215', alertsUrl: null }, expect.anything())
-    expect(builder.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'approved', payload: expect.objectContaining({ hotline: '215', website: 'https://old.example' }) }))
-  })
-
-  it('Edit saves the admin’s copy, read as a visitor’s is', async () => {
-    await approveWith({ covers: 'Center City.', website: 'https://old.example', hotline: '(215) 555-0100', alertsUrl: '' })
-    expect(mockUpdateEruv).toHaveBeenCalledWith('philly', 'center-city', { covers: 'Center City.', website: 'https://old.example', hotline: '(215) 555-0100', alertsUrl: null }, expect.anything())
-    await expect(approveWith({ covers: 'Center City.', website: 'not a site at all' })).rejects.toThrow('isn’t a web address')
-  })
-
-  // Nov 9: the Eruv page's own fields (eruvFields.ts), kept in `details`.
-  const certified = { key: 'certifiedBy', label: 'Certified by', type: 'text' as const }
-  const withOwn = baseSubmission({
-    operation: 'update',
-    target_type: 'eruv',
-    payload: { ...payload, website: 'https://old.example', hotline: null, details: { certifiedBy: 'Rabbi B', hours: null }, detailFields: [certified, { key: 'hours', label: 'Hours', type: 'text' }] },
-  })
-  const hasOwn = { ...eruv, details: { certifiedBy: 'Rabbi A', hours: 'All day', kept: 'Untouched' } }
-
-  it('approving puts the own fields it names on the eruv, and leaves the rest', async () => {
-    await approveWith(undefined, undefined, hasOwn, withOwn)
-    expect(mockUpdateEruv).toHaveBeenCalledWith('philly', 'center-city', expect.objectContaining({ details: { certifiedBy: 'Rabbi B', kept: 'Untouched' } }), expect.anything())
-  })
-
-  it('a suggestion without own fields leaves the eruv’s as they are', async () => {
-    await approveWith(undefined, undefined, hasOwn)
-    expect(mockUpdateEruv.mock.calls[0][2]).not.toHaveProperty('details')
-  })
-
-  it('Use this takes an own field only when it’s given', async () => {
-    await approveWith(undefined, ['hours'], hasOwn, withOwn)
-    expect(mockUpdateEruv).toHaveBeenCalledWith('philly', 'center-city', expect.objectContaining({ details: { certifiedBy: 'Rabbi A', kept: 'Untouched' } }), expect.anything())
-  })
-
-  it('an Edit that leaves the own fields out keeps what was sent for them', async () => {
-    const page = { id: 'eruv', label: 'Eruv', kind: 'eruv', detailFields: [certified] }
-    await approveWith({ covers: 'Center City.', website: 'https://old.example', hotline: '', alertsUrl: '' }, undefined, hasOwn, withOwn, [page])
-    expect(mockUpdateEruv).toHaveBeenCalledWith('philly', 'center-city', expect.objectContaining({ details: { certifiedBy: 'Rabbi B', hours: 'All day', kept: 'Untouched' } }), expect.anything())
-  })
-
-  it('an eruv that’s gone can’t be approved', async () => {
-    mockFrom.mockReturnValue(chainable({ data: sub, error: null }))
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [] })
-    await expect(approveSubmission('sub-1')).rejects.toThrow('Eruv not found: center-city')
-    expect(mockUpdateEruv).not.toHaveBeenCalled()
-  })
-})
-
-// A new eruv (Nov 9): suggested from the Eruv page's "+", added only when an
-// admin approves it, with what was suggested and where its status is posted.
-describe('a new eruv suggestion', () => {
-  const payload = {
-    eruvId: 'overbrook', name: 'Overbrook Eruv', covers: 'Overbrook.', website: 'https://overbrookeruv.org', hotline: null, alertsUrl: null,
-    details: { certifiedBy: 'Rabbi A', area: null }, statusAt: 'https://overbrookeruv.org/status', map: 'https://overbrookeruv.org/map.kml',
-  }
-  const sub = baseSubmission({ operation: 'create', target_type: 'eruv', target_id: null, payload })
-  const approve = async (sent = sub) => {
-    let calls = 0
-    const approveBuilder = chainable({ data: { ...sent, status: 'approved' }, error: null })
-    mockFrom.mockImplementation(() => (++calls === 1 ? chainable({ data: structuredClone(sent), error: null }) : approveBuilder))
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [] })
-    mockListCategories.mockResolvedValue([])
-    mockAddEruv.mockResolvedValue(true)
-    mockUpdateEruv.mockResolvedValue(undefined)
-    await approveSubmission('sub-1', 'philly', 'admin@example.org')
-    // Wrapped: the builder is a thenable, so awaiting it alone hands back its data.
-    return { builder: approveBuilder }
-  }
-
-  it('the queue reads it against nothing, even an eruv of its name', async () => {
-    mockFrom.mockImplementation((table: string) => chainable({ data: table === 'submission' ? [sub] : [], error: null }))
-    mockListCategories.mockResolvedValue([])
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [{ id: 'overbrook', name: 'Overbrook Eruv', covers: null, website: null, hotline: null, alertsUrl: null }] })
-    const [card] = await listPendingSubmissions('philly')
-    expect(card.categoryLabel).toBe('Eruv')
-    expect(card.currentEruv).toBeNull()
-  })
-
-  it('approving adds it under its id, with its rows, own fields, status page and map', async () => {
-    const { builder } = await approve()
-    expect(mockAddEruv).toHaveBeenCalledWith('philly', 'overbrook', { name: 'Overbrook Eruv' })
-    expect(mockUpdateEruv).toHaveBeenCalledWith(
-      'philly',
-      'overbrook',
-      {
-        covers: 'Overbrook.', website: 'https://overbrookeruv.org', hotline: null, alertsUrl: null,
-        details: { certifiedBy: 'Rabbi A' }, statusUrl: 'https://overbrookeruv.org/status', lineUrl: 'https://overbrookeruv.org/map.kml',
-      },
-      { statusUrl: null, lineUrl: null },
-    )
-    expect(builder.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'approved' }))
-  })
-
-  it('an email address is where its status emails come from, not a page', async () => {
-    await approve(baseSubmission({ operation: 'create', target_type: 'eruv', target_id: null, payload: { ...payload, statusAt: 'status@overbrookeruv.org', map: null } }))
-    const edit = mockUpdateEruv.mock.calls[0][2]
-    expect(edit).toMatchObject({ statusEmail: 'status@overbrookeruv.org' })
-    expect(edit).not.toHaveProperty('statusUrl')
-    expect(edit).not.toHaveProperty('lineUrl')
-  })
-
-  it('one added since can’t be approved, and nothing of it is saved', async () => {
-    mockFrom.mockReturnValue(chainable({ data: sub, error: null }))
-    mockAddEruv.mockResolvedValue(false)
-    await expect(approveSubmission('sub-1', 'philly')).rejects.toThrow('There’s already an eruv called Overbrook Eruv.')
-    expect(mockUpdateEruv).not.toHaveBeenCalled()
-  })
-
-  it('not filled in, it isn’t left added', async () => {
-    mockFrom.mockReturnValue(chainable({ data: sub, error: null }))
-    mockAddEruv.mockResolvedValue(true)
-    mockUpdateEruv.mockRejectedValue(new Error('Failed to save the eruv: down'))
-    await expect(approveSubmission('sub-1', 'philly')).rejects.toThrow('down')
-    expect(mockRemoveEruv).toHaveBeenCalledWith('philly', 'overbrook')
-  })
-})
-
 // Nov 21, the save survey (6): a new category's approval used to make the
 // category, then its first listing; a failed listing left an empty category
 // and approving again made "label-2" beside it.
@@ -2252,20 +2162,6 @@ describe('approveSubmission: a new category whose first listing fails', () => {
     tables({ error: { message: 'down' } })
     await expect(approveSubmission('sub-1', 'philly')).rejects.toThrow('Failed to create first listing: insert refused')
     expect(mockReportServerError).toHaveBeenCalledWith(expect.stringContaining('new-category'), 'down')
-  })
-})
-
-describe('a new eruv whose removal fails too', () => {
-  it('shows the suggestion’s own error, and says the bare eruv stays', async () => {
-    const payload = { eruvId: 'overbrook', name: 'Overbrook Eruv', covers: null, website: null, hotline: null, alertsUrl: null, details: {}, statusAt: null, map: null }
-    mockFrom.mockReturnValue(chainable({ data: baseSubmission({ operation: 'create', target_type: 'eruv', target_id: null, payload }), error: null }))
-    mockListEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [] })
-    mockListCategories.mockResolvedValue([])
-    mockAddEruv.mockResolvedValue(true)
-    mockUpdateEruv.mockRejectedValue(new Error('Failed to save the eruv: down'))
-    mockRemoveEruv.mockRejectedValue(new Error('remove failed'))
-    await expect(approveSubmission('sub-1', 'philly')).rejects.toThrow('Failed to save the eruv: down')
-    expect(mockReportServerError).toHaveBeenCalledWith(expect.stringContaining('overbrook'), expect.any(Error))
   })
 })
 

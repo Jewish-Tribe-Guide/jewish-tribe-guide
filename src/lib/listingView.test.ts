@@ -287,6 +287,14 @@ describe('listingActions', () => {
     const cat = makeCategory({ detailFields: [website, certLink, email] })
     expect(listingActions(busy, cat).extra.map((a) => a.kind)).toEqual(['email'])
   })
+  // Board S1 (Nov 30): an eruv has nowhere to go or call, so no round
+  // buttons, only its links, as rows in its contact box.
+  it('a page with no address has no buttons: its links are rows', () => {
+    const eruv = makeCategory({ hasAddress: false, hasPhone: false, detailFields: [website, { key: 'alerts', label: 'Email alerts', type: 'url' }] })
+    const { buttons, extra } = listingActions(makeListing({ address: '', website: 'https://eruv.org', alerts: 'https://eruv.org/alerts' }), eruv)
+    expect(buttons).toEqual([])
+    expect(extra.map((a) => (a.kind === 'link' ? a.field.label : a.kind))).toEqual(['Website', 'Email alerts'])
+  })
   it('a WhatsApp group’s Join is not a button: it’s the main thing', () => {
     expect(listingActions(makeListing({ address: '', link: 'https://chat.whatsapp.com/x' }), whatsapp).buttons).toEqual([])
   })

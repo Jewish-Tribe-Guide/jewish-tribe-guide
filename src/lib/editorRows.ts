@@ -13,6 +13,7 @@ import { itemWording } from './itemMarks'
 import { MENU_LINK_KEY, MENU_LINK_LABEL } from './menuLink'
 import { readSchedules, schedulesKey } from './schedules'
 import { isNoMinyan, weekDates, weekDiffers, weekPostFor, weekRowsFor, type EditWeek } from './thisWeekEdit'
+import { readEruvStatus, readMapLine } from './eruvFieldTypes'
 
 // ── The whole-listing editor's rows (agreed Oct 11, canvas page "editor") ───
 // "Suggest an edit" is the listing's own boxes, in the listing's order, one
@@ -125,6 +126,8 @@ export function editorRows(category: CategoryConfig, details: Record<string, unk
   const photo = fields.filter((f) => f.key === PHOTO_FIELD_KEY && f.type === 'image')
   const tagline = fields.filter((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null)
   rows.push({ id: 'name', title: 'Name', kind: 'name', fields: take([...photo, ...tagline]) })
+  // An eruv's Status comes next, as its listing shows it first (board S1).
+  for (const f of fields) if (f.type === 'eruvStatus' && !placed.has(f.key)) rows.push({ id: `field:${f.key}`, title: f.label, kind: 'fields', fields: take([f]) })
 
   // 2 · What kind of place, then the facts that decide it.
   const named = mainCardOf(category)
@@ -195,7 +198,8 @@ export function editorRows(category: CategoryConfig, details: Record<string, unk
     ...(nextWeek ? [{ id: 'minyans:next_week', title: 'Next week’s schedule', kind: 'minyans' as const, fields: [minyanim], box: 'this_week' as const, week: nextWeek }] : []),
   ]
   for (const box of shownBoxes) {
-    if (box.id === 'hidden') continue
+    // Status and Map have rows of their own: Status after the name, Map last.
+    if (box.id === 'hidden' || box.id === 'status' || box.id === 'map') continue
     if (box.id.startsWith('audience:')) {
       rows.push(...audienceRow(box.id.slice(9)))
       continue
@@ -262,11 +266,12 @@ export function editorRows(category: CategoryConfig, details: Record<string, unk
   if (audienceFlags.size > 0) take(fields.filter((f) => f.type === 'hours' && !f.audienceKey))
 
   // Anything else the listing lists: another tags field, a yes/no or a
-  // choice it shows as a line.
+  // choice it shows as a line. An eruv's map last, as on its listing.
   for (const f of fields) {
-    if (placed.has(f.key) || f.audienceKey || f.type === 'hours' || f.type === 'image' || f.type === 'minyanim') continue
+    if (placed.has(f.key) || f.audienceKey || f.type === 'hours' || f.type === 'image' || f.type === 'minyanim' || f.type === 'mapLine') continue
     rows.push({ id: `field:${f.key}`, title: f.label, kind: 'fields', fields: take([f]) })
   }
+  for (const f of fields) if (f.type === 'mapLine' && !placed.has(f.key)) rows.push({ id: `field:${f.key}`, title: f.label, kind: 'fields', fields: take([f]) })
 
   return rows.filter((r) => r.kind !== 'fields' || r.fields.length > 0 || r.id === 'name')
 }
@@ -382,6 +387,14 @@ export function rowSummary(row: EditorRow, values: EditorValues, timeText: (m: M
     else if (f.type === 'hours') parts.push(typeof v === 'string' ? v : formatHoursSummary(v).replace(/:00/g, ''))
     else if (f.type === 'contacts') parts.push(readContacts(v).map((c) => c.name).join(', '))
     else if (f.type === 'tags') parts.push(selectValues(v).join(', '))
+    // Where an eruv's status and map are read from, by site.
+    else if (f.type === 'eruvStatus') {
+      const st = readEruvStatus(v)
+      parts.push(st?.page ? siteName(/^https?:\/\//i.test(st.page) ? st.page : `https://${st.page}`) || st.page : (st?.email ?? ''))
+    } else if (f.type === 'mapLine') {
+      const m = readMapLine(v)
+      parts.push(m ? siteName(m.url) || 'Map' : '')
+    }
     // The website by name; any other link by what it is ("Kosher
     // Certification"), not a file's address.
     else if (f.type === 'url') parts.push((isWebsite(f) && siteName(/^https?:\/\//i.test(String(v)) ? String(v) : `https://${v}`)) || (f.linkLabel ?? f.label))

@@ -123,11 +123,104 @@ old number can still be looked up. When an item is done, move it to
        before this code was deployed: until it is, live's layout read
        fails (it falls back to no hospitals) and the map loses the four
        old pins.
-    2. **Eruvs become listings** in the Eruv page: status and map line
-       become field types, the eruv watch reads any eruv status field,
-       eruv edits go through the ordinary queue, and the eruv table
-       retires last (production copy with the user's yes after a dry
-       run). Not started.
+    2. **Eruvs become listings** in the Eruv page (started Nov 29, on
+       `claude/eruv-listings`). Built: Eruv status and Map line are
+       kinds of field (`src/lib/eruvFieldTypes.ts`); each eruv row is
+       copied to a listing (`scripts/move-eruvs-to-listings.mjs`, the
+       conversion in `scripts/eruvListing.mjs`, the id made from the
+       old one, which stays as `legacyId` so old links and saved eruvs
+       still find it); the site and the watches read and write the
+       listings (`src/lib/eruvStore.ts`, readings in the site's own
+       keys `eruvRead` and `lineRead`). Copied on dev Nov 29. Left:
+       the eruv's screens become the ordinary listing ones (the
+       visitor's listing and Suggest an edit, the admin's place screen,
+       the queue), which is what lets the Eruv page take any kind of
+       field (it's limited to simple ones, `ERUV_FIELD_TYPES`, because
+       its own screens draw only those). Agreed Nov 30 (canvas
+       G7NtovVqphmQZT9HSWueT9, S1 and S2, a shul and an eruv side by
+       side): every eruv screen is swapped for the shared one, with
+       Status and Map as two kinds of field those screens draw; G1
+       (Remove), G2 (Up or Down in Edit listing), G3 (a note on the map)
+       and H1/H2 (Add from its website, the page's fields in three
+       groups) come with it. Building, in four steps: G1's removal page
+       for every category (d0b06358); **the visitor's listing** (Nov 30):
+       an eruv opens on the shared listing, its Status box first (read
+       from `/api/eruv`, `EruvStatusBox`), no round buttons on a page with
+       no address (its links are rows), a hotline as written; its own
+       address (`/philly/eruv-information/<id>`) opens it; the shared
+       editor has Status after Name and Map last. **G2** (Nov 30): a
+       visitor's Status is Up or Down through the queue; approved, it
+       stands until the eruv posts something new (the watch keeps
+       `since`, when its post last changed), for that week only, and says
+       "From a visitor, …, approved by an admin · until <site> posts
+       again". Where the status is read from is never a visitor's: the
+       public listing says only that it comes by email, never the
+       address (it showed on dev's Eruv page before this), and the
+       submission and the approval keep the listing's. **G3** (Nov 30):
+       a visitor's Map row is the eruv's map, "Something wrong on the
+       map?" (tap the place, say what's wrong) and "Or a newer map",
+       through the queue. Approved, a note is a red ring on every map of
+       the eruv, "From a visitor, <date>" and their words, until an admin
+       clears it or the eruv's map changes after it (the map watch keeps
+       `since`; any change, not only one at that spot). What of the map
+       shows, and notes already on it, stay the admin's. **The admin's
+       place screen** (Nov 30): Places and a To do row open an eruv's
+       listing on the shared screen (`PlaceListing`), no longer
+       `EruvListing`. Its Status, Map and Website rows are the Eruvs
+       job's (`listingSource.ts`, no Read now: its own watch reads them).
+       The Status row has "Its page dates each week's post" and a
+       visitor's word with Clear; the Map row has the map, Parts shown,
+       Its markers, and each visitor's note with Clear
+       (`EruvFieldInputs.tsx`), all saved with Update the listing. An
+       admin's own edit keeps where each is read from (only the source
+       line's Change moves that) and takes the rest (`adminEruvStatus`,
+       `adminMapLine`); an edit without the field leaves it as it is. A
+       sender who wrote in is linked from the Status row as before. Add
+       is still `AddEruv` (now `src/components/admin/AddEruv.tsx`) until
+       H1. **Old screens gone** (Nov 30): the admin `EruvListing`, the
+       visitor's `EruvListing` and `MapEruvDetail` (the Map tab opens an
+       eruv's listing in `MapPlaceDetail`); a visitor's Add an eruv is a
+       listing's form. **The user's look on dev** (Nov 30): the Status
+       box has its Edit, Up or Down alone (`BoxEditSheet`); the home
+       page's Suggest a listing offers the Eruv page and opens its + Add
+       box (`?form=create` at `/eruv`, `addableCategories` now in
+       `categories.ts`); the admin's Fields has Status and Map as boxes of
+       their own, first and last, not rows of Contact (`fieldBoxes.ts`).
+       **The Eruv page is the shared category page** (boards P1 and P3,
+       Nov 30; `EruvInfo` gone): a search box, a card per eruv whose
+       answer is its status and whose last line is "Checked 1:26 PM" (or
+       the day) or "From a visitor · Thu" (`eruvRowLine`), the category
+       map drawing each eruv's line (`AreaMap`) with a row and its eruv
+       picked out together, above the list on a phone with no Map button.
+       Each follows the kind of field, not the page: a Status field gives
+       rows their answer, a Map field gives the map lines and the map on
+       top (`statusFieldOf`, `mapFieldOf`). Its own id is its address,
+       and every link goes there; `/eruv` stays a short address to it
+       (`KIND_ADDRESSES`). A page of areas' + Add goes straight to the
+       form ("Fill it in yourself"), with no Find the place.
+       `src/test/eruvKindChecks.test.ts` lists every check left on the
+       eruv kind with its reason (the watch, the status service, the
+       home cards) and fails on a new one. Not the same as the board:
+       the hero says "5 places", as every page's does.
+       **The eruv watch's findings are a listing's** (Nov 30): its
+       website's hotline and alerts link are filed as a suggestion on the
+       eruv's listing, its Contact box (`eruvWebsiteRun.ts`, the `eruv`
+       job in `FINDING_SOURCES`), and To do opens them on the shared place
+       screen with the Contact box's Edit, as any website's. Nothing to
+       move: no `target_type: 'eruv'` suggestion was waiting on dev or
+       live (read Nov 30). With that, `EruvEditor`, `NewEruvRows`,
+       `newEruv.ts`, the eruv's own submissions (`/api/submissions`
+       refuses `targetType: 'eruv'`) and every reader of them (the queue
+       card, approval, the emails, To do) are gone.
+       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`. Live
+       dry run Nov 30: the same five eruvs, Status and Map added to the
+       Eruv page. Order for live: migration 123, then the copy just
+       before this merges (old code shows the copies twice for those
+       minutes; copied after, live would show no eruvs until it ran).
+       **Migration 123** (`supabase/migrations/20240101000123_eruv_readings_are_site_state.sql`)
+       must run on dev and live before the live copy, so an edit can't
+       overwrite what the watches read. Dropping the eruv and
+       eruv_suggestion tables is its own yes, after.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.
@@ -477,6 +570,15 @@ old number can still be looked up. When an item is done, move it to
     longer closes one. While a field is open the row's own Done hides
     ("one Done"), so closing a row after changing its source is the
     field's Done, then the row's.
+    For later, with the next pass at making watches clear (the user,
+    Nov 30): show the admin plainly what is filled in and watched on
+    its own and what isn't, eruvs included. "There's no issue with any
+    of this, it's just making it very clear to the admin how this
+    works." Drawn for eruvs on canvas G7NtovVqphmQZT9HSWueT9: H1 (Add
+    an eruv from its website, each part saying in a sentence what we do
+    with it, no "watch") and H2 (the Eruv page's fields as Every eruv,
+    Most eruvs and Your own, each saying where it's kept current from,
+    or "Not checked"). Not built.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any

@@ -3,6 +3,7 @@ import type { CategoryField } from './categories'
 import { addBox, addToBox, basicsLandIn, makesBox, boxLine, boxRenames, fieldBoxes, fieldItems, rowsOfBox, fieldLine, homeOf, itemKey, orderProblem, ownBox, placeBasic, readOrder, removeBox, removeFieldKey, renameKey, whereAdded, type FieldItem, type FieldPage } from './fieldBoxes'
 import type { ListingParts } from './listingParts'
 import { moveItem } from './reorder'
+import { ERUV_FIELDS, ERUV_PARTS } from './eruvFields'
 
 // The pages as dev holds them (Nov 5).
 const contacts = (key: string, label: string): CategoryField => ({ key, label, type: 'contacts' })
@@ -593,5 +594,21 @@ describe('a box of the listing’s own, made the admin’s', () => {
       ['Davening times', 'Davening Times (Minyanim), Website'],
       ['Contact', 'Address, Phone, Denomination'],
     ])
+  })
+})
+
+// Tracker 110 (the user, Nov 30: "Not seeing eruv status in category
+// eruv"): the Eruv page's Status and Map were rows of Contact.
+describe('an Eruv page’s Status and Map', () => {
+  const eruvPage: FieldPage = { hasAddress: false, hasPhone: false, fields: ERUV_FIELDS }
+  it('are boxes of their own, Status first and Map last, as the listing draws them', () => {
+    const boxes = fieldBoxes(eruvPage, ERUV_PARTS)
+    expect(boxes.map((b) => [b.title, b.fields.join(', ')])).toEqual([
+      ['Status', 'eruvStatus'],
+      ['Where it goes', 'covers'],
+      ['Contact', 'website, hotline, alertsUrl'],
+      ['Map', 'eruvMap'],
+    ])
+    expect(boxes.filter((b) => b.id === 'status' || b.id === 'map').every((b) => !b.moves)).toBe(true)
   })
 })

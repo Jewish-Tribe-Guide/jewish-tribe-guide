@@ -1,5 +1,6 @@
 'use client'
 
+import { isEruv } from '@/lib/eruv'
 import { replaceAddress } from '@/lib/replaceAddress'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -7,14 +8,14 @@ import type { CategoryConfig } from '@/lib/categories'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { ADMIN_AREA_TAPPED } from '@/lib/adminNav'
 import { stepCount, withoutSteps } from '@/lib/stepAddress'
-import { eruvPlace, filterPlaces, isPlaceShow, nameKey, placeCounts, placeLine, sharedNames, streetOf, PLACE_SHOWS, type AdminPlace, type PlaceShow } from '@/lib/adminPlaces'
+import { filterPlaces, isPlaceShow, nameKey, placeCounts, placeLine, sharedNames, streetOf, PLACE_SHOWS, type AdminPlace, type PlaceShow } from '@/lib/adminPlaces'
 import { notCheckedLine } from '@/lib/fieldCoverage'
 import { fitsPlaceWatch, isPlaceSourceChoice, isPlaceWatchChoice, listedJobs, placeWatches, placeWatchLine, sourceChoices, sourceLabel, type PlaceSourceChoice, type PlaceWatchChoice, type PlaceWatched, type WatchSourceKey } from '@/lib/watchList'
 import { websiteWatchOf } from '@/lib/eruvJob'
 import AddPlace from './AddPlace'
 import AddWhat from './AddWhat'
 import { AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
-import EruvListing, { AddEruv } from './EruvListing'
+import { AddEruv } from './AddEruv'
 import PlaceListing from './PlaceListing'
 import { PlusIcon } from '@/components/icons'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
@@ -224,11 +225,6 @@ export default function PlacesList({ token }: { token: string }) {
     void load()
   }
 
-  function changedEruv() {
-    close()
-    void reload()
-  }
-
   if (error) return <p className="bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">{error}</p>
   if (!data) return <p className="text-sm text-muted">Loading…</p>
 
@@ -237,7 +233,8 @@ export default function PlacesList({ token }: { token: string }) {
   const eruvCategory = data.categories.find((c) => c.kind === 'eruv')
   const listingCategories = data.categories.filter((c) => c.kind === 'listing' || c === eruvCategory)
   const eruvs = eruvCategory ? (jobs.eruvim?.eruvim ?? []) : []
-  const places = eruvCategory ? [...data.places, ...eruvs.map((e) => eruvPlace(e, eruvCategory.id))].sort((a, b) => a.name.localeCompare(b.name)) : data.places
+  // Each eruv is a listing in its page (tracker 110), opened like any other.
+  const places = data.places
 
   if (adding && adding === eruvCategory?.id) {
     return (
@@ -259,8 +256,6 @@ export default function PlacesList({ token }: { token: string }) {
   if (adding === '') return <AddWhat categories={listingCategories} onPick={(id) => startAdding(id, true)} onBack={close} />
 
   const opened = openId ? places.find((p) => p.id === openId) : undefined
-  const openedEruv = opened && eruvs.find((e) => e.id === opened.id)
-  if (opened && openedEruv) return <EruvListing key={opened.id} place={opened} eruv={openedEruv} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changedEruv} />
   if (opened) return <PlaceListing key={opened.id} place={opened} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changed} />
 
   // What checks each place, by the Watches jobs (watchList.ts). An eruv
@@ -268,7 +263,7 @@ export default function PlacesList({ token }: { token: string }) {
   // (Source: Email finds it beside the shuls whose emails are read).
   const off = jobs.runs?.off ?? []
   const eruvWatched = (id: string): PlaceWatched | undefined => {
-    const e = eruvs.find((x) => x.id === id)
+    const e = eruvs.find((x) => isEruv(x, id))
     if (!e || !coverage) return undefined
     const on = !off.includes('eruvs')
     const sources: WatchSourceKey[] = []
@@ -277,8 +272,11 @@ export default function PlacesList({ token }: { token: string }) {
     return sources.length ? { jobs: ['eruvs'], sources, unchecked: false } : { jobs: [], sources: [], unchecked: true }
   }
   const watchedOf = (p: AdminPlace): PlaceWatched | undefined => {
+    // An eruv's is the Eruvs job's, by its status and map.
+    const eruv = eruvWatched(p.id)
+    if (eruv) return eruv
     const c = coverage?.get(p.id)
-    if (!c) return eruvWatched(p.id)
+    if (!c) return undefined
     return { ...placeWatches(c), unchecked: c.notWatched.length > 0 }
   }
   const choice: Choice = { show, category, watch, source }

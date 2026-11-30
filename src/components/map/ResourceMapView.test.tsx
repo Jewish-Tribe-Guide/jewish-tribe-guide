@@ -2220,7 +2220,9 @@ describe('ResourceMapView — hovering a row in the sidebar', () => {
 describe('ResourceMapView — eruv lines', () => {
   const withEruvPage = [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' }), makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', kind: 'eruv' })]
   // The chips show once there's a place to plot.
-  const store = [makeListing({ id: 'g1', name: 'Grocer', category: 'grocery', geo: { lat: 39.95, lng: -75.16 } })]
+  // Each eruv is a listing in the Eruv page too (tracker 110), with no address.
+  const eruvListings = [makeListing({ id: 'center-city', name: 'Center City Eruv', category: 'eruv', geo: undefined, address: '' }), makeListing({ id: 'university-city', name: 'University City Eruv', category: 'eruv', geo: undefined, address: '' })]
+  const store = [makeListing({ id: 'g1', name: 'Grocer', category: 'grocery', geo: { lat: 39.95, lng: -75.16 } }), ...eruvListings]
   const twoKinds = [
     makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' }),
     makeCategory({ id: 'synagogue', pluralLabel: 'Synagogues' }),
@@ -2229,6 +2231,7 @@ describe('ResourceMapView — eruv lines', () => {
   const places = [
     makeListing({ id: 'g1', name: 'Grocer', category: 'grocery', geo: { lat: 39.95, lng: -75.16 } }),
     makeListing({ id: 's1', name: 'Shul', category: 'synagogue', geo: { lat: 39.95, lng: -75.17 } }),
+    ...eruvListings,
   ]
   // The Eruv button on the map, once the eruvim have arrived.
   const eruvButton = () => screen.findByTestId('map-eruv-button')
@@ -2455,7 +2458,6 @@ describe('ResourceMapView — eruv lines', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Eruv Center City Eruv green' }))
     const detail = screen.getByTestId('map-eruv-detail')
     expect(within(detail).getByText('Center City Eruv')).toBeInTheDocument()
-    expect(within(detail).getByText('Where Center City Eruv goes.')).toBeInTheDocument()
     expect(screen.getByTestId('eruv-selected')).toHaveTextContent('center-city')
     // The way back is the search box's ←, as for a place (Oct 15).
     expect(within(detail).queryByRole('button', { name: 'Back to list' })).not.toBeInTheDocument()
@@ -2473,13 +2475,14 @@ describe('ResourceMapView — eruv lines', () => {
     const detail = screen.getByTestId('map-eruv-detail')
     fireEvent.click(within(detail).getByRole('button', { name: 'Edit listing' }))
 
-    expect(await screen.findByTestId('eruv-editing')).toBeInTheDocument()
+    // The shared editor, as a place's (tracker 110).
+    expect(await screen.findByTestId('editor-list')).toBeInTheDocument()
     expect(screen.getByPlaceholderText(/Search name, address/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back to results' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Back to listing' }))
-    await waitFor(() => expect(screen.queryByTestId('eruv-editing')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByTestId('editor-list')).not.toBeInTheDocument())
     // Found, not got: the eruv's header comes back a render after the
     // editor goes, and on a loaded CI runner that render can land after
     // the check (it failed there once, Oct 19, and never locally).

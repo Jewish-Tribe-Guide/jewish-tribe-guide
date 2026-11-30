@@ -8,6 +8,7 @@ import { LIMITS, tooLong, oversizedField } from './limits'
 import { getVoteCounts } from './voteStore'
 import type { ResourceRow, DirectoryResource, ResourceSubmission } from '@/types'
 import { normalizeRow } from './resourceShape'
+import { publicEruvStatus } from './eruvFieldTypes'
 import type { AdminPlace } from './adminPlaces'
 import { readAll } from '@/lib/readAll'
 import { patchListing } from './listingPatch'
@@ -49,7 +50,21 @@ export async function listApprovedResources(
   if (error) throw new Error(`Failed to load resources: ${error.message}`)
 
   const rows = (data as ResourceRow[]).map(normalizeRow)
-  return rows.map((r) => ({ ...r, upvotes: counts.get(r.id) ?? 0 }))
+  return rows.map((r) => withoutPrivateDetails({ ...r, upvotes: counts.get(r.id) ?? 0 }))
+}
+
+/** A listing as the public sees it: an eruv status field says its status
+ *  comes by email, never from which address (an admin's; publicEruvStatus).
+ *  By shape, as this read knows no field types: no other field's value is
+ *  an object with an `email`. */
+export function withoutPrivateDetails(r: DirectoryResource): DirectoryResource {
+  let out: DirectoryResource | null = null
+  for (const [k, v] of Object.entries(r)) {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || typeof (v as Record<string, unknown>).email !== 'string') continue
+    out ??= { ...r }
+    ;(out as Record<string, unknown>)[k] = publicEruvStatus(v)
+  }
+  return out ?? r
 }
 
 // Fetches a single listing by id (any status). Used to prefill the edit form.

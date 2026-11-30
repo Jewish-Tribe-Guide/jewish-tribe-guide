@@ -1,3 +1,4 @@
+import { isEruv } from '@/lib/eruv'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig, CategoryField } from '@/lib/categories'
 import { websiteKeyOf } from '@/lib/googleJob'
@@ -272,7 +273,7 @@ export function brokenView(id: string, label: string, jobs: Jobs, now: number): 
 
   // An email gone quiet: a shul's newsletter, or an eruv's status emails.
   const letters = (shul?.newsletters ?? []).filter((w) => w.active)
-  const eruv = jobs.eruvim?.eruvim.find((e) => e.id === id)
+  const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
   const last = letters.map((w) => w.pageChangedAt ?? w.createdAt).sort().at(-1) ?? eruv?.statusCheckedAt ?? null
   const address = letters[0]?.url.replace(/^mailto:/, '') ?? eruv?.statusEmail ?? ''
   const change: Change | null = letters[0] ? { kind: 'newsletter', replaces: letters[0].id } : eruv ? { kind: 'eruv-status', id } : null

@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { categories, categoryWithListings, categoryWithMapPoints, defaultCommunity, serverMarkup, ready, needs } from './helpers'
 
-// eruv/zmanim — see FIXED_VIEW_KINDS in src/lib/routes.ts. Kept in sync by
+// zmanim — see FIXED_VIEW_KINDS in src/lib/routes.ts. Kept in sync by
 // hand rather than imported: these are the literal strings the home screen's
 // cards link to (src/components/home/sections.tsx), and the point of this
 // test is that those two independent places still agree. routes.test.ts
 // fails when they don't (hospitals stayed here a month after its view went,
 // unnoticed because the test skipped).
-const FIXED_VIEW_KINDS: Record<string, string> = { eruv: 'eruv', zmanim: 'zmanim' }
+const FIXED_VIEW_KINDS: Record<string, string> = { zmanim: 'zmanim' }
 
 // The routing migration — every screen getting its own URL — was the largest
 // change this codebase has had and had no automated coverage. These are the
@@ -238,7 +238,20 @@ test.describe('URLs', () => {
     })
   }
 
-  test('the card that opens a fixed view links to its reserved slug, not the category’s own id', async ({
+  // Since Nov 30 (tracker 110) the Eruv page is an ordinary category page at
+  // its own id. /eruv, linked from WhatsApp and old bookmarks, still leads
+  // to it (KIND_ADDRESSES in routes.ts).
+  test('the short /eruv address leads to the Eruv page', async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const eruv = (await categories(request, community)).find((c) => c.kind === 'eruv')
+    needs(eruv, `no eruv-kind category configured for ${community}`)
+    if (!eruv) return
+    const response = await page.goto(`/${community}/eruv`)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: eruv.pluralLabel })).toBeVisible()
+  })
+
+  test('the card that opens the Eruv page links to the page’s own address', async ({
     page,
     request,
   }) => {
@@ -273,7 +286,7 @@ test.describe('URLs', () => {
     // click handler alone never supports regardless of what it navigates to.
     await page.getByRole('link', { name: eruv.pluralLabel }).first().click()
 
-    await expect(page).toHaveURL(`/${community}/eruv`)
+    await expect(page).toHaveURL(`/${community}/${eruv.id}`)
   })
 
   test('the privacy policy is a real, server-rendered page under its own community', async ({ page, request }) => {

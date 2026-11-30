@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } fr
 import MapBoundary from '@/components/map/MapBoundary'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
-import { DEFAULT_CATEGORY_ICON } from '@/lib/categories'
+import { DEFAULT_CATEGORY_ICON, mapFieldOf } from '@/lib/categories'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
 import { usePinned } from '@/lib/pinnedContext'
@@ -33,6 +33,8 @@ import type { WalkShown } from './walkOnMap'
 // phone too, where it's never drawn (seen in the browser). lazy fetches it
 // the first time it renders, which is only on a wide screen.
 const ResourceMap = lazy(() => import('@/components/map/ResourceMap'))
+// The same for a page of areas' map: only that page loads it.
+export const AreaMap = lazy(() => import('./AreaMap'))
 
 /** Wide enough for list and map side by side: Tailwind's lg, and tall
  *  enough to be a desktop rather than a phone on its side. */
@@ -78,7 +80,21 @@ type Props = {
   walk?: WalkShown | null
 }
 
-export default function CategoryMap({ category, items, searchActive, highlight, selectedId = null, onSelect, onHide, fullMapHref, walk = null }: Props) {
+export default function CategoryMap(props: Props) {
+  // A page of areas (a Map field): their lines, not pins.
+  if (mapFieldOf(props.category)) {
+    return (
+      <MapBoundary>
+        <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-slate-100" />}>
+          <AreaMap items={props.items} highlight={props.highlight} selectedId={props.selectedId} onSelect={props.onSelect} onHide={props.onHide} fullMapHref={props.fullMapHref} />
+        </Suspense>
+      </MapBoundary>
+    )
+  }
+  return <PinMap {...props} />
+}
+
+function PinMap({ category, items, searchActive, highlight, selectedId = null, onSelect, onHide, fullMapHref, walk = null }: Props) {
   const router = useRouter()
   const community = useCommunitySlug()
   const highlightedId = useSyncExternalStore(highlight.subscribe, highlight.get, () => null)

@@ -160,6 +160,16 @@ describe('an eruv’s rows (EruvListing6)', () => {
     expect(eruvSources('lm', eruvJobs({}, { ...watch, active: false }), now).details).toMatchObject({ job: 'Stopped', amber: true, line: { start: { value: 'https://lm.org/' } } })
   })
 
+  it('on the shared place screen: Status, Map and Website rows are the Eruvs job’s, with no Read now', () => {
+    const cat = makeCategory({ id: 'eruv', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }, { key: 'website', label: 'Website', type: 'url' }] as never })
+    const rowOf = listingSources('lm', eruvJobs(), now, cat, { id: 'lm' })
+    const status = rowOf(fieldRow('eruvStatus', 'eruvStatus'))
+    expect(status).toMatchObject({ job: 'Website', line: { text: 'Its status page' } })
+    expect(status?.line.read).toBeUndefined()
+    expect(rowOf(fieldRow('eruvMap', 'mapLine'))).toMatchObject({ job: 'Website', line: { text: 'Its map' } })
+    expect(rowOf(website)).toMatchObject({ line: { text: 'Its website', change: { act: { kind: 'eruv-website' } } } })
+  })
+
   it('the Eruvs job turned off: all Nothing', () => {
     const j = { ...eruvJobs(), runs: { kinds: [], off: ['eruvs'] } } as never
     const got = eruvSources('lm', j, now)

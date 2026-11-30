@@ -1701,7 +1701,11 @@ describe('CategoryEditor — the Eruv page', () => {
     // No Top (Nov 10): the name and whether it's up are the eruv's own.
     expect(screen.queryByRole('button', { name: 'Top' })).not.toBeInTheDocument()
     expect(shownIn('Where it goes')).toEqual(['Where it goes'])
+    // Status and Map in boxes of their own, where the listing draws them
+    // (the user, Nov 30: "Not seeing eruv status in category eruv").
+    expect(shownIn('Status')).toEqual(['Status'])
     expect(shownIn('Contact')).toEqual(['Website', 'Hotline', 'Email alerts'])
+    expect(shownIn('Map')).toEqual(['Map'])
     expect(screen.queryByText(/Photo/)).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /Questions|Before it’s opened|Within a walk/ })).not.toBeInTheDocument()
   })
@@ -1730,7 +1734,7 @@ describe('CategoryEditor — the Eruv page', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
     const sent = payload()
-    expect(sent.fields.map((f: CategoryField) => f.key)).toEqual(['covers', 'website', 'hotline', 'alertsUrl'])
+    expect(sent.fields.map((f: CategoryField) => f.key)).toEqual(['eruvStatus', 'covers', 'website', 'hotline', 'alertsUrl', 'eruvMap'])
     expect(sent.listingParts).toEqual({ boxes: [{ title: 'Where it goes', fields: ['covers'] }] })
   })
 
@@ -1750,7 +1754,7 @@ describe('CategoryEditor — the Eruv page', () => {
     await screen.findByRole('heading', { name: 'Eruv' })
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
-    expect(payload().fields.map((f: CategoryField) => f.key)).toEqual(['covers', 'website', 'hotline', 'alertsUrl', 'certified_by'])
+    expect(payload().fields.map((f: CategoryField) => f.key)).toEqual(['eruvStatus', 'covers', 'website', 'hotline', 'alertsUrl', 'eruvMap', 'certified_by'])
   })
 
   // The user, Nov 9: "I'm not seeing the different views. Page, listing,

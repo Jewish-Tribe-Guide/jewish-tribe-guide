@@ -2,7 +2,7 @@ import { formatPhone } from './validation'
 import { pageContacts, phoneDigits } from './contactRead'
 import { dialable, type Eruv } from './eruv'
 import { normalizeWatchUrl, type Watch } from './watches'
-import { ERUV_SUGGESTION_FIELDS, type EruvSuggestion, type EruvSuggestionField } from './eruvSuggestion'
+import { ERUV_SUGGESTION_FIELDS, type EruvSuggestionField } from './eruvSuggestion'
 
 // ── An eruv's Details, read from its own website (Oct 22) ───────────────────
 // Drawn on artifact 9Kv6MGeAEooZREzW28hiBu (Eruv status, agreed Oct 21): an
@@ -17,8 +17,8 @@ import { ERUV_SUGGESTION_FIELDS, type EruvSuggestion, type EruvSuggestionField }
 //     ("333-ERUV") is found on the page as written.
 //   - Email alerts: none on the eruv, or its link gone from the page, and
 //     exactly one sign-up or alerts link there.
-// What it finds is filed as an eruv suggestion from its website, waiting on
-// the Eruv status page (not the moderation queue) for Use this.
+// What it finds is filed as a suggestion on the eruv's listing, its
+// Contact box, opened in To do on the shared place screen (tracker 110).
 //
 // Pure: no database, no network.
 
@@ -135,11 +135,6 @@ export function readEruvDetails(eruv: Pick<Eruv, 'hotline' | 'alertsUrl'>, page:
   if (alerts && pageLinks(page.html, page.url).some((l) => same(l.url) === same(alerts))) out.same.push('alertsUrl')
   else if (links.length === 1 && (!alerts || same(links[0]) !== same(alerts))) out.changes.alertsUrl = links[0]
   return out
-}
-
-/** The suggestion it files: the eruv as it is, with what changes. */
-export function eruvDetailsSuggestion(eruv: Pick<Eruv, 'id' | 'name' | EruvSuggestionField>, changes: EruvReading['changes']): EruvSuggestion {
-  return { eruvId: eruv.id, name: eruv.name, covers: eruv.covers, website: eruv.website, hotline: changes.hotline ?? eruv.hotline, alertsUrl: changes.alertsUrl ?? eruv.alertsUrl }
 }
 
 /** A reading's fingerprint, so the same one is never filed twice. */

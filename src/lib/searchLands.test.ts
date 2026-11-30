@@ -124,7 +124,7 @@ describe('searchLines — where Enter goes', () => {
   })
 
   it('the eruv: its page', () => {
-    expect(brief('is the eruv up')).toEqual(['Eruv · Each eruv’s status this week → /philly/eruv'])
+    expect(brief('is the eruv up')).toEqual(['Eruv · Each eruv’s status this week → /philly/eruv-information'])
   })
 
   // Oct 15: "is center city eruv up?" found nothing. An eruv named is that
@@ -148,7 +148,7 @@ describe('searchLines — where Enter goes', () => {
     it('one named: that eruv, its status and when it was checked, then the page', () => {
       expect(brief('is center city eruv up?', { eruvim })).toEqual([
         'Center City Eruv · Up · From cc.example, 1:55 PM → /philly/eruv?item=cc',
-        'Eruv · Each eruv’s status this week → /philly/eruv',
+        'Eruv · Each eruv’s status this week → /philly/eruv-information',
       ])
       expect(lines('is center city eruv up?', { eruvim })[0]).toMatchObject({ kind: 'eruv', eruvId: 'cc', tone: 'green', categoryId: 'eruv-information' })
       expect(lines('is university city eruv up', { eruvim })[0]).toMatchObject({ sub: 'Down · From uc.example, 1:55 PM', tone: 'red' })
@@ -162,7 +162,7 @@ describe('searchLines — where Enter goes', () => {
 
     it('the eruv in general: the page, then each eruv’s status', () => {
       expect(brief('is the eruv up', { eruvim })).toEqual([
-        'Eruv · Each eruv’s status this week → /philly/eruv',
+        'Eruv · Each eruv’s status this week → /philly/eruv-information',
         'Center City Eruv · Up · From cc.example, 1:55 PM → /philly/eruv?item=cc',
         'University City Eruv · Down · From uc.example, 1:55 PM → /philly/eruv?item=uc',
         'Northeast Eruv · No status online · Hotline (215) 555-0100 → /philly/eruv?item=ne',
@@ -172,7 +172,7 @@ describe('searchLines — where Enter goes', () => {
     it('"eruv" with other words: the Eruv page is still one of the lines', () => {
       const found = brief('challah eruv')
       expect(found.length).toBeGreaterThan(1)
-      expect(found.at(-1)).toBe('Eruv · Each eruv’s status this week → /philly/eruv')
+      expect(found.at(-1)).toBe('Eruv · Each eruv’s status this week → /philly/eruv-information')
       expect(brief('store carrying challah').some((l) => l.startsWith('Eruv'))).toBe(false)
     })
   })

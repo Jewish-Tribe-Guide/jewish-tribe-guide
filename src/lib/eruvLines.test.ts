@@ -77,4 +77,12 @@ describe('savedMap', () => {
   it('nothing saved, nothing shown', () => {
     expect(savedMap(source(), null)).toBeNull()
   })
+  // Board G3 (Nov 30).
+  it('a visitor’s approved note, as a marker of its own, until the map changes after it', () => {
+    const note = { at: [39.95, -75.17] as [number, number], text: 'Wire down at 25th', on: '2026-11-30T10:00:00Z' }
+    const shown = savedMap({ ...source(), lineHidePoints: true, lineNotes: [note], lineSince: '2026-11-29T03:00:00Z' }, A)
+    expect(shown?.marks).toEqual([{ name: 'From a visitor', at: note.at, note: note.text, said: note.on }])
+    expect(savedMap({ ...source(), lineNotes: [note], lineSince: '2026-11-30T11:00:00Z' }, A)?.marks ?? []).not.toContainEqual(expect.objectContaining({ said: note.on }))
+    expect(savedMap({ ...source(), lineNotes: [note], lineSince: null }, A)?.marks).toContainEqual(expect.objectContaining({ said: note.on }))
+  })
 })

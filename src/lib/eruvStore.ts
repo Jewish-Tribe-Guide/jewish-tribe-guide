@@ -1,88 +1,66 @@
 import { createHash } from 'node:crypto'
-import { saySchemaMissing, schemaMissing } from './supabase/schemaMissing'
 import { getAdminClient } from './supabase/admin'
+import type { CategoryField } from './categories'
 import type { Eruv, EruvStatus } from './eruv'
 import type { EruvLineFile } from './eruvLine'
 import { readingsToReset } from './eruvEdit'
 import type { KeptEmail } from './eruvEmail'
+import { mapLineFieldOf, readEruvStatus, readMapLine, statusFieldOf, type EruvStatusValue, type MapLineValue, type MapNote } from './eruvFieldTypes'
+import { patchListing } from './listingPatch'
+import { readAll } from './readAll'
+import { ERUV_FIELDS } from './eruvFields'
+import { listResourcesForAdmin } from './resourceStore'
+import { SITE_STATE_KEYS } from './syncFields'
 
-// The eruv table (migration 074): each eruv, its status as last read, and
-// where its map is. Uncached: the status changes through the day, and
-// /api/eruv reads it fresh. A missing table (the migration not run yet)
-// isn't an error: the page falls back to the old list. The maps themselves
-// are /api/eruv/maps (its route.ts), the saved copy of each eruv's own file
-// (migration 076). 081's line_color and 074's sort_order are no longer read
-// (Nov 9): a too-pale line is darkened by itself (eruvLine.ts), and eruvim
-// are listed by name like every other place.
-// An eruv with no status page can have its status emailed instead (084:
-// eruvEmail.ts).
+// ── Eruvs, as listings (Nov 29, tracker 110 step 2) ─────────────────────────
+// Until Nov 29 each eruv was a row of its own `eruv` table (migration 074),
+// beside the listings, and every change to how a place works had to be made
+// twice (the user: "it's also messed things up in the past where we have to
+// update two different places"). Now an eruv is a listing in a page with an
+// Eruv status or Map line field (eruvFieldTypes.ts): the Eruv page, or any
+// page an admin gives one. This file still speaks in eruvs, so the screens
+// and the watches that used the table read the listings unchanged.
+//
+// - What a person set is the listing's: its name, where it goes, its
+//   website, and where its status and map are read from (the fields).
+// - What the watches read is the site's: `eruvRead` and `lineRead` in the
+//   listing's state (SITE_STATE_KEYS), by the field's key, written through
+//   patchListing like every other job's.
+// - An eruv's id is its listing's. The id it had in the table
+//   (`center-city`) is its `legacyId`, so a link or a saved eruv from
+//   before still finds it (eruvById).
+//
+// Uncached, as the table was: the status changes through the day, and
+// /api/eruv reads it fresh. The scripts/move-eruvs-to-listings.mjs copy
+// made the listings from the table.
 
-const PUBLIC_COLUMNS =
-  'id, name, covers, website, hotline, alerts_url, status_url, status_dated, status, status_words, status_posted_on, status_checked_at, status_error_at, status_error'
-const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, line_url, active, line, line_read_at, line_error, line_leave_out, updated_at`
-const SOURCE_COLUMNS = 'community_id, id, name, line_url, line, line_leave_out, line_error'
-// Columns later migrations add (076, 081, 084). Until one is run, what it
-// adds isn't there (no markers hidden, nothing remembered as missing, no
-// status by email) and everything else works.
-const EMAIL_COLUMNS = ['status_email', 'status_email_kept']
-const LATER_COLUMNS = ['line_hide_points', 'line_missing', ...EMAIL_COLUMNS]
-// 094: what an eruv holds for the fields its page's admin made (eruvFields.ts).
-// Read only where an eruv is shown or edited, so a map's fingerprint
-// (eruvMapsVersion) doesn't change with them.
-const DETAILS_COLUMN = 'details'
-function laterNamed(message: string | undefined): string[] {
-  const named = [...LATER_COLUMNS, DETAILS_COLUMN].filter((c) => !!message && message.includes(c))
-  for (const c of named) saySchemaMissing(`eruv.${c}`)
-  return named
+type Details = Record<string, unknown>
+type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null }
+type Page = { community_id: string; id: string; kind: string; fields: CategoryField[] }
+
+/** What the watches last read of a status field. */
+type StatusRead = {
+  status?: EruvStatus
+  words?: string | null
+  postedOn?: string | null
+  checkedAt?: string | null
+  errorAt?: string | null
+  error?: string | null
+  emailKept?: KeptEmail | null
+  /** When the eruv's post first read as it reads now: a visitor's approved
+   *  word stands until the eruv posts something new (board G2). Absent on
+   *  reads from before Nov 30, until the post changes. */
+  since?: string | null
 }
-
-/** A select of `columns` plus the later ones, less any not there yet. */
-async function selectWithLater<T>(
-  run: (columns: string) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
-  columns: string,
-  laterWanted: string[] = LATER_COLUMNS,
-): Promise<{ data: T[] | null; error: { message: string } | null }> {
-  let later = laterWanted
-  let res = await run([columns, ...later].join(', '))
-  // Postgres names one missing column at a time.
-  while (res.error) {
-    const named = laterNamed(res.error.message).filter((c) => later.includes(c))
-    if (!named.length) break
-    later = later.filter((c) => !named.includes(c))
-    res = await run([columns, ...later].join(', '))
-  }
-  return { data: (res.data as T[] | null) ?? null, error: res.error }
-}
-
-type Row = {
-  id: string
-  name: string
-  covers: string | null
-  website: string | null
-  hotline: string | null
-  alerts_url: string | null
-  status_url: string | null
-  status_dated: boolean
-  status: EruvStatus | null
-  status_words: string | null
-  status_posted_on: string | null
-  status_checked_at: string | null
-  status_error_at: string | null
-  status_error: string | null
-  status_email?: string | null
-  details?: Record<string, unknown> | null
-}
-type AdminRow = Row & {
-  updated_at?: string | null
-  line_url: string | null
-  active: boolean
-  line: EruvLineFile | null
-  line_read_at: string | null
-  line_error: string | null
-  line_leave_out: string[] | null
-  line_hide_points?: boolean | null
-  line_missing?: string[] | null
-  status_email_kept?: KeptEmail | null
+/** What the watches last read of a map line field. */
+type LineRead = {
+  file?: EruvLineFile | null
+  readAt?: string | null
+  error?: string | null
+  missing?: string[]
+  /** When the eruv's map last changed: a visitor's note from before it is
+   *  taken off (board G3). Absent on reads from before Nov 30. */
+  since?: string | null
 }
 
 /** Everything an admin sets and sees about one eruv. `rawLine` is the last
@@ -117,173 +95,266 @@ export type EruvMapSource = {
   lineMissing: string[]
   /** Why its last read failed, if it did. */
   lineError: string | null
-}
-type SourceRow = {
-  community_id: string
-  id: string
-  name: string
-  line_url: string
-  line: EruvLineFile | null
-  line_leave_out: string[] | null
-  line_hide_points?: boolean | null
-  line_missing?: string[] | null
-  line_error?: string | null
-}
-const fromSourceRow = (r: SourceRow): EruvMapSource => ({
-  communityId: r.community_id,
-  id: r.id,
-  name: r.name,
-  lineUrl: r.line_url,
-  rawLine: r.line,
-  lineLeaveOut: r.line_leave_out ?? [],
-  lineHidePoints: !!r.line_hide_points,
-  lineMissing: r.line_missing ?? [],
-  lineError: r.line_error ?? null,
-})
-
-function fromRow(r: Row): Eruv {
-  return {
-    id: r.id,
-    name: r.name,
-    covers: r.covers,
-    website: r.website,
-    hotline: r.hotline,
-    alertsUrl: r.alerts_url,
-    statusUrl: r.status_url,
-    statusDated: r.status_dated,
-    status: r.status,
-    statusWords: r.status_words,
-    statusPostedOn: r.status_posted_on,
-    statusCheckedAt: r.status_checked_at,
-    statusErrorAt: r.status_error_at,
-    statusError: r.status_error,
-    // Whether, never the address: that's an admin's.
-    statusEmailed: !!r.status_email,
-    ...(r.details && Object.keys(r.details).length > 0 && { details: r.details }),
-  }
+  /** Visitors' notes on it, approved (board G3), and when its map last
+   *  changed: a note from before that is taken off. */
+  lineNotes: MapNote[]
+  lineSince: string | null
 }
 
-function fromAdminRow(r: AdminRow): AdminEruv {
-  return {
-    ...fromRow(r),
-    lineUrl: r.line_url,
-    active: r.active,
-    rawLine: r.line,
-    lineReadAt: r.line_read_at,
-    lineError: r.line_error,
-    lineLeaveOut: r.line_leave_out ?? [],
-    lineHidePoints: !!r.line_hide_points,
-    lineMissing: r.line_missing ?? [],
-    statusEmail: r.status_email ?? null,
-    statusEmailKept: r.status_email_kept ?? null,
-    updatedAt: r.updated_at ?? null,
-  }
+/** The keys an eruv's own columns had, by the fields that hold them now. */
+const COLUMN_FIELDS = ['covers', 'website', 'hotline', 'alertsUrl'] as const
+const SITE_KEYS = new Set(SITE_STATE_KEYS)
+
+const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null)
+const obj = <T>(v: unknown): T | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : undefined)
+
+/** A page's status and map fields' keys, when it has either. */
+function eruvKeys(page: Pick<Page, 'fields' | 'kind'>): { status: string | null; map: string | null } | null {
+  const saved = Array.isArray(page.fields) ? page.fields : []
+  // An Eruv page whose fields were never saved (a new community's) has the
+  // ones it starts with (ERUV_FIELDS), Status and Map among them.
+  const fields = saved.length === 0 && page.kind === 'eruv' ? ERUV_FIELDS : saved
+  const status = statusFieldOf(fields)?.key ?? null
+  const map = mapLineFieldOf(fields)?.key ?? null
+  return status || map ? { status, map } : null
 }
 
-export function eruvTableMissing(message: string | undefined): boolean {
-  return schemaMissing('eruv', message)
+/** The pages whose listings are eruvs, with the keys of their two fields:
+ *  one community's, or every community's. */
+async function eruvPages(community?: string): Promise<(Page & { keys: { status: string | null; map: string | null } })[]> {
+  let q = getAdminClient().from('category').select('community_id, id, kind, fields')
+  if (community) q = q.eq('community_id', community)
+  const { data, error } = await q
+  if (error) throw new Error(`Failed to load the eruv pages: ${error.message}`)
+  return ((data ?? []) as Page[]).flatMap((p) => {
+    const keys = eruvKeys(p)
+    return keys ? [{ ...p, keys }] : []
+  })
 }
 
-/** A community's active eruvim, by name. `available` is false
- *  without migration 074. */
-export async function listEruvim(community: string): Promise<{ eruvim: Eruv[]; available: boolean }> {
-  const { data, error } = await selectWithLater<Row>(
-    (cols) => getAdminClient().from('eruv').select(cols).eq('community_id', community).eq('active', true).order('name'),
-    PUBLIC_COLUMNS,
-    ['status_email', DETAILS_COLUMN],
+type Found = { row: ListingRow; keys: { status: string | null; map: string | null } }
+
+/** Every eruv listing of `community` (or of every community), with its
+ *  page's keys. `approvedOnly` leaves out the hidden ones. */
+async function eruvListings(community: string | undefined, approvedOnly: boolean): Promise<Found[]> {
+  const statuses = approvedOnly ? ['approved'] : ['approved', 'archived']
+  // One community's: out of the read Places and every Watches job make,
+  // started beside the pages, so inside shareReads it is the same read
+  // (watchJobPlaces.test.ts).
+  const [pages, rows] = community
+    ? await Promise.all([eruvPages(community), listResourcesForAdmin(community) as Promise<ListingRow[]>])
+    : await eruvPages().then(async (pages) => [pages, pages.length ? await everyCommunitysListings(pages) : []] as const)
+  if (pages.length === 0) return []
+  return rows
+    .filter((row) => statuses.includes(row.status))
+    .flatMap((row) => {
+      const page = pages.find((p) => p.community_id === row.community_id && p.id === row.category)
+      return page ? [{ row, keys: page.keys }] : []
+    })
+    .sort((a, b) => a.row.name.localeCompare(b.row.name) || a.row.id.localeCompare(b.row.id))
+}
+
+/** Every community's listings in the eruv pages, for the daily map check. */
+async function everyCommunitysListings(pages: Page[]): Promise<ListingRow[]> {
+  const { data, error } = await readAll((from, to) =>
+    getAdminClient()
+      .from('resource')
+      .select('id, community_id, category, name, status, details, created_at, reviewed_at')
+      .in('category', [...new Set(pages.map((p) => p.id))])
+      .in('status', ['approved', 'archived'])
+      .order('id')
+      .range(from, to),
   )
-  if (error) {
-    if (eruvTableMissing(error.message)) return { eruvim: [], available: false }
-    throw new Error(`Failed to load eruvim: ${error.message}`)
+  if (error) throw new Error(`Failed to load eruvim: ${error.message}`)
+  return (data ?? []) as ListingRow[]
+}
+
+function readings(f: Found) {
+  const d = f.row.details ?? {}
+  const status = f.keys.status ? readEruvStatus(d[f.keys.status]) : null
+  const map = f.keys.map ? readMapLine(d[f.keys.map]) : null
+  const sRead = (f.keys.status && obj<Record<string, StatusRead>>(d.eruvRead)?.[f.keys.status]) || {}
+  const lRead = (f.keys.map && obj<Record<string, LineRead>>(d.lineRead)?.[f.keys.map]) || {}
+  return { d, status, map, sRead, lRead }
+}
+
+/** The listing's details that are its page's own fields: not the four an
+ *  eruv always had, not its status or map, not the site's own keys. */
+function ownDetails(f: Found): Details | undefined {
+  const skip = new Set<string>([...COLUMN_FIELDS, ...(f.keys.status ? [f.keys.status] : []), ...(f.keys.map ? [f.keys.map] : [])])
+  const own = Object.fromEntries(Object.entries(f.row.details ?? {}).filter(([k]) => !skip.has(k) && !SITE_KEYS.has(k)))
+  return Object.keys(own).length > 0 ? own : undefined
+}
+
+function fromListing(f: Found): Eruv {
+  const { d, status, sRead } = readings(f)
+  const details = ownDetails(f)
+  return {
+    id: f.row.id,
+    name: f.row.name,
+    covers: str(d.covers),
+    website: str(d.website),
+    hotline: str(d.hotline),
+    alertsUrl: str(d.alertsUrl),
+    statusUrl: status?.page ?? null,
+    statusDated: !!status?.dated,
+    status: sRead.status ?? null,
+    statusWords: sRead.words ?? null,
+    statusPostedOn: sRead.postedOn ?? null,
+    statusCheckedAt: sRead.checkedAt ?? null,
+    statusErrorAt: sRead.errorAt ?? null,
+    statusError: sRead.error ?? null,
+    // A visitor's approved word, until the eruv posts something new.
+    ...(status?.said && (!sRead.since || status.said.at > sRead.since) && { statusSaid: status.said }),
+    // Whether, never the address: that's an admin's.
+    statusEmailed: !status?.page && !!status?.email,
+    ...(str(d.legacyId) && { legacyId: str(d.legacyId)! }),
+    ...(details && { details }),
   }
-  return { eruvim: ((data ?? []) as Row[]).map(fromRow), available: true }
+}
+
+const latest = (...at: (string | null | undefined)[]) => at.filter((x): x is string => !!x).sort().pop() ?? null
+
+function fromAdminListing(f: Found): AdminEruv {
+  const { status, map, sRead, lRead } = readings(f)
+  return {
+    ...fromListing(f),
+    lineUrl: map?.url ?? null,
+    active: f.row.status === 'approved',
+    rawLine: lRead.file ?? null,
+    lineReadAt: lRead.readAt ?? null,
+    lineError: lRead.error ?? null,
+    lineLeaveOut: map?.leaveOut ?? [],
+    lineHidePoints: !!map?.hidePoints,
+    lineMissing: lRead.missing ?? [],
+    statusEmail: status?.page ? null : (status?.email ?? null),
+    statusEmailKept: sRead.emailKept ?? null,
+    updatedAt: latest(f.row.reviewed_at, sRead.checkedAt, sRead.errorAt),
+  }
+}
+
+/** A community's eruvim on the site, by name. `available` is false when
+ *  it has no page with a status or map field. */
+export async function listEruvim(community: string): Promise<{ eruvim: Eruv[]; available: boolean }> {
+  const found = await eruvListings(community, true)
+  return { eruvim: found.map(fromListing), available: found.length > 0 || (await eruvPages(community)).length > 0 }
 }
 
 /** Every eruv of a community, hidden ones too, for its admin tab. */
 export async function listEruvimForAdmin(community: string): Promise<{ eruvim: AdminEruv[]; available: boolean }> {
-  const { data, error } = await selectWithLater<AdminRow>((cols) => getAdminClient().from('eruv').select(cols).eq('community_id', community).order('name'), ADMIN_COLUMNS, [
-    ...LATER_COLUMNS,
-    DETAILS_COLUMN,
-  ])
-  if (error) {
-    if (eruvTableMissing(error.message)) return { eruvim: [], available: false }
-    throw new Error(`Failed to load eruvim: ${error.message}`)
-  }
-  return { eruvim: ((data ?? []) as AdminRow[]).map(fromAdminRow), available: true }
+  const found = await eruvListings(community, false)
+  return { eruvim: found.map(fromAdminListing), available: found.length > 0 || (await eruvPages(community)).length > 0 }
 }
 
-/** The active eruvim that publish a map: one community's, for its map, or
- *  every community's, for the daily check. */
+/** The eruvim on the site that publish a map: one community's, for its map,
+ *  or every community's, for the daily check. */
 export async function listEruvMapSources(community?: string): Promise<EruvMapSource[]> {
-  const { data, error } = await selectWithLater<SourceRow>((cols) => {
-    const q = getAdminClient().from('eruv').select(cols).eq('active', true).not('line_url', 'is', null)
-    return (community ? q.eq('community_id', community) : q).order('name')
-  }, SOURCE_COLUMNS)
-  if (error) {
-    if (eruvTableMissing(error.message)) return []
-    throw new Error(`Failed to load the eruv maps: ${error.message}`)
-  }
-  return ((data ?? []) as SourceRow[]).map(fromSourceRow)
+  return (await eruvListings(community, true)).flatMap((f) => {
+    const e = fromAdminListing(f)
+    return e.lineUrl
+      ? [
+          {
+            communityId: f.row.community_id,
+            id: e.id,
+            name: e.name,
+            lineUrl: e.lineUrl,
+            rawLine: e.rawLine,
+            lineLeaveOut: e.lineLeaveOut,
+            lineHidePoints: e.lineHidePoints,
+            lineMissing: e.lineMissing,
+            lineError: e.lineError,
+            lineNotes: readings(f).map?.notes ?? [],
+            lineSince: readings(f).lRead.since ?? null,
+          },
+        ]
+      : []
+  })
 }
 
 /** A short fingerprint of what an admin chose about a community's maps:
  *  which eruvim show, where each map is, what's left out, markers hidden.
  *  /api/eruv/maps is kept at the CDN for an hour, so the maps are asked for
  *  under this (Oct 15: a change in the admin was still the old one on the
- *  map). An admin's change is a new address, read
- *  fresh; nothing else is. Not the eruv's own map changing: the nightly read
- *  and then the hour. Null when it can't be read; the maps are then asked for as before. */
+ *  map). An admin's change is a new address, read fresh; nothing else is.
+ *  Not the eruv's own map changing: the nightly read and then the hour.
+ *  Null when it can't be read; the maps are then asked for as before. */
 export async function eruvMapsVersion(community: string): Promise<string | null> {
-  const { data, error } = await selectWithLater<Record<string, unknown>>(
-    (cols) => getAdminClient().from('eruv').select(cols).eq('community_id', community).order('id'),
-    'id, active, line_url, line_leave_out',
-  )
-  if (error || !data) return null
-  return createHash('sha1').update(JSON.stringify(data)).digest('hex').slice(0, 12)
+  try {
+    const found = await eruvListings(community, false)
+    const chosen = found
+      .map((f) => ({ id: f.row.id, active: f.row.status === 'approved', map: readings(f).map }))
+      .sort((a, b) => a.id.localeCompare(b.id))
+    return createHash('sha1').update(JSON.stringify(chosen)).digest('hex').slice(0, 12)
+  } catch {
+    return null
+  }
+}
+
+/** One eruv listing by its id, or the id it had in the table. */
+async function eruvById(community: string, id: string): Promise<Found | null> {
+  const found = await eruvListings(community, false)
+  return found.find((f) => f.row.id === id) ?? found.find((f) => str(f.row.details?.legacyId) === id) ?? null
+}
+
+/** Changes the listing's details from what `edit` makes of them, through
+ *  the site's one writer of its keys. */
+async function patchEruv(community: string, id: string, edit: (f: Found) => Details, columns?: { name?: string }): Promise<Found> {
+  const f = await eruvById(community, id)
+  if (!f) throw new Error(`No eruv ${id} in ${community}`)
+  const before = f.row.details ?? {}
+  const after = edit(f)
+  const ok = await patchListing(community, f.row.id, before, after, columns ? { columns } : {})
+  if (!ok) throw new Error(`The eruv ${id} is gone`)
+  return f
+}
+
+const withStatusRead = (f: Found, d: Details, change: (r: StatusRead) => StatusRead): Details => {
+  if (!f.keys.status) throw new Error(`${f.row.name} has no status field`)
+  const all = obj<Record<string, StatusRead>>(d.eruvRead) ?? {}
+  return { ...d, eruvRead: { ...all, [f.keys.status]: change(all[f.keys.status] ?? {}) } }
+}
+const withLineRead = (f: Found, d: Details, change: (r: LineRead) => LineRead): Details => {
+  if (!f.keys.map) throw new Error(`${f.row.name} has no map field`)
+  const all = obj<Record<string, LineRead>>(d.lineRead) ?? {}
+  return { ...d, lineRead: { ...all, [f.keys.map]: change(all[f.keys.map] ?? {}) } }
 }
 
 export type StatusWrite =
   | { ok: true; status: EruvStatus; words: string | null; postedOn: string | null; at: string }
   | { ok: false; error: string; at: string }
 
-function statusPatch(read: StatusWrite): Record<string, unknown> {
-  return read.ok
-    ? { status: read.status, status_words: read.words, status_posted_on: read.postedOn, status_checked_at: read.at, status_error: null, updated_at: read.at }
-    : { status_error_at: read.at, status_error: read.error.slice(0, 300), updated_at: read.at }
-}
+/** A read: what it said, or why it couldn't be read. A failed read keeps
+ *  the last status, so the page can say when it was last read properly. */
+const statusChange = (read: StatusWrite) => (r: StatusRead): StatusRead =>
+  read.ok
+    ? {
+        ...r,
+        status: read.status,
+        words: read.words,
+        postedOn: read.postedOn,
+        checkedAt: read.at,
+        error: null,
+        since: r.status === read.status && (r.words ?? null) === read.words && (r.postedOn ?? null) === read.postedOn ? (r.since ?? null) : read.at,
+      }
+    : { ...r, errorAt: read.at, error: read.error.slice(0, 300) }
 
-/** Records one read of an eruv's page: what it said, or why it couldn't
- *  be read. A failed read keeps the last status, so the page can say
- *  when it was last read properly. */
+/** Records one read of an eruv's page. */
 export async function saveStatusRead(community: string, id: string, read: StatusWrite): Promise<void> {
-  const patch = statusPatch(read)
-  const { error } = await getAdminClient().from('eruv').update(patch).eq('community_id', community).eq('id', id)
-  if (error) throw new Error(`Failed to save the eruv status: ${error.message}`)
+  await patchEruv(community, id, (f) => withStatusRead(f, f.row.details ?? {}, statusChange(read)))
 }
 
-/** The active eruvim whose status comes by email, by the address it comes
- *  from: for the Gmail script, and to find the eruv an email is from. An
- *  eruv with a status page is read from its page, never its emails. Empty
- *  without migration 084. */
+/** The eruvim on the site whose status comes by email, by the address it
+ *  comes from: to find the eruv an email is from. An eruv with a status
+ *  page is read from its page, never its emails. */
 export async function listEmailedEruvim(community: string): Promise<AdminEruv[]> {
-  const { data, error } = await selectWithLater<AdminRow>(
-    (cols) => getAdminClient().from('eruv').select(cols).eq('community_id', community).eq('active', true).is('status_url', null).not('status_email', 'is', null),
-    ADMIN_COLUMNS,
-  )
-  if (error) {
-    if (eruvTableMissing(error.message) || laterNamed(error.message).includes('status_email')) return []
-    throw new Error(`Failed to load the eruvim: ${error.message}`)
-  }
-  return ((data ?? []) as AdminRow[]).map(fromAdminRow).filter((e) => e.statusEmail)
+  return (await eruvListings(community, true)).map(fromAdminListing).filter((e) => e.statusEmail && !e.statusUrl)
 }
 
 /** Records one email from an eruv: its status, or why it couldn't be read
  *  (`read`, as a page read), and the email kept for an admin when it
  *  couldn't (`kept`; null clears the one kept before). */
 export async function saveEmailRead(community: string, id: string, read: StatusWrite | null, kept: KeptEmail | null): Promise<void> {
-  const patch = { ...(read ? statusPatch(read) : { updated_at: new Date().toISOString() }), status_email_kept: kept }
-  const { error } = await getAdminClient().from('eruv').update(patch).eq('community_id', community).eq('id', id)
-  if (error) throw new Error(`Failed to save the eruv status: ${error.message}`)
+  await patchEruv(community, id, (f) => withStatusRead(f, f.row.details ?? {}, (r) => ({ ...(read ? statusChange(read)(r) : r), emailKept: kept })))
 }
 
 /** Records one read of an eruv's map: a new copy when it changed (kept for
@@ -293,15 +364,16 @@ export async function saveLineRead(
   id: string,
   read: { ok: true; file: EruvLineFile | null; at: string } | { ok: false; error: string; at: string },
 ): Promise<void> {
-  const patch = read.ok ? { ...(read.file ? { line: read.file } : {}), line_read_at: read.at, line_error: null } : { line_read_at: read.at, line_error: read.error.slice(0, 300) }
-  const { error } = await getAdminClient().from('eruv').update(patch).eq('community_id', community).eq('id', id)
-  if (error) throw new Error(`Failed to save the eruv map: ${error.message}`)
+  await patchEruv(community, id, (f) =>
+    withLineRead(f, f.row.details ?? {}, (r) =>
+      read.ok ? { ...r, ...(read.file ? { file: read.file, since: read.at } : {}), readAt: read.at, error: null } : { ...r, readAt: read.at, error: read.error.slice(0, 300) },
+    ),
+  )
 }
 
 /** The left-out names an eruv's map no longer has, as told to the admins. */
 export async function saveLineMissing(community: string, id: string, missing: string[]): Promise<void> {
-  const { error } = await getAdminClient().from('eruv').update({ line_missing: missing }).eq('community_id', community).eq('id', id)
-  if (error && !laterNamed(error.message).includes('line_missing')) throw new Error(`Failed to save the eruv map: ${error.message}`)
+  await patchEruv(community, id, (f) => withLineRead(f, f.row.details ?? {}, (r) => ({ ...r, missing })))
 }
 
 /** The fields an admin edits, by their names in AdminEruv. */
@@ -314,61 +386,93 @@ export type EruvEdit = Partial<
   /** The page's own fields' values, all of them (eruvFields.ts). */
   details?: Record<string, unknown>
 }
-const EDIT_COLUMN: Record<keyof EruvEdit, string> = {
-  name: 'name',
-  covers: 'covers',
-  website: 'website',
-  hotline: 'hotline',
-  alertsUrl: 'alerts_url',
-  statusUrl: 'status_url',
-  statusDated: 'status_dated',
-  statusEmail: 'status_email',
-  lineUrl: 'line_url',
-  active: 'active',
-  lineLeaveOut: 'line_leave_out',
-  lineHidePoints: 'line_hide_points',
-  details: DETAILS_COLUMN,
-}
 
-const unset = (v: unknown) =>
-  v == null || v === false || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v as object).length === 0)
-
-function editColumns(edit: EruvEdit): Record<string, unknown> {
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(edit)) if (k in EDIT_COLUMN) out[EDIT_COLUMN[k as keyof EruvEdit]] = v
-  return out
+/** What `edit` makes of an eruv's details. `keys` are its page's fields. */
+export function editedDetails(before: Details, keys: { status: string | null; map: string | null }, edit: EruvEdit): Details {
+  const next: Details = { ...before }
+  if (edit.details) {
+    // All of the page's own fields: one not sent is one emptied.
+    for (const k of Object.keys(next)) if (!(COLUMN_FIELDS as readonly string[]).includes(k) && k !== keys.status && k !== keys.map && !SITE_KEYS.has(k)) delete next[k]
+    Object.assign(next, edit.details)
+  }
+  for (const k of COLUMN_FIELDS) {
+    if (!(k in edit)) continue
+    const v = edit[k]
+    if (v) next[k] = v
+    else delete next[k]
+  }
+  if (keys.status && ('statusUrl' in edit || 'statusEmail' in edit || 'statusDated' in edit)) {
+    const was = readEruvStatus(before[keys.status])
+    const page = 'statusUrl' in edit ? edit.statusUrl : was?.page
+    const email = 'statusEmail' in edit ? edit.statusEmail : was?.email
+    const dated = 'statusDated' in edit ? edit.statusDated : was?.dated
+    const value: EruvStatusValue = { ...(page && { page }), ...(!page && email && { email }), ...(page && dated && { dated: true }), ...(was?.said && { said: was.said }) }
+    if (value.page || value.email || value.said) next[keys.status] = value
+    else delete next[keys.status]
+  }
+  if (keys.map && ('lineUrl' in edit || 'lineLeaveOut' in edit || 'lineHidePoints' in edit)) {
+    const was = readMapLine(before[keys.map])
+    const url = 'lineUrl' in edit ? edit.lineUrl : was?.url
+    const leaveOut = 'lineLeaveOut' in edit ? edit.lineLeaveOut : was?.leaveOut
+    const hidePoints = 'lineHidePoints' in edit ? edit.lineHidePoints : was?.hidePoints
+    const value: MapLineValue | null = url ? { url, ...(leaveOut?.length && { leaveOut }), ...(hidePoints && { hidePoints: true }), ...(was?.notes && { notes: was.notes }) } : null
+    if (value) next[keys.map] = value
+    else delete next[keys.map]
+  }
+  return next
 }
 
 /** Saves an admin's edit. A new status page or map address starts afresh:
  *  the old reading was of the old page (readingsToReset). */
 export async function updateEruv(community: string, id: string, edit: EruvEdit, stored: { statusUrl: string | null; lineUrl: string | null }): Promise<void> {
-  const cols = editColumns(edit)
   const reset = readingsToReset(edit, stored)
-  if (reset.status) Object.assign(cols, { status: null, status_words: null, status_posted_on: null, status_checked_at: null, status_error_at: null, status_error: null })
-  if (reset.line) Object.assign(cols, { line: null, line_read_at: null, line_error: null, line_missing: [] })
-  const save = (patch: Record<string, unknown>) =>
-    getAdminClient()
-      .from('eruv')
-      .update({ ...patch, updated_at: new Date().toISOString() })
+  const f = await patchEruv(
+    community,
+    id,
+    (f) => {
+      let next = editedDetails(f.row.details ?? {}, f.keys, edit)
+      if (reset.status && f.keys.status) next = withStatusRead(f, next, () => ({}))
+      if (reset.line && f.keys.map) next = withLineRead(f, next, () => ({}))
+      return next
+    },
+    edit.name ? { name: edit.name } : undefined,
+  )
+  if ('active' in edit) {
+    const { error } = await getAdminClient()
+      .from('resource')
+      .update({ status: edit.active ? 'approved' : 'archived' })
       .eq('community_id', community)
-      .eq('id', id)
-  // Before a later migration, its columns are left out, but only where they
-  // say nothing: an admin's hidden markers aren't dropped without
-  // a word, the save fails instead.
-  let patch = cols
-  let { error } = await save(patch)
-  while (error) {
-    const named = laterNamed(error.message).filter((c) => c in patch && unset(patch[c]))
-    if (!named.length) break
-    patch = Object.fromEntries(Object.entries(patch).filter(([k]) => !named.includes(k)))
-    ;({ error } = await save(patch))
+      .eq('id', f.row.id)
+    if (error) throw new Error(`Failed to save the eruv: ${error.message}`)
   }
-  if (error) throw new Error(`Failed to save the eruv: ${error.message}`)
 }
 
-/** Adds an eruv. False when the community already has one by that id. */
+/** A listing's id made from the community and an eruv's short id: the
+ *  same every time, as scripts/eruvListing.mjs makes it (eruvStore.test.ts
+ *  holds the two together). */
+export function eruvListingId(community: string, shortId: string): string {
+  const h = createHash('sha1').update(`eruv:${community}:${shortId}`).digest('hex')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
+/** Adds an eruv to the community's Eruv page. False when it already has
+ *  one by that short id, or has no page to add it to. */
 export async function addEruv(community: string, id: string, edit: EruvEdit & { name: string }): Promise<boolean> {
-  const { error } = await getAdminClient().from('eruv').insert({ community_id: community, id, ...editColumns(edit) })
+  const pages = await eruvPages(community)
+  const page = pages.find((p) => p.kind === 'eruv') ?? pages[0]
+  if (!page) return false
+  const details = { ...editedDetails({}, page.keys, edit), legacyId: id }
+  const { error } = await getAdminClient()
+    .from('resource')
+    .insert({
+      id: eruvListingId(community, id),
+      community_id: community,
+      category: page.id,
+      name: edit.name,
+      details,
+      status: edit.active === false ? 'archived' : 'approved',
+      reviewed_at: new Date().toISOString(),
+    })
   if (error) {
     if (/duplicate key|unique/i.test(error.message)) return false
     throw new Error(`Failed to add the eruv: ${error.message}`)
@@ -376,7 +480,10 @@ export async function addEruv(community: string, id: string, edit: EruvEdit & { 
   return true
 }
 
+/** Takes an eruv off the site: archived, as any listing removed is. */
 export async function removeEruv(community: string, id: string): Promise<void> {
-  const { error } = await getAdminClient().from('eruv').delete().eq('community_id', community).eq('id', id)
+  const f = await eruvById(community, id)
+  if (!f) return
+  const { error } = await getAdminClient().from('resource').update({ status: 'archived' }).eq('community_id', community).eq('id', f.row.id)
   if (error) throw new Error(`Failed to remove the eruv: ${error.message}`)
 }

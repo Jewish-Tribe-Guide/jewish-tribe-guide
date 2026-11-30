@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { ERUV_FIELDS, eruvPageOwnFields, eruvValues, fullestEruv, ownEruvFields, readEruvDetails, withEruvFields } from './eruvFields'
+import { ERUV_FIELDS, eruvValues, fullestEruv, ownEruvFields, readEruvDetails, withEruvFields } from './eruvFields'
 
 // Nov 9: the Eruv page has Fields like every page. Never saved, it has the
 // four rows an eruv always had; a field an admin makes is kept in the
@@ -10,9 +10,9 @@ const page = (over: Partial<CategoryConfig> = {}): CategoryConfig => ({ id: 'eru
 const certified = { key: 'certifiedBy', label: 'Certified by', type: 'text' as const }
 
 describe('withEruvFields', () => {
-  it('a page never saved has the four rows, Where it goes in a box of its own, and no address or phone', () => {
+  it('a page never saved has the four rows and its Status and Map, Where it goes in a box of its own, and no address or phone', () => {
     const shown = withEruvFields(page({ hasAddress: true, hasPhone: true }))
-    expect(shown.detailFields.map((f) => f.key)).toEqual(['covers', 'website', 'hotline', 'alertsUrl'])
+    expect(shown.detailFields.map((f) => f.key)).toEqual(['eruvStatus', 'covers', 'website', 'hotline', 'alertsUrl', 'eruvMap'])
     expect(shown.listingParts).toEqual({ boxes: [{ title: 'Where it goes', fields: ['covers'] }] })
     expect(shown).toMatchObject({ hasAddress: false, hasPhone: false })
   })
@@ -33,13 +33,6 @@ describe('the page’s own fields', () => {
   it('are the ones that aren’t an eruv’s columns, of a kind an eruv takes, and not hidden', () => {
     const fields = [...ERUV_FIELDS, certified, { key: 'photo', label: 'Photo', type: 'image' as const }, { key: 'old', label: 'Old', type: 'text' as const, renderAs: 'hidden' as const }]
     expect(ownEruvFields(fields)).toEqual([certified])
-  })
-
-  it('come from a community’s Eruv page, and are none without one', () => {
-    expect(eruvPageOwnFields([page({ kind: 'listing', detailFields: [certified] }), page({ detailFields: [certified] })])).toEqual([certified])
-    expect(eruvPageOwnFields([page({ kind: 'listing', detailFields: [certified] })])).toEqual([])
-    // Never saved: the four rows, none its own.
-    expect(eruvPageOwnFields([page()])).toEqual([])
   })
 })
 

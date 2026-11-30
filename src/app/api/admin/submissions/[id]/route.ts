@@ -1,5 +1,4 @@
 import { reportServerError } from '@/lib/serverError'
-import { readEruvNowById } from '@/lib/eruvReadNow'
 import { runWalkRoutesAfterChange } from '@/lib/walkRouteJob'
 import { revalidateTag } from 'next/cache'
 import { after, type NextRequest } from 'next/server'
@@ -106,13 +105,6 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
     ])
   })
 
-  // A new eruv, approved: its status page and map read now, not at their
-  // next turn (Fridays, for its status). Best-effort, as the emails are.
-  if (decision === 'approved' && submission.target_type === 'eruv' && submission.operation === 'create') {
-    const id = (submission.payload as { eruvId?: string }).eruvId
-    if (id) after(() => readEruvNowById(community.slug, community.timezone, id).catch((err) => reportServerError('[admin/submissions/:id] Reading the new eruv failed:', err)))
-  }
-
   // Notify category subscribers (see SubscribeSection.tsx / subscriberStore.ts)
   // — a new listing they picked, or one closing. Best-effort, scheduled with
   // after() same as the decision/review emails above; a lookup or send
@@ -170,15 +162,14 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
   // approved, and the sync's hours and phone follow it. Never allowed to fail
   // the approval, which has already happened: Google unreachable only means
   // tonight's run picks it up.
-  // Not an eruv suggestion: an eruv has no Google place.
-  if (decision === 'approved' && submission.operation !== 'delete' && submission.target_type !== 'eruv') {
+  if (decision === 'approved' && submission.operation !== 'delete') {
     const listingId = submission.target_id ?? ''
     after(() => syncApprovedListing(community.slug, listingId))
   }
 
   // A new or moved listing's walks along the streets, now rather than
   // tonight (walkRouteJob.ts); after the response, so the admin isn't kept.
-  if (decision === 'approved' && submission.target_type !== 'eruv') after(() => runWalkRoutesAfterChange(community.slug))
+  if (decision === 'approved') after(() => runWalkRoutesAfterChange(community.slug))
   return Response.json({ ok: true, submission })
 })
 

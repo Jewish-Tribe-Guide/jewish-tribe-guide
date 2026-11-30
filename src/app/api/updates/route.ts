@@ -32,7 +32,6 @@ export async function POST(request: Request) {
     const byId = new Map(live.map((l) => [l.id, l]))
     const hrefOf = (s: SubmissionState): string | null => {
       if (!s.target_id) return null
-      if (s.target_type === 'eruv') return routes.eruv(community.slug, s.target_id)
       const l = s.target_type === 'listing' ? byId.get(s.target_id) : undefined
       return l ? routes.listing(community.slug, l.category, listingSlug(l)) : null
     }
