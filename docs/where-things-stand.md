@@ -212,15 +212,13 @@ old number can still be looked up. When an item is done, move it to
        `newEruv.ts`, the eruv's own submissions (`/api/submissions`
        refuses `targetType: 'eruv'`) and every reader of them (the queue
        card, approval, the emails, To do) are gone.
-       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`. Live
-       dry run Nov 30: the same five eruvs, Status and Map added to the
-       Eruv page. Order for live: migration 123, then the copy just
-       before this merges (old code shows the copies twice for those
-       minutes; copied after, live would show no eruvs until it ran).
-       **Migration 123** (`supabase/migrations/20240101000123_eruv_readings_are_site_state.sql`)
-       must run on dev and live before the live copy, so an edit can't
-       overwrite what the watches read. Dropping the eruv and
-       eruv_suggestion tables is its own yes, after.
+       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`.
+       **Live since Nov 30**: migration 123 ran on dev and live, PR 480
+       merged, then the copy wrote the five eruvs as listings (the merge
+       landed first, so live showed no eruvs for those minutes). Checked
+       on phillyjewishguide.com: the Eruv page lists all five in its
+       server markup, each with its status, and draws their lines.
+       Dropping the eruv and eruv_suggestion tables is its own yes, next.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.
