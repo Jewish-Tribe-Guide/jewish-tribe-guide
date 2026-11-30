@@ -132,8 +132,16 @@ old number can still be looked up. When an item is done, move it to
        still find it); the site and the watches read and write the
        listings (`src/lib/eruvStore.ts`, readings in the site's own
        keys `eruvRead` and `lineRead`). Copied on dev Nov 29. Left:
-       eruv edits through the ordinary queue and editor (the eruv-only
-       suggestion route and admin eruv screen go), then the live copy.
+       the eruv's screens become the ordinary listing ones (the
+       visitor's listing and Suggest an edit, the admin's place screen,
+       the queue), which is what lets the Eruv page take any kind of
+       field (it's limited to simple ones, `ERUV_FIELD_TYPES`, because
+       its own screens draw only those). It changes how an eruv looks
+       to visitors, so it waits on the user seeing it first. Live
+       dry run Nov 30: the same five eruvs, Status and Map added to the
+       Eruv page. Order for live: migration 123, then the copy just
+       before this merges (old code shows the copies twice for those
+       minutes; copied after, live would show no eruvs until it ran).
        **Migration 123** (`supabase/migrations/20240101000123_eruv_readings_are_site_state.sql`)
        must run on dev and live before the live copy, so an edit can't
        overwrite what the watches read. Dropping the eruv and

@@ -36,6 +36,10 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: db.serviceRoleKey,
   NEXT_PUBLIC_SUPABASE_STORAGE_URL: seedStorageUrl(),
   E2E_SEEDED: '1',
+  // Cloudflare's always-pass key, as ci.yml builds with. .env.local's real
+  // one never passes in a headless browser, so a test that sends (tell-us's
+  // Sent) waited on it forever, locally only (Nov 30).
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
 }
 const result = spawnSync('npx', ['playwright', 'test', ...process.argv.slice(2)], { stdio: 'inherit', env })
 process.exit(result.status ?? 1)

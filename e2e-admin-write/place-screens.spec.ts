@@ -30,7 +30,8 @@ const run = randomUUID().slice(0, 8)
 const categoryId = `e2e-screens-${run}`
 const name = `E2E Screens ${run}`
 const newName = `${name} New`
-const eruvId = `e2e-screens-${run}`
+// An eruv is a listing in the seed's Eruv page (Nov 30, tracker 110).
+const eruvId = randomUUID()
 const eruvName = `E2E Screens Eruv ${run}`
 const minyanim = [{ id: 'm1', tefillah: 'shacharis', days: ['mon', 'tue'], time: '7:00am' }]
 const submissions: string[] = []
@@ -55,7 +56,7 @@ test.beforeAll(async () => {
     .single()
   if (place.error) throw new Error(`Could not seed the listing: ${place.error.message}`)
   placeId = place.data.id
-  const eruv = await s.from('eruv').insert({ community_id: TEST_COMMUNITY, id: eruvId, name: eruvName, active: true })
+  const eruv = await s.from('resource').insert({ community_id: TEST_COMMUNITY, id: eruvId, category: 'eruv-information', name: eruvName, details: {}, status: 'approved' })
   if (eruv.error) throw new Error(`Could not seed the eruv: ${eruv.error.message}`)
   const pending = { community_id: TEST_COMMUNITY, target_type: 'listing', note: null, status: 'pending', submitted_by: { name: 'e2e-admin-write suite' } }
   const sent = await s
@@ -74,7 +75,7 @@ test.afterAll(async () => {
   if (submissions.length) await s.from('submission').delete().in('id', submissions)
   await s.from('resource').delete().eq('community_id', TEST_COMMUNITY).eq('category', categoryId)
   await s.from('category').delete().eq('community_id', TEST_COMMUNITY).eq('id', categoryId)
-  await s.from('eruv').delete().eq('community_id', TEST_COMMUNITY).eq('id', eruvId)
+  await s.from('resource').delete().eq('id', eruvId)
 })
 
 type Screen = { shows: Locator; open?: () => Promise<void>; close?: () => Promise<void> }
