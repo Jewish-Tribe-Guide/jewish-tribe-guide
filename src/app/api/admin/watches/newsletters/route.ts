@@ -1,68 +1,22 @@
 import { reportServerError } from '@/lib/serverError'
 import { adminRead } from '@/lib/adminRoute'
-import { listCategories } from '@/lib/categoryStore'
 import { listWatches } from '@/lib/watchStore'
 import { loadListings } from '@/lib/listingReads'
-import { listApprovedResources } from '@/lib/resourceStore'
 import { newsletterLines } from '@/lib/nightKinds'
-import { askGmail, readWebAppLink } from '@/lib/gmailNow'
-import { getNewsletterSetup, saveNewsletterWebApp } from '@/lib/newsletterSetupStore'
-import { fillNewsletterScript, readNewsletterScript } from '@/lib/newsletterScript'
-import { siteUrl } from '@/lib/siteUrl'
 
-// GET /api/admin/watches/newsletters — the Newsletters page (admin drawing
-// 18): whether the Gmail script is running, the script to set it up with
-// (this community's own key filled in, newsletterSetupStore.ts), and the
-// shul newsletters it reads, with the places one can be linked to. Admin
-// only: the script carries the key.
+// GET /api/admin/watches/newsletters — the shuls' and eruvs' emails the
+// site reads, each with its sender and the place it's linked to. A place's
+// own page reads it for an email waiting to be linked (useWeekEmails.ts).
+// The page that also set up the guide's Gmail script went on Nov 29.
 //
 // Adding a newsletter, linking a sender to its shul or skipping one is
 // POST /api/admin/watches, as from a place's own page.
-export const GET = adminRead(async (request: Request, { community }) => {
+export const GET = adminRead(async (_request: Request, { community }) => {
   try {
-    const [setup, { watches }, info, places, categories] = await Promise.all([
-      getNewsletterSetup(community.slug),
-      listWatches(community.slug),
-      loadListings([community.slug]),
-      listApprovedResources(community.slug),
-      listCategories(community.slug),
-    ])
-    const label = new Map(categories.map((c) => [c.id, c.label]))
-    return Response.json(
-      {
-        ok: true,
-        // Without migration 090 there's no key to hand out.
-        available: !!setup,
-        script: setup && fillNewsletterScript(readNewsletterScript(), { site: siteUrl(), community: community.slug, key: setup.key }),
-        checkedAt: setup?.checkedAt ?? null,
-        account: setup?.account ?? null,
-        readNow: !!setup?.webAppUrl,
-        newsletters: newsletterLines(watches, info),
-        places: places.map((p) => ({ id: p.id, name: p.name, categoryLabel: label.get(p.category) ?? p.category })).sort((a, b) => a.name.localeCompare(b.name)),
-      },
-      { headers: { 'Cache-Control': 'no-store' } },
-    )
+    const [{ watches }, info] = await Promise.all([listWatches(community.slug), loadListings([community.slug])])
+    return Response.json({ ok: true, newsletters: newsletterLines(watches, info) }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (err) {
     reportServerError('[admin/watches/newsletters] GET failed:', err)
     return Response.json({ ok: false, errors: ['Could not load the newsletters.'] }, { status: 502 })
-  }
-})
-
-// POST { url } — Copy the Web app URL: tried at once, kept only if it answers with
-// this community's key (SetupBad14).
-export const POST = adminRead(async (request: Request, { community }) => {
-  const body = (await request.json().catch(() => null)) as { url?: unknown } | null
-  const link = readWebAppLink(body?.url)
-  if (!link) return Response.json({ ok: false, errors: ['That isn’t its web app link. It ends in /exec.'] }, { status: 400 })
-  try {
-    const setup = await getNewsletterSetup(community.slug)
-    if (!setup) return Response.json({ ok: false, errors: ['Newsletters can’t be set up here yet.'] }, { status: 503 })
-    const answer = await askGmail(link, setup.key)
-    if (!answer.ok) return Response.json({ ok: false, errors: ['That link didn’t answer. Check access is set to Anyone.'] }, { status: 400 })
-    if (!(await saveNewsletterWebApp(community.slug, link))) return Response.json({ ok: false, errors: ['Read now can’t be turned on here yet.'] }, { status: 503 })
-    return Response.json({ ok: true })
-  } catch (err) {
-    reportServerError('[admin/watches/newsletters] POST failed:', err)
-    return Response.json({ ok: false, errors: ['Could not save that.'] }, { status: 502 })
   }
 })

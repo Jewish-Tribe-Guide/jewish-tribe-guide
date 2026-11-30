@@ -155,6 +155,14 @@ describe('DELETE /api/admin/team', () => {
     expect(m.removeCommunityAdminEmail).not.toHaveBeenCalled()
   })
 
+  it('says so, as a refusal, when it would leave no admin', async () => {
+    const { NeedsAnAdminError } = await import('@/lib/needsAnAdmin')
+    m.removeCommunityAdminEmail.mockRejectedValue(new NeedsAnAdminError())
+    const res = await DELETE(req('DELETE', { email: 'other@x.co' }))
+    expect(res.status).toBe(400)
+    expect(await res.json()).toMatchObject({ errors: ['A community needs at least one admin.'] })
+  })
+
   it('502s when removing fails', async () => {
     m.removeCommunityAdminEmail.mockRejectedValue(new Error('boom'))
     expect((await DELETE(req('DELETE', { email: 'other@x.co' }))).status).toBe(502)

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { listCategories } from '@/lib/categoryStore'
 import { listPublishedForms } from '@/lib/formStore'
 import { listApprovedResources } from '@/lib/resourceStore'
+import { hospitalChoices } from '@/lib/hospitalChoices'
 import { listCommunities } from '@/lib/communityStore'
 import { getSiteSettings } from '@/lib/siteSettingsStore'
 import { SITE_SETTINGS_DEFAULTS } from '@/lib/siteSettings'
@@ -159,6 +160,12 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
         })
       : []
 
+  // The volunteer form's "Where can you help?" lists the community's
+  // hospitals, which are its listings in a hospital kind of category
+  // (placeKinds.ts) like any other place (Nov 29: the old hospital table
+  // they once came from is gone). Only a form asks.
+  const hospitals = resolved.kind === 'form' ? await hospitalChoices(community).catch(() => []) : []
+
   // A category directory as an ItemList of its listings' own URLs, plus the
   // breadcrumb — see structuredData.ts. Skipped for a form or fixed view, when
   // the listings failed to load (null, not "empty"), and for an empty category.
@@ -185,7 +192,7 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
     // painted its empty fallback first and then jumped (Nov 24).
     <>
       {jsonLdScript && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript }} />}
-      <SlugScreen slug={slug} kind={resolved.kind} listings={listings} />
+      <SlugScreen slug={slug} kind={resolved.kind} listings={listings} hospitals={hospitals} />
     </>
   )
 }

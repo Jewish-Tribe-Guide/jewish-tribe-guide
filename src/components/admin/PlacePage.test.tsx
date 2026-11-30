@@ -405,10 +405,19 @@ describe('PlacePage', () => {
         await openWeek((url) => (url.includes('community-email') ? { email: 'guide@example.org' } : url.includes('newsletters') ? { newsletters: [] } : withTimes(url)))
         expect(await screen.findByText(/Sign up for its emails with guide@example.org/)).toBeTruthy()
       })
-      it('with no Gmail set up, says so, with Set it up', async () => {
-        await openWeek((url) => (url.includes('community-email') ? { email: null } : url.includes('newsletters') ? { newsletters: [] } : withTimes(url)))
-        expect(await screen.findByText(/The guide’s Gmail isn’t set up/)).toBeTruthy()
-        expect(screen.getByRole('link', { name: 'Set it up' })).toHaveAttribute('href', '/philly/admin/team/email')
+      // Nov 29: no Gmail to set up. Without an address of its own the
+      // site has nothing to sign up with, and says nothing.
+      it('with no address to sign up with, no Gmail line and no Set it up', async () => {
+        let read = false
+        await openWeek((url) => {
+          if (url.includes('newsletters')) read = true
+          return url.includes('community-email') ? { email: null } : url.includes('newsletters') ? { newsletters: [] } : withTimes(url)
+        })
+        await waitFor(() => expect(read).toBe(true))
+        await act(async () => {})
+        expect(screen.queryByText(/Sign up for its emails/)).toBeNull()
+        expect(screen.queryByText(/Gmail/)).toBeNull()
+        expect(screen.queryByRole('link', { name: 'Set it up' })).toBeNull()
       })
       it('an email that came in linked to nothing: Link it links it here', async () => {
         await openWeek((url) => (url.includes('community-email') ? { email: 'guide@example.org' } : url.includes('newsletters') ? { newsletters: [{ watchId: 'n1', email: 'office@kesher.example', shul: null }] } : withTimes(url)))

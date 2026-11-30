@@ -3,7 +3,8 @@
 // From address or the list it came through. Both are only words in the
 // email: anyone can write them. Gmail checks who really sent it (DKIM, SPF,
 // DMARC) and writes what it found in an Authentication-Results header, which
-// the Gmail script sends with each email (`auth`, from Nov 20).
+// comes with each email (`auth`: from the Gmail script from Nov 20, from
+// the mail service the site receives at since tracker 100).
 //
 // The address we matched is the one that has to pass: its domain, or one
 // under it, signed (DKIM) or sent (SPF) the email, or DMARC passed for it.

@@ -1,30 +1,27 @@
 'use client'
 // ResourceMapView's points (split out Nov 21, no behaviour change): each
-// category's colour, every place the map can plot (hospitals included where
-// the community has them), how many saved places it can show, and the chip
-// row's categories. Memos only, so where it's called doesn't change when
+// category's colour, every place the map can plot, how many saved places it
+// can show, and the chip row's categories. A hospital is a listing like any
+// other (Nov 29: the old hospital table that drew a second pin for HUP, CHOP
+// and Jefferson is gone). Memos only, so where it's called doesn't change when
 // any effect runs.
 import { useMemo } from 'react'
 import type { FilterOption } from './CategoryFilter'
 import type { MapPoint } from './ResourceMap'
 import { DEFAULT_CATEGORY_ICON, resolveCapabilities } from '@/lib/categories'
-import { getCategoryColor, HOSPITAL_COLOR, HOSPITAL_ICON } from '@/lib/categoryColor'
+import { getCategoryColor } from '@/lib/categoryColor'
 import { listingSearchText } from '@/lib/searchListing'
 import type { useAllListings } from '@/lib/useAllListings'
 import type { useCategories } from '@/lib/useCategories'
-import type { useHospitals } from '@/lib/useHospitals'
 import type { DirectoryResource } from '@/types'
-import { HOSPITALS_ID } from './mapViewShared'
 
 export function useMapPoints({
   categories,
   listings,
-  hospitalsData,
   pinnedIds,
 }: {
   categories: ReturnType<typeof useCategories>
   listings: ReturnType<typeof useAllListings>
-  hospitalsData: ReturnType<typeof useHospitals>
   pinnedIds: Set<string>
 }) {
   const colorById = useMemo(() => {
@@ -35,25 +32,8 @@ export function useMapPoints({
 
   const allPoints = useMemo(() => {
     // `raw` carries the underlying listing so field filters (open-now / kosher /
-    // type) can be applied; hospital pins have none.
+    // type) can be applied.
     const out: (MapPoint & { filterId: string; searchText: string; raw?: DirectoryResource })[] = []
-
-    // Hospital pins are a patient-oriented overlay — only when that module is on.
-    if ((categories ?? []).some((c) => c.kind === 'medical')) {
-      for (const h of hospitalsData ?? []) {
-        out.push({
-          filterId: HOSPITALS_ID,
-          id: `hospital:${h.id}`,
-          lat: h.latitude,
-          lng: h.longitude,
-          name: h.name,
-          color: HOSPITAL_COLOR,
-          glyph: HOSPITAL_ICON,
-          categoryLabel: 'Hospital',
-          searchText: h.name.toLowerCase(),
-        })
-      }
-    }
 
     const catById = new Map((categories ?? []).map((c) => [c.id, c]))
     for (const r of listings ?? []) {
@@ -91,7 +71,7 @@ export function useMapPoints({
       })
     }
     return out
-  }, [listings, categories, colorById, hospitalsData, pinnedIds])
+  }, [listings, categories, colorById, pinnedIds])
 
   // `pinned` (from usePinned) is every pinned listing regardless of category —
   // it has no idea a category can be non-mappable (WhatsApp Groups, Networking:
@@ -110,9 +90,6 @@ export function useMapPoints({
     for (const p of allPoints) counts.set(p.filterId, (counts.get(p.filterId) ?? 0) + 1)
 
     const opts: FilterOption[] = []
-    if (counts.get(HOSPITALS_ID)) {
-      opts.push({ id: HOSPITALS_ID, label: 'Hospitals', icon: HOSPITAL_ICON, color: HOSPITAL_COLOR, count: counts.get(HOSPITALS_ID)! })
-    }
     for (const c of categories ?? []) {
       const count = counts.get(c.id) ?? 0
       if (count === 0) continue
@@ -120,7 +97,6 @@ export function useMapPoints({
     }
     // Highest listing count first — the assumption being a category with more
     // listings is more likely to be the one a visitor's actually looking for.
-    // Hospitals gets no special pinning here; it sorts in with everyone else.
     return opts.sort((a, b) => b.count - a.count)
   }, [allPoints, categories, colorById])
 

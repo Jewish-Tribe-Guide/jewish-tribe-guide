@@ -269,6 +269,8 @@ describe('empty rows and changed rows', () => {
 // given a sample, so it can't quietly go missing from the editor.
 describe('every field type has a row', () => {
   const SAMPLE: Record<import('./categories').FieldType, true> = {
+    eruvStatus: true,
+    mapLine: true,
     image: true,
     contacts: true,
     url: true,

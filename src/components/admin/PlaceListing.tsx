@@ -449,7 +449,7 @@ export default function PlaceListing({
       const result = await actions.readSource(read)
       await reload()
       if (result.failed) {
-        const text = result.emailState === 'no-email' ? 'No email from it yet' : result.emailState === 'no-gmail' ? 'The guide’s Gmail isn’t connected yet' : couldnt
+        const text = result.emailState === 'no-email' ? 'No email from it yet' : couldnt
         setReadFailed({ read: key, text })
         return
       }
@@ -593,17 +593,7 @@ export default function PlaceListing({
         )
       return <SourceWords line={{ text: `An email from ${waiting.sender} came in` }} controls={[control('Link it', link)]} />
     }
-    if (account) return <SignUpLine account={account} />
-    return (
-      <SourceWords
-        line={{ text: 'The guide’s Gmail isn’t set up' }}
-        controls={[
-          <a key="gmail" href={`${adminBase(community)}/team/email`} className={LINE_LINK}>
-            Set it up
-          </a>,
-        ]}
-      />
-    )
+    return account ? <SignUpLine account={account} /> : null
   }
 
   /** A row's Done: what its field holds, saved first. */

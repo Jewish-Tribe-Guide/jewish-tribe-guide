@@ -202,6 +202,11 @@ const nextConfig: NextConfig = {
       // Header and menus joined the Home page (Nov 4): one screen, on a
       // computer or a phone.
       { source: '/:community((?!api\\b).*)/admin/menus', destination: '/:community/admin/home', permanent: false },
+      // The guide's Gmail and its script went (Nov 29): the community email is
+      // the site's own address, on Team, and a shul's or eruv's email is a
+      // source on that place.
+      { source: '/:community((?!api\\b).*)/admin/team/email', destination: '/:community/admin/team', permanent: false },
+      { source: '/:community((?!api\\b).*)/admin/watches/newsletters', destination: '/:community/admin/places?source=email', permanent: false },
     ];
   },
 };

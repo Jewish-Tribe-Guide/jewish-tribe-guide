@@ -4,6 +4,55 @@ Finished work, moved out of `docs/where-things-stand.md` on Nov 21, 2026,
 in the order it was there (newest first, mostly). What's still open is in
 that file.
 
+## Off the guide's Gmail (Nov 27–29, items 100 and 102)
+
+Each community has an address of its own on the site's domain
+(`philly@phillyjewishguide.com`, `src/lib/inboundEmail.ts`), received by
+Resend and handed to `/api/inbound/email` within seconds. Set up in
+Resend, Namecheap and Vercel by the user Nov 27–28. JCOR's list and every
+shul newsletter (BZBI, Kol Tzedek, Mekor, the Shtiebel, Society Hill)
+moved to it one at a time and were each confirmed there, and the Gmail
+was unsubscribed from all of them (Nov 28–29). The user retired the Gmail
+script on Nov 29 (trigger deleted, web app archived; the "Philly Guide
+Script" project kept).
+
+Then the old path came out (Nov 29, the user: "I really feel like we just
+need the email… remove any of those things that… relied on the old way"):
+
+- Team's Community email box is the address and Copy, nothing else
+  (the script's status, the replies and shuls lines, and the link to its
+  own page went). The Community email page (`/admin/team/email`) and the
+  Newsletters page (`/admin/watches/newsletters`) are gone; their old
+  addresses redirect to Team and to Places' email sources.
+- Gone with them: the Apps Script, `/api/inbound/newsletter` (its
+  endpoint), the stores and helpers that handed it out or asked it
+  (`newsletterSetupStore`, `newsletterScript`, `communityEmailStore`,
+  the senders lists), the setup checklist's "The community email" step,
+  the Watches tab's card asking for it, and every "The guide's Gmail
+  isn't set up · Set it up" line on Add, a place and an eruv.
+- Read now for email looks only in what the site's address received
+  (`src/lib/latestEmail.ts`, was `gmailNow.ts`). Confirmation emails
+  reply to the site's address.
+- Found on the way: turning Minyan times off only stopped shul emails by
+  leaving them out of what the script was asked to send. The site's
+  address receives everything, so the switch did nothing for emails;
+  `receiveNewsletter` now reads it itself (1 test red against the old
+  code).
+- The `newsletter_setup` table and the `contact_email` column stay in the
+  database, unread; no migration.
+
+And a community always has an admin (Nov 29, the user: "you're not
+allowed to remove every admin and… before you create a community you
+need at least one admin"). The store refuses any write that would leave
+`admin_emails` empty (`NeedsAnAdminError`, `src/lib/needsAnAdmin.ts`):
+Team's Remove, the superadmin's edit, and making a community, which also
+asks "Add who runs it." on the form and in `POST /api/admin/communities`
+(a superadmin folded in doesn't count). With that, notifications no
+longer fall back to the old Gmail: they go to the admins who haven't
+muted them, or to every admin if all have; a community with no admin at
+all (none can be made now) gets no email. 6 tests red against the old
+rule, 2 against the old fallback.
+
 ## Kept current, on Add and the listing (Nov 25–28)
 
 **A shul's week isn't filed for a note or a day gone by** (Nov 28, the

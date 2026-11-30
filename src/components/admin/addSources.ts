@@ -32,13 +32,12 @@ export type AddRead =
   | { state: 'done' }
   | { state: 'none' }
   | { state: 'failed' }
-  /** An email: none has come, the one that came had no times, the Gmail
-   *  didn't answer, or there's no Gmail connected to ask. */
+  /** An email: none has come, the one that came had no times, or the
+   *  mail service didn't answer. */
   | { state: 'found'; on: string }
   | { state: 'no-email' }
   | { state: 'no-times'; on: string }
   | { state: 'no-answer' }
-  | { state: 'no-gmail' }
   /** Refuah has no hospital where this one is. */
   | { state: 'not-found' }
   /** Read on its own when the place was picked (board N5, Nov 25): what it
@@ -70,8 +69,6 @@ export type AddLine = {
   useList?: KosherLookup['lists'][number]
   /** No email has come: sign up for them. */
   signUp?: boolean
-  /** No Gmail connected: where to connect it. */
-  setUpGmail?: boolean
 }
 
 export type AddRowSource = { job: string; amber: boolean; lines: AddLine[] }
@@ -172,8 +169,7 @@ export function addRowSources(s: AddState): (row: EditorRow) => AddRowSource | n
     if (read?.state === 'found') return [{ text: address, when: read.on, change }]
     if (read?.state === 'no-email') return [{ text: `No emails from ${address} yet`, change, signUp: true, state: 'unchecked' }]
     if (read?.state === 'no-times') return [{ text: `${address}’s ${read.on} email had no times`, says: true, change, state: 'unchecked' }]
-    if (read?.state === 'no-answer') return [{ text: 'Couldn’t look for its email', red: true, state: 'unchecked' }, { text: address, when: 'within the hour', change, state: 'unchecked' }]
-    if (read?.state === 'no-gmail') return [{ text: 'The guide’s Gmail isn’t set up', says: true, setUpGmail: true }, { text: address, when: 'within the hour', change }]
+    if (read?.state === 'no-answer') return [{ text: 'Couldn’t look for its email', red: true, state: 'unchecked' }, { text: address, when: 'when it next emails', change, state: 'unchecked' }]
     return [{ text: address, readNow: 'email', change }]
   }
 

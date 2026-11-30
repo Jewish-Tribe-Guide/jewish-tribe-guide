@@ -13,11 +13,13 @@ const minimalContact: ContactHospitalData = {
 }
 
 const mockGetCommunityNotifyRecipients = vi.hoisted(() => vi.fn())
+const mockGetCommunityAdminEmails = vi.hoisted(() => vi.fn(async () => [] as string[]))
 const mockGetReviewActionRecipients = vi.hoisted(() => vi.fn())
 const mockListCommunities = vi.hoisted(() => vi.fn())
 const mockResolveCommunity = vi.hoisted(() => vi.fn())
 vi.mock('./communityStore', () => ({
   getCommunityNotifyRecipients: mockGetCommunityNotifyRecipients,
+  getCommunityAdminEmails: mockGetCommunityAdminEmails,
   getReviewActionRecipients: mockGetReviewActionRecipients,
   listCommunities: mockListCommunities,
   resolveCommunity: mockResolveCommunity,
@@ -215,8 +217,12 @@ describe('sendEmail', () => {
         expect(sendSpy).toHaveBeenCalledWith(expect.objectContaining({ to: ['ues-admin@example.com'] }))
       })
 
-      it('sendNotification falls back to NOTIFICATION_TO when the community has no notify list configured', async () => {
+      // Nov 29: a community always has an admin (needsAnAdmin.ts), so the
+      // site-wide fallback, which ended at the guide's old Gmail, went.
+      // Every admin muted still emails someone: all of them.
+      it('sendNotification emails every admin when all have muted it, never a site-wide address', async () => {
         mockGetCommunityNotifyRecipients.mockResolvedValue([])
+        mockGetCommunityAdminEmails.mockResolvedValueOnce(['a@example.com', 'b@example.com'])
         vi.stubEnv('NOTIFICATION_TO', 'fallback@example.com')
         await sendNotification(
           { requestType: 'Feedback', contact: minimalContact, formData: { message: 'hi' } },
@@ -224,7 +230,8 @@ describe('sendEmail', () => {
           '2026-01-01',
           'ues',
         )
-        expect(sendSpy).toHaveBeenCalledWith(expect.objectContaining({ to: ['fallback@example.com'] }))
+        expect(sendSpy).toHaveBeenCalledWith(expect.objectContaining({ to: ['a@example.com', 'b@example.com'] }))
+        expect(JSON.stringify(sendSpy.mock.calls)).not.toMatch(/fallback@example\.com|phillyjewishguide@gmail\.com/)
       })
 
       // Same bug as sendSubmissionNotification's own admin link above, in two
@@ -528,13 +535,13 @@ describe('sendEmail', () => {
         expect(phillyCall[0].html).not.toContain('Bagel Shop')
       })
 
-      it('falls back to NOTIFICATION_TO for a community with no notify list configured', async () => {
+      it('with no admin at all (from before the rule), sends nothing rather than to a site-wide address', async () => {
         mockGetCommunityNotifyRecipients.mockResolvedValue([])
         vi.stubEnv('NOTIFICATION_TO', 'fallback@example.com')
         await sendStatusChangeDigest([
           { name: 'Kosher Bite', category: 'restaurant', from: 'OPERATIONAL', to: 'CLOSED_TEMPORARILY', communitySlug: 'philly' },
         ])
-        expect(sendSpy).toHaveBeenCalledWith(expect.objectContaining({ to: ['fallback@example.com'] }))
+        expect(sendSpy).not.toHaveBeenCalled()
       })
     })
 

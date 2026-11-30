@@ -97,6 +97,8 @@ const KIND_LEAD: Record<FieldType, string> = {
   minyanim: 'When the minyanim are.',
   contacts: 'People to call.',
   number: 'A number.',
+  eruvStatus: 'Whether an eruv is up.',
+  mapLine: 'Where something goes, as a line on the map.',
 }
 
 /** How people fill it in, and what visitors see, by its kind and settings. */
@@ -127,6 +129,10 @@ function kindHow(f: CategoryField): string {
       return 'People adding a place add each person: a name, what they help with, a phone and an email.'
     case 'number':
       return 'People adding a place type it in.'
+    case 'eruvStatus':
+      return 'You give the page that says whether it’s up, or the address its status emails come from. The site reads it from there through the day, and the listing shows it with when it was checked.'
+    case 'mapLine':
+      return 'You give the address of its map file. The site reads the line from there each night and draws it on the map.'
   }
 }
 

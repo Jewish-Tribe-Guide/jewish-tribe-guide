@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Nov 25, 2026.
+Last updated: Nov 29, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -64,7 +64,9 @@ old number can still be looked up. When an item is done, move it to
     watches: the same page reads the same way"). Since Nov 25, five
     more general rules from that night's findings (`docs/history.md`,
     "Shul watches: what Nov 25 read wrong").
-86. **After 82: rehearse a second city before inviting anyone.** Pick a
+86. **After 82: rehearse a second city before inviting anyone.**
+    How the watches apply to a new city, and what nothing watches:
+    `docs/watches.md` (Nov 29). Pick a
     real one (Teaneck, Baltimore), paste its real lists into a hidden
     community, and let it run two weeks with no hand-fixing. Count what
     lands in To do, what's wrong and what it costs. Things it will show:
@@ -108,14 +110,49 @@ old number can still be looked up. When an item is done, move it to
 
 ### Building now
 
+110. **Every place is a listing** (the user, Nov 29: "I'd rather it all
+    just be one thing"). Four steps, in the user's order:
+    1. **The old hospital table is gone** (BUILT Nov 29, on
+       `claude/nov29`). Four hospitals from the start of the project,
+       which no admin screen could edit: the map pinned them over the
+       Hospital listings (HUP, CHOP and Jefferson twice, Temple only
+       there) and the volunteer form listed them. Both use the listings
+       in a hospital kind of page now (`src/lib/hospitalChoices.ts`).
+       **Migration 122** (`supabase/migrations/20240101000122_drop_hospital_table.sql`)
+       dropped the table, run by the user on dev and live Nov 29,
+       before this code was deployed: until it is, live's layout read
+       fails (it falls back to no hospitals) and the map loses the four
+       old pins.
+    2. **Eruvs become listings** in the Eruv page: status and map line
+       become field types, the eruv watch reads any eruv status field,
+       eruv edits go through the ordinary queue, and the eruv table
+       retires last (production copy with the user's yes after a dry
+       run). Not started.
+    3. **Refuah reads a section saved on the field**, not five fixed
+       field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
+       field can take a Refuah section. Not started.
+    4. **Then how the admin sees it**: the boards on the "Fields and
+       their watches" canvas (F1–F6, Nov 29; the user's notes: a plain
+       gray Watched tag on the right, a fuller "Kept current" box on a
+       field's page, the Refuah question on its own screen, no "Not
+       kept current" row on the Watches tab). Drawn only.
+
 109. **To do: "didn't load" only when a site failed** (OK'd Nov 29, to
-    build after the first nightly run with PR 478's browser fix). To do
+    build Nov 30, after the first nightly run with PR 478's browser fix).
+    Decided Nov 29: no "not read lately" filter or row line in Places, and
+    nothing new in To do. Not reaching a page is the run's problem, shown on
+    the job's Watches line and in the nightly email. Revisit only if
+    "Ran out of reads" or "not reached" survives the fix. To do
     shows "Website didn't load" for a page the run simply didn't reach
     (watchHealth's `stale`, watchPlaces.ts). Only a real failure goes to
     To do; Places already says "not read since …". Nothing on the Watches
     tab (docs/how-we-work.md). First check that night's run: Mike's,
     Center City Pretzel, Insomnia, Shlomo's and LUHV all read, and no
     "Ran out of reads".
+    Also that night: Chabad of the Main Line's schedule page and Authentic
+    Kosher Chinese's menu, turned back on in live Nov 29 (the user's OK)
+    now that refused pages are drawn. Read, or "turned away" again (then
+    the site blocks Vercel's servers as well).
     Then (the user, Nov 29): check the places with no watch, or a watch
     turned off. Some may have been given up on because of this false
     "didn't load". Try each one's page with the reader and the browser, and
@@ -243,52 +280,17 @@ old number can still be looked up. When an item is done, move it to
 
 ### You do
 
-102. Turn on the site's email address (100), in order (1-3 done
-    Nov 27-28, Production only; 116-118 on live too):
-    1. Resend › Domains: open `phillyjewishguide.com` (add it if the
-       site sends from another domain, with the records Resend lists),
-       turn on Receiving, and copy the MX record it shows into
-       Namecheap's Advanced DNS (host `@`). The domain has no MX today,
-       so no mail elsewhere is affected; from then on all mail to
-       `@phillyjewishguide.com` goes to Resend (the user, Nov 27).
-    2. Resend › Webhooks: add `https://<live site>/api/inbound/email`
-       for `email.received`; put its signing secret in Vercel as
-       `RESEND_WEBHOOK_SECRET`, and `INBOUND_EMAIL_DOMAIN` =
-       `phillyjewishguide.com`; redeploy. From then on the site's
-       emails come from `philly@phillyjewishguide.com` too. Also
-       `RESEND_RECEIVING_API_KEY`: a full-access key (Resend › API
-       Keys); the sending key can't read received mail (found Nov 27,
-       the first test email).
-    3. Send one email to `philly@phillyjewishguide.com` and tell me;
-       I read the server name from it for `INBOUND_AUTH_SERVERS`.
-    4. Move JCOR's groups.io list and each shul newsletter to the new
-       address, one at a time, unsubscribing the Gmail (a list on both
-       is read twice). Done Nov 28: JCOR, BZBI, Kol Tzedek. Left:
-       Mekor, the Shtiebel, Society Hill (Constant Contact). Sons of
-       Israel's watch is off. A sign-up's "confirm" email is forwarded
-       to the admins (PR 471); before that, click it in Resend ›
-       Receiving.
-    5. Nothing to clear: the site's own address now wins over a saved
-       one (Nov 28).
-    6. Later: retire the Gmail script, after checking nothing else signs
-       in with that Gmail.
 87. Settings, a few minutes each (the user will do them, Nov 24):
-    - Supabase: check the live project's region is US East, near
-      Vercel's `iad1`, or every admin read pays the distance;
-    - Run [migration 120](../supabase/migrations/20240101000120_latest_job_runs.sql)
-      on dev and live: the Watches tab (and the nightly email) then
-      read every job's runs in one query, not seven, which is Sentry's
-      N+1 on `GET /api/admin/watches/jobs` (JAVASCRIPT-NEXTJS-12 and
-      -13, still coming in Nov 29 after PR 442). Resolve both in Sentry
-      after a day without new events;
-    - Run [migration 121](../supabase/migrations/20240101000121_ai_read.sql)
-      on dev and live: each nightly AI read is then kept with its tokens
-      (`ai_read`). After a week, work out what a read costs and set the
-      read caps from it (the user, Nov 29: "an informed decision with
-      numbers instead of a guess"); every night 4 pages go unread for
-      want of reads;
-    - Main dishes: Read now on the three menus stopped since Nov 4;
-    - try the phone home's "+ Add" hiding as you scroll, on a phone.
+    - Supabase regions checked (Nov 29): live is us-east-1, beside
+      Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
+      a cross-country trip per read; visitors never do. Left as is;
+    - Migrations 120 and 121 ran on dev and live (Nov 29). Next: resolve
+      JAVASCRIPT-NEXTJS-12 and -13 in Sentry after a day without new
+      events; after a week of `ai_read` rows, work out what a read costs
+      and set the read caps from it (the user, Nov 29: "an informed
+      decision with numbers instead of a guess");
+    - Main dishes: Read now on the three menus stopped since Nov 4. (The
+      phone "+ Add" hiding as you scroll: tried on a phone Nov 29, fine.)
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing
     Bundt Cakes, Cherry-K there and Keystone-K here.
 35. Magical Sweet Shop's hechsher: call 856-309-1100, or ask Mekor.
@@ -483,14 +485,24 @@ old number can still be looked up. When an item is done, move it to
     this place, expiry), so adding a place to the kosher watch means
     giving it its certificate link. Count the "not listed" Food places
     first.
-106. Everything under the website's email, not a personal Gmail (the
-    user, Nov 28; later). Admin sign-in first: add the site's email to
-    `SUPERADMIN_EMAILS` (Vercel) and philly's admin list (a live write,
-    so a yes first), sign in with it, then take the Gmail off. Then
-    list who owns and pays for each service (Vercel, Supabase live and
-    dev, Resend and the domain, Google Cloud, PostHog), moving any on a
-    personal account. Goes with item 6 above (retiring the Gmail
-    script).
+106. **Off the guide's old Gmail** (phillyjewishguide@gmail.com). Decided
+    Nov 29 (the user): **a community's own address
+    (`philly@phillyjewishguide.com`) is never an admin or a superadmin.**
+    It's a mailbox for the public; mail to it is forwarded to the admins,
+    so as an admin its sign-in links would be forwarded too, and a forward
+    to itself would loop. The superadmin sign-in is
+    jewishtribeguide@gmail.com (`SUPERADMIN_EMAILS` in Vercel). Item 106
+    used to say the opposite (add the site's address as admin, Nov 28);
+    that was wrong. Left:
+    - take phillyjewishguide@gmail.com off Philly's admin list (Team tab)
+      and off `SUPERADMIN_EMAILS` wherever it is (the local `.env.local`
+      has it), once nobody signs in with it;
+    - proposed, not built: the site refuses a community's own address as
+      an admin or superadmin, and the inbound route never forwards mail
+      sent from the site's own domain;
+    - list who owns and pays for each service (Vercel, Supabase live and
+      dev, Resend and the domain, Google Cloud, PostHog), moving any on
+      the old Gmail, before the Gmail is left alone for good.
 
 ### Waiting on others
 

@@ -16,7 +16,7 @@ import { matchRefuah } from './refuahMatch'
 import { readRefuahHospital, readRefuahNear } from './refuahRun'
 import { refuahFields, refuahHospitalId } from './refuahWatch'
 import { readEruvEmail } from './eruvEmail'
-import { latestEmailFrom, type EmailLook } from './gmailNow'
+import { latestEmailFrom, type EmailLook } from './latestEmail'
 import { newsletterText } from './newsletter'
 import { attachmentSource } from './newsletterRun'
 import type { DirectoryResource } from '@/types'
@@ -32,7 +32,7 @@ export type ReadNowDraft = { name: string; address: string; phone: string; detai
 export type ReadNowAnswer = { state: 'done'; phone?: string; details: Record<string, unknown> } | { state: 'none' | 'failed' | 'not-found' }
 /** An email looked for (boards *14). */
 export type EmailNowAnswer =
-  | { state: 'no-gmail' | 'no-answer' }
+  | { state: 'no-answer' }
   | { state: 'no-email'; account: string | null }
   | { state: 'no-times'; on: string; account: string | null }
   | { state: 'found'; on: string; account: string | null; phone?: string; details: Record<string, unknown> }

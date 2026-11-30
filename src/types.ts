@@ -1,14 +1,4 @@
 import type { CalendarDay } from '@/lib/jewishDays'
-/** A named geographic point with a timezone. Hospitals are one kind of landmark
- *  (the patient module keeps a list of them); the type itself is generic. */
-export type Landmark = {
-  id: string
-  name: string
-  latitude: number
-  longitude: number
-  timezone: string
-}
-
 // ── Zmanim & Shabbos ──────────────────────────────────────────────────────────
 
 /** A single labeled time, e.g. { label: 'Sunrise', time: '5:32 AM' }. */
@@ -311,13 +301,6 @@ export type CategorySubmissionPayload = {
     geo?: { lat: number; lng: number } | null
   }
 }
-
-/** A hospital as stored in the DB (the `hospital` table): a name and a place.
- *  The volunteer form offers these as choices, and the map can pin them. It
- *  used to carry per-hospital "Jewish life" details too, but those were only
- *  ever made-up placeholders and have been removed; the real hospital pages
- *  are built from the hospital listings instead. */
-export type Hospital = Landmark
 
 // ── Audience + directory anchor ────────────────────────────────────────────────
 

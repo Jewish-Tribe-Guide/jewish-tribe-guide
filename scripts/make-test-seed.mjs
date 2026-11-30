@@ -11,7 +11,7 @@
 // The repo is public, so this keeps only what visitors already see, and
 // scrubs it:
 //   - the three real communities (philly, ues, baltimore) and their pages,
-//     listings, tags, forms, home sections, hospitals, eruvs, walking routes,
+//     listings, tags, forms, home sections, eruvs, walking routes,
 //     watches and settings; About and Privacy; the content stamps
 //   - each community's newest ACTIVITY_KEPT changes to listings kept here
 //     (What changed and Activity), with no one named: no actor, no
@@ -42,7 +42,7 @@ export { TEST_WRITES }
 
 export const COMMUNITIES = ['philly', 'ues', 'baltimore']
 export const TABLES = [
-  'community', 'category', 'resource', 'tag', 'resource_tag', 'form', 'home_section', 'hospital',
+  'community', 'category', 'resource', 'tag', 'resource_tag', 'form', 'home_section',
   'page', 'eruv', 'walk_route', 'watch', 'site_settings', 'campaign_banner', 'content_stamp', 'activity',
 ]
 /** How many of each community's newest changes are kept. */

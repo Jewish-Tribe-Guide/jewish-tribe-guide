@@ -16,8 +16,11 @@ const MIGRATIONS = join(process.cwd(), 'supabase/migrations')
 
 function tablesWithCommunityId(): Set<string> {
   const found = new Set<string>()
-  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql'))) {
+  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
     const sql = readFileSync(join(MIGRATIONS, file), 'utf8').replace(/--.*$/gm, '')
+    // A table a later migration drops (the old hospital table, 122) has
+    // nothing left to clear.
+    for (const m of sql.matchAll(/drop table\s+(?:if exists\s+)?(?:public\.)?(\w+)/gi)) found.delete(m[1]!)
     // create table [if not exists] [public.]name ( … community_id … );
     for (const m of sql.matchAll(/create table\s+(?:if not exists\s+)?(?:public\.)?(\w+)\s*\(([\s\S]*?)\n\);/gi)) {
       if (/^\s*community_id\s/m.test(m[2]!)) found.add(m[1]!)
@@ -43,6 +46,7 @@ describe('COMMUNITY_SCOPED_TABLES', () => {
     expect(found).toContain('resource') // 027's loop
     expect(found).toContain('watch') // create table
     expect(found).toContain('newsletter_setup') // create table, community_id as the primary key
+    expect(found).not.toContain('hospital') // dropped by 122
   })
 
   it('lists every table that has a community_id column, so deleting a community clears them all', () => {

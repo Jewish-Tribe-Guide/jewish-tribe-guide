@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Eruv status by email (the user, Oct 19). Two eruvim post no status page:
 // Northeast announces up and down on a groups.io list, Elkins Park by email.
-// The guide's Gmail is subscribed, and each eruv has the address its emails
-// come from (`status_email`, migration 084, set on the admin Eruvim tab).
-// The Gmail script that sends shul newsletters sends these too: the site
-// lists their senders with the newsletters' (newsletterSenders).
+// The community's own address is subscribed (tracker 100), and each eruv
+// has the address its emails come from (`status_email`, migration 084, set
+// on the admin Eruvim tab). /api/inbound/email reads each for an eruv
+// before anything else.
 //
 // Each email is read by the same sentence reader as a status page (eruv.ts
 // readStatus, pageText), never the AI, and goes live at once with no

@@ -18,6 +18,7 @@
 // this edit change anything at all, used to reject a no-op submission before
 // it reaches the queue. This one is about SHOWING a human what changed.
 
+import { readEruvStatus, readMapLine, statusSourceWords } from './eruvFieldTypes'
 import type { ResourceRow, ResourceSubmission } from '@/types'
 import { isStructuredHours, formatHoursSummary } from '@/lib/hours'
 import { isMinyanim, formatMinyanimSummary } from '@/lib/davening'
@@ -69,6 +70,17 @@ export function fmt(value: unknown, field?: CategoryField): string {
   // A list of contacts, a line an entry with every part of it, so a changed
   // phone is a changed line (contactLine) and the rest stay context.
   if (field?.type === 'contacts') return contactsSummary(value) || '—'
+
+  // Where an eruv's status and map are read from, every part, so a new
+  // page, a new email address or a part left off the map is a change.
+  if (field?.type === 'eruvStatus') {
+    const v = readEruvStatus(value)
+    return v ? [statusSourceWords(v), v.dated && 'says it with a date'].filter(Boolean).join(' · ') : '—'
+  }
+  if (field?.type === 'mapLine') {
+    const v = readMapLine(value)
+    return v ? [v.url, v.leaveOut?.length && `leaves off ${v.leaveOut.join(', ')}`, v.hidePoints && 'no markers'].filter(Boolean).join(' · ') : '—'
+  }
 
   if (Array.isArray(value)) return value.map((v) => resolveOptionLabel(field, v)).join(', ') || '—'
   if (field?.type === 'select') return resolveOptionLabel(field, value)

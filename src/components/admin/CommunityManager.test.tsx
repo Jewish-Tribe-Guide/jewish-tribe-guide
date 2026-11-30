@@ -298,6 +298,16 @@ describe('CommunityManager — New community (boards 1 and 2f)', () => {
     expect(body).toMatchObject({ adminEmails: ['jane@example.com'], starterPack: true, slug: 'baltimore' })
   })
 
+  // Nov 29 (the user): a community is never made without someone to run it.
+  it('asks who runs it before making it', async () => {
+    const user = userEvent.setup()
+    await renderAndWaitForList()
+    await pickBaltimore(user)
+    await user.click(screen.getByRole('button', { name: 'Create Baltimore' }))
+    expect(screen.getByText('Add who runs it.')).toBeInTheDocument()
+    expect(callsTo('/api/admin/communities')).toHaveLength(0)
+  })
+
   it('shows what the server refused, and stays on the screen', async () => {
     writes = () => {
       throw new Error('A community with that address already exists.')
@@ -305,6 +315,7 @@ describe('CommunityManager — New community (boards 1 and 2f)', () => {
     const user = userEvent.setup()
     await renderAndWaitForList()
     await pickBaltimore(user)
+    await user.type(screen.getByLabelText('Add an admin’s email'), 'jane@example.com')
     await user.click(screen.getByRole('button', { name: 'Create Baltimore' }))
     expect(await screen.findByText('A community with that address already exists.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Create Baltimore' })).toBeEnabled()

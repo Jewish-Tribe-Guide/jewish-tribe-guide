@@ -5,12 +5,10 @@ import IconAction from './IconAction'
 import { isCategorySyncEligible, type CategoryConfig } from '@/lib/categories'
 import { sectionFlags, type EditorRow, type EditorValues } from '@/lib/editorRows'
 import { websiteKeyOf, type CheckedField } from '@/lib/googleJob'
-import { adminBase } from '@/lib/adminNav'
 import { samePage } from '@/lib/hoursJob'
 import { isKosherJobCategory } from '@/lib/kosherJob'
 import { jobPageReads } from '@/lib/listingPageWatch'
 import { keepsMenuLink } from '@/lib/menuLink'
-import { useCommunitySlug } from '@/lib/communityContext'
 import { useSetScreenHeader } from '@/lib/headerVisibility'
 import { useAdminApi } from './useAdminApi'
 import { sourceKind, sourceProblem } from '@/lib/watchPurposes'
@@ -37,7 +35,7 @@ import { useStepsInAddress } from './useStepsInAddress'
 // saved once the listing is: nothing is searched or watched for a place that
 // doesn't exist yet.
 
-type ReadNowReply = { state: 'done' | 'none' | 'failed' | 'not-found' | 'found' | 'no-email' | 'no-times' | 'no-answer' | 'no-gmail'; on?: string; account?: string | null; phone?: string; details?: Record<string, unknown> }
+type ReadNowReply = { state: 'done' | 'none' | 'failed' | 'not-found' | 'found' | 'no-email' | 'no-times' | 'no-answer'; on?: string; account?: string | null; phone?: string; details?: Record<string, unknown> }
 type Found = { id: string; payload: unknown }
 type PageReply = { pages?: { watch: { id: string; url: string; lastError?: string | null } }[] }
 /** Added: being read, a page that couldn't be, or what's found. */
@@ -52,7 +50,6 @@ const LINE_LINK = 'cursor-pointer font-semibold text-primary hover:underline dis
  *  when Add came that way; otherwise out of Add, as `onClose`. */
 export default function AddPlace({ category, listings, token, onClose, onBack = onClose }: { category: CategoryConfig; listings: readonly DirectoryResource[]; token: string; onClose: () => void; onBack?: () => void }) {
   const naming = addingWords(category)
-  const community = useCommunitySlug()
   const draft = useListingDraft(category)
   const googleFirst = isCategorySyncEligible(category)
   const [step, setStep] = useState<'find' | 'finish'>(googleFirst ? 'find' : 'finish')
@@ -66,9 +63,9 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
   const readsStarted = useRef<Partial<Record<AddSlot, number>>>({})
   const [kosher, setKosher] = useState<KosherLookup | null>(null)
   const [kosherUsed, setKosherUsed] = useState<string | null>(null)
-  const [guideGmail, setGuideGmail] = useState<string | null>(null)
+  const [signUpAccount, setSignUpAccount] = useState<string | null>(null)
   // What a typed email's field says to sign up with.
-  const fields = useSourceFields({ account: guideGmail })
+  const fields = useSourceFields({ account: signUpAccount })
   const [taking, setTaking] = useState(false)
   const inGuide = useMemo(() => new Set(listings.map((l) => l.placeId).filter((id): id is string => typeof id === 'string' && !!id)), [listings])
   const api = useAdminApi(token)
@@ -233,7 +230,7 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
       if (reply.phone) draft.setPhone(reply.phone)
       for (const [key, value] of Object.entries(reply.details ?? {})) draft.setDetail(key, value)
     }
-    if (reply?.account) setGuideGmail(reply.account)
+    if (reply?.account) setSignUpAccount(reply.account)
     setReads((r) => ({ ...r, [slot]: { state: reply?.state === 'found' ? 'found' : (reply?.state ?? (slot === 'email' ? 'no-answer' : 'failed')), on: reply?.on ?? '' } as AddRead }))
   }
 
@@ -297,13 +294,6 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
       const slot = line.add.slot
       out.push(control(line.add.words ?? addSourceWords(row), () => fields.reveal(row, slotSpec(row, slot, '', true))))
     }
-    if (line.setUpGmail) {
-      out.push(
-        <a key="gmail" href={`${adminBase(community)}/team/email`} target="_blank" rel="noopener noreferrer" className={LINE_LINK}>
-          Set it up
-        </a>,
-      )
-    }
     if (line.findOnGoogle) out.push(control('Find it on Google', () => setStep('find')))
     return out
   }
@@ -335,7 +325,7 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
           return (
             <Fragment key={i}>
               {(words.text || controls.length > 0) && <SourceWords line={words} controls={controls} />}
-              {line.signUp && <SignUpLine account={guideGmail} />}
+              {line.signUp && <SignUpLine account={signUpAccount} />}
             </Fragment>
           )
         })}
@@ -386,9 +376,9 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
     // Picked on Google: its Google read now. A field typed over isn't
     // Google's any more: the save compares it with what Google filled in.
     if (picked && !(await post(`/api/admin/listings/${listing.id}/found`, { action: 'google' }).then(() => true, () => false))) notSaved.push('Google’s details')
-    // Its email looked for now, and filed as the hourly run would.
+    // Its email looked for now, and filed as one arriving would be.
     const looked = given.email ? await post<{ state?: string; account?: string | null }>(`/api/admin/listings/${listing.id}/found`, { action: 'email', address: given.email }).catch(() => null) : null
-    if (looked?.account) setGuideGmail(looked.account)
+    if (looked?.account) setSignUpAccount(looked.account)
     const noEmail = looked?.state === 'no-email'
     const fromEmail = looked?.state === 'found' && !given.page && !website
     const reads = jobPageReads(category)
@@ -442,7 +432,7 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
           <>
             <div className="space-y-1">
               <p className="m-0 text-[0.9375rem] font-bold text-slate-900">No emails from {given.email} yet</p>
-              <SignUpLine account={guideGmail} />
+              <SignUpLine account={signUpAccount} />
             </div>
             <button type="button" onClick={onClose} className={SUBMIT_PILL}>
               Done

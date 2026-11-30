@@ -49,7 +49,6 @@ export function makeContent(overrides: Partial<CommunityContent> = {}): Communit
     settings: SITE_SETTINGS_DEFAULTS,
     homeSections: [],
     forms: [],
-    hospitals: [],
     campaignBanners: [],
     failed: [],
     ...overrides,

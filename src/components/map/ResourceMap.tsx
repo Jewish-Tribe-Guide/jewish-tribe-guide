@@ -28,9 +28,9 @@ export type MapPoint = {
   color: string
   /** Subtitle shown in the info window (e.g. the category label). */
   categoryLabel?: string
-  /** Category id used to deep-link into the directory. Absent for hospitals. */
+  /** Category id used to deep-link into the directory. */
   filterId?: string
-  /** The underlying listing, when this point has one (absent for hospitals) —
+  /** The underlying listing, when this point has one (absent for a dropped pin) —
    *  carried through so a marker tap can show full details without a second
    *  lookup. See MapPlaceDetail. */
   raw?: DirectoryResource
@@ -40,7 +40,6 @@ export type MapPoint = {
   pinned?: boolean
 }
 
-const HOSPITALS_FILTER_ID = '__hospitals__'
 // How long the selection-reframe logic waits for a real 'idle' event before
 // giving up and proceeding anyway — see onIdleOrTimeout's own comment.
 const IDLE_FALLBACK_MS = 1500
@@ -204,7 +203,7 @@ function buildInfoContent(
 
   const wrap = div('max-width:240px;font-family:inherit;line-height:1.35')
 
-  const canView = !!onViewListing && !!p.filterId && p.filterId !== HOSPITALS_FILTER_ID
+  const canView = !!onViewListing && !!p.filterId
   if (canView) {
     const btn = s(document.createElement('button'), 'font-weight:600;color:#2563eb;font-size:14px;background:none;border:none;padding:0;cursor:pointer;text-align:left')
     btn.textContent = p.name
@@ -729,7 +728,7 @@ export default function ResourceMap({ points, userLocation, directionsOrigin, fo
     return () => ro.disconnect()
   }, [ready])
 
-  // ── Sync category/hospital markers whenever the visible points change ─────
+  // ── Sync category markers whenever the visible points change ─────
   // The point set the camera was last framed to — see framingKey. Starts
   // empty so the very first real set of points does frame.
   const lastFramedKeyRef = useRef('')

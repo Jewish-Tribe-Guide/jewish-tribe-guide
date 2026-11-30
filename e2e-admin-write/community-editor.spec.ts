@@ -68,6 +68,8 @@ async function createThroughUI(page: Page, { name, slug, starterPack }: { name: 
   // The address follows the city; the test's own keeps cleanup exact.
   await page.getByRole('button', { name: 'Edit its address' }).click()
   await page.getByLabel(/Its address/).fill(slug)
+  // Who runs it is asked first (Nov 29): never made without an admin.
+  await page.getByLabel('Add an admin’s email').fill('runs-testville@example.com')
   if (!starterPack) await page.getByRole('switch', { name: 'Starter pack' }).click()
   await page.getByRole('button', { name: 'Create Testville' }).click()
   await expect(page).toHaveURL(new RegExp(`/admin\\?made=${slug}$`), { timeout: CREATED })
