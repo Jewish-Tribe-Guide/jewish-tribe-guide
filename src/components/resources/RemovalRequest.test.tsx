@@ -58,7 +58,26 @@ describe('RemovalRequest', () => {
     setup()
     expect(screen.getByRole('button', { name: 'Confirm removal request' })).toBeTruthy()
     expect(screen.queryByText(/delete/i)).toBeNull()
-    expect(screen.getByRole('combobox', { name: /why should .* be removed/i })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Why should it come off?' })).toBeTruthy()
+  })
+
+  // Board G1 (Nov 30): the four reasons all showing, one tap each, not a
+  // dropdown that hides them; the first is chosen to start.
+  it('shows every reason as a choice, the first chosen', () => {
+    setup()
+    const reasons = screen.getAllByRole('radio')
+    expect(reasons.map((r) => (r as HTMLInputElement).value)).toEqual(['Permanently closed', 'Duplicate listing', 'Shouldn’t be listed', 'Other'])
+    expect(screen.getByRole('radio', { name: 'Permanently closed' })).toBeChecked()
+    expect(screen.queryByRole('combobox')).toBeNull()
+  })
+
+  // The user, Nov 30, on G1: "the coloring is better too". Red, filled,
+  // like the bin that opens it; blue was Send's.
+  it('confirms with a filled red button', () => {
+    setup()
+    const confirm = screen.getByRole('button', { name: 'Confirm removal request' })
+    expect(confirm.className).toContain('bg-red-600')
+    expect(confirm.className).not.toContain('bg-primary')
   })
 
   it('calls onCancel from Cancel, without submitting anything', async () => {
@@ -74,8 +93,8 @@ describe('RemovalRequest', () => {
     const user = userEvent.setup()
     const fetchMock = stubFetch({ ok: true })
     const { onDone } = setup({ submitterEmail: 'dana@example.com', honeypot: '' })
-    await user.selectOptions(screen.getByRole('combobox'), 'Duplicate listing')
-    await user.type(screen.getByRole('textbox', { name: /details/i }), 'Same as Kosher Market')
+    await user.click(screen.getByRole('radio', { name: 'Duplicate listing' }))
+    await user.type(screen.getByRole('textbox', { name: /anything else/i }), 'Same as Kosher Market')
     await user.click(screen.getByRole('button', { name: 'Confirm removal request' }))
 
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))
@@ -109,7 +128,7 @@ describe('RemovalRequest', () => {
   // made just for this one screen.
   it('puts the email field inside the same box as reason/details, not its own block below it', () => {
     setup()
-    const box = screen.getByRole('combobox').closest('.rounded-md.border.border-slate-200')
+    const box = screen.getByRole('group', { name: 'Why should it come off?' }).closest('.rounded-2xl.border.border-slate-200')
     expect(box).not.toBeNull()
     expect(box).toContainElement(screen.getByLabelText('Your email (optional)'))
   })

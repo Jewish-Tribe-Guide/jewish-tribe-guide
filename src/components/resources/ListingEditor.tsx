@@ -34,7 +34,7 @@ import MinyanBoxEditor from './MinyanBoxEditor'
 import { useListingDraft, type ListingDraft } from './useListingDraft'
 import { useListingSubmit, useTurnstileActive, type SendVia } from './useListingSubmit'
 import { PlusIcon } from '@/components/icons'
-import { SUBMIT_PILL } from './submitPill'
+import { REMOVE_PILL, SUBMIT_PILL } from './submitPill'
 import { ChangedTag, EditorAddLine, EditorEmptyRows, EditorOpenCard, EditorRowCard, EditorSent, RowSourceFoot, editorFieldLabel, editorInputClass } from './editorParts'
 
 // ── Suggest an edit, the whole listing (agreed Oct 11, canvas page "editor") ─
@@ -1100,7 +1100,7 @@ export default function ListingEditor({
             onCancel={removalControlled ? undefined : () => setRemovalOpen(false)}
             onDone={sender.markRemovalDone}
             submitSlot={sendSlot}
-            submitClassName={SUBMIT_PILL}
+            submitClassName={REMOVE_PILL}
           />
         </div>
       )}

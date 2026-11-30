@@ -6,6 +6,7 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { withCommunity } from '@/lib/useCommunityData'
 import { useFetchOrPreview } from '@/lib/previewSend'
 import PrivacyNote from '@/components/PrivacyNote'
+import { REMOVE_PILL } from './submitPill'
 
 const REASONS = ['Permanently closed', 'Duplicate listing', 'Shouldn’t be listed', 'Other'] as const
 
@@ -128,10 +129,7 @@ export default function RemovalRequest({
       type="button"
       onClick={submit}
       disabled={submitting || !canSubmit}
-      className={
-        submitClassName ??
-        'w-full cursor-pointer rounded-md border border-red-300 bg-white px-4 py-2.5 font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60'
-      }
+      className={submitClassName ?? REMOVE_PILL}
     >
       {submitting ? 'Sending…' : canSubmit ? 'Confirm removal request' : 'Verifying…'}
     </button>
@@ -159,20 +157,24 @@ export default function RemovalRequest({
           meaningfully different things: email is still part of "what
           you're telling us about this removal," not a separate topic. The
           actions below stay bare. */}
-      <div className="space-y-4 rounded-md border border-slate-200 p-4">
-        <div>
-          <label htmlFor={`${uid}-reason`} className="mb-1 block text-sm font-medium text-slate-700">
-            Why should {listing.name} be removed?
-          </label>
-          <select id={`${uid}-reason`} value={reason} onChange={(e) => setReason(e.target.value as (typeof REASONS)[number])} className={inputClass}>
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+        {/* The four reasons as choices, all showing (board G1, the user
+            Nov 30: "I do like that newer ish type of remove page… we
+            should do that everywhere"). A dropdown hid them behind a tap. */}
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-1.5 p-0 text-sm font-semibold text-slate-900">Why should it come off?</legend>
+          <div className="flex flex-col">
             {REASONS.map((r) => (
-              <option key={r} value={r}>{r}</option>
+              <label key={r} className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem] text-slate-900">
+                <input type="radio" name={`${uid}-reason`} value={r} checked={reason === r} onChange={() => setReason(r)} className="h-4 w-4 shrink-0 accent-primary" />
+                {r}
+              </label>
             ))}
-          </select>
-        </div>
+          </div>
+        </fieldset>
         <div>
-          <label htmlFor={`${uid}-details`} className="mb-1 block text-sm font-medium text-slate-700">
-            Details (optional)
+          <label htmlFor={`${uid}-details`} className="mb-1 block text-sm font-semibold text-slate-900">
+            Anything else? (optional)
           </label>
           <textarea
             id={`${uid}-details`}
@@ -189,7 +191,7 @@ export default function RemovalRequest({
             editor's own list doesn't. No name field: there's no account to
             attach one to, and an email alone is enough to follow up. */}
         <div>
-          <label htmlFor={`${uid}-email`} className="mb-1 block text-sm font-medium text-slate-700">Your email (optional)</label>
+          <label htmlFor={`${uid}-email`} className="mb-1 block text-sm font-semibold text-slate-900">Your email (optional)</label>
           <input id={`${uid}-email`} type="email" value={submitterEmail} onChange={(e) => onSubmitterEmailChange(e.target.value)} className={inputClass} />
           {/* Directly under the one field it's about, inside the same box,
               not after the buttons — by then the email's already typed. */}
