@@ -78,7 +78,6 @@ const BARE_FETCH_ALLOWED: Record<string, string> = {
   'src/components/resources/useListingSubmit.ts': 'checks the preview before either of its sends',
   'src/components/TellUsSheet.tsx': 'reads the guide’s listings only (its sends use useFetchOrPreview)',
   'src/components/intake/SchedulesInput.tsx': 'reads the festival dates',
-  'src/components/resources/EruvInfo.tsx': 'reads the eruv status',
   'src/components/resources/TagsInput.tsx': 'reads a tag group',
   'src/components/resources/WalkList.tsx': 'reads a category’s listings',
   'src/components/ManageSubscriptionForm.tsx': 'its own page, not in the preview',

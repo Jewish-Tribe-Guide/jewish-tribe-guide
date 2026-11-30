@@ -32,7 +32,9 @@ type Resolved =
   | { kind: 'category'; label: string; description: string }
   | { kind: 'form'; label: string; description: string }
   // Hospitals / Eruv Information / Zmanim & Shabbos — see FIXED_VIEW_KINDS.
-  | { kind: 'view'; label: string; description: string }
+  // `categoryId`: the page that gates it, whose listings it shows (the
+  // Eruv page's eruvs, Nov 30).
+  | { kind: 'view'; label: string; description: string; categoryId: string }
 
 async function resolveSlug(community: string, slug: string): Promise<Resolved | null> {
   // Checked before RESERVED_SLUGS, not after: these three slugs ARE reserved
@@ -46,7 +48,7 @@ async function resolveSlug(community: string, slug: string): Promise<Resolved | 
     // stale as a link to a deleted category, so it 404s the same way.
     const category = categories.find((c) => c.kind === fixedKind)
     if (!category) return null
-    return { kind: 'view', label: category.pluralLabel || category.label, description: category.description }
+    return { kind: 'view', label: category.pluralLabel || category.label, description: category.description, categoryId: category.id }
   }
 
   if (RESERVED_SLUGS.has(slug)) return null
@@ -152,9 +154,11 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
   //
   // null on failure, deliberately distinct from an empty category. See
   // ResourceLoader's `items` prop.
+  // A fixed view's are its page's: the Eruv page's eruvs, each opened on
+  // the shared listing (Nov 30).
   const listings =
-    resolved.kind === 'category'
-      ? await listApprovedResources(community, { category: slug }).catch((err) => {
+    resolved.kind === 'category' || resolved.kind === 'view'
+      ? await listApprovedResources(community, { category: resolved.kind === 'view' ? resolved.categoryId : slug }).catch((err) => {
           console.error(`[${slug}] listings failed to load:`, err)
           return null
         })

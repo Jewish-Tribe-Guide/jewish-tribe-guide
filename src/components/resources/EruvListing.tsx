@@ -4,8 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { HostedEditor } from './ListingEditor'
 import dynamic from 'next/dynamic'
 import { GlobeIcon, MailIcon, PencilIcon, PhoneIcon } from '@/components/icons'
-import { dialable, eruvView, type Eruv } from '@/lib/eruv'
-import { TONE_DOT, TONE_WORDS } from '@/lib/eruvTone'
+import { dialable, type Eruv } from '@/lib/eruv'
 import { initialsOf } from '@/lib/listingRow'
 import CategoryIcon from '@/components/CategoryIcon'
 import SaveButton from '@/components/SaveButton'
@@ -33,19 +32,8 @@ import type { DirectoryResource } from '@/types'
 // Loaded on the first tap of "Suggest an edit", for the same reason.
 const EruvEditor = dynamic(() => import('./EruvEditor'), { loading: () => null })
 
-/** "● Up for this Shabbos", and under it when the guide checked. */
-export function EruvStatusLine({ eruv, now, timezone, candles }: { eruv: Eruv; now: Date; timezone: string; candles: number | null }) {
-  const view = eruvView(eruv, now, timezone, candles)
-  return (
-    <div data-testid="eruv-status" data-tone={view.tone}>
-      <p className="mt-1 flex items-baseline gap-2">
-        <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[view.tone]}`} />
-        <span className={`text-[0.9375rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
-      </p>
-      {view.checked && <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted">{view.checked}</p>}
-    </div>
-  )
-}
+export { EruvStatusLine } from './EruvStatus'
+import { EruvStatusLine } from './EruvStatus'
 
 function ListingRow({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (

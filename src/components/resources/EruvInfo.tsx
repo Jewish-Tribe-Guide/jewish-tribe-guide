@@ -13,17 +13,20 @@ import { useIsMobile } from '@/lib/useIsMobile'
 import { useCommunityPlace, useCommunitySlug, useContributions } from '@/lib/communityContext'
 import { useNow } from '@/lib/useNow'
 import { eruvView, localParts, type Eruv } from '@/lib/eruv'
-import { fullestEruv } from '@/lib/eruvFields'
 import { useCategories } from '@/lib/useCategories'
 import MobileSheet from './MobileSheet'
 import ListHeading from './ListHeading'
 import { useWide } from './CategoryMap'
 import { useListMapSplit } from './useListMapSplit'
 import { useSharedPreference } from '@/lib/useSharedPreference'
-import { EruvListing, EruvStatusLine } from './EruvListing'
+import { EruvStatusLine } from './EruvStatus'
+import MapPlaceDetail from '@/components/map/MapPlaceDetail'
+import { useEruvMaps, useEruvStatuses } from '@/lib/useEruvStatuses'
+import { takeCategoryListings } from '@/lib/categoryListings'
+import type { DirectoryResource } from '@/types'
 import EruvMap from './EruvMap'
 import { useOptionalLocation } from '@/lib/locationContext'
-import { useEruvMaps } from '@/lib/useEruvStatuses'
+
 import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
 import { initialsOf } from '@/lib/listingRow'
@@ -72,20 +75,20 @@ type Props = {
   bandImageUrl?: string | null
   /** `?item=`: the eruv open. */
   itemId?: string | null
-  /** The admin preview's A listing and Editing tabs: the eruv holding the
-   *  most of the page's fields open, as a listing page's preview opens its
-   *  fullest place, and with Editing, on its Edit listing. */
-  openFullest?: boolean
-  startEditing?: boolean
+  /** The Eruv page's listings, as the route loads any page's: an opened
+   *  eruv is one of them, on the shared listing (Nov 30). Not given (the
+   *  admin's preview), they're asked for. */
+  listings?: DirectoryResource[] | null
+  /** The eruv its own address names (/philly/eruv-information/center-city-…,
+   *  the [id] route): open on arrival, and closed, the address becomes the
+   *  Eruv page's, as a category's listing does (GenericDirectory). */
+  linkedItemId?: string | null
   onParamsChange?: (changes: Record<string, string | null>, opts?: ParamsOpts) => void
 }
 
 const ERUV_STEP = 'eruv'
 
-/** `failed`: /api/eruv didn't answer (offline, say), as against no eruvim. */
-type Loaded = { available: false; failed?: boolean } | { available: true; timezone: string; candles: number | null; eruvim: Eruv[]; mapsVersion: string | null }
-
-export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', bandImageUrl, itemId = null, onParamsChange, openFullest = false, startEditing = false }: Props) {
+export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', bandImageUrl, itemId = null, linkedItemId = null, listings: routeListings, onParamsChange }: Props) {
   // Puts "‹ {title}" in SiteHeader on mobile — see GenericDirectory's
   // identical call, which this mirrors now that this screen has the same gap
   // it used to (its own mobile UpButton, no header title).
@@ -94,9 +97,9 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
   const slug = useCommunitySlug()
   const { center } = useCommunityPlace()
   const clock = useNow()
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const loaded = useEruvStatuses(slug)
   const [pointedId, setPointedId] = useState<string | null>(null)
-  const [openId, setOpenId] = useState<string | null>(itemId)
+  const [openId, setOpenId] = useState<string | null>(itemId ?? linkedItemId)
   // Its Suggest an edit open: the editor's own ‹ is the way back, so the
   // column's bar goes, as a listing's does (ListingColumn).
   const [editing, setEditing] = useState(false)
@@ -120,24 +123,25 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
     return () => window.removeEventListener('popstate', onPop)
   }, [addressed])
 
-  useEffect(() => {
-    let live = true
-    fetch(`/api/eruv?community=${encodeURIComponent(slug)}`)
-      .then((r) => r.json())
-      .then((body) => {
-        if (!live) return
-        setLoaded(body?.ok && body.available ? { available: true, timezone: body.timezone, candles: body.candles ?? null, eruvim: body.eruvim, mapsVersion: body.mapsVersion ?? null } : { available: false })
-      })
-      .catch(() => live && setLoaded({ available: false, failed: true }))
-    return () => {
-      live = false
-    }
-  }, [slug])
-
   const now = clock === null ? null : new Date(clock)
   const ready = loaded?.available && now ? loaded : null
   const eruvPage = useCategories()?.find((c) => c.kind === 'eruv')
-  const open = ready?.eruvim.find((e) => isEruv(e, openId)) ?? (ready && openFullest && eruvPage ? fullestEruv(ready.eruvim, eruvPage) : null)
+  const open: Eruv | null = ready?.eruvim.find((e) => isEruv(e, openId)) ?? null
+  // Its listing, drawn by the shared screen as any place's is.
+  const [askedListings, setAskedListings] = useState<DirectoryResource[] | null>(null)
+  const pageId = eruvPage?.id ?? null
+  useEffect(() => {
+    if (routeListings !== undefined || !pageId) return
+    let on = true
+    takeCategoryListings(slug, pageId)
+      .then(({ resources }) => on && setAskedListings(resources))
+      .catch(() => on && setAskedListings([]))
+    return () => {
+      on = false
+    }
+  }, [routeListings, pageId, slug])
+  const listings = routeListings ?? askedListings
+  const openItem = open ? (listings?.find((l) => l.id === open.id) ?? null) : null
   const contributions = useContributions()
   const canAdd = !!ready && contributions.add && !!eruvPage && resolveCapabilities(eruvPage.capabilities).add
   // The + Add box, kept on the page once opened so it slides away when
@@ -164,6 +168,13 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
     }
     setOpenId(null)
     onParamsChange?.({ item: null }, { replace: true })
+    // Opened at its own address: the address becomes the Eruv page's.
+    // Without Next's `__NA` mark, so its router moves too (AGENTS.md).
+    if (linkedItemId && window.location.pathname !== routes.eruv(slug)) {
+      const state: Record<string, unknown> = { ...window.history.state }
+      delete state.__NA
+      window.history.replaceState(state, '', routes.eruv(slug) + window.location.search)
+    }
   }
   const stepEruv = (direction: 1 | -1) => {
     const next = ready?.eruvim[openIndex + direction]
@@ -174,7 +185,7 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
   // On a computer, an open eruv takes the list's place beside the map; on a
   // phone it's a sheet, except in the admin preview's tabs, where it is the
   // screen (as a listing page's preview shows its opened place).
-  const column = (!isMobile || openFullest) && !!open
+  const column = !isMobile && !!open
   // What's opened in the list's column is at its top: brought back into
   // view if the page was scrolled past it, as a category's opened listing
   // is (GenericDirectory's scrollItemIntoView). An eruv tapped low in the
@@ -194,7 +205,7 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
       // While editing, Escape steps back out of the edit, an entry of its
       // own (useEditorInAddress); the arrows are the form's. Opened on the
       // editor (the admin preview's), there's no entry to step back over.
-      if (editing && !startEditing) {
+      if (editing) {
         if (e.key === 'Escape') window.history.back()
         return
       }
@@ -284,7 +295,7 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
                     onShowMap={wide && mapHidden ? () => setMapHidden(false) : undefined}
                   />
                 )}
-                <EruvListing startEditing={startEditing} eruv={open} color={color} now={now} timezone={ready.timezone} candles={ready.candles} onEditingChange={setEditing} />
+                {openItem && eruvPage && <MapPlaceDetail item={openItem} category={eruvPage} color={color} wide onEditingChange={setEditing} />}
               </section>
             )}
             {ready.eruvim.length > 0 && (
@@ -355,7 +366,7 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
 
       {ready && now && open && isMobile && !column && (
         <MobileSheet isOpen onClose={closeEruv} title={open.name} titleHidden draggable>
-          <EruvListing startEditing={startEditing} eruv={open} color={color} now={now} timezone={ready.timezone} candles={ready.candles} />
+          {openItem && eruvPage && <MapPlaceDetail item={openItem} category={eruvPage} color={color} />}
         </MobileSheet>
       )}
     </CategoryBandFrame>

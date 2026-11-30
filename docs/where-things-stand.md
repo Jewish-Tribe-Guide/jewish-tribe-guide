@@ -142,7 +142,15 @@ old number can still be looked up. When an item is done, move it to
        Status and Map as two kinds of field those screens draw; G1
        (Remove), G2 (Up or Down in Edit listing), G3 (a note on the map)
        and H1/H2 (Add from its website, the page's fields in three
-       groups) come with it. Not built yet. Live
+       groups) come with it. Building, in four steps: G1's removal page
+       for every category (d0b06358); **the visitor's listing** (Nov 30):
+       an eruv opens on the shared listing, its Status box first (read
+       from `/api/eruv`, `EruvStatusBox`), no round buttons on a page with
+       no address (its links are rows), a hotline as written; its own
+       address (`/philly/eruv-information/<id>`) opens it; the shared
+       editor has Status after Name and Map last, but they still take the
+       admin's inputs (G2 and G3 are next). Then the admin's screens, then
+       the old eruv screens and the Map tab's go. Live
        dry run Nov 30: the same five eruvs, Status and Map added to the
        Eruv page. Order for live: migration 123, then the copy just
        before this merges (old code shows the copies twice for those

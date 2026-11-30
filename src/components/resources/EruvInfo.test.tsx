@@ -10,8 +10,9 @@ import { join } from 'node:path'
 import { parseLineFile } from '@/lib/eruvLine'
 import { mockRouter } from '@/test/nextNavigationMock'
 import { clearEruvStatuses } from '@/lib/useEruvStatuses'
-import { PreviewSendProvider } from '@/lib/previewSend'
-import { makeCategory } from '@/test/providerFixtures'
+import { makeCategory, makeListing } from '@/test/providerFixtures'
+import { withEruvFields } from '@/lib/eruvFields'
+import type { DirectoryResource } from '@/types'
 import EruvInfo from './EruvInfo'
 
 vi.mock('next/navigation', () => ({
@@ -21,7 +22,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 // Fri Oct 9 2026, 3 PM in Philadelphia; candle lighting 6:12 PM.
-vi.mock('@/lib/useNow', () => ({ useNow: () => Date.parse('2026-10-09T19:00:00Z') }))
+vi.mock('@/lib/useNow', async (actual) => ({ ...(await actual<typeof import('@/lib/useNow')>()), useNow: () => Date.parse('2026-10-09T19:00:00Z'), useToday: () => '2026-10-09' }))
 // Google's map isn't in jsdom: the map is a stand-in naming what it draws,
 // which eruv it picks out, and a way to point at one on it.
 vi.mock('./EruvMap', () => ({
@@ -53,9 +54,26 @@ const base: Omit<Eruv, 'id' | 'name'> = {
 const CC_LINE = parseLineFile(readFileSync(join(__dirname, '../../lib/__fixtures__/eruv/center-city.geojson'), 'utf8'))
 const ERUVIM: Eruv[] = [
   { ...base, id: 'center-city', name: 'Center City Eruv', covers: 'Center City and South Philadelphia, including Jefferson.', website: 'https://www.centercityeruv.com/', alertsUrl: 'https://www.centercityeruv.com/' },
-  { ...base, id: 'lower-merion', name: 'Lower Merion Eruv', statusDated: true, statusPostedOn: '2026-10-02', hotline: '(610) 664-5626, option 3' },
+  { ...base, id: 'lower-merion', name: 'Lower Merion Eruv', statusDated: true, statusPostedOn: '2026-10-02', hotline: '(610) 664-5626, option 3', covers: 'Lower Merion and Bala Cynwyd.' },
   { ...base, id: 'elkins-park', name: 'Elkins Park Eruv', statusUrl: null, status: null, statusCheckedAt: null, hotline: '(267) 415-6760' },
 ]
+// Since Nov 30 (tracker 110) each eruv is a listing on the Eruv page, and
+// opens on the shared listing (ListingView), as any place does.
+const PAGE = withEruvFields(makeCategory({ id: 'eruv', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', detailFields: [], listingParts: null }))
+const LISTINGS: DirectoryResource[] = ERUVIM.map((e) =>
+  makeListing({
+    id: e.id,
+    category: 'eruv',
+    name: e.name,
+    address: undefined,
+    ...(e.covers && { covers: e.covers }),
+    ...(e.website && { website: e.website }),
+    ...(e.hotline && { hotline: e.hotline }),
+    ...(e.alertsUrl && { alertsUrl: e.alertsUrl }),
+  }),
+)
+const withPage = (over = {}) => ({ content: { categories: [{ ...PAGE, ...over }] } })
+
 // /api/eruv, and /api/eruv/maps: Center City's own map only. A suggestion
 // posted to /api/submissions is kept, and filed.
 const posted: unknown[] = []
@@ -74,8 +92,9 @@ function answer(body: unknown) {
 function show({ isMobile = false, itemId = null as string | null, onParamsChange = undefined as ((c: Record<string, string | null>, o?: { replace?: boolean; step?: string }) => void) | undefined } = {}) {
   return renderWithProviders(
     <ForcedViewport isMobile={isMobile}>
-      <EruvInfo onUp={() => {}} title="Eruvim" itemId={itemId} onParamsChange={onParamsChange} />
+      <EruvInfo onUp={() => {}} title="Eruvim" itemId={itemId} onParamsChange={onParamsChange} listings={LISTINGS} />
     </ForcedViewport>,
+    withPage(),
   )
 }
 
@@ -109,7 +128,7 @@ describe('EruvInfo', () => {
     const user = userEvent.setup()
     show()
     await user.click((await screen.findAllByTestId('eruv-row'))[0])
-    const listing = screen.getByTestId('eruv-listing')
+    const listing = screen.getByTestId('listing-view')
     expect(within(listing).getByText('Where it goes')).toBeInTheDocument()
     expect(within(listing).getByText('Center City and South Philadelphia, including Jefferson.')).toBeInTheDocument()
     expect(within(listing).getByRole('link', { name: 'centercityeruv.com' })).toHaveAttribute('href', 'https://www.centercityeruv.com/')
@@ -122,12 +141,12 @@ describe('EruvInfo', () => {
     const user = userEvent.setup()
     renderWithProviders(
       <ForcedViewport isMobile={false}>
-        <EruvInfo onUp={() => {}} title="Eruvim" />
+        <EruvInfo onUp={() => {}} title="Eruvim" listings={LISTINGS} />
       </ForcedViewport>,
-      { content: { categories: [makeCategory({ id: 'eruv', kind: 'eruv', pluralLabel: 'Eruvim' })] } },
+      withPage(),
     )
     await user.click((await screen.findAllByTestId('eruv-row'))[0])
-    const listing = screen.getByTestId('eruv-listing')
+    const listing = screen.getByTestId('listing-view')
     expect(within(listing).queryByTestId('saved-badge')).not.toBeInTheDocument()
     await user.click(within(listing).getByRole('button', { name: 'Save Center City Eruv' }))
     expect(JSON.parse(localStorage.getItem('jpc:pinned-listings')!)).toEqual([{ id: 'center-city', categoryId: 'eruv' }])
@@ -141,19 +160,33 @@ describe('EruvInfo', () => {
     localStorage.setItem('jpc:pinned-listings', JSON.stringify([{ id: 'lower-merion', categoryId: 'eruv' }]))
     renderWithProviders(
       <ForcedViewport isMobile={false}>
-        <EruvInfo onUp={() => {}} title="Eruvim" />
+        <EruvInfo onUp={() => {}} title="Eruvim" listings={LISTINGS} />
       </ForcedViewport>,
-      { content: { categories: [makeCategory({ id: 'eruv', kind: 'eruv', pluralLabel: 'Eruvim' })] } },
+      withPage(),
     )
     const rows = await screen.findAllByTestId('eruv-row')
     expect(rows.map((r) => !!within(r).queryByTestId('saved-badge'))).toEqual([false, true, false])
+  })
+
+  // Nov 30 (board S1): opened, an eruv says whether it's up first, then
+  // where it goes; a hotline is shown as the eruv writes it.
+  it('an opened eruv: its status first, then where it goes; a hotline as written, dialling its digits', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click((await screen.findAllByTestId('eruv-row'))[1])
+    const listing = screen.getByTestId('listing-view')
+    const status = await within(listing).findByTestId('listing-eruv-status')
+    expect(status).toHaveTextContent('Not posted yet this week')
+    expect(status.compareDocumentPosition(within(listing).getByText('Where it goes')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(listing).getByRole('link', { name: '(610) 664-5626, option 3' })).toHaveAttribute('href', 'tel:6106645626')
+    expect(within(listing).queryByRole('button', { name: /Directions|Call/ })).not.toBeInTheDocument()
   })
 
   it('a hotline dials its digits', async () => {
     const user = userEvent.setup()
     show()
     await user.click((await screen.findAllByTestId('eruv-row'))[2])
-    expect(within(screen.getByTestId('eruv-listing')).getByRole('link', { name: '(267) 415-6760' })).toHaveAttribute('href', 'tel:2674156760')
+    expect(within(screen.getByTestId('listing-view')).getByRole('link', { name: '(267) 415-6760' })).toHaveAttribute('href', 'tel:2674156760')
   })
 
   // Oct 15: it used to fall back to a list written into the code, which
@@ -206,7 +239,7 @@ describe('EruvInfo', () => {
     expect(screen.getByTestId('eruv-list')).toHaveTextContent('This Shabbos')
     expect(screen.queryByText(/inside/i)).not.toBeInTheDocument()
     await user.click(rows[0])
-    expect(within(screen.getByTestId('eruv-listing')).queryByText(/inside|edge/i)).not.toBeInTheDocument()
+    expect(within(screen.getByTestId('listing-view')).queryByText(/inside|edge/i)).not.toBeInTheDocument()
   })
 
   describe('an eruv opens as any listing opens (Oct 13)', () => {
@@ -270,7 +303,7 @@ describe('EruvInfo', () => {
       show({ isMobile: true })
       await user.click((await screen.findAllByTestId('eruv-row'))[1])
       expect(screen.queryByTestId('eruv-column')).not.toBeInTheDocument()
-      expect(within(screen.getByTestId('eruv-listing')).getByText('Lower Merion Eruv')).toBeInTheDocument()
+      expect(within(screen.getByTestId('listing-view')).getByText('Lower Merion Eruv')).toBeInTheDocument()
       expect(screen.getByTestId('eruv-map')).toHaveAttribute('data-focus', 'lower-merion')
     })
 
@@ -283,72 +316,25 @@ describe('EruvInfo', () => {
     })
   })
 
-  describe('Edit listing (Oct 13): its four things, open together', () => {
-    it('the eruv’s fields filled in as they are; Send counts the changes and files them; then Sent', async () => {
-      const user = userEvent.setup()
-      show()
-      await user.click((await screen.findAllByTestId('eruv-row'))[1])
-      await user.click(screen.getByRole('button', { name: 'Edit listing' }))
-      const form = await screen.findByTestId('eruv-suggest')
-      // On a computer the editor's own ‹ is the way back: no ‹ 2 of 3 › bar.
-      expect(screen.queryByTestId('listing-column-bar')).not.toBeInTheDocument()
-      // Every field open at once, nothing to open first.
-      expect(within(form).getByLabelText('Hotline')).toHaveValue('(610) 664-5626, option 3')
-      expect(within(form).getByLabelText('Website')).toHaveValue('')
-      expect(within(form).queryByLabelText(/email \(optional\)/i)).not.toBeInTheDocument()
-      expect(within(form).getByRole('button', { name: 'No changes yet' })).toBeDisabled()
-
-      const hotline = within(form).getByLabelText('Hotline')
-      await user.clear(hotline)
-      await user.type(hotline, '(610) 555-0100')
-      expect(within(form).getByRole('button', { name: 'Send 1 change' })).toBeEnabled()
-      await user.type(within(form).getByLabelText('Website'), 'lowermerioneruv.org')
-      await user.click(within(form).getByRole('button', { name: 'Send 2 changes' }))
-
-      expect(await screen.findByTestId('editor-sent')).toHaveTextContent('An admin checks it')
-      expect(posted).toEqual([
-        expect.objectContaining({
-          operation: 'update',
-          targetType: 'eruv',
-          targetId: 'lower-merion',
-          payload: { covers: '', website: 'lowermerioneruv.org', hotline: '(610) 555-0100', alertsUrl: '' },
-        }),
-      ])
-      await user.click(screen.getByRole('button', { name: 'Done' }))
-      expect(await screen.findByTestId('eruv-listing')).toBeInTheDocument()
-      expect(screen.getByTestId('listing-column-bar')).toBeInTheDocument()
-    })
-
-    // The admin's category Preview promises nothing done in it is filed
-    // (previewSend.tsx); the eruv's edit came after that, and filed for real.
-    it('in the admin’s Preview, Send shows Sent and files nothing', async () => {
-      const user = userEvent.setup()
-      renderWithProviders(
-        <PreviewSendProvider listing={() => {}}>
-          <ForcedViewport isMobile={false}>
-            <EruvInfo onUp={() => {}} title="Eruvim" />
-          </ForcedViewport>
-        </PreviewSendProvider>,
-      )
-      await user.click((await screen.findAllByTestId('eruv-row'))[1])
-      await user.click(screen.getByRole('button', { name: 'Edit listing' }))
-      const form = await screen.findByTestId('eruv-suggest')
-      await user.type(within(form).getByLabelText('Website'), 'lowermerioneruv.org')
-      await user.click(within(form).getByRole('button', { name: 'Send 1 change' }))
-      expect(await screen.findByTestId('editor-sent')).toBeInTheDocument()
-      expect(posted).toEqual([])
-      await user.click(screen.getByRole('button', { name: 'Done' }))
-      expect(await screen.findByTestId('eruv-listing')).toBeInTheDocument()
-    })
-
-    it('‹ goes back to the listing, sending nothing', async () => {
+  // Nov 30 (board S1): an eruv's Edit listing is the shared editor, as
+  // any place's: its rows, Status after Name, Map last, none of them
+  // "[object Object]".
+  describe('Edit listing: the shared editor', () => {
+    it('its rows in the listing’s order; ‹ goes back to the listing, sending nothing', async () => {
       const user = userEvent.setup()
       show()
       await user.click((await screen.findAllByTestId('eruv-row'))[0])
       await user.click(screen.getByRole('button', { name: 'Edit listing' }))
-      await screen.findByTestId('eruv-suggest')
-      await user.click(screen.getByRole('button', { name: /back/i }))
-      expect(await screen.findByTestId('eruv-listing')).toBeInTheDocument()
+      const list = await screen.findByTestId('editor-list')
+      const ids = within(list)
+        .getAllByTestId(/^editor-(row|add)-/)
+        .map((r) => r.dataset.testid!.replace(/^editor-(row|add)-/, ''))
+      expect(ids[0]).toBe('name')
+      expect(ids.indexOf('field:eruvStatus')).toBeLessThan(ids.indexOf('field:eruvMap'))
+      expect(ids.at(-1)).toBe('field:eruvMap')
+      expect(list).not.toHaveTextContent('[object Object]')
+      await user.click(screen.getAllByRole('button', { name: /back/i })[0])
+      expect(await screen.findByTestId('listing-view')).toBeInTheDocument()
       expect(posted).toEqual([])
     })
   })

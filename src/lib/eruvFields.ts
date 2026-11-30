@@ -26,7 +26,7 @@ export const ERUV_FIELDS: readonly CategoryField[] = [
   { key: 'covers', label: 'Where it goes', type: 'textarea' },
   { key: 'website', label: 'Website', type: 'url' },
   { key: 'hotline', label: 'Hotline', type: 'tel' },
-  { key: 'alertsUrl', label: 'Email alerts', type: 'url' },
+  { key: 'alertsUrl', label: 'Email alerts', type: 'url', linkLabel: 'Email alerts from the eruv' },
   { key: 'eruvMap', label: 'Map', type: 'mapLine' },
 ]
 

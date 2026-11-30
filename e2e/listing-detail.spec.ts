@@ -810,9 +810,9 @@ test('a long note grows its box rather than scrolling inside it', async ({ page,
   await expect.poll(() => box.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
 })
 
-// An eruv's editor (EruvListing), the same way: its own address, so a
-// reload comes back to it and Back is the eruv (Nov 19). Opens nothing
-// that writes.
+// An eruv's editor, the same way: its own address, so a reload comes back
+// to it and Back is the eruv (Nov 19). Since Nov 30 (tracker 110) it is the
+// shared editor every place has. Opens nothing that writes.
 test('an eruv’s editor is an address of its own: a reload, Back and Forward', async ({ page, isMobile }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/eruv`)
@@ -827,7 +827,7 @@ test('an eruv’s editor is an address of its own: a reload, Back and Forward', 
   needs((await edit.count()) > 0, 'the eruv can’t be edited')
   const item = new URL(page.url()).searchParams.get('item')
   const editing = () => new URL(page.url()).searchParams.get('editing')
-  const editor = page.getByTestId('eruv-editing')
+  const editor = page.getByTestId('editor-list')
 
   await edit.click()
   await expect(editor).toBeVisible()

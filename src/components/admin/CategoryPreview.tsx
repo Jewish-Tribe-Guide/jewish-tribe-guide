@@ -167,19 +167,14 @@ export default function CategoryPreview({
     items.length ? items : [{ ...madeUpPlace(category, sampleName(category.label, category.pluralLabel)), ...(category.hasPhone !== false ? { phone: '(215) 555-0100' } : {}) }]
 
   let content: React.ReactNode
-  if (category.kind === 'eruv') {
-    // No Add/Edit/Report action state applies here — it's a single info
-    // page, not a directory of listings — so this bypasses the action
-    // switch below entirely, same as 'zmanim' just after it.
-    // A listing and Editing (Nov 9): its fullest eruv open, as a listing
-    // page opens its fullest place, and on its Edit listing, which sends
-    // nothing here (PreviewSendProvider below). An eruv isn't added by
-    // visitors; Edit listing is where they meet a field.
+  if (category.kind === 'eruv' && view === 'page') {
+    // The Eruv page's own list and map; its A listing and Editing tabs are
+    // every page's (below): an eruv is a listing on the shared screens
+    // (Nov 30).
     content = (
       <EruvInfo
         key={view}
-        openFullest={view !== 'page'}
-        startEditing={view === 'adding'}
+        listings={realListings}
         onUp={onClose}
         title={category.pluralLabel}
         icon={category.icon}
