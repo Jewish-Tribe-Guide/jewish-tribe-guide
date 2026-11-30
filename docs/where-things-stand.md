@@ -495,6 +495,15 @@ old number can still be looked up. When an item is done, move it to
     longer closes one. While a field is open the row's own Done hides
     ("one Done"), so closing a row after changing its source is the
     field's Done, then the row's.
+    For later, with the next pass at making watches clear (the user,
+    Nov 30): show the admin plainly what is filled in and watched on
+    its own and what isn't, eruvs included. "There's no issue with any
+    of this, it's just making it very clear to the admin how this
+    works." Drawn for eruvs on canvas G7NtovVqphmQZT9HSWueT9: H1 (Add
+    an eruv from its website, each part saying in a sentence what we do
+    with it, no "watch") and H2 (the Eruv page's fields as Every eruv,
+    Most eruvs and Your own, each saying where it's kept current from,
+    or "Not checked"). Not built.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any
