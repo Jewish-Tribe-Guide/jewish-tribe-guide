@@ -469,7 +469,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // A Status field's box (an eruv's, board S1, Nov 30): first, right under
   // the name, whether it's up being what the listing is for.
   const statusField = category.detailFields.find((f) => f.type === 'eruvStatus' && f.renderAs !== 'hidden')
-  const statusBox = statusField ? <EruvStatusBox itemId={item.id} /> : null
+  const statusBox = statusField ? <EruvStatusBox itemId={item.id} onEdit={editBox ? () => editBox({ title: statusField.label, fields: [statusField] }) : undefined} /> : null
 
   // ── 3 · The main thing ─────────────────────────────────────────────────
   // The davening times and the items, as their own boxes or in one of the

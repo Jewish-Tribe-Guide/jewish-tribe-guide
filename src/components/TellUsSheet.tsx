@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { kindFromGoogleTypes, kindOf } from '@/lib/placeKinds'
-import { resolveCapabilities, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { addableCategories, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
@@ -219,18 +219,12 @@ export default function TellUsSheet({
   )
 }
 
+export { addableCategories }
+
 // The form's title, by the category's plural name (Oct 5): "Add a Food"
 // read badly, and "Add to Food", "Add to Synagogues", "Add to WhatsApp
 // Groups" read well for every category, a place or not.
 const addTitle = (c: CategoryConfig) => (c.kind === 'eruv' ? 'Add an eruv' : `Add to ${c.pluralLabel || c.label}`)
-
-/** What + Add can add: every category of places that takes additions, and
- *  the Eruv page when it does (Nov 9, the user: "why didn't you just make
- *  an add an eruv as an option within the regular add button just like the
- *  other categories"). Since Nov 30 (tracker 110) with a listing's form too. */
-export function addableCategories(categories: readonly CategoryConfig[] | null | undefined): CategoryConfig[] {
-  return (categories ?? []).filter((c) => (c.kind === 'listing' || c.kind === 'eruv') && c.active !== false && resolveCapabilities(c.capabilities).add)
-}
 
 /** A read that is one place's fields and nothing else opens that place's
  *  Edit listing with them filled in (Nov 27, board P6b): its rows marked

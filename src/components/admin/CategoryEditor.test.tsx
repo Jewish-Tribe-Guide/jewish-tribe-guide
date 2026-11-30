@@ -1701,7 +1701,11 @@ describe('CategoryEditor — the Eruv page', () => {
     // No Top (Nov 10): the name and whether it's up are the eruv's own.
     expect(screen.queryByRole('button', { name: 'Top' })).not.toBeInTheDocument()
     expect(shownIn('Where it goes')).toEqual(['Where it goes'])
-    expect(shownIn('Contact')).toEqual(['Status', 'Website', 'Hotline', 'Email alerts', 'Map'])
+    // Status and Map in boxes of their own, where the listing draws them
+    // (the user, Nov 30: "Not seeing eruv status in category eruv").
+    expect(shownIn('Status')).toEqual(['Status'])
+    expect(shownIn('Contact')).toEqual(['Website', 'Hotline', 'Email alerts'])
+    expect(shownIn('Map')).toEqual(['Map'])
     expect(screen.queryByText(/Photo/)).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /Questions|Before it’s opened|Within a walk/ })).not.toBeInTheDocument()
   })

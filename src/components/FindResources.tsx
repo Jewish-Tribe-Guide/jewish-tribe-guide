@@ -341,6 +341,7 @@ export default function FindResources({
         linkedItemId={initialItemId ?? null}
         listings={listings}
         onParamsChange={setParams}
+        addOnArrival={formParam === 'create'}
       />
     )
   }

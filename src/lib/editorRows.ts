@@ -198,7 +198,8 @@ export function editorRows(category: CategoryConfig, details: Record<string, unk
     ...(nextWeek ? [{ id: 'minyans:next_week', title: 'Next week’s schedule', kind: 'minyans' as const, fields: [minyanim], box: 'this_week' as const, week: nextWeek }] : []),
   ]
   for (const box of shownBoxes) {
-    if (box.id === 'hidden') continue
+    // Status and Map have rows of their own: Status after the name, Map last.
+    if (box.id === 'hidden' || box.id === 'status' || box.id === 'map') continue
     if (box.id.startsWith('audience:')) {
       rows.push(...audienceRow(box.id.slice(9)))
       continue

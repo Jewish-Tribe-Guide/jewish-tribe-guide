@@ -486,3 +486,11 @@ export function fieldIsVisible(field: CategoryField, details: Record<string, unk
   if (Array.isArray(triggerValue)) return triggerValue.includes(field.showIf.equals)
   return triggerValue === field.showIf.equals
 }
+
+/** What + Add can add: every category of places that takes additions, and
+ *  the Eruv page when it does (Nov 9, the user: "why didn't you just make
+ *  an add an eruv as an option within the regular add button just like the
+ *  other categories"). Since Nov 30 (tracker 110) with a listing's form too. */
+export function addableCategories(categories: readonly CategoryConfig[] | null | undefined): CategoryConfig[] {
+  return (categories ?? []).filter((c) => (c.kind === 'listing' || c.kind === 'eruv') && c.active !== false && resolveCapabilities(c.capabilities).add)
+}

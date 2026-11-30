@@ -98,6 +98,10 @@ export function homeOf(f: CategoryField, page: FieldPage): string {
   // The place's photo is with its name.
   if (f.type === 'image') return 'name'
   if (f.type === 'minyanim') return 'minyanim'
+  // An eruv's Status is the listing's first box, and its Map the map
+  // beside it (tracker 110): each its own, never in Contact.
+  if (f.type === 'eruvStatus') return 'status'
+  if (f.type === 'mapLine') return 'map'
   if (f.type === 'tags' && f.showCountInHeader) return 'items'
   if (f.type === 'contacts') return `contacts:${f.key}`
   if (f.type === 'textarea') return 'about'
@@ -194,7 +198,9 @@ export function fieldBoxes(page: FieldPage, parts: ListingParts): FieldBox[] {
   const about: FieldBox[] =
     homes.get('about')?.length || basicsAt('about').length ? [{ id: 'about', title: 'About', kind: 'fixed', moves: false, fields: homes.get('about') ?? [], ...withBasics('about') }] : []
   const middle = [...before, ...zone, ...contact, ...about].map((b) => ({ ...b, moves: true }))
-  return [...(parts.order ? arrange(middle, parts.order) : middle), ...listing('hidden', 'Not on the listing')]
+  // Status and Map stay where the listing draws them: first, and the map.
+  const fixedAt = (id: string) => listing(id, label(homes.get(id)?.[0] ?? ''))
+  return [...fixedAt('status'), ...(parts.order ? arrange(middle, parts.order) : middle), ...fixedAt('map'), ...listing('hidden', 'Not on the listing')]
 }
 
 /** A box's token in the saved order: its id, but 'box' for each of the

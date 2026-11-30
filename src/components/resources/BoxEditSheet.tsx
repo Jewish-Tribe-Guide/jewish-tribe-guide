@@ -16,6 +16,7 @@ import { CheckIcon } from '@/components/icons'
 import ActionDialog from './ActionDialog'
 import MobileSheet from './MobileSheet'
 import { DetailFieldInput } from './DetailFieldInput'
+import { EruvSayInput } from './EruvStatus'
 import { useListingDraft } from './useListingDraft'
 import { useListingSubmit, useTurnstileActive } from './useListingSubmit'
 import { SUBMIT_PILL } from './submitPill'
@@ -273,6 +274,10 @@ export function BoxEditor({
               </>
             )}
           />
+        ) : f.type === 'eruvStatus' ? (
+          // An eruv's Status box: Up or Down, as Edit listing has it (board
+          // G2). Where it's read from is never a visitor's to change.
+          <EruvSayInput key={f.key} itemId={item.id} label={f.label} labelHidden initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
         ) : (
           // A section's own short name ("Hours", not "Women’s Hours"): the
           // title says whose.

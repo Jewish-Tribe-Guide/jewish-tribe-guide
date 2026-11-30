@@ -27,7 +27,7 @@ export function EruvStatusLine({ eruv, now, timezone, candles }: { eruv: Eruv; n
  *  the shared listing for any page with a Status field, so an eruv opens on
  *  the same screen as every other place. Nothing until it's known: a status
  *  that might be old is the one thing this box mustn't show. */
-export function EruvStatusBox({ itemId }: { itemId: string }) {
+export function EruvStatusBox({ itemId, onEdit }: { itemId: string; onEdit?: () => void }) {
   const community = useCommunitySlug()
   const live = useEruvStatuses(community)
   const clock = useNow()
@@ -35,13 +35,13 @@ export function EruvStatusBox({ itemId }: { itemId: string }) {
   if (!live || clock === null) return null
   if (!live.available || !eruv) {
     return (
-      <Card testId="listing-eruv-status">
+      <Card testId="listing-eruv-status" onEdit={onEdit}>
         <p className="py-2 text-sm text-muted">{live.available ? 'Not checked yet.' : 'Couldn’t check the status just now.'}</p>
       </Card>
     )
   }
   return (
-    <Card testId="listing-eruv-status">
+    <Card testId="listing-eruv-status" onEdit={onEdit}>
       <div className="py-2">
         <EruvStatusLine eruv={eruv} now={new Date(clock)} timezone={live.timezone} candles={live.candles} />
       </div>

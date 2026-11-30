@@ -361,6 +361,19 @@ describe('EruvInfo', () => {
     expect(screen.queryByRole('button', { name: /^Send 1 change$/ })).not.toBeInTheDocument()
   })
 
+  // The user, Nov 30: "Not seeing edit under status". The Status box has
+  // its Edit as every box does: Up or Down, alone.
+  it('the Status box’s Edit is Up or Down, the eruv’s own picked', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click((await screen.findAllByTestId('eruv-row'))[0])
+    const status = await screen.findByTestId('listing-eruv-status')
+    await user.click(within(status).getByRole('button', { name: 'Edit' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Status' })
+    expect(within(sheet).getByRole('button', { name: 'Up' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(sheet).queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
   describe('laid out as a category page (Oct 13)', () => {
     it('on a wide screen the map is beside the list, and Hide map gives the list the width, Show map brings it back', async () => {
       const user = userEvent.setup()
@@ -414,6 +427,20 @@ describe('EruvInfo — Add an eruv', () => {
     await vi.waitFor(() => expect(posted).toHaveLength(1))
     expect(posted[0]).toMatchObject({ operation: 'create', payload: { name: 'Overbrook Eruv', category: 'eruv' } })
     expect((posted[0] as { targetType?: string }).targetType).not.toBe('eruv')
+  })
+
+  // The home page's Suggest a listing, Eruv picked (?form=create): the box
+  // opens on arrival, once, and the address forgets it.
+  it('opens the + Add box on arrival from Suggest a listing, and drops ?form', async () => {
+    const onParamsChange = vi.fn()
+    renderWithProviders(
+      <ForcedViewport isMobile={false}>
+        <EruvInfo onUp={() => {}} title="Eruvim" onParamsChange={onParamsChange} addOnArrival />
+      </ForcedViewport>,
+      eruvPage(),
+    )
+    expect(await screen.findByRole('dialog', { name: 'Add or update a place' })).toBeInTheDocument()
+    expect(onParamsChange).toHaveBeenCalledWith({ form: null }, { replace: true, router: true })
   })
 
   it('Back from Add an eruv goes back to the box’s first step', async () => {

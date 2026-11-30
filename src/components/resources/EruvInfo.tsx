@@ -84,11 +84,14 @@ type Props = {
    *  Eruv page's, as a category's listing does (GenericDirectory). */
   linkedItemId?: string | null
   onParamsChange?: (changes: Record<string, string | null>, opts?: ParamsOpts) => void
+  /** `?form=create`: the home page's Suggest a listing picked Eruv, so
+   *  the + Add box opens on arrival, as a listing page's Add form does. */
+  addOnArrival?: boolean
 }
 
 const ERUV_STEP = 'eruv'
 
-export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', bandImageUrl, itemId = null, linkedItemId = null, listings: routeListings, onParamsChange }: Props) {
+export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', bandImageUrl, itemId = null, linkedItemId = null, listings: routeListings, onParamsChange, addOnArrival = false }: Props) {
   // Puts "‹ {title}" in SiteHeader on mobile — see GenericDirectory's
   // identical call, which this mirrors now that this screen has the same gap
   // it used to (its own mobile UpButton, no header title).
@@ -151,6 +154,16 @@ export default function EruvInfo({ onUp, title = 'Eruv', color = '#64748b', band
   if (tellOpen && !tellMounted) setTellMounted(true)
   // The computer's header "+ Add or update" (board D1b) adds an eruv here.
   useAddHere(canAdd, () => setTellOpen(true))
+  // Opened once, and the address forgets it, so Back or a reload doesn't
+  // open it again.
+  const [arrivedAdding, setArrivedAdding] = useState(false)
+  if (addOnArrival && canAdd && !arrivedAdding) {
+    setArrivedAdding(true)
+    setTellOpen(true)
+  }
+  useEffect(() => {
+    if (arrivedAdding) onParamsChange?.({ form: null }, { replace: true, router: true })
+  }, [arrivedAdding, onParamsChange])
   const shabbosSide = ready && now ? [5, 6].includes(localParts(now, ready.timezone).weekday) : false
   const openIndex = ready && open ? ready.eruvim.indexOf(open) : -1
 

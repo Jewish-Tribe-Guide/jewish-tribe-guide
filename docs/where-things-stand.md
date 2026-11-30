@@ -180,7 +180,13 @@ old number can still be looked up. When an item is done, move it to
        H1. **Old screens gone** (Nov 30): the admin `EruvListing`, the
        visitor's `EruvListing` and `MapEruvDetail` (the Map tab opens an
        eruv's listing in `MapPlaceDetail`); a visitor's Add an eruv is a
-       listing's form. Left: H1/H2; the eruv website watch still files
+       listing's form. **The user's look on dev** (Nov 30): the Status
+       box has its Edit, Up or Down alone (`BoxEditSheet`); the home
+       page's Suggest a listing offers the Eruv page and opens its + Add
+       box (`?form=create` at `/eruv`, `addableCategories` now in
+       `categories.ts`); the admin's Fields has Status and Map as boxes of
+       their own, first and last, not rows of Contact (`fieldBoxes.ts`).
+       Left: H1/H2; the eruv website watch still files
        hotline/alerts findings as `target_type: 'eruv'` suggestions, which
        To do opens in `EruvEditor` (moving it to listing suggestions means
        moving any waiting ones, a live write); then `EruvEditor`,
