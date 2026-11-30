@@ -30,7 +30,7 @@ const ALLOWED: Record<string, [number, string]> = {
   // own: the live status service, its maps, the watch and its store.
   'src/lib/eruvStore.ts': [2, 'the eruv store reads the page’s fields'],
   'src/lib/eruvFields.ts': [1, 'the page’s fields when it has never saved its own, until migration 123'],
-  'src/lib/categoryStore.ts': [1, 'deleting the page takes the eruvim in their own tables'],
+  'src/lib/categoryStore.ts': [1, 'deleting the page takes the eruv watch’s website watches'],
   'src/components/map/useMapEruvim.tsx': [1, 'the full map’s eruv lines'],
   'src/lib/watchPlaces.ts': [1, 'the eruv watch'],
   'src/lib/watchJobList.ts': [1, 'the eruv watch'],

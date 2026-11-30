@@ -189,7 +189,7 @@ export const PATCH = adminWrite(async (request: NextRequest, { community }, ctx:
 })
 
 // DELETE /api/admin/categories/:id — permanently remove a category and all of
-// its listings (and the Eruv's eruvim and their watches). Admin only.
+// its listings (and the Eruv's website watches). Admin only.
 // ?dry=1 only counts what would go, for the confirm.
 export const DELETE = adminWrite(async (request: NextRequest, { community }, ctx: RouteContext<'/api/admin/categories/[id]'>) => {
   const { id } = await ctx.params

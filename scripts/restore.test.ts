@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHUNK, columnsFrom, fitRows, inPasses, movedFiles, refuseTarget, restoreSkippingBrokenLinks, restoreTables } from './restore.mjs'
+import { CHUNK, columnsFrom, leftOut, fitRows, inPasses, movedFiles, refuseTarget, restoreSkippingBrokenLinks, restoreTables } from './restore.mjs'
 
 describe('refuseTarget', () => {
   const backupFrom = 'https://live.supabase.co'
@@ -129,5 +129,23 @@ describe('restoreSkippingBrokenLinks', () => {
   it('stops at any other error', async () => {
     const { failed } = await restoreSkippingBrokenLinks([{ name: 'a', rows: [{ id: '1' }] }], async () => ({ code: '42501', message: 'denied' }))
     expect(failed).toEqual({ name: 'a', why: 'denied' })
+  })
+})
+
+// A backup from before a table was dropped (hospital, 122; eruv, 124, Nov
+// 30) stopped the whole restore at "no such table".
+describe('leftOut', () => {
+  it('restores a table the new project has', () => {
+    expect(leftOut('resource', true)).toBeNull()
+  })
+  it('leaves out a table a migration dropped, saying where its rows went', () => {
+    expect(leftOut('eruv', false)).toMatch(/migration 124/)
+    expect(leftOut('hospital', false)).toMatch(/migration 122/)
+  })
+  it('still stops on a table no migration dropped: the migrations weren’t run', () => {
+    expect(() => leftOut('resource', false)).toThrow('Run supabase/migrations')
+  })
+  it('skips the new project’s own record', () => {
+    expect(leftOut('migration_ran', true)).toBeTruthy()
   })
 })

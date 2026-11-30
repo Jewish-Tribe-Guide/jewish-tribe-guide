@@ -554,11 +554,15 @@ describe('updateCategory', () => {
 // ── deleteCategory ───────────────────────────────────────────────────────────
 
 describe('deleteCategory — the Eruv (Nov 4)', () => {
-  // Eruvim and their website watches live in their own tables: deleting the
-  // Eruv category without them left every eruv behind with nothing to show it.
-  function eruvTables(deleted: string[]) {
+  // The eruv watch's website watches are kept under its own name, not on a
+  // listing: deleting the Eruv category without them left them reading the
+  // websites of eruvim nothing showed. The eruvim are its listings since
+  // tracker 110 (Nov 30), and the old eruv table is dropped (migration 124),
+  // so nothing may read or delete it.
+  function eruvTables(deleted: string[], read: string[] = []) {
     mockFrom.mockImplementation((table: string) => {
-      const counts: Record<string, number> = { resource: 0, eruv: 4, watch: 3 }
+      read.push(table)
+      const counts: Record<string, number> = { resource: 5, watch: 3 }
       const b = chainable(table === 'category' ? { data: { kind: 'eruv' }, error: null } : { count: counts[table], data: null, error: null })
       b.delete = vi.fn(() => {
         deleted.push(table)
@@ -568,23 +572,24 @@ describe('deleteCategory — the Eruv (Nov 4)', () => {
     })
   }
 
-  it('takes every eruv and its website watch with it, before the category', async () => {
+  it('takes its listings and every eruv website watch with it, before the category', async () => {
     const deleted: string[] = []
     eruvTables(deleted)
-    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 0, eruvim: 4, watches: 3 })
-    expect(deleted).toEqual(['resource', 'watch', 'eruv', 'category'])
+    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 5, watches: 3 })
+    expect(deleted).toEqual(['resource', 'watch', 'category'])
   })
 
-  it('a dry count deletes nothing', async () => {
+  it('a dry count deletes nothing, and never asks the old eruv table', async () => {
     const deleted: string[] = []
-    eruvTables(deleted)
-    expect(await categoryDeleteCounts('philly', 'eruv-information')).toEqual({ listings: 0, eruvim: 4, watches: 3 })
+    const read: string[] = []
+    eruvTables(deleted, read)
+    expect(await categoryDeleteCounts('philly', 'eruv-information')).toEqual({ listings: 5, watches: 3 })
     expect(deleted).toEqual([])
+    expect(read).not.toContain('eruv')
   })
 
-  it('another category leaves the eruvim alone', async () => {
+  it('another category leaves the watches alone', async () => {
     const deleted: string[] = []
-    eruvTables(deleted)
     mockFrom.mockImplementation((table: string) => {
       const b = chainable(table === 'category' ? { data: { kind: 'listing' }, error: null } : { count: 2, data: null, error: null })
       b.delete = vi.fn(() => {
@@ -593,7 +598,7 @@ describe('deleteCategory — the Eruv (Nov 4)', () => {
       })
       return b
     })
-    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 2, eruvim: 0, watches: 0 })
+    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 2, watches: 0 })
     expect(deleted).toEqual(['resource', 'category'])
   })
 })
@@ -609,7 +614,7 @@ describe('deleteCategory', () => {
 
     const result = await deleteCategory('philly', 'synagogue')
 
-    expect(result).toEqual({ listings: 3, eruvim: 0, watches: 0 })
+    expect(result).toEqual({ listings: 3, watches: 0 })
     // resource must be touched (count + delete) before category is deleted.
     expect(calls.lastIndexOf('category')).toBeGreaterThan(calls.lastIndexOf('resource'))
   })
@@ -618,7 +623,7 @@ describe('deleteCategory', () => {
     mockFrom.mockImplementation((table: string) =>
       table === 'resource' ? chainable({ count: null, error: null, data: null }) : chainable({ error: null }),
     )
-    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 0, eruvim: 0, watches: 0 })
+    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 0, watches: 0 })
   })
 
   it('throws and stops before deleting the category if removing its listings fails', async () => {
@@ -685,7 +690,7 @@ describe('a kind before place_kind exists', () => {
 describe('deleteCategory — in one step, once 109 has run (Nov 21)', () => {
   function tables(deleted: string[], kind: string) {
     mockFrom.mockImplementation((table: string) => {
-      const counts: Record<string, number> = { resource: 2, eruv: 4, watch: 3 }
+      const counts: Record<string, number> = { resource: 2, watch: 3 }
       const b = chainable(table === 'category' ? { data: { kind }, error: null } : { count: counts[table], data: null, error: null })
       b.delete = vi.fn(() => {
         deleted.push(table)
@@ -695,11 +700,11 @@ describe('deleteCategory — in one step, once 109 has run (Nov 21)', () => {
     })
   }
 
-  it('hands the whole delete to delete_category, the eruvim and watches included, and deletes nothing itself', async () => {
+  it('hands the whole delete to delete_category, the watches included, and deletes nothing itself', async () => {
     const deleted: string[] = []
     tables(deleted, 'eruv')
     mockRpc.mockResolvedValue({ error: null })
-    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 2, eruvim: 4, watches: 3 })
+    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 2, watches: 3 })
     expect(mockRpc).toHaveBeenCalledWith('delete_category', { p_community: 'philly', p_id: 'eruv-information', p_eruv: true, p_watch_creator: 'eruv website' })
     expect(deleted).toEqual([])
   })

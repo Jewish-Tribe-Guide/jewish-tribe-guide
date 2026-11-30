@@ -403,10 +403,11 @@ export async function updateCategory(
 // cascade from the resource delete. Returns how many listings were removed so
 // the caller can confirm the scope of the deletion.
 /** What deleting a category takes with it: its listings, and for the Eruv
- *  category every eruv and its website's watch, which live in tables of
- *  their own (the user, Nov 4: "Eruv should be able to be deleted as a
- *  category"). */
-export type CategoryDeleteCounts = { listings: number; eruvim: number; watches: number }
+ *  category the watches on its eruvim's websites, which the eruv watch
+ *  keeps under its own name rather than on a listing (the user, Nov 4:
+ *  "Eruv should be able to be deleted as a category"). The eruvim are its
+ *  listings (tracker 110, Nov 30). */
+export type CategoryDeleteCounts = { listings: number; watches: number }
 
 async function isEruvCategory(community: string, id: string): Promise<boolean> {
   const { data } = await getAdminClient().from('category').select('kind').eq('community_id', community).eq('id', id).maybeSingle()
@@ -418,19 +419,17 @@ export async function categoryDeleteCounts(community: string, id: string): Promi
   const supabase = getAdminClient()
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0
   const listings = await count(supabase.from('resource').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('category', id))
-  if (!(await isEruvCategory(community, id))) return { listings, eruvim: 0, watches: 0 }
-  const [eruvim, watches] = await Promise.all([
-    count(supabase.from('eruv').select('id', { count: 'exact', head: true }).eq('community_id', community)),
-    count(supabase.from('watch').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('created_by', ERUV_WEBSITE_CREATOR)),
-  ])
-  return { listings, eruvim, watches }
+  if (!(await isEruvCategory(community, id))) return { listings, watches: 0 }
+  const watches = await count(supabase.from('watch').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('created_by', ERUV_WEBSITE_CREATOR))
+  return { listings, watches }
 }
 
 export async function deleteCategory(community: string, id: string): Promise<CategoryDeleteCounts> {
   const supabase = getAdminClient()
   const counts = await categoryDeleteCounts(community, id)
-  const eruv = !!(counts.eruvim || counts.watches)
-  if (await inOneStep('delete_category', { p_community: community, p_id: id, p_eruv: eruv, p_watch_creator: ERUV_WEBSITE_CREATOR }, 'Failed to delete category')) return counts
+  const watches = counts.watches > 0
+  // p_eruv: "and the eruv watch's watches"; the name is migration 109's.
+  if (await inOneStep('delete_category', { p_community: community, p_id: id, p_eruv: watches, p_watch_creator: ERUV_WEBSITE_CREATOR }, 'Failed to delete category')) return counts
 
   // Without migration 109: one table at a time.
 
@@ -444,11 +443,9 @@ export async function deleteCategory(community: string, id: string): Promise<Cat
     .eq('category', id)
   if (resErr) throw new Error(`Failed to delete the category's listings: ${resErr.message}`)
 
-  if (eruv) {
+  if (watches) {
     const { error: watchErr } = await supabase.from('watch').delete().eq('community_id', community).eq('created_by', ERUV_WEBSITE_CREATOR)
     if (watchErr) throw new Error(`Failed to delete the eruvim's watches: ${watchErr.message}`)
-    const { error: eruvErr } = await supabase.from('eruv').delete().eq('community_id', community)
-    if (eruvErr) throw new Error(`Failed to delete the eruvim: ${eruvErr.message}`)
   }
 
   const { error: catErr } = await supabase

@@ -34,7 +34,6 @@ vi.mock('./supabase/admin', () => ({
   }),
 }))
 
-import { eruvListingId as scriptId } from '../../scripts/eruvListing.mjs'
 import { addEruv, eruvListingId, eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, saveLineRead, saveStatusRead, updateEruv } from './eruvStore'
 
 const page = {
@@ -246,7 +245,7 @@ describe('an admin’s edit', () => {
     expect(db.updates).toEqual([{ status: 'archived' }])
   })
 
-  it('a new eruv is a listing in the Eruv page, its id made as the copy makes it', async () => {
+  it('a new eruv is a listing in the Eruv page, its id made from its short id', async () => {
     expect(await addEruv('philly', 'south-philly', { name: 'South Philly Eruv', statusUrl: 'https://sp.example' })).toBe(true)
     expect(db.inserts[0]).toMatchObject({
       id: eruvListingId('philly', 'south-philly'),
@@ -255,7 +254,6 @@ describe('an admin’s edit', () => {
       status: 'approved',
       details: { eruvStatus: { page: 'https://sp.example' }, legacyId: 'south-philly' },
     })
-    expect(eruvListingId('philly', 'south-philly')).toBe(scriptId('philly', 'south-philly'))
   })
 })
 

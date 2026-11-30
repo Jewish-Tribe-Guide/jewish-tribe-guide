@@ -697,7 +697,6 @@ export const COMMUNITY_SCOPED_TABLES = [
   'question_word',
   'menu_reading',
   'watch',
-  'eruv',
   'walk_route',
   'newsletter_setup',
   'look_again',

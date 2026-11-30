@@ -127,7 +127,8 @@ old number can still be looked up. When an item is done, move it to
        `claude/eruv-listings`). Built: Eruv status and Map line are
        kinds of field (`src/lib/eruvFieldTypes.ts`); each eruv row is
        copied to a listing (`scripts/move-eruvs-to-listings.mjs`, the
-       conversion in `scripts/eruvListing.mjs`, the id made from the
+       conversion in `scripts/eruvListing.mjs`, both gone since the
+       table was dropped, in git history; the id made from the
        old one, which stays as `legacyId` so old links and saved eruvs
        still find it); the site and the watches read and write the
        listings (`src/lib/eruvStore.ts`, readings in the site's own
@@ -218,7 +219,15 @@ old number can still be looked up. When an item is done, move it to
        landed first, so live showed no eruvs for those minutes). Checked
        on phillyjewishguide.com: the Eruv page lists all five in its
        server markup, each with its status, and draws their lines.
-       Dropping the eruv and eruv_suggestion tables is its own yes, next.
+       **The old eruv table goes** (Nov 30, `claude/drop-eruv-table`;
+       there never was an `eruv_suggestion` table). Nothing reads it:
+       deleting the Eruv page takes its listings and the eruv watch's
+       website watches (`categoryStore.ts`), the seed has no `eruv`
+       table, the copy script is gone, and a restore leaves out a
+       table a migration dropped (`DROPPED` in `scripts/restore.mjs`).
+       **Migration 124** (`supabase/migrations/20240101000124_drop_eruv_table.sql`)
+       rewrites `delete_category` without the table and drops it. It runs
+       after that PR is live, dev then live. Not run anywhere yet.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.

@@ -120,17 +120,3 @@ describe('what the write suites save', () => {
     })
   }
 })
-
-describe('a backup from before the eruvs were listings', () => {
-  const page = { community_id: 'philly', id: 'eruv-information', kind: 'eruv', fields: [{ key: 'covers', label: 'Where it goes', type: 'textarea' }] }
-  const eruv = { community_id: 'philly', id: 'center-city', name: 'Center City Eruv', covers: 'Center City', status_url: 'https://cc.example', line_url: null, active: true }
-  it('gives the seed each eruv as a listing in its page, and the page its two fields', () => {
-    const seed = seedFrom({ category: [page], eruv: [eruv], resource: [] })
-    expect(seed.resource.map((r: { name: string; category: string }) => [r.name, r.category])).toEqual([['Center City Eruv', 'eruv-information']])
-    expect(seed.category[0].fields.map((f: { key: string }) => f.key)).toEqual(['eruvStatus', 'covers', 'eruvMap'])
-  })
-  it('not twice, once the backup has the listing', () => {
-    const once = seedFrom({ category: [structuredClone(page)], eruv: [eruv], resource: [] }).resource
-    expect(seedFrom({ category: [structuredClone(page)], eruv: [eruv], resource: once }).resource).toHaveLength(1)
-  })
-})

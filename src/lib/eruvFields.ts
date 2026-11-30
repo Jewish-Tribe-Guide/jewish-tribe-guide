@@ -19,7 +19,7 @@ import { hasListingParts, parseListingParts, type ListingParts } from './listing
 
 // Since Nov 30 (tracker 110) the page also starts with its Status and Map,
 // the two kinds of field only an eruv has, by the keys the copy from the
-// old table used (scripts/eruvListing.mjs): a new community's Eruv page
+// old table used: a new community's Eruv page
 // needs one of them to hold eruvs at all (eruvStore's eruvPages).
 export const ERUV_FIELDS: readonly CategoryField[] = [
   { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },

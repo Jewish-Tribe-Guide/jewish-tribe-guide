@@ -212,7 +212,7 @@ describe('CategoryManager', () => {
     const user = userEvent.setup()
     show([shul, eruv], { editingId: 'screen:eruv' })
     // Its eruvim load too; only the count answers with how many go.
-    vi.mocked(fetchJson).mockImplementation(async (url) => (String(url).includes('dry=1') ? { ok: true, listings: 0, eruvim: 4, watches: 1 } : {}))
+    vi.mocked(fetchJson).mockImplementation(async (url) => (String(url).includes('dry=1') ? { ok: true, listings: 4, watches: 1 } : {}))
     const deletes = () => vi.mocked(fetchJson).mock.calls.filter(([, init]) => init?.method === 'DELETE')
     await user.click(await screen.findByRole('button', { name: 'Delete this page' }))
     expect(await screen.findByText(/its 4 eruvim and 1 website watch\?/)).toBeTruthy()

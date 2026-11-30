@@ -31,8 +31,8 @@ import { SITE_STATE_KEYS } from './syncFields'
 //   before still finds it (eruvById).
 //
 // Uncached, as the table was: the status changes through the day, and
-// /api/eruv reads it fresh. The scripts/move-eruvs-to-listings.mjs copy
-// made the listings from the table.
+// /api/eruv reads it fresh. A copy made the listings from the old eruv
+// table on Nov 30; migration 124 dropped the table.
 
 type Details = Record<string, unknown>
 type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null }
@@ -448,8 +448,7 @@ export async function updateEruv(community: string, id: string, edit: EruvEdit, 
 }
 
 /** A listing's id made from the community and an eruv's short id: the
- *  same every time, as scripts/eruvListing.mjs makes it (eruvStore.test.ts
- *  holds the two together). */
+ *  same every time, as the Nov 30 copy from the old table made it. */
 export function eruvListingId(community: string, shortId: string): string {
   const h = createHash('sha1').update(`eruv:${community}:${shortId}`).digest('hex')
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`

@@ -13,8 +13,8 @@
 //                         doesn't have (test leftovers), and count them;
 //                         for a test copy, never a real restore
 //   ... --replace         empty the new project's tables first: the
-//                         migrations seed a few (community, eruv, page,
-//                         watch, content_stamp), and the backup is the truth
+//                         migrations seed a few (community, page, watch,
+//                         content_stamp), and the backup is the truth
 //
 // Then point the site's NEXT_PUBLIC_SUPABASE_URL / keys at the new project.
 //
@@ -32,6 +32,8 @@
 //     any row held something in it
 //   - migration_ran is skipped: the new project's own record of its
 //     migrations is the true one
+//   - a table a later migration dropped (DROPPED: hospital, eruv) is left
+//     out, and named with where its rows went
 //   - files, into buckets of the same names (made public, as the site's are)
 //   - rows that name a file by the old project's address are pointed at the
 //     new project's copy, when the files are restored too
@@ -44,6 +46,23 @@ import { tablesFrom } from './backup.mjs'
 export const CHUNK = 1000
 /** The target's own record, never the backup's. */
 export const SKIPPED = new Set(['migration_ran'])
+
+/** Tables a later migration dropped, and where their rows went. A backup
+ *  from before still has them; they're left out and named, as a dropped
+ *  column is. */
+export const DROPPED = {
+  hospital: 'migration 122: hospitals are listings on a hospital kind of page',
+  eruv: 'migration 124: eruvs are listings on the Eruv page since Nov 30 2026; a backup from before that has them only in this table (scripts/eruvListing.mjs in git history made them listings)',
+}
+
+/** Why a backup's table isn't restored, or null when it is. Throws for a
+ *  table the new project lacks that no migration dropped. */
+export function leftOut(name, has) {
+  if (SKIPPED.has(name)) return 'the new project’s own record'
+  if (has) return null
+  if (DROPPED[name]) return `dropped by ${DROPPED[name]}`
+  throw new Error(`${name}: the new project has no such table. Run supabase/migrations into it first.`)
+}
 
 const origin = (url) => new URL(url).origin
 
@@ -176,11 +195,14 @@ async function main() {
   const tables = []
   const full = []
   for (const name of Object.keys(manifest.tables)) {
-    if (SKIPPED.has(name)) continue
+    const why = leftOut(name, keysOf.has(name))
+    if (why) {
+      if (!SKIPPED.has(name)) console.log(`  ${name}: left out, ${why} (${manifest.tables[name]} row(s))`)
+      continue
+    }
     let rows = JSON.parse(await readFile(join(dir, 'tables', `${name}.json`), 'utf8'))
     if (rows.length !== manifest.tables[name]) throw new Error(`${name}: ${rows.length} rows on disk, the manifest says ${manifest.tables[name]}`)
     if (files) rows = rows.map((r) => movedFiles(r, manifest.from, url))
-    if (!keysOf.has(name)) throw new Error(`${name}: the new project has no such table. Run supabase/migrations into it first.`)
     const fitted = fitRows(rows, columnsOf.get(name))
     rows = fitted.rows
     for (const [col, held] of fitted.dropped) console.log(`  ${name}.${col}: not in the new project, left out (${held ? `${held} row(s) held something in it` : 'empty in every row'})`)
