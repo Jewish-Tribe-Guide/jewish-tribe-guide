@@ -275,7 +275,10 @@ old number can still be looked up. When an item is done, move it to
        address, one at a time, unsubscribing the Gmail (a list on both
        is read twice). Done: JCOR, BZBI, Kol Tzedek (Nov 28), Mekor,
        the Shtiebel, Society Hill (Nov 29). Sons of Israel's watch is
-       off. Next: check each one's first issue arrives and is read once.
+       off. Arrived by the new address: JCOR, Mekor, the Shtiebel (Nov
+       29). Still to see: BZBI, Kol Tzedek, Society Hill (Resend ›
+       Receiving). Then turn off the Gmail script's hourly trigger; keep
+       the Gmail account itself (item 106).
     5. Nothing to clear: the site's own address now wins over a saved
        one (Nov 28).
     6. Later: retire the Gmail script, after checking nothing else signs
@@ -485,14 +488,24 @@ old number can still be looked up. When an item is done, move it to
     this place, expiry), so adding a place to the kosher watch means
     giving it its certificate link. Count the "not listed" Food places
     first.
-106. Everything under the website's email, not a personal Gmail (the
-    user, Nov 28; later). Admin sign-in first: add the site's email to
-    `SUPERADMIN_EMAILS` (Vercel) and philly's admin list (a live write,
-    so a yes first), sign in with it, then take the Gmail off. Then
-    list who owns and pays for each service (Vercel, Supabase live and
-    dev, Resend and the domain, Google Cloud, PostHog), moving any on a
-    personal account. Goes with item 6 above (retiring the Gmail
-    script).
+106. **Off the guide's old Gmail** (phillyjewishguide@gmail.com). Decided
+    Nov 29 (the user): **a community's own address
+    (`philly@phillyjewishguide.com`) is never an admin or a superadmin.**
+    It's a mailbox for the public; mail to it is forwarded to the admins,
+    so as an admin its sign-in links would be forwarded too, and a forward
+    to itself would loop. The superadmin sign-in is
+    jewishtribeguide@gmail.com (`SUPERADMIN_EMAILS` in Vercel). Item 106
+    used to say the opposite (add the site's address as admin, Nov 28);
+    that was wrong. Left:
+    - take phillyjewishguide@gmail.com off Philly's admin list (Team tab)
+      and off `SUPERADMIN_EMAILS` wherever it is (the local `.env.local`
+      has it), once nobody signs in with it;
+    - proposed, not built: the site refuses a community's own address as
+      an admin or superadmin, and the inbound route never forwards mail
+      sent from the site's own domain;
+    - list who owns and pays for each service (Vercel, Supabase live and
+      dev, Resend and the domain, Google Cloud, PostHog), moving any on
+      the old Gmail, before the Gmail is left alone for good.
 
 ### Waiting on others
 
