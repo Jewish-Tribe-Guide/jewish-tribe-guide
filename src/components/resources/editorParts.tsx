@@ -197,8 +197,3 @@ export function EditorSent({ message, onDone }: { message: string; onDone: () =>
     </div>
   )
 }
-
-/** "Send 2 changes", "No changes yet". */
-export function sendChangesLabel(count: number, sending: boolean, verifying = false): string {
-  return sending ? 'Sending…' : count === 0 ? 'No changes yet' : verifying ? 'Verifying…' : `Send ${count} change${count === 1 ? '' : 's'}`
-}
