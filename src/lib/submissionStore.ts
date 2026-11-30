@@ -2,7 +2,7 @@ import { isEruv } from './eruv'
 import { reportServerError } from '@/lib/serverError'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { SYNC_INTERNAL_FIELDS } from './syncFields'
-import { isMapLineShaped, keepMapSource, keepStatusSource, readEruvStatus } from './eruvFieldTypes'
+import { adminEruvStatus, adminMapLine, isMapLineShaped, keepMapSource, keepStatusSource, readEruvStatus } from './eruvFieldTypes'
 import { MENU_LINK_KEY, keepsMenuLink, readMenuLink } from './menuLink'
 import { getAdminClient } from './supabase/admin'
 import { listCategories, createCategory, getCategoryById } from './categoryStore'
@@ -579,7 +579,11 @@ async function approveNow(
   // the claim, and writes nothing (Nov 21, the save survey): a function
   // stopped partway then leaves the change waiting, never "approved" with
   // nothing on the site and no way back to the queue.
-  const writeListing = submission.target_type === 'listing' ? await prepareListing(submission) : null
+  // An admin's own edit (Places' Update the listing) is filed under their
+  // address and approved by them: what of an eruv's map shows and whether
+  // its page is dated are theirs to set (withStatusSourceKept).
+  const ownEdit = !!reviewedBy && submission.submitted_by?.email === reviewedBy
+  const writeListing = submission.target_type === 'listing' ? await prepareListing(submission, ownEdit) : null
   const writeCategory = submission.target_type === 'category' ? await prepareCategory(submission) : null
 
   // Claimed before anything goes on the site: of two approvals at once (two
@@ -1128,15 +1132,22 @@ function withPreservedInternals(
  *  only Up or Down (board G2, Nov 30). Kept from the listing as it is. By
  *  the stored value's shape, with no category read that could fail the
  *  approval: no other field's value is an object with a `page` or `email`. */
-function withStatusSourceKept(details: Record<string, unknown>, existing: ResourceRow, sentAt: string): Record<string, unknown> {
+function withStatusSourceKept(details: Record<string, unknown>, existing: ResourceRow, sentAt: string, ownEdit: boolean): Record<string, unknown> {
   const before = (existing.details as Record<string, unknown> | null) ?? {}
   const next = { ...details }
   for (const [k, v] of Object.entries(before)) {
     const was = readEruvStatus(v)
-    if (was?.page || was?.email) next[k] = keepStatusSource(v, next[k])
+    // An edit that doesn't carry the field leaves it as it is.
+    if ((was?.page || was?.email || isMapLineShaped(v)) && !(k in next)) {
+      next[k] = v
+      continue
+    }
+    // An admin's own: where it's read from is the source line's to change
+    // (its Change reads the new page at once); the rest is the edit's.
+    if (was?.page || was?.email) next[k] = ownEdit ? adminEruvStatus(v, next[k]) : keepStatusSource(v, next[k])
     // A map field (board G3), by its shape too: an object with a `url` and
     // nothing a map field doesn't have.
-    else if (isMapLineShaped(v) && k in next) next[k] = keepMapSource(v, next[k], sentAt)
+    else if (isMapLineShaped(v)) next[k] = ownEdit ? adminMapLine(v, next[k]) : keepMapSource(v, next[k], sentAt)
   }
   return next
 }
@@ -1293,7 +1304,7 @@ type AppliedListing = { id: string | null; newItems: { fieldKey: string; item: s
 /** A listing submission made ready to go on: every read and outside call
  *  (Google, geocoding) done, nothing written. The function it returns makes
  *  the writes, once the approval has claimed the submission. */
-async function prepareListing(submission: SubmissionRow): Promise<() => Promise<AppliedListing>> {
+async function prepareListing(submission: SubmissionRow, ownEdit = false): Promise<() => Promise<AppliedListing>> {
   const supabase = getAdminClient()
   const now = new Date().toISOString()
   const named = submissionSource(submission).named
@@ -1358,7 +1369,7 @@ async function prepareListing(submission: SubmissionRow): Promise<() => Promise<
     )
     payload.details = withResolvedGoogleFields(payload.details, googleFields)
     payload.details = withPreservedInternals(payload.details, existingData as ResourceRow | null)
-    payload.details = withStatusSourceKept(payload.details, existingData as ResourceRow, submission.created_at)
+    payload.details = withStatusSourceKept(payload.details, existingData as ResourceRow, submission.created_at, ownEdit)
     payload.details = withClearedSyncOnNewPlaceId(payload.details, existingData as ResourceRow | null)
     payload.details = withConfirmedNow(payload.details, now, named, community)
     const dated = await withItemDates(

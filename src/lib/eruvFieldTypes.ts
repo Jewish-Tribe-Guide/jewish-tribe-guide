@@ -104,6 +104,24 @@ export function keepStatusSource(stored: unknown, sent: unknown): EruvStatusValu
   return readEruvStatus({ ...source, ...(said && { said }) })
 }
 
+/** An admin's own edit of a status field on Places: whether its page is
+ *  dated, and a visitor's word kept or cleared, are the edit's; where it's
+ *  read from stays the listing's, changed only through its source line
+ *  (which reads the new page at once and starts its readings afresh). */
+export function adminEruvStatus(stored: unknown, sent: unknown): EruvStatusValue | null {
+  const was = readEruvStatus(stored)
+  const next = readEruvStatus(sent)
+  return readEruvStatus({ ...(was?.page && { page: was.page }), ...(!was?.page && was?.email && { email: was.email }), ...(was?.page && next?.dated && { dated: true }), ...(next?.said && { said: next.said }) })
+}
+
+/** The same for a map field: which parts show, its markers and the
+ *  visitors' notes are the edit's; its address stays the listing's. */
+export function adminMapLine(stored: unknown, sent: unknown): MapLineValue | null {
+  const was = readMapLine(stored)
+  const next = readMapLine(sent)
+  return was ? readMapLine({ ...next, url: was.url }) : next
+}
+
 /** A map line field's value as stored or sent, or null with no address. */
 export function readMapLine(raw: unknown): MapLineValue | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null

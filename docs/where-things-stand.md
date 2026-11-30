@@ -163,9 +163,21 @@ old number can still be looked up. When an item is done, move it to
        the eruv, "From a visitor, <date>" and their words, until an admin
        clears it or the eruv's map changes after it (the map watch keeps
        `since`; any change, not only one at that spot). What of the map
-       shows, and notes already on it, stay the admin's. Clearing a note
-       is the admin's place screen (next step). Next the admin's
-       screens, then the old eruv screens and the Map tab's go. Live
+       shows, and notes already on it, stay the admin's. **The admin's
+       place screen** (Nov 30): Places and a To do row open an eruv's
+       listing on the shared screen (`PlaceListing`), no longer
+       `EruvListing`. Its Status, Map and Website rows are the Eruvs
+       job's (`listingSource.ts`, no Read now: its own watch reads them).
+       The Status row has "Its page dates each week's post" and a
+       visitor's word with Clear; the Map row has the map, Parts shown,
+       Its markers, and each visitor's note with Clear
+       (`EruvFieldInputs.tsx`), all saved with Update the listing. An
+       admin's own edit keeps where each is read from (only the source
+       line's Change moves that) and takes the rest (`adminEruvStatus`,
+       `adminMapLine`); an edit without the field leaves it as it is. A
+       sender who wrote in is linked from the Status row as before. Add
+       is still `AddEruv` until H1. Next H1/H2, then the old eruv
+       screens and the Map tab's go. Live
        dry run Nov 30: the same five eruvs, Status and Map added to the
        Eruv page. Order for live: migration 123, then the copy just
        before this merges (old code shows the copies twice for those

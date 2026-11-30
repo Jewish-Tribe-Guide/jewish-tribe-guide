@@ -150,6 +150,9 @@ type Props = {
   /** A source field is open in the row, with its own Done and Cancel:
    *  the row's Done waits till it closes (the user, Nov 28). */
   rowHolding?: (row: EditorRow) => boolean
+  /** An admin's own input for a field, where it has one (an eruv's Status
+   *  and Map on Places, whose source the row's line changes). */
+  adminInput?: (f: CategoryField, value: unknown, onChange: (v: unknown) => void) => ReactNode
   /** The contact box a row each (editorRows). */
   splitContact?: boolean
   /** editorRows' allSections. */
@@ -310,6 +313,7 @@ export default function ListingEditor({
   rowAside,
   rowDone,
   rowHolding,
+  adminInput,
   rowSource,
   splitContact,
   allSections,
@@ -828,6 +832,8 @@ export default function ListingEditor({
   }
 
   function plainInput(f: CategoryField, label?: string, labelHidden = false) {
+    const own = adminInput?.(f, details[f.key], (v) => setDetail(f.key, v))
+    if (own) return <div key={f.key}>{own}</div>
     return f.type === 'contacts' ? (
       <ContactsEditor key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} onStep={stepFor[f.key]} reopen={childAskFor(null, f.key)} place={item.name || draft.name} />
     ) : f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave ? (

@@ -10,8 +10,6 @@ import { placeBack } from '@/lib/placeLink'
 import type { WatchState } from '@/lib/watchPlaces'
 import { AdminBack } from './AdminUI'
 import OpenedPlace from './OpenedPlace'
-import { eruvPlace } from '@/lib/adminPlaces'
-import EruvListing from './EruvListing'
 import { openedPlace } from './openedPlaceBoxes'
 import PlaceListing from './PlaceListing'
 import { JobsNotLoaded, kindsOf } from './WatchKinds'
@@ -47,17 +45,14 @@ export default function PlacePage({ token, id, from }: { token: string; id: stri
   // listing stays on the listing, which says so.
   const toDo = !!place && (state === 'waiting' || (state === 'not_checked' && openedPlace(id, jobs, now).problems.length > 0))
   const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
-  const eruvCategory = jobs.categories?.find((c) => c.kind === 'eruv')
-  const listed = eruv ? eruvPlace(eruv, eruvCategory?.id ?? 'eruv') : jobs.places?.find((p) => p.id === id)
+  // An eruv's old id (a link from before Nov 29) finds its listing.
+  const listed = jobs.places?.find((p) => p.id === id || p.id === eruv?.id)
   const settled = !!all?.settled && jobs.places !== undefined
   const [onListing, setOnListing] = useState(false)
   if (settled && !toDo && listed && !onListing) setOnListing(true)
 
   if (jobs.categories === null || jobs.google === null) return <div className="space-y-4">{head}<p className="text-sm text-red-700">Couldn&rsquo;t load this place.</p></div>
   if (!settled) return <div className="space-y-4">{head}<p className="text-sm text-muted">Loading…</p></div>
-  if (listed && eruv && (onListing || !toDo)) {
-    return <EruvListing key={eruv.id} place={listed} eruv={eruv} category={eruvCategory} token={token} jobs={jobs} reload={reload} now={now} backLabel={back.label} onClose={() => router.push(back.href)} onSaved={() => router.push(back.href)} />
-  }
   if (listed && (onListing || !toDo)) {
     return (
       <PlaceListing

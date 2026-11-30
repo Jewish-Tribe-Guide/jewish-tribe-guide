@@ -367,6 +367,9 @@ describe('Places', () => {
   describe('eruvs', () => {
     const eruvCategory = makeCategory({ id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv', kind: 'eruv' } as never)
     const eruv = { id: 'cc', name: 'Center City Eruv', covers: 'Center City', website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false, status: null, statusWords: null, statusPostedOn: null, statusCheckedAt: null, statusErrorAt: null, statusError: null, lineUrl: null, active: true, rawLine: null, lineReadAt: null, lineError: null, lineLeaveOut: [], lineHidePoints: false, lineMissing: [], statusEmail: null, statusEmailKept: null, updatedAt: day }
+    // Its listing in the Eruv page (tracker 110), the eruv's own id.
+    const eruvListing = place('Center City Eruv', { id: 'cc', category: 'eruv-information', listing: { id: 'cc', category: 'eruv-information', name: 'Center City Eruv', anchorId: 'all', distance: 0, address: '' } })
+    const withEruv = [...places, eruvListing]
     const posted: unknown[] = []
     function renderEruvs(shown: typeof eruv = eruv, page = eruvCategory) {
       vi.mocked(fetchJson).mockImplementation(async (url, init) => {
@@ -375,7 +378,7 @@ describe('Places', () => {
           posted.push(body)
           return { ok: true, eruv: { ...eruv, id: 'new-eruv', name: body.name } }
         }
-        if (String(url).includes('/api/admin/listings')) return { ok: true, places, categories: [...categories, page] }
+        if (String(url).includes('/api/admin/listings')) return { ok: true, places: withEruv, categories: [...categories, page] }
         if (String(url).includes('/api/admin/categories')) return { ok: true, categories: [...categories, page] }
         if (String(url).includes('/api/admin/watches/eruv')) return { available: true, timezone: 'America/New_York', eruvim: [shown], findings: [], watches: [] }
         throw new Error('down')
@@ -394,7 +397,7 @@ describe('Places', () => {
         window.history.replaceState(null, '', `/philly/admin/places${address}`)
         vi.mocked(fetchJson).mockImplementation(async (url) => {
           const u = String(url)
-          if (u.includes('/api/admin/listings')) return { ok: true, places, categories: [...categories, eruvCategory] }
+          if (u.includes('/api/admin/listings')) return { ok: true, places: withEruv, categories: [...categories, eruvCategory] }
           if (u.includes('/api/admin/categories')) return { ok: true, categories: [...categories, eruvCategory] }
           if (u.includes('watches/eruv')) return { ok: true, available: true, timezone: 'America/New_York', eruvim: [emailed], findings: [], watches: [] }
           if (u.includes('hours?counts&job=times')) return { ok: true, name: 'Shul times', places: [] }
@@ -422,7 +425,7 @@ describe('Places', () => {
       await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Center City Eruv' })).toBeNull())
     })
 
-    it('are listed under their category, and open as an eruv', async () => {
+    it('are listed under their category, and open on the shared place screen', async () => {
       const user = userEvent.setup()
       renderEruvs()
       await screen.findByRole('button', { name: 'Open Center City Eruv' })
@@ -431,50 +434,11 @@ describe('Places', () => {
       expect(screen.queryByRole('button', { name: 'Open Goldie' })).toBeNull()
       expect(screen.getByText('1 place')).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Open Center City Eruv' }))
-      expect(await screen.findByTestId('editor-row-status')).toBeInTheDocument()
-    })
-
-    // Nov 9: the Eruv page no longer lists eruvim, so what only an eruv has,
-    // which parts of its map show and whether its markers do, is its Map row.
-    // Its line colour and its order aren't an admin's any more.
-    it('its Map row shows the map, its parts and its markers, saved with Update the listing', async () => {
-      const rawLine = {
-        lines: [
-          { name: 'Boundary', points: [[39.95, -75.19], [39.96, -75.18]] as [number, number][], color: '#ccffff' },
-          { name: 'Driving directions', points: [[39.95, -75.19], [39.94, -75.18]] as [number, number][] },
-        ],
-        marks: [{ name: 'A shul', at: [39.955, -75.185] as [number, number] }],
-      }
-      const user = userEvent.setup()
-      renderEruvs({ ...eruv, lineUrl: 'https://www.google.com/maps/d/viewer?mid=abc' as never, rawLine: rawLine as never, lineLeaveOut: ['Driving directions'] as never })
-      await user.click(await screen.findByRole('button', { name: 'Open Center City Eruv' }))
-      await user.click(await screen.findByTestId('editor-row-map'))
-      const open = screen.getByTestId('editor-open-map')
-      expect(within(open).getByTestId('eruv-map-preview')).toBeInTheDocument()
-      expect(within(open).getByRole('checkbox', { name: 'Boundary' })).toBeChecked()
-      expect(within(open).getByRole('checkbox', { name: 'Driving directions' })).not.toBeChecked()
-      expect(within(open).getByRole('checkbox', { name: 'Its markers' })).toBeChecked()
-      // A marker is a part too, until its markers are hidden.
-      expect(within(open).getByRole('checkbox', { name: 'A shul' })).toBeChecked()
-      expect(within(open).queryByText(/colour|Order/i)).toBeNull()
-      // Its pale line drawn darker in the preview, as on the site.
-      expect(within(open).getByTestId('eruv-map-preview').querySelector('polyline')?.getAttribute('stroke')).toBe('#b7372d')
-
-      await user.click(within(open).getByRole('checkbox', { name: 'Driving directions' }))
-      await user.click(within(open).getByRole('checkbox', { name: 'Its markers' }))
-      expect(within(open).queryByRole('checkbox', { name: 'A shul' })).toBeNull()
-      await user.click(screen.getByRole('button', { name: 'Update the listing' }))
-      await waitFor(() => expect(posted).toEqual([{ action: 'save', id: 'cc', edit: { lineLeaveOut: [], lineHidePoints: true } }]))
-    })
-
-    it('an eruv with no map read yet has nothing to choose in its Map row', async () => {
-      const user = userEvent.setup()
-      renderEruvs()
-      await user.click(await screen.findByRole('button', { name: 'Open Center City Eruv' }))
-      await user.click(await screen.findByTestId('editor-row-map'))
-      expect(screen.queryByTestId('eruv-map-preview')).toBeNull()
-      expect(screen.queryByRole('checkbox', { name: 'Its markers' })).toBeNull()
-      expect(screen.getByRole('button', { name: 'No changes yet' })).toBeDisabled()
+      await waitFor(() => expect(editor.props?.heading).toBe('Center City Eruv'))
+      // Its Status and Map rows are its own kinds of field, drawn inside it.
+      expect(editor.props?.adminInput?.({ key: 'eruvMap', label: 'Map', type: 'mapLine' } as never, { url: 'https://cc.example/m.kml' }, () => {})).toBeTruthy()
+      expect(editor.props?.adminInput?.({ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' } as never, { page: 'https://cc.example' }, () => {})).toBeTruthy()
+      expect(editor.props?.adminInput?.({ key: 'phone', label: 'Phone', type: 'text' } as never, '', () => {})).toBeNull()
     })
 
     it('Add a place offers Eruv, on the same Add screen, and goes back to Places', async () => {

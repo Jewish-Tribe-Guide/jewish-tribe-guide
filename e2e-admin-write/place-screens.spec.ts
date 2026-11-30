@@ -56,7 +56,7 @@ test.beforeAll(async () => {
     .single()
   if (place.error) throw new Error(`Could not seed the listing: ${place.error.message}`)
   placeId = place.data.id
-  const eruv = await s.from('resource').insert({ community_id: TEST_COMMUNITY, id: eruvId, category: 'eruv-information', name: eruvName, details: {}, status: 'approved' })
+  const eruv = await s.from('resource').insert({ community_id: TEST_COMMUNITY, id: eruvId, category: 'eruv-information', name: eruvName, details: { eruvStatus: { page: 'https://e2e.example/eruv-status' } }, status: 'approved' })
   if (eruv.error) throw new Error(`Could not seed the eruv: ${eruv.error.message}`)
   const pending = { community_id: TEST_COMMUNITY, target_type: 'listing', note: null, status: 'pending', submitted_by: { name: 'e2e-admin-write suite' } }
   const sent = await s
@@ -159,8 +159,8 @@ test('an eruv in Places: a row', async ({ page }) => {
   await page.getByLabel('Find a place by name').fill(eruvName)
   await page.getByRole('button', { name: `Open ${eruvName}`, exact: true }).click()
   await walk(page, [
-    { shows: page.getByTestId('editor-row-status').filter({ hasText: 'Not checked' }) },
-    { shows: page.getByRole('button', { name: 'Add a page or an email' }), open: () => page.getByRole('button', { name: /^Status/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
+    { shows: page.getByTestId('editor-row-field:eruvStatus') },
+    { shows: page.getByRole('checkbox', { name: 'Its page dates each week’s post' }), open: () => page.getByTestId('editor-row-field:eruvStatus').click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
   ])
   await expect(page).toHaveURL(new RegExp(`\\?place=${eruvId}$`))
 })

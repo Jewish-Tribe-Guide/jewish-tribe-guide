@@ -1290,6 +1290,49 @@ describe('approveSubmission: Google-sync field ownership', () => {
     expect(lastCallArg(updateBuilder.update).details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Old'], notes: [note] })
   })
 
+  // Tracker 110 (Nov 30): an admin's own Update the listing on Places sets
+  // what of the map shows, clears notes, and says whether the page is dated;
+  // where each is read from stays the listing's (its source line's Change).
+  it('an admin’s own edit: what shows, cleared notes and Dated are theirs; where it’s read from is not', async () => {
+    const note = { at: [39.95, -75.17], text: 'Wire down at 25th', on: '2026-11-30T12:00:00Z' }
+    const said = { status: 'down', at: '2026-11-27T20:10:00Z' }
+    const sub = baseSubmission({
+      operation: 'update',
+      target_id: 'res-1',
+      submitted_by: { name: 'admin@x.co', email: 'admin@x.co' },
+      payload: listingPayload({
+        category: 'eruv-information',
+        details: { eruvStatus: { page: 'https://elsewhere.example', dated: true }, eruvMap: { url: 'https://elsewhere.example/m.kml', leaveOut: ['Bridge'], hidePoints: true } },
+      }) as unknown as Record<string, unknown>,
+    })
+    const updateBuilder = mockUpdateFlow(sub, {
+      id: 'res-1',
+      name: 'Center City Eruv',
+      category: 'eruv-information',
+      details: { eruvStatus: { page: 'https://cc.example/status', said }, eruvMap: { url: 'https://cc.example/map.kml', notes: [note] } },
+    })
+    mockGetCategoryById.mockResolvedValue(
+      makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }] }),
+    )
+
+    await approveSubmission('sub-1', 'philly', 'admin@x.co')
+
+    const details = lastCallArg(updateBuilder.update).details
+    expect(details.eruvStatus).toEqual({ page: 'https://cc.example/status', dated: true })
+    expect(details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Bridge'], hidePoints: true })
+  })
+
+  it('an edit that doesn’t carry an eruv’s Status or Map leaves them as they are', async () => {
+    const stored = { eruvStatus: { email: 'ne@groups.example' }, eruvMap: { url: 'https://ne.example/map.kml', leaveOut: ['Old'] } }
+    const sub = baseSubmission({ operation: 'update', target_id: 'res-1', payload: listingPayload({ category: 'eruv-information', details: {} }) as unknown as Record<string, unknown> })
+    const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Northeast Eruv', category: 'eruv-information', details: stored })
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [] }))
+
+    await approveSubmission('sub-1')
+
+    expect(lastCallArg(updateBuilder.update).details).toMatchObject(stored)
+  })
+
   // ...but an edit that legitimately supplies one still wins. The intake form
   // now captures businessStatus when someone picks the place from Google.
   it('edit: a value the submission does supply beats the preserved one', async () => {

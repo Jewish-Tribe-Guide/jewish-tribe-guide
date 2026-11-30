@@ -31,7 +31,8 @@ export type FieldSpec = {
 /** What a row's field asks for: this week's schedule can come from an
  *  email; usual times and the rest only from a page (Nov 25). */
 export function takesEmail(row: EditorRow): boolean {
-  return !!row.week || row.id === 'minyans:this_week' || row.id === 'minyans:next_week'
+  // An eruv's status comes from its page, or from the emails it sends.
+  return !!row.week || row.id === 'minyans:this_week' || row.id === 'minyans:next_week' || row.fields.some((f) => f.type === 'eruvStatus')
 }
 
 export function sourcePlaceholder(row: EditorRow): string {

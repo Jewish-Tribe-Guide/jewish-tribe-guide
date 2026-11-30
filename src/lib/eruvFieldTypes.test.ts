@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isMapLineShaped, keepMapSource, keepStatusSource, mapLineFieldOf, visitorMapLine, publicEruvStatus, readEruvStatus, readMapLine, statusFieldOf, visitorEruvStatus } from './eruvFieldTypes'
+import { adminEruvStatus, adminMapLine, isMapLineShaped, keepMapSource, keepStatusSource, mapLineFieldOf, visitorMapLine, publicEruvStatus, readEruvStatus, readMapLine, statusFieldOf, visitorEruvStatus } from './eruvFieldTypes'
 import { fmt } from './submissionDiff'
 
 describe('readEruvStatus', () => {
@@ -109,5 +109,19 @@ describe('a visitor’s note on the map, or a newer map', () => {
 
   it('the queue shows each note, with where it is', () => {
     expect(fmt({ url: 'u', notes: [note] }, { key: 'eruvMap', label: 'Map', type: 'mapLine' })).toBe('u · note at 39.96000, -75.18000: “Gap by the bridge”')
+  })
+})
+
+describe('an admin’s own edit on Places (tracker 110)', () => {
+  const said = { status: 'up' as const, at: '2026-11-27T20:10:00Z' }
+  it('a status: Dated and the visitor’s word are the edit’s; its page or email stays', () => {
+    expect(adminEruvStatus({ page: 'https://a.example', said }, { page: 'https://b.example', dated: true })).toEqual({ page: 'https://a.example', dated: true })
+    expect(adminEruvStatus({ page: 'https://a.example', dated: true }, { page: 'https://a.example', said })).toEqual({ page: 'https://a.example', said })
+    // Only a page is dated.
+    expect(adminEruvStatus({ email: 'e@x.co' }, { email: 'e@x.co', dated: true })).toEqual({ email: 'e@x.co' })
+  })
+  it('a map: what shows and its notes are the edit’s; its address stays', () => {
+    const note = { at: [1, 2] as [number, number], text: 'n', on: '2026-11-30T12:00:00Z' }
+    expect(adminMapLine({ url: 'https://a.example/m.kml', notes: [note] }, { url: 'https://b.example/m.kml', leaveOut: ['X'] })).toEqual({ url: 'https://a.example/m.kml', leaveOut: ['X'] })
   })
 })
