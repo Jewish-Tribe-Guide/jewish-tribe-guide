@@ -119,8 +119,10 @@ old number can still be looked up. When an item is done, move it to
        there) and the volunteer form listed them. Both use the listings
        in a hospital kind of page now (`src/lib/hospitalChoices.ts`).
        **Migration 122** (`supabase/migrations/20240101000122_drop_hospital_table.sql`)
-       drops the table: dev, then live, after this is deployed, each with
-       the user's yes.
+       dropped the table, run by the user on dev and live Nov 29,
+       before this code was deployed: until it is, live's layout read
+       fails (it falls back to no hospitals) and the map loses the four
+       old pins.
     2. **Eruvs become listings** in the Eruv page: status and map line
        become field types, the eruv watch reads any eruv status field,
        eruv edits go through the ordinary queue, and the eruv table
