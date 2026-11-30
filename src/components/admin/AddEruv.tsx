@@ -16,7 +16,7 @@ import { RowJob, SourceWords } from './PlaceListing'
 import { useSourceFields, type FieldSpec } from './useSourceFields'
 import type { EditorRow } from '@/lib/editorRows'
 import { shortUrl } from './watchText'
-import { ownEruvFields, readEruvDetails, withEruvFields } from '@/lib/eruvFields'
+import { ownEruvFields, readEruvDetails } from '@/lib/eruvFields'
 import { ownWords } from '@/lib/eruvSuggestion'
 import { DetailFieldInput } from '@/components/resources/DetailFieldInput'
 
@@ -43,7 +43,7 @@ export function AddEruv({ token, category, onBack, onAdded }: { token: string; c
   const [details, setDetails] = useState<Record<string, unknown>>({})
   /** The open row, when it was opened from the empty ones. */
   const [openedEmpty, setOpenedEmpty] = useState<string | null>(null)
-  const own = category ? ownEruvFields(withEruvFields(category).detailFields) : []
+  const own = category ? ownEruvFields(category.detailFields) : []
   const kept = readEruvDetails(Object.fromEntries(own.map((f) => [f.key, details[f.key]]))) ?? {}
   const [openRow, setOpenRow] = useState<AddEruvRow | null>(null)
   // Its status page or map, given in the row itself and kept by its Done

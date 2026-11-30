@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { parseLineFile } from '@/lib/eruvLine'
 import { clearEruvStatuses } from '@/lib/useEruvStatuses'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
-import { withEruvFields } from '@/lib/eruvFields'
+import { ERUV_PAGE_START } from '@/lib/eruvFields'
 import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
 import GenericDirectory from './GenericDirectory'
@@ -65,7 +65,7 @@ const ERUVIM: Eruv[] = [
   { ...base, id: 'elkins-park', name: 'Elkins Park Eruv', statusUrl: null, status: null, statusCheckedAt: null },
   { ...base, id: 'northeast', name: 'Northeast Eruv', statusSaid: { status: 'down', at: '2026-10-08T15:00:00Z' } },
 ]
-const PAGE: CategoryConfig = withEruvFields(makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', detailFields: [], listingParts: null }))
+const PAGE: CategoryConfig = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', ...ERUV_PAGE_START })
 const LISTINGS: DirectoryResource[] = ERUVIM.map((e) =>
   makeListing({
     id: e.id,

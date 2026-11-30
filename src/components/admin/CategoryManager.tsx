@@ -15,7 +15,6 @@ import NewPagePicker from './NewPagePicker'
 import { useReadyMade } from './useReadyMade'
 import { pageToCopy } from '@/lib/readyMade'
 import { AdminBack, AdminBox, AdminEmpty, AdminRow, AdminSwitch } from './AdminUI'
-import { withEruvFields } from '@/lib/eruvFields'
 import { LISTED_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
 
 // ── The categories manager: Site's Category pages tab (the Category pages
@@ -213,7 +212,7 @@ export default function CategoryManager({
       await api.send(
         row ? 'PATCH' : 'POST',
         row ? `/api/admin/categories/${row.id}` : '/api/admin/categories',
-        row ? { active: on } : { label: screen.label, pluralLabel: screen.label, kind: screen.kind, icon: screen.icon },
+        row ? { active: on } : { label: screen.label, pluralLabel: screen.label, kind: screen.kind, icon: screen.icon, ...screen.starts },
         'Could not change it.',
       )
       await load()
@@ -260,7 +259,7 @@ export default function CategoryManager({
       // Saved: start again from what's now saved, staying on the screen.
       key={`${initial.id}:${savedRound}:${listRound}`}
       token={token}
-      initial={withEruvFields(initial)}
+      initial={initial}
       siblings={categories}
       justSaved={justSaved === initial.id}
       onSaved={async (savedId) => {

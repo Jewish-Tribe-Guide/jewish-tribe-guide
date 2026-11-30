@@ -5,7 +5,6 @@ import { getAdminClient } from './supabase/admin'
 import { inOneStep } from './supabase/inOneStep'
 import { ERUV_WEBSITE_CREATOR } from './eruvWebsite'
 import { withAskWords } from './askWordStore'
-import { withEruvFields } from './eruvFields'
 import { assertUsableSlug, slugify } from './routes'
 import { listCampaignBanners } from './campaignBannerStore'
 import { activeCampaignCategoryIds } from './campaignBanner'
@@ -163,10 +162,7 @@ export async function listCategories(community: string): Promise<CategoryConfig[
   // and never saves these back onto one.
   return withAskWords(
     community,
-    // The Eruv page as it shows (withEruvFields): never saved, the fields
-    // it starts with, and no address, so its listings open on the shared
-    // screens like any page's (Nov 30).
-    categories.filter((c) => c.active !== false || promoted.has(c.id)).map(withEruvFields),
+    categories.filter((c) => c.active !== false || promoted.has(c.id)),
   )
 }
 

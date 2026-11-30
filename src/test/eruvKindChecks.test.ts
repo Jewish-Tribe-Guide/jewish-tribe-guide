@@ -16,7 +16,8 @@ import { describe, expect, it } from 'vitest'
 //
 // Counts are per file: a second check added beside an allowed one fails
 // too. A file that no longer has its checks fails as well, so the list
-// shrinks as the plumbing goes (the home cards, AddEruv).
+// shrinks as the plumbing goes (the home cards, AddEruv). The category
+// editor's went Nov 30: the Eruv page is edited as every page is.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SRC = join(process.cwd(), 'src')
@@ -28,8 +29,7 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/lib/categories.ts': [1, 'holdsListings'],
   // Finding the one Eruv page in a community, for plumbing that is still its
   // own: the live status service, its maps, the watch and its store.
-  'src/lib/eruvStore.ts': [2, 'the eruv store reads the page’s fields'],
-  'src/lib/eruvFields.ts': [1, 'the page’s fields when it has never saved its own, until migration 123'],
+  'src/lib/eruvStore.ts': [1, 'Add an eruv (AddEruv) finds the Eruv page to add to, until H1'],
   'src/lib/categoryStore.ts': [1, 'deleting the page takes the eruv watch’s website watches'],
   'src/components/map/useMapEruvim.tsx': [1, 'the full map’s eruv lines'],
   'src/lib/watchPlaces.ts': [1, 'the eruv watch'],
@@ -40,12 +40,7 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/components/admin/todoWaiting.ts': [2, 'a look-again row’s own kind, not a page'],
   'src/components/admin/PlacesList.tsx': [1, 'the eruv watch’s findings in Places'],
   'src/components/admin/CategoryManager.tsx': [2, 'the admin’s Eruv row opens its page’s editor, with or without a row yet'],
-  'src/components/admin/FieldPicker.tsx': [1, 'the Eruv page’s own ready-made fields, until migration 123'],
-  'src/components/admin/CategoryEditor.tsx': [1, 'none of a page of places’ extras (Within a walk, Questions)'],
-  'src/components/admin/categoryEditorLogic.ts': [1, 'an eruv has no photo field'],
-  'src/components/admin/useCategorySaveWorkflow.ts': [1, 'the page’s listing parts are always saved'],
   'src/components/admin/DeletePage.tsx': [1, 'deleting the page says which eruvim and watches go with it'],
-  'src/lib/readyMade.ts': [1, 'the ready-made Eruv page'],
   // The home page's cards and answers: "is the eruv up?" asked of the whole
   // community, not a category screen.
   'src/components/Landing.tsx': [1, 'home: the Eruv card’s count'],

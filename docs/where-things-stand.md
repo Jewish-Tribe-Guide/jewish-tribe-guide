@@ -213,7 +213,6 @@ old number can still be looked up. When an item is done, move it to
        `newEruv.ts`, the eruv's own submissions (`/api/submissions`
        refuses `targetType: 'eruv'`) and every reader of them (the queue
        card, approval, the emails, To do) are gone.
-       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`.
        **Live since Nov 30**: migration 123 ran on dev and live, PR 480
        merged, then the copy wrote the five eruvs as listings (the merge
        landed first, so live showed no eruvs for those minutes). Checked
@@ -228,6 +227,22 @@ old number can still be looked up. When an item is done, move it to
        **Migration 124** (`supabase/migrations/20240101000124_drop_eruv_table.sql`)
        rewrites `delete_category` without the table and drops it. It runs
        after that PR is live, dev then live. Not run anywhere yet.
+       **The Eruv page is edited as every page is** (Nov 30, same
+       branch; the user: "I don't see a place to add a photo for
+       eruv?"). Its editor kept rules from the old table: no Photo, no
+       Before it's opened or Questions, a picker cut to seven kinds and
+       never showing other pages' fields, its fields filled in from code
+       when unsaved. Now one picker for every page (`readyMadeFields`,
+       `pageMenu`), Photo under Before it's opened → First line, and the
+       saved fields only; a new Eruv page is saved with its starting
+       fields when the admin turns it on (`ERUV_PAGE_START`,
+       `SiteScreen.starts`). Live's and dev's Eruv pages have theirs
+       saved already. **Not done: adding Status or Map** to a page that
+       has none, or back to the Eruv page once taken off. Each is a box
+       of its own, and a box's + Add a field offers only what lands in
+       that box (Nov 9), so no box offers them. Waiting on the user:
+       offer them from + Add a box, or another way.
+       Left: that, H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.

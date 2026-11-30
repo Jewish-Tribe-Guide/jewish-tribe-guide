@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import type { CategoryField, FieldType } from './categories'
-import { eruvPageMenu, listLine, matchesSearch, pageMenu, pageToCopy, readyEruvFields, readyMadeFields, readyMadePages } from './readyMade'
+import { listLine, matchesSearch, pageMenu, pageToCopy, readyMadeFields, readyMadePages } from './readyMade'
 
 const denomination = (options: string[]): CategoryField => ({
   key: 'denomination',
@@ -157,49 +157,41 @@ describe('readyMadeFields', () => {
 // rows, what other communities' Eruv pages made, and, as on every page (the
 // user, Nov 9: "when I add more fields I don't see the fields existing
 // showing up as options"), every listing page's field an eruv can hold.
-describe('readyEruvFields', () => {
-  const otherEruv = makeCategory({
-    id: 'eruv',
+// One list for every page, the Eruv's included (tracker 110, Nov 30). Until
+// then the Eruv page had a list of its own (readyEruvFields), cut to the
+// kinds its old table could hold, and no other page was offered its Status
+// or Map.
+describe('the Eruv page’s fields and every page’s, in one list', () => {
+  const eruvPage = makeCategory({
+    id: 'eruv-information',
     kind: 'eruv',
-    pluralLabel: 'Eruv info',
+    pluralLabel: 'Eruv',
+    hasAddress: false,
+    hasPhone: false,
     detailFields: [
+      { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
+      { key: 'covers', label: 'Where it goes', type: 'textarea' },
       { key: 'certifiedBy', label: 'Certified by', type: 'text' },
-      { key: 'photo', label: 'Photo', type: 'image' },
+      { key: 'eruvMap', label: 'Map', type: 'mapLine' },
     ],
   })
-  const pages = [...everywhere, { community: 'dc', category: otherEruv }]
-  const covers = { ...bare, fields: [{ key: 'covers', label: 'Where it goes', type: 'textarea' as const }] }
+  const pages = [...everywhere, { community: 'philly', category: eruvPage }]
 
-  it('lists the four rows the page doesn’t have, other Eruv pages’ fields and listing pages’ an eruv can hold, no basics', () => {
-    const offered = readyEruvFields(pages, covers)
-    expect(offered.map((f) => f.label)).toEqual(['Certified by', 'Denomination', 'Email alerts', 'Hotline', 'Map', 'Short Description', 'Status', 'Website'])
-    expect(offered.every((f) => !f.basic)).toBe(true)
-    expect(offered.find((f) => f.label === 'Denomination')!.line).toBe('Schools, Synagogues · Orthodox, Conservative, Reform and 1 more')
+  it('offers any page the Eruv page’s Status and Map, as ready-made fields', () => {
+    const offered = readyMadeFields(pages, bare)
+    expect(offered.find((f) => f.label === 'Status')).toMatchObject({ pages: ['Eruv'], line: 'Eruv · an eruv status', field: { type: 'eruvStatus' } })
+    expect(offered.find((f) => f.label === 'Map')).toMatchObject({ pages: ['Eruv'], line: 'Eruv · a map line', field: { type: 'mapLine' } })
   })
 
-  it('leaves out what belongs to a listing’s own boxes: a caveat, a link’s box and its words, an audience’s, davening times, a photo', () => {
-    const delivery = makeCategory({
-      id: 'delivery',
-      pluralLabel: 'Delivery',
-      detailFields: [
-        { key: 'orderUrl', label: 'Order online', type: 'url', leadBox: { title: 'Delivery', text: 'deliveryNote' } },
-        { key: 'deliveryNote', label: 'Delivery details', type: 'textarea' },
-        { key: 'womensHours', label: 'Women’s note', type: 'text', audienceKey: 'women' },
-        { key: 'parking', label: 'Parking', type: 'boolean', showIf: { field: 'orderUrl', equals: true } },
-      ],
-    })
-    const offered = readyEruvFields([...pages, { community: 'philly', category: delivery }], covers)
-    const labels = offered.map((f) => f.label)
-    for (const gone of ['Kosher Certification', 'Not everything here is kosher', 'What is the exception?', 'Order online', 'Delivery details', 'Women’s note', 'Davening Times (Minyanim)', 'Photo']) {
-      expect(labels).not.toContain(gone)
-    }
-    // Asked after a listing field's answer there; on an eruv, always asked.
-    expect(offered.find((f) => f.label === 'Parking')!.field).not.toHaveProperty('showIf')
+  it('offers the Eruv page what any page is offered: every kind, and the basics it hasn’t got', () => {
+    const has = { hasAddress: false, hasPhone: false, fields: eruvPage.detailFields }
+    const labels = readyMadeFields(pages, has).map((f) => f.label)
+    for (const any of ['Davening Times (Minyanim)', 'Denomination', 'Address', 'Phone']) expect(labels).toContain(any)
+    for (const own of ['Status', 'Map', 'Certified by']) expect(labels).not.toContain(own)
   })
 
-  it('narrows to one page, “Eruv” being the four and other Eruv pages’', () => {
-    expect(readyEruvFields(pages, covers, 'Eruv').map((f) => f.label)).toEqual(['Certified by', 'Email alerts', 'Hotline', 'Map', 'Status', 'Website'])
-    expect(readyEruvFields(pages, covers, 'Schools').map((f) => f.label)).toEqual(['Denomination'])
-    expect(eruvPageMenu(pages)).toEqual(['Eruv', 'Food', 'Schools', 'Synagogues'])
+  it('lists the Eruv page in the page menu, and narrows to it', () => {
+    expect(pageMenu(pages)).toContain('Eruv')
+    expect(readyMadeFields(pages, bare, 'Eruv').map((f) => f.label)).toEqual(['Certified by', 'Map', 'Status', 'Where it goes'])
   })
 })

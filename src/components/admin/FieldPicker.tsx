@@ -4,8 +4,7 @@ import { useMemo, useState } from 'react'
 import type { CategoryField, FieldType } from '@/lib/categories'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { basicField } from '@/lib/fieldAbout'
-import { MAKE_OWN_KINDS, eruvPageMenu, matchesSearch, pageMenu, readyEruvFields, readyMadeFields, type PageHas, type ReadyField } from '@/lib/readyMade'
-import { ERUV_FIELD_TYPES } from '@/lib/eruvFields'
+import { MAKE_OWN_KINDS, matchesSearch, pageMenu, readyMadeFields, type PageHas, type ReadyField } from '@/lib/readyMade'
 import { AdminBack, AdminBox, AdminMenu, AdminRow, Chevron, MakeOwnLink, SearchBox } from './AdminUI'
 import { normalizeField } from './categoryEditorLogic'
 import { partnerRule } from '@/lib/fieldPartners'
@@ -25,7 +24,6 @@ export default function FieldPicker({
   pageName,
   pageLabel,
   page,
-  kind = 'listing',
   screen,
   onScreen,
   onBack,
@@ -41,9 +39,6 @@ export default function FieldPicker({
   /** One place on it: "Restaurant". */
   pageLabel: string
   page: PageHas
-  /** The Eruv's page: its own ready-made fields, then other pages' of
-   *  the kinds an eruv shows (readyEruvFields). */
-  kind?: 'listing' | 'eruv'
   screen: FieldPickerScreen
   onScreen: (next: FieldPickerScreen) => void
   onBack: () => void
@@ -62,11 +57,13 @@ export default function FieldPicker({
   const { pages, error } = useReadyMade(token, community)
   const [query, setQuery] = useState('')
   const [onPage, setOnPage] = useState('')
-  const eruv = kind === 'eruv'
-  const all = useMemo(() => (pages ? (eruv ? readyEruvFields(pages, page) : readyMadeFields(pages, page)) : null), [pages, page, eruv])
-  const rows = useMemo(() => (pages ? (eruv ? readyEruvFields(pages, page, onPage || undefined) : readyMadeFields(pages, page, onPage || undefined)) : null), [pages, page, onPage, eruv])
-  const menu = useMemo(() => (pages ? (eruv ? eruvPageMenu(pages) : pageMenu(pages)) : []), [pages, eruv])
-  const kinds = (eruv ? MAKE_OWN_KINDS.filter((k) => ERUV_FIELD_TYPES.includes(k.type)) : MAKE_OWN_KINDS).filter((k) => !into || into.kindFits(k.type))
+  // The same for every page, the Eruv's included (tracker 110, Nov 30): an
+  // eruv is a listing, so it can hold what any listing holds, and its
+  // Status and Map are ready-made fields any page can take.
+  const all = useMemo(() => (pages ? readyMadeFields(pages, page) : null), [pages, page])
+  const rows = useMemo(() => (pages ? readyMadeFields(pages, page, onPage || undefined) : null), [pages, page, onPage])
+  const menu = useMemo(() => (pages ? pageMenu(pages) : []), [pages])
+  const kinds = MAKE_OWN_KINDS.filter((k) => !into || into.kindFits(k.type))
 
   if (screen.at === 'look') {
     const row = all?.find((r) => r.id === screen.id)

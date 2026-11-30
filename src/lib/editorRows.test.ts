@@ -4,7 +4,7 @@ import { makeCategory } from '@/test/providerFixtures'
 import { FOOD, GROCERY, HOSPITAL, MIKVAH, SHUL } from '@/test/editorFixtures'
 import { timeText } from './minyanText'
 import type { Minyan } from './davening'
-import { withEruvFields } from './eruvFields'
+import { ERUV_PAGE_START } from './eruvFields'
 import { sectionFlags, editorRows, opensInPlace, rowChanged, rowIsEmpty, rowSummary, type EditorValues } from './editorRows'
 
 const titles = (rows: ReturnType<typeof editorRows>) => rows.map((r) => r.title)
@@ -296,7 +296,7 @@ describe('every field type has a row', () => {
 // Board S1 (Nov 30): an eruv's Edit listing is Name, Status, Where it goes,
 // its links, then Map, each saying where it's read from, not "[object Object]".
 describe('an eruv’s Status and Map rows', () => {
-  const eruv = withEruvFields(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [], listingParts: null }))
+  const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', ...ERUV_PAGE_START })
   const rows = editorRows(eruv, {})
   it('Status after Name, Map last', () => {
     expect(rows[0].id).toBe('name')

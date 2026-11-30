@@ -1,6 +1,5 @@
 import type { CategoryConfig, CategoryField, FieldType } from './categories'
-import type { Eruv } from './eruv'
-import { hasListingParts, parseListingParts, type ListingParts } from './listingParts'
+import type { ListingParts } from './listingParts'
 
 // ── An eruv's fields and boxes (Nov 9) ──────────────────────────────────────
 // The user, Nov 9: "keep what we have but just have it on that category page
@@ -13,9 +12,8 @@ import { hasListingParts, parseListingParts, type ListingParts } from './listing
 // Four fields are the eruv table's own columns, and ready-made: the same
 // name everywhere, taken off and put back but never renamed. A page that has
 // never had its fields saved has these four, in the boxes an eruv always
-// had, so nothing changes until an admin changes it. A field an admin makes
-// keeps its value in the eruv's `details` (migration 094), by its key, as a
-// listing keeps its own.
+// had. A field an admin makes keeps its value in the eruv's `details`
+// (migration 094), by its key, as a listing keeps its own.
 
 // Since Nov 30 (tracker 110) the page also starts with its Status and Map,
 // the two kinds of field only an eruv has, by the keys the copy from the
@@ -40,28 +38,20 @@ export function isEruvColumn(key: string): boolean {
   return BUILT_IN.has(key)
 }
 
-/** The kinds a field on the Eruv page can be: what an opened eruv shows in
- *  a box and its editors take as one input. */
+/** The kinds Add an eruv (AddEruv) takes as one input, until it is the
+ *  shared Add (H1). The Eruv page itself takes every kind (Nov 30). */
 export const ERUV_FIELD_TYPES: readonly FieldType[] = ['text', 'textarea', 'tel', 'url', 'number', 'boolean', 'select']
 
-/** The Eruv page as it shows: its own fields and boxes, or, never saved,
- *  the four it always had. It has no address or phone of its own: an eruv
- *  isn't a place on the map, and its hotline is a field. */
-export function withEruvFields(c: CategoryConfig): CategoryConfig {
-  if (c.kind !== 'eruv') return c
-  const saved = (c.detailFields ?? []).length > 0 || hasListingParts(parseListingParts(c.listingParts))
-  return {
-    ...c,
-    hasAddress: false,
-    hasPhone: false,
-    ...(!saved && { detailFields: ERUV_FIELDS.map((f) => ({ ...f })), listingParts: ERUV_PARTS }),
-  }
-}
-
-/** What an eruv holds for each field, by key: its own columns, then what
- *  it keeps for the fields made on its page. */
-export function eruvValues(e: Pick<Eruv, 'covers' | 'website' | 'hotline' | 'alertsUrl' | 'details'>): Record<string, unknown> {
-  return { ...(e.details ?? {}), covers: e.covers, website: e.website, hotline: e.hotline, alertsUrl: e.alertsUrl }
+/** A new Eruv page, as the admin's switch makes it (CategoryManager): its
+ *  fields and boxes saved, as a ready-made page's are, so it reads like
+ *  any page from then on. No address or phone: an eruv isn't a place on
+ *  the map, and its hotline is a field. Until Nov 30 it was made empty and
+ *  every read filled these in (withEruvFields). */
+export const ERUV_PAGE_START: Pick<CategoryConfig, 'detailFields' | 'listingParts' | 'hasAddress' | 'hasPhone'> = {
+  detailFields: ERUV_FIELDS.map((f) => ({ ...f })),
+  listingParts: ERUV_PARTS,
+  hasAddress: false,
+  hasPhone: false,
 }
 
 /** The fields made on the page: the ones whose values are kept in
@@ -90,25 +80,4 @@ export function readEruvDetails(raw: unknown): Record<string, string | boolean |
     }
   }
   return out
-}
-
-/** The eruv to show the page on, as a listing page shows its most filled-in
- *  place (fullestListing): the one holding the most of the page's fields,
- *  the first on ties. Null with none. */
-export function fullestEruv<E extends Pick<Eruv, 'covers' | 'website' | 'hotline' | 'alertsUrl' | 'details'>>(eruvim: readonly E[], page: CategoryConfig): E | null {
-  const fields = withEruvFields(page).detailFields
-  const filled = (e: E) => {
-    const values = eruvValues(e)
-    return fields.filter((f) => {
-      const v = values[f.key]
-      return Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v === true || typeof v === 'number'
-    }).length
-  }
-  let best: E | null = null
-  let most = -1
-  for (const e of eruvim) {
-    const n = filled(e)
-    if (n > most) [best, most] = [e, n]
-  }
-  return best
 }
