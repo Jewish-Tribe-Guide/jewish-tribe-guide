@@ -278,14 +278,15 @@ old number can still be looked up. When an item is done, move it to
        off. All six confirmed on the new address (Nov 29: JCOR, Mekor and
        the Shtiebel by an issue, BZBI, Kol Tzedek and Society Hill by
        their welcome emails in Resend › Receiving), and the Gmail is
-       unsubscribed from every one. Left: turn off the Gmail script's
-       hourly trigger, and take its status off Team › Community email
-       (it would turn amber, "Stopped checking", once the script
-       stops). Keep the Gmail account itself (item 106).
+       unsubscribed from every one. The Gmail script is retired
+       (Nov 29: trigger deleted, web app archived; the project, "Philly
+       Guide Script", is kept and shared with another account). Left: take
+       its status off Team › Community email, which turns amber,
+       "Stopped checking", from now. Keep the Gmail account itself (item
+       106).
     5. Nothing to clear: the site's own address now wins over a saved
        one (Nov 28).
-    6. Later: retire the Gmail script, after checking nothing else signs
-       in with that Gmail.
+    6. Done Nov 29: the Gmail script retired (above).
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase regions checked (Nov 29): live is us-east-1, beside
       Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
