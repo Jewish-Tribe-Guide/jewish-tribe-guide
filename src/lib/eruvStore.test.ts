@@ -129,6 +129,11 @@ describe('eruvs are the listings of a page with a status or map field', () => {
     expect((await listEruvimForAdmin('philly')).eruvim.find((e) => e.name === 'Center City Eruv')?.active).toBe(false)
   })
 
+  it('a new community’s Eruv page, its fields never saved, holds its eruvs (Nov 30)', async () => {
+    db.category = [{ ...page, fields: [] }]
+    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['Center City Eruv', 'Northeast Eruv'])
+  })
+
   it('a community with no such page has none, and says so', async () => {
     db.category = db.category.filter((c) => c.kind !== 'eruv')
     expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })

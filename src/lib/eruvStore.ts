@@ -8,6 +8,7 @@ import type { KeptEmail } from './eruvEmail'
 import { mapLineFieldOf, readEruvStatus, readMapLine, statusFieldOf, type EruvStatusValue, type MapLineValue } from './eruvFieldTypes'
 import { patchListing } from './listingPatch'
 import { readAll } from './readAll'
+import { ERUV_FIELDS } from './eruvFields'
 import { listResourcesForAdmin } from './resourceStore'
 import { SITE_STATE_KEYS } from './syncFields'
 
@@ -92,8 +93,11 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? 
 const obj = <T>(v: unknown): T | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : undefined)
 
 /** A page's status and map fields' keys, when it has either. */
-function eruvKeys(page: Pick<Page, 'fields'>): { status: string | null; map: string | null } | null {
-  const fields = Array.isArray(page.fields) ? page.fields : []
+function eruvKeys(page: Pick<Page, 'fields' | 'kind'>): { status: string | null; map: string | null } | null {
+  const saved = Array.isArray(page.fields) ? page.fields : []
+  // An Eruv page whose fields were never saved (a new community's) has the
+  // ones it starts with (ERUV_FIELDS), Status and Map among them.
+  const fields = saved.length === 0 && page.kind === 'eruv' ? ERUV_FIELDS : saved
   const status = statusFieldOf(fields)?.key ?? null
   const map = mapLineFieldOf(fields)?.key ?? null
   return status || map ? { status, map } : null

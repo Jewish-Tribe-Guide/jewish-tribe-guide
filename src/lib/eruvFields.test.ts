@@ -10,9 +10,9 @@ const page = (over: Partial<CategoryConfig> = {}): CategoryConfig => ({ id: 'eru
 const certified = { key: 'certifiedBy', label: 'Certified by', type: 'text' as const }
 
 describe('withEruvFields', () => {
-  it('a page never saved has the four rows, Where it goes in a box of its own, and no address or phone', () => {
+  it('a page never saved has the four rows and its Status and Map, Where it goes in a box of its own, and no address or phone', () => {
     const shown = withEruvFields(page({ hasAddress: true, hasPhone: true }))
-    expect(shown.detailFields.map((f) => f.key)).toEqual(['covers', 'website', 'hotline', 'alertsUrl'])
+    expect(shown.detailFields.map((f) => f.key)).toEqual(['eruvStatus', 'covers', 'website', 'hotline', 'alertsUrl', 'eruvMap'])
     expect(shown.listingParts).toEqual({ boxes: [{ title: 'Where it goes', fields: ['covers'] }] })
     expect(shown).toMatchObject({ hasAddress: false, hasPhone: false })
   })
