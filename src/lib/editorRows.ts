@@ -73,6 +73,8 @@ const IS_A_LIST: Record<FieldType, boolean> = {
   hours: true,
   minyanim: true,
   contacts: true,
+  eruvStatus: false,
+  mapLine: false,
 }
 
 /** A row opens where it is, inside its own card, unless it holds a list

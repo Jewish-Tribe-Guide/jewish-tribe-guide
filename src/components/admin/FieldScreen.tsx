@@ -37,6 +37,8 @@ const KIND: Record<FieldType, string> = {
   minyanim: 'Davening times',
   contacts: 'Contacts',
   number: 'Number',
+  eruvStatus: 'Eruv status',
+  mapLine: 'Map line',
 }
 
 /** The kind a field is, as the boards name it ("Choices"). */

@@ -10,7 +10,7 @@
 import type { AskWord } from './askWords'
 import type { PlaceKind } from './placeKinds'
 
-export type FieldType = 'text' | 'tel' | 'textarea' | 'number' | 'boolean' | 'select' | 'tags' | 'url' | 'hours' | 'minyanim' | 'image' | 'contacts'
+export type FieldType = 'text' | 'tel' | 'textarea' | 'number' | 'boolean' | 'select' | 'tags' | 'url' | 'hours' | 'minyanim' | 'image' | 'contacts' | 'eruvStatus' | 'mapLine'
 
 /** The detail keys stored beside a field and edited with it: a tags
  *  field's items that are only sometimes there ("m_sometimes"), a minyanim

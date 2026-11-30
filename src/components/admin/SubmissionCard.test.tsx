@@ -56,6 +56,8 @@ const SAMPLES: Record<FieldType, { field: Omit<CategoryField, 'label'>; before: 
     before: [{ name: 'Bikur Cholim of Philadelphia', phones: ['215-805-8668'] }],
     after: [{ name: 'Bikur Cholim of Philadelphia', phones: ['215-805-8669'] }],
   },
+  eruvStatus: { field: { key: 'f', type: 'eruvStatus' }, before: { page: 'https://eruv.example/status' }, after: { email: 'alerts@eruv.example' } },
+  mapLine: { field: { key: 'f', type: 'mapLine' }, before: { url: 'https://eruv.example/map.kml' }, after: { url: 'https://eruv.example/map.kml', leaveOut: ['Old line'] } },
 }
 
 function renderDiff(field: Omit<CategoryField, 'label'>, before: unknown, after: unknown) {

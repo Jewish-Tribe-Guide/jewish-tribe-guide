@@ -11,6 +11,8 @@ import MinyanimInput from '@/components/intake/MinyanimInput'
 import SchedulesInput from '@/components/intake/SchedulesInput'
 import type { SpecialSchedule } from '@/lib/schedules'
 import { addedWords } from '@/lib/addedWords'
+import { readEruvStatus, readMapLine } from '@/lib/eruvFieldTypes'
+import { senderAddress } from '@/lib/newsletter'
 
 const inputClass =
   'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary'
@@ -195,6 +197,30 @@ export function DetailFieldInput({
 
   if (field.type === 'hours') {
     return <HoursInput label={label} labelHidden={labelHidden} value={value} onChange={onChange} />
+  }
+
+  if (field.type === 'eruvStatus') {
+    return <EruvStatusInput id={`detail-${field.key}`} label={label} labelClass={labelClass} help={field.help} value={value} onChange={onChange} />
+  }
+
+  if (field.type === 'mapLine') {
+    const line = readMapLine(value)
+    return (
+      <div>
+        <label htmlFor={`detail-${field.key}`} className={labelClass}>{label}</label>
+        <input
+          id={`detail-${field.key}`}
+          type="url"
+          value={line?.url ?? ''}
+          // What was left off the map is the map's, kept through a new address.
+          onChange={(e) => onChange(e.target.value ? { ...(line ?? {}), url: e.target.value } : null)}
+          onBlur={(e) => e.target.value && onChange({ ...(line ?? {}), url: normalizeUrl(e.target.value) })}
+          placeholder={field.placeholder ?? 'The map file’s address'}
+          className={inputClass}
+        />
+        {field.help && <p className="text-xs text-muted mt-1">{field.help}</p>}
+      </div>
+    )
   }
 
   if (field.type === 'contacts') {
@@ -536,6 +562,51 @@ function MultiSelectField({
         </div>
       )}
       {field.help && <p className="text-xs text-muted mt-1">{field.help}</p>}
+    </div>
+  )
+}
+
+/** Where an eruv's status is read from: one box, its page or the address
+ *  its emails come from, as a source is given anywhere else (Places), and
+ *  for a page whether it gives a date. */
+function EruvStatusInput({ id, label, labelClass, help, value, onChange }: { id: string; label: string; labelClass: string; help?: string; value: unknown; onChange: (v: unknown) => void }) {
+  const stored = readEruvStatus(value)
+  const [typed, setTyped] = useState(stored?.page ?? stored?.email ?? '')
+  const send = (raw: string, dated = stored?.dated) => {
+    const t = raw.trim()
+    if (!t) return onChange(null)
+    const email = !/^https?:/i.test(t) ? senderAddress(t) : null
+    onChange(email ? { email } : { page: t, ...(dated && { dated: true }) })
+  }
+  return (
+    <div>
+      <label htmlFor={id} className={labelClass}>{label}</label>
+      <input
+        id={id}
+        type="text"
+        inputMode="url"
+        value={typed}
+        onChange={(e) => {
+          setTyped(e.target.value)
+          send(e.target.value)
+        }}
+        onBlur={(e) => {
+          const t = e.target.value.trim()
+          if (t && !senderAddress(t) && !/^https?:/i.test(t)) {
+            setTyped(normalizeUrl(t))
+            send(normalizeUrl(t))
+          }
+        }}
+        placeholder="Its status page, or the email address its status comes from"
+        className={inputClass}
+      />
+      {stored?.page && (
+        <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={!!stored.dated} onChange={(e) => send(typed, e.target.checked)} />
+          The page gives a date with it
+        </label>
+      )}
+      {help && <p className="text-xs text-muted mt-1">{help}</p>}
     </div>
   )
 }
