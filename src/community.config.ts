@@ -8,8 +8,8 @@
 //    drives the browser chrome, the PWA manifest, and the Tailwind `primary`
 //    utilities (injected as --color-primary in src/app/layout.tsx). The value
 //    in globals.css is only a build-time fallback.
-//  • Location data — hospitals in src/data/hospitals. (Eruvim are in the
-//    eruv table, edited from the admin.)
+//  • Eruvim are in the eruv table, edited from the admin. Hospitals are
+//    listings, like every other place.
 //  • Initial listings — the seed arrays in src/data/resources, loaded into
 //    the database once by scripts/seed.mjs. Replace with your own content.
 //  • Logo — the StarOfDavid mark in src/components/icons.tsx, and the browser

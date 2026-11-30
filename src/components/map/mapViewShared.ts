@@ -21,8 +21,6 @@ export function resolveInitialSelected(categories: string[] | undefined, categor
   return categories !== undefined ? new Set(categories) : category ? new Set([category]) : null
 }
 
-export const HOSPITALS_ID = '__hospitals__'
-
 /** The places open right now among the categories whose Open now is on.
  *  Before the page has hydrated there's no time (see useNow): only closed
  *  businesses are left out until there is. */
@@ -46,7 +44,7 @@ export function openNowIdsFor(
     .map((p) => p.id)
 }
 // A dropped pin's marker id is prefixed with this so a click handler can
-// tell it apart from a real listing/hospital point without a separate prop
+// tell it apart from a real listing point without a separate prop
 // threaded through every consumer — see droppedMapPoints below.
 export const DROPPED_PREFIX = 'dropped:'
 export const DROPPED_FILTER_ID = '__dropped__'

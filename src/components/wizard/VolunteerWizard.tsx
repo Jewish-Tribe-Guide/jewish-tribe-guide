@@ -5,9 +5,8 @@ import Wizard, { WizardLoading, type Answers, type Step } from './Wizard'
 import { buildContact } from './contactSteps'
 import { submitRequest } from '@/lib/submitRequest'
 import { useForm } from '@/lib/useForms'
-import { useHospitals } from '@/lib/useHospitals'
 import type { FormStep } from '@/lib/forms'
-import type { Hospital } from '@/types'
+import type { HospitalChoice } from '@/lib/forms'
 import { useCommunityPlace, useCommunitySlug } from '@/lib/communityContext'
 
 const ANYWHERE = 'anywhere'
@@ -36,7 +35,7 @@ const KNOWN_IDS = new Set([
 // Step, but TS can't see through the JSON boundary to know every 'single'/
 // 'multi' step actually carries `options` — the admin editor and seed data
 // both guarantee that invariant, so the cast is safe.
-function toWizardSteps(steps: FormStep[], hospitals: Hospital[], region: string): Step[] {
+function toWizardSteps(steps: FormStep[], hospitals: readonly HospitalChoice[], region: string): Step[] {
   const resolved = steps.map((s) =>
     s.optionsSource === 'hospitals'
       ? {
@@ -53,15 +52,16 @@ function toWizardSteps(steps: FormStep[], hospitals: Hospital[], region: string)
 
 type Props = {
   preselect?: string[]
+  /** The community's hospitals, its listings in a hospital kind of page. */
+  hospitals: readonly HospitalChoice[]
   onClose: () => void
 }
 
-export default function VolunteerWizard({ preselect, onClose }: Props) {
+export default function VolunteerWizard({ preselect, hospitals, onClose }: Props) {
   const activeCommunity = useCommunitySlug()
   const form = useForm('volunteer')
-  const hospitalsData = useHospitals()
   const { region } = useCommunityPlace()
-  const steps = useMemo(() => (form ? toWizardSteps(form.steps, hospitalsData ?? [], region) : []), [form, hospitalsData, region])
+  const steps = useMemo(() => (form ? toWizardSteps(form.steps, hospitals, region) : []), [form, hospitals, region])
   const initial: Answers = preselect && preselect.length ? { waysToHelp: preselect } : {}
 
   const handleSubmit = async (a: Answers) => {

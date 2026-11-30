@@ -21,7 +21,6 @@ export const TAGS = {
   siteSettings: (community: string) => `site-settings:${community}`,
   homeSections: (community: string) => `home-sections:${community}`,
   forms: (community: string) => `forms:${community}`,
-  hospitals: (community: string) => `hospitals:${community}`,
   campaignBanners: (community: string) => `campaign-banners:${community}`,
   // The words taught to the search (askWords.ts), read with the categories.
   askWords: (community: string) => `ask-words:${community}`,
@@ -41,7 +40,6 @@ export function allCommunityTags(community: string): string[] {
     TAGS.siteSettings(community),
     TAGS.homeSections(community),
     TAGS.forms(community),
-    TAGS.hospitals(community),
     TAGS.campaignBanners(community),
     TAGS.askWords(community),
     TAGS.changes(community),

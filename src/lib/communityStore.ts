@@ -687,7 +687,6 @@ export const COMMUNITY_SCOPED_TABLES = [
   'site_settings',
   'submission',
   'form_response',
-  'hospital',
   'tag',
   'subscriber',
   'campaign_banner',

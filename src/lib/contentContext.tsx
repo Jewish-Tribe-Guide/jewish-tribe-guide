@@ -9,8 +9,8 @@ import type { CategoryConfig } from './categories'
 // ─────────────────────────────────────────────────────────────────────────────
 // Server-loaded community content, handed to the client tree.
 //
-// The five content hooks (useCategories, useSiteSettings, useHomeSections,
-// useForms, useHospitals) used to each fetch their own endpoint after
+// The content hooks (useCategories, useSiteSettings, useHomeSections,
+// useForms) used to each fetch their own endpoint after
 // hydration. They read from here instead — the data arrives with the HTML, so
 // there is no request, no loading state, and no skeleton on first paint.
 //
@@ -116,10 +116,6 @@ export function useForms() {
 /** One published form by id, or null when there's no such form. */
 export function useForm(id: string) {
   return useForms().find((f) => f.id === id) ?? null
-}
-
-export function useHospitals() {
-  return useContent().hospitals
 }
 
 export function useCampaignBanners() {

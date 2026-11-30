@@ -19,7 +19,6 @@ import {
   toggleSelect,
   writeMapFilters,
 } from '@/lib/mapFilters'
-import { useHospitals } from '@/lib/useHospitals'
 import { useIsMobile } from '@/lib/useIsMobile'
 import type { LatLng } from '@/lib/googleMapsLinks'
 import { useNow } from '@/lib/useNow'
@@ -40,7 +39,6 @@ import {
   DROPPED_PREFIX,
   ERUV_FILTER_ID,
   ERUV_PREFIX,
-  HOSPITALS_ID,
   NOOP_LIVE_TRACKING,
   mapShellClass,
   normalizeSearch,
@@ -81,7 +79,6 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // Categories tab), not a general site setting. See ResourceMap's own
   // zoomRadiusMiles prop for what this actually changes.
   const mapZoomRadiusMiles = categories?.find((c) => c.kind === 'map')?.mapZoomRadiusMiles ?? null
-  const hospitalsData = useHospitals()
   const { pinned, toggle: togglePinnedListing, filterActive: pinnedSelected, setFilterActive: setPinnedSelected } = usePinned()
   const pinnedIds = useMemo(() => new Set(pinned.map((p) => p.id)), [pinned])
   // Whether the Pinned chip is toggled on — it behaves like one more category
@@ -362,13 +359,13 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // Press-and-hold a marker to toggle it Pinned, without opening its card —
   // a shortcut alongside the existing PinButton inside the full detail view
   // (MapPlaceDetail), for shortlisting a place without drilling into it
-  // first. Hospitals and dropped pins aren't real directory listings (no
-  // `filterId`/a synthetic one), so there's no categoryId a PinnedListing
-  // could hold for them — long-pressing those is a no-op instead of
-  // corrupting the pinned list with a fake category.
+  // first. A dropped pin isn't a real directory listing (a synthetic
+  // `filterId`), so there's no categoryId a PinnedListing could hold for
+  // it — long-pressing one is a no-op instead of corrupting the pinned list
+  // with a fake category.
   const handleLongPressPoint = (p: MapPoint) => {
     const sp = p as SelectablePoint
-    if (!sp.filterId || sp.filterId === HOSPITALS_ID || sp.filterId === DROPPED_FILTER_ID) return
+    if (!sp.filterId || sp.filterId === DROPPED_FILTER_ID) return
     togglePinnedListing({ id: sp.id, categoryId: sp.filterId })
   }
 
@@ -387,7 +384,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     [],
   )
 
-  const { colorById, allPoints, mappablePinnedCount, options } = useMapPoints({ categories, listings, hospitalsData, pinnedIds })
+  const { colorById, allPoints, mappablePinnedCount, options } = useMapPoints({ categories, listings, pinnedIds })
 
   // Restores the pin `initialPlaceId` named, once it's actually in allPoints
   // (a plain state initializer would run before listings have loaded).

@@ -35,14 +35,11 @@ export type ScoredPoint = InputPoint & { miles: number | null }
  *  when that was read ("From centercityeruv.com, 2:55 PM"), or null. */
 export type NearbyEruv = { id: string; name: string; tone: EruvTone; label: string; checked: string | null }
 
-// Hospitals are curated data — they have no directory listing to open.
-const HOSPITALS_FILTER_ID = '__hospitals__'
-
 type Props = {
   points: InputPoint[]
   userLocation: LatLng | null
   /** Called when the user taps a listing row — opens that listing's detail card
-   *  in the category directory. Not fired for hospitals (no directory entry).
+   *  in the category directory.
    *  Ignored when `onSelectPlace` is provided. */
   onViewListing?: (categoryId: string, listingId: string) => void
   /** When provided, tapping a row calls this instead of onViewListing — the
@@ -160,9 +157,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
       {eruvRows && <div className="mb-3">{eruvRows}</div>}
       <div className="divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden">
         {sorted.map((p) => {
-          const canViewListing = !!(onSelectPlace || onViewListing) && p.filterId !== HOSPITALS_FILTER_ID
-          // Hospitals have no directory entry, so there's nothing to pin either.
-          const canPin = p.filterId !== HOSPITALS_FILTER_ID
+          const canViewListing = !!(onSelectPlace || onViewListing)
 
           return (
             <div key={p.id} {...(onHover ? pointerHover(() => onHover(p.id), () => onHover(null)) : {})}>
@@ -173,7 +168,6 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
               now={clock === null ? null : new Date(clock)}
               showCategory={mixed}
               canViewListing={canViewListing}
-              canPin={canPin}
               onSelect={() => (onSelectPlace ? onSelectPlace(p) : onViewListing!(p.filterId, p.id))}
               onTogglePin={() => toggle({ id: p.id, categoryId: p.filterId })}
             />
@@ -187,7 +181,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
 
 type RowProps = {
   point: ScoredPoint
-  /** Its category, for the facts line; null for a hospital, which has none. */
+  /** Its category, for the facts line; null when it no longer resolves. */
   category: CategoryConfig | null
   /** Where it is, in the row's words: "Bella Vista". */
   place: string | null
@@ -195,7 +189,6 @@ type RowProps = {
   /** Say its category first on the second line (a list of several kinds). */
   showCategory: boolean
   canViewListing: boolean
-  canPin: boolean
   onSelect: () => void
   onTogglePin: () => void
 }
@@ -208,13 +201,9 @@ function rowFacts(p: ScoredPoint, category: CategoryConfig | null, now: Date | n
   return listingRowFacts(item, category, now).filter((f) => !f.ownLine)
 }
 
-function NearbyRow({ point: p, category, place, now, showCategory, canViewListing, canPin, onSelect, onTogglePin }: RowProps) {
-  // Sharing needs the same real directory entry pinning does — hospitals
-  // (canPin false, no `raw`) have neither. listingPath is '' in that case;
-  // the hook is still called unconditionally (rules of hooks), it's just
-  // never reachable since the Share button isn't rendered for that row.
+function NearbyRow({ point: p, category, place, now, showCategory, canViewListing, onSelect, onTogglePin }: RowProps) {
   const community = useCommunitySlug()
-  const listingPath = canPin ? routes.listing(community, p.filterId, p.raw ? listingSlug(p.raw) : p.id) : ''
+  const listingPath = routes.listing(community, p.filterId, p.raw ? listingSlug(p.raw) : p.id)
   const { share, copied } = useShareLink(listingPath, p.name)
   const facts = rowFacts(p, category, now)
 
@@ -230,12 +219,9 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
   ]
 
   return (
-    // Hospitals (canPin false) have no directory entry, so nothing to pin or
-    // share, and no swipe at all.
     <SwipeRow
       rowId={p.id}
       actions={swipeActions}
-      enabled={canPin}
       className="bg-white"
       contentClassName="relative flex items-stretch gap-2 bg-white px-4 py-3.5 touch-pan-y"
     >
@@ -289,7 +275,7 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
               ))}
             </span>
           ) : (
-            // Nothing to say about it (a hospital, a place with no hours or
+            // Nothing to say about it (a place with no hours or
             // badges): what kind of place, and where, as before. Its kind
             // in its pins' colour too in a mixed list, as on a row with
             // facts: grey here, a hotel with no hours read differently

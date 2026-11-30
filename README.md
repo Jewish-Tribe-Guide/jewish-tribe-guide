@@ -68,16 +68,12 @@ The single source of truth for branding. Edit:
 ### 3. Location data — `src/data/`
 
 The directory anchors on the visitor's typed address, so **hospitals are
-optional**. For a general (non-patient) community, set `hospitals = []` in
-`src/data/hospitals.js` and turn off the patient-oriented `features`
-(`patientSupport`, `volunteer`) — those cards and the hospital map pins
-disappear, and zmanim/eruv
-anchor on `community.mapCenter` + `community.timezone` instead.
+optional**. A hospital is a listing in a Hospitals page, like any other
+place: a community without one has no hospitals on the map or in the
+volunteer form. For a general (non-patient) community, turn off the
+patient-oriented `features` (`patientSupport`, `volunteer`), and
+zmanim/eruv anchor on `community.mapCenter` + `community.timezone`.
 
-- `hospitals` — starter data for the patient module (map pins, volunteer
-  form). Seeded into the `hospital` DB table by
-  `npm run setup`; the app then reads it from the database, so edit these files
-  for your initial set (or leave `hospitals` empty for a non-hospital community).
 - `resources.js → eruvim` — read directly at runtime; edit for your community's
   eruvim.
 

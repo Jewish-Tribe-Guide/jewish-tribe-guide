@@ -67,6 +67,10 @@ export type FormStep = {
   optionsSource?: 'hospitals'
 }
 
+/** One of the choices an `optionsSource: 'hospitals'` step offers: a
+ *  listing in a hospital kind of page (hospitalChoices.ts). */
+export type HospitalChoice = { id: string; name: string }
+
 /** The editable copy — title, wizard chrome text, and steps — shared by both
  *  the published record and an in-progress draft. */
 export type FormContent = {

@@ -210,8 +210,7 @@ export function useMapSearch({
   // The listings the committed query answers, read as a question the same
   // way as the home and category searches (see askSearch.ts): "where can I
   // get cholov yisroel milk" pins the store that has it, "food" pins every
-  // food place. Null when there's no query. Hospital pins carry no listing,
-  // so they keep matching on their name (see visiblePoints).
+  // food place. Null when there's no query.
   // Each keeps what it matched on, for the place panel to mark it (see
   // SearchFound), the same as a listing opened from any other search.
   const askIds = useMemo(() => {

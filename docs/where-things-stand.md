@@ -110,6 +110,31 @@ old number can still be looked up. When an item is done, move it to
 
 ### Building now
 
+110. **Every place is a listing** (the user, Nov 29: "I'd rather it all
+    just be one thing"). Four steps, in the user's order:
+    1. **The old hospital table is gone** (BUILT Nov 29, on
+       `claude/nov29`). Four hospitals from the start of the project,
+       which no admin screen could edit: the map pinned them over the
+       Hospital listings (HUP, CHOP and Jefferson twice, Temple only
+       there) and the volunteer form listed them. Both use the listings
+       in a hospital kind of page now (`src/lib/hospitalChoices.ts`).
+       **Migration 122** (`supabase/migrations/20240101000122_drop_hospital_table.sql`)
+       drops the table: dev, then live, after this is deployed, each with
+       the user's yes.
+    2. **Eruvs become listings** in the Eruv page: status and map line
+       become field types, the eruv watch reads any eruv status field,
+       eruv edits go through the ordinary queue, and the eruv table
+       retires last (production copy with the user's yes after a dry
+       run). Not started.
+    3. **Refuah reads a section saved on the field**, not five fixed
+       field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
+       field can take a Refuah section. Not started.
+    4. **Then how the admin sees it**: the boards on the "Fields and
+       their watches" canvas (F1–F6, Nov 29; the user's notes: a plain
+       gray Watched tag on the right, a fuller "Kept current" box on a
+       field's page, the Refuah question on its own screen, no "Not
+       kept current" row on the Watches tab). Drawn only.
+
 109. **To do: "didn't load" only when a site failed** (OK'd Nov 29, to
     build Nov 30, after the first nightly run with PR 478's browser fix).
     Decided Nov 29: no "not read lately" filter or row line in Places, and

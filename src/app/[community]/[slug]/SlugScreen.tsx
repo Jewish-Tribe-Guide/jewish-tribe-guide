@@ -3,6 +3,7 @@
 import { Suspense, ViewTransition } from 'react'
 import { useSearchParams } from 'next/navigation'
 import type { DirectoryResource } from '@/types'
+import type { HospitalChoice } from '@/lib/forms'
 import FindResources from '@/components/FindResources'
 import FindResourcesConnected from '@/components/FindResourcesConnected'
 import { useLocation } from '@/lib/locationContext'
@@ -26,6 +27,7 @@ export default function SlugScreen({
   slug,
   kind,
   listings,
+  hospitals,
   initialItemId,
 }: {
   slug: string
@@ -36,6 +38,9 @@ export default function SlugScreen({
   kind: 'category' | 'form' | 'view'
   /** The category's listings from the route; null means the read failed. */
   listings: DirectoryResource[] | null
+  /** The community's hospitals, for a form that asks which (the volunteer
+   *  form's "Where can you help?"). */
+  hospitals?: HospitalChoice[]
   /** Mount with this listing already expanded — set by the [id] route (a
    *  single listing's own canonical URL), which has no `?item=` in its own
    *  address bar to read this from. A plain `/community/slug` visit has no
@@ -60,7 +65,7 @@ export default function SlugScreen({
   if (kind === 'form') {
     return (
       <Suspense fallback={<main className="flex flex-1 flex-col" />}>
-        <FormScreen slug={slug} goHome={goHome} />
+        <FormScreen slug={slug} goHome={goHome} hospitals={hospitals ?? []} />
       </Suspense>
     )
   }
@@ -141,9 +146,11 @@ export default function SlugScreen({
 function FormScreen({
   slug,
   goHome,
+  hospitals,
 }: {
   slug: string
   goHome: () => void
+  hospitals: HospitalChoice[]
 }) {
   const params = useSearchParams()
   // Pre-checked needs arrive in the query string rather than history state,
@@ -153,6 +160,6 @@ function FormScreen({
   // The two built-in forms have bespoke wizards; everything else is an
   // admin-created form rendered by the generic one.
   if (slug === 'support') return <SupportWizard preselect={preselect} onClose={goHome} />
-  if (slug === 'volunteer') return <VolunteerWizard preselect={preselect} onClose={goHome} />
+  if (slug === 'volunteer') return <VolunteerWizard preselect={preselect} hospitals={hospitals} onClose={goHome} />
   return <GenericFormWizard formId={slug} onClose={goHome} />
 }

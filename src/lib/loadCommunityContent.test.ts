@@ -9,14 +9,12 @@ vi.mock('./categoryStore', () => ({ listCategories: vi.fn() }))
 vi.mock('./siteSettingsStore', () => ({ getSiteSettings: vi.fn() }))
 vi.mock('./homeSectionStore', () => ({ listHomeSections: vi.fn() }))
 vi.mock('./formStore', () => ({ listPublishedForms: vi.fn() }))
-vi.mock('./hospitalStore', () => ({ listHospitals: vi.fn() }))
 vi.mock('./campaignBannerStore', () => ({ listCampaignBanners: vi.fn() }))
 
 const { listCategories } = await import('./categoryStore')
 const { getSiteSettings } = await import('./siteSettingsStore')
 const { listHomeSections } = await import('./homeSectionStore')
 const { listPublishedForms } = await import('./formStore')
-const { listHospitals } = await import('./hospitalStore')
 const { listCampaignBanners } = await import('./campaignBannerStore')
 const { loadCommunityContent } = await import('./loadCommunityContent')
 const { FALLBACK_CATEGORIES } = await import('./categoryFallback')
@@ -30,7 +28,6 @@ function allSucceed() {
   vi.mocked(getSiteSettings).mockResolvedValue({ ...SITE_SETTINGS_DEFAULTS, name: 'Real Name' })
   vi.mocked(listHomeSections).mockResolvedValue([])
   vi.mocked(listPublishedForms).mockResolvedValue([])
-  vi.mocked(listHospitals).mockResolvedValue([])
   vi.mocked(listCampaignBanners).mockResolvedValue([])
 }
 
@@ -64,11 +61,11 @@ describe('loadCommunityContent', () => {
   it('keeps the other reads when one fails', async () => {
     allSucceed()
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.mocked(listHospitals).mockRejectedValue(new Error('boom'))
+    vi.mocked(listPublishedForms).mockRejectedValue(new Error('boom'))
 
     const content = await loadCommunityContent('philly')
 
-    expect(content.failed).toEqual(['hospitals'])
+    expect(content.failed).toEqual(['forms'])
     expect(content.settings.name).toBe('Real Name')
     expect(content.categories).toHaveLength(1)
   })
@@ -88,12 +85,12 @@ describe('loadCommunityContent', () => {
   // The distinction the whole design rests on.
   it('reports a genuinely empty result as empty, not as failed', async () => {
     allSucceed()
-    vi.mocked(listHospitals).mockResolvedValue([])
+    vi.mocked(listPublishedForms).mockResolvedValue([])
 
     const content = await loadCommunityContent('philly')
 
-    expect(content.hospitals).toEqual([])
-    expect(content.failed).not.toContain('hospitals')
+    expect(content.forms).toEqual([])
+    expect(content.failed).not.toContain('forms')
   })
 
   it('never throws, whatever happens', async () => {
@@ -102,12 +99,11 @@ describe('loadCommunityContent', () => {
     vi.mocked(getSiteSettings).mockRejectedValue(new Error('b'))
     vi.mocked(listHomeSections).mockRejectedValue(new Error('c'))
     vi.mocked(listPublishedForms).mockRejectedValue(new Error('d'))
-    vi.mocked(listHospitals).mockRejectedValue(new Error('e'))
     vi.mocked(listCampaignBanners).mockRejectedValue(new Error('f'))
 
     const content = await loadCommunityContent('philly')
 
-    expect(content.failed).toHaveLength(6)
+    expect(content.failed).toHaveLength(5)
     expect(content.categories.length).toBeGreaterThan(0)
   })
 })
