@@ -136,8 +136,13 @@ old number can still be looked up. When an item is done, move it to
        visitor's listing and Suggest an edit, the admin's place screen,
        the queue), which is what lets the Eruv page take any kind of
        field (it's limited to simple ones, `ERUV_FIELD_TYPES`, because
-       its own screens draw only those). It changes how an eruv looks
-       to visitors, so it waits on the user seeing it first. Live
+       its own screens draw only those). Agreed Nov 30 (canvas
+       G7NtovVqphmQZT9HSWueT9, S1 and S2, a shul and an eruv side by
+       side): every eruv screen is swapped for the shared one, with
+       Status and Map as two kinds of field those screens draw; G1
+       (Remove), G2 (Up or Down in Edit listing), G3 (a note on the map)
+       and H1/H2 (Add from its website, the page's fields in three
+       groups) come with it. Not built yet. Live
        dry run Nov 30: the same five eruvs, Status and Map added to the
        Eruv page. Order for live: migration 123, then the copy just
        before this merges (old code shows the copies twice for those
