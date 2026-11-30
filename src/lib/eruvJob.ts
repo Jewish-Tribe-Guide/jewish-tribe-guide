@@ -1,8 +1,8 @@
 import { eruvView, isEruv, type Eruv, type EruvTone } from './eruv'
 import type { AdminEruv } from './eruvStore'
-import { detailsRows } from './eruvWebsite'
 import { eruvSection, type JobCounts } from './watchJobs'
 import type { Watch } from './watches'
+import type { Finding } from './watchFindings'
 
 // ── Eruv status, as drawn (Oct 22) ──────────────────────────────────────────
 // Drawn on artifact 9Kv6MGeAEooZREzW28hiBu (agreed Oct 21): every eruv on
@@ -17,11 +17,9 @@ import type { Watch } from './watches'
 //
 // Pure: no network, no database.
 
-/** What its website says, waiting (eruvWebsiteRun.ts): the two fields it
- *  reads, as filed. */
-export type EruvFinding = { id: string; eruvId: string; at: string; hotline: string | null; alertsUrl: string | null }
-
-export type EruvJobLoaded = { available: boolean; timezone: string; eruvim: AdminEruv[]; findings: EruvFinding[]; watches: Watch[] }
+/** What its website says, waiting (eruvWebsiteRun.ts): a suggestion on
+ *  its listing's Contact box, as every watch's (tracker 110, Nov 30). */
+export type EruvJobLoaded = { available: boolean; timezone: string; eruvim: AdminEruv[]; findings: Finding[]; watches: Watch[] }
 
 export type EruvJobTab = 'to_check' | 'cant_read' | 'checked'
 export type EruvPill = { text: string; tone: EruvTone }
@@ -32,10 +30,9 @@ export function websiteWatchOf<W extends { url: string } = Watch>(e: Pick<AdminE
   return e.website ? watches.find((w) => bare(w.url) === bare(e.website!)) ?? null : null
 }
 
-/** How many rows of its Details the website would change. */
-export function updatesOf(e: AdminEruv, finding: EruvFinding | null | undefined): number {
-  if (!finding) return 0
-  return detailsRows(e, { hotline: finding.hotline, alertsUrl: finding.alertsUrl }).filter((r) => r.mark !== 'same').length
+/** How many of its listing's fields the website would change. */
+export function updatesOf(finding: Pick<Finding, 'lines'> | null | undefined): number {
+  return finding?.lines.length ?? 0
 }
 
 const mapFailed = (e: Pick<AdminEruv, 'lineUrl' | 'lineError'>) => !!e.lineUrl && !!e.lineError
@@ -54,9 +51,9 @@ export function statusPill(e: AdminEruv, now: Date, timezone: string): EruvPill 
  *  the Watches tab's count. */
 export function eruvStanding(
   e: AdminEruv,
-  { finding, watch, now, timezone }: { finding?: EruvFinding | null; watch: Watch | null; now: Date; timezone: string },
+  { finding, watch, now, timezone }: { finding?: Pick<Finding, 'lines'> | null; watch: Watch | null; now: Date; timezone: string },
 ): { tab: EruvJobTab; pill: EruvPill; didntLoad?: boolean } {
-  const n = updatesOf(e, finding)
+  const n = updatesOf(finding)
   if (n) return { tab: 'to_check', pill: { text: `${n} update${n === 1 ? '' : 's'}`, tone: 'amber' } }
   const section = eruvSection(e)
   // Its website down says so before "No status": Elkins Park's had been
@@ -70,10 +67,9 @@ export function eruvStanding(
   return { tab: 'checked', pill: statusPill(e, now, timezone) }
 }
 
-/** The finding waiting for each eruv: its newest. By either of its ids:
- *  one filed before eruvs were listings names the old one. */
-export function findingFor(findings: readonly EruvFinding[], eruv: Pick<Eruv, 'id' | 'legacyId'>): EruvFinding | null {
-  return findings.filter((f) => isEruv(eruv, f.eruvId)).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null
+/** The finding waiting for each eruv, on its listing: its newest. */
+export function findingFor(findings: readonly Finding[], eruv: Pick<Eruv, 'id' | 'legacyId'>): Finding | null {
+  return findings.filter((f) => !!f.targetId && isEruv(eruv, f.targetId)).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null
 }
 
 /** The Watches tab's four counts, from the same standings the page shows. */

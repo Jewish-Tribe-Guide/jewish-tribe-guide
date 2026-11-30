@@ -348,16 +348,28 @@ describe('waitingGroups', () => {
     })
   })
 
-  it('an eruv’s details from its website, taking only what changes', () => {
+  // Tracker 110 (Nov 30): a suggestion on its listing's Contact box, as any
+  // website's, and Edit opens that box, not an eruv editor of its own.
+  it('an eruv’s hotline from its website: its listing’s Contact box', () => {
     const eruv = { id: 'p', name: 'Lower Merion', website: 'https://eruv.example', hotline: '610-555-0100', alertsUrl: null }
-    const eruvim = { eruvim: [eruv], findings: [{ id: 'e1', eruvId: 'p', at: AT, hotline: '610-555-0199', alertsUrl: 'https://eruv.example/alerts' }], watches: [], timezone: 'America/New_York' }
-    const [g] = waitingGroups('p', jobs({ eruvim: eruvim as never }), NOW).groups
-    expect(g.page).toEqual({ text: 'eruv.example', url: 'https://eruv.example' })
-    expect(g.lines.map((l) => [l.value, l.old])).toEqual([
-      ['610-555-0199', '610-555-0100'],
-      ['eruv.example/alerts', null],
+    const finding: Finding = {
+      id: 'e1', operation: 'update', targetId: 'p', name: 'Lower Merion', from: 'its website', says: 'Its page says', named: 'Lower Merion',
+      at: AT, notes: [], page: 'https://eruv.example/',
+      lines: [
+        { key: 'hotline', label: 'Hotline', before: '610-555-0100', after: '610-555-0199', choosable: true },
+        { key: 'alertsUrl', label: 'Email alerts', before: 'None', after: 'https://eruv.example/alerts', choosable: true },
+      ],
+      section: 'contact', values: { hotline: '610-555-0199', alertsUrl: 'https://eruv.example/alerts' },
+    }
+    const js = jobs({ eruvim: { eruvim: [eruv], findings: [finding], watches: [], timezone: 'America/New_York' } as never })
+    const [g] = waitingGroups('p', js, NOW).groups
+    expect(g).toMatchObject({ job: 'eruv', page: { text: 'eruv.example', url: 'https://eruv.example/' } })
+    expect(g.lines.map((l) => [l.label, l.old])).toEqual([
+      ['Hotline', '610-555-0100'],
+      ['Email alerts', 'None'],
     ])
-    expect(g.decide).toEqual({ kind: 'findings', ids: ['e1'], only: { e1: ['hotline', 'alertsUrl'] } })
+    expect(g.decide).toEqual({ kind: 'findings', ids: ['e1'] })
+    expect(groupEdit(g, 'p', js)).toMatchObject({ kind: 'boxes', makers: [expect.any(Function)] })
   })
   // Look again (board Found, Nov 3): what it found, offered, never set.
   it('what Look again found: an eruv’s status page or a place on Google, Use this or Not this', async () => {

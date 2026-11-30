@@ -16,8 +16,7 @@ import { describe, expect, it } from 'vitest'
 //
 // Counts are per file: a second check added beside an allowed one fails
 // too. A file that no longer has its checks fails as well, so the list
-// shrinks as the plumbing goes (the eruv watch's own save path, the home
-// cards, AddEruv and EruvEditor).
+// shrinks as the plumbing goes (the home cards, AddEruv).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SRC = join(process.cwd(), 'src')
@@ -29,9 +28,8 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/lib/categories.ts': [1, 'holdsListings'],
   // Finding the one Eruv page in a community, for plumbing that is still its
   // own: the live status service, its maps, the watch and its store.
-  'src/app/api/submissions/route.ts': [1, 'a new eruv sent through the queue goes to the eruv store'],
   'src/lib/eruvStore.ts': [2, 'the eruv store reads the page’s fields'],
-  'src/lib/eruvFields.ts': [2, 'the page’s fields when it has never saved its own, until migration 123'],
+  'src/lib/eruvFields.ts': [1, 'the page’s fields when it has never saved its own, until migration 123'],
   'src/lib/categoryStore.ts': [1, 'deleting the page takes the eruvim in their own tables'],
   'src/components/map/useMapEruvim.tsx': [1, 'the full map’s eruv lines'],
   'src/lib/watchPlaces.ts': [1, 'the eruv watch'],
@@ -41,8 +39,7 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/lib/todoPlaces.ts': [1, 'the eruv watch’s findings in To do'],
   'src/components/admin/todoWaiting.ts': [2, 'a look-again row’s own kind, not a page'],
   'src/components/admin/PlacesList.tsx': [1, 'the eruv watch’s findings in Places'],
-  'src/components/admin/OpenedPlace.tsx': [1, 'the eruv watch’s finding opens EruvEditor'],
-  'src/components/admin/CategoryManager.tsx': [2, 'EruvEditor’s own screen, until it goes'],
+  'src/components/admin/CategoryManager.tsx': [2, 'the admin’s Eruv row opens its page’s editor, with or without a row yet'],
   'src/components/admin/FieldPicker.tsx': [1, 'the Eruv page’s own ready-made fields, until migration 123'],
   'src/components/admin/CategoryEditor.tsx': [1, 'none of a page of places’ extras (Within a walk, Questions)'],
   'src/components/admin/categoryEditorLogic.ts': [1, 'an eruv has no photo field'],

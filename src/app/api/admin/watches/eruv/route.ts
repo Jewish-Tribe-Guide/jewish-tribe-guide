@@ -4,15 +4,14 @@ import { adminRead } from '@/lib/adminRoute'
 import { listEruvimForAdmin } from '@/lib/eruvStore'
 import { addWatch, listWatches } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
-import { getAdminClient } from '@/lib/supabase/admin'
-import { ERUV_WEBSITE_CREATOR, ERUV_WEBSITE_WATCH_NAME, eruvWebsiteUrl, eruvWebsiteWatchChanges, isEruvWebsiteWatch } from '@/lib/eruvWebsite'
-import type { EruvFinding, EruvJobLoaded } from '@/lib/eruvJob'
-import type { EruvSuggestion } from '@/lib/eruvSuggestion'
-import { readAll } from '@/lib/readAll'
+import { ERUV_WEBSITE_CREATOR, eruvWebsiteUrl, eruvWebsiteWatchChanges, isEruvWebsiteWatch } from '@/lib/eruvWebsite'
+import type { EruvJobLoaded } from '@/lib/eruvJob'
+import { jobFindings } from '@/lib/watchFindingStore'
+import { listCategoriesUncached } from '@/lib/categoryStore'
 
 // GET /api/admin/watches/eruv — the Watches tab's Eruv status page (Oct 22,
-//     eruvJob.ts): every eruv, what its website says waiting for Use this
-//     (eruvWebsiteRun.ts), and its website's watch. Admin only. What it
+//     eruvJob.ts): every eruv, what its website says waiting on its
+//     listing (eruvWebsiteRun.ts), and its website's watch. Admin only. What it
 //     changes goes through the routes every page uses: the eruv's own
 //     (/api/admin/eruvim), its watch's (/api/admin/watches), and Use this,
 //     Edit and Keep the listing (/api/admin/submissions/:id).
@@ -24,25 +23,13 @@ import { readAll } from '@/lib/readAll'
 
 export const GET = adminRead(async (request: Request, { community }) => {
   try {
-    const [{ eruvim, available }, { watches }, pending] = await Promise.all([
+    // Its website's findings are suggestions on its listing (tracker 110),
+    // read as every job's are.
+    const [{ eruvim, available }, { watches }, { findings }] = await Promise.all([
       listEruvimForAdmin(community.slug),
       listWatches(community.slug),
-      readAll((from, to) => getAdminClient()
-        .from('submission')
-        .select('id, created_at, payload')
-        .eq('community_id', community.slug)
-        .eq('status', 'pending')
-        .eq('target_type', 'eruv')
-        .eq('submitted_by->>name', ERUV_WEBSITE_WATCH_NAME).order('id').range(from, to)),
+      jobFindings(community.slug, 'eruv', listCategoriesUncached(community.slug)),
     ])
-    if (pending.error) throw new Error(pending.error.message)
-    const findings: EruvFinding[] = ((pending.data ?? []) as { id: string; created_at: string; payload: Partial<EruvSuggestion> }[]).map((s) => ({
-      id: s.id,
-      eruvId: s.payload?.eruvId ?? '',
-      at: s.created_at,
-      hotline: s.payload?.hotline ?? null,
-      alertsUrl: s.payload?.alertsUrl ?? null,
-    }))
     const body: EruvJobLoaded = { available, timezone: community.timezone, eruvim, findings, watches: watches.filter(isEruvWebsiteWatch) }
     return Response.json({ ok: true, ...body })
   } catch (err) {

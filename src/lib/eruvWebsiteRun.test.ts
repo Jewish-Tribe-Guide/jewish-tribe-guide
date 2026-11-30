@@ -5,30 +5,43 @@ const m = vi.hoisted(() => ({
   eruvim: [] as unknown[],
   watches: [] as unknown[],
   earlier: [] as unknown[],
-  updates: [] as { payload: unknown; id: unknown }[],
-  submitEruvUpdate: vi.fn(),
+  submitListingUpdate: vi.fn(),
+  replacePendingSuggestion: vi.fn(),
   addWatch: vi.fn(),
   removeWatch: vi.fn(),
 }))
 vi.mock('@/lib/eruvStore', () => ({ listEruvimForAdmin: async () => ({ available: true, eruvim: m.eruvim }) }))
 vi.mock('@/lib/watchStore', () => ({ listWatches: async () => ({ available: true, watches: m.watches }), addWatch: m.addWatch, removeWatch: m.removeWatch }))
-vi.mock('@/lib/submissionStore', () => ({ submitEruvUpdate: m.submitEruvUpdate }))
+vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate, replacePendingSuggestion: m.replacePendingSuggestion }))
+vi.mock('@/lib/resourceStore', async (real) => ({
+  ...(await real<typeof import('@/lib/resourceStore')>()),
+  getResourceRowById: async (id: string) =>
+    id === LISTING.id ? { ...LISTING_ROW } : null,
+}))
 vi.mock('@/lib/email', () => ({}))
-vi.mock('@/lib/categoryStore', () => ({ listCategoriesUncached: async () => [{ id: 'eruvin', kind: 'eruv', pluralLabel: 'Eruvin' }] }))
+vi.mock('@/lib/categoryStore', () => ({
+  listCategoriesUncached: async () => [
+    {
+      id: 'eruvin',
+      kind: 'eruv',
+      label: 'Eruv',
+      pluralLabel: 'Eruvin',
+      detailFields: [
+        { key: 'covers', label: 'Where it goes', type: 'textarea' },
+        { key: 'website', label: 'Website', type: 'url' },
+        { key: 'hotline', label: 'Hotline', type: 'tel' },
+        { key: 'alertsUrl', label: 'Email alerts', type: 'url' },
+      ],
+    },
+  ],
+}))
 vi.mock('@/lib/supabase/admin', () => ({
   getAdminClient: () => ({
     from: (table: string) => {
-      let payload: unknown
       const q = {
         select: () => q,
-        eq: (col: string, v: unknown) => {
-          if (col === 'id' && payload) m.updates.push({ payload, id: v })
-          return q
-        },
-        update: (row: { payload: unknown }) => {
-          payload = row.payload
-          return q
-        },
+        eq: () => q,
+        in: () => q,
         order: () => q,
         range: () => q,
         then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: table === 'community' ? [{ slug: 'philly' }] : m.earlier, error: null }).then(ok),
@@ -42,6 +55,18 @@ const { runEruvWebsiteWatch, syncEruvWebsiteWatches } = await import('./eruvWebs
 const { validatedDuring } = await import('./validatedDuring')
 
 const URL_ = 'https://lowermerioneruv.org/'
+// The listing the eruv is.
+const LISTING = { id: 'lower-merion' }
+const LISTING_ROW = {
+  id: 'lower-merion',
+  community_id: 'philly',
+  category: 'eruvin',
+  name: 'Lower Merion Eruv',
+  status: 'approved',
+  address: null,
+  phone: null,
+  details: { covers: 'Bala Cynwyd', website: 'lowermerioneruv.org', hotline: '(610) 664-5626, option 3' },
+}
 const LOWER_MERION = { id: 'lower-merion', name: 'Lower Merion Eruv', covers: 'Bala Cynwyd', website: 'lowermerioneruv.org', hotline: '(610) 664-5626, option 3', alertsUrl: null }
 const words = 'The Lower Merion eruv is checked every week by our volunteers. '.repeat(5)
 const site = (body: string) => (async () => new Response(`<html><body><p>${words}</p>${body}</body></html>`, { status: 200 })) as unknown as typeof fetch
@@ -51,9 +76,9 @@ beforeEach(() => {
   m.eruvim = [LOWER_MERION]
   m.watches = []
   m.earlier = []
-  m.updates = []
   vi.clearAllMocks()
-  m.submitEruvUpdate.mockResolvedValue({})
+  m.submitListingUpdate.mockResolvedValue({})
+  m.replacePendingSuggestion.mockResolvedValue(true)
   m.addWatch.mockResolvedValue({})
 })
 
@@ -73,13 +98,21 @@ describe('reading an eruv’s website', () => {
     }
   })
 
-  it('files what differs as its suggestion, and its email opens the Eruvin page', async () => {
+  // Tracker 110 (Nov 30): on the eruv's listing, its Contact box, so To do
+  // opens it on the shared place screen as any watch's.
+  it('files what differs as a suggestion on the eruv’s listing, its Contact box', async () => {
     const out = await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)
     expect(out).toMatchObject({ ok: true, filed: 1, check: { what: 'details', result: 'differs', queue: 'filed', differences: ['Lower Merion Eruv: Hotline (610) 664-5626, option 3 → (610) 555-0199'] } })
-    expect(m.submitEruvUpdate).toHaveBeenCalledWith(
+    expect(m.submitListingUpdate).toHaveBeenCalledWith(
       'philly',
-      { eruvId: 'lower-merion', name: 'Lower Merion Eruv', covers: 'Bala Cynwyd', website: 'lowermerioneruv.org', hotline: '(610) 555-0199', alertsUrl: null },
-      'Read from its website, https://lowermerioneruv.org/',
+      'lower-merion',
+      expect.objectContaining({
+        category: 'eruvin',
+        name: 'Lower Merion Eruv',
+        details: expect.objectContaining({ hotline: '(610) 555-0199', covers: 'Bala Cynwyd' }),
+        source: { readBy: 'automatic', from: 'Lower Merion Eruv’s website', named: 'Lower Merion Eruv', note: `From its website: ${URL_}`, section: { section: 'contact', keys: ['hotline'] } },
+      }),
+      `From its website: ${URL_}`,
       { name: ERUV_WEBSITE_WATCH_NAME },
     )
   })
@@ -87,7 +120,7 @@ describe('reading an eruv’s website', () => {
   it('agrees, and files nothing, when the page has its number', async () => {
     const out = await runEruvWebsiteWatch('philly', URL_, site('Call (610) 664-5626'))
     expect(out).toMatchObject({ ok: true, filed: 0, check: { result: 'agrees', read: ['Hotline: (610) 664-5626, option 3'], queue: null } })
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
   })
 
   // Activity (the user, Nov 17): what the page shows as we have it was
@@ -100,25 +133,19 @@ describe('reading an eruv’s website', () => {
   })
 
   it('never files the same reading twice: waiting, or decided before', async () => {
-    const filed = { eruvId: 'lower-merion', hotline: '(610) 555-0199', alertsUrl: null }
-    m.earlier = [{ id: 's1', status: 'pending', payload: filed }]
+    const filed = { details: { hotline: '(610) 555-0199', alertsUrl: null } }
+    m.earlier = [{ id: 's1', status: 'pending', target_id: 'lower-merion', payload: filed }]
     expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 0, check: { queue: 'waiting' } })
-    m.earlier = [{ id: 's1', status: 'rejected', payload: filed }]
+    m.earlier = [{ id: 's1', status: 'rejected', target_id: 'lower-merion', payload: filed }]
     expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 0, check: { queue: 'before' } })
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
-  })
-
-  it('knows one filed before eruvs were listings, by the id it had (Nov 30)', async () => {
-    m.eruvim = [{ ...LOWER_MERION, id: 'lm-uuid', legacyId: 'lower-merion' }]
-    m.earlier = [{ id: 's1', status: 'pending', payload: { eruvId: 'lower-merion', hotline: '(610) 555-0199', alertsUrl: null } }]
-    expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 0, check: { queue: 'waiting' } })
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
   })
 
   it('a newer reading takes the place of one still waiting', async () => {
-    m.earlier = [{ id: 's1', status: 'pending', payload: { eruvId: 'lower-merion', hotline: '(610) 555-0100', alertsUrl: null } }]
+    m.earlier = [{ id: 's1', status: 'pending', target_id: 'lower-merion', payload: { details: { hotline: '(610) 555-0100', alertsUrl: null } } }]
     expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 1, check: { queue: 'filed' } })
-    expect(m.updates).toEqual([{ id: 's1', payload: expect.objectContaining({ hotline: '(610) 555-0199' }) }])
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
+    expect(m.replacePendingSuggestion).toHaveBeenCalledWith('philly', 's1', expect.objectContaining({ details: expect.objectContaining({ hotline: '(610) 555-0199' }) }), `From its website: ${URL_}`)
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
   })
 
   it('fails, saying why, when no eruv has the website or the page is empty', async () => {

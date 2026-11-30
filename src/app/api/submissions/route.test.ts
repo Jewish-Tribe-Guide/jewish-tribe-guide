@@ -15,10 +15,6 @@ const m = vi.hoisted(() => ({
   submitListingCreate: vi.fn(),
   submitListingUpdate: vi.fn(),
   submitListingDelete: vi.fn(),
-  submitEruvUpdate: vi.fn(),
-  submitEruvCreate: vi.fn(),
-  listEruvim: vi.fn(),
-  listEruvimForAdmin: vi.fn(),
   sendSubmissionNotification: vi.fn(),
   sendSubmissionConfirmation: vi.fn(),
   after: vi.fn(),
@@ -38,10 +34,7 @@ vi.mock('@/lib/submissionStore', () => ({
   submitListingCreate: m.submitListingCreate,
   submitListingUpdate: m.submitListingUpdate,
   submitListingDelete: m.submitListingDelete,
-  submitEruvUpdate: m.submitEruvUpdate,
-  submitEruvCreate: m.submitEruvCreate,
 }))
-vi.mock('@/lib/eruvStore', () => ({ listEruvim: m.listEruvim, listEruvimForAdmin: m.listEruvimForAdmin }))
 vi.mock('@/lib/email', () => ({ sendSubmissionNotification: m.sendSubmissionNotification }))
 vi.mock('@/lib/confirmationEmail', () => ({ sendSubmissionConfirmation: m.sendSubmissionConfirmation }))
 vi.mock('next/server', () => ({ after: m.after }))
@@ -58,10 +51,6 @@ const post = (body: unknown, query = '') =>
   POST(new Request(`http://x/api/submissions${query}`, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }))
 
 const listing = { name: 'Shul', category: 'synagogue', address: '1 Main St' }
-const eruv = {
-  id: 'center-city', name: 'Center City Eruv', covers: 'Center City.', website: 'https://www.centercityeruv.com/', hotline: null, alertsUrl: null,
-  statusUrl: null, statusDated: false, status: null, statusWords: null, statusPostedOn: null, statusCheckedAt: null, statusErrorAt: null, statusError: null,
-}
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -77,10 +66,6 @@ beforeEach(() => {
   m.submitListingCreate.mockResolvedValue({ id: 's1' })
   m.submitListingUpdate.mockResolvedValue({ id: 's2' })
   m.submitListingDelete.mockResolvedValue({ id: 's3' })
-  m.submitEruvUpdate.mockResolvedValue({ id: 's4' })
-  m.listEruvim.mockResolvedValue({ available: true, eruvim: [eruv] })
-  m.listEruvimForAdmin.mockResolvedValue({ available: true, eruvim: [eruv, { ...eruv, id: 'old-york-road', name: 'Old York Road Eruv', active: false }] })
-  m.submitEruvCreate.mockResolvedValue({ id: 's5' })
   m.sendSubmissionNotification.mockResolvedValue(undefined)
   m.sendSubmissionConfirmation.mockResolvedValue(undefined)
 })
@@ -329,121 +314,21 @@ describe('POST /api/submissions — accepted submissions', () => {
 })
 
 // A fix to an eruv's listing (Oct 13): the same queue, its own rows.
-describe('POST /api/submissions — an eruv', () => {
-  const fix = { operation: 'update', targetType: 'eruv', targetId: 'center-city', payload: { covers: 'Center City.', website: 'centercityeruv.org', hotline: '', alertsUrl: '' } }
-
-  it('files the fix, tidied, with the eruv’s id in it, and its submitter', async () => {
-    const res = await post({ ...fix, submittedBy: { email: 'a@b.c' } }, '?community=philly')
-    expect(await res.json()).toEqual({ ok: true, id: 's4' })
-    expect(m.submitEruvUpdate).toHaveBeenCalledWith(
-      'philly',
-      { eruvId: 'center-city', name: 'Center City Eruv', covers: 'Center City.', website: 'https://centercityeruv.org', hotline: null, alertsUrl: null },
-      null,
-      { email: 'a@b.c' },
-    )
-    expect(m.after).toHaveBeenCalledTimes(1)
-  })
-
-  it('404s an eruv not in this community', async () => {
-    expect((await post({ ...fix, targetId: 'elsewhere' })).status).toBe(404)
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
-  })
-
-  it('400s a fix that changes nothing', async () => {
-    const res = await post({ ...fix, payload: { covers: 'Center City.', website: 'https://www.centercityeruv.com/' } })
-    expect(res.status).toBe(400)
-    expect((await res.json()).errors).toEqual(['Nothing was changed.'])
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
-  })
-
-  it('no removing an eruv', async () => {
-    expect((await post({ ...fix, operation: 'delete' })).status).toBe(400)
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
-  })
-
-  it('403s where the community has edits switched off', async () => {
-    m.contributions.edit = false
-    expect((await post(fix)).status).toBe(403)
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
-  })
-})
-
-// A new eruv (Nov 9, the user: "why can't a user add an eruv?"): anyone can
-// suggest one from the Eruv page's "+", as a new place is suggested; it is
-// added only when an admin approves it.
-describe('POST /api/submissions — a new eruv', () => {
-  const eruvPage = { id: 'eruv', label: 'Eruv', pluralLabel: 'Eruv', icon: '', description: '', kind: 'eruv', detailFields: [{ key: 'certifiedBy', label: 'Certified by', type: 'text' }] }
-  const add = { operation: 'create', targetType: 'eruv', payload: { name: ' Overbrook  Eruv ', covers: 'Overbrook.', website: 'overbrookeruv.org', statusAt: 'overbrookeruv.org/status', map: 'https://overbrookeruv.org/map.kml', details: { certifiedBy: 'Rabbi A' } } }
-  beforeEach(() => m.listCategories.mockResolvedValue([eruvPage]))
-
-  it('files it, tidied, under the id adding it will give it, with its status, map and the page’s own fields', async () => {
-    const res = await post({ ...add, note: 'New this year', submittedBy: { email: 'a@b.c' } }, '?community=philly')
-    expect(await res.json()).toEqual({ ok: true, id: 's5' })
-    expect(m.submitEruvCreate).toHaveBeenCalledWith(
-      'philly',
-      expect.objectContaining({
-        eruvId: 'overbrook',
-        name: 'Overbrook Eruv',
-        covers: 'Overbrook.',
-        website: 'https://overbrookeruv.org',
-        statusAt: 'https://overbrookeruv.org/status',
-        map: 'https://overbrookeruv.org/map.kml',
-        details: { certifiedBy: 'Rabbi A' },
-      }),
-      'New this year',
-      { email: 'a@b.c' },
-    )
-    expect(m.after).toHaveBeenCalledTimes(1)
-    expect(m.submitEruvUpdate).not.toHaveBeenCalled()
-  })
-
-  it('keeps an email address as where its status comes from', async () => {
-    await post({ ...add, payload: { ...add.payload, statusAt: 'Eruv Committee <status@overbrookeruv.org>' } })
-    expect(m.submitEruvCreate.mock.calls[0][1]).toMatchObject({ statusAt: 'status@overbrookeruv.org' })
-  })
-
-  it('400s one with no name, or one already listed, hidden ones too', async () => {
-    const errors = async (payload: object) => {
-      const res = await post({ ...add, payload: { ...add.payload, ...payload } })
-      expect(res.status).toBe(400)
-      return (await res.json()).errors
+// Tracker 110 (Nov 30): an eruv is a listing, and its suggestions are a
+// listing's. Its own editor and new-eruv form went, and with them the
+// eruv's own submissions: none was waiting on dev or live.
+describe('POST /api/submissions — an eruv’s own submissions are gone', () => {
+  it('403s a fix or a new eruv sent as an eruv, and files nothing', async () => {
+    for (const operation of ['update', 'create']) {
+      const res = await post({ operation, targetType: 'eruv', targetId: 'center-city', payload: { name: 'Center City Eruv' } }, '?community=philly')
+      expect(res.status).toBe(403)
     }
-    expect(await errors({ name: '  ' })).toEqual(['Give the eruv a name.'])
-    expect(await errors({ name: 'center city eruv' })).toEqual(['Center City Eruv is already listed. Suggest an edit to it instead.'])
-    expect(await errors({ name: 'Old York Road Eruv' })).toEqual(['Old York Road Eruv is already listed. Suggest an edit to it instead.'])
-    expect(m.submitEruvCreate).not.toHaveBeenCalled()
-  })
-
-  it('400s a status or map that isn’t a link', async () => {
-    const res = await post({ ...add, payload: { ...add.payload, statusAt: 'ask Moshe', map: 'the one on the fridge' } })
-    expect(res.status).toBe(400)
-    expect((await res.json()).errors).toEqual(['Status isn’t a web address or an email address.', 'Map isn’t a web address.'])
-    expect(m.submitEruvCreate).not.toHaveBeenCalled()
-  })
-
-  it('403s where adding is off: the community’s switch, the Eruv page’s, or no Eruv page', async () => {
-    m.contributions.add = false
-    expect((await post(add)).status).toBe(403)
-    m.contributions.add = true
-    m.listCategories.mockResolvedValue([{ ...eruvPage, capabilities: { add: false } }])
-    expect((await post(add)).status).toBe(403)
-    m.listCategories.mockResolvedValue([])
-    expect((await post(add)).status).toBe(403)
-    expect(m.submitEruvCreate).not.toHaveBeenCalled()
-  })
-
-  it('502s when it can’t be filed, and tells no one', async () => {
-    m.submitEruvCreate.mockRejectedValue(new Error('down'))
-    expect((await post(add)).status).toBe(502)
+    expect(m.submitListingCreate).not.toHaveBeenCalled()
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
     expect(m.after).not.toHaveBeenCalled()
   })
 })
 
-// A hand-made POST could set the app's own keys on a listing — an admin's
-// status override, the sync's timestamps, a Directions place id, item dates —
-// and the admin approving it saw none of it: the validator ignores keys it
-// doesn't know, approval keeps a stored internal only when the edit didn't
-// supply one, and the diff hides every one of them. So they come off here.
 describe('POST /api/submissions — the app’s own keys never come from a submitter', () => {
   // Every key in the list, so one added there is covered here without an edit.
   const forged = Object.fromEntries(SYNC_INTERNAL_FIELDS.map((k) => [k, 'CLOSED_PERMANENTLY']))

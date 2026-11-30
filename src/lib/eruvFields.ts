@@ -92,13 +92,6 @@ export function readEruvDetails(raw: unknown): Record<string, string | boolean |
   return out
 }
 
-/** The own fields of a community's Eruv page, from its pages: none when it
- *  has no Eruv page. */
-export function eruvPageOwnFields(pages: readonly CategoryConfig[]): CategoryField[] {
-  const page = pages.find((c) => c.kind === 'eruv')
-  return page ? ownEruvFields(withEruvFields(page).detailFields) : []
-}
-
 /** The eruv to show the page on, as a listing page shows its most filled-in
  *  place (fullestListing): the one holding the most of the page's fields,
  *  the first on ties. Null with none. */

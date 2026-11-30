@@ -10,8 +10,7 @@ import { SUBMIT_PILL } from './submitPill'
 // each its heading, what it says now and a ›; a short one opens where it
 // is with Done under it; boxes it doesn't have yet are + lines under "Not
 // on the listing yet"; Send counts the changes; then Sent. ListingEditor
-// and the eruv's editor (EruvEditor) both draw it from here, so they can't
-// drift apart.
+// draws it from here.
 
 export const editorInputClass = 'h-11.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none'
 export const editorFieldLabel = 'mb-1.5 block text-[0.875rem] font-bold text-slate-700'

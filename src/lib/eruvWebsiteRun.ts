@@ -1,29 +1,36 @@
 // One run of an eruv's website watch: read the page, set its hotline and
 // email-alerts link beside the eruv's (eruvWebsite.ts has the rules), and
-// file what differs as an eruv suggestion from its website, for the Eruv
-// status page. Changes no eruv: an admin uses or keeps it. Server-only.
+// file what differs as a suggestion on the eruv's listing, a box of its
+// own as a website's phone and email are (listingPageRun.ts, the section
+// `contact`). To do opens it on the shared place screen, like any watch's
+// (tracker 110, Nov 30). Changes no eruv: an admin uses or keeps it.
+// Server-only.
 //
 // Run daily by /api/cron/watches, which first gives each eruv's website its
 // watch (syncEruvWebsiteWatches), and on demand from the Eruv status page.
 
-import { isEruv } from './eruv'
 import { jobsOff } from '@/lib/jobOff'
 import { createHash } from 'node:crypto'
 import { getAdminClient } from '@/lib/supabase/admin'
-import { submitEruvUpdate } from '@/lib/submissionStore'
+import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionStore'
+import { listCategoriesUncached } from '@/lib/categoryStore'
+import { getResourceRowById, normalizeRow } from '@/lib/resourceStore'
+import { fieldsEdit } from '@/lib/fieldChanges'
+import { CONTACT_SECTION } from '@/lib/contactRead'
+import type { ResourceSubmission } from '@/types'
 import { listEruvimForAdmin, type AdminEruv } from '@/lib/eruvStore'
 import { noteValidated } from '@/lib/validatedDuring'
 import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
 import { MIN_PAGE_WORDS, WATCH_FETCH_HEADERS, pageWords } from '@/lib/websiteWatch'
 import { publicFetch } from '@/lib/menuReader'
-import { ERUV_SUGGESTION_FIELDS, type EruvSuggestion } from '@/lib/eruvSuggestion'
+import { ERUV_SUGGESTION_FIELDS } from '@/lib/eruvSuggestion'
 import type { CheckFound, WatchCheck, WatchOutcome } from '@/lib/watches'
 import {
   ERUV_READ_FIELDS,
   ERUV_WEBSITE_CREATOR,
   ERUV_WEBSITE_WATCH_NAME,
   detailsKey,
-  eruvDetailsSuggestion,
+  eruvWebsiteLabel,
   eruvWebsiteUrl,
   eruvWebsiteWatchChanges,
   readEruvDetails,
@@ -56,7 +63,7 @@ export async function syncEruvWebsiteWatches(only?: string): Promise<{ community
 
 const LABEL = Object.fromEntries(ERUV_SUGGESTION_FIELDS.map((f) => [f.key, f.label])) as Record<string, string>
 
-type Filed = { id: string; status: string; payload: Partial<EruvSuggestion> }
+type Filed = { id: string; status: string; target_id: string | null; payload: { details?: Record<string, unknown> } | null }
 
 /** The eruvim whose website this is: usually one. */
 export const eruvimOf = (eruvim: readonly AdminEruv[], url: string) => eruvim.filter((e) => eruvWebsiteUrl(e.website) === url)
@@ -83,43 +90,55 @@ export async function runEruvWebsiteWatch(community: string, url: string, fetche
   // though an eruv keeps no date for it.
   for (const { eruv, reading } of readings) noteValidated(eruv.id, reading.same)
 
-  // Everything this watch has filed for these eruvim, whatever became of it.
-  let filedEarlier: (Filed & { eruvId: string })[] = []
+  // Everything this watch has filed on these eruvim's listings, whatever
+  // became of it.
+  let filedEarlier: Filed[] = []
   if (differing.length) {
     const { data, error } = await readAll((from, to) => getAdminClient()
       .from('submission')
-      .select('id, status, payload')
+      .select('id, status, target_id, payload')
       .eq('community_id', community)
-      .eq('target_type', 'eruv')
+      .eq('target_type', 'listing')
+      .in('target_id', differing.map((r) => r.eruv.id))
       .eq('submitted_by->>name', ERUV_WEBSITE_WATCH_NAME).order('id').range(from, to))
     if (error) return { ok: false, error: `Couldn’t read earlier suggestions: ${error.message}` }
-    filedEarlier = ((data ?? []) as Filed[]).map((s) => ({ ...s, eruvId: s.payload?.eruvId ?? '' }))
+    filedEarlier = (data ?? []) as Filed[]
   }
+  const categories = differing.length ? await listCategoriesUncached(community) : []
 
   const outcomes: ('filed' | 'waiting' | 'before')[] = []
   const filed: { name: string; what: string }[] = []
   const lines = (r: EruvReading['changes'], e: AdminEruv) => Object.entries(r).map(([k, v]) => `${e.name}: ${LABEL[k]} ${e[k as 'hotline'] ?? 'none'} → ${v}`)
   for (const { eruv, reading } of differing) {
     const key = detailsKey(eruv.id, { ...pick(eruv), ...reading.changes })
-    const mine = filedEarlier.filter((s) => isEruv(eruv, s.eruvId))
-    if (mine.some((s) => s.status === 'pending' && detailsKey(eruv.id, pick(s.payload)) === key)) {
+    const mine = filedEarlier.filter((s) => s.target_id === eruv.id)
+    const keyOf = (s: Filed) => detailsKey(eruv.id, pick((s.payload?.details ?? {}) as Record<string, string | null>))
+    if (mine.some((s) => s.status === 'pending' && keyOf(s) === key)) {
       outcomes.push('waiting')
       continue
     }
     // Decided before: kept or used, it isn't filed again.
-    if (mine.some((s) => detailsKey(eruv.id, pick(s.payload)) === key)) {
+    if (mine.some((s) => keyOf(s) === key)) {
       outcomes.push('before')
       continue
     }
-    const suggestion = eruvDetailsSuggestion(eruv, reading.changes)
-    const note = `Read from its website, ${url}`
+    const row = await getResourceRowById(eruv.id, community)
+    const listing = row ? normalizeRow(row) : null
+    const category = listing ? categories.find((c) => c.id === listing.category) : undefined
+    if (!listing || !category) return { ok: false, error: `${eruv.name} has no listing to suggest a change to` }
+    const keys = Object.keys(reading.changes)
+    const { submission } = fieldsEdit(category, listing, reading.changes)
+    // Its first line names the page, for To do's "From lowermerioneruv.org"
+    // (watchFindings.ts pageOf).
+    const note = `From its website: ${url}`
+    const payload = {
+      ...submission,
+      source: { readBy: 'automatic', from: eruvWebsiteLabel(eruv.name), named: eruv.name, note, section: { section: CONTACT_SECTION, keys } },
+    } as ResourceSubmission
     // A newer reading takes the place of one still waiting.
     const waiting = mine.find((s) => s.status === 'pending')
-    if (waiting) {
-      const { error } = await getAdminClient().from('submission').update({ payload: suggestion, note }).eq('community_id', community).eq('id', waiting.id).eq('status', 'pending')
-      if (error) return { ok: false, error: `Couldn’t update the suggestion: ${error.message}` }
-    } else {
-      await submitEruvUpdate(community, suggestion, note, { name: ERUV_WEBSITE_WATCH_NAME })
+    if (!(waiting && (await replacePendingSuggestion(community, waiting.id, payload, note)))) {
+      await submitListingUpdate(community, eruv.id, payload, note, { name: ERUV_WEBSITE_WATCH_NAME })
     }
     outcomes.push('filed')
     filed.push({ name: eruv.name, what: Object.keys(reading.changes).map((k) => LABEL[k]).join(', ') })

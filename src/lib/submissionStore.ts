@@ -1,4 +1,3 @@
-import { isEruv } from './eruv'
 import { reportServerError } from '@/lib/serverError'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { SYNC_INTERNAL_FIELDS } from './syncFields'
@@ -22,10 +21,6 @@ import { withSourceBoxDated } from './boxDates'
 import { rebasePart } from './timesParts'
 import { rebaseSection } from './hoursSections'
 import { schedulesKey } from './schedules'
-import { addEruv, listEruvimForAdmin, removeEruv, updateEruv } from './eruvStore'
-import { sourceKind } from './watchPurposes'
-import { eruvAsDecided, type EruvSuggestion } from './eruvSuggestion'
-import { eruvPageOwnFields } from './eruvFields'
 import { keepOnly } from './watchFindings'
 import { editedFields, onListingNow } from './editedFields'
 import { approvingPart, leavingPart, reviewParts } from './reviewParts'
@@ -121,7 +116,6 @@ export async function listSubmissionsByStatus(
   const labelById = new Map(categories.map((c) => [c.id, c.label]))
   const categoryLabel = (s: SubmissionRow, current: ResourceRow | null): string | undefined => {
     if (s.target_type === 'category') return (s.payload as CategorySubmissionPayload).label
-    if (s.target_type === 'eruv') return 'Eruv'
     const slug = (s.payload as { category?: string }).category ?? current?.category
     return slug ? labelById.get(slug) ?? slug : undefined
   }
@@ -138,17 +132,7 @@ export async function listSubmissionsByStatus(
     byId = new Map((current as ResourceRow[]).map((r) => [r.id, r]))
   }
 
-  // An eruv suggestion is read against the eruv as it is now.
-  // By either id: one sent before eruvs were listings names the old one.
-  const eruvim = submissions.some((s) => s.target_type === 'eruv') ? (await listEruvimForAdmin(community)).eruvim : []
-
   return submissions.map((s) => {
-    if (s.target_type === 'eruv') {
-      // A new eruv is read against nothing, even once one of its name is
-      // added: it's what was suggested, not a change to that one.
-      const e = s.operation === 'create' ? undefined : eruvim.find((x) => isEruv(x, (s.payload as Partial<EruvSuggestion>).eruvId ?? ''))
-      return { ...s, current: null, categoryLabel: categoryLabel(s, null), currentEruv: e ? { name: e.name, covers: e.covers, website: e.website, hotline: e.hotline, alertsUrl: e.alertsUrl, ...(e.details && { details: e.details }) } : null }
-    }
     const current = s.target_id ? byId.get(s.target_id) ?? null : null
     // A pending edit as approving it would go on the listing now: only its
     // own fields (editedFields.ts), so it never shows another's undone.
@@ -259,42 +243,6 @@ export async function replacePendingSuggestion(community: string, id: string, pa
     .select('id')
   if (error) throw new Error(`Couldn’t update the suggestion: ${error.message}`)
   return (data ?? []).length > 0
-}
-
-// Records a suggested fix to an eruv's listing (eruvSuggestion.ts).
-export async function submitEruvUpdate(
-  community: string,
-  suggestion: EruvSuggestion,
-  note: string | null,
-  submittedBy: { name?: string; email?: string } | null,
-): Promise<SubmissionRow> {
-  return insertSubmission({
-    community_id: community,
-    operation: 'update',
-    target_type: 'eruv',
-    target_id: null,
-    payload: suggestion as unknown as Record<string, unknown>,
-    note,
-    submitted_by: submittedBy,
-  })
-}
-
-// Records a new eruv, as a visitor suggests it (newEruv.ts).
-export async function submitEruvCreate(
-  community: string,
-  suggestion: EruvSuggestion,
-  note: string | null,
-  submittedBy: { name?: string; email?: string } | null,
-): Promise<SubmissionRow> {
-  return insertSubmission({
-    community_id: community,
-    operation: 'create',
-    target_type: 'eruv',
-    target_id: null,
-    payload: suggestion as unknown as Record<string, unknown>,
-    note,
-    submitted_by: submittedBy,
-  })
 }
 
 // Records a report that a listing should be removed (operation=delete).
@@ -485,19 +433,6 @@ async function approveNow(
   }
 
   let savedPayload: Record<string, unknown> | null = null
-  // An eruv's, from Eruv status: Use this's rows, or the admin's Edit.
-  if (submission.target_type === 'eruv' && submission.operation === 'update' && (only !== undefined || edited !== undefined)) {
-    const sent = submission.payload as unknown as EruvSuggestion
-    const eruv = (await listEruvimForAdmin(submission.community_id)).eruvim.find((e) => isEruv(e, sent.eruvId))
-    if (!eruv) throw new ReviewEditError('The eruv this changes couldn’t be found.')
-    const own = edited !== undefined ? eruvPageOwnFields(await listCategories(submission.community_id)) : []
-    const next = eruvAsDecided(sent, eruv, { edited, only, own })
-    if (!next.ok) throw new ReviewEditError(next.errors.join(' '))
-    savedPayload = next.suggestion as unknown as Record<string, unknown>
-    submission.payload = savedPayload
-    only = undefined
-    edited = undefined
-  }
   if (only !== undefined) {
     if (submission.target_type !== 'listing' || submission.operation !== 'update' || !submission.target_id) {
       throw new ReviewEditError('Only an edit can be approved line by line.')
@@ -609,10 +544,6 @@ async function approveNow(
       ;({ id: affectedResourceId, newItems, changes } = await writeListing())
     } else if (writeCategory) {
       await writeCategory()
-    } else if (submission.target_type === 'eruv' && submission.operation === 'update') {
-      await applyEruv(submission)
-    } else if (submission.target_type === 'eruv' && submission.operation === 'create') {
-      await applyNewEruv(submission)
     } else {
       // tag handled in a later phase.
       throw new Error(`Unsupported submission target_type: ${submission.target_type}`)
@@ -740,66 +671,6 @@ export async function decidePart(
   }
   if (error) throw new Error(`Failed to keep the rest of the change: ${error.message}`)
   return { whole: false, submission: data as SubmissionRow }
-}
-
-/** An approved eruv suggestion: its four rows, as suggested, on the eruv,
- *  and the page's own fields it names. Its name, status page and map, and
- *  any own field it doesn't name, are untouched. */
-async function applyEruv(submission: SubmissionRow): Promise<void> {
-  const s = submission.payload as Partial<EruvSuggestion>
-  const id = s.eruvId ?? ''
-  const eruv = (await listEruvimForAdmin(submission.community_id)).eruvim.find((e) => isEruv(e, id))
-  if (!eruv) throw new Error(`Eruv not found: ${id}`)
-  const details = s.details ? { ...(eruv.details ?? {}) } : null
-  for (const [k, v] of Object.entries(s.details ?? {})) {
-    if (v === null) delete details![k]
-    else details![k] = v
-  }
-  await updateEruv(
-    submission.community_id,
-    id,
-    { covers: s.covers ?? null, website: s.website ?? null, hotline: s.hotline ?? null, alertsUrl: s.alertsUrl ?? null, ...(details && { details }) },
-    { statusUrl: eruv.statusUrl, lineUrl: eruv.lineUrl },
-  )
-}
-
-/** An approved new eruv: added, with what was suggested for it, its status
- *  read from where they said it's posted. Reading it is the approve
- *  route's (eruvReadNow.ts), once this is saved. */
-async function applyNewEruv(submission: SubmissionRow): Promise<void> {
-  const s = submission.payload as Partial<EruvSuggestion>
-  const name = s.name?.trim() ?? ''
-  const id = s.eruvId ?? ''
-  if (!name || !id) throw new ReviewEditError('This suggestion has no name.')
-  if (!(await addEruv(submission.community_id, id, { name }))) throw new ReviewEditError(`There’s already an eruv called ${name}.`)
-  const details = Object.fromEntries(Object.entries(s.details ?? {}).filter(([, v]) => v !== null))
-  const status = s.statusAt ? (sourceKind(s.statusAt) === 'email' ? { statusEmail: s.statusAt } : { statusUrl: s.statusAt }) : {}
-  // Added, then filled in, as Places' Add a place does (updateEruv leaves
-  // out columns a later migration adds). Not filled in, it isn't added:
-  // approving it again would find it already there.
-  await updateEruv(
-    submission.community_id,
-    id,
-    {
-      covers: s.covers ?? null,
-      website: s.website ?? null,
-      hotline: s.hotline ?? null,
-      alertsUrl: s.alertsUrl ?? null,
-      ...(Object.keys(details).length > 0 && { details }),
-      ...status,
-      ...(s.map && { lineUrl: s.map }),
-    },
-    { statusUrl: null, lineUrl: null },
-  ).catch(async (err) => {
-    // The suggestion's own error is the one to show; a failed removal only
-    // leaves the bare eruv, which the admin can see and remove.
-    try {
-      await removeEruv(submission.community_id, id)
-    } catch (backErr) {
-      reportServerError(`[submissions] a new eruv (${id}) stays bare: filling it in failed, and so did taking it back out`, backErr)
-    }
-    throw err
-  })
 }
 
 const APPROVAL_KIND = { create: 'listing_added', update: 'listing_edited', delete: 'listing_removed' } as const

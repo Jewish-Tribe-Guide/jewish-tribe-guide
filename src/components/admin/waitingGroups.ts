@@ -2,7 +2,6 @@ import { isEruv } from '@/lib/eruv'
 import { closureText, closureWaits } from '@/lib/googleJob'
 import { dishProposal } from '@/lib/dishProposal'
 import { findingFor } from '@/lib/eruvJob'
-import { detailsKeysToUse, detailsRows } from '@/lib/eruvWebsite'
 import { kosherBoxKeys, kosherInTheBox, kosherProposal, kosherRows, renamedTo } from '@/lib/kosherBox'
 import type { CategoryConfig } from '@/lib/categories'
 import { KOSHER_LIST_NAMES, type KosherList } from '@/lib/kosherJob'
@@ -18,8 +17,6 @@ import type { HoursPlace } from './watchJobTypes'
 import type { ListedSection } from './MikvahHours'
 import { FOOD_HOURS_KEY, contactEdit, dishesEdit, foodHoursEdit, googleEdit, hospitalBoxEdit, kosherEdit, sectionEdit, timesEdit, type FindingEdit } from './findingEdits'
 import { CONTACT_SECTION } from '@/lib/contactRead'
-import type { AdminEruv } from '@/lib/eruvStore'
-import type { EruvFinding } from '@/lib/eruvJob'
 import type { DirectoryResource } from '@/types'
 import { isFoundPage, type LookItem } from '@/lib/lookAgain'
 
@@ -59,7 +56,7 @@ export type WaitBox = { name: string; tag?: string; groups: { head?: string; row
 /** A line that's only so: "On the site  Shown closed since Oct 12". */
 export type WaitFact = { label: string; value: string; url?: string | null }
 export type Decide =
-  /** Each submission approved, `only` its keys for a list's or an eruv's. */
+  /** Each submission approved, `only` its keys for a list's. */
   | { kind: 'findings'; ids: string[]; only?: Record<string, string[]> }
   | { kind: 'google' }
   | { kind: 'closure' }
@@ -406,24 +403,13 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
     })
   }
 
-  // An eruv's details, read from its website.
+  // An eruv's hotline and alerts link, read from its website: a
+  // suggestion on its listing's Contact box, as any website's (tracker 110).
   const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
   const ef = eruv && jobs.eruvim ? findingFor(jobs.eruvim.findings, eruv) : null
-  if (eruv && ef) {
-    const rows = detailsRows(eruv, { hotline: ef.hotline, alertsUrl: ef.alertsUrl }).filter((x) => x.mark !== 'same')
-    if (rows.length) {
-      changes.push({
-        key: 'eruv',
-        job: 'eruv',
-        page: eruv.website ? pageLink(eruv.website) : { text: 'its website', url: null },
-        when: day(ef.at),
-        at: ef.at,
-        lines: rows.map((x) => ({ label: x.name, value: x.mark === 'gone' ? 'None' : x.value, old: x.mark === 'changed' ? (x.was ?? null) : x.mark === 'gone' ? x.value : null })),
-        facts: [],
-        note: null,
-        decide: { kind: 'findings', ids: [ef.id], only: { [ef.id]: detailsKeysToUse(rows) } },
-      })
-    }
+  if (ef?.lines.length) {
+    changes.push(...findingGroups('eruv', [ef], pages))
+    if (ef.section) covered.add(ef.section)
   }
 
   // What Look again found.
@@ -441,11 +427,11 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
 
 // ── Edit, on a group: its box opened right there (Oct 25) ──────────────────
 // The box its job page's Edit opens (findingEdits.ts), one per finding the
-// group holds, in turn. An eruv's details open its own editor.
+// group holds, in turn.
 
 /** A finding's box, once its listing has been fetched. */
 export type EditMaker = (item: DirectoryResource, category: CategoryConfig) => FindingEdit | null
-export type GroupEdit = { kind: 'boxes'; makers: EditMaker[] } | { kind: 'eruv'; eruv: AdminEruv; finding: EruvFinding }
+export type GroupEdit = { kind: 'boxes'; makers: EditMaker[] }
 
 type Valued = Finding & { values: Record<string, unknown> }
 type Contact = { name: string; fields: readonly { key: string }[] } | null
@@ -494,11 +480,6 @@ export function groupEdit(g: WaitGroup, id: string, jobs: Jobs): GroupEdit | nul
     )
   }
   if (d.kind !== 'findings') return null
-  if (g.job === 'eruv') {
-    const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, id))
-    const finding = jobs.eruvim?.findings.find((f) => f.id === d.ids[0])
-    return eruv && finding ? { kind: 'eruv', eruv, finding } : null
-  }
   const found = (fs: readonly Finding[] | undefined) => d.ids.map((fid) => fs?.find((f) => f.id === fid)).filter((f): f is Finding => !!f)
   if (g.job === 'times' || g.job === 'hours') {
     const p = jobs[g.job]?.places.find((x) => x.id === id) as (HoursPlace & { sections?: ListedSection[] }) | undefined
@@ -513,5 +494,6 @@ export function groupEdit(g: WaitGroup, id: string, jobs: Jobs): GroupEdit | nul
     return boxes(found(p?.findings as Finding[] | undefined).map((f) => makerOf(f, { contact: (p as { contact?: Contact } | undefined)?.contact })))
   }
   if (g.job === 'sites') return boxes(found(jobs.sites?.find((x) => x.id === id)?.findings).map((f) => makerOf(f, {})))
+  if (g.job === 'eruv') return boxes(found(jobs.eruvim?.findings).map((f) => makerOf(f, {})))
   return null
 }
