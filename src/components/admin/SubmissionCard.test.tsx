@@ -119,6 +119,15 @@ describe('moderation queue — every field type is legible and diffable', () => 
   }
 })
 
+// Board G2 (Nov 30): a visitor's Up or Down on an eruv is the change, and
+// the card says it, not the status page that stayed the same.
+it('shows a visitor’s Up or Down on an eruv’s status', () => {
+  const page = { page: 'https://eruv.example/status' }
+  renderDiff({ key: 'f', type: 'eruvStatus' }, page, { ...page, said: { status: 'down', at: '2026-11-27T20:10:00Z' } })
+  expect(diffText()).toContain('Down, from a visitor')
+  expect(diffText()).toContain('→')
+})
+
 // Every property of a Minyan has to be classified. Adding one to the type
 // without touching this map is a compile error, which is the point: `season`
 // was added to Minyan and the queue went on rendering the old count-only

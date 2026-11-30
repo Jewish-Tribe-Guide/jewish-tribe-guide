@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { makeCategory } from '@/test/providerFixtures'
 import type { CategorySubmissionPayload, ResourceSubmission, SubmissionRow } from '@/types'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
@@ -1250,6 +1251,24 @@ describe('approveSubmission: Google-sync field ownership', () => {
     expect(written.details.businessStatus).toBe('CLOSED_TEMPORARILY')
     expect(written.details.businessStatusChangedAt).toBe('2026-07-30T03:00:00.000Z')
     expect(written.details.googleDescription).toBe('A neighbourhood shul.')
+  })
+
+  // Board G2 (Nov 30): an edit from the "+ Add" box carries the eruv's
+  // status as the public sees it (no email address). On approval, where
+  // it's read from is the listing's as it is then; the Up or Down is the edit's.
+  it('edit: an eruv’s status keeps where it’s read from; the visitor’s Up or Down is applied', async () => {
+    const said = { status: 'down', at: '2026-11-27T20:10:00Z' }
+    const sub = baseSubmission({
+      operation: 'update',
+      target_id: 'res-1',
+      payload: listingPayload({ category: 'eruv-information', details: { eruvStatus: { emailed: true, said } } }) as unknown as Record<string, unknown>,
+    })
+    const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Northeast Eruv', category: 'eruv-information', details: { eruvStatus: { email: 'ne@groups.example' } } })
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }))
+
+    await approveSubmission('sub-1')
+
+    expect(lastCallArg(updateBuilder.update).details.eruvStatus).toEqual({ email: 'ne@groups.example', said })
   })
 
   // ...but an edit that legitimately supplies one still wins. The intake form

@@ -70,6 +70,7 @@ const LISTINGS: DirectoryResource[] = ERUVIM.map((e) =>
     ...(e.website && { website: e.website }),
     ...(e.hotline && { hotline: e.hotline }),
     ...(e.alertsUrl && { alertsUrl: e.alertsUrl }),
+    ...(e.statusUrl && { eruvStatus: { page: e.statusUrl } }),
   }),
 )
 const withPage = (over = {}) => ({ content: { categories: [{ ...PAGE, ...over }] } })
@@ -337,6 +338,27 @@ describe('EruvInfo', () => {
       expect(await screen.findByTestId('listing-view')).toBeInTheDocument()
       expect(posted).toEqual([])
     })
+  })
+
+  // Board G2 (Nov 30): a visitor says Up or Down; the eruv's own status is
+  // picked to start with, and nothing about where it's read from is theirs.
+  it('Status in Edit listing: Up or Down, the eruv’s own picked; Down is a change to send', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click((await screen.findAllByTestId('eruv-row'))[0])
+    await user.click(screen.getByRole('button', { name: 'Edit listing' }))
+    await user.click(await screen.findByTestId('editor-row-field:eruvStatus'))
+    const open = screen.getByTestId('editor-open-field:eruvStatus')
+    expect(within(open).getByRole('button', { name: 'Up' })).toHaveAttribute('aria-pressed', 'true')
+    expect(open).toHaveTextContent('Now Up for this Shabbos, from example.org, 2:55 PM')
+    expect(within(open).queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+    expect(within(open).queryByRole('textbox')).not.toBeInTheDocument()
+    await user.click(within(open).getByRole('button', { name: 'Down' }))
+    expect(within(open).getByRole('button', { name: 'Down' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^Send 1 change$/ })).toBeInTheDocument()
+    // Back to Up, the eruv's own: nothing to send.
+    await user.click(within(open).getByRole('button', { name: 'Up' }))
+    expect(screen.queryByRole('button', { name: /^Send 1 change$/ })).not.toBeInTheDocument()
   })
 
   describe('laid out as a category page (Oct 13)', () => {

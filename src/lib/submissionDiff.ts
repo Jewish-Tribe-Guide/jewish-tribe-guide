@@ -75,7 +75,10 @@ export function fmt(value: unknown, field?: CategoryField): string {
   // page, a new email address or a part left off the map is a change.
   if (field?.type === 'eruvStatus') {
     const v = readEruvStatus(value)
-    return v ? [statusSourceWords(v), v.dated && 'says it with a date'].filter(Boolean).join(' · ') : '—'
+    // A visitor's Up or Down first: it's what an edit of theirs proposes
+    // (board G2). When they said it is the card's own time.
+    const said = v?.said && `${v.said.status === 'up' ? 'Up' : 'Down'}, from a visitor`
+    return v ? [said, statusSourceWords(v), v.dated && 'says it with a date'].filter(Boolean).join(' · ') : '—'
   }
   if (field?.type === 'mapLine') {
     const v = readMapLine(value)

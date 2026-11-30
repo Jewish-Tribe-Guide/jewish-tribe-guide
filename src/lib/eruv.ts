@@ -53,6 +53,9 @@ export type Eruv = {
    *  the status shown is no longer current. */
   statusErrorAt: string | null
   statusError: string | null
+  /** Up or down as a visitor said it, approved by an admin, while it stands:
+   *  until the eruv posts something new (board G2, Nov 30). */
+  statusSaid?: { status: 'up' | 'down'; at: string }
   /** What it holds for the fields its page's admin made ("Certified by"),
    *  by field key (eruvFields.ts). Absent when none. */
   details?: Record<string, unknown>
@@ -205,6 +208,14 @@ export function eruvView(eruv: Eruv, now: Date, tz: string, candlesToday: number
   const site = eruv.statusUrl ? siteOf(eruv.statusUrl) : null
   const readLine = (iso: string) => (site ? `From ${site}, ${timeOf(iso, now, tz)} · ${every}` : checkedLine(iso))
 
+  // A visitor's word, approved, for the week it was said in: it says
+  // whose it is and how long it holds.
+  const said = eruv.statusSaid
+  if (said && localParts(new Date(said.at), tz).date >= weekStart(date, weekday)) {
+    const until = site ? `until ${site} posts again` : 'until the eruv posts again'
+    const checked = `From a visitor, ${timeOf(said.at, now, tz)}, approved by an admin · ${until}`
+    return said.status === 'down' ? { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', checked } : { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', checked }
+  }
   if (!eruv.statusUrl && eruv.statusEmailed) return emailedView(eruv, now, tz)
   if (!eruv.statusUrl) return { tone: 'grey', label: 'No status online', checked: null }
   const failedSince = eruv.statusErrorAt && (!eruv.statusCheckedAt || Date.parse(eruv.statusErrorAt) > Date.parse(eruv.statusCheckedAt))

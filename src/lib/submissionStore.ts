@@ -2,6 +2,7 @@ import { isEruv } from './eruv'
 import { reportServerError } from '@/lib/serverError'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { SYNC_INTERNAL_FIELDS } from './syncFields'
+import { keepStatusSource, readEruvStatus } from './eruvFieldTypes'
 import { MENU_LINK_KEY, keepsMenuLink, readMenuLink } from './menuLink'
 import { getAdminClient } from './supabase/admin'
 import { listCategories, createCategory, getCategoryById } from './categoryStore'
@@ -1122,6 +1123,22 @@ function withPreservedInternals(
   return next
 }
 
+/** Where an eruv's status is read from is never an edit's to change: a
+ *  visitor sees only that it comes by email, not the address, and says
+ *  only Up or Down (board G2, Nov 30). Kept from the listing as it is. By
+ *  the stored value's shape, with no category read that could fail the
+ *  approval: no other field's value is an object with a `page` or `email`. */
+function withStatusSourceKept(details: Record<string, unknown>, existing: ResourceRow): Record<string, unknown> {
+  const before = (existing.details as Record<string, unknown> | null) ?? {}
+  const next = { ...details }
+  for (const [k, v] of Object.entries(before)) {
+    const was = readEruvStatus(v)
+    if (!was?.page && !was?.email) continue
+    next[k] = keepStatusSource(v, next[k])
+  }
+  return next
+}
+
 /**
  * Drops `googleSyncedAt` when an edit points the listing at a DIFFERENT Google
  * place — someone correcting a bad match.
@@ -1339,6 +1356,7 @@ async function prepareListing(submission: SubmissionRow): Promise<() => Promise<
     )
     payload.details = withResolvedGoogleFields(payload.details, googleFields)
     payload.details = withPreservedInternals(payload.details, existingData as ResourceRow | null)
+    payload.details = withStatusSourceKept(payload.details, existingData as ResourceRow)
     payload.details = withClearedSyncOnNewPlaceId(payload.details, existingData as ResourceRow | null)
     payload.details = withConfirmedNow(payload.details, now, named, community)
     const dated = await withItemDates(

@@ -47,6 +47,10 @@ type StatusRead = {
   errorAt?: string | null
   error?: string | null
   emailKept?: KeptEmail | null
+  /** When the eruv's post first read as it reads now: a visitor's approved
+   *  word stands until the eruv posts something new (board G2). Absent on
+   *  reads from before Nov 30, until the post changes. */
+  since?: string | null
 }
 /** What the watches last read of a map line field. */
 type LineRead = { file?: EruvLineFile | null; readAt?: string | null; error?: string | null; missing?: string[] }
@@ -188,6 +192,8 @@ function fromListing(f: Found): Eruv {
     statusCheckedAt: sRead.checkedAt ?? null,
     statusErrorAt: sRead.errorAt ?? null,
     statusError: sRead.error ?? null,
+    // A visitor's approved word, until the eruv posts something new.
+    ...(status?.said && (!sRead.since || status.said.at > sRead.since) && { statusSaid: status.said }),
     // Whether, never the address: that's an admin's.
     statusEmailed: !status?.page && !!status?.email,
     ...(str(d.legacyId) && { legacyId: str(d.legacyId)! }),
@@ -295,7 +301,15 @@ export type StatusWrite =
  *  the last status, so the page can say when it was last read properly. */
 const statusChange = (read: StatusWrite) => (r: StatusRead): StatusRead =>
   read.ok
-    ? { ...r, status: read.status, words: read.words, postedOn: read.postedOn, checkedAt: read.at, error: null }
+    ? {
+        ...r,
+        status: read.status,
+        words: read.words,
+        postedOn: read.postedOn,
+        checkedAt: read.at,
+        error: null,
+        since: r.status === read.status && (r.words ?? null) === read.words && (r.postedOn ?? null) === read.postedOn ? (r.since ?? null) : read.at,
+      }
     : { ...r, errorAt: read.at, error: read.error.slice(0, 300) }
 
 /** Records one read of an eruv's page. */
@@ -364,8 +378,8 @@ export function editedDetails(before: Details, keys: { status: string | null; ma
     const page = 'statusUrl' in edit ? edit.statusUrl : was?.page
     const email = 'statusEmail' in edit ? edit.statusEmail : was?.email
     const dated = 'statusDated' in edit ? edit.statusDated : was?.dated
-    const value: EruvStatusValue = { ...(page && { page }), ...(!page && email && { email }), ...(page && dated && { dated: true }) }
-    if (value.page || value.email) next[keys.status] = value
+    const value: EruvStatusValue = { ...(page && { page }), ...(!page && email && { email }), ...(page && dated && { dated: true }), ...(was?.said && { said: was.said }) }
+    if (value.page || value.email || value.said) next[keys.status] = value
     else delete next[keys.status]
   }
   if (keys.map && ('lineUrl' in edit || 'lineLeaveOut' in edit || 'lineHidePoints' in edit)) {

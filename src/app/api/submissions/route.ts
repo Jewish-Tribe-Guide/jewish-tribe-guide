@@ -203,6 +203,7 @@ export async function POST(request: Request) {
     const errors = prepareSubmission(payload, category, {
       operation: operation === 'create' ? 'create' : 'update',
       storedPlaceId: existingResource?.placeId,
+      stored: existingResource,
     })
     // The authoritative version of the guard the editors already apply
     // client-side (ListingEditor and BoxEditor keep Send off until something

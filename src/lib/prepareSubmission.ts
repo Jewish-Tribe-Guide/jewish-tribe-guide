@@ -5,6 +5,7 @@ import { validateSubmission } from './resourceStore'
 import { SERVER_ONLY_PAYLOAD_KEYS } from './submissionSource'
 import { submitterDetails } from './syncFields'
 import { normalizeUrl } from './validation'
+import { visitorEruvStatus } from './eruvFieldTypes'
 import type { ResourceSubmission } from '@/types'
 import type { CategoryConfig } from './categories'
 
@@ -24,7 +25,7 @@ import type { CategoryConfig } from './categories'
 export function prepareSubmission(
   payload: ResourceSubmission,
   category: CategoryConfig | null | undefined,
-  opts: { operation: 'create' | 'update'; storedPlaceId?: string | null },
+  opts: { operation: 'create' | 'update'; storedPlaceId?: string | null; stored?: Record<string, unknown> | null; now?: string },
 ): string[] {
   for (const k of SERVER_ONLY_PAYLOAD_KEYS) delete (payload as Record<string, unknown>)[k]
   if (payload.details && typeof payload.details === 'object') {
@@ -37,6 +38,13 @@ export function prepareSubmission(
     })
     for (const field of category?.detailFields ?? []) {
       if (field.type === 'contacts' && field.key in payload.details) payload.details[field.key] = readContacts(payload.details[field.key])
+      // Where an eruv's status is read from stays the listing's; a
+      // visitor's edit says only Up or Down (board G2).
+      if (field.type === 'eruvStatus' && opts.operation === 'update') {
+        const v = visitorEruvStatus(opts.stored?.[field.key], payload.details[field.key], opts.now ?? new Date().toISOString())
+        if (v) payload.details[field.key] = v
+        else delete payload.details[field.key]
+      }
       if (field.type !== 'url') continue
       const raw = payload.details[field.key]
       if (typeof raw === 'string' && raw.trim()) payload.details[field.key] = normalizeUrl(raw)

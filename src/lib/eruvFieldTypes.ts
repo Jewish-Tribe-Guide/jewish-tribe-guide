@@ -24,7 +24,16 @@ export type EruvStatusValue = {
   email?: string
   /** Whether its page says up or down with a date (not just "up"). */
   dated?: boolean
+  /** On the site, in place of `email`: its status comes by email. The
+   *  address is an admin's (publicEruvStatus). */
+  emailed?: true
+  /** Up or down as a visitor said it, approved by an admin (board G2,
+   *  Nov 30). It stands until the eruv posts something new (eruvStore). */
+  said?: EruvSaid
 }
+
+/** A visitor's word on whether the eruv is up, and when the site took it. */
+export type EruvSaid = { status: 'up' | 'down'; at: string }
 
 /** Where an eruv's map is, and what of it shows. */
 export type MapLineValue = {
@@ -44,8 +53,46 @@ export function readEruvStatus(raw: unknown): EruvStatusValue | null {
   const r = raw as Record<string, unknown>
   const page = text(r.page, 600)
   const email = text(r.email, 200)?.toLowerCase()
-  if (!page && !email) return null
-  return { ...(page && { page }), ...(email && { email }), ...(r.dated === true && { dated: true }) }
+  const emailed = !email && r.emailed === true
+  const said = readSaid(r.said)
+  if (!page && !email && !emailed && !said) return null
+  return { ...(page && { page }), ...(email && { email }), ...(emailed && { emailed: true as const }), ...(r.dated === true && { dated: true }), ...(said && { said }) }
+}
+
+function readSaid(raw: unknown): EruvSaid | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  if ((r.status !== 'up' && r.status !== 'down') || typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at))) return null
+  return { status: r.status, at: r.at }
+}
+
+/** A status field's value as the site shows it: the address its emails come
+ *  from is an admin's, so it says only that they come by email. */
+export function publicEruvStatus(raw: unknown): EruvStatusValue | null {
+  const v = readEruvStatus(raw)
+  if (!v?.email) return v
+  const { email: _email, ...rest } = v
+  return { ...rest, emailed: true }
+}
+
+/** What a visitor's edit makes of a status field: where it's read from
+ *  stays what the listing has (a visitor never changes it, and never sees
+ *  the email address), and only their Up or Down is theirs, timed by the
+ *  site when it's new. */
+export function visitorEruvStatus(stored: unknown, sent: unknown, now: string): EruvStatusValue | null {
+  const was = readEruvStatus(stored)
+  const said = readEruvStatus(sent)?.said
+  const { said: wasSaid, ...source } = was ?? {}
+  const same = !!said && !!wasSaid && said.status === wasSaid.status && said.at === wasSaid.at
+  return readEruvStatus({ ...source, ...(said && { said: same ? wasSaid : { status: said.status, at: now } }) })
+}
+
+/** The same on approval, against the listing as it is then: where it's read
+ *  from is the listing's, the Up or Down (already timed) the edit's. */
+export function keepStatusSource(stored: unknown, sent: unknown): EruvStatusValue | null {
+  const { said: _was, ...source } = readEruvStatus(stored) ?? {}
+  const said = readEruvStatus(sent)?.said
+  return readEruvStatus({ ...source, ...(said && { said }) })
 }
 
 /** A map line field's value as stored or sent, or null with no address. */
@@ -67,7 +114,7 @@ export const mapLineFieldOf = (fields: readonly Pick<CategoryField, 'key' | 'typ
 /** How a status field reads in a sentence: "the status page", "emails
  *  from jcor@…". */
 export function statusSourceWords(v: EruvStatusValue | null): string {
-  if (!v) return 'Not set'
+  if (!v || (!v.page && !v.email && !v.emailed)) return 'Not set'
   if (v.page) return v.page
-  return `Emails from ${v.email}`
+  return v.email ? `Emails from ${v.email}` : 'By email'
 }

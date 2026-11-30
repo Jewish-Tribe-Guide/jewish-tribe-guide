@@ -28,6 +28,7 @@ import Honeypot from '@/components/Honeypot'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import RemovalRequest from './RemovalRequest'
 import { DetailFieldInput } from './DetailFieldInput'
+import { EruvSayInput } from './EruvStatus'
 import ContactsEditor from './ContactsEditor'
 import ItemsEditor, { itemLists } from './ItemsEditor'
 import MinyanBoxEditor from './MinyanBoxEditor'
@@ -716,7 +717,9 @@ export default function ListingEditor({
   // other boxes have remove?"): it empties the row, which goes under "Not
   // on the listing yet" once closed. Never the name, the address or a
   // field the category requires.
-  const removable = (r: EditorRow) => r.kind !== 'name' && !rowHas(r, 'address') && !r.fields.some((f) => f.required)
+  // Where an eruv's status is read from isn't a visitor's to take off: they
+  // say Up or Down (board G2).
+  const removable = (r: EditorRow) => r.kind !== 'name' && !rowHas(r, 'address') && !r.fields.some((f) => f.required || (f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave))
   function clearRow(r: EditorRow) {
     for (const f of r.fields) setDetail(f.key, clearedValue(f, details[f.key]))
     if (rowHas(r, 'phone')) draft.setPhone('')
@@ -826,6 +829,8 @@ export default function ListingEditor({
   function plainInput(f: CategoryField, label?: string, labelHidden = false) {
     return f.type === 'contacts' ? (
       <ContactsEditor key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} onStep={stepFor[f.key]} reopen={childAskFor(null, f.key)} place={item.name || draft.name} />
+    ) : f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave ? (
+      <EruvSayInput key={f.key} itemId={item.id} label={label ?? f.label} labelHidden={labelHidden} initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
     ) : asButtons(f) ? (
       <ChoiceButtons key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} labelHidden={labelHidden} />
     ) : (

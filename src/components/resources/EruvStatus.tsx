@@ -3,6 +3,7 @@
 import { eruvView, isEruv, type Eruv } from '@/lib/eruv'
 import { TONE_DOT, TONE_WORDS } from '@/lib/eruvTone'
 import { useEruvStatuses } from '@/lib/useEruvStatuses'
+import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { useNow } from '@/lib/useNow'
 import { Card } from './listingParts'
@@ -45,5 +46,43 @@ export function EruvStatusBox({ itemId }: { itemId: string }) {
         <EruvStatusLine eruv={eruv} now={new Date(clock)} timezone={live.timezone} candles={live.candles} />
       </div>
     </Card>
+  )
+}
+
+/** A visitor's Status in Edit listing (board G2, Nov 30): Up or Down, the
+ *  eruv's own status picked to start with, and under it what the eruv says
+ *  now and where. Picking the other is the change an admin approves; it
+ *  then stands until the eruv posts something new. Where the status is read
+ *  from is never a visitor's to change (visitorEruvStatus). */
+export function EruvSayInput({ itemId, label, labelHidden = false, initial, value, onChange }: { itemId: string; label: string; labelHidden?: boolean; initial: unknown; value: unknown; onChange: (v: unknown) => void }) {
+  const community = useCommunitySlug()
+  const live = useEruvStatuses(community)
+  const clock = useNow()
+  const eruv = live?.available ? live.eruvim.find((e) => isEruv(e, itemId)) : undefined
+  const view = eruv && live?.available && clock !== null ? eruvView(eruv, new Date(clock), live.timezone, live.candles) : null
+  const now = view?.tone === 'green' ? 'up' : view?.tone === 'red' ? 'down' : null
+  const sent = readEruvStatus(value)?.said
+  const before = readEruvStatus(initial)?.said
+  const changed = !!sent && (sent.status !== before?.status || sent.at !== before?.at)
+  const picked = changed ? sent.status : now
+  const pick = (status: 'up' | 'down') => onChange(status === now ? (initial ?? null) : { ...(readEruvStatus(initial) ?? {}), said: { status, at: new Date().toISOString() } })
+  return (
+    <div>
+      {!labelHidden && <p className="mb-2 text-[0.8125rem] font-bold text-slate-700">{label}</p>}
+      <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-[12px] bg-slate-200/70 p-1">
+        {(['up', 'down'] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={picked === s}
+            onClick={() => pick(s)}
+            className={`h-10 rounded-[9px] text-[0.9375rem] font-bold ${picked === s ? `bg-white shadow-sm ${s === 'down' ? 'text-red-700' : 'text-emerald-700'}` : 'text-slate-600'}`}
+          >
+            {s === 'up' ? 'Up' : 'Down'}
+          </button>
+        ))}
+      </div>
+      {view && <p className="mt-2 text-[0.8125rem] leading-snug text-muted">Now {view.label}{view.checked ? `, ${view.checked.split(' · ')[0].replace(/^From/, 'from')}` : ''}</p>}
+    </div>
   )
 }

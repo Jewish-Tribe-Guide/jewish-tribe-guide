@@ -279,6 +279,21 @@ describe('POST /api/submissions — accepted submissions', () => {
     expect(m.submitListingCreate.mock.calls[0][1].details.pantry).toEqual([{ name: 'Pavilion', phones: ['215-805-8668'] }])
   })
 
+  // Board G2 (Nov 30): a visitor's edit of an eruv says only Up or Down.
+  // Where its status is read from stays the listing's (the site never even
+  // shows them the email address), and the site times their word.
+  it('an eruv listing’s status: where it’s read from stays the listing’s; only Up or Down is the visitor’s', async () => {
+    m.getResourceById.mockResolvedValue({ id: 'r1', category: 'eruv-information', eruvStatus: { email: 'ne@groups.example' } })
+    m.getCategoryById.mockResolvedValue({ id: 'eruv-information', detailFields: [{ key: 'eruvStatus', type: 'eruvStatus' }] })
+    vi.useFakeTimers({ now: new Date('2026-11-27T20:10:00Z'), toFake: ['Date'] })
+    try {
+      await post({ operation: 'update', targetId: 'r1', payload: { ...listing, category: 'eruv-information', details: { eruvStatus: { emailed: true, page: 'https://evil.example', said: { status: 'down', at: '1999-01-01T00:00:00Z' } } } } })
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(m.submitListingUpdate.mock.calls[0][2].details.eruvStatus).toEqual({ email: 'ne@groups.example', said: { status: 'down', at: '2026-11-27T20:10:00.000Z' } })
+  })
+
   it('sends both emails after the response, and a failed email never fails the request', async () => {
     m.sendSubmissionNotification.mockRejectedValue(new Error('resend down'))
     vi.spyOn(console, 'error').mockImplementation(() => {})

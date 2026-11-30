@@ -112,6 +112,20 @@ describe('listApprovedResources', () => {
     expect(mockGetVoteCounts).toHaveBeenCalledWith('philly')
   })
 
+  // An eruv's status emails come from an address an admin set, which the
+  // public listing never carried while eruvs were their own table; as a
+  // listing (Nov 30) it says only that its status comes by email.
+  it('never hands the public an eruv’s status email address', async () => {
+    mockFrom.mockReturnValue(
+      chainable({ data: [{ id: 'ne', category: 'eruv', name: 'Northeast Eruv', anchor_id: 'c', distance: null, address: null, phone: null, details: { eruvStatus: { email: 'ne@groups.example' }, website: 'https://ne.example' } }], error: null }),
+    )
+    mockGetVoteCounts.mockResolvedValue(new Map())
+    const [ne] = await listApprovedResources('philly')
+    expect(ne.eruvStatus).toEqual({ emailed: true })
+    expect(ne.website).toBe('https://ne.example')
+    expect(JSON.stringify(ne)).not.toContain('ne@groups.example')
+  })
+
   // Two Supabase trips, side by side rather than one after the other (Nov 20,
   // the scale sweep): every page's listings wait on both.
   it('asks for the votes while the listings are still coming', async () => {
