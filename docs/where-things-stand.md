@@ -469,6 +469,41 @@ old number can still be looked up. When an item is done, move it to
     (100's forwarding covers the visitor answering back, not the admin
     writing first).
 
+111. **Fields drive everything; a category is only a list of fields**
+    (the user, Dec 1: "a category isn't real. So food is food because of
+    the fields it has"). Agreed as the direction, not for now: build it
+    when a second community's admin starts making their own pages. Today
+    a category's hidden kind (`placeKinds.ts`, ~15 readers) still decides
+    some things, and a page made from scratch is always Plain, so a
+    self-made restaurant page gets no kosher watch, no "restaurant"
+    search words and no "+ Add" Google match. The plan:
+    - **A behaviour comes with a field type**, never a kind or a name.
+      Shul week emails follow Minyanim (half there), the eruv follows
+      Status and Boundary (done).
+    - **Field types are named for what the information is, not the
+      source:** a Hechsher field, not "Keystone"; a Bikur cholim (or
+      Hospital services) field for the set of sections Refuah sends, not
+      "Refuah". Sources attach to the type, so a second city's agency
+      fills the same field. The kosher watch covers the pages with a
+      Hechsher field (no kind; groceries in or out by having it).
+    - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
+      Mekor" with a switch on Groceries' Hechsher), not only the whole
+      watch per community (`jobOff.ts` today).
+    - **What a place is comes from the place** (Google's types, a source
+      like Keystone saying "grocery"), for search words, "+ Add" and
+      schema.org. Not checked yet whether we keep Google's types on each
+      listing. The icon is the admin's pick; a copy brings its own.
+    - **Three kinds of watch** to keep in mind: checkers (keep fields we
+      chose current: hours, shul times, eruv status); lists (bring new
+      places and their facts: Keystone, Mekor); and one whose shape our
+      fields copy (Refuah). For Refuah, keep its section-to-field list in
+      one place and say when Refuah adds or drops a section (not checked
+      whether it does today).
+    - **A new place from a list goes to To do with a page suggested**
+      (Keystone says "grocery"), and the admin picks the page when two
+      have the field (the user, Dec 1). Google's types are the other
+      option, not taken.
+
 ### You do
 
 87. Settings, a few minutes each (the user will do them, Nov 24):

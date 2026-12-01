@@ -89,6 +89,13 @@ work is in `docs/where-things-stand.md`.
   and uniformity is the best thing for right now. That's how we keep the
   site easy and simple. And if something needs to be changed then they
   should all be changed."
+- **Fields drive behaviour; a category is only a list of fields** (Dec
+  1). The user: "a category isn't real. So food is food because of the
+  fields it has." New work hangs a behaviour (a watch, a box, a source)
+  on a field type, named for what the information is, never on a
+  category's kind, slug or name. What a place is comes from the place
+  (Google, a source). `placeKinds.ts` is being phased out: don't add
+  readers of it (tracker 111).
 - **Every screen of its own has an address**, through Next's router, so Back,
   Forward and reload work (see `AGENTS.md`). The user has hit this more than
   once. Prove it in a real browser.
