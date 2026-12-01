@@ -316,8 +316,9 @@ old number can still be looked up. When an item is done, move it to
        a flag with no reader. The starter pack still names the Eruv page
        by Philly's id, as it does every page in the pack (by design: it
        copies the default community's pages), so that isn't an eruv rule.
-       Left: H1/H2, redrawn Dec 1 as H3/H4 (H4b) for any page (below, under
-       the watches note), waiting on the user's OK.
+       H1/H2, redrawn Dec 1 as H3/H4 (H4b) for any page, are BUILT
+       (below, under the watches note). Left: PR 481 live, then
+       migrations 124 and 125, dev then live.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.
