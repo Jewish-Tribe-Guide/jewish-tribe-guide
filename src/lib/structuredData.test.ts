@@ -61,9 +61,6 @@ describe('schemaTypeFor', () => {
     expect(schemaTypeFor({ id: 'eats', placesAre: ['food'] })).toBe('FoodEstablishment')
     expect(schemaTypeFor({ id: 'eats', placesAre: ['food'] }, { googleTypes: ['point_of_interest'] })).toBe('FoodEstablishment')
   })
-  it("never by the page's kind", () => {
-    expect(schemaTypeFor({ id: 'eats', placeKind: 'food' } as { id: string })).toBe('LocalBusiness')
-  })
 })
 
 describe('openingHoursSpecification', () => {

@@ -1,9 +1,7 @@
-import { kindKey, type PlaceKind } from './placeKinds'
-
 // A page's icon is its admin's pick (board J3, Dec 1), from the site's own
-// line icons, saved in the page's `icon`. A page with no pick yet (every
-// page before this, whose `icon` holds the old emoji) draws its kind's, so
-// Philly's pages keep the icons they show today. Each key is the one the
+// line icons, saved in the page's `icon`. Migration 129 gave every page its
+// pick; one without (a page saved with the old emoji since) draws by its id,
+// which for Philly's pages is their own icon's key. Each key is the one the
 // drawn icon is found by in categoryIcons.tsx.
 
 export const PAGE_ICONS = [
@@ -29,11 +27,11 @@ export function isPageIcon(value: unknown): value is PageIconKey {
   return typeof value === 'string' && PAGE_ICONS.some((i) => i.key === value)
 }
 
-type Page = { id: string; icon?: string; placeKind?: PlaceKind }
+type Page = { id: string; icon?: string }
 
-/** The key a page's icon is drawn by: its pick, else its kind's. */
+/** The key a page's icon is drawn by: its pick, else its id. */
 export function glyphKeyOf(page: Page): string {
-  return isPageIcon(page.icon) ? page.icon : kindKey(page)
+  return isPageIcon(page.icon) ? page.icon : page.id
 }
 
 /** glyphKeyOf for a page known only by id, looked up in `categories`. An id

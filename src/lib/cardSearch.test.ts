@@ -43,8 +43,5 @@ describe('the words a page answers to that no title says', () => {
   it('a page by its own name', () => {
     expect(answers(makeCategory({ id: 'm', label: 'Mikvah', pluralLabel: 'Mikvaot' }), 'immersion')).toBe(true)
   })
-  it("never by the page's kind", () => {
-    expect(answers(makeCategory({ id: 'x', label: 'Place', pluralLabel: 'Places', placeKind: 'food' }), 'takeout')).toBe(false)
-  })
 })
 

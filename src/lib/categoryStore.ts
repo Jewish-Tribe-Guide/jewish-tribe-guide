@@ -1,5 +1,4 @@
 import { cacheLife, cacheTag } from 'next/cache'
-import { isPlaceKind, PLACE_KIND_INFO, placeKindFromSlug, type PlaceKind } from './placeKinds'
 import { TAGS } from './cacheTags'
 import { getAdminClient } from './supabase/admin'
 import { inOneStep } from './supabase/inOneStep'
@@ -59,7 +58,6 @@ type CategoryRow = {
   // Optional the same way: undefined before migration 059, null once
   // migrated but never set. Either way, one ungrouped list.
   group_by?: unknown
-  place_kind?: string | null
   question_card?: unknown
   walk_list?: unknown
   listing_parts?: unknown
@@ -103,7 +101,6 @@ function toConfig(row: CategoryRow): CategoryConfig {
     questionCard: parseQuestionCard(row.question_card) ?? undefined,
     walkList: parseWalkLists(row.walk_list).length ? parseWalkLists(row.walk_list) : undefined,
     listingParts: hasListingParts(parseListingParts(row.listing_parts)) ? parseListingParts(row.listing_parts) : undefined,
-    placeKind: isPlaceKind(row.place_kind) ? row.place_kind : placeKindFromSlug(row.id),
   }
 }
 
@@ -224,20 +221,6 @@ const KIND_LABELS: Record<CategoryKind, string> = {
   zmanim: 'Zmanim category',
 }
 
-// Until migration 088 adds `place_kind`, a kind is only known from the web
-// address (placeKindFromSlug), so one the address doesn't say can't be kept.
-// Says so, and the address that keeps it (each kind's own name is one),
-// instead of the database's words.
-function kindNotSavedYet(error: { message: string }, kind: PlaceKind): void {
-  if (!/place_kind/.test(error.message)) return
-  const { label } = PLACE_KIND_INFO[kind]
-  throw new Error(
-    kind === 'plain'
-      ? `${label} can’t be saved with this web address yet. Change the web address.`
-      : `${label} can’t be saved with this web address yet. A web address of “${kind}” keeps it.`,
-  )
-}
-
 export async function createCategory(community: string, input: {
   label: string
   /** An admin-chosen URL slug (see CategoryEditor's id field) — validated and
@@ -262,10 +245,6 @@ export async function createCategory(community: string, input: {
   cardBandImageUrl?: string | null
   pinColor?: string | null
   active?: boolean
-  /** Saved only when given, which the editor does only when it differs from
-   *  what the slug implies, so creating a category works on a database
-   *  without migration 088. */
-  placeKind?: PlaceKind
   /** A page copied from another community's keeps its boxes (readyMade.ts).
    *  Saved only when there are any, so creating works without migration 066. */
   listingParts?: ListingParts | null
@@ -326,7 +305,6 @@ export async function createCategory(community: string, input: {
     card_band_image_url: input.cardBandImageUrl?.trim() || null,
     pin_color: input.pinColor?.trim() || null,
     active: input.active ?? true,
-    ...(input.placeKind && { place_kind: input.placeKind }),
     ...(input.listingParts && hasListingParts(input.listingParts) && { listing_parts: input.listingParts }),
   }
 
@@ -337,7 +315,6 @@ export async function createCategory(community: string, input: {
     if (error.code === '23505' && kind !== 'listing') {
       throw new Error(`A ${KIND_LABELS[kind]} already exists.`)
     }
-    if (input.placeKind) kindNotSavedYet(error, input.placeKind)
     throw new Error(`Failed to create category: ${error.message}`)
   }
   return toConfig(data as CategoryRow)
@@ -370,7 +347,6 @@ export async function updateCategory(
     questionCard?: QuestionCard | null
     walkList?: WalkList[] | null
     listingParts?: ListingParts | null
-    placeKind?: PlaceKind
   },
 ): Promise<CategoryConfig | null> {
   const supabase = getAdminClient()
@@ -403,8 +379,6 @@ export async function updateCategory(
   // And for migration 061.
   if (patch.walkList !== undefined) row.walk_list = patch.walkList?.length ? patch.walkList : null
   // And for migration 066.
-  // And for migration 088.
-  if (patch.placeKind !== undefined) row.place_kind = patch.placeKind
   if (patch.listingParts !== undefined) row.listing_parts = patch.listingParts && hasListingParts(patch.listingParts) ? patch.listingParts : null
 
   // Scoped by community as well as id — the composite primary key means a
@@ -421,7 +395,6 @@ export async function updateCategory(
     .maybeSingle()
 
   if (error) {
-    if (patch.placeKind) kindNotSavedYet(error, patch.placeKind)
     throw new Error(`Failed to update category: ${error.message}`)
   }
   return data ? toConfig(data as CategoryRow) : null

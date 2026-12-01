@@ -232,7 +232,6 @@ describe('Add a place', () => {
     const food = makeCategory({
       id: 'restaurant',
       label: 'Food',
-      placeKind: 'food',
       detailFields: [{ key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [{ value: 'IKC', label: 'IKC' }] }],
     })
     renderAdd(vi.fn(), food)

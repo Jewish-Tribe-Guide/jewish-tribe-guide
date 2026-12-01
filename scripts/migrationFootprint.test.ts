@@ -47,13 +47,17 @@ describe('probes: what tells each migration ran', () => {
   })
 
   // The real folder, so a migration written some new way doesn't quietly
-  // leave the report with nothing to look for.
+  // leave the report with nothing to look for. Only those before 105 are
+  // looked for this way (from 105 on, each writes its name in
+  // migration_ran), and a later one that drops a column takes its probe away
+  // (130 took 088's), so the share is of those.
   it('finds something to look for in most of the real migrations', () => {
     const dir = join(__dirname, '..', 'supabase', 'migrations')
     const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
-    const p: { name: string; tables: string[]; columns: string[] }[] = probes(files.map((f) => ({ name: f, sql: readFileSync(join(dir, f), 'utf8') })))
+    const all: { name: string; tables: string[]; columns: string[] }[] = probes(files.map((f) => ({ name: f, sql: readFileSync(join(dir, f), 'utf8') })))
+    const p = all.filter((m) => m.name < '20240101000105')
     const withProbes = p.filter((m) => m.tables.length || m.columns.length)
     expect(withProbes.length / p.length).toBeGreaterThan(0.6)
-    expect(p.find((m) => m.name.endsWith('_watch.sql'))?.tables).toContain('watch')
+    expect(all.find((m) => m.name.endsWith('_watch.sql'))?.tables).toContain('watch')
   })
 })

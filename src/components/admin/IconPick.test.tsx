@@ -73,7 +73,7 @@ describe('the Icon row', () => {
 
   it('a page with no icon of its own has the squares ringed', async () => {
     const user = userEvent.setup()
-    open({ ...food, id: 'bakery', placeKind: 'plain', icon: '📋' } as CategoryConfig)
+    open({ ...food, id: 'bakery', icon: '📋' } as CategoryConfig)
     await user.click(screen.getByRole('button', { name: /^Icon/ }))
     expect(ringed()).toEqual(['Squares'])
   })

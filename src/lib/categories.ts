@@ -8,7 +8,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { AskWord } from './askWords'
-import type { PlaceKind } from './placeKinds'
 import type { PlaceType } from './placesAre'
 
 export type FieldType = 'text' | 'tel' | 'textarea' | 'number' | 'boolean' | 'select' | 'tags' | 'url' | 'hours' | 'minyanim' | 'image' | 'contacts' | 'eruvStatus' | 'mapLine'
@@ -431,10 +430,6 @@ export type CategoryConfig = {
    *  food, …): search and "+ Add" follow this. Not stored: listCategories
    *  works it out from the places — see placesAre.ts. */
   placesAre?: PlaceType[]
-  /** What kind of place it holds (Shuls, Food, …, Plain): its icon, search
-   *  words and schema type follow this. Read from place_kind, or from the
-   *  slug when none is saved — see placeKinds.ts. */
-  placeKind?: PlaceKind
 }
 
 export const DEFAULT_CATEGORY_ICON = '📋'

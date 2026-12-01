@@ -157,11 +157,6 @@ describe('readerPlaces — the places a question can name', () => {
     const at = readerPlaces([makeListing({ id: 'm1', category: 'medical', name: 'Mount Sinai Hospital', geo: { lat: 40.79, lng: -73.95 } })], 'ues', [medical])
     expect(at.get('msh')?.name).toBe('Mount Sinai Hospital')
   })
-  it("never by the page's kind", () => {
-    const medical = makeCategory({ id: 'medical', placeKind: 'hospitals' })
-    const at = readerPlaces([makeListing({ id: 'm1', category: 'medical', name: 'Mount Sinai Hospital', geo: { lat: 40.79, lng: -73.95 } })], 'ues', [medical])
-    expect(at.get('msh')).toBeUndefined()
-  })
   const hospitals = [
     makeListing({ id: 'h1', category: 'hospital', name: 'Hospital of the University of Pennsylvania', geo: { lat: 39.9496, lng: -75.1936 } }),
     makeListing({ id: 'h2', category: 'hospital', name: "Children's Hospital of Philadelphia - Main Building", geo: { lat: 39.948, lng: -75.194 } }),

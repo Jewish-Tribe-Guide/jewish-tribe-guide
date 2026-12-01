@@ -241,7 +241,7 @@ export function homePageReads(category: Pick<CategoryConfig, 'hasPhone' | 'detai
  *  mikvah's hours, a hospital's Refuah page), with a phone, an email or
  *  hours to read. Places only, not the site's other pages (the map,
  *  zmanim). */
-export function ownSiteCategories<C extends Pick<CategoryConfig, 'id' | 'kind' | 'hasPhone' | 'detailFields' | 'placeKind'>>(categories: readonly C[]): C[] {
+export function ownSiteCategories<C extends Pick<CategoryConfig, 'id' | 'kind' | 'hasPhone' | 'detailFields'>>(categories: readonly C[]): C[] {
   return categories.filter(
     (c) => c.kind === 'listing' && !hasBikurCholim(c) && pageReadsFor(c)?.kind !== 'times' && !hoursJobCategories([c], 'hours').length && homePageReads(c, {}).length > 0,
   )

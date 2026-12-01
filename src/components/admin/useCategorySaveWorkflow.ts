@@ -14,7 +14,6 @@ import { groupByFromKey } from '@/lib/listGroups'
 import { questionCardFromKey } from '@/lib/questionCards'
 import { walkListFromKey } from '@/lib/walkList'
 import { listingPartsToSave } from '@/lib/listingParts'
-import { placeKindFromSlug } from '@/lib/placeKinds'
 import { useAdminApiFor } from './useAdminApi'
 
 // ── The save workflow: validation, the two destructive-change confirmation
@@ -181,7 +180,6 @@ export function useCategorySaveWorkflow({
         // Only when it isn't what the slug already implies: a database
         // without migration 088 then still saves every category whose kind
         // its slug gives (all of Philly's).
-        ...(draft.placeKind && draft.placeKind !== (isNew ? placeKindFromSlug(draft.id) : toDraft(initial).placeKind) && { placeKind: draft.placeKind }),
         label: draft.label,
         pluralLabel: draft.pluralLabel || draft.label,
         icon: draft.icon,

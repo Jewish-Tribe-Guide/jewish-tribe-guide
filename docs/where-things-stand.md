@@ -475,12 +475,22 @@ old number can still be looked up. When an item is done, move it to
     86's second-city rehearsal, in this order: Google's types on each
     place, week emails on Minyanim, a Hechsher field type, a Bikur
     cholim field type, search on place types, drawings for per-field
-    on/off and the icon pick, then drop the column. Today
-    a category's hidden kind (`placeKinds.ts`, ~15 readers) still decides
-    some things, and a page made from scratch is always Plain, so a
-    self-made restaurant page gets no kosher watch, no "restaurant"
-    search words and no "+ Add" Google match. `placeKindReaders.test.ts`
-    lists every reader left (9 files since step 5, all storage or icons) and fails on a new one. The plan:
+    on/off and the icon pick, then drop the column. **Step 7 built**
+    (Dec 1): a category has no kind. `placeKinds.ts` is gone and nothing
+    reads or saves `place_kind`; a page's icon is its pick, else its id's
+    (`pageIcon.ts`). `noPlaceKind.test.ts` fails if a kind comes back in
+    `src` or `scripts`. **Migration 129**
+    (`supabase/migrations/20240101000129_page_icons.sql`) saves each
+    page's icon as its pick (the kind's, else the id's, else the
+    squares): run it any time, dev then live. **Migration 130**
+    (`supabase/migrations/20240101000130_drop_place_kind.sql`) drops the
+    column: after 129, and only once this code is live (the code before
+    sends `place_kind` on a save). Neither run anywhere yet (both safe
+    twice on the local test database). What's left that isn't by field:
+    pages are found by name until `googleTypes` fills (a Mikvah always),
+    new places from the kosher lists go to `restaurant` (To do item
+    below), Refuah's section-to-field list is by key, and the bikur
+    cholim marker can't be set in the admin. The plan as built:
     - **A behaviour comes with a field type**, never a kind or a name.
       Week emails follow a Minyanim or Status field (step 2 built,
       Dec 1: a place's listing in Places offers the email address by
@@ -560,8 +570,8 @@ old number can still be looked up. When an item is done, move it to
       a computer, the current one ringed; a tap picks and goes back, and
       the Save bar saves it. The pick is the page's `icon` (no
       migration; `pageIcon.ts`). Every icon reads the pick first, then
-      the kind, so Philly's pages, whose `icon` still holds the old
-      emoji, look as before. A ready-made page brings its icon. Four
+      (until step 7) the kind, so Philly's pages, whose `icon` still held
+      the old emoji, looked as before. A ready-made page brings its icon. Four
       `placeKinds` readers went (the tab bar, its editor, the map, the
       glyph), leaving `pageIcon.ts`'s one fallback for step 7.
     - **What a place is comes from the place** (Google's types, a source

@@ -41,7 +41,7 @@ import { focusOn } from '@/lib/previewFocus'
 import { useScreenHistory } from './useScreenHistory'
 import { useJobsOff } from './useJobsOff'
 import { pageReads } from '@/lib/fieldSources'
-import { glyphKeyOf, isPageIcon } from '@/lib/pageIcon'
+import { glyphKeyOf } from '@/lib/pageIcon'
 import IconPick from './IconPick'
 
 // One category page's settings (the admin redesign's boards 6 and 6b): its
@@ -378,7 +378,6 @@ function CategoryEditorScreen({
     id: initial?.id ?? 'preview',
     label: draft.label || 'Listing',
     pluralLabel: draft.pluralLabel || draft.label || 'Preview',
-    ...(draft.placeKind && { placeKind: draft.placeKind }),
     icon: draft.icon.trim() || DEFAULT_CATEGORY_ICON,
     description: draft.description,
     detailFields: mergeFieldsWithHidden(draft.fields.map(normalizeField), draft.hiddenFields),
@@ -518,9 +517,9 @@ function CategoryEditorScreen({
     if (i >= 0) updateField(i, cardPatch(pageFields[i], on))
   }
 
-  // The icon drawn now: the pick, else the page's kind's; ringed on the
-  // Icon screen (the squares when its kind has no icon of its own).
-  const iconNow = isPageIcon(draft.icon) ? draft.icon : glyphKeyOf({ id: initial?.id ?? draft.id, placeKind: draft.placeKind || undefined })
+  // The icon drawn now: the pick, else the page's id's; ringed on the Icon
+  // screen (the squares when the id has no icon of its own).
+  const iconNow = glyphKeyOf({ id: initial?.id ?? draft.id, icon: draft.icon })
 
   let screen: React.ReactNode
   if (pickingIcon) {

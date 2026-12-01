@@ -59,9 +59,9 @@ describe('What kind of place? after a Google pick', () => {
   })
 
   // Tracker 111: the page whose places are restaurants, never one whose
-  // kind or address says food.
-  it("guesses no page by its kind or address", () => {
-    const byKind = makeCategory({ id: 'restaurant', label: 'Eatery', pluralLabel: 'Eateries', placeKind: 'food' })
+  // address says food.
+  it("guesses no page by its address", () => {
+    const byKind = makeCategory({ id: 'restaurant', label: 'Eatery', pluralLabel: 'Eateries' })
     const buttons = pick(['restaurant', 'food'], [grocery, byKind])
     expect(buttons.map((b) => b.textContent)).toEqual(['Grocery', 'Eatery'])
     expect(buttons.some((b) => b.hasAttribute('data-guessed'))).toBe(false)

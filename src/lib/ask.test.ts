@@ -197,11 +197,6 @@ describe('conceptCategories', () => {
     expect(conceptCategories('food', [eats, medical])).toEqual(['eats'])
     expect(conceptCategories('hospital', [eats, medical])).toEqual(['medical'])
   })
-
-  it("never by the category's kind: a page is what its places are", () => {
-    const eats = makeCategory({ id: 'eats', label: 'Place to Eat', pluralLabel: 'Places to Eat', placeKind: 'food' })
-    expect(conceptCategories('food', [eats])).toEqual([])
-  })
 })
 
 describe('termMatches', () => {
