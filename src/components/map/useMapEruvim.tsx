@@ -4,6 +4,7 @@
 // Called where the block it came from sat, so the view's effects run in the
 // same order.
 import { isEruv } from '@/lib/eruv'
+import { holdsListings, mapFieldOf } from '@/lib/categories'
 import { useEffect, useEffectEvent, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import MapPlaceDetail from './MapPlaceDetail'
 import type { DirectoryResource } from '@/types'
@@ -69,12 +70,12 @@ export function useMapEruvim({
   // Each eruv's own map, as the eruv draws it, under the pins, its name in
   // its status's colour (eruvLayer.ts). Tapping a line or a name opens that
   // eruv's listing where a place opens. Off to begin with; there only when
-  // the community has an Eruv page and an eruv with a map. All of them or
+  // a page has a Map field (tracker 110) and a listing has its map. All of them or
   // none (the user, Oct 13), not one by one. A layer, not a place filter, so
   // a round button on the map like Google Maps' Layers rather than a chip
   // (Oct 15): from everything, a tap is the lines alone; with categories
   // picked, the lines go over them. All never draws them.
-  const eruvCategory = (categories ?? []).find((c) => c.kind === 'eruv') ?? null
+  const eruvCategory = (categories ?? []).find((c) => holdsListings(c) && c.active !== false && !!mapFieldOf(c)) ?? null
   const eruvStatuses = useEruvStatuses(countCommunity ?? '', !!countCommunity && !!eruvCategory)
   const eruvData = eruvStatuses?.available ? eruvStatuses : null
   const eruvMaps = useEruvMaps(countCommunity ?? '', !!eruvData, eruvData?.mapsVersion)

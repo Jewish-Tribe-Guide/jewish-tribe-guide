@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categories, categoryWithListings, categoryWithMapPoints, defaultCommunity, serverMarkup, ready, needs } from './helpers'
+import { categories, categoryWithListings, categoryWithMapPoints, defaultCommunity, serverMarkup, ready, needs, statusPage } from './helpers'
 
 // zmanim — see FIXED_VIEW_KINDS in src/lib/routes.ts. Kept in sync by
 // hand rather than imported: these are the literal strings the home screen's
@@ -240,11 +240,11 @@ test.describe('URLs', () => {
 
   // Since Nov 30 (tracker 110) the Eruv page is an ordinary category page at
   // its own id. /eruv, linked from WhatsApp and old bookmarks, still leads
-  // to it (KIND_ADDRESSES in routes.ts).
+  // to it (SHORT_ADDRESSES in routes.ts: the first page with a Status field).
   test('the short /eruv address leads to the Eruv page', async ({ page, request }) => {
     const community = await defaultCommunity(page)
-    const eruv = (await categories(request, community)).find((c) => c.kind === 'eruv')
-    needs(eruv, `no eruv-kind category configured for ${community}`)
+    const eruv = await statusPage(request, community)
+    needs(eruv, `no page with a Status field for ${community}`)
     if (!eruv) return
     const response = await page.goto(`/${community}/eruv`)
     expect(response?.status()).toBe(200)
@@ -256,9 +256,8 @@ test.describe('URLs', () => {
     request,
   }) => {
     const community = await defaultCommunity(page)
-    const cats = await categories(request, community)
-    const eruv = cats.find((c) => c.kind === 'eruv')
-    needs(eruv, `no eruv-kind category configured for ${community}`)
+    const eruv = await statusPage(request, community)
+    needs(eruv, `no page with a Status field for ${community}`)
     if (!eruv) return
 
     // The home screen has the full category index — desktop's "Browse

@@ -1,5 +1,5 @@
 import type { DirectoryResource, ZmanimData } from '@/types'
-import { selectValues, type CategoryConfig } from '@/lib/categories'
+import { selectValues, statusPages, type CategoryConfig } from '@/lib/categories'
 import { searchAsk, type AskOptions, type AskResult } from '@/lib/askSearch'
 import { mentionsEruv, namedEruvim, words, type TimesAsk } from '@/lib/ask'
 import { eruvView, type Eruv, type EruvTone } from '@/lib/eruv'
@@ -312,7 +312,7 @@ export function eruvLine(eruv: Eruv, page: CategoryConfig, slug: string, statuse
     kind: 'eruv',
     title: eruv.name,
     sub: [view.label, checked].filter(Boolean).join(' · '),
-    href: routes.eruv(slug, eruv.id),
+    href: routes.listing(slug, eruv.category, listingSlug(eruv)),
     categoryId: page.id,
     eruvId: eruv.id,
     tone: view.tone,
@@ -371,7 +371,7 @@ export function searchLines(raw: string, ctx: LinesContext): SearchLine[] {
   // The eruv: an eruv named ("is center city eruv up?") is that eruv,
   // with its status, then the page of them all; the eruv in general is the
   // page, with each eruv's status under it (Oct 15).
-  const eruv = byKind('eruv')
+  const eruv = statusPages(categories)[0]
   const eruvPageLine: SearchLine | null = eruv ? { key: 'eruv', kind: 'eruv', title: eruv.pluralLabel, sub: 'Each eruv’s status this week', href: routes.slug(slug, eruv.id), categoryId: eruv.id } : null
   const statuses = eruv ? ctx.eruvim : null
   const eruvLines = (list: readonly Eruv[]) => (eruv && statuses ? list.map((e) => eruvLine(e, eruv, slug, statuses, ctx.options.now ?? new Date(0))) : [])

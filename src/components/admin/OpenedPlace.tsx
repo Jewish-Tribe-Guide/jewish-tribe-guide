@@ -493,7 +493,7 @@ export default function OpenedPlace({
         )
       if (f.kind === 'eruv-email') {
         const e = jobs.eruvim?.eruvim.find((x) => isEruv(x, f.id))
-        return e ? <EruvKeptEmail eruv={e} timezone={jobs.eruvim!.timezone} busy={busy !== null} onSays={(says) => void run(key, () => post('/api/admin/eruvim', { id: f.id, action: 'email-says', says }))} /> : null
+        return e ? <EruvKeptEmail eruv={e} timezone={jobs.eruvim!.timezone} busy={busy !== null} onSays={(says) => void run(key, () => post('/api/admin/watches/eruv', { id: f.id, action: 'email-says', says }))} /> : null
       }
       if (f.kind === 'eruv-find')
         return (
@@ -503,7 +503,7 @@ export default function OpenedPlace({
               disabled={busy !== null}
               onClick={() =>
                 void run(key, async () => {
-                  setFound(await post<{ found: FoundStatusPage[]; error: string | null }>('/api/admin/eruvim', { id: f.id, action: 'find' }))
+                  setFound(await post<{ found: FoundStatusPage[]; error: string | null }>('/api/admin/watches/eruv', { id: f.id, action: 'find' }))
                 })
               }
               className={GO}

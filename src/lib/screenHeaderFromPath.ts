@@ -1,5 +1,5 @@
 import { holdsListings, type CategoryConfig } from './categories'
-import { KIND_ADDRESSES } from './routes'
+import { SHORT_ADDRESSES } from './routes'
 import type { ScreenHeaderState } from './headerVisibility'
 import type { MobileTabConfig } from './siteSettings'
 
@@ -13,7 +13,7 @@ const noop = () => {}
  *  logo and the site's name, as before. */
 export function screenHeaderFromPath(
   pathname: string,
-  categories: readonly Pick<CategoryConfig, 'id' | 'kind' | 'pluralLabel'>[],
+  categories: readonly Pick<CategoryConfig, 'id' | 'kind' | 'pluralLabel' | 'detailFields' | 'active'>[],
   tabs: readonly Pick<MobileTabConfig, 'target' | 'label'>[] | null,
 ): ScreenHeaderState {
   // ['', community, ...rest]
@@ -30,9 +30,8 @@ export function screenHeaderFromPath(
       return tab ? { title: tab } : { title: 'Feedback', onBack: noop }
     }
   }
-  // A short address (/eruv) is the page of its kind (routes.ts).
-  const kind = (KIND_ADDRESSES as Record<string, string>)[first]
-  const category = categories.find((c) => c.id === first) ?? (kind ? categories.find((c) => c.kind === kind) : undefined)
+  // An old short address (/eruv) is the page it leads to (routes.ts).
+  const category = categories.find((c) => c.id === first) ?? (Object.hasOwn(SHORT_ADDRESSES, first) ? SHORT_ADDRESSES[first](categories) : undefined)
   if (!category) return null
   if (holdsListings(category)) return second ? { title: category.pluralLabel, onBack: noop, named: true } : { title: category.pluralLabel, onBack: noop }
   if (category.kind === 'zmanim' && !second) return { title: category.pluralLabel, onBack: noop }

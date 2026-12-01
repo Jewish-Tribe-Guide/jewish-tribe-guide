@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -24,11 +25,11 @@ const hours: CategoryField = { key: 'hours', label: 'Hours', type: 'hours' }
 const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [hours], groupBy: { kind: 'open' } })
 const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Grocery' })
 const shuls = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
-const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruv Information', icon: '🧵' })
+const eruv = makeCategory({ id: 'eruv-information', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruv Information', icon: '🧵' })
 const categories = [food, grocery, shuls, eruv]
 const sections = [
   { id: 's1', kind: 'section', title: 'Food and Hospitality', sortOrder: 0, cardIds: ['grocery', 'restaurant'], sharesRow: false },
-  { id: 's2', kind: 'section', title: 'Jewish Institutions', sortOrder: 1, cardIds: ['synagogue', 'eruv'], sharesRow: false },
+  { id: 's2', kind: 'section', title: 'Jewish Institutions', sortOrder: 1, cardIds: ['synagogue', 'eruv-information'], sharesRow: false },
 ] as HomeSection[]
 const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '09:00', close: '21:00' }]))
 const listings = [

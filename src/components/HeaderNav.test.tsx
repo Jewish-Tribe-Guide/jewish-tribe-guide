@@ -30,7 +30,6 @@ afterEach(() => {
 
 const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
 const synagogue = makeCategory({ id: 'synagogue', pluralLabel: 'Synagogues' })
-const mapCategory = makeCategory({ id: 'map', kind: 'map', pluralLabel: 'Map' })
 
 const foodSection = { id: 'food', kind: 'section' as const, title: 'Food and Hospitality', sortOrder: 1, cardIds: ['grocery'], sharesRow: false }
 const institutionsSection = { id: 'institutions', kind: 'section' as const, title: 'Jewish Institutions', sortOrder: 2, cardIds: ['synagogue'], sharesRow: false }
@@ -120,14 +119,9 @@ describe('HeaderNav — Categories', () => {
 })
 
 describe('HeaderNav — Map', () => {
-  it('links to the map when the community has a Map pseudo-category', () => {
-    renderWithProviders(<HeaderNav />, { content: { categories: [grocery, mapCategory] } })
-    expect(screen.getByRole('link', { name: 'Map' })).toHaveAttribute('href', '/test-community/map')
-  })
-
   // The link is what puts the Map on the site; Category pages has no Map
   // row to switch (board 1, Nov 5).
-  it('links to the map with no Map pseudo-category too', () => {
+  it('always links to the map', () => {
     renderWithProviders(<HeaderNav />, { content: { categories: [grocery] } })
     expect(screen.getByRole('link', { name: 'Map' })).toHaveAttribute('href', '/test-community/map')
   })
@@ -136,7 +130,7 @@ describe('HeaderNav — Map', () => {
 // You (Oct 14, board YouDesk): between Map and More, by default.
 describe('HeaderNav — You', () => {
   it('links to You, after Map', () => {
-    renderWithProviders(<HeaderNav />, { content: { categories: [grocery, mapCategory] } })
+    renderWithProviders(<HeaderNav />, { content: { categories: [grocery] } })
     expect(screen.getByRole('link', { name: 'You' })).toHaveAttribute('href', '/test-community/you')
     const links = screen.getAllByRole('link').map((a) => a.textContent)
     expect(links.indexOf('You')).toBe(links.indexOf('Map') + 1)
@@ -149,7 +143,7 @@ describe('HeaderNav — You', () => {
     localStorage.setItem('jpc:you-seen-at', String(Date.parse('2026-11-10T00:00:00Z')))
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, latest: { tj: '2026-11-12T00:00:00Z' } }))))
     try {
-      renderWithProviders(<HeaderNav />, { content: { categories: [grocery, mapCategory] } })
+      renderWithProviders(<HeaderNav />, { content: { categories: [grocery] } })
       await waitFor(() => expect(screen.getByRole('link', { name: /^You/ }).querySelector('[data-testid="you-dot"]')).not.toBeNull())
     } finally {
       vi.unstubAllGlobals()
@@ -214,7 +208,7 @@ describe('HeaderNav — More', () => {
     const user = userEvent.setup()
     renderWithProviders(<HeaderNav />, {
       content: {
-        categories: [grocery, mapCategory],
+        categories: [grocery],
         settings: {
           ...SITE_SETTINGS_DEFAULTS,
           desktopNavItems: [
@@ -246,7 +240,7 @@ describe('HeaderNav — More', () => {
   // dropdown with links under each; an empty tab isn't on the site.
   const tabs = (desktopNavItems: DesktopNavItem[], feedbackEnabled = true) =>
     renderWithProviders(<HeaderNav />, {
-      content: { categories: [grocery, mapCategory], settings: { ...SITE_SETTINGS_DEFAULTS, feedbackEnabled, desktopNavItems } },
+      content: { categories: [grocery], settings: { ...SITE_SETTINGS_DEFAULTS, feedbackEnabled, desktopNavItems } },
     })
 
   it('a tab with one link is that link, under the tab’s name', () => {

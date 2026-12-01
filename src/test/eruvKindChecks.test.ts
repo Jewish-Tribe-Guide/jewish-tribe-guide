@@ -25,35 +25,14 @@ const SRC = join(process.cwd(), 'src')
 const CHECK = /kind\s*[!=]==?\s*'eruv'/g
 
 /** file → how many checks it may have, and why. */
+/** file → how many checks it may have, and why. No page's kind is one
+ *  since the eruv kind went (migration 125): what an eruv has is its Status
+ *  and Map fields. What's left is Look again's own kind of item, a job's
+ *  name and not a page. */
 const ALLOWED: Record<string, [number, string]> = {
-  // The kind itself: holdsListings counts the Eruv page as a page of listings.
-  'src/lib/categories.ts': [1, 'holdsListings'],
-  // Finding the one Eruv page in a community, for plumbing that is still its
-  // own: the live status service, its maps, the watch and its store.
-  'src/lib/eruvStore.ts': [1, 'Add an eruv (AddEruv) finds the Eruv page to add to, until H1'],
-  'src/lib/categoryStore.ts': [1, 'deleting the page takes the eruv watch’s website watches'],
-  'src/components/map/useMapEruvim.tsx': [1, 'the full map’s eruv lines'],
-  'src/lib/watchPlaces.ts': [1, 'the eruv watch'],
-  'src/lib/watchJobList.ts': [1, 'the eruv watch'],
-  'src/lib/lookAgain.ts': [1, 'the look-again job’s eruv status pages'],
-  'src/lib/lookAgainRun.ts': [1, 'the look-again job’s eruv status pages'],
-  'src/lib/todoPlaces.ts': [1, 'the eruv watch’s findings in To do'],
-  'src/components/admin/todoWaiting.ts': [2, 'a look-again row’s own kind, not a page'],
-  'src/components/admin/PlacesList.tsx': [1, 'the eruv watch’s findings in Places'],
-  'src/components/admin/CategoryManager.tsx': [2, 'the admin’s Eruv row opens its page’s editor, with or without a row yet'],
-  'src/components/admin/DeletePage.tsx': [1, 'deleting the page says which eruvim and watches go with it'],
-  // The home page's cards and answers: "is the eruv up?" asked of the whole
-  // community, not a category screen.
-  'src/components/home/ShabbatTimesCard.tsx': [1, 'home: the eruv line on the Shabbos card'],
-  'src/components/home/PinnedPlaces.tsx': [4, 'a saved eruv, by the status service’s id'],
-  'src/app/[community]/you/YouScreen.tsx': [3, 'a saved eruv, by the status service’s id'],
-  'src/components/admin/useCardOptions.ts': [1, 'home: the Eruv card in the admin’s card list'],
-  'src/lib/phoneHome.ts': [1, 'home: Right now’s “is the eruv up?”'],
-  'src/lib/categoryColor.ts': [1, 'home: the Eruv card’s colour'],
-  'src/lib/useHomeSearch.ts': [1, 'search: “eruv” lands on the page'],
-  'src/lib/cardSearch.ts': [1, 'search: “eruv” lands on the page'],
-  'src/lib/missedSearches.ts': [1, 'search: an eruv question isn’t a miss'],
-  'src/lib/shareAnswer.ts': [1, 'search: an eruv answer’s share line'],
+  'src/components/admin/todoWaiting.ts': [2, 'a look-again item’s own kind, not a page'],
+  'src/lib/lookAgain.ts': [1, 'a look-again item’s own kind, not a page'],
+  'src/lib/lookAgainRun.ts': [1, 'a look-again item’s own kind, not a page'],
 }
 
 function sourceFiles(dir: string): string[] {

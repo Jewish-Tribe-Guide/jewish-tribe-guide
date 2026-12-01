@@ -4,7 +4,7 @@ import { isEruv } from '@/lib/eruv'
 import { replaceAddress } from '@/lib/replaceAddress'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import type { CategoryConfig } from '@/lib/categories'
+import { holdsListings, type CategoryConfig } from '@/lib/categories'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { ADMIN_AREA_TAPPED } from '@/lib/adminNav'
 import { stepCount, withoutSteps } from '@/lib/stepAddress'
@@ -15,7 +15,6 @@ import { websiteWatchOf } from '@/lib/eruvJob'
 import AddPlace from './AddPlace'
 import AddWhat from './AddWhat'
 import { AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
-import { AddEruv } from './AddEruv'
 import PlaceListing from './PlaceListing'
 import { PlusIcon } from '@/components/icons'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
@@ -229,26 +228,12 @@ export default function PlacesList({ token }: { token: string }) {
   if (!data) return <p className="text-sm text-muted">Loading…</p>
 
   const categoriesById = new Map(data.categories.map((c) => [c.id, c]))
-  // Eruvs live in their own table, and join the list as a category of it.
-  const eruvCategory = data.categories.find((c) => c.kind === 'eruv')
-  const listingCategories = data.categories.filter((c) => c.kind === 'listing' || c === eruvCategory)
-  const eruvs = eruvCategory ? (jobs.eruvim?.eruvim ?? []) : []
-  // Each eruv is a listing in its page (tracker 110), opened like any other.
+  const listingCategories = data.categories.filter(holdsListings)
+  // Each listing opens alike, whatever its page has (tracker 110). The
+  // ones with a Status or Map filled in are the Eruvs job's too.
   const places = data.places
+  const eruvs = jobs.eruvim?.eruvim ?? []
 
-  if (adding && adding === eruvCategory?.id) {
-    return (
-      <AddEruv
-        token={token}
-        category={eruvCategory}
-        onBack={addPicked ? backToPicking : close}
-        onAdded={async () => {
-          await reload()
-          close()
-        }}
-      />
-    )
-  }
   if (adding) {
     const addTo = categoriesById.get(adding)!
     return <AddPlace category={addTo} listings={places.filter((p) => p.category === adding && p.status === 'approved').map((p) => p.listing)} token={token} onClose={changed} onBack={addPicked ? backToPicking : changed} />

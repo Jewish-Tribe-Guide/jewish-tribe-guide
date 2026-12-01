@@ -34,12 +34,12 @@ vi.mock('./supabase/admin', () => ({
   }),
 }))
 
-import { addEruv, eruvListingId, eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, saveLineRead, saveStatusRead, updateEruv } from './eruvStore'
+import { eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, saveLineRead, saveStatusRead, updateEruv } from './eruvStore'
 
 const page = {
   community_id: 'philly',
   id: 'eruv-information',
-  kind: 'eruv',
+  kind: 'listing',
   fields: [
     { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
     { key: 'covers', label: 'Where it goes', type: 'textarea' },
@@ -168,8 +168,8 @@ describe('eruvs are the listings of a page with a status or map field', () => {
   })
 
   // Board F8 (Nov 30): Status and Map are fields any page can have, and
-  // only the listings they're filled in for are eruvs. The Eruv page (no
-  // addresses) holds eruvs whatever is filled in.
+  // only the listings they're filled in for are eruvs, on any page: the
+  // Eruv page's own too (tracker 110, no page is read differently).
   it('a page of places with a Status field: only the listings with one are eruvs', async () => {
     db.category = [
       { ...page, has_address: false },
@@ -182,12 +182,12 @@ describe('eruvs are the listings of a page with a status or map field', () => {
       { id: 'shul-b', community_id: 'philly', category: 'shuls', name: 'B shul', status: 'approved', details: { st: {} } },
       { id: 'shul-c', community_id: 'philly', category: 'shuls', name: 'C shul', status: 'approved', details: {} },
     ]
-    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv', 'Elkins Park Eruv'])
-    expect((await listEruvimForAdmin('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv', 'Elkins Park Eruv'])
+    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv'])
+    expect((await listEruvimForAdmin('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv'])
   })
 
   it('a community with no such page has none, and says so', async () => {
-    db.category = db.category.filter((c) => c.kind !== 'eruv')
+    db.category = db.category.filter((c) => c.id !== 'eruv-information')
     expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })
   })
 })
@@ -266,17 +266,6 @@ describe('an admin’s edit', () => {
   it('hiding it archives the listing', async () => {
     await updateEruv('philly', 'cc-uuid', { active: false }, { statusUrl: null, lineUrl: null })
     expect(db.updates).toEqual([{ status: 'archived' }])
-  })
-
-  it('a new eruv is a listing in the Eruv page, its id made from its short id', async () => {
-    expect(await addEruv('philly', 'south-philly', { name: 'South Philly Eruv', statusUrl: 'https://sp.example' })).toBe(true)
-    expect(db.inserts[0]).toMatchObject({
-      id: eruvListingId('philly', 'south-philly'),
-      category: 'eruv-information',
-      name: 'South Philly Eruv',
-      status: 'approved',
-      details: { eruvStatus: { page: 'https://sp.example' }, legacyId: 'south-philly' },
-    })
   })
 })
 

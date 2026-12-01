@@ -77,14 +77,13 @@ export function todoPlaces(
     waiting?: TodoWaiting[]
     notRead?: TodoNotRead[]
     /** The guide's places and eruvs, for the category of what a job found. */
-    jobs?: { places?: readonly { id: string; category: string }[] | null; eruvim?: { eruvim?: readonly { id: string }[] } | null }
+    jobs?: { places?: readonly { id: string; category: string }[] | null; eruvim?: { eruvim?: readonly { id: string; category: string }[] } | null }
   },
   categoriesById: Map<string, CategoryConfig>,
   now = Date.now(),
 ): TodoPlace[] {
-  const eruvCategory = [...categoriesById.values()].find((c) => c.kind === 'eruv')?.id ?? null
   const categoryOf = new Map((data.jobs?.places ?? []).map((p) => [p.id, p.category]))
-  if (eruvCategory) for (const e of data.jobs?.eruvim?.eruvim ?? []) categoryOf.set(e.id, eruvCategory)
+  for (const e of data.jobs?.eruvim?.eruvim ?? []) categoryOf.set(e.id, e.category)
 
   const places = new Map<string, TodoPlace>()
   const at = (key: string, name: string, placeId: string | null, category: string | null = placeId ? (categoryOf.get(placeId) ?? null) : null) => {

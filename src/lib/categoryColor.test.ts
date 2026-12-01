@@ -257,7 +257,7 @@ describe('categoryColorUsage', () => {
   it('ignores hidden categories and pseudo-categories — neither draws a pin', () => {
     const list = [
       listing('hidden', { pinColor: '#123456', active: false }),
-      listing('map-card', { pinColor: '#654321', kind: 'map' }),
+      listing('times', { pinColor: '#654321', kind: 'zmanim' }),
       listing('real', { pinColor: '#abcdef' }),
     ]
     const usage = categoryColorUsage(list)
@@ -307,7 +307,7 @@ describe('getCategoryTilePhoto', () => {
     { id: 'restaurant', cardBandImageUrl: 'https://x/food.jpeg', cardImageUrl: 'https://x/wide.jpg' },
     { id: 'grocery', cardBandImageUrl: ' ', cardImageUrl: ' https://x/grocery.jpg ' },
     { id: 'hotel' },
-    { id: 'eruv-information', kind: 'eruv', cardImageUrl: 'https://x/eruv.jpg' },
+    { id: 'eruv-information', kind: 'listing', cardImageUrl: 'https://x/eruv.jpg' },
   ] as unknown as CategoryConfig[]
   it('its banner first, else its older card photo, else null', () => {
     expect(getCategoryTilePhoto(cats, 'restaurant')).toBe('https://x/food.jpeg')
@@ -315,7 +315,10 @@ describe('getCategoryTilePhoto', () => {
     expect(getCategoryTilePhoto(cats, 'hotel')).toBeNull()
     expect(getCategoryTilePhoto(cats, undefined)).toBeNull()
   })
-  it('the eruv card (always "eruv") is the eruv-kind category', () => {
-    expect(getCategoryTilePhoto(cats, 'eruv')).toBe('https://x/eruv.jpg')
+  // Since Nov 30 the Eruv card is its page's own id, as any card's: no
+  // fixed "eruv" card stands for it.
+  it('the Eruv page’s card is found by its own id, as any', () => {
+    expect(getCategoryTilePhoto(cats, 'eruv-information')).toBe('https://x/eruv.jpg')
+    expect(getCategoryTilePhoto(cats, 'eruv')).toBeNull()
   })
 })

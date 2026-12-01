@@ -164,7 +164,7 @@ describe('readyMadeFields', () => {
 describe('the Eruv page’s fields and every page’s, in one list', () => {
   const eruvPage = makeCategory({
     id: 'eruv-information',
-    kind: 'eruv',
+    kind: 'listing',
     pluralLabel: 'Eruv',
     hasAddress: false,
     hasPhone: false,

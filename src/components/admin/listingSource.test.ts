@@ -161,7 +161,7 @@ describe('an eruv’s rows (EruvListing6)', () => {
   })
 
   it('on the shared place screen: Status, Map and Website rows are the Eruvs job’s, with no Read now', () => {
-    const cat = makeCategory({ id: 'eruv', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }, { key: 'website', label: 'Website', type: 'url' }] as never })
+    const cat = makeCategory({ id: 'eruv', kind: 'listing', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }, { key: 'website', label: 'Website', type: 'url' }] as never })
     const rowOf = listingSources('lm', eruvJobs(), now, cat, { id: 'lm' })
     const status = rowOf(fieldRow('eruvStatus', 'eruvStatus'))
     expect(status).toMatchObject({ job: 'Website', line: { text: 'Its status page' } })

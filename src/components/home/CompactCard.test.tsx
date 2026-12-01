@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { CompactCardGrid, cardCount, resourceCards } from './sections'
@@ -153,19 +154,19 @@ describe('cardCount — the wording', () => {
 // as any card's: a shul with a Status filled in is an eruv on the map, but
 // not one of the Eruv page's listings (board F8).
 describe('the Eruv card’s count', () => {
-  const eruv = category({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruv Information' })
+  const eruv = category({ id: 'eruv-information', ...STATUS_AND_MAP, pluralLabel: 'Eruv Information' })
   const grocery = category()
   const cards = (counts: Record<string, number> | null) => resourceCards(() => {}, [grocery, eruv], 'philly', counts)!
   const countOf = (counts: Record<string, number> | null, id: string) => cards(counts).find((c) => c.id === id)?.count
 
   it('"3 listings", "1 listing", as the categories’ counts read', () => {
-    expect(countOf({ grocery: 22, 'eruv-information': 3 }, 'eruv')).toBe('3 listings')
+    expect(countOf({ grocery: 22, 'eruv-information': 3 }, 'eruv-information')).toBe('3 listings')
     expect(countOf({ grocery: 22, 'eruv-information': 3 }, 'grocery')).toBe('22 listings')
-    expect(countOf({ 'eruv-information': 1 }, 'eruv')).toBe('1 listing')
+    expect(countOf({ 'eruv-information': 1 }, 'eruv-information')).toBe('1 listing')
   })
 
   it('nothing until it’s known, or when there are none', () => {
-    expect(countOf(null, 'eruv')).toBeUndefined()
-    expect(countOf({ grocery: 22 }, 'eruv')).toBeUndefined()
+    expect(countOf(null, 'eruv-information')).toBeUndefined()
+    expect(countOf({ grocery: 22 }, 'eruv-information')).toBeUndefined()
   })
 })

@@ -26,7 +26,10 @@
 export type EruvStatus = 'up' | 'down' | 'unknown'
 
 export type Eruv = {
+  /** Its listing's id. */
   id: string
+  /** The page it's listed on (any page with a Status or Map field). */
+  category: string
   name: string
   /** Where it goes, in words: "Center City and South Philadelphia, including
    *  Jefferson." */

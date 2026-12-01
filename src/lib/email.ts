@@ -778,9 +778,9 @@ export async function sendEruvLineAlert(communitySlug: string, eruvim: { name: s
     subject: eruvim.length === 1 ? `${eruvim[0].name}: its map has changed` : `${eruvim.length} eruv maps have changed`,
     html: `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;">
       <h2 style="color:#1d4ed8;font-size:18px;">Eruv maps</h2>
-      <p style="color:#334155;font-size:14px;">The guide shows each eruv's own map, without the parts you left out. These parts aren't in the eruv's map any more: it may have renamed or redrawn them, so the guide could now be showing something you meant to leave out. Check the map and choose again in the Eruvim tab.</p>
+      <p style="color:#334155;font-size:14px;">The guide shows each eruv's own map, without the parts you left out. These parts aren't in the eruv's map any more: it may have renamed or redrawn them, so the guide could now be showing something you meant to leave out. Check the map and choose again on its place in Places.</p>
       <table style="border-collapse:collapse;font-size:14px;width:100%;">${rows}</table>
-      ${admin ? `<p style="font-size:13px;"><a href="${admin}/${encodeURIComponent(communitySlug)}/admin/eruvim" style="color:#1d4ed8;">Open the Eruvim tab</a></p>` : ''}
+      ${admin ? `<p style="font-size:13px;"><a href="${admin}/${encodeURIComponent(communitySlug)}/admin/places" style="color:#1d4ed8;">Open Places</a></p>` : ''}
     </div>`,
   })
 }

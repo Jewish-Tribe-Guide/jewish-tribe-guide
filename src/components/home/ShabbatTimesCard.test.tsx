@@ -7,6 +7,7 @@ import type { ZmanimData } from '@/types'
 import type { ZmanimStatus } from '@/lib/useZmanim'
 import { makeCategory } from '@/test/providerFixtures'
 import ShabbatTimesCard from './ShabbatTimesCard'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 
 // Needed by useCommunitySlug() (communityContext.tsx), which this card now
 // calls to link out to the full Zmanim page — see nextNavigationMock's own doc.
@@ -60,7 +61,7 @@ describe('ShabbatTimesCard', () => {
   it('is one link to the zmanim page, with no buttons inside it', () => {
     mockUseZmanim.mockReturnValue({ data: readyData, status: 'ready' })
     const shuls = makeCategory({ id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
-    const eruv = makeCategory({ id: 'eruv-info', kind: 'eruv' })
+    const eruv = makeCategory({ id: 'eruv-info', ...STATUS_AND_MAP })
     render(<ShabbatTimesCard coords={{ lat: 1, lng: 2 }} locationLabel="Philadelphia" />, { content: { categories: [shuls, eruv] } })
 
     expect(screen.getAllByRole('link')).toEqual([card()])
@@ -336,7 +337,7 @@ vi.mock('./FridayEruv', () => ({
 
 describe('ShabbatTimesCard — the eruv line (L1)', () => {
   const shuls = makeCategory({ id: 'synagogue' })
-  const eruvPage = makeCategory({ id: 'eruv-info', kind: 'eruv' })
+  const eruvPage = makeCategory({ id: 'eruv-info', ...STATUS_AND_MAP })
   // Mid-Shabbos: candles were 20 hours ago, havdalah in one. Not tied to the
   // day the test runs, unlike "candles tonight".
   const midShabbos: ZmanimData = {

@@ -1,6 +1,6 @@
 import type { CategoryConfig } from './categories'
 import { dayInTimezone } from './isoDay'
-import { isCategorySyncEligible } from './categories'
+import { isCategorySyncEligible, statusPages } from './categories'
 import { hoursJobCategories, ownSiteCategories } from './hoursJob'
 import type { NightKindId } from './jobRuns'
 import { isKosherJobCategory } from './kosherJob'
@@ -44,7 +44,7 @@ export function hasPlacesFor(id: NightKindId, categories: readonly Cat[]): boole
     case 'hospitals':
       return places.some((c) => kindOf(c) === 'hospitals')
     case 'eruvs':
-      return live.some((c) => c.kind === 'eruv')
+      return statusPages(live).length > 0
     case 'sites':
       return ownSiteCategories(places).length > 0
     case 'links':

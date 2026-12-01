@@ -35,7 +35,7 @@ import { SITE_STATE_KEYS } from './syncFields'
 
 type Details = Record<string, unknown>
 type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null }
-type Page = { community_id: string; id: string; kind: string; fields: CategoryField[]; has_address?: boolean | null }
+type Page = { community_id: string; id: string; fields: CategoryField[] }
 
 /** What the watches last read of a status field. */
 type StatusRead = {
@@ -109,8 +109,7 @@ const obj = <T>(v: unknown): T | undefined => (v && typeof v === 'object' && !Ar
 
 /** A page's status and map fields' keys, when it has either. */
 function eruvKeys(page: Pick<Page, 'fields'>): { status: string | null; map: string | null } | null {
-  // A new Eruv page is made with its fields saved (ERUV_PAGE_START), so a
-  // page has them or it doesn't, as with any field.
+  // A page has them or it doesn't, as with any field.
   const fields = Array.isArray(page.fields) ? page.fields : []
   const status = statusFieldOf(fields)?.key ?? null
   const map = mapLineFieldOf(fields)?.key ?? null
@@ -120,7 +119,7 @@ function eruvKeys(page: Pick<Page, 'fields'>): { status: string | null; map: str
 /** The pages whose listings are eruvs, with the keys of their two fields:
  *  one community's, or every community's. */
 async function eruvPages(community?: string): Promise<(Page & { keys: { status: string | null; map: string | null } })[]> {
-  let q = getAdminClient().from('category').select('community_id, id, kind, fields, has_address')
+  let q = getAdminClient().from('category').select('community_id, id, fields')
   if (community) q = q.eq('community_id', community)
   const { data, error } = await q
   if (error) throw new Error(`Failed to load the eruv pages: ${error.message}`)
@@ -135,11 +134,11 @@ type Found = { row: ListingRow; keys: { status: string | null; map: string | nul
 /** Every eruv listing of `community` (or of every community), with its
  *  page's keys. `approvedOnly` leaves out the hidden ones.
  *
- *  An eruv is a listing with a Status or a Map, on whatever page (board
- *  F8, Nov 30): a shul page given a Status field doesn't make every shul
- *  an eruv, only the ones it's filled in for. A page of areas (no
- *  addresses: the Eruv page) holds eruvs whatever is filled in, so a new
- *  one counts, and is watched, from the start. */
+ *  An eruv is a listing with its Status or Map filled in, on whatever
+ *  page (board F8, Nov 30): a shul page given a Status field doesn't make
+ *  every shul an eruv, only the ones it's filled in for, and the Eruv page
+ *  is no different (tracker 110: no page is told apart by its kind or its
+ *  addresses). */
 async function eruvListings(community: string | undefined, approvedOnly: boolean): Promise<Found[]> {
   const statuses = approvedOnly ? ['approved'] : ['approved', 'archived']
   // One community's: out of the read Places and every Watches job make,
@@ -155,11 +154,8 @@ async function eruvListings(community: string | undefined, approvedOnly: boolean
       const page = pages.find((p) => p.community_id === row.community_id && p.id === row.category)
       if (!page) return []
       const f = { row, keys: page.keys }
-      if (page.has_address !== false) {
-        const { status, map } = readings(f)
-        if (!status && !map) return []
-      }
-      return [f]
+      const { status, map } = readings(f)
+      return status || map ? [f] : []
     })
     .sort((a, b) => a.row.name.localeCompare(b.row.name) || a.row.id.localeCompare(b.row.id))
 }
@@ -201,6 +197,7 @@ function fromListing(f: Found): Eruv {
   const details = ownDetails(f)
   return {
     id: f.row.id,
+    category: f.row.category,
     name: f.row.name,
     covers: str(d.covers),
     website: str(d.website),
@@ -455,44 +452,4 @@ export async function updateEruv(community: string, id: string, edit: EruvEdit, 
       .eq('id', f.row.id)
     if (error) throw new Error(`Failed to save the eruv: ${error.message}`)
   }
-}
-
-/** A listing's id made from the community and an eruv's short id: the
- *  same every time, as the Nov 30 copy from the old table made it. */
-export function eruvListingId(community: string, shortId: string): string {
-  const h = createHash('sha1').update(`eruv:${community}:${shortId}`).digest('hex')
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`
-}
-
-/** Adds an eruv to the community's Eruv page. False when it already has
- *  one by that short id, or has no page to add it to. */
-export async function addEruv(community: string, id: string, edit: EruvEdit & { name: string }): Promise<boolean> {
-  const pages = await eruvPages(community)
-  const page = pages.find((p) => p.kind === 'eruv') ?? pages[0]
-  if (!page) return false
-  const details = { ...editedDetails({}, page.keys, edit), legacyId: id }
-  const { error } = await getAdminClient()
-    .from('resource')
-    .insert({
-      id: eruvListingId(community, id),
-      community_id: community,
-      category: page.id,
-      name: edit.name,
-      details,
-      status: edit.active === false ? 'archived' : 'approved',
-      reviewed_at: new Date().toISOString(),
-    })
-  if (error) {
-    if (/duplicate key|unique/i.test(error.message)) return false
-    throw new Error(`Failed to add the eruv: ${error.message}`)
-  }
-  return true
-}
-
-/** Takes an eruv off the site: archived, as any listing removed is. */
-export async function removeEruv(community: string, id: string): Promise<void> {
-  const f = await eruvById(community, id)
-  if (!f) return
-  const { error } = await getAdminClient().from('resource').update({ status: 'archived' }).eq('community_id', community).eq('id', f.row.id)
-  if (error) throw new Error(`Failed to remove the eruv: ${error.message}`)
 }

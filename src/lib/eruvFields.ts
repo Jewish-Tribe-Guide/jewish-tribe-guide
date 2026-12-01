@@ -1,4 +1,4 @@
-import type { CategoryConfig, CategoryField, FieldType } from './categories'
+import type { CategoryField, FieldType } from './categories'
 import type { ListingParts } from './listingParts'
 
 // ── An eruv's fields and boxes (Nov 9) ──────────────────────────────────────
@@ -15,10 +15,8 @@ import type { ListingParts } from './listingParts'
 // had. A field an admin makes keeps its value in the eruv's `details`
 // (migration 094), by its key, as a listing keeps its own.
 
-// Since Nov 30 (tracker 110) the page also starts with its Status and Map,
-// the two kinds of field only an eruv has, by the keys the copy from the
-// old table used: a new community's Eruv page
-// needs one of them to hold eruvs at all (eruvStore's eruvPages).
+// Since Nov 30 (tracker 110) the list includes Status and Map, by the keys
+// the copy from the old table used. They are field kinds any page may have.
 export const ERUV_FIELDS: readonly CategoryField[] = [
   { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
   { key: 'covers', label: 'Where it goes', type: 'textarea' },
@@ -33,34 +31,6 @@ export const ERUV_PARTS: ListingParts = { boxes: [{ title: 'Where it goes', fiel
 
 const BUILT_IN = new Set(ERUV_FIELDS.map((f) => f.key))
 
-/** One of the eruv table's own columns, not a field an admin made. */
-export function isEruvColumn(key: string): boolean {
-  return BUILT_IN.has(key)
-}
-
-/** The kinds Add an eruv (AddEruv) takes as one input, until it is the
- *  shared Add (H1). The Eruv page itself takes every kind (Nov 30). */
-export const ERUV_FIELD_TYPES: readonly FieldType[] = ['text', 'textarea', 'tel', 'url', 'number', 'boolean', 'select']
-
-/** A new Eruv page, as the admin's switch makes it (CategoryManager): its
- *  fields and boxes saved, as a ready-made page's are, so it reads like
- *  any page from then on. No address or phone: an eruv isn't a place on
- *  the map, and its hotline is a field. Until Nov 30 it was made empty and
- *  every read filled these in (withEruvFields). */
-export const ERUV_PAGE_START: Pick<CategoryConfig, 'detailFields' | 'listingParts' | 'hasAddress' | 'hasPhone'> = {
-  detailFields: ERUV_FIELDS.map((f) => ({ ...f })),
-  listingParts: ERUV_PARTS,
-  hasAddress: false,
-  hasPhone: false,
-}
-
-/** The fields made on the page: the ones whose values are kept in
- *  `details`. Only the kinds an eruv takes: a field of any other (a photo)
- *  isn't one an eruv has. */
-export function ownEruvFields(fields: readonly CategoryField[]): CategoryField[] {
-  return fields.filter((f) => !isEruvColumn(f.key) && f.renderAs !== 'hidden' && ERUV_FIELD_TYPES.includes(f.type))
-}
-
 const KEY = /^[a-z][a-z0-9_]{0,59}$/i
 
 /** What an eruv keeps for its page's own fields, as sent: a field key to
@@ -70,7 +40,7 @@ export function readEruvDetails(raw: unknown): Record<string, string | boolean |
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const out: Record<string, string | boolean | string[]> = {}
   for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 40)) {
-    if (!KEY.test(k) || isEruvColumn(k)) continue
+    if (!KEY.test(k) || BUILT_IN.has(k)) continue
     if (typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 600)
     else if (typeof v === 'number' && Number.isFinite(v)) out[k] = String(v)
     else if (v === true) out[k] = true

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import type { NightKindView } from './nightKinds'
 import { jobLists, lastRunWord } from './watchJobList'
 
@@ -10,8 +11,8 @@ const shuls = makeCategory({
   kind: 'listing',
   detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }],
 } as never)
-const eruv = makeCategory({ id: 'eruvin', kind: 'eruv' })
-const map = makeCategory({ id: 'map', kind: 'map' } as never)
+// An eruv page: places with no address, a Status and a Map (Nov 30).
+const eruv = makeCategory({ id: 'eruvin', ...STATUS_AND_MAP, hasAddress: false })
 
 describe('which jobs a community sees', () => {
   it('a job with nothing to read yet needs its step; one with something is a job', () => {
@@ -22,7 +23,7 @@ describe('which jobs a community sees', () => {
   })
 
   it('a job with no kind of place here shows nowhere', () => {
-    const { jobs, steps, more } = jobLists([eruv, map], [], [])
+    const { jobs, steps, more } = jobLists([eruv], [], [])
     const ids = [...jobs, ...steps, ...more].map((j) => j.id)
     expect(ids).toContain('eruvs')
     for (const absent of ['times', 'hours', 'hospitals', 'kosher', 'menus', 'newsletters', 'google']) expect(ids).not.toContain(absent)

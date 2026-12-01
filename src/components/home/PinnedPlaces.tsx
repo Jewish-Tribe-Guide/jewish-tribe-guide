@@ -2,7 +2,7 @@
 
 import { isEruv } from '@/lib/eruv'
 import type { DirectoryResource } from '@/types'
-import type { CategoryConfig } from '@/lib/categories'
+import { statusPages, type CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { useEruvStatuses } from '@/lib/useEruvStatuses'
@@ -21,58 +21,55 @@ import { isMinyanim } from '@/lib/davening'
 // A visitor's pins (pinned.ts: saved on this device, no account), listed on
 // You (the Pinned page was replaced by it, Oct 14; the Today home's block
 // went with Today, Nov 28). A pin whose listing is gone
-// is skipped. An eruv can be saved too (Oct 15): it isn't a listing but a
-// row of its own table, so its pin is found among the eruvim (/api/eruv),
-// with its status this week.
+// is skipped. A listing on a page with a Status field (an eruv) shows its
+// status this week too (/api/eruv). A pin saved before Nov 29 under an
+// eruv's old id (`center-city`) still finds its listing.
 
-export type PinnedPlace =
-  | { kind: 'listing'; id: string; item: DirectoryResource; category: CategoryConfig }
-  | { kind: 'eruv'; id: string; eruv: Eruv; category: CategoryConfig; timezone: string; candles: number | null }
+export type PinnedPlace = {
+  id: string
+  item: DirectoryResource
+  category: CategoryConfig
+  /** Its Status field's reading this week, on a page with one. */
+  status?: { eruv: Eruv; timezone: string; candles: number | null }
+}
 
 /** The pinned places that still exist, the most recently pinned first. Null
- *  until the listings are here, and the eruvim if one is saved. */
+ *  until the listings are here, and the statuses if a pin needs one. */
 export function usePinnedPlaces(): PinnedPlace[] | null {
   const { pinned } = usePinned()
   const listings = useAllListings()
   const categories = useCategories()
   const slug = useCommunitySlug()
-  const eruvPage = categories?.find((c) => c.kind === 'eruv') ?? null
-  const eruvStatuses = useEruvStatuses(slug, !!eruvPage && pinned.some((p) => p.categoryId === eruvPage.id))
+  const withStatus = new Set(statusPages(categories).map((c) => c.id))
+  const statuses = useEruvStatuses(slug, pinned.some((p) => withStatus.has(p.categoryId)))
   if (!listings || !categories) return null
+  if (pinned.some((p) => withStatus.has(p.categoryId)) && !statuses) return null
   const byId = new Map(listings.map((l) => [l.id, l]))
   const byCategory = new Map(categories.map((c) => [c.id, c]))
-  const eruvPins = eruvPage ? pinned.filter((p) => p.categoryId === eruvPage.id && !byId.has(p.id)) : []
-  if (eruvPins.length > 0 && !eruvStatuses) return null
-  const eruvim = eruvStatuses?.available ? eruvStatuses : null
+  const live = statuses?.available ? statuses : null
   return [...pinned].reverse().flatMap((p): PinnedPlace[] => {
-    const item = byId.get(p.id)
+    const read = withStatus.has(p.categoryId) ? live?.eruvim.find((e) => isEruv(e, p.id)) : undefined
+    const item = byId.get(p.id) ?? (read ? byId.get(read.id) : undefined)
     const category = item && byCategory.get(item.category)
-    if (item && category) return [{ kind: 'listing', id: item.id, item, category }]
-    const eruv = eruvPage && p.categoryId === eruvPage.id ? eruvim?.eruvim.find((e) => isEruv(e, p.id)) : undefined
-    return eruv && eruvPage && eruvim ? [{ kind: 'eruv', id: eruv.id, eruv, category: eruvPage, timezone: eruvim.timezone, candles: eruvim.candles }] : []
+    if (!item || !category) return []
+    return [{ id: item.id, item, category, ...(read && live && { status: { eruv: read, timezone: live.timezone, candles: live.candles } }) }]
   })
 }
 
-/** Where a saved place opens: a listing's page, or the eruv open on the
- *  Eruv page. */
-export const placeHref = (communitySlug: string, p: PinnedPlace) =>
-  p.kind === 'eruv' ? routes.eruv(communitySlug, p.eruv.id) : routes.listing(communitySlug, p.category.id, listingSlug(p.item))
+/** Where a saved place opens: its listing's page. */
+export const placeHref = (communitySlug: string, p: PinnedPlace) => routes.listing(communitySlug, p.category.id, listingSlug(p.item))
 
-export const placeName = (p: PinnedPlace) => (p.kind === 'eruv' ? p.eruv.name : p.item.name)
+export const placeName = (p: PinnedPlace) => p.item.name
 
-/** A saved eruv's status now: "Up for this Shabbos", and when it was checked. */
-export const eruvPlaceView = (p: Extract<PinnedPlace, { kind: 'eruv' }>, now: number | null): EruvView | null =>
-  now === null ? null : eruvView(p.eruv, new Date(now), p.timezone, p.candles)
+/** A saved place's status this week, where its page has a Status field:
+ *  "Up for this Shabbos", and when it was checked. */
+export const statusView = (p: PinnedPlace, now: number | null): EruvView | null =>
+  now === null || !p.status ? null : eruvView(p.status.eruv, new Date(now), p.status.timezone, p.status.candles)
 
-/** A saved place's picture: a listing's photo or its category's icon; an
- *  eruv's initials, as on its listing. */
+/** A saved place's picture: a listing's photo or its category's icon. */
 export function PlaceIcon({ place, color, className = 'h-11 w-11 text-lg', sizePx = 44 }: { place: PinnedPlace; color: string; className?: string; sizePx?: number }) {
   const { category } = place
-  return place.kind === 'eruv' ? (
-    <CategoryIcon icon="" initials={initialsOf(place.eruv.name)} shape="square" color={color} className={className} sizePx={sizePx} />
-  ) : (
-    <CategoryIcon icon={category.icon} categoryId={category.id} iconImageUrl={photoOf(place.item)} initials={initialsOf(place.item.name)} shape="square" color={color} className={className} sizePx={sizePx} />
-  )
+  return <CategoryIcon icon={category.icon} categoryId={category.id} iconImageUrl={photoOf(place.item)} initials={initialsOf(place.item.name)} shape="square" color={color} className={className} sizePx={sizePx} />
 }
 
 
@@ -101,7 +98,7 @@ export const photoOf = (item: DirectoryResource) => (typeof item.photo === 'stri
 
 /** The rows' shuls, so each can say its next minyan. */
 export function WithMinyans({ places, children }: { places: PinnedPlace[]; children: React.ReactNode }) {
-  const shuls = places.flatMap((p) => (p.kind === 'listing' && davensHere(p.category, p.item) ? [p.item] : []))
+  const shuls = places.flatMap((p) => (davensHere(p.category, p.item) ? [p.item] : []))
   return (
     <NextMinyans enabled={shuls.length > 0} items={shuls}>
       {children}

@@ -262,7 +262,6 @@
   "cardBandImageUrl": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/category-band/1789017283236-qhjtpu.jpeg",
   "pinColor": "#257d96",
   "iconImageUrl": null,
-  "mapZoomRadiusMiles": null,
   "active": true,
   "formSections": [
    {
@@ -396,7 +395,6 @@
   "cardBandImageUrl": null,
   "pinColor": "#b63167",
   "iconImageUrl": null,
-  "mapZoomRadiusMiles": null,
   "active": true,
   "placeKind": "groceries"
  },
@@ -531,7 +529,6 @@
   "cardBandImageUrl": null,
   "pinColor": "#ad7c29",
   "iconImageUrl": null,
-  "mapZoomRadiusMiles": null,
   "active": true,
   "walkList": [
    {
@@ -653,7 +650,6 @@
   "cardBandImageUrl": null,
   "pinColor": "#423fb8",
   "iconImageUrl": null,
-  "mapZoomRadiusMiles": null,
   "active": true,
   "walkList": [
    {
@@ -845,7 +841,6 @@
   "cardBandImageUrl": null,
   "pinColor": "#a11956",
   "iconImageUrl": null,
-  "mapZoomRadiusMiles": null,
   "active": true,
   "placeKind": "mikvahs"
  },
@@ -936,7 +931,6 @@
   "cardBandImageUrl": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/category-band/1789017578214-ml6yse.jpeg",
   "pinColor": "#4c7b0d",
   "iconImageUrl": null,
-  "mapZoomRadiusMiles": null,
   "active": true,
   "placeKind": "shuls"
  }

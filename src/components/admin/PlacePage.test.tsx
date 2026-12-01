@@ -772,7 +772,7 @@ describe('PlacePage', () => {
 describe('an eruv', () => {
   const at = new Date(Date.now() - 3_600_000).toISOString()
   const BASE = {
-    id: 'x', name: 'x', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false,
+    id: 'x', name: 'x', category: 'eruv-information', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false,
     status: null, statusWords: null, statusPostedOn: null, statusCheckedAt: null, statusErrorAt: null, statusError: null,
     lineUrl: null, active: true, rawLine: null, lineReadAt: null, lineError: null, lineLeaveOut: [], lineHidePoints: false, lineMissing: [],
     statusEmail: null, statusEmailKept: null,
@@ -782,9 +782,12 @@ describe('an eruv', () => {
   const NORTHEAST = { ...BASE, id: 'ne', name: 'Northeast Eruv', website: 'https://neeruv.org/' }
   const site = { id: 'w-lm', communityId: 'philly', kind: 'website', url: 'https://lowermerioneruv.org/', resourceId: null, active: true, lastRunAt: at, lastOkAt: at, lastError: null, failingSince: null, createdAt: at, lastCheck: null, createdBy: 'eruv website' }
   const posts: unknown[] = []
+  // Each is its listing in the Eruv page (tracker 110).
+  const asListing = (e: { id: string; name: string }) => ({ id: e.id, name: e.name, category: 'eruv-information', status: 'approved', hasAddress: false, changedAt: at, listing: makeListing({ id: e.id, name: e.name, category: 'eruv-information', address: '' }) })
   const eruvPage = (id: string, found: unknown = { ok: true, found: [], error: null }) =>
     renderPage(id, [], (url, init) => {
-      if (url.includes('/api/admin/categories')) return { ok: true, categories: [{ id: 'eruv-information', pluralLabel: 'Eruv Information', kind: 'eruv' }] }
+      if (url.includes('/api/admin/categories')) return { ok: true, categories: [{ id: 'eruv-information', pluralLabel: 'Eruv Information', kind: 'listing', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }] }
+      if (url.includes('/api/admin/listings') && !init?.method) return { ok: true, places: [LM, ELKINS, NORTHEAST].map(asListing), categories: [] }
       if (url.includes('/api/admin/watches/eruv') && !init?.method) return { available: true, timezone: 'America/New_York', eruvim: [LM, ELKINS, NORTHEAST], findings: [], watches: [site] }
       if (init?.method === 'POST') {
         const body = JSON.parse(String(init.body))
@@ -799,7 +802,7 @@ describe('an eruv', () => {
   // Tracker 110 (Nov 30): an eruv is its listing in the Eruv page, opened
   // on the shared place screen; Status and Map are its kinds of field.
   const eruvCategory = makeCategory({
-    id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv Information', kind: 'eruv',
+    id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv Information', kind: 'listing',
     detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }, { key: 'website', label: 'Website', type: 'url' }],
   } as never)
   const lmListing = { id: 'lm', name: 'Lower Merion Eruv', category: 'eruv-information', status: 'approved', hasAddress: true, changedAt: at, listing: makeListing({ id: 'lm', name: 'Lower Merion Eruv', category: 'eruv-information', address: '', eruvStatus: { page: 'https://lowermerioneruv.org/status' }, eruvMap: { url: 'https://maps.example/lm.kml' }, website: 'https://lowermerioneruv.org/' } as never) }
@@ -854,7 +857,7 @@ describe('an eruv', () => {
     expect(open).toHaveTextContent('An email from eruv@lowermerioneruv.org came in')
     await user.click(within(open).getByRole('button', { name: 'Link it' }))
     expect(sent).toEqual([
-      ['/api/admin/eruvim', 'POST', { action: 'save', id: 'lm', edit: { statusEmail: 'eruv@lowermerioneruv.org' } }],
+      ['/api/admin/watches/eruv', 'POST', { action: 'save', id: 'lm', edit: { statusEmail: 'eruv@lowermerioneruv.org' } }],
       ['/api/admin/watches', 'POST', { action: 'remove', id: 'n1' }],
     ])
   })
@@ -864,7 +867,7 @@ describe('an eruv', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByTestId('editor-row-field:eruvMap'))
     await user.click(within(screen.getByTestId('row-source')).getByRole('button', { name: /^Remove\b/ }))
-    expect(sent).toContainEqual(['/api/admin/eruvim', 'POST', { id: 'lm', action: 'save', edit: { lineUrl: '' } }])
+    expect(sent).toContainEqual(['/api/admin/watches/eruv', 'POST', { id: 'lm', action: 'save', edit: { lineUrl: '' } }])
   })
 
   // Oct 26: Elkins Park's eruv map page, gone (404) every night since Oct 25.
@@ -873,7 +876,8 @@ describe('an eruv', () => {
     const gone = { ...LM, id: 'ep', name: 'Elkins Park Eruv', website: 'https://yiep.example/eruv-map', lineUrl: null, lineReadAt: null }
     const down = { ...site, id: 'w-ep', url: 'https://yiep.example/eruv-map', lastOkAt: since, lastError: 'The page answered 404', failingSince: since }
     await renderPage('ep', [], (url, init) => {
-      if (url.includes('/api/admin/categories')) return { ok: true, categories: [{ id: 'eruv-information', pluralLabel: 'Eruv Information', kind: 'eruv' }] }
+      if (url.includes('/api/admin/categories')) return { ok: true, categories: [{ id: 'eruv-information', pluralLabel: 'Eruv Information', kind: 'listing', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }] }
+      if (url.includes('/api/admin/listings') && !init?.method) return { ok: true, places: [asListing(gone)], categories: [] }
       if (url.includes('/api/admin/watches/eruv') && !init?.method) return { available: true, timezone: 'America/New_York', eruvim: [gone], findings: [], watches: [down] }
       if (init?.method === 'POST') {
         posts.push([url.replace(/[?&]community=philly/, ''), JSON.parse(String(init.body))])
@@ -895,7 +899,7 @@ describe('an eruv', () => {
     const open = screen.getByTestId('place-open')
     expect(within(open).getByTestId('eruv-kept-email').textContent).toContain('This week')
     await user.click(within(open).getByRole('button', { name: 'It says up' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { id: 'elkins', action: 'email-says', says: 'up' }]])
+    expect(posts).toEqual([['/api/admin/watches/eruv', { id: 'elkins', action: 'email-says', says: 'up' }]])
   })
 
   it('nothing gives its status: find its status page on its website, or add one', async () => {
@@ -903,20 +907,20 @@ describe('an eruv', () => {
     const user = userEvent.setup()
     const open = screen.getByTestId('place-open')
     await user.click(within(open).getByRole('button', { name: 'Find its status page' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { id: 'ne', action: 'find' }]])
+    expect(posts).toEqual([['/api/admin/watches/eruv', { id: 'ne', action: 'find' }]])
     expect(within(open).getByTestId('eruv-found').textContent).toContain('Its “Status” page, neeruv.org/status, says it’s up')
     posts.length = 0
     await user.click(within(open).getByRole('button', { name: 'Read its status from here' }))
     expect(posts).toEqual([
-      ['/api/admin/eruvim', { id: 'ne', action: 'save', edit: { statusUrl: 'https://neeruv.org/status', statusEmail: '', statusDated: false } }],
-      ['/api/admin/eruvim', { id: 'ne', action: 'check' }],
+      ['/api/admin/watches/eruv', { id: 'ne', action: 'save', edit: { statusUrl: 'https://neeruv.org/status', statusEmail: '', statusDated: false } }],
+      ['/api/admin/watches/eruv', { id: 'ne', action: 'check' }],
     ])
 
     posts.length = 0
     await user.click(within(open).getByRole('button', { name: 'Add a source' }))
     await user.type(within(open).getByLabelText('Its status page, or the address its emails come from'), 'eruv@neeruv.org')
     await user.click(within(open).getByRole('button', { name: 'Add' }))
-    expect(posts).toEqual([['/api/admin/eruvim', { id: 'ne', action: 'save', edit: { statusEmail: 'eruv@neeruv.org', statusUrl: '' } }]])
+    expect(posts).toEqual([['/api/admin/watches/eruv', { id: 'ne', action: 'save', edit: { statusEmail: 'eruv@neeruv.org', statusUrl: '' } }]])
   })
 })
 

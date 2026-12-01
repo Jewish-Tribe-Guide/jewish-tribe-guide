@@ -23,7 +23,7 @@
 // prevents at the point a category or form is created.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { CategoryKind } from './categories'
+import { statusPages, type CategoryConfig, type CategoryKind } from './categories'
 import { stepCount } from './stepAddress'
 
 /** The fixed, hand-built screens (see FindResources) a card opens rather
@@ -40,13 +40,13 @@ export const FIXED_VIEW_KINDS: Record<string, CategoryKind> = {
   zmanim: 'zmanim',
 }
 
-/** Short addresses for a page of one kind, leading to that page as it is
- *  at its own address: `/eruv` is the Eruv page (`/eruv-information`), drawn
- *  by the shared category screen like any list of places (board P1, Nov 30).
- *  The Eruv page was a fixed screen of its own until then, and `/eruv` is
- *  what the home's cards, shared links and saved searches have always said. */
-export const KIND_ADDRESSES: Record<string, CategoryKind> = {
-  eruv: 'eruv',
+/** Old short addresses, kept so what people saved still opens: `/eruv` was
+ *  the Eruv screen's own address, and is what shared links and saved
+ *  searches from before Nov 30 say. It leads to the first page whose places
+ *  answer with a Status (tracker 110), found by the field, never by a kind or
+ *  a name, as at that page's own address. */
+export const SHORT_ADDRESSES: Record<string, <C extends Pick<CategoryConfig, 'kind' | 'detailFields' | 'active'>>(categories: readonly C[]) => C | undefined> = {
+  eruv: (categories) => statusPages(categories)[0],
 }
 
 /** A fixed view's own slug (`zmanim`), for linking to it: never the id of the
@@ -71,7 +71,7 @@ export const RESERVED_SLUGS = new Set([
   // The fixed views and short addresses above: a listing category named
   // "Eruv" would otherwise shadow the Eruv page at the same URL.
   ...Object.keys(FIXED_VIEW_KINDS),
-  ...Object.keys(KIND_ADDRESSES),
+  ...Object.keys(SHORT_ADDRESSES),
   // The old Jewish Medical Resources screen lived here. Its content was
   // made-up placeholder details, so the screen is gone, but the URL stays
   // reserved for the real hospital pages rather than going to a category.
@@ -196,9 +196,6 @@ export const routes = {
   privacy: (community: string) => `/${community}/privacy`,
   /** A category directory or a form wizard — they share this namespace. */
   slug: (community: string, slug: string) => `/${community}/${slug}`,
-  /** The Eruv page, opened on one eruv when given: /philly/eruv?item=center-city
-   *  (see fixedViewSlug). */
-  eruv: (community: string, eruvId?: string) => `/${community}/eruv${eruvId ? `?item=${encodeURIComponent(eruvId)}` : ''}`,
   /** The third argument is normally a listing's friendly slug (see
    *  listingSlug.ts) — /philly/grocery/goldi-a1b2c3 — but any string works;
    *  resolveListing falls back to a bare id, so an older raw-id link keeps

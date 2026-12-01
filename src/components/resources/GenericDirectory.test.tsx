@@ -1044,7 +1044,7 @@ describe('GenericDirectory', () => {
     // way back to the category. A computer has the map beside the list.
     const category = makeCategory({ hasAddress: true })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />, {
-      content: { categories: [category, makeCategory({ id: 'map', kind: 'map' })] },
+      content: { categories: [category] },
     })
 
     const links = screen.getAllByRole('link', { name: /Map/ })

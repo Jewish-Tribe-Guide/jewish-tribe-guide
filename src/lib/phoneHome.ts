@@ -1,5 +1,5 @@
 import type { DirectoryResource } from '@/types'
-import { selectValues, type CategoryConfig } from '@/lib/categories'
+import { holdsListings, selectValues, statusFieldOf, type CategoryConfig } from '@/lib/categories'
 import { businessClosure, getOpenStatus, hasAnyHours, hoursNextOpeningAt } from '@/lib/hours'
 import { minyanimPage } from '@/lib/davening'
 import { eruvView, type Eruv, type EruvTone } from '@/lib/eruv'
@@ -204,15 +204,16 @@ const hoursKeysOf = (category: CategoryConfig) => category.detailFields.filter((
 // kind and fields, never from which category it is:
 //   open    places with hours: "25 open now", overnight "Opens 7 AM".
 //   minyan  the community's minyan page (minyanimPage): the next minyan.
-//   eruv    the eruv page: whether it's up.
+//   eruv    a page with a Status field: whether its eruv is up.
 
 export type RightNowAnswer = 'open' | 'minyan' | 'eruv'
 export type RightNowPick = { category: CategoryConfig; answer: RightNowAnswer }
 
 /** What a category can answer in Right now, or null when it can't. */
 export function rightNowAnswer(category: CategoryConfig, categories: readonly CategoryConfig[], listings: readonly DirectoryResource[]): RightNowAnswer | null {
-  if (category.kind === 'eruv') return 'eruv'
-  if (category.kind !== 'listing') return null
+  if (!holdsListings(category)) return null
+  // A page with a Status field answers whether its eruv is up (tracker 110).
+  if (statusFieldOf(category)) return 'eruv'
   if (minyanimPage(categories, listings)?.id === category.id) return 'minyan'
   const hoursKeys = hoursKeysOf(category)
   if (hoursKeys.length === 0) return null

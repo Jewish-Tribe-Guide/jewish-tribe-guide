@@ -17,6 +17,8 @@ function chainable(result: unknown) {
     select: vi.fn(self),
     eq: vi.fn(self),
     order: vi.fn(self),
+    range: vi.fn(self),
+    in: vi.fn(self),
     insert: vi.fn(self),
     update: vi.fn(self),
     delete: vi.fn(self),
@@ -103,11 +105,28 @@ describe('listCategoriesUncached', () => {
       capabilities: { add: false, edit: true, report: true, directorySearch: true, map: false },
       externalLink: { label: 'Website', url: 'https://example.com' },
       cardImageUrl: 'https://example.com/card.png',
-      mapZoomRadiusMiles: null,
       active: true,
       // No place_kind saved: the kind comes from the slug.
       placeKind: 'shuls',
     })
+  })
+
+  // Code deploys before migration 125 runs: an Eruv row is a page of places
+  // as any, and the Map and medical rows are no pages at all.
+  it('reads rows from before migration 125 as the pages they are now', async () => {
+    mockFrom.mockReturnValue(chainable({
+      data: [
+        { ...rawRow, id: 'eruv-information', kind: 'eruv' },
+        { ...rawRow, id: 'map', kind: 'map' },
+        { ...rawRow, id: 'jewish-medical-resources', kind: 'medical' },
+        { ...rawRow, id: 'zmanim', kind: 'zmanim' },
+      ],
+      error: null,
+    }))
+    const pages = await listCategoriesUncached('philly')
+    expect(pages.map((c) => [c.id, c.kind])).toEqual([['eruv-information', 'listing'], ['zmanim', 'zmanim']])
+    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, id: 'map', kind: 'map' }, error: null }))
+    expect(await getCategoryById('philly', 'map')).toBeNull()
   })
 
   it('reads a saved kind over the one the slug implies', async () => {
@@ -331,7 +350,7 @@ describe('createCategory', () => {
       return chainable({ data: null, error: { code: '23505', message: 'duplicate key' } })
     })
 
-    await expect(createCategory('philly', { label: 'Map', kind: 'map' })).rejects.toThrow('A Map category already exists.')
+    await expect(createCategory('philly', { label: 'Zmanim', kind: 'zmanim' })).rejects.toThrow('A Zmanim category already exists.')
   })
 
   it('surfaces the raw error for a non-singleton insert failure', async () => {
@@ -511,24 +530,6 @@ describe('updateCategory', () => {
     expect(builder.eq).toHaveBeenCalledWith('id', 'synagogue')
   })
 
-  it('writes mapZoomRadiusMiles straight through (Map category only, but the store itself is agnostic)', async () => {
-    const builder = chainable({ data: rawRow, error: null })
-    mockFrom.mockReturnValue(builder)
-
-    await updateCategory('philly', 'map', { mapZoomRadiusMiles: 10 })
-
-    expect(builder.update).toHaveBeenCalledWith({ map_zoom_radius_miles: 10 })
-  })
-
-  it('clears mapZoomRadiusMiles (back to "no limit") when set to null', async () => {
-    const builder = chainable({ data: rawRow, error: null })
-    mockFrom.mockReturnValue(builder)
-
-    await updateCategory('philly', 'map', { mapZoomRadiusMiles: null })
-
-    expect(builder.update).toHaveBeenCalledWith({ map_zoom_radius_miles: null })
-  })
-
   it('clears externalLink entirely when set to null', async () => {
     const builder = chainable({ data: rawRow, error: null })
     mockFrom.mockReturnValue(builder)
@@ -553,52 +554,64 @@ describe('updateCategory', () => {
 
 // ── deleteCategory ───────────────────────────────────────────────────────────
 
-describe('deleteCategory — the Eruv (Nov 4)', () => {
-  // The eruv watch's website watches are kept under its own name, not on a
-  // listing: deleting the Eruv category without them left them reading the
-  // websites of eruvim nothing showed. The eruvim are its listings since
-  // tracker 110 (Nov 30), and the old eruv table is dropped (migration 124),
-  // so nothing may read or delete it.
-  function eruvTables(deleted: string[], read: string[] = []) {
+describe('deleteCategory — a page with a Status field (Nov 4, Nov 30)', () => {
+  // The status watch's website watches are kept under its own name, not on
+  // a listing: deleting the Eruv without them left them reading the
+  // websites of eruvim nothing showed. Since Nov 30 any page with a Status
+  // field is that page, and it takes only the watches of its own places'
+  // websites: one another page's place shares stays. The old eruv table is
+  // dropped (migration 124), so nothing may read or delete it.
+  const statusRow = { id: 'eruv-information', community_id: 'philly', kind: 'listing', label: 'Eruv', plural_label: 'Eruv', fields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }
+  const places = [
+    { category: 'eruv-information', details: { website: 'https://ucityeruv.org/' } },
+    { category: 'eruv-information', details: { website: 'https://shared.org/' } },
+    { category: 'synagogue', details: { website: 'https://shared.org/' } },
+  ]
+  const watches = [
+    { id: 'w-own', url: 'https://ucityeruv.org/' },
+    { id: 'w-shared', url: 'https://shared.org/' },
+  ]
+  function statusTables(deleted: string[], read: string[] = [], row: unknown = statusRow) {
+    const inIds: unknown[] = []
     mockFrom.mockImplementation((table: string) => {
       read.push(table)
-      const counts: Record<string, number> = { resource: 5, watch: 3 }
-      const b = chainable(table === 'category' ? { data: { kind: 'eruv' }, error: null } : { count: counts[table], data: null, error: null })
+      const b = chainable(
+        table === 'category' ? { data: row, error: null } : table === 'resource' ? { count: 5, data: places, error: null } : { data: watches, error: null },
+      )
       b.delete = vi.fn(() => {
         deleted.push(table)
         return b
       })
+      b.in = vi.fn((_: string, ids: unknown) => {
+        inIds.push(ids)
+        return b
+      })
       return b
     })
+    return inIds
   }
 
-  it('takes its listings and every eruv website watch with it, before the category', async () => {
+  it('takes its listings and its own places’ website watches with it, before the category', async () => {
     const deleted: string[] = []
-    eruvTables(deleted)
-    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 5, watches: 3 })
-    expect(deleted).toEqual(['resource', 'watch', 'category'])
+    const inIds = statusTables(deleted)
+    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 5, watches: 1 })
+    expect(deleted).toEqual(['watch', 'resource', 'category'])
+    expect(inIds).toEqual([['w-own']])
   })
 
   it('a dry count deletes nothing, and never asks the old eruv table', async () => {
     const deleted: string[] = []
     const read: string[] = []
-    eruvTables(deleted, read)
-    expect(await categoryDeleteCounts('philly', 'eruv-information')).toEqual({ listings: 5, watches: 3 })
+    statusTables(deleted, read)
+    expect(await categoryDeleteCounts('philly', 'eruv-information')).toEqual({ listings: 5, watches: 1 })
     expect(deleted).toEqual([])
     expect(read).not.toContain('eruv')
   })
 
-  it('another category leaves the watches alone', async () => {
+  it('a page without a Status field leaves the watches alone', async () => {
     const deleted: string[] = []
-    mockFrom.mockImplementation((table: string) => {
-      const b = chainable(table === 'category' ? { data: { kind: 'listing' }, error: null } : { count: 2, data: null, error: null })
-      b.delete = vi.fn(() => {
-        deleted.push(table)
-        return b
-      })
-      return b
-    })
-    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 2, watches: 0 })
+    statusTables(deleted, [], { ...statusRow, id: 'synagogue', fields: [] })
+    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 5, watches: 0 })
     expect(deleted).toEqual(['resource', 'category'])
   })
 })
@@ -700,12 +713,14 @@ describe('deleteCategory — in one step, once 109 has run (Nov 21)', () => {
     })
   }
 
-  it('hands the whole delete to delete_category, the watches included, and deletes nothing itself', async () => {
+  // Never p_eruv (Nov 30): it took every status watch, another page's
+  // included. A page's own go first, by id (above).
+  it('hands the listings and the page to delete_category, never every status watch', async () => {
     const deleted: string[] = []
-    tables(deleted, 'eruv')
+    tables(deleted, 'listing')
     mockRpc.mockResolvedValue({ error: null })
-    expect(await deleteCategory('philly', 'eruv-information')).toEqual({ listings: 2, watches: 3 })
-    expect(mockRpc).toHaveBeenCalledWith('delete_category', { p_community: 'philly', p_id: 'eruv-information', p_eruv: true, p_watch_creator: 'eruv website' })
+    expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 2, watches: 0 })
+    expect(mockRpc).toHaveBeenCalledWith('delete_category', { p_community: 'philly', p_id: 'synagogue', p_eruv: false, p_watch_creator: 'eruv website' })
     expect(deleted).toEqual([])
   })
 

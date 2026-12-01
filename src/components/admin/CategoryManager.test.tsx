@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -50,9 +51,7 @@ const rows = () =>
 const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
 const shul = makeCategory({ id: 'synagogue', pluralLabel: 'Synagogues' })
 const sukkah = makeCategory({ id: 'childcare', pluralLabel: 'Childcare', active: false })
-const map = makeCategory({ id: 'map', kind: 'map', pluralLabel: 'Map', active: true })
-const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruv', active: false })
-const medical = makeCategory({ id: 'jewish-medical-resources', kind: 'medical', pluralLabel: 'Jewish Medical Resources', active: true })
+const eruv = makeCategory({ id: 'eruv-information', ...STATUS_AND_MAP, pluralLabel: 'Eruv', active: false })
 
 // The user, Nov 9: "Most noticable is clicking on a category page in
 // admin." Each screen is its own address, so a new CategoryManager, which
@@ -118,7 +117,7 @@ describe('CategoryManager — opening a page quickly', () => {
     vi.mocked(parseOkJson).mockImplementation(async () => ({ categories: [shul, food], placeCounts: {} }))
     renderWithProviders(<CategoryManager token="t" editingId={null} onOpenEditor={vi.fn()} onCloseEditor={vi.fn()} prefetch={prefetch} />)
     await screen.findByText('Food')
-    await waitFor(() => expect(prefetch.mock.calls.map(([id]) => id).sort()).toEqual(['cat:restaurant', 'cat:synagogue', 'screen:eruv', 'screen:zmanim']))
+    await waitFor(() => expect(prefetch.mock.calls.map(([id]) => id).sort()).toEqual(['cat:restaurant', 'cat:synagogue', 'screen:zmanim']))
     cleanup()
     prefetch.mockClear()
     renderWithProviders(<CategoryManager token="t" editingId="cat:restaurant" onOpenEditor={vi.fn()} onCloseEditor={vi.fn()} prefetch={prefetch} />)
@@ -140,18 +139,16 @@ describe('CategoryManager — opening a page quickly', () => {
 describe('CategoryManager', () => {
   // Board 1: one list by name, each row saying its places or what kind of
   // page it is, and Hidden when it's off the site.
-  it('lists every page by name with its places, and never Jewish Medical Resources', async () => {
-    show([shul, food, sukkah, map, eruv, medical], { placeCounts: { synagogue: 16, restaurant: 1 } })
+  it('lists every page by name with its places', async () => {
+    show([shul, food, sukkah, eruv], { placeCounts: { synagogue: 16, restaurant: 1 } })
     await screen.findByText('Synagogues')
     expect(rows()).toEqual([
       'Candle Lighting & ZmanimTimes pageHidden',
       'Childcare0 placesHidden',
-      'EruvEruv pageHidden',
+      'Eruv0 placesHidden',
       'Food1 place',
       'Synagogues16 places',
     ])
-    // The Map has no page of its own (board 1): the header and tabs link it.
-    expect(screen.queryByText('Jewish Medical Resources')).toBeNull()
     expect(screen.queryByRole('switch')).toBeNull()
   })
 
@@ -164,7 +161,7 @@ describe('CategoryManager', () => {
   it('opens a page from its row', async () => {
     const user = userEvent.setup()
     const open = vi.fn()
-    show([shul, map], { onOpenEditor: open })
+    show([shul], { onOpenEditor: open })
     await user.click((await screen.findByText('Synagogues')).closest('button')!)
     expect(open).toHaveBeenLastCalledWith('cat:synagogue')
     await user.click(screen.getByRole('button', { name: '+ New category page' }))
@@ -177,15 +174,15 @@ describe('CategoryManager', () => {
     expect(await screen.findByRole('heading', { name: 'Food' })).toBeInTheDocument()
   })
 
-  it.each(['screen:map', 'cat:map'])('has no Map page, even at its old address %s', async (editingId) => {
-    show([shul, map], { editingId })
+  it.each(['screen:map'])('has no Map page, even at its old address %s', async (editingId) => {
+    show([shul], { editingId })
     expect(await screen.findByText('Synagogues')).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'On the site' })).toBeNull()
   })
 
   it('makes Candle Lighting’s row the first time it’s switched on', async () => {
     const user = userEvent.setup()
-    show([shul, map], { editingId: 'screen:zmanim' })
+    show([shul], { editingId: 'screen:zmanim' })
     const on = await screen.findByRole('switch', { name: 'On the site' })
     expect(on).toHaveAttribute('aria-checked', 'false')
     await user.click(on)
@@ -196,26 +193,15 @@ describe('CategoryManager', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({ kind: 'zmanim', pluralLabel: 'Candle Lighting & Zmanim' })
   })
 
-  it('makes the Eruv’s row when it has none and is shown', async () => {
-    const user = userEvent.setup()
-    show([shul], { editingId: 'screen:eruv' })
-    expect(screen.queryByRole('button', { name: 'Delete this page' })).toBeNull()
-    await user.click(await screen.findByRole('switch', { name: 'On the site' }))
-    await waitFor(() => expect(fetchJson).toHaveBeenCalled())
-    const [, init] = vi.mocked(fetchJson).mock.calls[0]
-    expect(init?.method).toBe('POST')
-    expect(JSON.parse(String(init?.body))).toMatchObject({ kind: 'eruv' })
-  })
-
   // The user, Nov 4: "Eruv should be able to be deleted as a category".
-  it('deletes the Eruv from its page once it says how many eruvim and watches go with it', async () => {
+  it('deletes the Eruv from its page once it says how many places and watches go with it', async () => {
     const user = userEvent.setup()
-    show([shul, eruv], { editingId: 'screen:eruv' })
+    show([shul, eruv], { editingId: 'cat:eruv-information' })
     // Its eruvim load too; only the count answers with how many go.
     vi.mocked(fetchJson).mockImplementation(async (url) => (String(url).includes('dry=1') ? { ok: true, listings: 4, watches: 1 } : {}))
     const deletes = () => vi.mocked(fetchJson).mock.calls.filter(([, init]) => init?.method === 'DELETE')
     await user.click(await screen.findByRole('button', { name: 'Delete this page' }))
-    expect(await screen.findByText(/its 4 eruvim and 1 website watch\?/)).toBeTruthy()
+    expect(await screen.findByText(/its 4 places and 1 website watch\?/)).toBeTruthy()
     expect(String(deletes()[0]![0])).toContain('/api/admin/categories/eruv-information?dry=1')
     await user.click(screen.getByRole('button', { name: 'Delete it' }))
     await waitFor(() => expect(deletes()).toHaveLength(2))

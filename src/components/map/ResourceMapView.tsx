@@ -11,6 +11,7 @@ import MapPlaceDetail from './MapPlaceDetail'
 import MobileNearbySheet, { type MobileNearbySheetHandle } from './MobileNearbySheet'
 import { useAllListings } from '@/lib/useAllListings'
 import { useCategories } from '@/lib/useCategories'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 import {
   passesFields,
   setOpenNowFor,
@@ -73,12 +74,11 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   const timezone = useCommunityTimezone()
   const listings = useAllListings()
   const categories = useCategories()
-  // Admin-configured cap on how far a point can be from the anchor and still
-  // drive the map's automatic "fit everything" zoom — lives on the Map
-  // pseudo-category's own row (edited from its own entry in the admin
-  // Categories tab), not a general site setting. See ResourceMap's own
+  // The community's cap on how far a point can be from the anchor and still
+  // drive the map's automatic "fit everything" zoom, a site setting (it was
+  // the Map category row's until migration 125). See ResourceMap's own
   // zoomRadiusMiles prop for what this actually changes.
-  const mapZoomRadiusMiles = categories?.find((c) => c.kind === 'map')?.mapZoomRadiusMiles ?? null
+  const mapZoomRadiusMiles = useSiteSettings().mapZoomRadiusMiles ?? null
   const { pinned, toggle: togglePinnedListing, filterActive: pinnedSelected, setFilterActive: setPinnedSelected } = usePinned()
   const pinnedIds = useMemo(() => new Set(pinned.map((p) => p.id)), [pinned])
   // Whether the Pinned chip is toggled on — it behaves like one more category

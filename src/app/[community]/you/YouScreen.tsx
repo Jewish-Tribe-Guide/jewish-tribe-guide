@@ -9,7 +9,7 @@ import SearchLines from '@/components/home/SearchLines'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import SaveButton from '@/components/SaveButton'
 import { BookmarkIcon } from '@/components/icons'
-import { PlaceIcon, TONE, WithMinyans, eruvPlaceView, davensHere, milesFrom, placeHref, placeName, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
+import { PlaceIcon, TONE, WithMinyans, statusView, davensHere, milesFrom, placeHref, placeName, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
 import { TONE_WORDS } from '@/lib/eruvTone'
 import { useNextMinyan } from '@/components/resources/nextMinyans'
 import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
@@ -295,9 +295,9 @@ function PlaceRow({
   // The category row's own facts, the first that says what it's doing now
   // (open until, the next minyan) first: one line. An eruv's: whether it's
   // up, and when the guide checked.
-  const eruv = place.kind === 'eruv' ? eruvPlaceView(place, now) : null
+  const eruv = statusView(place, now)
   const status: { text: string; className: string }[] =
-    place.kind === 'eruv'
+    place.status
       ? eruv
         ? [{ text: eruv.label, className: `font-semibold ${TONE_WORDS[eruv.tone]}` }, ...(eruv.checked ? [{ text: eruv.checked.split(' · ')[0], className: '' }] : [])]
         : []
@@ -309,7 +309,7 @@ function PlaceRow({
             .filter((f) => !f.ownLine && ['open', 'caution', 'closed', 'opens'].includes(f.tone))
             .slice(0, 1)
             .map((f) => ({ text: f.text, className: TONE[f.tone] }))
-  const miles = place.kind === 'eruv' || category.hasAddress === false ? null : milesFrom(from, place.item)
+  const miles = category.hasAddress === false ? null : milesFrom(from, place.item)
   return (
     <div className={ROW}>
       <SwipeRow

@@ -58,8 +58,8 @@ export type HomeSection = {
    *  only a plain section's title is real, admin-set data. */
   title: string
   sortOrder: number
-  /** Ordered CardDef ids (category slugs, or fixed ids like 'support', 'map',
-   *  'medical') — which cards belong here, and in what order. Always empty
+  /** Ordered CardDef ids (category ids, form ids, or the fixed 'support'
+   *  and 'volunteer') — which cards belong here, and in what order. Always empty
    *  for a built-in block; they aren't card groups. */
   cardIds: string[]
   /** Desktop only, and only for a built-in card: true puts it in the row of

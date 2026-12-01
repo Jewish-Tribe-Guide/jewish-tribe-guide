@@ -50,6 +50,9 @@ const SETTINGS_COPIED = [
   'desktop_subscribe_eyebrow',
   'desktop_subscribe_heading',
   'right_now_categories',
+  // The map's zoom cap (migration 125; until then the Map row's, which the
+  // pack copied).
+  'map_zoom_radius_miles',
 ] as const
 
 type Row = Record<string, unknown>

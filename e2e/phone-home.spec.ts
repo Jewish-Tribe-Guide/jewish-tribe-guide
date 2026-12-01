@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categories, defaultCommunity, listingCounts, ready, needs } from './helpers'
+import { categories, defaultCommunity, statusPage, listingCounts, ready, needs } from './helpers'
 import { DAYS, onDay } from './fixedDays'
 
 // The phone home (the user, Oct 17), on a real build, at a fixed moment for
@@ -148,10 +148,11 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     // button to the Eruv page (Oct 17), and the way there. It went missing
     // once, when Right now was only told about categories with a tile of
     // their own id.
-    if ((await categories(request, community)).some((c) => c.kind === 'eruv')) {
+    const eruvPage = await statusPage(request, community)
+    if (eruvPage) {
       const eruv = card.getByTestId('today-eruv')
       await expect(eruv).toHaveText(/^Eruvim\s*2 up\s*1 by phone$/)
-      await expect(eruv).toHaveAttribute('href', `/${community}/${(await categories(request, community)).find((c) => c.kind === 'eruv')!.id}`)
+      await expect(eruv).toHaveAttribute('href', `/${community}/${eruvPage.id}`)
       await expect(card.getByRole('link', { name: 'Eruv', exact: true })).toHaveCount(0)
     }
     await expect(now).not.toContainText('open now')

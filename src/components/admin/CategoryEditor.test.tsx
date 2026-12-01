@@ -10,7 +10,7 @@ import { CATEGORY_TEMPLATES } from '@/lib/categoryTemplates'
 import { fetchJson } from '@/lib/fetchJson'
 import { CATEGORY_CAPABILITY_DEFAULTS, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { kosherQuestions } from '@/lib/kosherQuestions'
-import { ERUV_PAGE_START } from '@/lib/eruvFields'
+import { ERUV_PAGE_START } from '@/test/eruvPageFixture'
 import { forgetCategoryListings } from '@/lib/categoryListings'
 
 // This component is ~1000 lines doing template application, field-schema
@@ -1678,7 +1678,7 @@ describe('CategoryEditor — the screen is in the address', () => {
 // no Questions, no card, no audiences. Its places are eruvim, counted as
 // Places counts them. (Until Nov 9 these were SingletonEditor's tests.)
 describe('CategoryEditor — the Eruv page', () => {
-  const page: CategoryConfig = { id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv', icon: '', description: '', kind: 'eruv', ...ERUV_PAGE_START }
+  const page: CategoryConfig = { id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv', icon: '', description: '', ...ERUV_PAGE_START }
   const payload = () =>
     vi.mocked(fetchJson)
       .mock.calls.map(([, init]) => JSON.parse(String((init as { body?: string } | undefined)?.body ?? '{}')))

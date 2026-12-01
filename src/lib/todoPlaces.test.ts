@@ -154,7 +154,7 @@ describe('todoPlaces', () => {
   // finding takes its place's category from the guide's places, an eruv's
   // from the eruv category; feedback and a new category have none.
   it('each place has its category, and the Category menu keeps only that one', () => {
-    const ERUV = { id: 'eruv', kind: 'eruv' } as unknown as CategoryConfig
+    const ERUV = { id: 'eruv', kind: 'listing' } as unknown as CategoryConfig
     const places = todoPlaces(
       {
         submissions: [
@@ -166,7 +166,7 @@ describe('todoPlaces', () => {
         unmatched: [{ id: 'p3', name: 'Mike’s Chicken', category: 'food' }],
         waiting: [{ id: 'p2', name: 'Rita’s', kind: 'Food', line: 'Its menu has a change · Oct 17' }],
         notRead: [{ id: 'e1', name: 'Center City Eruv', line: 'Their email came 3 weeks ago' }],
-        jobs: { places: [{ id: 'p2', category: 'food' }], eruvim: { eruvim: [{ id: 'e1' }] } },
+        jobs: { places: [{ id: 'p2', category: 'food' }], eruvim: { eruvim: [{ id: 'e1', category: 'eruv' }] } },
       },
       new Map([...cats, ['eruv', ERUV]]),
     )

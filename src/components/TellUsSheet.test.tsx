@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { requestAdd } from '@/lib/addHere'
@@ -607,7 +608,7 @@ describe('Saw something? Tell us', () => {
     // option within the regular add button just like the other categories".
     // Tracker 110 (Nov 30): with a listing's form, its Status a field of it.
     it('offers an eruv as a kind of place where the Eruv page takes additions, with a listing’s form', () => {
-      const eruv = makeCategory({ id: 'eruv', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', hasAddress: false, detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] } as never)
+      const eruv = makeCategory({ id: 'eruv', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruvim', hasAddress: false })
       respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [tj] } : {})
       renderWithProviders(<TellUsSheet isOpen onClose={() => {}} />, { community: { slug: 'philly' }, content: { categories: [grocery, eruv] } })
       fireEvent.click(screen.getByRole('button', { name: 'Find the place' }))
@@ -623,7 +624,7 @@ describe('Saw something? Tell us', () => {
     })
 
     it('leaves the eruv out where the Eruv page takes none, or is hidden', () => {
-      const eruv = (over = {}) => makeCategory({ id: 'eruv', kind: 'eruv', label: 'Eruv', ...over })
+      const eruv = (over = {}) => makeCategory({ id: 'eruv', ...STATUS_AND_MAP, label: 'Eruv', ...over })
       expect(addableCategories([grocery, eruv()]).map((c) => c.id)).toEqual(['grocery', 'eruv'])
       expect(addableCategories([grocery, eruv({ capabilities: { add: false } })]).map((c) => c.id)).toEqual(['grocery'])
       expect(addableCategories([grocery, eruv({ active: false })]).map((c) => c.id)).toEqual(['grocery'])

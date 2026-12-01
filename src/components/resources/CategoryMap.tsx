@@ -8,6 +8,7 @@ import type { CategoryConfig } from '@/lib/categories'
 import { areasPageOf, DEFAULT_CATEGORY_ICON, mapFieldOf } from '@/lib/categories'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 import { usePinned } from '@/lib/pinnedContext'
 import { useOptionalLocation } from '@/lib/locationContext'
 import { useIsMobile } from '@/lib/useIsMobile'
@@ -110,7 +111,7 @@ function PinMap({ category, items, searchActive, highlight, selectedId = null, o
   const { pinned } = usePinned()
   const coords = useOptionalLocation()?.coords ?? null
   const color = getCategoryColor(categories ?? [category], category.id)
-  const zoomRadiusMiles = categories?.find((c) => c.kind === 'map')?.mapZoomRadiusMiles ?? null
+  const zoomRadiusMiles = useSiteSettings().mapZoomRadiusMiles ?? null
   // A page of places with a Map field: the lines of the listings that have
   // one, under their pins (board F8). None asked for on a page without one.
   const lines = useAreaLines(walk ? [] : items, wide && !!mapFieldOf(category))

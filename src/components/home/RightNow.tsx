@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import type { DirectoryResource, ZmanimData } from '@/types'
-import type { CategoryConfig } from '@/lib/categories'
+import { statusPages, type CategoryConfig } from '@/lib/categories'
 import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { LatLng } from '@/lib/geo'
 import { getCategoryTilePhoto } from '@/lib/categoryColor'
-import { fixedViewSlug, routes } from '@/lib/routes'
+import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
 import { eruvSummary, openNowRow, rightNowChosen, rightNowDay } from '@/lib/phoneHome'
 import { nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
@@ -108,11 +108,10 @@ export default function RightNow(props: Props) {
   const now = previewNow(previewDay, zmanim, schedule.now, timezone)
   const nowMinutes = now === schedule.now ? schedule.nowMinutes : dayAndMinutesInTimezone(now, timezone).minutes
   const moment = shabbosMoment(zmanim, now, timezone)
-  const kindLink = (kind: string) => {
-    const c = categories.find((x) => x.kind === kind)
-    return c ? routes.slug(communitySlug, fixedViewSlug(c.kind) ?? c.id) : null
-  }
-  const eruvHref = kindLink('eruv')
+  const zmanimHref = categories.some((x) => x.kind === 'zmanim') ? routes.slug(communitySlug, 'zmanim') : null
+  // The first page with a Status field, in the admin's order (tracker 110).
+  const eruvPage = statusPages(categories)[0]
+  const eruvHref = eruvPage ? routes.slug(communitySlug, eruvPage.id) : null
   const shulsHref = schedule.linkCategoryId ? `${routes.slug(communitySlug, schedule.linkCategoryId)}?davening=1` : null
 
   let body: React.ReactNode
@@ -174,7 +173,7 @@ export default function RightNow(props: Props) {
           nowMinutes={nowMinutes}
           links={[
             ['Minyanim', shulsHref],
-            ['Zmanim', kindLink('zmanim')],
+            ['Zmanim', zmanimHref],
           ]}
         >
           {eruvHref && <FridayEruv communitySlug={communitySlug} href={eruvHref} now={now} />}
@@ -259,9 +258,10 @@ function PhotoRow({ category, categories, href, big, small, button, wide }: { ca
  *  counted, as the Friday card's eruv line says it (FridayEruv). */
 function EruvRow({ category, categories, communitySlug, now, wide }: { category: CategoryConfig; categories: readonly CategoryConfig[]; communitySlug: string; now: number; wide: boolean }) {
   const { loaded, nearest } = useNearestEruv(communitySlug)
-  const href = routes.slug(communitySlug, fixedViewSlug(category.kind) ?? category.id)
+  const href = routes.slug(communitySlug, category.id)
   const at = new Date(now)
   const one = loaded ? (nearest ?? (loaded.eruvim.length === 1 ? loaded.eruvim[0] : null)) : null
+  // The Status field's own wording: it is an eruv's up or down.
   let big = 'Eruv status'
   let small = ''
   let to = href

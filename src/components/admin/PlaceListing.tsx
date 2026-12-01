@@ -611,7 +611,7 @@ export default function PlaceListing({
     if (waiting) {
       const link = () =>
         void lineAct(row, async () => {
-          await post('/api/admin/eruvim', { action: 'save', id: place.id, edit: { statusEmail: waiting.sender } })
+          await post('/api/admin/watches/eruv', { action: 'save', id: place.id, edit: { statusEmail: waiting.sender } })
           await post('/api/admin/watches', { action: 'remove', id: waiting.id })
           await reloadEmails()
         })

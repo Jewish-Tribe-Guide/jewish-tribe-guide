@@ -20,6 +20,7 @@ import { track } from '@vercel/analytics'
 import { historyRouter } from '@/test/nextNavigationMock'
 import type { MapPoint } from './ResourceMap'
 import ResourceMapView from './ResourceMapView'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
@@ -2218,7 +2219,7 @@ describe('ResourceMapView — hovering a row in the sidebar', () => {
 })
 
 describe('ResourceMapView — eruv lines', () => {
-  const withEruvPage = [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' }), makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', kind: 'eruv' })]
+  const withEruvPage = [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' }), makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', ...STATUS_AND_MAP })]
   // The chips show once there's a place to plot.
   // Each eruv is a listing in the Eruv page too (tracker 110), with no address.
   const eruvListings = [makeListing({ id: 'center-city', name: 'Center City Eruv', category: 'eruv', geo: undefined, address: '' }), makeListing({ id: 'university-city', name: 'University City Eruv', category: 'eruv', geo: undefined, address: '' })]
@@ -2226,7 +2227,7 @@ describe('ResourceMapView — eruv lines', () => {
   const twoKinds = [
     makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' }),
     makeCategory({ id: 'synagogue', pluralLabel: 'Synagogues' }),
-    makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', kind: 'eruv' }),
+    makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', ...STATUS_AND_MAP }),
   ]
   const places = [
     makeListing({ id: 'g1', name: 'Grocer', category: 'grocery', geo: { lat: 39.95, lng: -75.16 } }),

@@ -3,7 +3,8 @@ import { isPlaceKind, PLACE_KIND_INFO, placeKindFromSlug, type PlaceKind } from 
 import { TAGS } from './cacheTags'
 import { getAdminClient } from './supabase/admin'
 import { inOneStep } from './supabase/inOneStep'
-import { ERUV_WEBSITE_CREATOR } from './eruvWebsite'
+import { ERUV_WEBSITE_CREATOR, eruvWebsiteUrl } from './eruvWebsite'
+import { readAll } from './readAll'
 import { withAskWords } from './askWordStore'
 import { assertUsableSlug, slugify } from './routes'
 import { listCampaignBanners } from './campaignBannerStore'
@@ -16,6 +17,7 @@ import { hasListingParts, parseListingParts, type ListingParts } from './listing
 export { slugify }
 import {
   DEFAULT_CATEGORY_ICON,
+  statusFieldOf,
   resolveCapabilities,
   type CategoryCapabilities,
   type CategoryConfig,
@@ -31,7 +33,9 @@ type CategoryRow = {
   icon: string
   description: string
   fields: CategoryField[]
-  kind: CategoryKind
+  /** 'listing' or 'zmanim'; before migration 125 also 'eruv', 'map' and
+   *  'medical' (rowKind). */
+  kind: string
   sort_order: number
   upvotes_enabled: boolean
   has_address: boolean
@@ -45,7 +49,6 @@ type CategoryRow = {
   card_band_image_url: string | null
   pin_color: string | null
   icon_image_url: string | null
-  map_zoom_radius_miles: number | null
   active: boolean
   // Optional: undefined on a row read before this column existed (same
   // "not migrated yet" convention as the other nullable columns above),
@@ -60,6 +63,17 @@ type CategoryRow = {
   listing_parts?: unknown
 }
 
+/** A row's kind as the site has them. Until migration 125 runs, an Eruv
+ *  page's row says 'eruv' (it is a page of places like any), and a Map or
+ *  medical row is still there (neither is a page): null, left out of lists. */
+export function rowKind(kind: string): CategoryKind | null {
+  if (kind === 'zmanim') return 'zmanim'
+  if (kind === 'map' || kind === 'medical') return null
+  return 'listing'
+}
+
+const isPage = (row: CategoryRow) => rowKind(row.kind) !== null
+
 function toConfig(row: CategoryRow): CategoryConfig {
   return {
     id: row.id,
@@ -68,7 +82,7 @@ function toConfig(row: CategoryRow): CategoryConfig {
     icon: row.icon,
     description: row.description,
     detailFields: row.fields ?? [],
-    kind: row.kind,
+    kind: rowKind(row.kind) ?? 'listing',
     sortOrder: row.sort_order,
     hasAddress: row.has_address !== false,
     hasPhone: row.has_phone !== false,
@@ -81,10 +95,6 @@ function toConfig(row: CategoryRow): CategoryConfig {
     cardImageUrl: row.card_image_url,
     cardBandImageUrl: row.card_band_image_url,
     pinColor: row.pin_color,
-    // undefined (column not yet migrated) and null (migrated, never set)
-    // both mean "no cap" — normalized to the same null callers already
-    // treat that way.
-    mapZoomRadiusMiles: row.map_zoom_radius_miles ?? null,
     active: row.active !== false,
     formSections: row.form_sections ?? undefined,
     groupBy: parseGroupBy(row.group_by) ?? undefined,
@@ -110,7 +120,7 @@ export async function listCategoriesUncached(community: string): Promise<Categor
     .order('plural_label', { ascending: true })
 
   if (error) throw new Error(`Failed to load categories: ${error.message}`)
-  return (data as CategoryRow[]).map(toConfig)
+  return (data as CategoryRow[]).filter(isPage).map(toConfig)
 }
 
 /** Every community's listing pages that are on the site, for Category
@@ -120,8 +130,7 @@ export async function listListingPagesEverywhere(): Promise<{ community: string;
   const { data, error } = await getAdminClient()
     .from('category')
     .select('*')
-    // And every Eruv page, for an Eruv page's own ready-made fields (Nov 9).
-    .in('kind', ['listing', 'eruv'])
+    .eq('kind', 'listing')
     .eq('active', true)
     .order('plural_label', { ascending: true })
 
@@ -175,7 +184,7 @@ export async function getCategoryById(community: string, id: string): Promise<Ca
     .maybeSingle()
 
   if (error) throw new Error(`Failed to load category: ${error.message}`)
-  return data ? toConfig(data as CategoryRow) : null
+  return data && isPage(data as CategoryRow) ? toConfig(data as CategoryRow) : null
 }
 
 // Creates a category, picking a unique slug derived from its label. Returns the
@@ -183,10 +192,7 @@ export async function getCategoryById(community: string, id: string): Promise<Ca
 // (the owner can add fields later); they render via the generic card renderer.
 const KIND_LABELS: Record<CategoryKind, string> = {
   listing: 'category',
-  map: 'Map category',
   zmanim: 'Zmanim category',
-  eruv: 'Eruv Information category',
-  medical: 'Jewish Medical Resources category',
 }
 
 // Until migration 088 adds `place_kind`, a kind is only known from the web
@@ -329,7 +335,6 @@ export async function updateCategory(
     cardImageUrl?: string | null
     cardBandImageUrl?: string | null
     pinColor?: string | null
-    mapZoomRadiusMiles?: number | null
     active?: boolean
     formSections?: CategoryFormSection[] | null
     groupBy?: GroupBy | null
@@ -360,7 +365,6 @@ export async function updateCategory(
   if (patch.cardImageUrl !== undefined) row.card_image_url = patch.cardImageUrl?.trim() || null
   if (patch.cardBandImageUrl !== undefined) row.card_band_image_url = patch.cardBandImageUrl?.trim() || null
   if (patch.pinColor !== undefined) row.pin_color = patch.pinColor?.trim() || null
-  if (patch.mapZoomRadiusMiles !== undefined) row.map_zoom_radius_miles = patch.mapZoomRadiusMiles
   if (patch.formSections !== undefined) row.form_sections = patch.formSections
   // Only sent when the admin changed it, so every other save keeps working
   // on a database that doesn't have the column yet (migration 059).
@@ -405,27 +409,45 @@ export async function updateCategory(
  *  listings (tracker 110, Nov 30). */
 export type CategoryDeleteCounts = { listings: number; watches: number }
 
-async function isEruvCategory(community: string, id: string): Promise<boolean> {
-  const { data } = await getAdminClient().from('category').select('kind').eq('community_id', community).eq('id', id).maybeSingle()
-  return (data as { kind?: string } | null)?.kind === 'eruv'
+/** The website watches that go with a page: the status watch's own
+ *  (eruvWebsite.ts) on its places' websites, for a page with a Status
+ *  field, and only those no other page's place shares. */
+async function pageWatchIds(community: string, id: string): Promise<string[]> {
+  const supabase = getAdminClient()
+  const { data: row } = await supabase.from('category').select('*').eq('community_id', community).eq('id', id).maybeSingle()
+  if (!row || !statusFieldOf(toConfig(row as CategoryRow))) return []
+  const { data: places } = await readAll<{ category: string; details: Record<string, unknown> | null }>((from, to) =>
+    supabase.from('resource').select('id, category, details').eq('community_id', community).order('id').range(from, to))
+  const sites = (on: boolean) =>
+    new Set(places.filter((p) => (p.category === id) === on).map((p) => eruvWebsiteUrl(typeof p.details?.website === 'string' ? p.details.website : null)).filter((u): u is string => !!u))
+  const mine = sites(true)
+  const others = sites(false)
+  const { data: watches } = await readAll<{ id: string; url: string }>((from, to) =>
+    supabase.from('watch').select('id, url').eq('community_id', community).eq('created_by', ERUV_WEBSITE_CREATOR).order('id').range(from, to))
+  return watches.filter((w) => mine.has(w.url) && !others.has(w.url)).map((w) => w.id)
+}
+
+async function listingCount(community: string, id: string): Promise<number> {
+  const { count } = await getAdminClient().from('resource').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('category', id)
+  return count ?? 0
 }
 
 /** The counts alone, for the confirm. Deletes nothing. */
 export async function categoryDeleteCounts(community: string, id: string): Promise<CategoryDeleteCounts> {
-  const supabase = getAdminClient()
-  const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0
-  const listings = await count(supabase.from('resource').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('category', id))
-  if (!(await isEruvCategory(community, id))) return { listings, watches: 0 }
-  const watches = await count(supabase.from('watch').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('created_by', ERUV_WEBSITE_CREATOR))
-  return { listings, watches }
+  return { listings: await listingCount(community, id), watches: (await pageWatchIds(community, id)).length }
 }
 
 export async function deleteCategory(community: string, id: string): Promise<CategoryDeleteCounts> {
   const supabase = getAdminClient()
-  const counts = await categoryDeleteCounts(community, id)
-  const watches = counts.watches > 0
-  // p_eruv: "and the eruv watch's watches"; the name is migration 109's.
-  if (await inOneStep('delete_category', { p_community: community, p_id: id, p_eruv: watches, p_watch_creator: ERUV_WEBSITE_CREATOR }, 'Failed to delete category')) return counts
+  // Its website watches first, by id: delete_category's p_eruv took every
+  // one the status watch made, another page's included.
+  const watchIds = await pageWatchIds(community, id)
+  const counts = { listings: await listingCount(community, id), watches: watchIds.length }
+  if (watchIds.length) {
+    const { error: watchErr } = await supabase.from('watch').delete().in('id', watchIds)
+    if (watchErr) throw new Error(`Failed to delete the page's watches: ${watchErr.message}`)
+  }
+  if (await inOneStep('delete_category', { p_community: community, p_id: id, p_eruv: false, p_watch_creator: ERUV_WEBSITE_CREATOR }, 'Failed to delete category')) return counts
 
   // Without migration 109: one table at a time.
 
@@ -438,11 +460,6 @@ export async function deleteCategory(community: string, id: string): Promise<Cat
     .eq('community_id', community)
     .eq('category', id)
   if (resErr) throw new Error(`Failed to delete the category's listings: ${resErr.message}`)
-
-  if (watches) {
-    const { error: watchErr } = await supabase.from('watch').delete().eq('community_id', community).eq('created_by', ERUV_WEBSITE_CREATOR)
-    if (watchErr) throw new Error(`Failed to delete the eruvim's watches: ${watchErr.message}`)
-  }
 
   const { error: catErr } = await supabase
     .from('category')

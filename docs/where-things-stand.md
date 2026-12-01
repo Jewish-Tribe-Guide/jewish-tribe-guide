@@ -197,7 +197,7 @@ old number can still be looked up. When an item is done, move it to
        rows their answer, a Map field gives the map lines and the map on
        top (`statusFieldOf`, `mapFieldOf`). Its own id is its address,
        and every link goes there; `/eruv` stays a short address to it
-       (`KIND_ADDRESSES`). A page of areas' + Add goes straight to the
+       (`SHORT_ADDRESSES` since Nov 30). A page of areas' + Add goes straight to the
        form ("Fill it in yourself"), with no Find the place.
        `src/test/eruvKindChecks.test.ts` lists every check left on the
        eruv kind with its reason (the watch, the status service, the
@@ -234,10 +234,9 @@ old number can still be looked up. When an item is done, move it to
        never showing other pages' fields, its fields filled in from code
        when unsaved. Now one picker for every page (`readyMadeFields`,
        `pageMenu`), Photo under Before it's opened → First line, and the
-       saved fields only; a new Eruv page is saved with its starting
-       fields when the admin turns it on (`ERUV_PAGE_START`,
-       `SiteScreen.starts`). Live's and dev's Eruv pages have theirs
-       saved already.
+       saved fields only. Live's and dev's Eruv pages have their fields
+       saved already (the starting-fields code went Nov 30: an Eruv page
+       is made as any page is).
        **Status and Map are fields like any other** (board F8, Nov 30;
        the user turned down F7's warning: "I feel like we can make these
        like regular fields just like davening"). Every box's + Add a
@@ -257,9 +256,35 @@ old number can still be looked up. When an item is done, move it to
        for eruvs (the status service, the watch, the full map). The home
        Eruv card counts its page's listings, as any card does
        (`countsByCard`; it counted every eruv). Unchanged: a Map has no
-       row on a listing, Make your own field offers neither, and a new
-       Eruv page starts with Status first and Map last.
-       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`.
+       row on a listing, and Make your own field offers neither.
+       **No eruv in the code, and every page a listing but Zmanim**
+       (Nov 30, same branch; the user: "every category is a listing
+       except zmanim. Map isn't a category anymore. Hospital is a
+       listing. And eruv is a listing"). `CategoryKind` is `listing` or
+       `zmanim`. An Eruv page is a page of places of kind Eruvs; what
+       makes its rows eruvs is its Status and Map fields, found the same
+       on any page (`statusPages`, `statusFieldOf`, `mapFieldOf`): Right
+       now's and the Friday card's eruv line, search's "eruv" words, the
+       Eruvs watch's places, the home card's count. A page someone makes
+       from scratch with a Status field is all of those, and is what the
+       old `/eruv` address now leads to (`SHORT_ADDRESSES`). The Map row
+       is gone: the map is the site's own screen, and its zoom cap is
+       `site_settings.map_zoom_radius_miles`. The medical kind is gone.
+       `AddEruv` is gone (Add is the page's form, as any page of areas);
+       saved eruvs are kept by listing id; a page's delete takes only
+       its own places' website watches. Until migration 125 runs, the
+       site reads an `eruv` row as a page of places and leaves out the
+       Map and medical rows (`rowKind`). `src/test/kindChecksMatchMigrations.test.ts`
+       fails if the code's kinds and the database's checks differ (125
+       also lets `place_kind` be `eruvs`, which 088's check refused).
+       **Migration 125** (`supabase/migrations/20240101000125_listing_and_zmanim_only.sql`)
+       makes the Eruv rows listings, copies the Map row's zoom into
+       site settings, deletes the Map and medical rows, swaps the home
+       card `eruv` for the page's id, and narrows the kind check. Run it
+       after this PR is live, dev then live, after 124. Not run
+       anywhere yet (tried on the local test database: right on the old
+       rows, safe twice).
+       Left: H1/H2.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.

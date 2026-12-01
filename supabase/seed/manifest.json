@@ -3,7 +3,7 @@
   "made": "scripts/make-test-seed.mjs",
   "tables": {
     "community": 3,
-    "category": 17,
+    "category": 15,
     "resource": 164,
     "tag": 158,
     "resource_tag": 0,

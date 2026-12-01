@@ -7,8 +7,7 @@ import { hospitalChoices } from '@/lib/hospitalChoices'
 import { listCommunities } from '@/lib/communityStore'
 import { getSiteSettings } from '@/lib/siteSettingsStore'
 import { SITE_SETTINGS_DEFAULTS } from '@/lib/siteSettings'
-import { FIXED_VIEW_KINDS, KIND_ADDRESSES, RESERVED_SLUGS, routes } from '@/lib/routes'
-import { holdsListings } from '@/lib/categories'
+import { FIXED_VIEW_KINDS, SHORT_ADDRESSES, RESERVED_SLUGS, routes } from '@/lib/routes'
 import { siteUrl } from '@/lib/siteUrl'
 import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildCategoryJsonLd } from '@/lib/structuredData'
@@ -37,11 +36,11 @@ type Resolved =
   | { kind: 'view'; label: string; description: string }
 
 async function resolveSlug(community: string, slug: string): Promise<Resolved | null> {
-  // A short address (`/eruv`): the page of that kind, as at its own slug.
-  const addressKind = KIND_ADDRESSES[slug]
-  if (addressKind) {
+  // An old short address (`/eruv`): the page it leads to, as at its own slug.
+  const shortAddress = Object.hasOwn(SHORT_ADDRESSES, slug) ? SHORT_ADDRESSES[slug] : null
+  if (shortAddress) {
     const categories = await listCategories(community).catch(() => [])
-    const category = categories.find((c) => c.kind === addressKind && holdsListings(c))
+    const category = shortAddress(categories)
     if (!category) return null
     return { kind: 'category', label: category.pluralLabel || category.label, description: category.description, id: category.id }
   }
@@ -134,9 +133,10 @@ export async function generateStaticParams() {
       // The fixed views' own slugs, not the id of the category that gates
       // them — that category's id is whatever the admin's label slugified to
       // (e.g. `eruv-information`), and isn't a real route on its own.
-      const fixedViewSlugs = Object.entries({ ...FIXED_VIEW_KINDS, ...KIND_ADDRESSES })
-        .filter(([, kind]) => categories.some((c) => c.kind === kind))
-        .map(([slug]) => slug)
+      const fixedViewSlugs = [
+        ...Object.entries(FIXED_VIEW_KINDS).filter(([, kind]) => categories.some((c) => c.kind === kind)).map(([slug]) => slug),
+        ...Object.entries(SHORT_ADDRESSES).filter(([, find]) => find(categories)).map(([slug]) => slug),
+      ]
       return [...categories.map((c) => c.id), ...forms.map((f) => f.id), ...fixedViewSlugs].map((slug) => ({
         community: community.slug,
         slug,

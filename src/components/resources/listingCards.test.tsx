@@ -73,7 +73,7 @@ const hup = makeListing({
 }) as DirectoryResource
 
 // The Eruv page, under an id of its own (not "eruv"), as a community may name it.
-const eruvPage = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv Information', pluralLabel: 'Eruvim' })
+const eruvPage = makeCategory({ id: 'eruv-information', kind: 'listing', label: 'Eruv Information', pluralLabel: 'Eruvim' })
 const open = (item: DirectoryResource = hup) =>
   renderWithProviders(<ListingView item={item} category={hospitals} color="#000" path="/test" foot={null} />, { content: { categories: [hospitals, shuls, eruvPage] } })
 /** The parts of the page, top to bottom, by test id. */
@@ -189,21 +189,22 @@ describe('This Shabbos', () => {
     expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('Candle lightingFriday 6:13 PM, for Test Region')
   })
 
-  // Oct 15: it opens that eruv, not the list, at the Eruv page's own id.
+  // Oct 15: it opens that eruv, not the list. Since Nov 30 at its own
+  // listing's address, as any place's.
   it('an eruv shows its status as the Eruv page does, read from its own site, and opens that eruv there', async () => {
     vi.setSystemTime(new Date('2026-10-09T19:00:00Z')) // Fri 3 PM
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
         String(url).startsWith('/api/eruv')
-          ? new Response(JSON.stringify({ ok: true, available: true, timezone: 'America/New_York', candles: 18 * 60 + 12, eruvim: [{ id: 'university-city', name: 'University City Eruv', statusUrl: 'https://www.pennocp.org/eruv', statusDated: false, status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null, line: null }] }))
+          ? new Response(JSON.stringify({ ok: true, available: true, timezone: 'America/New_York', candles: 18 * 60 + 12, eruvim: [{ id: 'university-city', category: 'eruv-information', name: 'University City Eruv', statusUrl: 'https://www.pennocp.org/eruv', statusDated: false, status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null, line: null }] }))
           : new Response(JSON.stringify({ ok: true, resources: [] })),
       ),
     )
     open()
     const status = await screen.findByTestId('shabbos-eruv-status')
     expect(status).toHaveTextContent('Up for this Shabbos')
-    expect(status).toHaveAttribute('href', '/test-community/eruv?item=university-city')
+    expect(status).toHaveAttribute('href', '/test-community/eruv-information/university-city-eruv-univer')
     expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('From pennocp.org, 2:55 PM · every 15 minutes until candle lighting')
     expect(within(screen.getByTestId('listing-shabbos')).queryByRole('link', { name: 'This week’s status ↗' })).not.toBeInTheDocument()
   })

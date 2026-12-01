@@ -9,6 +9,7 @@ import { clockTime } from '@/lib/upcomingDavening'
 import { walkDistanceText, walkMinutes } from '@/lib/walkList'
 import { haversineMiles, type LatLng } from '@/lib/geo'
 import Link from 'next/link'
+import { listingSlug } from '@/lib/listingSlug'
 import { useEruvStatuses } from '@/lib/useEruvStatuses'
 import { eruvView } from '@/lib/eruv'
 import { TONE_WORDS } from '@/lib/eruvTone'
@@ -178,7 +179,7 @@ function ShabbosField({ field, item }: { field: CategoryField; item: DirectoryRe
             <>
               {' · '}
               <Link
-                href={routes.eruv(community.slug, live.id)}
+                href={routes.listing(community.slug, live.category, listingSlug(live))}
                 prefetch={false}
                 className={`font-bold hover:underline ${TONE_WORDS[view.tone]}`}
                 data-testid="shabbos-eruv-status"
