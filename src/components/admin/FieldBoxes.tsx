@@ -5,6 +5,7 @@ import type { CategoryField } from '@/lib/categories'
 import { boxOf, boxRenames, fieldItems, ownable, fieldLine, itemKey, orderProblem, readOrder, rowsOfBox, type FieldBox, type FieldItem, type FieldPage } from '@/lib/fieldBoxes'
 import type { ListingParts } from '@/lib/listingParts'
 import { keptCurrent, keptCurrentPhone, NOT_CHECKED } from '@/lib/fieldAbout'
+import { pageReads } from '@/lib/fieldSources'
 import { partnerOf } from '@/lib/fieldPartners'
 import { Chevron, GoChevron } from './AdminUI'
 import DragList, { addListButton, PLUS, RowName, useBarToggle, X, type DragRow } from './DragList'
@@ -235,7 +236,7 @@ export default function FieldBoxes({
               row={part ? still(row) : row}
               name={f?.label || 'New field'}
               tags={f ? tagsOf(f) : []}
-              kept={f ? keptCurrent(f, { google: page.hasAddress }) : undefined}
+              kept={f ? keptCurrent(f, { google: page.hasAddress, reads: pageReads({ detailFields: page.fields }) }) : undefined}
               onOpen={() => onShowField(item.field)}
               onRemove={part ? undefined : () => onRemoveRow({ field: item.field })}
             />

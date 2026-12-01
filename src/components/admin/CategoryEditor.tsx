@@ -39,9 +39,8 @@ import { takeCategoryListings } from '@/lib/categoryListings'
 import { fieldFromRef, fieldRef, screenFromSearch, type EditorScreen } from '@/lib/editorScreenUrl'
 import { focusOn } from '@/lib/previewFocus'
 import { useScreenHistory } from './useScreenHistory'
-import { useAdminApi } from './useAdminApi'
+import { useJobsOff } from './useJobsOff'
 import { pageReads } from '@/lib/fieldSources'
-import type { NightKindId } from '@/lib/jobRuns'
 
 // One category page's settings (the admin redesign's boards 6 and 6b): its
 // kind, name and look, what each place shows (a row per field, each opening
@@ -166,20 +165,6 @@ function CategoryEditorScreen({
   // so it lands on the neutral fallback — accurate enough, since its real
   // position isn't known until it's saved.
   const fallbackPinColor = getCategoryColor(siblings, initial?.id ?? '')
-  // The watches turned off on the Watches tab, for a field's Kept current
-  // box (board J1): they win over the page's own switches.
-  const api = useAdminApi(token)
-  const [jobsOff, setJobsOff] = useState<readonly NightKindId[]>([])
-  useEffect(() => {
-    let cancelled = false
-    api
-      .get<{ off: NightKindId[] }>('/api/admin/watches?off=1')
-      .then(({ off }) => !cancelled && setJobsOff(off))
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [api])
 
   const {
     draft,
@@ -420,6 +405,7 @@ function CategoryEditorScreen({
   const name = draft.pluralLabel.trim() || (isNew ? 'New category page' : initial!.pluralLabel)
   const pinColor = draft.pinColor || fallbackPinColor
   const field = typeof openField === 'number' ? draft.fields[openField] : undefined
+  const jobsOff = useJobsOff(token, typeof openField === 'number')
   // The page as the preview shows it, on the field open (previewFocus.ts).
   const focused = focusOn(previewCategory, typeof openField === 'number' ? field : (openField ?? undefined))
   // Full size, the screen showing the field draws it, so a field Add a
@@ -630,7 +616,7 @@ function CategoryEditorScreen({
         canRequire={draft.capabilities.add || draft.capabilities.edit}
         onChange={(patch) => updateField(i, patch)}
         onKosherQuestions={(on) => toggleFieldCaveat(i, on)}
-        partner={partnerRule(field) ? { on: !!partnerOf(draft.fields, field), onChange: (on) => togglePartner(i, on) } : undefined}
+        partner={partnerRule(field) ? { on: !!partnerOf(draft.fields, field), onChange: (on) => setOpenField(togglePartner(i, on)) } : undefined}
         rows
         sources={{ google: draft.hasAddress, reads: pageReads({ detailFields: draft.fields }), jobsOff }}
         onBack={() => void screens.back()}

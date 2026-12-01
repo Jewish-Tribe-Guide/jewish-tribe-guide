@@ -97,3 +97,16 @@ describe('the Status and Boundary boxes', () => {
     expect(onAddField.mock.calls.map((c) => c[0])).toEqual(['status', 'map'])
   })
 })
+
+// Board J2: a row's line names only the sources on for this page.
+describe('a field’s line follows its page’s switches', () => {
+  it('drops a switched-off list, and says Not checked with all off', () => {
+    const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select' as const, options: [], watchOff: ['kosher:kcl'] }
+    const notes = { key: 'notes', label: 'Opening hours', type: 'hours' as const, watchOff: ['google', 'site'] }
+    const p: FieldPage = { fields: [hechsher, notes], hasAddress: true, hasPhone: false }
+    const ps: ListingParts = { main: { title: 'Details', fields: ['kosherCert', 'notes'] } }
+    render(<FieldBoxes page={p} boxes={fieldBoxes(p, ps)} parts={ps} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={() => {}} onShowField={() => {}} onRemoveRow={() => {}} />)
+    const lines = screen.getAllByTestId('kept-current').map((e) => e.textContent)
+    expect(lines).toEqual(expect.arrayContaining(['From Keystone-K’s and Mekor Habracha’s lists, each night', 'Not checked']))
+  })
+})

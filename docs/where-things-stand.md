@@ -544,6 +544,16 @@ old number can still be looked up. When an item is done, move it to
       basic Phone and Address have no field screen, so no switches.
       A kosher list's "agrees" date still lands on a switched-off page's
       places (only findings are left out).
+      **J2 built** (Dec 1): each watch's page ends with "On these
+      pages", each page with a field the watch reads and which of its
+      sources are on there ("Kosher Certification · All three lists"),
+      opening that field's screen (`pagesOnWatch` in `fieldSources.ts`,
+      `OnThesePages` in `JobPage.tsx`). Found by the field, so a second
+      city's Bakeries shows up with nothing set.
+      On the way: the Watches tab's off list is asked only once a
+      field's screen opens (`useJobsOff`), and switching Delivery
+      Details' WhatsApp group off no longer slides its screen onto the
+      next field (the open screen was a position in the list).
     - **What a place is comes from the place** (Google's types, a source
       like Keystone saying "grocery"), for search words, "+ Add" and
       schema.org. The icon is the admin's pick; a copy brings its own.

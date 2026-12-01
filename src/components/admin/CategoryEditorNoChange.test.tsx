@@ -19,6 +19,8 @@ import real from './__fixtures__/realCategories.json'
 // later is covered without anyone remembering to.
 
 vi.mock('@/lib/fetchJson', async (original) => ({ ...(await original<typeof import('@/lib/fetchJson')>()), fetchJson: vi.fn() }))
+// The Watches tab's off watches are FieldScreen.test's; here, none.
+vi.mock('./useJobsOff', () => ({ useJobsOff: () => [] }))
 vi.mock('./CategoryPreview', () => ({ default: () => null }))
 vi.mock('./AdminAuthGate', async (original) => ({ ...(await original<typeof import('./AdminAuthGate')>()), useIsSuperAdmin: () => true }))
 vi.mock('next/navigation', () => ({
@@ -94,4 +96,23 @@ describe('a press that changes nothing is no change', () => {
       expect(left).toEqual([])
     })
   }
+})
+
+describe('a partner switched off above its field', () => {
+  // Dec 1: the open screen was a position in the list, so taking Delivery
+  // Details' WhatsApp group (the row above it) off slid the screen onto
+  // the next field, and the sweep above then pressed that field's switch.
+  it('keeps the screen on its field, off and back on', async () => {
+    const user = userEvent.setup()
+    open(pages.find((p) => p.label === 'Food')!)
+    await user.click([...document.querySelectorAll('button')].find((b) => b.querySelector('[data-row-name]')?.textContent === 'Delivery Details')!)
+    const back = () => screen.getByRole('heading', { name: /^Delivery Details/ })
+    expect(back()).toBeInTheDocument()
+    await user.click(screen.getByRole('switch', { name: 'WhatsApp group' }))
+    expect(screen.getByRole('switch', { name: 'WhatsApp group' })).toHaveAttribute('aria-checked', 'false')
+    expect(back()).toBeInTheDocument()
+    await user.click(screen.getByRole('switch', { name: 'WhatsApp group' }))
+    expect(screen.getByRole('switch', { name: 'WhatsApp group' })).toHaveAttribute('aria-checked', 'true')
+    expect(bar()).toBeNull()
+  })
 })

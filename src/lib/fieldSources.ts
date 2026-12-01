@@ -101,7 +101,7 @@ export function fieldSources(f: Field, { google, reads = null }: Page): FieldSou
 /** What a page's own website is read for, as pageReadsFor (listingPageWatch.ts,
  *  server only) works it out: a shul's times, a mikvah's named hours, or
  *  neither (the phone, email and hours Google doesn't have). */
-export function pageReads(c: Pick<CategoryConfig, 'detailFields'>): 'times' | 'hours' | null {
+export function pageReads(c: { detailFields: readonly CategoryField[] }): 'times' | 'hours' | null {
   if (c.detailFields.some((f) => f.type === 'minyanim')) return 'times'
   return c.detailFields.some((f) => f.type === 'hours' && f.key !== 'hours') ? 'hours' : null
 }
@@ -141,3 +141,33 @@ export function keptLine(f: Field, page: Page, all: string, notChecked: string):
   }
   return on.map((s) => s.line).join('; ')
 }
+
+export type PageOnWatch = { pageId: string; page: string; fieldKey: string; field: string; line: string }
+
+const COUNT = ['', 'one', 'two', 'three', 'four']
+
+/** A watch's "On these pages" (board J2): each page with a field one of
+ *  its nightly jobs reads, the field, and which of its sources are on
+ *  there. Found by the field, as the watches themselves are. */
+export function pagesOnWatch(categories: readonly Pick<CategoryConfig, 'id' | 'label' | 'detailFields' | 'hasAddress'>[], kinds: readonly NightKindId[]): PageOnWatch[] {
+  return categories.flatMap((c) => {
+    const page = { google: c.hasAddress !== false, reads: pageReads(c) }
+    return c.detailFields.flatMap((f) => {
+      const sources = fieldSources(f, page).filter((s) => kinds.includes(s.job))
+      if (!sources.length) return []
+      const on = sources.filter((s) => sourceOn(f, s.id))
+      const lists = sources.every((s) => s.job === 'kosher')
+      const line = !on.length
+        ? 'Off on this page'
+        : on.length === sources.length && sources.length > 1
+          ? lists ? `All ${COUNT[sources.length] ?? sources.length} lists` : names(on)
+          : lists
+            ? `${andList(on.map((s) => s.line.replace(/ list$/, '')))} ${on.length > 1 ? 'lists' : 'list'}`
+            : names(on)
+      return [{ pageId: c.id, page: c.label, fieldKey: f.key, field: f.label, line }]
+    })
+  })
+}
+
+const names = (on: FieldSource[]) => andList(on.map((s, i) => (i && s.name.startsWith('Its ') ? `its${s.name.slice(3)}` : s.name)))
+const andList = (xs: string[]) => (xs.length < 2 ? xs[0] ?? '' : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)

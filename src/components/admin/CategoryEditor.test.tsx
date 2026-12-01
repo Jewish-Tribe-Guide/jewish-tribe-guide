@@ -23,6 +23,8 @@ import { forgetCategoryListings } from '@/lib/categoryListings'
 // does, out of scope here — see the memory note on the provider-harness gap.
 
 vi.mock('@/lib/fetchJson', async (original) => ({ ...(await original<typeof import('@/lib/fetchJson')>()), fetchJson: vi.fn() }))
+// The Watches tab's off watches are FieldScreen.test's; here, none.
+vi.mock('./useJobsOff', () => ({ useJobsOff: () => [] }))
 // The page beside the settings: the draft it's given, not the page itself
 // (that needs the whole site's providers).
 vi.mock('./CategoryPreview', () => ({

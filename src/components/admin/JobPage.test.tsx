@@ -209,3 +209,26 @@ describe('Add a watch', () => {
     expect(posts).toEqual([{ action: 'job-on', kind: 'google' }])
   })
 })
+
+describe('On these pages (board J2)', () => {
+  const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }
+  const pages = [
+    { id: 'food', kind: 'listing', label: 'Food', hasAddress: true, detailFields: [{ ...hechsher, watchOff: ['kosher:kcl'] }] },
+    { id: 'grocery', kind: 'listing', label: 'Grocery', hasAddress: true, detailFields: [{ ...hechsher, label: 'Hechsher' }] },
+    { id: 'bakery', kind: 'listing', label: 'Bakery', hasAddress: true, detailFields: [{ ...hechsher, watchOff: ['kosher:kcl', 'kosher:keystone', 'kosher:mekor'] }] },
+    { id: 'shuls', kind: 'listing', label: 'Synagogue', hasAddress: true, detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] },
+    { id: 'volunteer', kind: 'form', label: 'Volunteer', detailFields: [hechsher] },
+  ]
+  it('lists each page with a field the watch reads, with the sources on there, each opening its field', async () => {
+    serve([KOSHER], [], (url) => (url.includes('/api/admin/categories') ? { categories: pages } : undefined))
+    show('kosher')
+    const box = await screen.findByRole('region', { name: 'On these pages' })
+    const rows = within(box).getAllByRole('link')
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'FoodKosher Certification · Keystone-K’s and Mekor Habracha’s lists',
+      'GroceryHechsher · All three lists',
+      'BakeryKosher Certification · Off on this page',
+    ])
+    expect(rows[0]).toHaveAttribute('href', '/philly/admin/categories/cat:food?field=kosherCert')
+  })
+})
