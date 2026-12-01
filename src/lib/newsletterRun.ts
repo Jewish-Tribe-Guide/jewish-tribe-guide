@@ -19,6 +19,7 @@ import { partLines, splitParts, type PartSource } from '@/lib/timesParts'
 import type { ScheduleSource } from '@/lib/scheduleReader'
 import type { SubmissionSource } from '@/lib/submissionSource'
 import { jobsOff } from '@/lib/jobOff'
+import { pageSourceOff } from '@/lib/fieldSources'
 import { getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
 import { afterRun, type Watch } from '@/lib/watches'
 import type { ResourceSubmission } from '@/types'
@@ -161,6 +162,8 @@ async function readAndFile(
   const shul = byId.get(watch.resourceId!)
   const shulCategory = shul && catById.get(shul.category)
   if (!shul || !shulCategory) throw new Error('The shul this newsletter is linked to isn’t in the guide any more')
+  // Its page switched its places' emails off (board J1): kept, not read.
+  if (pageSourceOff(shulCategory, 'emails', 'times')) return 0
 
   const text = newsletterText(email.text)
   // Read from the day it was sent: the first run reads two weeks back.

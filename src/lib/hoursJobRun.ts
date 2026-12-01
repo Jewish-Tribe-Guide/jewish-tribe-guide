@@ -2,6 +2,7 @@ import { getAdminClient } from '@/lib/supabase/admin'
 import { dayNumber, inTurn } from './inTurn'
 import { fewAtATime } from './fewAtATime'
 import { jobsOff } from './jobOff'
+import { pageReads, pageSourceOff } from './fieldSources'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { approvedIn, listResourcesForAdmin, normalizeRow } from '@/lib/resourceStore'
 import { addWatch, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
@@ -80,7 +81,8 @@ export async function hoursJobPlaces(
   listings: Promise<readonly ResourceRow[]> = listResourcesForAdmin(community),
 ): Promise<{ categories: CategoryConfig[]; places: DirectoryResource[] }> {
   const [all, rows] = await Promise.all([listCategoriesUncached(community), listings])
-  const categories = hoursJobCategories(all, job)
+  // A page that switched its places' websites off (board J1).
+  const categories = hoursJobCategories(all, job).filter((c) => !pageSourceOff(c, 'site', pageReads(c)))
   return { categories, places: approvedIn(rows, categories).map(normalizeRow).sort((a, b) => a.name.localeCompare(b.name)) }
 }
 
@@ -88,7 +90,7 @@ export async function hoursJobPlaces(
  *  doesn't have (ownSiteCategories), and their categories. */
 async function ownSitePlaces(community: string, listings: Promise<readonly ResourceRow[]> = listResourcesForAdmin(community)): Promise<{ categories: CategoryConfig[]; places: DirectoryResource[] }> {
   const [all, rows] = await Promise.all([listCategoriesUncached(community), listings])
-  const categories = ownSiteCategories(all)
+  const categories = ownSiteCategories(all).filter((c) => !pageSourceOff(c, 'site', pageReads(c)))
   return { categories, places: approvedIn(rows, categories).map(normalizeRow) }
 }
 

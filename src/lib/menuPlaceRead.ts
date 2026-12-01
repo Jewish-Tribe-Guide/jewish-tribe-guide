@@ -2,6 +2,7 @@ import { getAdminClient } from '@/lib/supabase/admin'
 import { withinOrLate } from './lateWork'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { jobsOff } from '@/lib/jobOff'
+import { pageSourceOff } from '@/lib/fieldSources'
 import { listWatches } from '@/lib/watchStore'
 import { approvedIn, listResourcesForAdmin, normalizeRow } from '@/lib/resourceStore'
 import { itemsField } from '@/lib/listingView'
@@ -25,6 +26,8 @@ export type DishKind = { category: CategoryConfig; field: CategoryField }
 /** The categories with a list of dishes, each with that list's field. */
 export function dishKinds(categories: CategoryConfig[]): DishKind[] {
   return categories.flatMap((c) => {
+    // A page that switched its places' menus off (board J1).
+    if (pageSourceOff(c, 'menus')) return []
     const field = itemsField(c)
     return field && itemWording(field).noun === 'dish' ? [{ category: c, field }] : []
   })

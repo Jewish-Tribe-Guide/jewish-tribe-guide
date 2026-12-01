@@ -78,6 +78,11 @@ export type CategoryField = {
   /** Davening times: the parts of a minyan this page doesn't ask about
    *  (the user, Nov 9: a community may not need them). Absent: all. */
   minyanOff?: MinyanPart[]
+  /** What keeps it current that this page has switched off (board J1,
+   *  fieldSources.ts): a source's id. Absent: every source is on. The
+   *  Watches tab's switch turns a whole watch off for the community, and
+   *  wins over this. */
+  watchOff?: string[]
   /** For `type: 'tags'`: which tag vocabulary group to draw from / add to. The
    *  field's value is an array of tag labels stored on the listing's `details`. */
   tagGroup?: string

@@ -69,6 +69,7 @@ export async function readKeystoneList(url: string): Promise<{ entries: Keystone
 function keystoneList(community: string, url: string): KosherList<KeystoneEntry, WatchFinding> {
   return {
     watchName: KEYSTONE_WATCH_NAME,
+    listId: 'keystone',
     sourceName: KEYSTONE_NAME,
     categories: ['restaurant', 'grocery'],
     async read() {

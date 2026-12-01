@@ -18,6 +18,9 @@ import { KOSHER_SECTION } from '@/lib/boxDates'
 import { listDifference, type ListRead } from '@/lib/watches'
 import { pendingCreates, queuedPlaceIds, type PendingCreate } from '@/lib/mekorWatch'
 import { readAll } from '@/lib/readAll'
+import { listCategoriesUncached } from '@/lib/categoryStore'
+import { pageSourceOff, type KosherListId } from '@/lib/fieldSources'
+import type { CategoryConfig } from '@/lib/categories'
 
 /** `placeId`: the place Google found, to file with a new place, so
  *  approving it fills the listing from Google at once (the user, Nov 2). */
@@ -91,6 +94,8 @@ export type KosherList<Entry, Finding extends { kind: string }> = {
   /** Who its suggestions are filed as (`submitted_by.name`): how its earlier
    *  ones are found again. */
   watchName: string
+  /** Which list it is, for a page's switches (board J1). */
+  listId?: KosherListId
   /** The list's name, on the dates it gives (sourceConfirm). */
   sourceName: string
   /** The list, read now, or why it couldn't be. */
@@ -117,6 +122,23 @@ export type KosherList<Entry, Finding extends { kind: string }> = {
   newPlace: (f: Finding) => { name: string; address: string } | null
   /** Puts one finding in the queue. `placeId`: Google's, for a new place. */
   file: (f: Finding, note: string, placeId: string | undefined, by: { name: string }) => Promise<void>
+}
+
+/** The categories whose page switched `list` off (board J1): its places
+ *  get no finding from it. */
+export function switchedOff(categories: readonly Pick<CategoryConfig, 'id' | 'detailFields'>[], list: KosherListId): Set<string> {
+  return new Set(categories.filter((c) => pageSourceOff(c, `kosher:${list}`)).map((c) => c.id))
+}
+
+/** Findings for a place on a page that switched `list` off, left out. */
+export function leaveOutSwitchedOff<F>(findings: readonly F[], categories: readonly Pick<CategoryConfig, 'id' | 'detailFields'>[], list: KosherListId): F[] {
+  const off = switchedOff(categories, list)
+  if (!off.size) return [...findings]
+  return findings.filter((f) => {
+    const x = f as { category?: string; listing?: { category?: string } }
+    const category = x.listing?.category ?? x.category
+    return !category || !off.has(category)
+  })
 }
 
 export async function runKosherListWatch<Entry, Finding extends { kind: string }>(
@@ -152,7 +174,8 @@ export async function runKosherListWatch<Entry, Finding extends { kind: string }
 
   const compared = await list.compare(supabase, entries, pending)
   if ('error' in compared) return { ok: false, error: compared.error }
-  const { findings, agree } = compared
+  const { agree } = compared
+  const findings = list.listId ? leaveOutSwitchedOff(compared.findings, await listCategoriesUncached(community), list.listId) : compared.findings
 
   // Everything this watch has filed before, whatever became of it: a
   // suggestion an admin rejected isn't made again until the list changes.

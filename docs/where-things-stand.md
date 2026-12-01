@@ -531,8 +531,19 @@ old number can still be looked up. When an item is done, move it to
       watch is off on Watches; J2, the Fields rows name only the sources
       that are on, and each watch's page lists "On these pages", linking
       to the field; J3, the icon becomes a row in Basics opening an Icon
-      screen of the site's 14 line icons, saved on the page. Not built
-      until the user OKs it.
+      screen of the site's 14 line icons, saved on the page. The user
+      OKed building it (Dec 1). **J1 built** (Dec 1): the Kept current
+      box (`KeptCurrent` in `FieldScreen.tsx`; sources from
+      `fieldSources.ts`), saved as `watchOff` on the field, and each
+      night's runs leave a page's places out of a source switched off
+      there: the place watches (`sourceOfWatch` in `watchesRun`), the
+      hours and site jobs, menus, Refuah, the Sunday link check, shul
+      emails, eruv status pages, Google's hours and website, and the
+      three kosher lists' findings. A page is read whole, so while any
+      field on it still wants a source, its page is still read; the
+      basic Phone and Address have no field screen, so no switches.
+      A kosher list's "agrees" date still lands on a switched-off page's
+      places (only findings are left out).
     - **What a place is comes from the place** (Google's types, a source
       like Keystone saying "grocery"), for search words, "+ Add" and
       schema.org. The icon is the admin's pick; a copy brings its own.

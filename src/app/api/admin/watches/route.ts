@@ -13,13 +13,15 @@ import { isIgnoredSender, isNewsletterWatch, NEWSLETTER_IGNORED_CREATOR, NEWSLET
 import { isWatchPurpose, purposeInfo, sourceProblem } from '@/lib/watchPurposes'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { jobPageFor } from '@/lib/watchFindings'
-import { JOB_OFF_CREATOR, isJobOff, jobOffUrl } from '@/lib/jobOff'
+import { JOB_OFF_CREATOR, isJobOff, jobOffUrl, jobsOff } from '@/lib/jobOff'
 import { NIGHT_KINDS } from '@/lib/nightKinds'
 
 // GET  /api/admin/watches — the "Watches" tab: every page this community's
 //      guide reads on its own (watch, migration 070), and the listings a
 //      page can be tied to, each with what its own page is read for
 //      (`reads`: 'times', 'hours' or null). Admin only.
+// GET  /api/admin/watches?off=1 — only the watches turned off on the
+//      Watches tab, for a field's Kept current box (board J1).
 // POST /api/admin/watches  body: { action: 'add', purpose?, url, resourceId?, label?, forListing? }
 //      `purpose` (watchPurposes.ts) is what the admin said it keeps
 //      current: 'hours' is a listing's own page (as `forListing`),
@@ -52,6 +54,10 @@ const CHECK_LIMIT = { limit: 20, windowSec: 600 }
 
 export const GET = adminRead(async (request: Request, { community }) => {
   try {
+    if (new URL(request.url).searchParams.has('off')) {
+      const { watches } = await listWatches(community.slug)
+      return Response.json({ ok: true, off: jobsOff(watches) })
+    }
     const [{ watches, available }, listings, categories] = await Promise.all([
       listWatches(community.slug),
       listApprovedResources(community.slug),
