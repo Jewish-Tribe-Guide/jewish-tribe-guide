@@ -11,7 +11,7 @@ import type { CommunityPlace } from './shulWeekReading'
 import { compareMekor, matchEntries, type GuideListing, type MekorEntry } from './mekorWatch'
 import { MENU_LINK_KEY } from './menuLink'
 import { dishKinds, readPlaceMenuPages } from './menuPlaceRead'
-import { isBikurCholimField, selectValues } from './categories'
+import { isBikurCholimField, sectionedBikurCholimOf, selectValues } from './categories'
 import { matchRefuah } from './refuahMatch'
 import { readRefuahHospital, readRefuahNear } from './refuahRun'
 import { refuahFields, refuahHospitalId } from './refuahWatch'
@@ -156,8 +156,9 @@ export async function readRefuahNow(category: CategoryConfig, draft: ReadNowDraf
   }
   const record = await readRefuahHospital(id)
   if ('error' in record) return { state: 'failed' }
-  const fields = category.detailFields.filter(isBikurCholimField)
-  const found = refuahFields(record, new Set(fields.map((f) => f.key)), new Set(fields.filter((f) => f.entryFrom).map((f) => f.key)))
+  const one = sectionedBikurCholimOf(category)
+  const fields = one ? [one] : category.detailFields.filter(isBikurCholimField)
+  const found = refuahFields(record, new Set(fields.map((f) => f.key)), new Set(fields.filter((f) => f.entryFrom).map((f) => f.key)), one?.key)
   return answer(draft, draft.phone, { ...draft.details, ...found })
 }
 

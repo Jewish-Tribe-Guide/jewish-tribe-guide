@@ -3,7 +3,7 @@ import type { DirectoryResource } from '@/types'
 import { selectValues, type CategoryField } from '@/lib/categories'
 import { formatPhone } from '@/lib/validation'
 import { formatHoursSummary, hasAnyHours } from '@/lib/hours'
-import { readContacts, webLink, type ContactEntry } from '@/lib/contacts'
+import { contactSections, hasSections, readContacts, webLink, type ContactEntry } from '@/lib/contacts'
 import { GlobeIcon, MailIcon, PhoneIcon } from '@/components/icons'
 import { Card, InBoxProvider } from './listingParts'
 
@@ -64,8 +64,26 @@ function ContactLines({ entry }: { entry: ContactEntry }) {
 }
 
 /** A field in a box: a list's entries, one under another; anything else
- *  as the named card says it. */
+ *  as the named card says it. A list kept in sections (the one bikur
+ *  cholim field, board K1) goes under each section's small heading, Who
+ *  to call first, with no count. */
 export function BoxField({ field: f, item }: { field: CategoryField; item: DirectoryResource }) {
+  if (f.type === 'contacts' && hasSections(item[f.key])) {
+    return (
+      <div>
+        {contactSections(item[f.key]).map((s, n) => (
+          <div key={s.key} className={n > 0 ? 'mt-1 border-t border-slate-200' : ''} data-testid="contact-section">
+            <p className="pt-2.5 text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">{s.name}</p>
+            <div className="divide-y divide-slate-200">
+              {s.entries.map((e, i) => (
+                <ContactLines key={`${e.name}:${i}`} entry={e} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
   if (f.type === 'contacts') {
     return (
       <div className="divide-y divide-slate-200">
@@ -122,7 +140,8 @@ export function FieldsBox({
   }))
   const filled = fields.filter((f) => drawn.has(f.key) || hasValue(f, item[f.key]))
   if (filled.length === 0) return null
-  const count = (f: CategoryField) => (f.type === 'contacts' ? readContacts(item[f.key]).length : 0)
+  // A list in sections names each section instead (K1): no count.
+  const count = (f: CategoryField) => (f.type === 'contacts' && !hasSections(item[f.key]) ? readContacts(item[f.key]).length : 0)
   const headed = fields.length > 1
   const heading = !headed && count(filled[0]) > 1 ? `${title} · ${count(filled[0])}` : title
   return (

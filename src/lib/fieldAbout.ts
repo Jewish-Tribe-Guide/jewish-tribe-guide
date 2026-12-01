@@ -1,4 +1,4 @@
-import { isHechsherField, pickableOptions, type CategoryField, type FieldType } from './categories'
+import { isHechsherField, isSectionedBikurCholim, pickableOptions, type CategoryField, type FieldType } from './categories'
 import { isEmailField } from './contactRead'
 import { partnerRule } from './fieldPartners'
 import { keptLine } from './fieldSources'
@@ -211,7 +211,8 @@ function allOn(f: Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<C
     case 'hours':
       return google ? 'From Google, or its website if Google has none' : 'From its website, each night'
     case 'contacts':
-      return 'From Refuah, each night'
+      // The one field's sections are Refuah's kinds (board K3, Dec 1).
+      return f.holds !== undefined && isSectionedBikurCholim({ key: f.key, type: f.type, holds: f.holds }) ? 'From Refuah, each night · its sections are Refuah’s' : 'From Refuah, each night'
     case 'tel':
       return 'From its website, each night'
     case 'url':

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EnrichedSubmission } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
+import { contactsAddedRemoved } from '@/lib/contacts'
 import { isMinyanim, type Minyan } from '@/lib/davening'
 import { listingSlug } from '@/lib/listingSlug'
 import { normalizeRow } from '@/lib/resourceShape'
@@ -118,7 +119,9 @@ export default function TodoChange({
     const lower = now.map((x) => x.toLowerCase())
     return { added: now.filter((x) => !was.includes(x.toLowerCase())), removed: was.filter((x) => !lower.includes(x)), noun: /dish/i.test(itemRow.label) ? ('dish' as const) : ('item' as const) }
   })()
-  const answers = changeAnswers({ changed, fields, rows: (rows ?? []).map((r) => r.title), minyan, items })
+  // A list that only gained entries, or only lost some (K2): Add it, Take it off.
+  const contacts = only?.type === 'contacts' ? contactsAddedRemoved(before[only.key], sent.details[only.key]) : null
+  const answers = changeAnswers({ changed, fields, rows: (rows ?? []).map((r) => r.title), minyan, items, contacts })
 
   const sending = busy || edit.sending
   const buttons: PlaceButton[] = [

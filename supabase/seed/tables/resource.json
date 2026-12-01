@@ -4163,46 +4163,94 @@
     }
    },
    "photo": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/listing-photo/1787318137593-d5lzh8.jpeg",
-   "pantry": [
-    {
-     "who": "Bikur Cholim of Philadelphia",
-     "name": "1st Floor, Pavilion Building Near The Cafeteria Across From The Patient Caregiver Center",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "sukkah": "Located by the Chesed house. For use please call Bikur Cholim of Philadelphia a 2158058668",
    "placeId": "ChIJXawXyFvGxokRoV6RlFCjB38",
-   "liaisons": [
+   "confirmedAt": "2026-10-23T12:45:48.884Z",
+   "sectionFrom": {
+    "bikur_cholim": {
+     "at": "2026-11-23T19:25:26.057Z",
+     "from": "Refuah"
+    }
+   },
+   "bikur_cholim": [
     {
      "who": "Mrs. Schwartz",
      "name": "Bikur Cholim of Philadelphia",
      "phones": [
       "+1 215-805-8668",
       "+1 610-389-1412"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
+    },
+    {
+     "who": "Bikur Cholim of Philadelphia",
+     "name": "1st Floor, Pavilion Building Near The Cafeteria Across From The Patient Caregiver Center",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "pantry"
+    },
+    {
+     "name": "Bikur Cholim of Philadelphia",
+     "note": "Food packages to hospitals; call to arrange.",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "food_packages"
+    },
+    {
+     "web": "https://bikkurcholimphilly.org/hospitality/",
+     "who": "Malky Schwartz",
+     "name": "Bikur Cholim of Philadelphia",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
+    },
+    {
+     "from": "Monroe",
+     "name": "Gemach Hatzolah – Monroe",
+     "note": "Transportation form to doctors appointments and hospitals.",
+     "phones": [
+      "+1 845-782-5376"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
+    },
+    {
+     "from": "Monsey",
+     "name": "Darchei Chesed",
+     "phones": [
+      "+1 845-425-4070"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
+    },
+    {
+     "from": "Philadelphia",
+     "name": "Bikur Cholim of Philadelphia",
+     "email": "person6@example.test",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
+    },
+    {
+     "from": "Boro Park",
+     "name": "Chesed of Boro Park",
+     "note": "Rides to and from Boro Park for appointments and family members taking shifts.",
+     "phones": [
+      "+1 718-431-0111"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
     }
    ],
-   "confirmedAt": "2026-10-23T12:45:48.884Z",
-   "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    },
-    "transportation": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    }
-   },
    "googleFields": [
     "name",
     "hours",
@@ -4213,65 +4261,10 @@
     "at": "2026-10-23T12:45:48.884Z",
     "from": "Refuah"
    },
-   "food_packages": [
-    {
-     "name": "Bikur Cholim of Philadelphia",
-     "note": "Food packages to hospitals; call to arrange.",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
-   "accommodations": [
-    {
-     "web": "https://bikkurcholimphilly.org/hospitality/",
-     "who": "Malky Schwartz",
-     "name": "Bikur Cholim of Philadelphia",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:55.569Z",
-   "transportation": [
-    {
-     "from": "Monroe",
-     "name": "Gemach Hatzolah – Monroe",
-     "note": "Transportation form to doctors appointments and hospitals.",
-     "phones": [
-      "+1 845-782-5376"
-     ]
-    },
-    {
-     "from": "Monsey",
-     "name": "Darchei Chesed",
-     "phones": [
-      "+1 845-425-4070"
-     ]
-    },
-    {
-     "from": "Philadelphia",
-     "name": "Bikur Cholim of Philadelphia",
-     "email": "person6@example.test",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    },
-    {
-     "from": "Boro Park",
-     "name": "Chesed of Boro Park",
-     "note": "Rides to and from Boro Park for appointments and family members taking shifts.",
-     "phones": [
-      "+1 718-431-0111"
-     ]
-    }
-   ],
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:26.057Z",
-    "liaisons": "2026-11-23T19:25:26.057Z",
-    "accommodations": "2026-11-23T19:25:26.057Z",
-    "transportation": "2026-11-23T19:25:26.057Z"
+    "bikur_cholim": "2026-11-23T19:25:26.057Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:57:01.470Z"
   },
@@ -4283,19 +4276,7 @@
   "state": {
    "confirmedAt": "2026-10-23T12:45:48.884Z",
    "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:26.057Z",
-     "from": "Refuah"
-    },
-    "transportation": {
+    "bikur_cholim": {
      "at": "2026-11-23T19:25:26.057Z",
      "from": "Refuah"
     }
@@ -4313,10 +4294,7 @@
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:55.569Z",
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:26.057Z",
-    "liaisons": "2026-11-23T19:25:26.057Z",
-    "accommodations": "2026-11-23T19:25:26.057Z",
-    "transportation": "2026-11-23T19:25:26.057Z"
+    "bikur_cholim": "2026-11-23T19:25:26.057Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:57:01.470Z"
   }
@@ -4661,46 +4639,78 @@
     }
    },
    "photo": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/listing-photo/1787318371264-zt9s0y.jpeg",
-   "pantry": [
-    {
-     "who": "Bikur Cholim of Philadelphia",
-     "name": "Eighth Floor, opposite the parent's room",
-     "email": "person6@example.test",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "placeId": "ChIJheD2zPm3xokRSbYFX0T2qFQ",
-   "liaisons": [
+   "confirmedAt": "2026-10-23T12:45:48.554Z",
+   "sectionFrom": {
+    "bikur_cholim": {
+     "at": "2026-11-23T19:25:22.258Z",
+     "from": "Refuah"
+    }
+   },
+   "bikur_cholim": [
     {
      "who": "Mrs. Schwartz",
      "name": "Bikur Cholim of Philadelphia",
      "phones": [
       "+1 215-805-8668",
       "+1 610-389-1412"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
+    },
+    {
+     "who": "Bikur Cholim of Philadelphia",
+     "name": "Eighth Floor, opposite the parent's room",
+     "email": "person6@example.test",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "pantry"
+    },
+    {
+     "name": "Mrs. Ungar",
+     "phones": [
+      "+1 215-342-1254"
+     ],
+     "source": "Refuah",
+     "section": "food_packages"
+    },
+    {
+     "name": "Mrs. Ungar",
+     "phones": [
+      "+1 215-342-1254"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
+    },
+    {
+     "name": "Mrs Suzie Wohlgelernter",
+     "phones": [
+      "+1 215-920-2400"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
+    },
+    {
+     "from": "Philadelphia",
+     "name": "Bikur Cholim of Philadelphia",
+     "email": "person6@example.test",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
+    },
+    {
+     "name": "Transportation",
+     "phones": [
+      "+1 215-342-1254"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
     }
    ],
-   "confirmedAt": "2026-10-23T12:45:48.554Z",
-   "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    },
-    "transportation": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    }
-   },
    "googleFields": [
     "name",
     "hours",
@@ -4711,51 +4721,10 @@
     "at": "2026-10-23T12:45:48.554Z",
     "from": "Refuah"
    },
-   "food_packages": [
-    {
-     "name": "Mrs. Ungar",
-     "phones": [
-      "+1 215-342-1254"
-     ]
-    }
-   ],
-   "accommodations": [
-    {
-     "name": "Mrs. Ungar",
-     "phones": [
-      "+1 215-342-1254"
-     ]
-    },
-    {
-     "name": "Mrs Suzie Wohlgelernter",
-     "phones": [
-      "+1 215-920-2400"
-     ]
-    }
-   ],
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-10-17T22:57:04.654Z",
-   "transportation": [
-    {
-     "from": "Philadelphia",
-     "name": "Bikur Cholim of Philadelphia",
-     "email": "person6@example.test",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    },
-    {
-     "name": "Transportation",
-     "phones": [
-      "+1 215-342-1254"
-     ]
-    }
-   ],
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:22.258Z",
-    "liaisons": "2026-11-23T19:25:22.258Z",
-    "accommodations": "2026-11-23T19:25:22.258Z",
-    "transportation": "2026-11-23T19:25:22.258Z"
+    "bikur_cholim": "2026-11-23T19:25:22.258Z"
    }
   },
   "status": "approved",
@@ -4766,19 +4735,7 @@
   "state": {
    "confirmedAt": "2026-10-23T12:45:48.554Z",
    "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:22.258Z",
-     "from": "Refuah"
-    },
-    "transportation": {
+    "bikur_cholim": {
      "at": "2026-11-23T19:25:22.258Z",
      "from": "Refuah"
     }
@@ -4796,10 +4753,7 @@
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-10-17T22:57:04.654Z",
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:22.258Z",
-    "liaisons": "2026-11-23T19:25:22.258Z",
-    "accommodations": "2026-11-23T19:25:22.258Z",
-    "transportation": "2026-11-23T19:25:22.258Z"
+    "bikur_cholim": "2026-11-23T19:25:22.258Z"
    }
   }
  },
@@ -7968,46 +7922,65 @@
     "lng": -75.15852129999999
    },
    "photo": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/listing-photo/1787318192079-8a0jpc.jpeg",
-   "pantry": [
-    {
-     "who": "Bikur Cholim of Philadelphia",
-     "name": "1st Floor Of The Foerder Building",
-     "note": "Use ER Entrance On 10th st.",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "placeId": "ChIJqXbxiCjGxokRE5U7zTAv8oo",
-   "liaisons": [
+   "confirmedAt": "2026-10-23T12:45:47.882Z",
+   "sectionFrom": {
+    "bikur_cholim": {
+     "at": "2026-11-23T19:25:22.919Z",
+     "from": "Refuah"
+    }
+   },
+   "bikur_cholim": [
     {
      "who": "Mrs. Schwartz",
      "name": "Bikur Cholim of Philadelphia",
      "phones": [
       "+1 215-805-8668",
       "+1 610-389-1412"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
+    },
+    {
+     "who": "Bikur Cholim of Philadelphia",
+     "name": "1st Floor Of The Foerder Building",
+     "note": "Use ER Entrance On 10th st.",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "pantry"
+    },
+    {
+     "name": "Bikur Cholim of Philadelphia",
+     "note": "Food Packages To Hospitals, Call To Arrange",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "food_packages"
+    },
+    {
+     "web": "https://bikkurcholimphilly.org/hospitality/",
+     "who": "Malky Schwartz",
+     "name": "Bikur Cholim of Philadelphia",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
+    },
+    {
+     "name": "Bikur Cholim of Philadelphia",
+     "note": "Servicing Philadelphia",
+     "email": "person6@example.test",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
     }
    ],
-   "confirmedAt": "2026-10-23T12:45:47.882Z",
-   "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    },
-    "transportation": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    }
-   },
    "googleFields": [
     "name",
     "hours",
@@ -8018,42 +7991,10 @@
     "at": "2026-10-23T12:45:47.882Z",
     "from": "Refuah"
    },
-   "food_packages": [
-    {
-     "name": "Bikur Cholim of Philadelphia",
-     "note": "Food Packages To Hospitals, Call To Arrange",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
-   "accommodations": [
-    {
-     "web": "https://bikkurcholimphilly.org/hospitality/",
-     "who": "Malky Schwartz",
-     "name": "Bikur Cholim of Philadelphia",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:48.267Z",
-   "transportation": [
-    {
-     "name": "Bikur Cholim of Philadelphia",
-     "note": "Servicing Philadelphia",
-     "email": "person6@example.test",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:22.919Z",
-    "liaisons": "2026-11-23T19:25:22.919Z",
-    "accommodations": "2026-11-23T19:25:22.919Z",
-    "transportation": "2026-11-23T19:25:22.919Z"
+    "bikur_cholim": "2026-11-23T19:25:22.919Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:56:55.706Z"
   },
@@ -8065,19 +8006,7 @@
   "state": {
    "confirmedAt": "2026-10-23T12:45:47.882Z",
    "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:22.919Z",
-     "from": "Refuah"
-    },
-    "transportation": {
+    "bikur_cholim": {
      "at": "2026-11-23T19:25:22.919Z",
      "from": "Refuah"
     }
@@ -8095,10 +8024,7 @@
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:48.267Z",
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:22.919Z",
-    "liaisons": "2026-11-23T19:25:22.919Z",
-    "accommodations": "2026-11-23T19:25:22.919Z",
-    "transportation": "2026-11-23T19:25:22.919Z"
+    "bikur_cholim": "2026-11-23T19:25:22.919Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:56:55.706Z"
   }
@@ -12602,28 +12528,36 @@
     }
    },
    "photo": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/listing-photo/1787318192079-8a0jpc.jpeg",
-   "pantry": [
+   "placeId": "ChIJCaZBrIK3xokRJoz23f-_U30",
+   "confirmedAt": "2026-10-23T12:45:47.461Z",
+   "sectionFrom": {
+    "bikur_cholim": {
+     "at": "2026-11-23T19:25:24.195Z",
+     "from": "Refuah"
+    }
+   },
+   "bikur_cholim": [
     {
      "who": "Susan Wohlgelernter/ Dubbie Unger",
      "name": "Bikur Cholim of Philadelphia",
      "note": "Please Send A Request To The Nurses For The Kosher Cart",
      "phones": [
       "+1 225-920-2400"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "pantry"
+    },
+    {
+     "web": "https://bikkurcholimphilly.org/hospitality/",
+     "who": "Malky Schwartz",
+     "name": "Bikur Cholim of Philadelphia",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
     }
    ],
-   "placeId": "ChIJCaZBrIK3xokRJoz23f-_U30",
-   "confirmedAt": "2026-10-23T12:45:47.461Z",
-   "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:24.195Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:24.195Z",
-     "from": "Refuah"
-    }
-   },
    "googleFields": [
     "name",
     "hours",
@@ -12634,21 +12568,10 @@
     "at": "2026-10-23T12:45:47.461Z",
     "from": "Refuah"
    },
-   "accommodations": [
-    {
-     "web": "https://bikkurcholimphilly.org/hospitality/",
-     "who": "Malky Schwartz",
-     "name": "Bikur Cholim of Philadelphia",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:47.830Z",
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:24.195Z",
-    "accommodations": "2026-11-23T19:25:24.195Z"
+    "bikur_cholim": "2026-11-23T19:25:24.195Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:56:51.854Z"
   },
@@ -12660,11 +12583,7 @@
   "state": {
    "confirmedAt": "2026-10-23T12:45:47.461Z",
    "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:24.195Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
+    "bikur_cholim": {
      "at": "2026-11-23T19:25:24.195Z",
      "from": "Refuah"
     }
@@ -12682,8 +12601,7 @@
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:47.830Z",
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:24.195Z",
-    "accommodations": "2026-11-23T19:25:24.195Z"
+    "bikur_cholim": "2026-11-23T19:25:24.195Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:56:51.854Z"
   }
@@ -15195,76 +15113,142 @@
     }
    },
    "photo": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/listing-photo/1787318231528-hdgm4z.jpeg",
-   "pantry": [
-    {
-     "who": "Chai Lifeline NJ/PA",
-     "name": "Main Hospital right off Food Court",
-     "phones": [
-      "+1 732-719-1760"
-     ]
-    },
-    {
-     "who": "Chai Lifeline NJ/PA",
-     "name": "Buerger Center off Main Lobby in the Welcome Center",
-     "phones": [
-      "+1 732-719-1700"
-     ]
-    }
-   ],
    "sukkah": "In the Brodsky Garden between Main Entrance and ER",
    "placeId": "ChIJJ06Wm1vGxokRjdb-dePPNJs",
-   "liaisons": [
+   "confirmedAt": "2026-10-23T12:45:46.976Z",
+   "sectionFrom": {
+    "bikur_cholim": {
+     "at": "2026-11-23T19:25:24.986Z",
+     "from": "Refuah"
+    }
+   },
+   "bikur_cholim": [
     {
      "name": "Mrs. Naomi Gorelick",
      "email": "person7@example.test",
      "phones": [
       "+1 908-770-5145"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
     },
     {
      "name": "Yehoshua Brodsky",
      "email": "person8@example.test",
      "phones": [
       "+1 732-485-5555"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
     },
     {
      "name": "Heshy Horovitz",
      "email": "person9@example.test",
      "phones": [
       "+1 732-810-7700"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
     },
     {
      "name": "Chai Lifeline NJ/PA",
      "phones": [
       "+1 732-719-1700"
-     ]
+     ],
+     "source": "Refuah",
+     "section": "liaisons"
+    },
+    {
+     "who": "Chai Lifeline NJ/PA",
+     "name": "Main Hospital right off Food Court",
+     "phones": [
+      "+1 732-719-1760"
+     ],
+     "source": "Refuah",
+     "section": "pantry"
+    },
+    {
+     "who": "Chai Lifeline NJ/PA",
+     "name": "Buerger Center off Main Lobby in the Welcome Center",
+     "phones": [
+      "+1 732-719-1700"
+     ],
+     "source": "Refuah",
+     "section": "pantry"
+    },
+    {
+     "name": "Chai Lifeline NJ/PA",
+     "phones": [
+      "+1 732-719-1700"
+     ],
+     "source": "Refuah",
+     "section": "food_packages"
+    },
+    {
+     "name": "Bikur Cholim of Philadelphia",
+     "note": "Food Packages To Hospitals, Call To Arrange",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "food_packages"
+    },
+    {
+     "who": "Chai Lifeline NJ/PA",
+     "name": "Chai House",
+     "phones": [
+      "+1 732-719-1760"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
+    },
+    {
+     "web": "https://bikkurcholimphilly.org/hospitality/",
+     "who": "Malky Schwartz",
+     "name": "Bikur Cholim of Philadelphia",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "accommodations"
+    },
+    {
+     "name": "Chai Lifeline NJ/PA",
+     "phones": [
+      "+1 732-806-3029"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
+    },
+    {
+     "from": "Philadelphia",
+     "name": "Bikur Cholim of Philadelphia",
+     "email": "person6@example.test",
+     "phones": [
+      "+1 215-805-8668"
+     ],
+     "source": "Refuah",
+     "section": "transportation"
+    },
+    {
+     "name": "Magazine/Book Gemach",
+     "note": "Jewish reading material in the Hospital",
+     "phones": [
+      "+1 215-742-7350"
+     ],
+     "source": "Refuah",
+     "section": "miscellaneous"
+    },
+    {
+     "name": "Medical Supplies",
+     "note": "Medical equipment available including wheelchairs, walkers, crutches, etc.",
+     "phones": [
+      "+1 215-725-2957"
+     ],
+     "source": "Refuah",
+     "section": "miscellaneous"
     }
    ],
-   "confirmedAt": "2026-10-23T12:45:46.976Z",
-   "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "miscellaneous": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "transportation": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    }
-   },
    "googleFields": [
     "name",
     "hours",
@@ -15275,78 +15259,10 @@
     "at": "2026-10-23T12:45:46.976Z",
     "from": "Refuah"
    },
-   "food_packages": [
-    {
-     "name": "Chai Lifeline NJ/PA",
-     "phones": [
-      "+1 732-719-1700"
-     ]
-    },
-    {
-     "name": "Bikur Cholim of Philadelphia",
-     "note": "Food Packages To Hospitals, Call To Arrange",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
-   "miscellaneous": [
-    {
-     "name": "Magazine/Book Gemach",
-     "note": "Jewish reading material in the Hospital",
-     "phones": [
-      "+1 215-742-7350"
-     ]
-    },
-    {
-     "name": "Medical Supplies",
-     "note": "Medical equipment available including wheelchairs, walkers, crutches, etc.",
-     "phones": [
-      "+1 215-725-2957"
-     ]
-    }
-   ],
-   "accommodations": [
-    {
-     "who": "Chai Lifeline NJ/PA",
-     "name": "Chai House",
-     "phones": [
-      "+1 732-719-1760"
-     ]
-    },
-    {
-     "web": "https://bikkurcholimphilly.org/hospitality/",
-     "who": "Malky Schwartz",
-     "name": "Bikur Cholim of Philadelphia",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:53.409Z",
-   "transportation": [
-    {
-     "name": "Chai Lifeline NJ/PA",
-     "phones": [
-      "+1 732-806-3029"
-     ]
-    },
-    {
-     "from": "Philadelphia",
-     "name": "Bikur Cholim of Philadelphia",
-     "email": "person6@example.test",
-     "phones": [
-      "+1 215-805-8668"
-     ]
-    }
-   ],
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:24.986Z",
-    "liaisons": "2026-11-23T19:25:24.986Z",
-    "miscellaneous": "2026-11-23T19:25:24.986Z",
-    "accommodations": "2026-11-23T19:25:24.986Z",
-    "transportation": "2026-11-23T19:25:24.986Z"
+    "bikur_cholim": "2026-11-23T19:25:24.986Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:57:00.439Z"
   },
@@ -15358,23 +15274,7 @@
   "state": {
    "confirmedAt": "2026-10-23T12:45:46.976Z",
    "sectionFrom": {
-    "pantry": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "liaisons": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "miscellaneous": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "accommodations": {
-     "at": "2026-11-23T19:25:24.986Z",
-     "from": "Refuah"
-    },
-    "transportation": {
+    "bikur_cholim": {
      "at": "2026-11-23T19:25:24.986Z",
      "from": "Refuah"
     }
@@ -15392,11 +15292,7 @@
    "businessStatus": "OPERATIONAL",
    "googleSyncedAt": "2026-08-28T06:48:53.409Z",
    "sectionConfirmed": {
-    "pantry": "2026-11-23T19:25:24.986Z",
-    "liaisons": "2026-11-23T19:25:24.986Z",
-    "miscellaneous": "2026-11-23T19:25:24.986Z",
-    "accommodations": "2026-11-23T19:25:24.986Z",
-    "transportation": "2026-11-23T19:25:24.986Z"
+    "bikur_cholim": "2026-11-23T19:25:24.986Z"
    },
    "googleStatusCheckedAt": "2026-10-17T22:57:00.439Z"
   }

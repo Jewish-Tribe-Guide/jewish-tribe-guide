@@ -14,7 +14,7 @@ import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionS
 import { readSectionSource, type SectionSource } from '@/lib/hoursSections'
 import { boxOf, contactBoxes } from '@/lib/hospitalBoxes'
 import { getCategoryById } from '@/lib/categoryStore'
-import { isBikurCholimField } from '@/lib/categories'
+import { isBikurCholimField, sectionedBikurCholimOf } from '@/lib/categories'
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { boxKeysHolding } from '@/lib/listingView'
 import type { DirectoryResource } from '@/types'
@@ -133,15 +133,18 @@ export async function runRefuahWatch(community: string, url: string, resourceId:
   const row = listing as Row
 
   const category = await getCategoryById(community, row.category)
-  const contacts = (category?.detailFields ?? []).filter(isBikurCholimField)
-  const refuah = refuahFields(record, new Set(contacts.map((f) => f.key)), new Set(contacts.filter((f) => f.entryFrom).map((f) => f.key)))
+  // The one sectioned field, where a page has it: every entry goes there.
+  const one = category ? sectionedBikurCholimOf(category) : null
+  const contacts = one ? [one] : (category?.detailFields ?? []).filter(isBikurCholimField)
+  const refuah = refuahFields(record, new Set(contacts.map((f) => f.key)), new Set(contacts.filter((f) => f.entryFrom).map((f) => f.key)), one?.key)
   const pageHash = createHash('sha256').update(refuahFingerprint(refuah)).digest('hex')
   const details = row.details ?? {}
   const labels = Object.fromEntries(contacts.map((f) => [f.key, f.label]))
   // What came from Refuah: what it matched before, and what it matches now.
-  const had = (last?.refuahHad ?? []).filter((h) => contacts.some((f) => h.startsWith(`${f.key}:`)))
-  const diffs = compareRefuah(details, refuah, labels, had)
-  const refuahHad = refuahHadNow(details, refuah, had)
+  // The sectioned field's are by section ("pantry:…"), all of them its.
+  const had = one ? (last?.refuahHad ?? []) : (last?.refuahHad ?? []).filter((h) => contacts.some((f) => h.startsWith(`${f.key}:`)))
+  const diffs = compareRefuah(details, refuah, labels, had, one?.key)
+  const refuahHad = refuahHadNow(details, refuah, had, one?.key)
   // What it compared, for the Watches tab (watches.ts, WatchCheck).
   const listed = Object.values(refuah).reduce((n, entries) => n + entries.length, 0)
   const check = (queue: WatchCheck['queue']): CheckFound => ({

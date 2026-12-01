@@ -24,6 +24,7 @@ export function changeAnswers({
   rows,
   minyan,
   items,
+  contacts,
 }: {
   /** What differs (diffListing's changed rows), in the listing's order. */
   changed: readonly FieldDiff[]
@@ -34,7 +35,12 @@ export function changeAnswers({
   minyan?: { was: string; now: string } | null
   /** A list of items that only gained some. */
   items?: { added: readonly string[]; removed: readonly string[]; noun: 'dish' | 'item' } | null
+  /** A list of contacts that only gained entries, or only lost them (the
+   *  Refuah watch's, board K2): how many. */
+  contacts?: { added: number; removed: number } | null
 }): ChangeAnswers {
+  if (contacts && contacts.added > 0 && contacts.removed === 0) return contacts.added === 1 ? { yes: 'Add it', no: 'Don’t add it' } : { yes: 'Add them', no: 'Don’t add them' }
+  if (contacts && contacts.removed > 0 && contacts.added === 0) return contacts.removed === 1 ? { yes: 'Take it off', no: 'Keep it' } : { yes: 'Take them off', no: 'Keep them' }
   if (items && items.added.length > 0 && items.removed.length === 0) {
     const one = items.added.length === 1
     return { yes: one ? `Add ${items.added[0]}` : `Add the ${items.added.length} ${items.noun === 'dish' ? 'dishes' : 'items'}`, no: one ? 'Don’t add it' : 'Don’t add them' }

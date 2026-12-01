@@ -530,15 +530,29 @@ old number can still be looked up. When an item is done, move it to
       their keys (`liaisons`, `pantry`, …), so either order works. Not
       run anywhere yet (safe twice locally). Drop that key fallback once
       it has run on live.
-      **Next, drawn** (Dec 1, same canvas, section "A bikur cholim field
-      built from Refuah", boards K1-K3; the user's idea: Refuah decides
-      what's shown, so a kind it adds should show with nothing set):
-      the six fields become one Bikur cholim help field whose sections
-      are Refuah's service types (Who to call first, our words for the
-      known ones, any other title-cased), a new or vanished type is a
-      change on To do like any other, hand-added entries stay, and a
-      migration folds each hospital's six fields and boxes into it.
-      Not built until the user OKs the boards.
+      **One Bikur cholim help field, built** (Dec 1, canvas "A bikur
+      cholim field built from Refuah", boards K1-K3; the user's idea:
+      Refuah decides what's shown, so a kind it adds shows with nothing
+      set). The field is `bikur_cholim` (`BIKUR_CHOLIM_FIELD`, offered
+      ready-made); each entry carries its `section` (Refuah's service
+      type: liaisons → Who to call first, our words for the known kinds,
+      any other title-cased, other → Also last) and `source: "Refuah"`
+      when the watch brought it (`contacts.ts`, `refuahWatch.ts`'s
+      `sectioned` path). A new kind is a new section on To do, marked
+      New (Add it / Don't add it); one Refuah dropped is struck through
+      (Take it off / Keep it); one added by hand says "Not from Refuah ·
+      stays" and is never taken off. The editor shows sections with how
+      many and where from, and Add an entry asks for a section (one can
+      be new). The six-field shape still works for a page that has it.
+      **Migration 131**
+      (`supabase/migrations/20240101000131_one_bikur_cholim_field.sql`)
+      folds each hospital page's six fields and boxes into the one, and
+      each listing's six lists into one (marking Refuah's from the
+      watch's memory, keeping the latest box date). Run on dev, then
+      live, only after this code is live. Safe twice. Not run anywhere
+      yet (verified on the local test database; the seed is in the
+      folded shape). Differs from K3: the editor is one level (section
+      headings with their entries), not section rows that open.
     - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
       Mekor" with a switch on Groceries' Hechsher), not only the whole
       watch per community (`jobOff.ts` today).

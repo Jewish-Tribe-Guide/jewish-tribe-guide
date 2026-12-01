@@ -1,6 +1,6 @@
 import type { CategoryConfig } from './categories'
 import { editorRows } from './editorRows'
-import { readContacts, type ContactEntry } from './contacts'
+import { readContacts, sectionKey, type ContactEntry } from './contacts'
 import { formatPhone } from './validation'
 
 // ── A hospital, as its listing's own boxes (Oct 22) ─────────────────────────
@@ -36,6 +36,9 @@ export type ContactRowMark = 'same' | 'new' | 'changed' | 'gone'
 export type ContactRow = { name: string; sub: string; right: string; was?: string; mark: ContactRowMark }
 
 const loose = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
+/** Who an entry is: its name, and in the one bikur cholim field its
+ *  section too, so the same name under Who to call and Rides is two. */
+const whoOf = (e: ContactEntry) => (e.section ? `${sectionKey(e.section)}:` : '') + loose(e.name)
 const phonesOf = (e: ContactEntry) => (e.phones ?? []).map((p) => formatPhone(p)).join(', ')
 const digits = (e: ContactEntry) => (e.phones ?? []).map((p) => p.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')).sort().join(',')
 /** Where it's from, who, its note, and its email when that isn't on the
@@ -72,7 +75,7 @@ export function contactRows(now: unknown, next: unknown = now): ContactRow[] {
   const b = readContacts(next)
   const used = new Set<number>()
   const rows: ContactRow[] = a.map((e) => {
-    const i = b.findIndex((x, j) => !used.has(j) && loose(x.name) === loose(e.name))
+    const i = b.findIndex((x, j) => !used.has(j) && whoOf(x) === whoOf(e))
     if (i < 0) return { ...rowOf(e), mark: 'gone' }
     used.add(i)
     return rowOf(b[i], e)

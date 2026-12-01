@@ -67,6 +67,12 @@ describe('contactRows', () => {
     expect(boxPill(rows)).toBe('3 updates')
   })
 
+  it('in the one bikur cholim field, the same name under two sections is two rows', () => {
+    const was = [{ name: 'Bikur Cholim of Philadelphia', section: 'liaisons', phones: ['2150000001'] }, { name: 'Bikur Cholim of Philadelphia', section: 'transportation', phones: ['2150000002'] }]
+    const rows = contactRows(was, [was[1], was[0]])
+    expect(rows.map((r) => r.mark)).toEqual(['same', 'same'])
+  })
+
   it('a box of one kind of update says which', () => {
     expect(boxPill(contactRows(RIDES, [...RIDES, { name: 'Lakewood rides' }]))).toBe('1 new')
     expect(boxPill(contactRows(RIDES, RIDES.map((e) => ({ ...e, phones: ['+1 215-555-0000'] }))))).toBe('4 changes')

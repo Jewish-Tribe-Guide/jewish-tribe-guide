@@ -18,8 +18,11 @@ when setting up a page's fields:
    contacts, eruv status, map line (`src/lib/categories.ts`).
 2. **What a field holds**, for two that are a type plus a marker: a
    Choice field marked `holds: "hechsher"` is a hechsher (the kosher and
-   menus watches), and a Contacts field marked `holds: "bikurCholim"` is a
-   bikur cholim section (Refuah's watch). Each watch's switch for one page
+   menus watches), and a Contacts field marked `holds: "bikurCholim"` is
+   bikur cholim help (Refuah's watch). Since Dec 1 that is one field,
+   `bikur_cholim`, whose sections are Refuah's kinds of help, so a kind
+   Refuah adds shows up as a new section on To do (migration 131 folds
+   the old six fields into it). Each watch's switch for one page
    is on the field too (`watchOff`, `src/lib/fieldSources.ts`).
 
 So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
