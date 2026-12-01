@@ -42,7 +42,6 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/lib/ask.ts': [1, 'a question’s “restaurants” finds Food pages: '.concat(PHASE_OUT)],
   'src/lib/questionReader.ts': [1, PHASE_OUT],
   'src/lib/kosherJob.ts': [1, 'the kosher watch covers Food: a Hechsher field (111)'],
-  'src/components/admin/PlaceListing.tsx': [1, 'shul week emails: the Minyanim field (111)'],
   'src/app/api/admin/watches/hospitals/route.ts': [1, 'Refuah: a Bikur cholim field (111)'],
   'src/components/admin/addSources.ts': [1, 'Refuah: a Bikur cholim field (111)'],
   'src/components/admin/listingSource.ts': [1, 'Refuah: a Bikur cholim field (111)'],

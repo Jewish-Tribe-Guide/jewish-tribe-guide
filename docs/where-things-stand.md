@@ -480,10 +480,12 @@ old number can still be looked up. When an item is done, move it to
     some things, and a page made from scratch is always Plain, so a
     self-made restaurant page gets no kosher watch, no "restaurant"
     search words and no "+ Add" Google match. `placeKindReaders.test.ts`
-    lists every reader left (24 files) and fails on a new one. The plan:
+    lists every reader left (23 files) and fails on a new one. The plan:
     - **A behaviour comes with a field type**, never a kind or a name.
-      Shul week emails follow Minyanim (half there), the eruv follows
-      Status and Boundary (done).
+      Week emails follow a Minyanim or Status field (step 2 built,
+      Dec 1: a place's listing in Places offers the email address by
+      its page's fields, `takesWeekEmails`), the eruv follows Status
+      and Boundary (done).
     - **Field types are named for what the information is, not the
       source:** a Hechsher field, not "Keystone"; a Bikur cholim (or
       Hospital services) field for the set of sections Refuah sends, not
