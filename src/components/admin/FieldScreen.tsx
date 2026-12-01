@@ -137,7 +137,7 @@ export function WhatThisIs({ field, partnerOn = false }: { field: CategoryField;
         </p>
         {watchedBy ? (
           <p className="m-0 text-[1.0625rem] leading-[1.55] text-slate-800" data-testid="watched">
-            <strong className="font-semibold text-slate-900">Watched:</strong> {watchedBy}
+            <strong className="font-semibold text-slate-900">Kept current:</strong> {watchedBy}
             {community ? (
               <>
                 {' '}

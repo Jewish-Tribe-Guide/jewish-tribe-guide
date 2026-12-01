@@ -60,3 +60,20 @@ describe('FieldBoxes', () => {
     expect(said!.indexOf('kosherCert')).toBeLessThan(said!.indexOf('hours'))
   })
 })
+
+// Board H4b (Dec 1): every row says where it's kept current from, or Not
+// checked, by its kind; the phone and address too.
+describe('where each row is kept current from', () => {
+  it('says it under each field’s name', () => {
+    const eruvFields: CategoryField[] = [
+      { key: 'status', type: 'eruvStatus', label: 'Status', renderAs: 'row' },
+      { key: 'goes', type: 'textarea', label: 'Where it goes', renderAs: 'row' },
+      { key: 'line', type: 'mapLine', label: 'Boundary', renderAs: 'row' },
+    ]
+    const p: FieldPage = { fields: eruvFields, hasAddress: false, hasPhone: true }
+    const ps: ListingParts = { main: { title: 'Details', fields: ['status', 'goes', 'line'] } }
+    render(<FieldBoxes page={p} boxes={fieldBoxes(p, ps)} parts={ps} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={() => {}} onShowField={() => {}} onRemoveRow={() => {}} />)
+    const lines = screen.getAllByTestId('kept-current').map((e) => `${e.closest('div')?.querySelector('[data-row-name]')?.textContent}: ${e.textContent}`)
+    expect(lines).toEqual(expect.arrayContaining(['Status: From its status page or its emails', 'Where it goes: Not checked', 'Boundary: From its map, each night', 'Phone: From its website, each night']))
+  })
+})

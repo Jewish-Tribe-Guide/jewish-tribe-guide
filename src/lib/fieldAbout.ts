@@ -1,4 +1,5 @@
 import { pickableOptions, type CategoryField, type FieldType } from './categories'
+import { isEmailField } from './contactRead'
 import { partnerRule } from './fieldPartners'
 
 // What a ready-made field is, in a few plain sentences: the first box on its
@@ -164,9 +165,49 @@ function sources(f: CategoryField): string[] | undefined {
   if (f.type === 'hours') return [GOOGLE, SITE]
   if (f.type === 'minyanim') return ['The shul’s website is read every night, once its page is added in Places.', 'Its emails are read as they come in, once they’re signed up for in Places.']
   if (f.type === 'contacts') return ['Refuah’s page is read every night, for hospitals on Refuah.']
+  if (f.type === 'eruvStatus') return ['Its status page is read every 3 hours, and every 15 minutes on Friday afternoon. Its emails are read as they come in.']
+  if (f.type === 'mapLine') return ['Its map is read every night, so a change to its line shows up here.']
   if (f.type === 'url') return [LINK_CHECK]
   return undefined
 }
+
+/** Where a field is kept current from, as one short line on its row in a
+ *  page's Fields (board H4b, Dec 1): by its kind and what reads it, never
+ *  the page's name. `google`: the page has addresses, so its places are
+ *  found on Google. Shorter than the field screen's sentences, and the same
+ *  facts: anything nothing reads is Not checked. */
+export const NOT_CHECKED = 'Not checked'
+export function keptCurrent(f: Pick<CategoryField, 'key' | 'label' | 'type'>, { google }: { google: boolean }): string {
+  const id = idOf(f)
+  const LINK = 'Opened each Sunday to see it still works'
+  if (id === 'select:kosher certification') return 'From the kosher lists, each night'
+  if (id === 'url:kosher certification url') return 'From the kosher lists, or opened each Sunday'
+  if (id === 'tags:main dishes') return 'From its menu, each night'
+  if (id === 'url:website') return google ? 'From Google, or opened each Sunday if Google has none' : LINK
+  switch (f.type) {
+    case 'eruvStatus':
+      return 'From its status page or its emails'
+    case 'mapLine':
+      return 'From its map, each night'
+    case 'minyanim':
+      return 'From its schedule page or its emails'
+    case 'hours':
+      return google ? 'From Google, or its website if Google has none' : 'From its website, each night'
+    case 'contacts':
+      return 'From Refuah, each night'
+    case 'tel':
+      return 'From its website, each night'
+    case 'url':
+      return isEmailField(f) ? 'From its website, each night' : LINK
+    case 'text':
+      return isEmailField(f) ? 'From its website, each night' : NOT_CHECKED
+    default:
+      return NOT_CHECKED
+  }
+}
+
+/** A page's own phone: Google's when the place is on it, else its website's. */
+export const keptCurrentPhone = ({ google }: { google: boolean }) => (google ? 'From Google, or its website if Google has none' : 'From its website, each night')
 
 /** Whole sentences: who reads it, how often, and what a place needs. */
 function watchedBy(f: CategoryField): string | undefined {

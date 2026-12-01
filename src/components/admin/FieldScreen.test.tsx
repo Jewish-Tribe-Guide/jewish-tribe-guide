@@ -131,8 +131,8 @@ describe('FieldScreen — a ready-made field', () => {
   it('says what keeps it up to date on a line of its own, and links to How watches work', () => {
     renderWithProviders(<Screen field={{ key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }} />)
     const line = within(box('What this is')).getByTestId('watched')
-    expect(within(line).getByText('Watched:').tagName).toBe('STRONG')
-    expect(line).toHaveTextContent(/^Watched: Keystone-K’s, Mekor Habracha’s and KCL’s lists are read every night\. How watches work$/)
+    expect(within(line).getByText('Kept current:').tagName).toBe('STRONG')
+    expect(line).toHaveTextContent(/^Kept current: Keystone-K’s, Mekor Habracha’s and KCL’s lists are read every night\. How watches work$/)
     expect(within(line).getByRole('link', { name: 'How watches work' })).toHaveAttribute('href', '/test-community/admin/watches/about')
     // Not run into what the field is.
     expect(line.previousElementSibling).toHaveTextContent(/^Which hechsher/)
