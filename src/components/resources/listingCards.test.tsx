@@ -73,7 +73,7 @@ const hup = makeListing({
 }) as DirectoryResource
 
 // The Eruv page, under an id of its own (not "eruv"), as a community may name it.
-const eruvPage = makeCategory({ id: 'eruv-information', kind: 'listing', label: 'Eruv Information', pluralLabel: 'Eruvim' })
+const eruvPage = makeCategory({ id: 'eruv-information', kind: 'listing', label: 'Eruv Information', pluralLabel: 'Eruvim', detailFields: [{ key: 'status', label: 'Status', type: 'eruvStatus' }] })
 const open = (item: DirectoryResource = hup) =>
   renderWithProviders(<ListingView item={item} category={hospitals} color="#000" path="/test" foot={null} />, { content: { categories: [hospitals, shuls, eruvPage] } })
 /** The parts of the page, top to bottom, by test id. */
@@ -207,6 +207,26 @@ describe('This Shabbos', () => {
     expect(status).toHaveAttribute('href', '/test-community/eruv-information/university-city-eruv-univer')
     expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('From pennocp.org, 2:55 PM · every 15 minutes until candle lighting')
     expect(within(screen.getByTestId('listing-shabbos')).queryByRole('link', { name: 'This week’s status ↗' })).not.toBeInTheDocument()
+  })
+
+  // Nov 30 (tracker 110): matched by the name, never by the word "eruv" in it.
+  const statusOf = (name: string) => ({ ok: true, available: true, timezone: 'America/New_York', candles: 18 * 60 + 12, eruvim: [{ id: 'merion', category: 'eruv-information', name, statusUrl: 'https://merion.example/status', statusDated: false, status: 'up', statusWords: 'Up', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null, line: null }] })
+  const merion: CategoryField = { key: 'eruv', label: 'Eruv', type: 'select', renderAs: 'row', options: [{ value: 'mb', label: 'Merion Boundary' }] }
+  const withMerion = makeCategory({ ...hospitals, detailFields: [...fields.filter((f) => f.key !== 'eruv'), merion] })
+  it('a listing with a Status shows its status whatever it is called', async () => {
+    vi.setSystemTime(new Date('2026-10-09T19:00:00Z')) // Fri 3 PM
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(String(url).startsWith('/api/eruv') ? statusOf('Merion Boundary') : { ok: true, resources: [] }))))
+    renderWithProviders(<ListingView item={{ ...hup, eruv: 'mb' } as DirectoryResource} category={withMerion} color="#000" path="/test" foot={null} />, { content: { categories: [withMerion, shuls, eruvPage] } })
+    expect(await screen.findByTestId('shabbos-eruv-status')).toHaveTextContent('Up for this Shabbos')
+  })
+
+  it('asks for no statuses where no page has a Status field', async () => {
+    vi.setSystemTime(new Date('2026-10-09T19:00:00Z'))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, resources: [] }))))
+    renderWithProviders(<ListingView item={hup} category={hospitals} color="#000" path="/test" foot={null} />, { content: { categories: [hospitals, shuls, { ...eruvPage, detailFields: [] }] } })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('EruvUniversity City Eruv')
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).startsWith('/api/eruv'))).toBe(false)
   })
 
   // Oct 15: it used to link to a status page written into the code, which

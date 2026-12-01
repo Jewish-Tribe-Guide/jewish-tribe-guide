@@ -284,6 +284,9 @@ old number can still be looked up. When an item is done, move it to
        after this PR is live, dev then live, after 124. Not run
        anywhere yet (tried on the local test database: right on the old
        rows, safe twice).
+       A place's This Shabbos line shows the status of the listing its
+       pick-list answer names, matched by name wherever a page has a
+       Status field, no longer only when the answer says "eruv".
        Left: H1/H2.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
