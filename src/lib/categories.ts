@@ -534,6 +534,23 @@ export function bikurCholimFieldsOf(c: Pick<CategoryConfig, 'detailFields'>): Ca
   return (c.detailFields ?? []).filter(isBikurCholimField)
 }
 
+/** The one bikur cholim field (Dec 1, board K3): its sections are Refuah's
+ *  kinds of help, carried on each entry, so a kind Refuah adds is a section
+ *  with nothing to set up. Migration 131 folds the six fields of Oct 6 into
+ *  it; it's what Add a field offers ready-made. */
+export const BIKUR_CHOLIM_FIELD: CategoryField = { key: 'bikur_cholim', label: 'Bikur cholim help', type: 'contacts', holds: 'bikurCholim', entryFrom: true }
+
+/** Whether a field is the one bikur cholim field, sectioned by kind, rather
+ *  than one of the six it replaces (known by their keys). */
+export function isSectionedBikurCholim(f: Pick<CategoryField, 'key' | 'type' | 'holds'>): boolean {
+  return isBikurCholimField(f) && !BIKUR_CHOLIM_KEYS.has(f.key)
+}
+
+/** A page's sectioned bikur cholim field, if it has one. */
+export function sectionedBikurCholimOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
+  return (c.detailFields ?? []).find(isSectionedBikurCholim) ?? null
+}
+
 /** Whether a page is a hospital page: it has a bikur cholim section. */
 export function hasBikurCholim(c: Pick<CategoryConfig, 'detailFields'>): boolean {
   return bikurCholimFieldsOf(c).length > 0

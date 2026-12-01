@@ -1,4 +1,4 @@
-import { readContact, readContacts, contactLine, type ContactEntry } from './contacts'
+import { readContact, readContacts, contactLine, sectionKey, sectionName, type ContactEntry } from './contacts'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Refuah watch (Oct 17): a hospital's details were copied from Refuah's
@@ -27,6 +27,13 @@ import { readContact, readContacts, contactLine, type ContactEntry } from './con
 // every entry it has ever matched to one of Refuah's, by field and name.
 // One it remembers that Refuah no longer has is proposed crossed out, "Not
 // on Refuah"; one it never matched was added by hand, and is kept.
+//
+// Dec 1 (board K1): a hospital page has one "Bikur cholim help" field,
+// whose sections are Refuah's own kinds of help, so a kind Refuah adds
+// ("medical_equipment") is a section the day the watch sees it, with no
+// field for anyone to set up. Each entry says its kind (`section`) and,
+// when the watch put it there, `source: "Refuah"`. The six fields of Oct 6
+// still work the old way until migration 131 has folded them.
 //
 // Pure: no network, no database. refuahRun.ts runs it.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -75,6 +82,12 @@ const FIELD_FOR_TYPE: Record<string, string> = {
 export const LIAISONS_KEY = 'liaisons'
 const OTHER_KEY = 'miscellaneous'
 
+/** The section a kind of Refuah entry is, in the one field: Refuah's own
+ *  kind, its "other" as Also. */
+export function refuahKind(type: string | undefined): string {
+  return sectionKey(String(type ?? '').toLowerCase())
+}
+
 /** One of Refuah's entries as the guide keeps it. Its "info" is a few
  *  "Label: value" lines ("Directions: …", "Organization: …", "Coordinated
  *  By: …", "Web: …", "Servicing: Monsey") and free text, which is the note. */
@@ -104,9 +117,20 @@ export function refuahEntry(p: RefuahPerson, opts: { liaison?: boolean; from?: b
 }
 
 /** A hospital's record, as entries for each of the guide's fields. Only
- *  fields the category has (`keys`); a kind with nowhere to go is left out. */
-export function refuahFields(h: RefuahHospital, keys: ReadonlySet<string>, fromKeys: ReadonlySet<string> = new Set()): Record<string, ContactEntry[]> {
+ *  fields the category has (`keys`); a kind with nowhere to go is left out.
+ *  With `sectioned` (the one bikur cholim field's key), every entry goes in
+ *  it, under its kind. */
+export function refuahFields(h: RefuahHospital, keys: ReadonlySet<string>, fromKeys: ReadonlySet<string> = new Set(), sectioned?: string): Record<string, ContactEntry[]> {
   const out: Record<string, ContactEntry[]> = {}
+  if (sectioned) {
+    if (!keys.has(sectioned)) return out
+    const list: ContactEntry[] = []
+    const put = (e: ContactEntry | null, section: string) => e && list.push({ ...e, section, source: REFUAH_NAME })
+    for (const l of h.liaisons ?? []) put(refuahEntry(l, { liaison: true }), LIAISONS_KEY)
+    for (const s of h.services ?? []) put(refuahEntry(s, { from: fromKeys.has(sectioned) }), refuahKind(s.type))
+    if (list.length) out[sectioned] = list
+    return out
+  }
   const add = (key: string, e: ContactEntry | null) => {
     if (!e || !keys.has(key)) return
     ;(out[key] ??= []).push(e)
@@ -142,21 +166,49 @@ function matchOf(r: ContactEntry, guide: ContactEntry[], taken: Set<number>): nu
   return -1
 }
 
-/** Each of Refuah's entries with the guide's it matches (-1, none). */
-function pairs(ours: ContactEntry[], theirs: readonly ContactEntry[]): { r: ContactEntry; i: number }[] {
+/** Each of Refuah's entries with the guide's it matches (-1, none). In
+ *  the one sectioned field, the same name in the same section first (the
+ *  Bikur Cholim of Philadelphia is under four kinds), then as before. */
+function pairs(ours: ContactEntry[], theirs: readonly ContactEntry[], sectioned = false): { r: ContactEntry; i: number }[] {
   const taken = new Set<number>()
-  return theirs.map((r) => {
-    const i = matchOf(r, ours, taken)
-    if (i >= 0) taken.add(i)
+  const found: number[] = theirs.map(() => -1)
+  if (sectioned)
+    theirs.forEach((r, n) => {
+      const i = ours.findIndex((g, j) => !taken.has(j) && sectionKey(g.section) === sectionKey(r.section) && loose(g.name) === loose(r.name))
+      if (i >= 0) taken.add((found[n] = i))
+    })
+  return theirs.map((r, n) => {
+    let i = found[n]
+    if (i < 0) {
+      i = matchOf(r, ours, taken)
+      if (i >= 0) taken.add(i)
+    }
     return { r, i }
   })
 }
 
+/** How the watch remembers an entry of the one sectioned field: its
+ *  section and name, so "miscellaneous:medicalsupplies" from before the
+ *  fields were folded still names the same entry. */
+const sectionedId = (e: Pick<ContactEntry, 'name' | 'section'>) => refuahEntryId(sectionKey(e.section), e)
+
+/** An entry's line without its section, for a card line that names it. */
+const bareLine = (e: ContactEntry) => contactLine({ ...e, section: undefined, source: undefined })
+
 /** The entries the watch now knows came from Refuah: the guide's that
  *  match one of Refuah's now, Refuah's own (for one put on since), and
  *  those it knew before that the guide still has. */
-export function refuahHadNow(details: Record<string, unknown>, refuah: Record<string, ContactEntry[]>, had: readonly string[] = []): string[] {
+export function refuahHadNow(details: Record<string, unknown>, refuah: Record<string, ContactEntry[]>, had: readonly string[] = [], sectioned?: string): string[] {
   const out = new Set<string>()
+  if (sectioned) {
+    const ours = readContacts(details[sectioned])
+    for (const { r, i } of pairs(ours, refuah[sectioned] ?? [], true)) {
+      out.add(sectionedId(r))
+      if (i >= 0) out.add(sectionedId(ours[i]))
+    }
+    for (const e of ours) if (e.source === REFUAH_NAME || had.includes(sectionedId(e))) out.add(sectionedId(e))
+    return [...out].sort()
+  }
   const keys = new Set([...Object.keys(refuah), ...had.map((h) => h.slice(0, h.indexOf(':')))])
   for (const key of keys) {
     const ours = readContacts(details[key])
@@ -190,7 +242,11 @@ export type FieldDifference = {
  *  entry Refuah has is in the guide with the same phones, email and site,
  *  and none it gave is gone from it. `had`: the entries the watch knows
  *  came from Refuah (refuahHadNow), the only ones it takes off. */
-export function compareRefuah(details: Record<string, unknown>, refuah: Record<string, ContactEntry[]>, labels: Record<string, string> = {}, had: readonly string[] = []): FieldDifference[] {
+export function compareRefuah(details: Record<string, unknown>, refuah: Record<string, ContactEntry[]>, labels: Record<string, string> = {}, had: readonly string[] = [], sectioned?: string): FieldDifference[] {
+  if (sectioned) {
+    const d = compareSectioned(details, refuah[sectioned] ?? [], sectioned, had)
+    return d ? [d] : []
+  }
   const out: FieldDifference[] = []
   const keys = [...new Set([...Object.keys(refuah), ...had.map((h) => h.slice(0, h.indexOf(':')))])]
   for (const key of keys) {
@@ -237,6 +293,57 @@ export function compareRefuah(details: Record<string, unknown>, refuah: Record<s
     out.push({ key, after: readContacts(after.filter(Boolean)), lines, notOnRefuah, gone })
   }
   return out
+}
+
+/** compareRefuah for the one sectioned field: each line is named by its
+ *  section ("+ Medical Equipment: …"); an entry Refuah now has under
+ *  another kind moves; one that came from Refuah (its source, or the
+ *  watch remembers it) and is gone comes off, one added by hand stays. */
+function compareSectioned(details: Record<string, unknown>, theirs: readonly ContactEntry[], key: string, had: readonly string[]): FieldDifference | null {
+  const ours = readContacts(details[key])
+  const after: (ContactEntry | null)[] = ours.map((e) => ({ ...e }))
+  const lines: string[] = []
+  const matched = pairs(ours, theirs, true)
+  const taken = new Set(matched.map((p) => p.i).filter((i) => i >= 0))
+  for (const { r, i } of matched) {
+    if (i < 0) {
+      after.push(r)
+      lines.push(`+ ${sectionName(r.section)}: ${bareLine(r)}`)
+      continue
+    }
+    const g = ours[i]
+    const e = after[i]!
+    const said: string[] = []
+    if (sectionKey(g.section) !== sectionKey(r.section)) {
+      said.push(`${sectionName(g.section)} → ${sectionName(r.section)}`)
+      e.section = r.section
+      e.source = REFUAH_NAME
+    }
+    if (r.phones?.length && !sameSet(phoneSet(r), phoneSet(g))) {
+      said.push(`phone ${(g.phones ?? []).join(', ') || 'none'} → ${r.phones.join(', ')}`)
+      e.phones = r.phones
+    }
+    if (r.email && r.email.toLowerCase() !== (g.email ?? '').toLowerCase()) {
+      said.push(`email ${g.email ?? 'none'} → ${r.email}`)
+      e.email = r.email
+    }
+    if (r.web && !(g.web && sameWeb(g.web, r.web))) {
+      said.push(`website ${g.web ?? 'none'} → ${r.web}`)
+      e.web = r.web
+    }
+    if (said.length) lines.push(`${sectionName(r.section)}, ${g.name}: ${said.join('; ')}`)
+  }
+  const notOnRefuah: string[] = []
+  const gone: string[] = []
+  ours.forEach((g, i) => {
+    if (taken.has(i)) return
+    if (g.source !== REFUAH_NAME && !had.includes(sectionedId(g))) return void notOnRefuah.push(g.name)
+    gone.push(g.name)
+    after[i] = null
+    lines.push(`− ${sectionName(g.section)}: ${g.name} (not on Refuah)`)
+  })
+  if (lines.length === 0) return null
+  return { key, after: readContacts(after.filter(Boolean)), lines, notOnRefuah, gone }
 }
 
 /** The card's note: what Refuah says that the guide doesn't, then what the

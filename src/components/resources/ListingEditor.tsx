@@ -840,7 +840,7 @@ export default function ListingEditor({
     const own = adminInput?.(f, details[f.key], (v) => setDetail(f.key, v))
     if (own) return <div key={f.key}>{own}</div>
     return f.type === 'contacts' ? (
-      <ContactsEditor key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} onStep={stepFor[f.key]} reopen={childAskFor(null, f.key)} place={item.name || draft.name} />
+      <ContactsEditor key={f.key} field={f} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} onStep={stepFor[f.key]} reopen={childAskFor(null, f.key)} place={item.name || draft.name} was={marks ? item[f.key] : undefined} />
     ) : f.type === 'eruvStatus' && !creating && !adminSubmit && !adminSave ? (
       <EruvSayInput key={f.key} itemId={item.id} label={label ?? f.label} labelHidden={labelHidden} initial={item[f.key]} value={details[f.key]} onChange={(v) => setDetail(f.key, v)} />
     ) : f.type === 'mapLine' && !creating && !adminSubmit && !adminSave ? (

@@ -475,6 +475,11 @@ const CONTACT_FIELD_VISIBILITY: Record<keyof ContactEntry, 'shown'> = {
   web: 'shown',
   note: 'shown',
   from: 'shown',
+  // Dec 1, the one bikur cholim field: the kind of help it's under leads
+  // the line ("Rides — …"), and an entry the Refuah watch keeps ends
+  // "· on Refuah" — moving one, or handing it to the watch, is a change.
+  section: 'shown',
+  source: 'shown',
 }
 
 describe('moderation queue — every part of a contact a moderator should see', () => {
@@ -487,6 +492,8 @@ describe('moderation queue — every part of a contact a moderator should see', 
     web: { web: 'chailifeline.org/pa' },
     note: { note: 'Call before coming.' },
     from: { from: 'Boro Park' },
+    section: { section: 'transportation' },
+    source: { source: 'Refuah' },
   }
   for (const key of Object.keys(CONTACT_FIELD_VISIBILITY) as (keyof ContactEntry)[]) {
     it(`surfaces a change to ${key}`, () => {

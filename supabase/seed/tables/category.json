@@ -403,53 +403,11 @@
     "linkInDetails": true
    },
    {
-    "key": "liaisons",
+    "key": "bikur_cholim",
     "type": "contacts",
     "holds": "bikurCholim",
-    "label": "Liaisons",
-    "renderAs": "row",
-    "filterable": false
-   },
-   {
-    "key": "pantry",
-    "type": "contacts",
-    "holds": "bikurCholim",
-    "label": "Pantry",
-    "renderAs": "row",
-    "filterable": false
-   },
-   {
-    "key": "food_packages",
-    "type": "contacts",
-    "holds": "bikurCholim",
-    "label": "Food packages",
-    "renderAs": "row",
-    "filterable": false
-   },
-   {
-    "key": "accommodations",
-    "type": "contacts",
-    "holds": "bikurCholim",
-    "label": "Accommodations",
-    "renderAs": "row",
-    "filterable": false
-   },
-   {
-    "key": "transportation",
-    "type": "contacts",
-    "holds": "bikurCholim",
-    "label": "Transportation",
-    "renderAs": "row",
-    "entryFrom": true,
-    "filterable": false
-   },
-   {
-    "key": "miscellaneous",
-    "type": "contacts",
-    "holds": "bikurCholim",
-    "label": "Miscellaneous",
-    "renderAs": "row",
-    "filterable": false
+    "label": "Bikur cholim help",
+    "entryFrom": true
    },
    {
     "key": "eruv",
@@ -528,39 +486,14 @@
   "listing_parts": {
    "boxes": [
     {
-     "title": "Who to call",
+     "title": "Bikur cholim help",
      "fields": [
-      "liaisons"
-     ]
-    },
-    {
-     "title": "Kosher food",
-     "fields": [
-      "pantry",
-      "food_packages"
-     ]
-    },
-    {
-     "title": "A place to stay",
-     "fields": [
-      "accommodations"
-     ]
-    },
-    {
-     "title": "Rides",
-     "fields": [
-      "transportation"
-     ]
-    },
-    {
-     "title": "Also",
-     "fields": [
-      "miscellaneous"
+      "bikur_cholim"
      ]
     }
    ],
    "shabbos": {
-    "after": 3,
+    "after": 1,
     "fields": [
      "eruv",
      "sukkah"
