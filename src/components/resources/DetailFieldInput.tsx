@@ -215,7 +215,7 @@ export function DetailFieldInput({
           // What was left off the map is the map's, kept through a new address.
           onChange={(e) => onChange(e.target.value ? { ...(line ?? {}), url: e.target.value } : null)}
           onBlur={(e) => e.target.value && onChange({ ...(line ?? {}), url: normalizeUrl(e.target.value) })}
-          placeholder={field.placeholder ?? 'The map file’s address'}
+          placeholder={field.placeholder ?? 'A Google My Maps link, or the map file’s address'}
           className={inputClass}
         />
         {field.help && <p className="text-xs text-muted mt-1">{field.help}</p>}

@@ -711,6 +711,14 @@ old number can still be looked up. When an item is done, move it to
     that field in the editor. It reads when the card opens, not when the
     suggestion arrives. Found by field kinds (Status, Boundary), on any
     page.
+    **H3 BUILT Dec 1** (`AddFromWebsite.tsx`): an admin's Add on a page
+    with no Address field but a website field asks Its name and Its
+    website; Find it reads the site once (status page, map, phone,
+    alerts link, by field kinds) and fills step 3's rows, each saying
+    where it came from. What wasn't found opens first with "We didn't
+    find it on <site>." and its paste box; nothing is added until Add
+    listing. Pages with addresses keep Find the place. Checked on dev
+    against centercityeruv.org (status read Up; no map on the site).
     Status opened loses "Its page dates each week's post" (worked out
     from the post) and keeps Remove Status (every row has one). A link
     row shows its address, not the field's name ("Email alerts").

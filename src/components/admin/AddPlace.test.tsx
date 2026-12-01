@@ -565,4 +565,80 @@ describe('Add a place', () => {
       expect(mockRouter.push).not.toHaveBeenCalled()
     })
   })
+  // Board H3 (Dec 1): a page with no addresses has no Google to find a
+  // place on, so step 2 reads its website. By field kinds, whatever the
+  // page is called.
+  describe('from its website', () => {
+    const boundaries = makeCategory({
+      id: 'boundaries',
+      label: 'Boundaries',
+      hasAddress: false,
+      detailFields: [
+        { key: 'website', label: 'Website', type: 'url' },
+        { key: 'status', label: 'Status', type: 'eruvStatus' },
+        { key: 'boundary', label: 'Boundary', type: 'mapLine' },
+        { key: 'hotline', label: 'Hotline', type: 'tel' },
+      ],
+    })
+    const LINE = { lines: [{ name: 'Main', points: [[40, -75], [40.01, -75], [40.01, -74.99]] }] }
+    const MYMAP = 'https://www.google.com/maps/d/embed?mid=RIV1'
+    const answer = (found: { status?: boolean; map?: boolean }) =>
+      vi.mocked(fetchJson).mockImplementation(async (url) =>
+        String(url).startsWith('/api/admin/watches/eruv')
+          ? {
+              status: found.status ? { url: 'https://riverdaleeruv.org/status', status: 'up', words: 'The eruv is up' } : null,
+              maps: found.map ? [{ url: MYMAP, file: LINE }] : [],
+              site: { url: 'https://riverdaleeruv.org', status: found.status ? 'https://riverdaleeruv.org/status' : null, map: found.map ? MYMAP : null, phone: '(718) 555-0143' },
+            }
+          : {},
+      )
+    const renderSite = () => renderWithProviders(<AddPlace category={boundaries} listings={[]} token="tok" onClose={() => {}} />, { community: { slug: 'philly' } })
+
+    async function findIt(user: ReturnType<typeof userEvent.setup>) {
+      await user.type(screen.getByLabelText('Its name'), 'Riverdale Eruv')
+      await user.type(screen.getByLabelText('Its website'), 'riverdaleeruv.org')
+      await user.click(screen.getByRole('button', { name: 'Find it' }))
+    }
+
+    it('step 2 asks its name and website, with Fill it in yourself, and no Find the place', () => {
+      renderSite()
+      expect(screen.getByText('Step 2 of 3')).toBeInTheDocument()
+      expect(screen.getByLabelText('Its name')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Find the place')).toBeNull()
+      expect(screen.getByRole('button', { name: 'Fill it in yourself' })).toBeInTheDocument()
+    })
+
+    it('Find it fills the rows, each saying where it came from, and adds nothing', async () => {
+      const user = userEvent.setup()
+      answer({ status: true, map: true })
+      renderSite()
+      await findIt(user)
+      expect(await screen.findByText('Step 3 of 3')).toBeInTheDocument()
+      expect(posts()).toEqual([['/api/admin/watches/eruv', { action: 'preview', website: 'https://riverdaleeruv.org', find: ['status', 'map', 'phone'] }]])
+      expect(screen.getByText(/The eruv is up/)).toBeInTheDocument()
+      expect(screen.getByText('From riverdaleeruv.org/status')).toBeInTheDocument()
+      expect(screen.getByText('From the Google map on riverdaleeruv.org')).toBeInTheDocument()
+      expect(screen.getByText('(718) 555-0143')).toBeInTheDocument()
+      expect(screen.getByText('From its website')).toBeInTheDocument()
+      expect(saves().filter(([u]) => u !== '/api/admin/watches/eruv')).toEqual([])
+    })
+
+    it('what it didn’t find opens on its own, saying so', async () => {
+      const user = userEvent.setup()
+      answer({ status: true })
+      renderSite()
+      await findIt(user)
+      expect(await screen.findByText('We didn’t find a map on riverdaleeruv.org.')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('A Google My Maps link, or the map file’s address')).toBeInTheDocument()
+    })
+
+    it('a website that won’t open says why and stays', async () => {
+      const user = userEvent.setup()
+      vi.mocked(fetchJson).mockImplementation(async () => ({ status: null, maps: [], site: { url: 'https://riverdaleeruv.org', error: 'it didn’t answer' } }))
+      renderSite()
+      await findIt(user)
+      expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t open riverdaleeruv.org: it didn’t answer')
+      expect(screen.getByText('Step 2 of 3')).toBeInTheDocument()
+    })
+  })
 })
