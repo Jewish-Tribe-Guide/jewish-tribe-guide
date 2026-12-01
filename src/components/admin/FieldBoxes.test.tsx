@@ -77,3 +77,23 @@ describe('where each row is kept current from', () => {
     expect(lines).toEqual(expect.arrayContaining(['Status: From its status page or its emails', 'Where it goes: Not checked', 'Boundary: From its map, each night', 'Phone: From its website, each night']))
   })
 })
+
+// Dec 1, the user: "you still can't add a field to status and boundary
+// boxes". They're the listing's first and last boxes, fixed in place, but
+// a field can still be added to each, which makes it one of the admin's.
+describe('the Status and Boundary boxes', () => {
+  it('each has its own Add a field', () => {
+    const eruvFields: CategoryField[] = [
+      { key: 'status', type: 'eruvStatus', label: 'Status', renderAs: 'row' },
+      { key: 'goes', type: 'textarea', label: 'Where it goes', renderAs: 'row' },
+      { key: 'line', type: 'mapLine', label: 'Boundary', renderAs: 'row' },
+    ]
+    const p: FieldPage = { fields: eruvFields, hasAddress: false, hasPhone: false }
+    const onAddField = vi.fn()
+    const boxes = fieldBoxes(p, {})
+    render(<FieldBoxes page={p} boxes={boxes} parts={{}} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={onAddField} onShowField={() => {}} onRemoveRow={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add a field to Status' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add a field to Boundary' }))
+    expect(onAddField.mock.calls.map((c) => c[0])).toEqual(['status', 'map'])
+  })
+})

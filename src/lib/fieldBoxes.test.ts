@@ -652,3 +652,27 @@ describe('Status and Map as regular fields (board F8)', () => {
     ])
   })
 })
+
+// Dec 1: adding a field to Status or Boundary makes the box the admin's,
+// and it stays where it was, first and last.
+describe('owning the Status and Boundary boxes', () => {
+  const eruv: FieldPage = {
+    fields: [
+      { key: 'status', type: 'eruvStatus', label: 'Status', renderAs: 'row' },
+      { key: 'goes', type: 'textarea', label: 'Where it goes', renderAs: 'row' },
+      { key: 'line', type: 'mapLine', label: 'Boundary', renderAs: 'row' },
+    ],
+    hasAddress: false,
+    hasPhone: false,
+  }
+  it('keeps each in its place', () => {
+    const shown = fieldBoxes(eruv, {})
+    const s = ownBox({}, shown, 'status', eruv)
+    expect(fieldBoxes(eruv, s.parts).map((b) => b.title)).toEqual(['Status', 'About', 'Boundary'])
+    expect(fieldBoxes(eruv, s.parts)[0].id).toBe(s.id)
+    const m = ownBox(s.parts, fieldBoxes(eruv, s.parts), 'map', eruv)
+    const after = fieldBoxes(eruv, m.parts)
+    expect(after.map((b) => b.title)).toEqual(['Status', 'About', 'Boundary'])
+    expect(after.at(-1)!.id).toBe(m.id)
+  })
+})

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CategoryField } from '@/lib/categories'
-import { boxOf, boxRenames, fieldItems, fieldLine, itemKey, orderProblem, readOrder, rowsOfBox, type FieldBox, type FieldItem, type FieldPage } from '@/lib/fieldBoxes'
+import { boxOf, boxRenames, fieldItems, ownable, fieldLine, itemKey, orderProblem, readOrder, rowsOfBox, type FieldBox, type FieldItem, type FieldPage } from '@/lib/fieldBoxes'
 import type { ListingParts } from '@/lib/listingParts'
 import { keptCurrent, keptCurrentPhone, NOT_CHECKED } from '@/lib/fieldAbout'
 import { partnerOf } from '@/lib/fieldPartners'
@@ -216,7 +216,9 @@ export default function FieldBoxes({
                 Add a field
               </button>
             )
-            if (!box.moves) return <div className="h-1" />
+            // The Status and Boundary boxes stay put but still take a
+            // field, which makes the box the admin's (ownBox).
+            if (!box.moves && !ownable(box, page)) return <div className="h-1" />
             return <div className="flex items-center">{add}</div>
           }
           if ('basic' in item) {
