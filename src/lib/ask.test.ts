@@ -189,12 +189,18 @@ describe('conceptCategories', () => {
     expect(conceptCategories('hotel', categories)).toEqual([])
   })
 
-  // Item 68 (Nov 22): by kind, so "Eateries" at /eats is food.
-  it('finds a category of the kind at any address and under any name', () => {
-    const eats = makeCategory({ id: 'eats', label: 'Place to Eat', pluralLabel: 'Places to Eat', placeKind: 'food' })
-    const medical = makeCategory({ id: 'medical', label: 'Medical Center', pluralLabel: 'Medical Centers', placeKind: 'hospitals' })
+  // Item 68 (Nov 22), tracker 111: by what its places are, so
+  // "Eateries" at /eats is food.
+  it('finds a category by what its places are, at any address and under any name', () => {
+    const eats = makeCategory({ id: 'eats', label: 'Place to Eat', pluralLabel: 'Places to Eat', placesAre: ['food'] })
+    const medical = makeCategory({ id: 'medical', label: 'Medical Center', pluralLabel: 'Medical Centers', placesAre: ['hospital'] })
     expect(conceptCategories('food', [eats, medical])).toEqual(['eats'])
     expect(conceptCategories('hospital', [eats, medical])).toEqual(['medical'])
+  })
+
+  it("never by the category's kind: a page is what its places are", () => {
+    const eats = makeCategory({ id: 'eats', label: 'Place to Eat', pluralLabel: 'Places to Eat', placeKind: 'food' })
+    expect(conceptCategories('food', [eats])).toEqual([])
   })
 })
 

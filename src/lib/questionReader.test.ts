@@ -139,18 +139,34 @@ describe('questionKey — one question, however it’s typed', () => {
 })
 
 describe('readerPlaces — the places a question can name', () => {
-  // Item 68 (Nov 22): by the category's kind, not its address, so another
-  // community's hospitals page needn't be at /hospital.
-  it('knows the hospitals of a hospitals page at any address', () => {
-    const medical = makeCategory({ id: 'medical', placeKind: 'hospitals' })
+  // Item 68 (Nov 22), tracker 111: by what the places are, never the
+  // page's address or kind, so another community's hospitals page needn't
+  // be at /hospital.
+  it('knows the hospitals of a page whose places are hospitals, at any address', () => {
+    const medical = makeCategory({ id: 'medical', placesAre: ['hospital'] })
     const at = readerPlaces([makeListing({ id: 'm1', category: 'medical', name: 'Mount Sinai Hospital', geo: { lat: 40.79, lng: -73.95 } })], 'ues', [medical])
     expect(at.get('msh')?.name).toBe('Mount Sinai Hospital')
+  })
+  it("knows a hospital Google says is one, on any page", () => {
+    const misc = makeCategory({ id: 'misc' })
+    const at = readerPlaces([makeListing({ id: 'm1', category: 'misc', name: 'Mount Sinai Hospital', geo: { lat: 40.79, lng: -73.95 }, googleTypes: ['hospital', 'health'] } as never)], 'ues', [misc])
+    expect(at.get('msh')?.name).toBe('Mount Sinai Hospital')
+  })
+  it('knows the hospitals of a page with bikur cholim fields', () => {
+    const medical = makeCategory({ id: 'medical', detailFields: [{ key: 'liaisons', label: 'Liaisons', type: 'contacts', holds: 'bikurCholim' }] as never })
+    const at = readerPlaces([makeListing({ id: 'm1', category: 'medical', name: 'Mount Sinai Hospital', geo: { lat: 40.79, lng: -73.95 } })], 'ues', [medical])
+    expect(at.get('msh')?.name).toBe('Mount Sinai Hospital')
+  })
+  it("never by the page's kind", () => {
+    const medical = makeCategory({ id: 'medical', placeKind: 'hospitals' })
+    const at = readerPlaces([makeListing({ id: 'm1', category: 'medical', name: 'Mount Sinai Hospital', geo: { lat: 40.79, lng: -73.95 } })], 'ues', [medical])
+    expect(at.get('msh')).toBeUndefined()
   })
   const hospitals = [
     makeListing({ id: 'h1', category: 'hospital', name: 'Hospital of the University of Pennsylvania', geo: { lat: 39.9496, lng: -75.1936 } }),
     makeListing({ id: 'h2', category: 'hospital', name: "Children's Hospital of Philadelphia - Main Building", geo: { lat: 39.948, lng: -75.194 } }),
   ]
-  const places = readerPlaces(hospitals, 'philly', [makeCategory({ id: 'hospital' })])
+  const places = readerPlaces(hospitals, 'philly', [makeCategory({ id: 'hospital', placesAre: ['hospital'] })])
   it('knows a hospital by its name and by the initials people use', () => {
     expect(places.get('hup')?.name).toBe('Hospital of the University of Pennsylvania')
     expect(places.get('chop')?.name).toBe("Children's Hospital of Philadelphia - Main Building")
@@ -172,7 +188,7 @@ describe('answering from a reading — its items, and how far', () => {
     expect(readingItemsOn(listings[0], [])).toEqual([])
   })
 
-  const places = readerPlaces([makeListing({ id: 'h1', category: 'hospital', name: 'Hospital of the University of Pennsylvania', geo: { lat: 39.9496, lng: -75.1936 } })], 'philly', [makeCategory({ id: 'hospital' })])
+  const places = readerPlaces([makeListing({ id: 'h1', category: 'hospital', name: 'Hospital of the University of Pennsylvania', geo: { lat: 39.9496, lng: -75.1936 } })], 'philly', [makeCategory({ id: 'hospital', placesAre: ['hospital'] })])
   const me = { lat: 39.95, lng: -75.17 }
   const reach = (r: Partial<Parameters<typeof readingReach>[0]>, from: typeof me | null = me) => readingReach({ categories: [], ...r }, places, from)
 

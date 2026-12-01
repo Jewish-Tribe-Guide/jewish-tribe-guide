@@ -22,7 +22,6 @@ import { describe, expect, it } from 'vitest'
 const SRC = join(process.cwd(), 'src')
 
 const STORAGE = 'storage: reads or saves the column, decides nothing'
-const PHASE_OUT = 'decides by kind: move to a field or the place (111)'
 const LOOK = 'look and search words: from the place and the admin’s icon (111)'
 
 /** file → how many uses it may have, and why. */
@@ -36,11 +35,6 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/components/admin/MobileTabsEditor.tsx': [1, LOOK],
   'src/components/map/ResourceMap.tsx': [1, LOOK],
   'src/lib/categoryIcons.tsx': [1, LOOK],
-  'src/lib/cardSearch.ts': [2, LOOK],
-  'src/lib/structuredData.ts': [1, LOOK],
-  'src/components/TellUsSheet.tsx': [2, '“+ Add” starts a Google place in a page of its kind: '.concat(PHASE_OUT)],
-  'src/lib/ask.ts': [1, 'a question’s “restaurants” finds Food pages: '.concat(PHASE_OUT)],
-  'src/lib/questionReader.ts': [1, PHASE_OUT],
 }
 
 function sourceFiles(dir: string): string[] {

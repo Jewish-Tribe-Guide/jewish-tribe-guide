@@ -480,7 +480,7 @@ old number can still be looked up. When an item is done, move it to
     some things, and a page made from scratch is always Plain, so a
     self-made restaurant page gets no kosher watch, no "restaurant"
     search words and no "+ Add" Google match. `placeKindReaders.test.ts`
-    lists every reader left (14 files since step 4) and fails on a new one. The plan:
+    lists every reader left (9 files since step 5, all storage or icons) and fails on a new one. The plan:
     - **A behaviour comes with a field type**, never a kind or a name.
       Week emails follow a Minyanim or Status field (step 2 built,
       Dec 1: a place's listing in Places offers the email address by
@@ -530,7 +530,20 @@ old number can still be looked up. When an item is done, move it to
       sync saves Google's types on each place as `googleTypes`, asked
       with the status every night (Basic Data, billed once per request,
       so no extra cost), so every place with a Google id has them the
-      night after it's live, with no backfill. Nothing reads them yet.
+      night after it's live, with no backfill.
+      **Step 5 built** (Dec 1): a page is what at least half of its
+      places Google knows are (`placesAre.ts`: synagogue, hospital,
+      hotel, grocery, food), worked out in the cached category list,
+      never saved. Search's "restaurants" finds a page of restaurants
+      under any name, "+ Add" puts such a page first for a Google pick,
+      the question reader's hospitals are a page of them, a page with
+      bikur cholim fields or a place Google calls one, the home cards'
+      hidden words follow the places, the fields (Status, bikur cholim)
+      or the page's own name, and schema.org takes the place's own
+      Google type first. Until the nightly sync fills `googleTypes`
+      (live only, the first night after deploy), pages are found by
+      their names as before; a Mikvah has no Google type, so always by
+      name. The category list now also expires with any listing save.
       **Migration 126** (`supabase/migrations/20240101000126_google_types_are_site_state.sql`)
       makes it one of the site's own keys, so an edit can't wipe or set
       it. Run it after this is live, dev then live. Not run anywhere yet

@@ -6,6 +6,7 @@ import { inOneStep } from './supabase/inOneStep'
 import { ERUV_WEBSITE_CREATOR, eruvWebsiteUrl } from './eruvWebsite'
 import { readAll } from './readAll'
 import { withAskWords } from './askWordStore'
+import { placesAreByCategory } from './placesAre'
 import { assertUsableSlug, slugify } from './routes'
 import { listCampaignBanners } from './campaignBannerStore'
 import { activeCampaignCategoryIds } from './campaignBanner'
@@ -161,9 +162,11 @@ export async function listCategories(community: string): Promise<CategoryConfig[
   cacheTag(TAGS.categories(community))
   cacheTag(TAGS.campaignBanners(community))
   cacheTag(TAGS.askWords(community))
+  // What a page's places are comes from the places (withPlacesAre).
+  cacheTag(TAGS.resources(community))
   cacheLife('days')
   const [categories, banners] = await Promise.all([
-    listCategoriesUncached(community),
+    listCategoriesUncached(community).then((c) => withPlacesAre(community, c)),
     listCampaignBanners(community),
   ])
   const promoted = activeCampaignCategoryIds(banners, Date.now())
@@ -174,6 +177,31 @@ export async function listCategories(community: string): Promise<CategoryConfig[
     community,
     categories.filter((c) => c.active !== false || promoted.has(c.id)),
   )
+}
+
+/** The categories with what their places are on them (placesAre.ts),
+ *  from Google's types for each approved place. A failed read leaves them
+ *  as they are: search then finds a page by its name alone. Only the
+ *  public list has it; the admin's editor never saves it back. */
+export async function withPlacesAre(community: string, categories: CategoryConfig[]): Promise<CategoryConfig[]> {
+  const { data, error } = await readAll<{ category: string; googleTypes: unknown }>((from, to) =>
+    getAdminClient()
+      .from('resource')
+      .select('category, googleTypes:details->googleTypes')
+      .eq('community_id', community)
+      .eq('status', 'approved')
+      .order('id')
+      .range(from, to),
+  )
+  if (error) {
+    console.error('[places-are]', error.message)
+    return categories
+  }
+  const byCategory = placesAreByCategory(data)
+  return categories.map((c) => {
+    const placesAre = byCategory.get(c.id)
+    return placesAre ? { ...c, placesAre } : c
+  })
 }
 
 export async function getCategoryById(community: string, id: string): Promise<CategoryConfig | null> {

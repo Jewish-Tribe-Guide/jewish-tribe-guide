@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { kindFromGoogleTypes, kindOf } from '@/lib/placeKinds'
+import { placeTypeOf } from '@/lib/placesAre'
 import { addableCategories, areasPageOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
@@ -409,10 +409,12 @@ export function TellUsBody({
       setAdding({ ...start, category })
       setStep('add', addTitle(category))
     } else {
-      // Google's type says what it likely is (tracker 101): that kind comes
-      // first and filled, and the person still picks.
-      const kind = kindFromGoogleTypes(start.place?.types)
-      setAdding({ ...start, category: (kind && addable.find((c) => kindOf(c) === kind)) || addable[0], guessed: !!kind })
+      // Google's type says what it likely is (tracker 101): the page whose
+      // places are that comes first and filled (tracker 111), and the
+      // person still picks.
+      const type = placeTypeOf(start.place?.types)
+      const guess = type ? addable.find((c) => c.placesAre?.includes(type)) : undefined
+      setAdding({ ...start, category: guess ?? addable[0], guessed: !!guess })
       setStep('kind', 'What kind of place?')
     }
   }

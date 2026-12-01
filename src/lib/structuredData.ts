@@ -1,5 +1,5 @@
 import type { CategoryConfig } from './categories'
-import { kindKey, type PlaceKind } from './placeKinds'
+import { placeTypeOf, type PlaceType } from './placesAre'
 import { PHOTO_FIELD_KEY } from './categories'
 import { DAY_KEYS, businessClosure, type DayKey, type StructuredHours } from './hours'
 import { listingSlug } from './listingSlug'
@@ -30,9 +30,20 @@ import type { DirectoryResource } from '@/types'
 
 type JsonLd = Record<string, unknown>
 
-/** schema.org type per category id. Category ids are admin-defined, so anything
- *  not listed here falls back to LocalBusiness — the generic, valid choice for
- *  "a place a person can go" — rather than guessing. */
+/** schema.org type for what a place is (placesAre.ts). A food place is
+ *  bakeries and caterers as well as restaurants, so the parent type. */
+const TYPE_BY_PLACE: Record<PlaceType, string> = {
+  synagogue: 'Synagogue',
+  hospital: 'Hospital',
+  hotel: 'Hotel',
+  grocery: 'GroceryStore',
+  food: 'FoodEstablishment',
+}
+
+/** schema.org type per category id, for a place Google hasn't told us about
+ *  on a page whose places it hasn't either. Category ids are admin-defined,
+ *  so anything not listed here falls back to LocalBusiness — the generic,
+ *  valid choice for "a place a person can go" — rather than guessing. */
 const TYPE_BY_CATEGORY: Record<string, string> = {
   synagogue: 'Synagogue',
   grocery: 'GroceryStore',
@@ -45,8 +56,14 @@ const TYPE_BY_CATEGORY: Record<string, string> = {
   school: 'School',
 }
 
-export function schemaTypeForCategory(category: { id: string; placeKind?: PlaceKind }): string {
-  return TYPE_BY_CATEGORY[kindKey(category)] ?? 'LocalBusiness'
+/** What a place is, by the place first (tracker 111): Google's types for
+ *  it, then what most of its page's places are, then the page's id. */
+export function schemaTypeFor(category: { id: string; placesAre?: PlaceType[] }, item?: { googleTypes?: unknown }): string {
+  const own = placeTypeOf(item?.googleTypes)
+  if (own) return TYPE_BY_PLACE[own]
+  const page = category.placesAre?.[0]
+  if (page) return TYPE_BY_PLACE[page]
+  return TYPE_BY_CATEGORY[category.id] ?? 'LocalBusiness'
 }
 
 const DAY_NAMES: Record<DayKey, string> = {
@@ -127,7 +144,7 @@ export function buildListingJsonLd(args: {
   const specs = businessClosure(item) === 'permanent' ? [] : openingHoursSpecification(item[fieldKey(category, 'hours', 'hours')])
 
   const place: JsonLd = {
-    '@type': schemaTypeForCategory(category),
+    '@type': schemaTypeFor(category, item as { googleTypes?: unknown }),
     '@id': url,
     name: item.name,
     url,

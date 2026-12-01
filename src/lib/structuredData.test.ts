@@ -6,7 +6,7 @@ import {
   buildCategoryJsonLd,
   buildListingJsonLd,
   openingHoursSpecification,
-  schemaTypeForCategory,
+  schemaTypeFor,
 } from './structuredData'
 
 const BASE = 'https://example.com'
@@ -36,7 +36,7 @@ function place(overrides: Record<string, unknown> = {}, category = grocery) {
   return { ld, place: graph[0]!, crumbs: graph[1]!, item }
 }
 
-describe('schemaTypeForCategory', () => {
+describe('schemaTypeFor', () => {
   it.each([
     ['synagogue', 'Synagogue'],
     ['grocery', 'GroceryStore'],
@@ -44,12 +44,25 @@ describe('schemaTypeForCategory', () => {
     ['hotel', 'Hotel'],
     ['cemetery', 'Cemetery'],
   ])('%s -> %s', (id, type) => {
-    expect(schemaTypeForCategory({ id })).toBe(type)
+    expect(schemaTypeFor({ id })).toBe(type)
   })
 
   it('falls back to LocalBusiness for an admin-defined category it does not know', () => {
-    expect(schemaTypeForCategory({ id: 'mikvah' })).toBe('LocalBusiness')
-    expect(schemaTypeForCategory({ id: 'kosher-butchers' })).toBe('LocalBusiness')
+    expect(schemaTypeFor({ id: 'mikvah' })).toBe('LocalBusiness')
+    expect(schemaTypeFor({ id: 'kosher-butchers' })).toBe('LocalBusiness')
+  })
+
+  // Tracker 111: what the place is, from the place.
+  it("follows what Google says the place is, on any page", () => {
+    expect(schemaTypeFor({ id: 'grocery' }, { googleTypes: ['restaurant', 'lodging', 'hotel'] })).toBe('Hotel')
+    expect(schemaTypeFor({ id: 'misc' }, { googleTypes: ['hospital', 'health'] })).toBe('Hospital')
+  })
+  it("else what most of its page's places are, at any address", () => {
+    expect(schemaTypeFor({ id: 'eats', placesAre: ['food'] })).toBe('FoodEstablishment')
+    expect(schemaTypeFor({ id: 'eats', placesAre: ['food'] }, { googleTypes: ['point_of_interest'] })).toBe('FoodEstablishment')
+  })
+  it("never by the page's kind", () => {
+    expect(schemaTypeFor({ id: 'eats', placeKind: 'food' } as { id: string })).toBe('LocalBusiness')
   })
 })
 
