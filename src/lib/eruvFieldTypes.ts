@@ -104,14 +104,14 @@ export function keepStatusSource(stored: unknown, sent: unknown): EruvStatusValu
   return readEruvStatus({ ...source, ...(said && { said }) })
 }
 
-/** An admin's own edit of a status field on Places: whether its page is
- *  dated, and a visitor's word kept or cleared, are the edit's; where it's
- *  read from stays the listing's, changed only through its source line
+/** An admin's own edit of a status field on Places: a visitor's word kept
+ *  or cleared is the edit's; where it's read from (and a page's stored
+ *  "dated" from before Dec 1) stays the listing's, changed only through its source line
  *  (which reads the new page at once and starts its readings afresh). */
 export function adminEruvStatus(stored: unknown, sent: unknown): EruvStatusValue | null {
   const was = readEruvStatus(stored)
   const next = readEruvStatus(sent)
-  return readEruvStatus({ ...(was?.page && { page: was.page }), ...(!was?.page && was?.email && { email: was.email }), ...(was?.page && next?.dated && { dated: true }), ...(next?.said && { said: next.said }) })
+  return readEruvStatus({ ...(was?.page && { page: was.page }), ...(!was?.page && was?.email && { email: was.email }), ...(was?.page && was?.dated && { dated: true }), ...(next?.said && { said: next.said }) })
 }
 
 /** The same for a map field: which parts show, its markers and the

@@ -575,7 +575,7 @@ export default function OpenedPlace({
                   {x.link ? `Its “${x.link}” page` : 'Its home page'}, <PageLink text={shortUrl(x.url)} url={x.url} />, says it’s <strong>{x.status}</strong>
                 </span>
                 {x.words && <span className="text-xs text-slate-500">“{x.words}”</span>}
-                <button type="button" disabled={busy !== null} onClick={() => void run(key, () => eruvSource(x.url, e.statusDated)).then((ok) => ok && setFound(null))} className={`self-start pt-1 ${LINK}`}>
+                <button type="button" disabled={busy !== null} onClick={() => void run(key, () => eruvSource(x.url)).then((ok) => ok && setFound(null))} className={`self-start pt-1 ${LINK}`}>
                   Read its status from here
                 </button>
               </span>

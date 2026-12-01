@@ -78,11 +78,11 @@ export function sourceActions(placeId: string, post: Post) {
 
   /** An eruv's one source for its status (eruvEdit.ts): a page or the
    *  address its emails come from, the other emptied; a page read now. */
-  async function eruvSource(source: string, dated?: boolean) {
+  async function eruvSource(source: string) {
     const problem = sourceProblem('eruv', source)
     if (problem) throw new Error(problem)
     const email = sourceKind(source) === 'email'
-    const edit = email ? { statusEmail: source, statusUrl: '' } : { statusUrl: source, statusEmail: '', ...(dated === undefined ? {} : { statusDated: dated }) }
+    const edit = email ? { statusEmail: source, statusUrl: '' } : { statusUrl: source, statusEmail: '' }
     await post('/api/admin/watches/eruv', { id: placeId, action: 'save', edit })
     if (!email) await post('/api/admin/watches/eruv', { id: placeId, action: 'check' })
   }

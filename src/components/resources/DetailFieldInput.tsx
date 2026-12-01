@@ -567,16 +567,16 @@ function MultiSelectField({
 }
 
 /** Where an eruv's status is read from: one box, its page or the address
- *  its emails come from, as a source is given anywhere else (Places), and
- *  for a page whether it gives a date. */
+ *  its emails come from, as a source is given anywhere else (Places).
+ *  Whether a page dates its post is worked out from the post (board H6). */
 function EruvStatusInput({ id, label, labelClass, help, value, onChange }: { id: string; label: string; labelClass: string; help?: string; value: unknown; onChange: (v: unknown) => void }) {
   const stored = readEruvStatus(value)
   const [typed, setTyped] = useState(stored?.page ?? stored?.email ?? '')
-  const send = (raw: string, dated = stored?.dated) => {
+  const send = (raw: string) => {
     const t = raw.trim()
     if (!t) return onChange(null)
     const email = !/^https?:/i.test(t) ? senderAddress(t) : null
-    onChange(email ? { email } : { page: t, ...(dated && { dated: true }) })
+    onChange(email ? { email } : { page: t })
   }
   return (
     <div>
@@ -600,12 +600,6 @@ function EruvStatusInput({ id, label, labelClass, help, value, onChange }: { id:
         placeholder="Its status page, or the email address its status comes from"
         className={inputClass}
       />
-      {stored?.page && (
-        <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={!!stored.dated} onChange={(e) => send(typed, e.target.checked)} />
-          The page gives a date with it
-        </label>
-      )}
       {help && <p className="text-xs text-muted mt-1">{help}</p>}
     </div>
   )

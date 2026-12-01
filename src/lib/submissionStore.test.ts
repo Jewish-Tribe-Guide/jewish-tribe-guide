@@ -1293,7 +1293,7 @@ describe('approveSubmission: Google-sync field ownership', () => {
   // Tracker 110 (Nov 30): an admin's own Update the listing on Places sets
   // what of the map shows, clears notes, and says whether the page is dated;
   // where each is read from stays the listing's (its source line's Change).
-  it('an admin’s own edit: what shows, cleared notes and Dated are theirs; where it’s read from is not', async () => {
+  it('an admin’s own edit: what shows and cleared notes are theirs; where it’s read from and Dated are not', async () => {
     const note = { at: [39.95, -75.17], text: 'Wire down at 25th', on: '2026-11-30T12:00:00Z' }
     const said = { status: 'down', at: '2026-11-27T20:10:00Z' }
     const sub = baseSubmission({
@@ -1318,7 +1318,7 @@ describe('approveSubmission: Google-sync field ownership', () => {
     await approveSubmission('sub-1', 'philly', 'admin@x.co')
 
     const details = lastCallArg(updateBuilder.update).details
-    expect(details.eruvStatus).toEqual({ page: 'https://cc.example/status', dated: true })
+    expect(details.eruvStatus).toEqual({ page: 'https://cc.example/status' })
     expect(details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Bridge'], hidePoints: true })
   })
 

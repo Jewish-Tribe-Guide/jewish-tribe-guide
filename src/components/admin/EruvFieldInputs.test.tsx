@@ -40,12 +40,13 @@ describe('an eruv’s Map row on Places', () => {
 })
 
 describe('an eruv’s Status row on Places', () => {
-  it('Dated is ticked for a page, and a visitor’s word can be cleared', () => {
+  // Board H6 (Dec 1): whether a page dates its post is worked out from the
+  // post, so there's nothing to tick.
+  it('a page has no Dated to tick, and a visitor’s word can be cleared', () => {
     const onChange = vi.fn()
     const value = { page: 'https://cc.example/status', said: { status: 'down', at: '2026-11-27T20:10:00Z' } }
     render(<EruvStatusAdmin eruv={undefined} now={0} timezone="UTC" value={value} onChange={onChange} />)
-    fireEvent.click(screen.getByLabelText('Its page dates each week’s post'))
-    expect(onChange).toHaveBeenLastCalledWith({ ...value, dated: true })
+    expect(screen.queryByRole('checkbox')).toBeNull()
     expect(screen.getByTestId('eruv-status-said').textContent).toContain('Down, from a visitor')
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
     expect(onChange).toHaveBeenLastCalledWith({ page: value.page, said: undefined })

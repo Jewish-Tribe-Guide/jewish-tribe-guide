@@ -67,8 +67,8 @@ describe('the page’s status and map fields', () => {
 describe('the queue shows every part of them', () => {
   const status = { key: 's', label: 'Status', type: 'eruvStatus' as const }
   const map = { key: 'm', label: 'Map', type: 'mapLine' as const }
-  it('names the page or the email, and the date', () => {
-    expect(fmt({ page: 'https://e.example/s', dated: true }, status)).toBe('https://e.example/s · says it with a date')
+  it('names the page or the email', () => {
+    expect(fmt({ page: 'https://e.example/s', dated: true }, status)).toBe('https://e.example/s')
     expect(fmt({ email: 'a@e.example' }, status)).toBe('Emails from a@e.example')
   })
   it('names what is left off the map', () => {
@@ -114,10 +114,11 @@ describe('a visitor’s note on the map, or a newer map', () => {
 
 describe('an admin’s own edit on Places (tracker 110)', () => {
   const said = { status: 'up' as const, at: '2026-11-27T20:10:00Z' }
-  it('a status: Dated and the visitor’s word are the edit’s; its page or email stays', () => {
-    expect(adminEruvStatus({ page: 'https://a.example', said }, { page: 'https://b.example', dated: true })).toEqual({ page: 'https://a.example', dated: true })
-    expect(adminEruvStatus({ page: 'https://a.example', dated: true }, { page: 'https://a.example', said })).toEqual({ page: 'https://a.example', said })
-    // Only a page is dated.
+  // Dated is worked out from the post (board H6, Dec 1): an edit can't set
+  // it, and doesn't clear one stored before.
+  it('a status: the visitor’s word is the edit’s; its page or email, and Dated, stay', () => {
+    expect(adminEruvStatus({ page: 'https://a.example', said }, { page: 'https://b.example', dated: true })).toEqual({ page: 'https://a.example' })
+    expect(adminEruvStatus({ page: 'https://a.example', dated: true }, { page: 'https://a.example', said })).toEqual({ page: 'https://a.example', dated: true, said })
     expect(adminEruvStatus({ email: 'e@x.co' }, { email: 'e@x.co', dated: true })).toEqual({ email: 'e@x.co' })
   })
   it('a map: what shows and its notes are the edit’s; its address stays', () => {

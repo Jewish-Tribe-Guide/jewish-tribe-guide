@@ -57,8 +57,7 @@ export type FootLink = { text: string; url: string | null }
 export type Foot = { lead: string; links: FootLink[]; when: string | null; mail?: boolean; change?: Change; stop?: Stop }
 
 type Row = { name: string; sub?: string; right?: string }
-/** `dated`: an eruv's status page, and whether it dates each week's post. */
-export type OpenedBox = { key: string; title: string; foot: Foot; dated?: { id: string; on: boolean } } & (
+export type OpenedBox = { key: string; title: string; foot: Foot } & (
   | { kind: 'usual'; rows: ProposalRow[] }
   | { kind: 'week'; week: WeekProposal }
   | { kind: 'section'; section: ListedSection }
@@ -373,7 +372,7 @@ export function openedPlace(id: string, jobs: Jobs, now: number): Opened {
       const foot: Foot = eruv.statusUrl
         ? { lead: 'Same as', links: [{ text: 'its status page', url: eruv.statusUrl }], when: read(eruv.statusCheckedAt), change: { kind: 'eruv-status', id }, stop: stopStatus }
         : { lead: 'Same as', links: [{ text: `its emails, from ${eruv.statusEmail ?? ''}`, url: null }], when: read(eruv.statusCheckedAt), mail: true, change: { kind: 'eruv-status', id }, stop: stopStatus }
-      boxes.push({ key: 'eruv', kind: 'rows', title: 'Status', groups: [{ head: '', rows: [{ name: 'Status', right: pill.text, sub: eruv.statusWords ?? undefined }] }], foot, ...(eruv.statusUrl ? { dated: { id, on: eruv.statusDated } } : {}) })
+      boxes.push({ key: 'eruv', kind: 'rows', title: 'Status', groups: [{ head: '', rows: [{ name: 'Status', right: pill.text, sub: eruv.statusWords ?? undefined }] }], foot })
     }
     const details = detailsRows(eruv)
     if (details.length) {

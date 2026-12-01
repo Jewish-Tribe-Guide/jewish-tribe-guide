@@ -19,8 +19,8 @@ import { editorFieldLabel } from '@/components/resources/editorParts'
 
 const CLEAR = 'cursor-pointer text-[0.8125rem] font-semibold text-primary hover:underline'
 
-/** Status: what it says now, whether its page dates each week's post, and
- *  a visitor's approved word (board G2), which an admin can take back. */
+/** Status: what it says now (whether its page dates each week's post is
+ *  worked out from the post, board H6), and a visitor's approved word (board G2), which an admin can take back. */
 export function EruvStatusAdmin({ eruv, now, timezone, value, onChange }: { eruv: AdminEruv | undefined; now: number; timezone: string; value: unknown; onChange: (v: unknown) => void }): ReactNode {
   const v = readEruvStatus(value)
   const pill = eruv ? statusPill(eruv, new Date(now), timezone) : null
@@ -31,12 +31,6 @@ export function EruvStatusAdmin({ eruv, now, timezone, value, onChange }: { eruv
           <Pill tone={pill.tone}>{pill.text}</Pill>
           {eruv.statusWords && <p className="m-0 text-sm text-slate-700">{eruv.statusWords}</p>}
         </div>
-      )}
-      {v?.page && (
-        <label className="flex items-center gap-2 text-[0.8125rem] text-slate-700">
-          <input type="checkbox" checked={!!v.dated} onChange={(e) => onChange({ ...v, dated: e.target.checked || undefined })} />
-          Its page dates each week’s post
-        </label>
       )}
       {v?.said && (
         <p className="m-0 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-slate-600" data-testid="eruv-status-said">

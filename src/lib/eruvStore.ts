@@ -54,6 +54,11 @@ type StatusRead = {
    *  word stands until the eruv posts something new (board G2). Absent on
    *  reads from before Nov 30, until the post changes. */
   since?: string | null
+  /** A read once found a date on its post (Dec 1, board H6): from then on
+   *  an old date means not posted yet this week. Worked out from the post,
+   *  never asked of an admin. Cleared with the readings when the page
+   *  changes. */
+  dated?: boolean
 }
 /** What the watches last read of a map line field. */
 type LineRead = {
@@ -212,7 +217,7 @@ function fromListing(f: Found): Eruv {
     name: f.row.name,
     hotline: f.keys.hotline ? str(d[f.keys.hotline]) : null,
     statusUrl: status?.page ?? null,
-    statusDated: !!status?.dated,
+    statusDated: !!status?.page && (!!status.dated || !!sRead.dated),
     status: sRead.status ?? null,
     statusWords: sRead.words ?? null,
     statusPostedOn: sRead.postedOn ?? null,
@@ -350,6 +355,7 @@ const statusChange = (read: StatusWrite) => (r: StatusRead): StatusRead =>
         status: read.status,
         words: read.words,
         postedOn: read.postedOn,
+        ...(read.postedOn && { dated: true }),
         checkedAt: read.at,
         error: null,
         since: r.status === read.status && (r.words ?? null) === read.words && (r.postedOn ?? null) === read.postedOn ? (r.since ?? null) : read.at,
@@ -424,7 +430,7 @@ export function editedDetails(before: Details, keys: Keys, edit: EruvEdit): Deta
     const was = readEruvStatus(before[keys.status])
     const page = 'statusUrl' in edit ? edit.statusUrl : was?.page
     const email = 'statusEmail' in edit ? edit.statusEmail : was?.email
-    const dated = 'statusDated' in edit ? edit.statusDated : was?.dated
+    const dated = 'statusDated' in edit ? edit.statusDated : page === was?.page ? was?.dated : undefined
     const value: EruvStatusValue = { ...(page && { page }), ...(!page && email && { email }), ...(page && dated && { dated: true }), ...(was?.said && { said: was.said }) }
     if (value.page || value.email || value.said) next[keys.status] = value
     else delete next[keys.status]

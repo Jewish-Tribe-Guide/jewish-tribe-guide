@@ -832,21 +832,8 @@ describe('an eruv', () => {
     expect(screen.getByTestId('row-source')).toHaveTextContent(`from its status page · last ${day(at)}`)
     expect(screen.getByTestId('editor-open-field:eruvStatus')).not.toHaveTextContent('Sign up')
     expect(within(screen.getByTestId('row-source')).queryByRole('button', { name: /^Read\b/ })).toBeNull()
-    // Dated is the admin's, saved with Update the listing.
-    const patched = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json' } }))
-    vi.stubGlobal('fetch', patched)
-    try {
-      await user.click(screen.getByRole('checkbox', { name: 'Its page dates each week’s post' }))
-      await user.click(screen.getByRole('button', { name: 'Done' }))
-      await user.click(screen.getByRole('button', { name: 'Update the listing' }))
-      await waitFor(() => expect(patched).toHaveBeenCalled())
-      const [url, init] = patched.mock.calls[0]
-      expect(String(url)).toContain('/api/admin/listings/lm')
-      expect(init?.method).toBe('PATCH')
-      expect(JSON.parse(String(init?.body)).payload.details.eruvStatus).toEqual({ page: 'https://lowermerioneruv.org/status', dated: true })
-    } finally {
-      vi.unstubAllGlobals()
-    }
+    // Board H6 (Dec 1): no Dated to tick; it's worked out from the post.
+    expect(within(screen.getByTestId('editor-open-field:eruvStatus')).queryByRole('checkbox')).toBeNull()
   })
 
   it('a sender who wrote in is linked from its Status row', async () => {
@@ -912,7 +899,7 @@ describe('an eruv', () => {
     posts.length = 0
     await user.click(within(open).getByRole('button', { name: 'Read its status from here' }))
     expect(posts).toEqual([
-      ['/api/admin/watches/eruv', { id: 'ne', action: 'save', edit: { statusUrl: 'https://neeruv.org/status', statusEmail: '', statusDated: false } }],
+      ['/api/admin/watches/eruv', { id: 'ne', action: 'save', edit: { statusUrl: 'https://neeruv.org/status', statusEmail: '' } }],
       ['/api/admin/watches/eruv', { id: 'ne', action: 'check' }],
     ])
 
