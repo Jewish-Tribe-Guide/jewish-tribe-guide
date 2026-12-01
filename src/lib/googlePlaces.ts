@@ -39,6 +39,11 @@ export type PlaceSync = {
   businessStatus: BusinessStatus | null
   /** Google's editorial summary (short human-readable description). */
   description: string | null
+  /** What Google says the place is (`synagogue`, `restaurant`,
+   *  `grocery_store`…), most specific first. Saved on the place as
+   *  `googleTypes`, so what a place is comes from the place, not from the
+   *  page it's on (tracker 111). */
+  types: string[] | null
 }
 
 function serverKey(): string | null {
@@ -280,21 +285,24 @@ type GooglePlaceResult = {
   opening_hours?: GoogleOpeningHours
   editorial_summary?: { overview?: string }
   website?: string
+  types?: string[]
 }
 
 /** Google's fields for a full refresh, and for only asking whether the
  *  place is still open for business. Phone, hours and website are billed
  *  as "Contact Data" and the description as "Atmosphere Data"; the status
- *  is Basic Data, which costs nothing extra. Asking for the contact fields
+ *  is Basic Data, which costs nothing extra, and so are the types (what
+ *  the place is): Basic is billed once per request, however many of its
+ *  fields are asked, and the status already asks for it. Asking for the contact fields
  *  every night for every listing cost about $8 a month (Sep 2026 billing
  *  report); asking for them once a week is under the free allowance. */
-const FULL_FIELDS = 'name,business_status,formatted_phone_number,formatted_address,opening_hours,editorial_summary,website'
-const STATUS_FIELDS = 'business_status'
+const FULL_FIELDS = 'name,business_status,types,formatted_phone_number,formatted_address,opening_hours,editorial_summary,website'
+const STATUS_FIELDS = 'business_status,types'
 
 /**
  * Fetches current hours/phone/address/website/status for a known place id,
- * or with `statusOnly` only whether it's still open for business (every
- * other field null). Returns null on any failure (network, bad status,
+ * or with `statusOnly` only whether it's still open for business and what
+ * it is (every other field null). Returns null on any failure (network, bad status,
  * place id gone) so the caller can skip the listing and leave its existing
  * data untouched. Server-side only.
  */
@@ -319,6 +327,7 @@ export async function fetchPlaceSync(placeId: string, { statusOnly = false }: { 
       website: r.website ?? null,
       businessStatus: normalizeBusinessStatus(r.business_status),
       description: r.editorial_summary?.overview ?? null,
+      types: Array.isArray(r.types) && r.types.length ? r.types.filter((t) => typeof t === 'string') : null,
     }
   } catch {
     return null

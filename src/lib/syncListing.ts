@@ -152,6 +152,9 @@ export async function syncOneListing(row: SyncedRow, { statusOnly = false }: { s
     }
     details.businessStatus = sync.businessStatus
   }
+  // What Google says the place is, refreshed like the status on every
+  // ask: Google's own, with nothing curated to protect (tracker 111).
+  if (sync.types) details.googleTypes = sync.types
   // Everything else is written only where Google owns the field: one it
   // filled itself, or one still empty. See syncMayWrite in googlePlaces.ts.
   const wrote: OwnableSyncField[] = []

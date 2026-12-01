@@ -471,8 +471,11 @@ old number can still be looked up. When an item is done, move it to
 
 111. **Fields drive everything; a category is only a list of fields**
     (the user, Dec 1: "a category isn't real. So food is food because of
-    the fields it has"). Agreed as the direction, not for now: build it
-    when a second community's admin starts making their own pages. Today
+    the fields it has"). Building it now (Dec 1), as the code side of
+    86's second-city rehearsal, in this order: Google's types on each
+    place, week emails on Minyanim, a Hechsher field type, a Bikur
+    cholim field type, search on place types, drawings for per-field
+    on/off and the icon pick, then drop the column. Today
     a category's hidden kind (`placeKinds.ts`, ~15 readers) still decides
     some things, and a page made from scratch is always Plain, so a
     self-made restaurant page gets no kosher watch, no "restaurant"
@@ -492,8 +495,16 @@ old number can still be looked up. When an item is done, move it to
       watch per community (`jobOff.ts` today).
     - **What a place is comes from the place** (Google's types, a source
       like Keystone saying "grocery"), for search words, "+ Add" and
-      schema.org. Not checked yet whether we keep Google's types on each
-      listing. The icon is the admin's pick; a copy brings its own.
+      schema.org. The icon is the admin's pick; a copy brings its own.
+      **Step 1 built** (Dec 1, `claude/drop-eruv-table`): the Google
+      sync saves Google's types on each place as `googleTypes`, asked
+      with the status every night (Basic Data, billed once per request,
+      so no extra cost), so every place with a Google id has them the
+      night after it's live, with no backfill. Nothing reads them yet.
+      **Migration 126** (`supabase/migrations/20240101000126_google_types_are_site_state.sql`)
+      makes it one of the site's own keys, so an edit can't wipe or set
+      it. Run it after this is live, dev then live. Not run anywhere yet
+      (safe twice on the local test database).
     - **Three kinds of watch** to keep in mind: checkers (keep fields we
       chose current: hours, shul times, eruv status); lists (bring new
       places and their facts: Keystone, Mekor); and one whose shape our
