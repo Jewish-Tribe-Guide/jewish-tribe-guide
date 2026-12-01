@@ -722,7 +722,14 @@ old number can still be looked up. When an item is done, move it to
     Status opened loses "Its page dates each week's post" (worked out
     from the post) and keeps Remove Status (every row has one). A link
     row shows its address, not the field's name ("Email alerts").
-    Drawn only, waiting on the user's OK.
+    **All of H3–H6 BUILT Dec 1**, Status and Boundary taking Add a field
+    included. Two differences from the boards, left for the user: the
+    queue reads a new place when its card opens ("Reading its
+    website…"), not when it arrives; and H5's storage move (sources as
+    `watch` rows) wasn't made, since the rows show the answer from what
+    the fields hold today, so no migration. Locally every row says Not
+    checked because the seed has every job off; on dev and live, where
+    the eruv job runs, Status shows "Its status page" with when.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any
