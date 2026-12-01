@@ -8,7 +8,7 @@ import {
 } from '@/lib/siteSettings'
 import { CategoryGlyph, hasCategoryIcon } from '@/lib/categoryIcons'
 import { useCategoriesIfAny } from '@/lib/contentContext'
-import { kindKeyById } from '@/lib/placeKinds'
+import { glyphKeyById } from '@/lib/pageIcon'
 import { builtInTabIcon } from '../MobileTabBar'
 import { useCardOptions } from './useCardOptions'
 import DragList, { AddMenu, InnerRow, ListCard, OrderRow } from './DragList'
@@ -128,7 +128,7 @@ export default function MobileTabsEditor({
               icon={
                 Icon ? (
                   <Icon className="h-[22px] w-[22px]" />
-                ) : hasCategoryIcon(kindKeyById(tab.target, categories)) ? (
+                ) : hasCategoryIcon(glyphKeyById(tab.target, categories)) ? (
                   <CategoryGlyph categoryId={tab.target} icon="" className="h-[22px] w-[22px]" />
                 ) : undefined
               }

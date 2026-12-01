@@ -22,7 +22,6 @@ import { describe, expect, it } from 'vitest'
 const SRC = join(process.cwd(), 'src')
 
 const STORAGE = 'storage: reads or saves the column, decides nothing'
-const LOOK = 'look and search words: from the place and the admin’s icon (111)'
 
 /** file → how many uses it may have, and why. */
 const ALLOWED: Record<string, [number, string]> = {
@@ -31,10 +30,7 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/components/admin/categoryEditorLogic.ts': [1, STORAGE],
   'src/components/admin/useCategorySaveWorkflow.ts': [2, STORAGE],
   'src/lib/categoryStore.ts': [5, STORAGE],
-  'src/components/MobileTabBar.tsx': [1, LOOK],
-  'src/components/admin/MobileTabsEditor.tsx': [1, LOOK],
-  'src/components/map/ResourceMap.tsx': [1, LOOK],
-  'src/lib/categoryIcons.tsx': [1, LOOK],
+  'src/lib/pageIcon.ts': [1, 'a page with no icon picked yet draws its kind’s (J3)'],
 }
 
 function sourceFiles(dir: string): string[] {

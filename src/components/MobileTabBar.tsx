@@ -8,7 +8,7 @@ import { CategoryGlyph, hasCategoryIcon } from '@/lib/categoryIcons'
 import { useYouDot } from '@/lib/useYouDot'
 import { YouDot } from './YouDot'
 import { useCategoriesIfAny } from '@/lib/contentContext'
-import { kindKeyById } from '@/lib/placeKinds'
+import { glyphKeyById } from '@/lib/pageIcon'
 import { backSpent, cameBack } from '@/lib/cameBack'
 
 // The tab each category page was first opened from, so coming back to it
@@ -120,7 +120,7 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
         // dims/tints it correctly, same as the built-in SVGs; grayscale-ing
         // an already-monochrome currentColor icon would just wash out its
         // active-state color for nothing.
-        const hasLineIcon = !builtIn && hasCategoryIcon(kindKeyById(tab.target, categories))
+        const hasLineIcon = !builtIn && hasCategoryIcon(glyphKeyById(tab.target, categories))
 
         return (
           <button

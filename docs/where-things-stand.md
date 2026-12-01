@@ -554,6 +554,16 @@ old number can still be looked up. When an item is done, move it to
       field's screen opens (`useJobsOff`), and switching Delivery
       Details' WhatsApp group off no longer slides its screen onto the
       next field (the open screen was a position in the list).
+      **J3 built** (Dec 1): Basics is Name, then an Icon row, then
+      Banner photo; the Icon row opens `?icon=1` (`IconPick.tsx`), the
+      14 line icons with their names, four across on a phone and five on
+      a computer, the current one ringed; a tap picks and goes back, and
+      the Save bar saves it. The pick is the page's `icon` (no
+      migration; `pageIcon.ts`). Every icon reads the pick first, then
+      the kind, so Philly's pages, whose `icon` still holds the old
+      emoji, look as before. A ready-made page brings its icon. Four
+      `placeKinds` readers went (the tab bar, its editor, the map, the
+      glyph), leaving `pageIcon.ts`'s one fallback for step 7.
     - **What a place is comes from the place** (Google's types, a source
       like Keystone saying "grocery"), for search words, "+ Add" and
       schema.org. The icon is the admin's pick; a copy brings its own.

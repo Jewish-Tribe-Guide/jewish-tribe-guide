@@ -1,3 +1,4 @@
+import { glyphKeyOf } from './pageIcon'
 import { PHOTO_FIELD_KEY, holdsListings, type CategoryConfig, type CategoryField, type FieldType } from './categories'
 import { comesWithParent, partnerOf } from './fieldPartners'
 
@@ -122,6 +123,9 @@ export function readyMadePages(everywhere: PageEverywhere[], own: CategoryConfig
 export function pageToCopy(c: CategoryConfig): CategoryConfig {
   return {
     ...c,
+    // Its icon comes with it, picked, so the copy draws it whatever its own
+    // kind (board J3).
+    icon: glyphKeyOf(c),
     detailFields: c.detailFields.map((f) => ({ ...f })),
     active: true,
     cardImageUrl: null,
