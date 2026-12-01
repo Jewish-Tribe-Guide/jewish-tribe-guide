@@ -316,7 +316,7 @@ old number can still be looked up. When an item is done, move it to
        a flag with no reader. The starter pack still names the Eruv page
        by Philly's id, as it does every page in the pack (by design: it
        copies the default community's pages), so that isn't an eruv rule.
-       Left: H1/H2, redrawn Dec 1 as H3/H4 for any page (below, under
+       Left: H1/H2, redrawn Dec 1 as H3/H4 (H4b) for any page (below, under
        the watches note), waiting on the user's OK.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
@@ -681,8 +681,11 @@ old number can still be looked up. When an item is done, move it to
     place; found rows filled on today's step-3 form, each naming its
     source; Places rows say in a sentence what we read and when) and H4
     (every page's Fields rows say where each is kept current from, or
-    "Not checked"; the kind moves to the field's screen; "Watched:"
-    becomes "Kept current:"). H1/H2 stay on the canvas to compare.
+    "Not checked"). H4 misdrew today's page (kind labels, Boundary under
+    Where it goes), so H4b redraws it from the real computer page: one
+    line under each row's name, a short form of the field screen's
+    "Watched:" (which keeps its word), and Hotline and Email alerts gain
+    a "Watched:" line they lack today. H1/H2 and H4 stay to compare.
     Drawn only, waiting on the user's OK.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
