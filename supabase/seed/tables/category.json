@@ -919,6 +919,7 @@
    {
     "key": "kosherCert",
     "type": "select",
+    "holds": "hechsher",
     "label": "Kosher Certification",
     "caveat": {
      "flagField": "kosherPartial",

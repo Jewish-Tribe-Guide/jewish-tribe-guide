@@ -173,6 +173,7 @@ export const CATEGORY_TEMPLATES: CategoryTemplate[] = [
         key: 'kosherCert',
         type: 'select',
         label: 'Kosher Certification',
+        holds: 'hechsher',
         options: [
           { label: 'OU', value: 'OU' },
           { label: 'Star-K', value: 'Star-K' },

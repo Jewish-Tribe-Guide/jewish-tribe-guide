@@ -480,7 +480,7 @@ old number can still be looked up. When an item is done, move it to
     some things, and a page made from scratch is always Plain, so a
     self-made restaurant page gets no kosher watch, no "restaurant"
     search words and no "+ Add" Google match. `placeKindReaders.test.ts`
-    lists every reader left (23 files) and fails on a new one. The plan:
+    lists every reader left (22 files) and fails on a new one. The plan:
     - **A behaviour comes with a field type**, never a kind or a name.
       Week emails follow a Minyanim or Status field (step 2 built,
       Dec 1: a place's listing in Places offers the email address by
@@ -492,6 +492,20 @@ old number can still be looked up. When an item is done, move it to
       "Refuah". Sources attach to the type, so a second city's agency
       fills the same field. The kosher watch covers the pages with a
       Hechsher field (no kind; groceries in or out by having it).
+      **Step 3 built** (Dec 1): a Hechsher field is a Choice field
+      marked `holds: "hechsher"` (a hechsher is a list of choices, so
+      filters, the diff and the editor keep working as they are). The
+      ready-made Kosher Certification carries it, the kosher and menus
+      watches cover any page with one (`hechsherFieldOf`), and a renamed
+      one keeps its editable choices, "is everything kosher" and its
+      certificate link. **Migration 127**
+      (`supabase/migrations/20240101000127_hechsher_field.sql`) marks
+      the copies pages already have; until it runs, the code knows
+      Philly's by its key `kosherCert` (`isHechsherField`), so either
+      order works. Not run anywhere yet (safe twice on the local test
+      database). Once it has run on live, drop
+      that key fallback. New places from the kosher lists still go to
+      the `restaurant` page (the To do item below).
     - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
       Mekor" with a switch on Groceries' Hechsher), not only the whole
       watch per community (`jobOff.ts` today).

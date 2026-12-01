@@ -1,4 +1,4 @@
-import { pickableOptions, type CategoryField, type FieldType } from './categories'
+import { isHechsherField, pickableOptions, type CategoryField, type FieldType } from './categories'
 import { isEmailField } from './contactRead'
 import { partnerRule } from './fieldPartners'
 
@@ -27,7 +27,11 @@ export type FieldAbout = {
 }
 
 const norm = (s: string) => s.trim().toLowerCase()
-const idOf = (f: Pick<CategoryField, 'label' | 'type'>) => `${f.type === 'textarea' ? 'text' : f.type}:${norm(f.label)}`
+type Named = Pick<CategoryField, 'label' | 'type'> & Partial<Pick<CategoryField, 'key' | 'holds'>>
+/** A field's rules go by its name and kind, except a Hechsher field's, which
+ *  go by the field whatever a page calls it (tracker 111). */
+const idOf = (f: Named) =>
+  isHechsherField({ key: f.key ?? '', type: f.type, holds: f.holds }) ? 'select:kosher certification' : `${f.type === 'textarea' ? 'text' : f.type}:${norm(f.label)}`
 
 const WRITTEN: Record<string, string> = {
   'boolean:shabbat friendly': 'Whether a place works over Shabbos: keys, an elevator, a walk to shul. People adding a place answer Yes or No. A place marked Yes says so on its row and its listing.',
@@ -77,7 +81,7 @@ const RULES: Record<string, FieldRules> = {
   'select:services': { choicesEditable: true },
 }
 
-export const fieldRules = (f: Pick<CategoryField, 'label' | 'type'>): FieldRules => RULES[idOf(f)] ?? {}
+export const fieldRules = (f: Named): FieldRules => RULES[idOf(f)] ?? {}
 
 /** Paragraphs that follow what a page has switched on. */
 const WRITTEN_BY_SETTINGS: Record<string, (f: CategoryField) => string> = {

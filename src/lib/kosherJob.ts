@@ -1,5 +1,4 @@
-import { kindOf, type PlaceKind } from './placeKinds'
-import { selectValues } from './categories'
+import { hechsherFieldOf, selectValues, type CategoryConfig } from './categories'
 import {
   KEYSTONE_CERT,
   baseName,
@@ -115,12 +114,13 @@ function mekorLine(f: Exclude<MekorFinding, { kind: 'new' }>): string {
   return `Mekor Habracha says ${join(f.entry.certs, 'no hechsher')}; the listing says ${join(selectValues(f.listing.details.kosherCert), 'no hechsher')}`
 }
 
-/** The places the page checks: Food (the user, Oct 22: "We only need to
- *  check Food, not grocery stores"), by the category's kind, not its
- *  address (item 68, Nov 22). Groceries are still matched with the lists,
- *  so one on a list isn't a new place. */
-export function isKosherJobCategory(category: { id: string; placeKind?: PlaceKind }): boolean {
-  return kindOf(category) === 'food'
+/** The places the page checks: those on a page with a Hechsher field, by
+ *  the field, not the page's kind or address (tracker 111; item 68).
+ *  Groceries say Kosher Store, not a hechsher, so they stay out (the user,
+ *  Oct 22: "We only need to check Food, not grocery stores"); they are
+ *  still matched with the lists, so one on a list isn't a new place. */
+export function isKosherJobCategory(category: Pick<CategoryConfig, 'detailFields'>): boolean {
+  return !!hechsherFieldOf(category)
 }
 
 /** Where the kosher lists' runners file a new place (keystoneRun.ts,
@@ -139,9 +139,8 @@ export type KosherInput = {
    *  place that says KCL and isn't on it. */
   kcl?: KclEntry[] | null
   filed?: Partial<Record<KosherList, Filed>>
-  /** The community's Food pages (isKosherJobCategory); without them, the
-   *  ones whose address says Food. */
-  food?: readonly string[]
+  /** The community's pages with a Hechsher field (isKosherJobCategory). */
+  food: readonly string[]
 }
 
 export function kosherPlaces({ listings, keystone, mekor, kcl = null, filed = {}, food }: KosherInput): { places: KosherPlace[]; newPlaces: NewOnList[] } {
@@ -203,7 +202,7 @@ export function kosherPlaces({ listings, keystone, mekor, kcl = null, filed = {}
 
   return {
     places: live
-      .filter((l) => (food ? food.includes(l.category) : isKosherJobCategory({ id: l.category })))
+      .filter((l) => food.includes(l.category))
       .map((l) => ({
         id: l.id,
         name: l.name,

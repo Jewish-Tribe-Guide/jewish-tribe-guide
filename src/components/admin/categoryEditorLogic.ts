@@ -189,7 +189,11 @@ export function normalizeField(f: CategoryField): CategoryField {
   // "Other" only means anything for a Choice field (single- or multi-value
   // alike — see MultiSelectField/SelectOtherField) — clear it if the type
   // changed away from 'select'.
-  if (out.type !== 'select') out.allowOther = undefined
+  if (out.type !== 'select') {
+    out.allowOther = undefined
+    // What a field holds (a hechsher) only marks a Choice field.
+    out.holds = undefined
+  }
   return out
 }
 

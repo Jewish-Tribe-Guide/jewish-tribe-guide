@@ -115,7 +115,9 @@ beforeEach(() => {
   m.readMekorList.mockResolvedValue({ error: 'Mekor Habracha’s list answered 503' })
   m.jobFindings.mockResolvedValue({ findings: [], decided: new Map() })
   // The Food page the lists are checked against (by kind, item 68).
-  m.listCategories.mockResolvedValue([makeCategory({ id: 'restaurant' }), makeCategory({ id: 'grocery' })])
+  // The kosher watch covers pages with a Hechsher field, so the grocery's
+  // left out (tracker 111).
+  m.listCategories.mockResolvedValue([RESTAURANT, makeCategory({ id: 'grocery' })])
   m.single = {}
   m.submitListingUpdate.mockResolvedValue({ id: 'filed' })
   m.submitListingDelete.mockResolvedValue({ id: 'filed' })

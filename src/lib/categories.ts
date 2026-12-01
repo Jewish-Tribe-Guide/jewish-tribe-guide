@@ -245,6 +245,11 @@ export type CategoryField = {
   /** For `type: 'contacts'`: each entry also says where it's from ("From
    *  Monsey"), for a hospital's rides, which families arrange from home. */
   entryFrom?: boolean
+  /** For `type: 'select'`: what the information is, when the site acts on
+   *  it. `hechsher`: who supervises a place, which the kosher watch checks
+   *  on any page that has it (tracker 111). Comes with the ready-made
+   *  field, so a page that adds it is watched, whatever it's called. */
+  holds?: 'hechsher'
   /** Shown on a listing only from Rosh Hashanah to the end of Sukkos (a
    *  hospital's sukkah), worked out from the Hebrew date (sukkosWindow.ts). Still
    *  edited, searched and shown to a moderator all year. */
@@ -490,6 +495,19 @@ export function addableCategories(categories: readonly CategoryConfig[] | null |
  *  (GenericDirectory): every page but Candle Lighting. */
 export function holdsListings(c: Pick<CategoryConfig, 'kind'>): boolean {
   return c.kind === 'listing'
+}
+
+/** Whether a field holds a place's hechsher. Philly's Kosher
+ *  Certification predates `holds`, so until migration 127 has run
+ *  everywhere it is known by its key too. */
+export function isHechsherField(f: Pick<CategoryField, 'key' | 'type' | 'holds'>): boolean {
+  return f.type === 'select' && (f.holds === 'hechsher' || f.key === 'kosherCert')
+}
+
+/** A page's Hechsher field: the kosher watch checks the places of any page
+ *  with one, by the field, never by the page's kind or name (tracker 111). */
+export function hechsherFieldOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
+  return (c.detailFields ?? []).find(isHechsherField) ?? null
 }
 
 /** A page's Status field (an eruv's up or down), which its rows answer with. */
