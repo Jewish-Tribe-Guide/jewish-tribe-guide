@@ -172,8 +172,8 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
       : []
 
   // The volunteer form's "Where can you help?" lists the community's
-  // hospitals, which are its listings in a hospital kind of category
-  // (placeKinds.ts) like any other place (Nov 29: the old hospital table
+  // hospitals, which are its places on a page with bikur cholim contacts
+  // (hospitalChoices) like any other place (Nov 29: the old hospital table
   // they once came from is gone). Only a form asks.
   const hospitals = resolved.kind === 'form' ? await hospitalChoices(community).catch(() => []) : []
 

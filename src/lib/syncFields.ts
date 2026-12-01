@@ -43,6 +43,9 @@ export const SYNC_INTERNAL_FIELDS = [
   // piece 4): an admin's, never a submitter's.
   'businessStatusKeptAt',
   'googleDescription',
+  // What Google says the place is (googlePlaces.ts's `types`), saved by the
+  // sync on every ask (tracker 111). Google's, never a person's.
+  'googleTypes',
   'verifiedPlaceId',
   'legacyId',
   // When each grocery item was last seen. Computed on approval from the

@@ -4,21 +4,23 @@ Written Nov 29 from the code (not from memory), because this was the one
 part of the site that couldn't be explained in a few lines. It says how a
 watch decides where it applies, what each one reads and writes, what
 nothing watches, and which parts would hold up in a city we've never seen.
-File and line references are to the code as of commit `6db98627`.
+File and line references are to the code as of commit `6db98627`; the
+rules for where a watch applies were brought up to date Dec 1 (tracker 111).
 
 ## The one idea
 
-A watch never looks at a field's **name** or a page's **address**. It
-goes by two things the admin already chose when setting up a category:
+A watch never looks at a field's **name** or a page's **address**, and
+a page has no kind (tracker 111, Dec 1). It goes by what the admin chose
+when setting up a page's fields:
 
 1. **A field's type.** Every field is one of: text, phone, long text,
    number, yes/no, choice, tags, web address, hours, minyanim, photo,
-   contacts (`src/lib/categories.ts:13`).
-2. **A category's kind.** Shuls, Food, Groceries, Mikvahs, Hotels,
-   Hospitals, Eruvs or Plain, picked when the category is made
-   (`src/lib/placeKinds.ts`). A category from before kinds existed takes
-   its kind from its address ("synagogues" is Shuls, "mikveh" is Mikvahs,
-   anything unfamiliar is Plain).
+   contacts, eruv status, map line (`src/lib/categories.ts`).
+2. **What a field holds**, for two that are a type plus a marker: a
+   Choice field marked `holds: "hechsher"` is a hechsher (the kosher and
+   menus watches), and a Contacts field marked `holds: "bikurCholim"` is a
+   bikur cholim section (Refuah's watch). Each watch's switch for one page
+   is on the field too (`watchOff`, `src/lib/fieldSources.ts`).
 
 So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
 to a watch **if the field's type is minyanim**. If someone makes it a plain
@@ -26,7 +28,7 @@ text field, nothing watches it. A watch can't read a sentence as times,
 and doesn't try.
 
 The ready-made templates (`src/lib/categoryTemplates.ts`) already give
-every kind the field types its watches look for: a Synagogue gets a
+every ready-made page the field types its watches look for: a Synagogue gets a
 minyanim field, a Mikvah gets women's, men's and keilim hours, Food gets
 a hechsher and a dish list. A category built from a template is watched
 from the first night. One built from scratch is watched only as far as
@@ -39,12 +41,12 @@ Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | Job | Applies to | Reads | Keeps current | Set up by |
 | --- | --- | --- | --- | --- |
 | **Basic information** (Google) | Every place matched to Google (has a Google place id) | Google Places, every morning | Name, hours, phone, website, open or closed | Matching on Add, or Find it on Google |
-| **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** shuls, mikvahs and hospitals, which have jobs of their own (`hoursJob.ts:245`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
+| **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** pages with minyanim, named hours or bikur cholim fields, which have jobs of their own (`hoursJob.ts`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
 | **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
 | **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes only, waiting on Main dishes; nothing is ever taken off | Automatic once the place has a menu link |
-| **Kosher certification** | Categories of kind **Food** (`kosherJob.ts:123`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field (key `kosherCert`), and new places on a list | Code for each list (below) |
+| **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field, and new places on a list (to the `restaurant` page for now) | Code for each list (below) |
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
-| **Bikkur Cholim details** | Categories of kind **Hospitals** | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
+| **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
 | **Eruv status** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails | Up or down, and its Map line | An admin gives the page or sender |
 | **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
 
@@ -106,9 +108,10 @@ food and mikvahs from the templates:
 
 Three layers, from sound to unproven:
 
-**1. Where a watch applies: general.** Field types and kinds, no
-category names, no field names except the hechsher's `kosherCert` and the
-plain `hours` key (which every template uses). A search of the watch code
+**1. Where a watch applies: general.** Field types and markers, no
+category names or kinds, no field names except the plain `hours` key
+(which every template uses), and, until migrations 127 and 128 run on
+live, the hechsher's `kosherCert` and the six bikur cholim keys. A search of the watch code
 for a category address turns up nothing. This part was rebuilt for other
 communities on Nov 22 (item 68).
 

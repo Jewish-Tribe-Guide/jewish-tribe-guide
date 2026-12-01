@@ -117,8 +117,12 @@ export function useCategoryFieldEditing(initial: CategoryConfig | null, seed: Ca
 
   // The field that comes with field i (fieldPartners.ts), on or off: off
   // takes it off the page; on puts it right after field i.
-  function togglePartner(i: number, on: boolean) {
-    setDraft((d) => {
+  /** Turns field `i`'s partner on or off, and says where field `i` is
+   *  after it: a partner above it moves it, and its screen follows it
+   *  (Dec 1: switching Delivery Details' WhatsApp group off had slid the
+   *  screen onto the next field). */
+  function togglePartner(i: number, on: boolean): number {
+    const withPartner = (d: typeof draft): typeof draft => {
       const field = d.fields[i]
       const rule = field && partnerRule(field)
       if (!rule) return d
@@ -137,7 +141,10 @@ export function useCategoryFieldEditing(initial: CategoryConfig | null, seed: Ca
       }
       const placed = placedPartner(rule.make(field), field, [...d.fields, ...d.hiddenFields])
       return { ...d, fields: [...d.fields.slice(0, i + 1), placed, ...d.fields.slice(i + 1)] }
-    })
+    }
+    const now = withPartner(draft).fields.indexOf(draft.fields[i]!)
+    setDraft(withPartner)
+    return now < 0 ? i : now
   }
 
   // Board 12's Make your own: a field of the picked kind, named as typed. One

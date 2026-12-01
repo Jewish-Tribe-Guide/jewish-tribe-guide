@@ -4,14 +4,13 @@ import { listApprovedResources } from '@/lib/resourceStore'
 import { jobFindings } from '@/lib/watchFindingStore'
 import { listCategories } from '@/lib/categoryStore'
 import { contactBoxes } from '@/lib/hospitalBoxes'
-import type { CategoryConfig } from '@/lib/categories'
+import { hasBikurCholim, type CategoryConfig } from '@/lib/categories'
 import { addWatch, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
 import { normalizeWatchUrl, type Watch } from '@/lib/watches'
 import { UUID } from '@/lib/itemMarkRoutes'
 import { refuahHospitalId } from '@/lib/refuahWatch'
 import { readRefuahNear } from '@/lib/refuahRun'
-import { idsOfKind } from '@/lib/placeKinds'
 import {
   REFUAH_MATCH_CREATOR,
   REFUAH_NOT_LISTED_CREATOR,
@@ -108,11 +107,11 @@ function lineFor(h: DirectoryResource, watch: Watch | null, record: RefuahListed
   return 'Matched to Refuah by map position.'
 }
 
-/** The community's hospitals: its places in a category of the hospitals
- *  kind, whatever that page's address (item 68, Nov 22). */
+/** The community's hospitals: its places on a page with a bikur cholim
+ *  section, whatever that page's address or kind (item 68; tracker 111). */
 async function hospitalsIn(community: string): Promise<DirectoryResource[]> {
   const [categories, listings] = await Promise.all([listCategories(community), listApprovedResources(community)])
-  const ids = new Set(idsOfKind(categories, 'hospitals'))
+  const ids = new Set(categories.filter(hasBikurCholim).map((c) => c.id))
   return listings.filter((l) => ids.has(l.category))
 }
 

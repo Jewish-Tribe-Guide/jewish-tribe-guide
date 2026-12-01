@@ -73,7 +73,8 @@ describe('a listing row’s job (Listing6, States6, GoogleListing7)', () => {
   // Nov 25: the kosher lists are matched by name every night, so a food
   // place on none of them has nothing to give.
   it('kosher on no list: Nothing, with nothing to give', () => {
-    const got = sourceOf(jobs({}), fieldRow('kosherCert', 'select'))
+    const withHechsher = makeCategory({ id: 'food', detailFields: [{ key: 'kosherCert', label: 'Kosher Certification', type: 'select', holds: 'hechsher' }] as never })
+    const got = sourceOf(jobs({}), fieldRow('kosherCert', 'select'), withHechsher)
     expect(got).toMatchObject({ job: 'Nothing', line: { text: 'Nothing reads this' } })
     expect(got?.line.add).toBeUndefined()
   })

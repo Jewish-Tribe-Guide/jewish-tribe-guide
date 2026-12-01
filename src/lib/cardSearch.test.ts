@@ -25,3 +25,23 @@ describe('categoryCards', () => {
     expect(answering('is the eruv up')).toEqual(['e'])
   })
 })
+
+// Tracker 111: a page's hidden words follow what its places and fields
+// are, or its own name; never its kind or address.
+describe('the words a page answers to that no title says', () => {
+  const answers = (c: ReturnType<typeof makeCategory>, q: string) => cardMatches(categoryCards([c])[0], q, [c])
+  it('a page whose places are restaurants, under any name', () => {
+    expect(answers(makeCategory({ id: 'eats', label: 'Eatery', pluralLabel: 'Eateries', placesAre: ['food'] }), 'takeout')).toBe(true)
+  })
+  it('a page with bikur cholim fields', () => {
+    const medical = makeCategory({ id: 'medical', label: 'Medical Center', pluralLabel: 'Medical Centers', detailFields: [{ key: 'liaisons', label: 'Liaisons', type: 'contacts', holds: 'bikurCholim' }] as never })
+    expect(answers(medical, 'chaplain')).toBe(true)
+  })
+  it('a page with a Status field', () => {
+    expect(answers(eruv, 'carrying')).toBe(true)
+  })
+  it('a page by its own name', () => {
+    expect(answers(makeCategory({ id: 'm', label: 'Mikvah', pluralLabel: 'Mikvaot' }), 'immersion')).toBe(true)
+  })
+})
+

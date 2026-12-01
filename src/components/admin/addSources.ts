@@ -1,12 +1,11 @@
 import type { LineState } from './rowSticker'
-import { isCategorySyncEligible, type CategoryConfig } from '@/lib/categories'
+import { isBikurCholimField, isCategorySyncEligible, type CategoryConfig } from '@/lib/categories'
 import { contactFields } from '@/lib/contactRead'
 import { editorRows, rowSummary, type EditorRow, type EditorValues } from '@/lib/editorRows'
 import { websiteKeyOf, type CheckedField } from '@/lib/googleJob'
 import { itemWording } from '@/lib/itemMarks'
 import { isKosherJobCategory } from '@/lib/kosherJob'
 import { jobPageReads } from '@/lib/listingPageWatch'
-import { kindOf } from '@/lib/placeKinds'
 import { minyanimForBox } from '@/lib/minyanimBox'
 import { timeText } from '@/lib/minyanText'
 import { dateText, readSchedules, regularMinyanim, schedulesKey } from '@/lib/schedules'
@@ -235,7 +234,7 @@ export function addRowSources(s: AddState): (row: EditorRow) => AddRowSource | n
     if (row.kind === 'items') return itemWording(row.fields[0]).noun === 'dish' ? menuRow(row) : null
     if (row.kind === 'contact') return row.part === 'phone' ? kept('phone') : null
     if (row.fields.some((f) => f.key === 'kosherCert')) return isKosherJobCategory(category) ? kosherRow() : null
-    if (row.fields.some((f) => f.type === 'contacts')) return kindOf(category) === 'hospitals' ? refuahRow() : null
+    if (row.fields.some((f) => f.type === 'contacts')) return row.fields.some(isBikurCholimField) ? refuahRow() : null
     if (row.fields.some((f) => f.type === 'hours')) return pageReads?.kind === 'hours' ? pagesRow(row, 'hours', false) : kept('hours')
     if (row.fields.length !== 1) return null
     const f = row.fields[0]

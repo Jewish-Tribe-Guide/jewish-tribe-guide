@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PLACE_KINDS } from '@/lib/placeKinds'
+import { PAGE_ICONS } from '@/lib/pageIcon'
 import type { CategoryKind } from '@/lib/categories'
 
 // The code's lists of kinds and the database's checks on them must agree.
@@ -31,11 +31,21 @@ function latestCheck(constraint: string, column: string): string[] {
 const CATEGORY_KINDS: Record<CategoryKind, true> = { listing: true, zmanim: true }
 
 describe('the database allows exactly the kinds the code has', () => {
-  it('place kinds', () => {
-    expect(latestCheck('category_place_kind_check', 'place_kind').sort()).toEqual([...PLACE_KINDS].sort())
-  })
-
   it('category kinds', () => {
     expect(latestCheck('category_kind_check', 'kind').sort()).toEqual(Object.keys(CATEGORY_KINDS).sort())
+  })
+})
+
+describe('a page has no kind of place (tracker 111 step 7)', () => {
+  it('a migration drops the column', () => {
+    const last = files.filter((f) => /place_kind/.test(readFileSync(join(DIR, f), 'utf8'))).at(-1)!
+    expect(readFileSync(join(DIR, last), 'utf8')).toMatch(/drop column if exists place_kind/)
+  })
+
+  it('the icons migration 129 knows are the site’s', () => {
+    const sql = readFileSync(join(DIR, files.find((f) => f.includes('_page_icons'))!), 'utf8')
+    const lists = [...sql.matchAll(/in \(([^)]*)\)/g)].map(([, l]) => [...l.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort())
+    const keys = PAGE_ICONS.map((i) => i.key).sort()
+    expect(lists).toEqual([keys, keys])
   })
 })

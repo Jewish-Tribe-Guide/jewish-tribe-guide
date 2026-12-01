@@ -39,6 +39,10 @@ import { takeCategoryListings } from '@/lib/categoryListings'
 import { fieldFromRef, fieldRef, screenFromSearch, type EditorScreen } from '@/lib/editorScreenUrl'
 import { focusOn } from '@/lib/previewFocus'
 import { useScreenHistory } from './useScreenHistory'
+import { useJobsOff } from './useJobsOff'
+import { pageReads } from '@/lib/fieldSources'
+import { glyphKeyOf } from '@/lib/pageIcon'
+import IconPick from './IconPick'
 
 // One category page's settings (the admin redesign's boards 6 and 6b): its
 // kind, name and look, what each place shows (a row per field, each opening
@@ -99,6 +103,8 @@ function CategoryEditorScreen({
   const isNew = initial === null
   const community = useCommunitySlug()
   const [previewing, setPreviewing] = useState(false)
+  // The Icon screen (board J3).
+  const [pickingIcon, setPickingIcon] = useState(false)
   // Page, A listing or Adding, beside the settings and opened full size.
   const [previewView, setPreviewView] = useState<PreviewView>('page')
   // The field whose own screen is open (board "Field"), by its place in
@@ -201,6 +207,7 @@ function CategoryEditorScreen({
       setAddingTo(s.into ?? null)
       setShowLine(s.line ?? null)
       setPreviewing(!!s.preview)
+      setPickingIcon(!!s.icon)
     }
   }
 
@@ -232,6 +239,7 @@ function CategoryEditorScreen({
     function onPopState() {
       const s = screenFromSearch(window.location.search)
       setPreviewing(!!s.preview)
+      setPickingIcon(!!s.icon)
       setOpenField(fieldFromRef(fieldsNow.current, s.field))
       setAdding(s.add ?? null)
       setAddingTo(s.into ?? null)
@@ -370,7 +378,6 @@ function CategoryEditorScreen({
     id: initial?.id ?? 'preview',
     label: draft.label || 'Listing',
     pluralLabel: draft.pluralLabel || draft.label || 'Preview',
-    ...(draft.placeKind && { placeKind: draft.placeKind }),
     icon: draft.icon.trim() || DEFAULT_CATEGORY_ICON,
     description: draft.description,
     detailFields: mergeFieldsWithHidden(draft.fields.map(normalizeField), draft.hiddenFields),
@@ -403,6 +410,7 @@ function CategoryEditorScreen({
   const name = draft.pluralLabel.trim() || (isNew ? 'New category page' : initial!.pluralLabel)
   const pinColor = draft.pinColor || fallbackPinColor
   const field = typeof openField === 'number' ? draft.fields[openField] : undefined
+  const jobsOff = useJobsOff(token, typeof openField === 'number')
   // The page as the preview shows it, on the field open (previewFocus.ts).
   const focused = focusOn(previewCategory, typeof openField === 'number' ? field : (openField ?? undefined))
   // Full size, the screen showing the field draws it, so a field Add a
@@ -509,8 +517,24 @@ function CategoryEditorScreen({
     if (i >= 0) updateField(i, cardPatch(pageFields[i], on))
   }
 
+  // The icon drawn now: the pick, else the page's id's; ringed on the Icon
+  // screen (the squares when the id has no icon of its own).
+  const iconNow = glyphKeyOf({ id: initial?.id ?? draft.id, icon: draft.icon })
+
   let screen: React.ReactNode
-  if (removing) {
+  if (pickingIcon) {
+    screen = (
+      <IconPick
+        back={{ label: name, onClick: () => void screens.back() }}
+        current={iconNow}
+        color={pinColor}
+        onPick={(key) => {
+          set('icon', key)
+          void screens.back()
+        }}
+      />
+    )
+  } else if (removing) {
     screen = (
       <RemoveField
         removing={removing}
@@ -613,8 +637,9 @@ function CategoryEditorScreen({
         canRequire={draft.capabilities.add || draft.capabilities.edit}
         onChange={(patch) => updateField(i, patch)}
         onKosherQuestions={(on) => toggleFieldCaveat(i, on)}
-        partner={partnerRule(field) ? { on: !!partnerOf(draft.fields, field), onChange: (on) => togglePartner(i, on) } : undefined}
+        partner={partnerRule(field) ? { on: !!partnerOf(draft.fields, field), onChange: (on) => setOpenField(togglePartner(i, on)) } : undefined}
         rows
+        sources={{ google: draft.hasAddress, reads: pageReads({ detailFields: draft.fields }), jobsOff }}
         onBack={() => void screens.back()}
       />
     )
@@ -653,15 +678,12 @@ function CategoryEditorScreen({
           <Basics
             name={draft.pluralLabel}
             onName={setName}
-            icon={
-              <CategoryIcon
-                icon={draft.icon || DEFAULT_CATEGORY_ICON}
-                categoryId={initial?.id}
-                color={pinColor}
-                className="h-11 w-11 text-2xl"
-                sizePx={44}
-              />
-            }
+            icon={<CategoryIcon icon={iconNow} categoryId={initial?.id} color={pinColor} className="h-9 w-9" sizePx={36} />}
+            onIcon={() => {
+              setPickingIcon(true)
+              go({ icon: true })
+              window.scrollTo?.(0, 0)
+            }}
             banner={bandImageFor(previewCategory)}
             bannerFields={
               <CardBandImageField
@@ -899,20 +921,23 @@ export function fieldsSummary(labels: string[]): string {
   return `${named.slice(0, 3).join(', ')} and ${named.length - 3} more`
 }
 
-/** A page's Basics (board 4): its icon beside its name, then the banner
- *  photo as a row. The icon is shown, not set: the site draws each kind's
- *  line icon, and the banner is the page's one picture (the user, Nov 11:
- *  "maybe we don't need the option to change the icon"). */
+/** A page's Basics (board J3): its name, then Icon and Banner photo as
+ *  rows that open. The icon is picked from the site's line icons on its own
+ *  screen, no emoji or upload (the user, Nov 11: "maybe we don't need the
+ *  option to change the icon"; Dec 1, J3: a page made from scratch needs
+ *  one). */
 function Basics({
   name,
   onName,
   icon,
+  onIcon,
   banner,
   bannerFields,
 }: {
   name: string
   onName: (name: string) => void
   icon: React.ReactNode
+  onIcon: () => void
   banner: string | null
   bannerFields: React.ReactNode
 }) {
@@ -920,18 +945,19 @@ function Basics({
   return (
     <>
       <div className="flex flex-col gap-3 p-4 border-b border-slate-100">
-        <div className="flex items-end gap-3">
-          <span className="flex flex-col gap-1.5">
-            <span className="text-[0.8125rem] font-semibold text-slate-700">Icon</span>
-            <span data-testid="category-icon-preview">{icon}</span>
-          </span>
-          <span className="flex-1 min-w-0">
-            <AdminField label="Name">
-              <input value={name} onChange={(e) => onName(e.target.value)} className={adminInputClass} placeholder="Name" />
-            </AdminField>
-          </span>
-        </div>
+        <AdminField label="Name">
+          <input value={name} onChange={(e) => onName(e.target.value)} className={adminInputClass} placeholder="Name" />
+        </AdminField>
       </div>
+      <button
+        type="button"
+        onClick={onIcon}
+        className="w-full flex items-center gap-3 px-4 py-2.5 min-h-[60px] text-left cursor-pointer border-b border-slate-100 hover:bg-slate-50"
+      >
+        <span className="flex-1 text-[0.9375rem] font-semibold text-slate-900">Icon</span>
+        <span data-testid="category-icon-preview">{icon}</span>
+        <Chevron />
+      </button>
       <button
         type="button"
         aria-expanded={open}

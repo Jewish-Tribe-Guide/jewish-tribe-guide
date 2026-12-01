@@ -23,6 +23,8 @@ import { forgetCategoryListings } from '@/lib/categoryListings'
 // does, out of scope here — see the memory note on the provider-harness gap.
 
 vi.mock('@/lib/fetchJson', async (original) => ({ ...(await original<typeof import('@/lib/fetchJson')>()), fetchJson: vi.fn() }))
+// The Watches tab's off watches are FieldScreen.test's; here, none.
+vi.mock('./useJobsOff', () => ({ useJobsOff: () => [] }))
 // The page beside the settings: the draft it's given, not the page itself
 // (that needs the whole site's providers).
 vi.mock('./CategoryPreview', () => ({
@@ -144,8 +146,6 @@ describe('CategoryEditor — new category', () => {
     await user.click(screen.getByRole('button', { name: /create category/i }))
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith('pharmacies'))
-    // Plain is what the slug gives, so no kind is sent.
-    expect(JSON.parse((vi.mocked(fetchJson).mock.calls[0]![1] as RequestInit).body as string)).not.toHaveProperty('placeKind')
     expect(fetchJson).toHaveBeenCalledWith(
       '/api/admin/categories?community=test-community',
       expect.objectContaining({
@@ -188,14 +188,14 @@ describe('CategoryEditor — new category', () => {
     expect(JSON.parse((vi.mocked(fetchJson).mock.calls[0]![1] as RequestInit).body as string).listingParts).toEqual({ boxes: [{ title: 'Kosher food', fields: ['pantry'] }] })
   })
 
-  it('sends a copied kind its web address doesn’t already give', async () => {
+  it('sends no kind for a copied page (tracker 111 step 7)', async () => {
     const user = userEvent.setup()
     renderWithProviders(<CategoryEditor token="t" initial={null} seed={baseCategory({ id: 'restaurant', pluralLabel: 'Food' })} siblings={null} onSaved={vi.fn()} onCancel={vi.fn()} />)
     await user.clear(screen.getByLabelText('Name'))
     await user.type(screen.getByLabelText('Name'), 'Eat')
     await user.click(screen.getByRole('button', { name: /create category/i }))
     await waitFor(() => expect(fetchJson).toHaveBeenCalled())
-    expect(JSON.parse((vi.mocked(fetchJson).mock.calls[0]![1] as RequestInit).body as string)).toMatchObject({ id: 'eat', placeKind: 'food' })
+    expect(JSON.parse((vi.mocked(fetchJson).mock.calls[0]![1] as RequestInit).body as string)).not.toHaveProperty('placeKind')
   })
 
   it('shows a save-failure error and does not call onSaved', async () => {

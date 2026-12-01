@@ -28,8 +28,7 @@ import { useAdminApi } from './useAdminApi'
 import IconAction from './IconAction'
 import { FindSheet } from './FindSheet'
 import { SignUpLine } from './SignUpLine'
-import { useWeekEmails } from './useWeekEmails'
-import { kindOf } from '@/lib/placeKinds'
+import { takesWeekEmails, useWeekEmails } from './useWeekEmails'
 import { isEruv } from '@/lib/eruv'
 import { EruvMapAdmin, EruvStatusAdmin, eruvRowValue } from './EruvFieldInputs'
 
@@ -332,9 +331,8 @@ export default function PlaceListing({
   const sources = useMemo(() => (loaded && category ? listingSources(place.id, jobs, now, category, item as Record<string, unknown> & { id: string }) : null), [loaded, category, place.id, jobs, now, item])
   // A shul's emails, said on its this-week row while none reads it.
   // And an eruv's, said on its Status row while none gives its status.
-  const statusField = category?.detailFields.find((f) => f.type === 'eruvStatus')
   const eruv = jobs.eruvim?.eruvim.find((e) => isEruv(e, place.id))
-  const [emails, reloadEmails] = useWeekEmails(api, !!category && (kindOf(category) === 'shuls' || !!statusField))
+  const [emails, reloadEmails] = useWeekEmails(api, !!category && takesWeekEmails(category))
   // A row's source given or changed in the row itself, saved by its Done.
   const fields = useSourceFields({ account: emails.loaded ? emails.account : null })
   const [finding, setFinding] = useState(false)

@@ -78,8 +78,8 @@ describe('planDetails', () => {
 
 describe('isShulPage', () => {
   it('knows a shul page by its kind or its slug', () => {
-    expect(isShulPage({ id: 'synagogues' })).toBe(true)
-    expect(isShulPage({ id: 'houses', place_kind: 'shuls' })).toBe(true)
+    expect(isShulPage({ id: 'houses', detail_fields: [{ key: 'minyanim', type: 'minyanim' }] })).toBe(true)
+    expect(isShulPage({ id: 'synagogue', detail_fields: [{ key: 'denomination', type: 'select' }] })).toBe(false)
     expect(isShulPage({ id: 'school' })).toBe(false)
   })
 })

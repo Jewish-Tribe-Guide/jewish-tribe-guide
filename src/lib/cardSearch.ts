@@ -1,6 +1,6 @@
 import { conceptCategories, parseAsk, termMatches, termsRequired, words } from './ask'
-import { kindKey } from './placeKinds'
-import { holdsListings, statusFieldOf, statusPages, type CategoryConfig } from './categories'
+import { hasBikurCholim, holdsListings, statusFieldOf, statusPages, type CategoryConfig } from './categories'
+import type { PlaceType } from './placesAre'
 
 // ── What a home card answers to ──────────────────────────────────────────────
 // The home screen's search matches its cards (a category, or the Zmanim
@@ -25,18 +25,25 @@ const ERUV_KEYWORDS = [
   'techum', 'stroller on shabbos',
 ]
 
-// Hidden synonyms for the well-known categories — the words people type that
-// won't appear in a category's label or description. Keyed by kindKey: a
-// kind's Philly slug, or a Plain category's own id (see placeKinds.ts).
-const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  synagogue: ['shul', 'shuls', 'minyan', 'minyanim', 'davening', 'shtiebel', 'beis medrash'],
-  mikvah: ['mikveh', 'mikvaos', 'immersion'],
-  grocery: ['groceries', 'supermarket', 'market', 'food shopping'],
-  restaurant: ['restaurants', 'dining', 'eat out', 'takeout', 'bakery', 'bakeries', 'cafe', 'cafes', 'coffee', 'ice cream', 'dessert', 'sweets', 'donuts', 'pastry', 'bagel'],
-  hotel: ['hotels', 'motel', 'lodging', 'place to stay'],
-  whatsapp: ['whatsapp', 'group chat', 'community group', 'chat'],
-  hospital: HOSPITAL_KEYWORDS,
-  eruv: ERUV_KEYWORDS,
+// Hidden synonyms for the well-known kinds of page: the words people type
+// that won't appear in a page's label or description. A page gets a group's
+// words when its places are that (Google's types, placesAre.ts), when a
+// field it has says so, or when its own name does. Never by its kind or
+// address (tracker 111).
+const KEYWORD_GROUPS: { names: string[]; placesAre?: PlaceType; has?: (c: CategoryConfig) => boolean; keywords: string[] }[] = [
+  { names: ['synagogue', 'synagogues', 'shul', 'shuls'], placesAre: 'synagogue', keywords: ['shul', 'shuls', 'minyan', 'minyanim', 'davening', 'shtiebel', 'beis medrash'] },
+  { names: ['mikvah', 'mikveh', 'mikvaot', 'mikvaos'], keywords: ['mikveh', 'mikvaos', 'immersion'] },
+  { names: ['grocery', 'groceries'], placesAre: 'grocery', keywords: ['groceries', 'supermarket', 'market', 'food shopping'] },
+  { names: ['restaurant', 'restaurants', 'food'], placesAre: 'food', keywords: ['restaurants', 'dining', 'eat out', 'takeout', 'bakery', 'bakeries', 'cafe', 'cafes', 'coffee', 'ice cream', 'dessert', 'sweets', 'donuts', 'pastry', 'bagel'] },
+  { names: ['hotel', 'hotels'], placesAre: 'hotel', keywords: ['hotels', 'motel', 'lodging', 'place to stay'] },
+  { names: ['whatsapp'], keywords: ['whatsapp', 'group chat', 'community group', 'chat'] },
+  { names: ['hospital', 'hospitals'], placesAre: 'hospital', has: hasBikurCholim, keywords: HOSPITAL_KEYWORDS },
+  { names: ['eruv', 'eruvs', 'eruvin'], has: (c) => !!statusFieldOf(c), keywords: ERUV_KEYWORDS },
+]
+
+function hiddenKeywords(c: CategoryConfig): string[] {
+  const named = words(`${c.id.replaceAll('-', ' ')} ${c.label} ${c.pluralLabel}`)
+  return KEYWORD_GROUPS.filter((g) => (g.placesAre && c.placesAre?.includes(g.placesAre)) || g.has?.(c) || g.names.some((n) => words(n).every((w) => named.includes(w)))).flatMap((g) => g.keywords)
 }
 
 const ZMANIM_KEYWORDS = [
@@ -63,8 +70,8 @@ export type CategoryCard = SearchableCard & {
 
 /** One card per live category, plus the Zmanim page when the community
  *  has it, in the order categories came in. The Eruv and Hospital pages
- *  are categories like any other, found by their kind's words (tracker
- *  110). */
+ *  are categories like any other, found by what their places and fields
+ *  are (trackers 110, 111). */
 export function categoryCards(categories: readonly CategoryConfig[]): CategoryCard[] {
   const zmanim = categories.find((c) => c.kind === 'zmanim')
   return [
@@ -75,7 +82,7 @@ export function categoryCards(categories: readonly CategoryConfig[]): CategoryCa
         view: c.id,
         title: c.pluralLabel,
         category: c,
-        keywords: [...new Set([...labelWords(c), ...(CATEGORY_KEYWORDS[kindKey(c)] ?? []), c.id.replaceAll('-', ' ')])],
+        keywords: [...new Set([...labelWords(c), ...hiddenKeywords(c), c.id.replaceAll('-', ' ')])],
       })),
     ...(zmanim ? [{ id: 'zmanim', view: 'zmanim', title: zmanim.pluralLabel, category: zmanim, keywords: ZMANIM_KEYWORDS }] : []),
   ]

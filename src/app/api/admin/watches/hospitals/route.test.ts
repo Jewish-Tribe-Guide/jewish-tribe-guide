@@ -48,7 +48,7 @@ beforeEach(() => {
   m.pending = []
   m.jobFindings.mockResolvedValue({ findings: [], decided: new Map() })
   // The hospitals page (by kind, item 68).
-  m.listCategories.mockResolvedValue([makeCategory({ id: 'hospital' })])
+  m.listCategories.mockResolvedValue([makeCategory({ id: 'hospital', detailFields: [{ key: 'liaisons', type: 'contacts', label: 'Liaisons' }] })])
   m.getAdminUserForCommunity.mockResolvedValue({ email: 'me@x.co' })
   m.listApprovedResources.mockResolvedValue([
     makeListing({ id: PA_ID, category: 'hospital', name: 'Pennsylvania Hospital', geo: { lat: 39.9451, lng: -75.1556 } }),
@@ -115,7 +115,7 @@ describe('GET /api/admin/watches/hospitals', () => {
   })
 
   it('?item: one hospital’s listing and category, for a box’s Edit', async () => {
-    const category = makeCategory({ id: 'hospital' })
+    const category = makeCategory({ id: 'hospital', detailFields: [{ key: 'liaisons', type: 'contacts', label: 'Liaisons' }] })
     m.listCategories.mockResolvedValue([category])
     const body = await (await GET(new Request(`http://x/api/admin/watches/hospitals?item=${PA_ID}`))).json()
     expect(body).toMatchObject({ ok: true, item: { id: PA_ID }, category: { id: 'hospital' } })

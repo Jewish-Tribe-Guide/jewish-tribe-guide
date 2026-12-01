@@ -10,6 +10,7 @@
 // watch (syncEruvWebsiteWatches), and on demand from the Eruv status page.
 
 import { jobsOff } from '@/lib/jobOff'
+import { pageSourceOff } from '@/lib/fieldSources'
 import { createHash } from 'node:crypto'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionStore'
@@ -71,7 +72,11 @@ type Filed = { id: string; status: string; target_id: string | null; payload: { 
 export const eruvimOf = (eruvim: readonly AdminEruv[], url: string) => eruvim.filter((e) => eruvWebsiteUrl(e.website) === url)
 
 export async function runEruvWebsiteWatch(community: string, url: string, fetcher: typeof fetch = publicFetch): Promise<WatchOutcome> {
-  const eruvim = eruvimOf((await listEruvimForAdmin(community)).eruvim, url)
+  const [{ eruvim: all }, pages] = await Promise.all([listEruvimForAdmin(community), listCategoriesUncached(community)])
+  // An eruv whose page switched its status page off (board J1).
+  const off = new Set(pages.filter((c) => pageSourceOff(c, 'eruvs')).map((c) => c.id))
+  const eruvim = eruvimOf(all, url).filter((e) => !off.has(e.category))
+  if (!eruvim.length && eruvimOf(all, url).length) return { ok: false, error: 'Switched off on its eruvs’ page' }
   if (!eruvim.length) return { ok: false, error: 'No eruv in the guide has this website any more' }
 
   let res: Response
@@ -106,7 +111,7 @@ export async function runEruvWebsiteWatch(community: string, url: string, fetche
     if (error) return { ok: false, error: `Couldn’t read earlier suggestions: ${error.message}` }
     filedEarlier = (data ?? []) as Filed[]
   }
-  const categories = differing.length ? await listCategoriesUncached(community) : []
+  const categories = pages
 
   const outcomes: ('filed' | 'waiting' | 'before')[] = []
   const filed: { name: string; what: string }[] = []

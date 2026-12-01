@@ -24,7 +24,7 @@
 // rather than a stroked path, since a stroked letterform at icon weight/size
 // just looks smudged.
 import { useCategoriesIfAny } from './contentContext'
-import { kindKeyById } from './placeKinds'
+import { glyphKeyById, isPageIcon } from './pageIcon'
 const CATEGORY_ICON_TEXT: Record<string, string> = {
   hospital: 'H',
   __hospitals__: 'H',
@@ -60,7 +60,7 @@ const CATEGORY_ICON_MARKUP: Record<string, string> = {
   // unrecognizable solid blob once crushed to silhouette at pin size.
   childcare: '<circle cx="12" cy="6" r="2.3"/><path d="M9.7 8.1v1"/><path d="M7 10.3h10a1 1 0 0 1 1 1v.7a6 6 0 0 1-12 0v-.7a1 1 0 0 1 1-1z"/>',
   school: '<path d="M12 4L4 8.5L12 13L20 8.5Z"/><path d="M20 8.5V14"/><path d="M7.5 10.2V14.5a4.5 3 0 0 0 9 0v-4.3"/>',
-  // The Eruvs kind's (placeKinds.ts), whatever the page's own id.
+  // Two rings, for an eruv page (its id isn't `eruv`, so it's picked).
   eruv: '<circle cx="8.5" cy="12" r="4"/><circle cx="15.5" cy="12" r="4"/>',
   whatsapp:
     '<path d="M21 11.5A8.5 8.5 0 0 1 9.4 19.4L3 21l1.7-6.2A8.5 8.5 0 1 1 21 11.5Z"/>',
@@ -86,6 +86,8 @@ const CATEGORY_ICON_MARKUP: Record<string, string> = {
   // blobby mark rather than a crisp, wiry star like the rest of this set.
   cemetery:
     '<path d="M3 22V11.5a9 9 0 0 1 18 0v10.5"/><path d="M3 22h18"/><path d="M12 8.8 L16.5 18 L7.5 18 Z" stroke-width="1.1"/><path d="M12 20.3 L7.5 11.1 L16.5 11.1 Z" stroke-width="1.1"/>',
+  // A page that picked the plain icon (board J3).
+  squares: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   zmanim: '<path d="M12 2.5c1.6 2 2.2 3.6 2.2 5a2.2 2.2 0 1 1-4.4 0c0-1.4.6-3 2.2-5Z"/><path d="M9 21.5h6M12 9v12.5"/>',
 }
 
@@ -104,11 +106,11 @@ export function hasCategoryIcon(categoryId: string | undefined): boolean {
   return !!categoryId && (categoryId in CATEGORY_ICON_TEXT || categoryId in CATEGORY_ICON_MARKUP)
 }
 
-/** The key a category's drawn icon is found by: its kind's (see
- *  placeKinds.ts), when the site's categories are at hand. */
+/** The key a category's drawn icon is found by: its admin's pick, else its
+ *  kind's (pageIcon.ts), when the site's categories are at hand. */
 export function useGlyphKey(categoryId: string | undefined): string | undefined {
   const categories = useCategoriesIfAny()
-  return categoryId && kindKeyById(categoryId, categories)
+  return categoryId && glyphKeyById(categoryId, categories)
 }
 
 type Props = {
@@ -116,9 +118,8 @@ type Props = {
    *  ResourceMapView's HOSPITALS_FILTER_ID. Undefined (a place with no
    *  resolved category yet) gets the plain default icon. */
   categoryId: string | undefined
-  /** The category's emoji. No longer drawn (no emoji as icons): a category
-   *  with no hand-built icon gets the plain default one. Kept so callers
-   *  needn't change. */
+  /** The category's `icon`: its admin's pick of the line icons (board J3),
+   *  drawn ahead of anything else; an old emoji is never drawn. */
   icon?: string
   className?: string
 }
@@ -134,10 +135,11 @@ type Props = {
  *  the same thing regardless of which category it ends up drawing; a plain
  *  text span sized by width/height classes doesn't scale its font to fit
  *  them the way viewBox-relative SVG content does. */
-export function CategoryGlyph({ categoryId: id, className }: Props) {
-  // Drawn by the category's kind (placeKinds.ts), so a community whose
+export function CategoryGlyph({ categoryId: id, icon, className }: Props) {
+  // The page's pick, else its kind's (pageIcon.ts), so a community whose
   // shuls aren't at /synagogue still gets the shul icon.
-  const categoryId = useGlyphKey(id)
+  const byPage = useGlyphKey(id)
+  const categoryId = isPageIcon(icon) ? icon : byPage
   const text = categoryId ? CATEGORY_ICON_TEXT[categoryId] : undefined
   if (text) {
     return (

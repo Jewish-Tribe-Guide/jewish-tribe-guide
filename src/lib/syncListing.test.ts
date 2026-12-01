@@ -45,6 +45,7 @@ const GOOGLE = {
   website: null,
   businessStatus: 'OPERATIONAL' as const,
   description: null,
+  types: null,
 }
 
 const row = {
@@ -140,6 +141,26 @@ describe('syncOneListing', () => {
   // one-off `!details.googleDescription` check it used to be. These two
   // cover the same fill-once behavior that special case had, plus the new
   // part: recording ownership so the public page can say where it came from.
+  it('saves what Google says the place is, on a status-only ask too, and replaces the old', async () => {
+    mockFetchPlaceSync.mockResolvedValue({ ...GOOGLE, types: ['grocery_store', 'food', 'store'] })
+    const builder = chainable({ data: null, error: null })
+    mockFrom.mockReturnValue(builder)
+
+    await syncOneListing({ ...row, details: { placeId: 'abc123', googleTypes: ['restaurant'] } }, { statusOnly: true })
+    const update = builder.update as ReturnType<typeof vi.fn>
+    expect(update.mock.calls[0][0].details.googleTypes).toEqual(['grocery_store', 'food', 'store'])
+  })
+
+  it('keeps the saved types when Google sends none', async () => {
+    mockFetchPlaceSync.mockResolvedValue(GOOGLE)
+    const builder = chainable({ data: null, error: null })
+    mockFrom.mockReturnValue(builder)
+
+    await syncOneListing({ ...row, details: { placeId: 'abc123', googleTypes: ['restaurant'] } })
+    const update = builder.update as ReturnType<typeof vi.fn>
+    expect(update.mock.calls[0][0].details.googleTypes).toEqual(['restaurant'])
+  })
+
   it('fills an empty description from Google and records ownership', async () => {
     mockFetchPlaceSync.mockResolvedValue({ ...GOOGLE, description: 'A great bagel shop.' })
     const builder = chainable({ data: null, error: null })

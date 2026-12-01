@@ -93,14 +93,6 @@ describe('toDraft', () => {
     expect(draft.capabilities).toEqual({ add: true, edit: true, report: true, directorySearch: true, map: true })
     expect(draft.fields).toHaveLength(1)
     expect(draft.fields[0]!.type).toBe('image')
-    // Made from nothing: Plain.
-    expect(draft.placeKind).toBe('plain')
-  })
-
-  it('gives an existing category its saved kind, or the one its slug implies', () => {
-    expect(toDraft(baseCategory()).placeKind).toBe('groceries')
-    expect(toDraft(baseCategory({ id: 'eat', placeKind: 'food' })).placeKind).toBe('food')
-    expect(toDraft(baseCategory({ id: 'schools' })).placeKind).toBe('plain')
   })
 
   it('carries over an existing category’s fields, splitting out hidden ones', () => {
@@ -272,7 +264,7 @@ describe('validateDraft', () => {
   })
 
   it('passes for a valid draft', () => {
-    expect(validateDraft(baseDraft({ id: 'groceries', pluralLabel: 'Groceries', placeKind: 'groceries', fields: [] }))).toEqual([])
+    expect(validateDraft(baseDraft({ id: 'groceries', pluralLabel: 'Groceries', fields: [] }))).toEqual([])
   })
 
   // A new page's kind comes from the page it starts from (board 2).

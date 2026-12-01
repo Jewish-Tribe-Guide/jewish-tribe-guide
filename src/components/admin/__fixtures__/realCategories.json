@@ -301,8 +301,7 @@
     "about",
     "box"
    ]
-  },
-  "placeKind": "food"
+  }
  },
  {
   "id": "grocery",
@@ -395,8 +394,7 @@
   "cardBandImageUrl": null,
   "pinColor": "#b63167",
   "iconImageUrl": null,
-  "active": true,
-  "placeKind": "groceries"
+  "active": true
  },
  {
   "id": "hospital",
@@ -591,8 +589,7 @@
      ]
     }
    ]
-  },
-  "placeKind": "hospitals"
+  }
  },
  {
   "id": "hotel",
@@ -674,8 +671,7 @@
      "notes"
     ]
    }
-  },
-  "placeKind": "hotels"
+  }
  },
  {
   "id": "mikvah",
@@ -841,8 +837,7 @@
   "cardBandImageUrl": null,
   "pinColor": "#a11956",
   "iconImageUrl": null,
-  "active": true,
-  "placeKind": "mikvahs"
+  "active": true
  },
  {
   "id": "synagogue",
@@ -931,7 +926,6 @@
   "cardBandImageUrl": "https://lzkulpwawxneelhwvych.supabase.co/storage/v1/object/public/site-assets/category-band/1789017578214-ml6yse.jpeg",
   "pinColor": "#4c7b0d",
   "iconImageUrl": null,
-  "active": true,
-  "placeKind": "shuls"
+  "active": true
  }
 ]

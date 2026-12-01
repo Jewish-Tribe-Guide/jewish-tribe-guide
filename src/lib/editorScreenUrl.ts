@@ -27,12 +27,14 @@ export type EditorScreen = {
   into?: string
   line?: 'second' | 'third'
   preview?: boolean
+  /** The page's Icon screen (board J3). */
+  icon?: boolean
   /** The field's Remove step. Its count is kept in memory only: a reload
    *  goes back to the field, to count again. */
   remove?: boolean
 }
 
-const OURS = ['field', 'add', 'in', 'line', 'preview', 'remove'] as const
+const OURS = ['field', 'add', 'in', 'line', 'preview', 'remove', 'icon'] as const
 
 /** The address for a screen: this page's, its other parameters kept. */
 export function screenHref(pathname: string, search: string, screen: EditorScreen): string {
@@ -44,6 +46,7 @@ export function screenHref(pathname: string, search: string, screen: EditorScree
   if (screen.line) params.set('line', screen.line)
   if (screen.preview) params.set('preview', '1')
   if (screen.remove) params.set('remove', '1')
+  if (screen.icon) params.set('icon', '1')
   const query = params.toString()
   return query ? `${pathname}?${query}` : pathname
 }
@@ -61,6 +64,7 @@ export function screenFromSearch(search: string): EditorScreen {
   if (line === 'second' || line === 'third') screen.line = line
   if (params.get('preview') === '1') screen.preview = true
   if (params.get('remove') === '1') screen.remove = true
+  if (params.get('icon') === '1') screen.icon = true
   return screen
 }
 

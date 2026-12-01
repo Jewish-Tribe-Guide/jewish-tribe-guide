@@ -3,7 +3,7 @@
   "id": "cemetery",
   "label": "Cemetery",
   "plural_label": "Cemetery",
-  "icon": "📋",
+  "icon": "cemetery",
   "description": "",
   "fields": [
    {
@@ -57,14 +57,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "childcare",
   "label": "Childcare",
   "plural_label": "Childcare",
-  "icon": "🧸",
+  "icon": "childcare",
   "description": "",
   "fields": [
    {
@@ -134,14 +133,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "eruv-information",
   "label": "Eruv Information",
   "plural_label": "Eruv Information",
-  "icon": "🧵",
+  "icon": "eruv",
   "description": "",
   "fields": [
    {
@@ -213,14 +211,13 @@
      ]
     }
    ]
-  },
-  "place_kind": "eruvs"
+  }
  },
  {
   "id": "grocery",
   "label": "Grocery",
   "plural_label": "Grocery",
-  "icon": "🛒",
+  "icon": "grocery",
   "description": "Kosher and local grocery stores near the hospital",
   "fields": [
    {
@@ -315,14 +312,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "grocery",
   "label": "Grocery Store",
   "plural_label": "Grocery Stores",
-  "icon": "🛒",
+  "icon": "grocery",
   "description": "Kosher and local grocery stores",
   "fields": [
    {
@@ -366,14 +362,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "hospital",
   "label": "Hospital",
   "plural_label": "Hospitals",
-  "icon": "🏥",
+  "icon": "hospital",
   "description": "See Jewish medical resources in hospitals around Philadelphia",
   "fields": [
    {
@@ -410,6 +405,7 @@
    {
     "key": "liaisons",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Liaisons",
     "renderAs": "row",
     "filterable": false
@@ -417,6 +413,7 @@
    {
     "key": "pantry",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Pantry",
     "renderAs": "row",
     "filterable": false
@@ -424,6 +421,7 @@
    {
     "key": "food_packages",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Food packages",
     "renderAs": "row",
     "filterable": false
@@ -431,6 +429,7 @@
    {
     "key": "accommodations",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Accommodations",
     "renderAs": "row",
     "filterable": false
@@ -438,6 +437,7 @@
    {
     "key": "transportation",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Transportation",
     "renderAs": "row",
     "entryFrom": true,
@@ -446,6 +446,7 @@
    {
     "key": "miscellaneous",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Miscellaneous",
     "renderAs": "row",
     "filterable": false
@@ -566,14 +567,13 @@
     ]
    },
    "setLocation": true
-  },
-  "place_kind": null
+  }
  },
  {
   "id": "hotel",
   "label": "Hotel",
   "plural_label": "Hotels",
-  "icon": "🏨",
+  "icon": "hotel",
   "description": "Lodging with shuttle and Shabbat-friendly options",
   "fields": [
    {
@@ -668,14 +668,13 @@
      "notes"
     ]
    }
-  },
-  "place_kind": null
+  }
  },
  {
   "id": "mikvah",
   "label": "Mikvah",
   "plural_label": "Mikvah",
-  "icon": "💧",
+  "icon": "mikvah",
   "description": "Mikvah locations, hours, and contact information",
   "fields": [
    {
@@ -840,14 +839,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "restaurant",
   "label": "Food",
   "plural_label": "Food",
-  "icon": "💧",
+  "icon": "restaurant",
   "description": "Kosher and nearby dining options",
   "fields": [
    {
@@ -919,6 +917,7 @@
    {
     "key": "kosherCert",
     "type": "select",
+    "holds": "hechsher",
     "label": "Kosher Certification",
     "caveat": {
      "flagField": "kosherPartial",
@@ -1143,14 +1142,13 @@
     "contact",
     "about"
    ]
-  },
-  "place_kind": null
+  }
  },
  {
   "id": "school",
   "label": "School",
   "plural_label": "Schools",
-  "icon": "✏️",
+  "icon": "school",
   "description": "",
   "fields": [
    {
@@ -1236,14 +1234,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "synagogue",
   "label": "Synagogue",
   "plural_label": "Synagogues",
-  "icon": "✡️",
+  "icon": "synagogue",
   "description": "Nearby shuls with davening times, contacts, and WhatsApp groups",
   "fields": [
    {
@@ -1334,14 +1331,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "synagogue",
   "label": "Synagogue",
   "plural_label": "Synagogues",
-  "icon": "✡️",
+  "icon": "synagogue",
   "description": "Nearby shuls with davening times and contacts",
   "fields": [
    {
@@ -1393,14 +1389,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "whatsapp",
   "label": "WhatsApp Group",
   "plural_label": "WhatsApp Groups",
-  "icon": "💬",
+  "icon": "whatsapp",
   "description": "Community WhatsApp groups to join",
   "fields": [
    {
@@ -1455,14 +1450,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "young-professional",
   "label": "Networking",
   "plural_label": "Networking",
-  "icon": "🧑‍🤝‍🧑",
+  "icon": "young-professional",
   "description": "",
   "fields": [
    {
@@ -1517,14 +1511,13 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  },
  {
   "id": "zmanim",
   "label": "Candle Lighting & Zmanim",
   "plural_label": "Candle Lighting & Zmanim",
-  "icon": "🕯️",
+  "icon": "zmanim",
   "description": "Candle lighting, Havdalah and daily zmanim",
   "fields": [],
   "sort_order": 100,
@@ -1546,7 +1539,6 @@
   "group_by": null,
   "question_card": null,
   "walk_list": null,
-  "listing_parts": null,
-  "place_kind": null
+  "listing_parts": null
  }
 ]

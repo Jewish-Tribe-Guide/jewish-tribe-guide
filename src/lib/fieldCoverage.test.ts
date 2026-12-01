@@ -93,7 +93,7 @@ describe('what checks each thing on a place', () => {
       expect(notCheckedLine(placeCoverage({ id: 'a' }, shul, { ...NONE, times: [{ id: 'a', pages: [], stopped: [{ watch: { active: false } }] }] }))).toBe('Not checked: minyan times (stopped reading)')
       const menu = placeCoverage({ id: 'a' }, food, { ...NONE, kosher, dishes: [{ id: 'a', menuUrl: 'https://m.example', menuWatch: { active: false } }] })
       expect(notCheckedLine(menu)).toBe('Not checked: menu (stopped reading)')
-      const hospital = makeCategory({ id: 'hospital', kind: 'listing', hasPhone: false, detailFields: [] } as Partial<CategoryConfig>)
+      const hospital = makeCategory({ id: 'hospital', kind: 'listing', hasPhone: false, detailFields: [{ key: 'liaisons', type: 'contacts', label: 'Liaisons' }] } as Partial<CategoryConfig>)
       expect(notCheckedLine(placeCoverage({ id: 'a' }, hospital, { ...NONE, hospitals: [{ id: 'a', watch: { active: true }, notOnRefuah: true }] }))).toBe('Not checked: hospital contacts (not on Refuah)')
     })
     it('a job turned off says so; never set up says nothing more', () => {

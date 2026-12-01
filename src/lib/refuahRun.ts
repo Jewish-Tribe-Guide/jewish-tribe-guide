@@ -14,6 +14,7 @@ import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionS
 import { readSectionSource, type SectionSource } from '@/lib/hoursSections'
 import { boxOf, contactBoxes } from '@/lib/hospitalBoxes'
 import { getCategoryById } from '@/lib/categoryStore'
+import { isBikurCholimField } from '@/lib/categories'
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { boxKeysHolding } from '@/lib/listingView'
 import type { DirectoryResource } from '@/types'
@@ -132,7 +133,7 @@ export async function runRefuahWatch(community: string, url: string, resourceId:
   const row = listing as Row
 
   const category = await getCategoryById(community, row.category)
-  const contacts = (category?.detailFields ?? []).filter((f) => f.type === 'contacts')
+  const contacts = (category?.detailFields ?? []).filter(isBikurCholimField)
   const refuah = refuahFields(record, new Set(contacts.map((f) => f.key)), new Set(contacts.filter((f) => f.entryFrom).map((f) => f.key)))
   const pageHash = createHash('sha256').update(refuahFingerprint(refuah)).digest('hex')
   const details = row.details ?? {}

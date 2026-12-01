@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import FieldScreen from './FieldScreen'
+import FieldScreen, { type SourcesPage } from './FieldScreen'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import type { CategoryField } from '@/lib/categories'
 
@@ -18,11 +18,11 @@ const foodType: CategoryField = {
   multiSelect: true,
 }
 
-function Screen({ field, canRequire = true, rows = false }: { field: CategoryField; canRequire?: boolean; rows?: boolean }) {
+function Screen({ field, canRequire = true, rows = false, sources }: { field: CategoryField; canRequire?: boolean; rows?: boolean; sources?: SourcesPage }) {
   const [f, setF] = useState(field)
   return (
     <>
-      <FieldScreen field={f} pageName="Food" canRequire={canRequire} onChange={(p) => setF({ ...f, ...p })} onBack={vi.fn()} rows={rows} />
+      <FieldScreen field={f} pageName="Food" canRequire={canRequire} onChange={(p) => setF({ ...f, ...p })} onBack={vi.fn()} rows={rows} sources={sources} />
       <output data-testid="field">{JSON.stringify(f)}</output>
     </>
   )
@@ -136,6 +136,43 @@ describe('FieldScreen — a ready-made field', () => {
     expect(within(line).getByRole('link', { name: 'How watches work' })).toHaveAttribute('href', '/test-community/admin/watches/about')
     // Not run into what the field is.
     expect(line.previousElementSibling).toHaveTextContent(/^Which hechsher/)
+  })
+
+  // Board J1 (Dec 1): on a page's field, each source is a row with a
+  // switch for this page only, and the Watched sentence goes.
+  describe('Kept current', () => {
+    const hechsher: CategoryField = { key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }
+    const page: SourcesPage = { google: true, reads: null, jobsOff: [] }
+    it('has a row a source, each switched on, and How watches work', async () => {
+      const user = userEvent.setup()
+      renderWithProviders(<Screen field={hechsher} sources={page} />)
+      expect(screen.queryByTestId('watched')).toBeNull()
+      const kept = box('Kept current')
+      const kcl = within(kept).getByRole('switch', { name: 'KCL’s list' })
+      expect(within(kept).getAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual(['Keystone-K’s list', 'Mekor Habracha’s list', 'KCL’s list'])
+      expect(kcl).toHaveAttribute('aria-checked', 'true')
+      await user.click(kcl)
+      expect(saved().watchOff).toEqual(['kosher:kcl'])
+      expect(kept).toHaveTextContent('Not read for Food')
+      await user.click(within(kept).getByRole('switch', { name: 'KCL’s list' }))
+      expect(saved().watchOff).toBeUndefined()
+      expect(within(kept).getByRole('link', { name: 'How watches work' })).toHaveAttribute('href', '/test-community/admin/watches/about')
+    })
+    it('greys the rows and links to the watch when it is off on Watches', async () => {
+      const user = userEvent.setup()
+      renderWithProviders(<Screen field={{ ...hechsher, watchOff: ['kosher:kcl'] }} sources={{ ...page, jobsOff: ['kosher'] }} />)
+      const kept = box('Kept current')
+      expect(within(kept).getAllByText('Off on Watches')).toHaveLength(3)
+      const kcl = within(kept).getByRole('switch', { name: 'KCL’s list (off on Watches)' })
+      expect(kcl).toHaveAttribute('aria-checked', 'false')
+      await user.click(kcl)
+      expect(saved().watchOff).toEqual(['kosher:kcl'])
+      expect(within(kept).getByRole('link', { name: 'Kosher certification on Watches' })).toHaveAttribute('href', '/test-community/admin/watches/job/kosher')
+    })
+    it('has no box for a field nothing reads', () => {
+      renderWithProviders(<Screen field={{ key: 'size', label: 'Size', type: 'select', options: [] }} sources={page} />)
+      expect(screen.queryByRole('region', { name: 'Kept current' })).toBeNull()
+    })
   })
 
   it('says nothing of watches for a field none can keep', () => {

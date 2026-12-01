@@ -469,6 +469,156 @@ old number can still be looked up. When an item is done, move it to
     (100's forwarding covers the visitor answering back, not the admin
     writing first).
 
+111. **Fields drive everything; a category is only a list of fields**
+    (the user, Dec 1: "a category isn't real. So food is food because of
+    the fields it has"). Building it now (Dec 1), as the code side of
+    86's second-city rehearsal, in this order: Google's types on each
+    place, week emails on Minyanim, a Hechsher field type, a Bikur
+    cholim field type, search on place types, drawings for per-field
+    on/off and the icon pick, then drop the column. **Step 7 built**
+    (Dec 1): a category has no kind. `placeKinds.ts` is gone and nothing
+    reads or saves `place_kind`; a page's icon is its pick, else its id's
+    (`pageIcon.ts`). `noPlaceKind.test.ts` fails if a kind comes back in
+    `src` or `scripts`. **Migration 129**
+    (`supabase/migrations/20240101000129_page_icons.sql`) saves each
+    page's icon as its pick (the kind's, else the id's, else the
+    squares): run it any time, dev then live. **Migration 130**
+    (`supabase/migrations/20240101000130_drop_place_kind.sql`) drops the
+    column: after 129, and only once this code is live (the code before
+    sends `place_kind` on a save). Neither run anywhere yet (both safe
+    twice on the local test database). What's left that isn't by field:
+    pages are found by name until `googleTypes` fills (a Mikvah always),
+    new places from the kosher lists go to `restaurant` (To do item
+    below), Refuah's section-to-field list is by key, and the bikur
+    cholim marker can't be set in the admin. The plan as built:
+    - **A behaviour comes with a field type**, never a kind or a name.
+      Week emails follow a Minyanim or Status field (step 2 built,
+      Dec 1: a place's listing in Places offers the email address by
+      its page's fields, `takesWeekEmails`), the eruv follows Status
+      and Boundary (done).
+    - **Field types are named for what the information is, not the
+      source:** a Hechsher field, not "Keystone"; a Bikur cholim (or
+      Hospital services) field for the set of sections Refuah sends, not
+      "Refuah". Sources attach to the type, so a second city's agency
+      fills the same field. The kosher watch covers the pages with a
+      Hechsher field (no kind; groceries in or out by having it).
+      **Step 3 built** (Dec 1): a Hechsher field is a Choice field
+      marked `holds: "hechsher"` (a hechsher is a list of choices, so
+      filters, the diff and the editor keep working as they are). The
+      ready-made Kosher Certification carries it, the kosher and menus
+      watches cover any page with one (`hechsherFieldOf`), and a renamed
+      one keeps its editable choices, "is everything kosher" and its
+      certificate link. **Migration 127**
+      (`supabase/migrations/20240101000127_hechsher_field.sql`) marks
+      the copies pages already have; until it runs, the code knows
+      Philly's by its key `kosherCert` (`isHechsherField`), so either
+      order works. Not run anywhere yet (safe twice on the local test
+      database). Once it has run on live, drop
+      that key fallback. New places from the kosher lists still go to
+      the `restaurant` page (the To do item below).
+      **Step 4 built** (Dec 1): a bikur cholim section is a Contacts
+      field marked `holds: "bikurCholim"` (a marker, not a new field
+      type: each section is still a list of contacts). A page with one is
+      a hospitals page (`hasBikurCholim`): Refuah's watch and its morning
+      match, the volunteer form's hospitals, the hours and site jobs'
+      skip, the Hospitals row in Places and What's tracked all follow it,
+      and Refuah fills only the marked sections. Which Refuah section
+      goes in which field is still by key (`refuahWatch.ts`), as before.
+      **Migration 128**
+      (`supabase/migrations/20240101000128_bikur_cholim_fields.sql`)
+      marks Philly's six sections; until it runs, the code knows them by
+      their keys (`liaisons`, `pantry`, …), so either order works. Not
+      run anywhere yet (safe twice locally). Drop that key fallback once
+      it has run on live.
+      **Next, drawn** (Dec 1, same canvas, section "A bikur cholim field
+      built from Refuah", boards K1-K3; the user's idea: Refuah decides
+      what's shown, so a kind it adds should show with nothing set):
+      the six fields become one Bikur cholim help field whose sections
+      are Refuah's service types (Who to call first, our words for the
+      known ones, any other title-cased), a new or vanished type is a
+      change on To do like any other, hand-added entries stay, and a
+      migration folds each hospital's six fields and boxes into it.
+      Not built until the user OKs the boards.
+    - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
+      Mekor" with a switch on Groceries' Hechsher), not only the whole
+      watch per community (`jobOff.ts` today).
+      **Step 6 drawn** (Dec 1, canvas "Fields and their watches",
+      https://claude.ai/artifact/G7NtovVqphmQZT9HSWueT9, section "Each
+      field's watch, and the page's icon"): J1, a field's screen gets a
+      Kept current box, one row and switch per source, for this page
+      only, saved on the field (no migration), greyed when the whole
+      watch is off on Watches; J2, the Fields rows name only the sources
+      that are on, and each watch's page lists "On these pages", linking
+      to the field; J3, the icon becomes a row in Basics opening an Icon
+      screen of the site's 14 line icons, saved on the page. The user
+      OKed building it (Dec 1). **J1 built** (Dec 1): the Kept current
+      box (`KeptCurrent` in `FieldScreen.tsx`; sources from
+      `fieldSources.ts`), saved as `watchOff` on the field, and each
+      night's runs leave a page's places out of a source switched off
+      there: the place watches (`sourceOfWatch` in `watchesRun`), the
+      hours and site jobs, menus, Refuah, the Sunday link check, shul
+      emails, eruv status pages, Google's hours and website, and the
+      three kosher lists' findings. A page is read whole, so while any
+      field on it still wants a source, its page is still read; the
+      basic Phone and Address have no field screen, so no switches.
+      A kosher list's "agrees" date still lands on a switched-off page's
+      places (only findings are left out).
+      **J2 built** (Dec 1): each watch's page ends with "On these
+      pages", each page with a field the watch reads and which of its
+      sources are on there ("Kosher Certification · All three lists"),
+      opening that field's screen (`pagesOnWatch` in `fieldSources.ts`,
+      `OnThesePages` in `JobPage.tsx`). Found by the field, so a second
+      city's Bakeries shows up with nothing set.
+      On the way: the Watches tab's off list is asked only once a
+      field's screen opens (`useJobsOff`), and switching Delivery
+      Details' WhatsApp group off no longer slides its screen onto the
+      next field (the open screen was a position in the list).
+      **J3 built** (Dec 1): Basics is Name, then an Icon row, then
+      Banner photo; the Icon row opens `?icon=1` (`IconPick.tsx`), the
+      14 line icons with their names, four across on a phone and five on
+      a computer, the current one ringed; a tap picks and goes back, and
+      the Save bar saves it. The pick is the page's `icon` (no
+      migration; `pageIcon.ts`). Every icon reads the pick first, then
+      (until step 7) the kind, so Philly's pages, whose `icon` still held
+      the old emoji, looked as before. A ready-made page brings its icon. Four
+      `placeKinds` readers went (the tab bar, its editor, the map, the
+      glyph), leaving `pageIcon.ts`'s one fallback for step 7.
+    - **What a place is comes from the place** (Google's types, a source
+      like Keystone saying "grocery"), for search words, "+ Add" and
+      schema.org. The icon is the admin's pick; a copy brings its own.
+      **Step 1 built** (Dec 1, `claude/drop-eruv-table`): the Google
+      sync saves Google's types on each place as `googleTypes`, asked
+      with the status every night (Basic Data, billed once per request,
+      so no extra cost), so every place with a Google id has them the
+      night after it's live, with no backfill.
+      **Step 5 built** (Dec 1): a page is what at least half of its
+      places Google knows are (`placesAre.ts`: synagogue, hospital,
+      hotel, grocery, food), worked out in the cached category list,
+      never saved. Search's "restaurants" finds a page of restaurants
+      under any name, "+ Add" puts such a page first for a Google pick,
+      the question reader's hospitals are a page of them, a page with
+      bikur cholim fields or a place Google calls one, the home cards'
+      hidden words follow the places, the fields (Status, bikur cholim)
+      or the page's own name, and schema.org takes the place's own
+      Google type first. Until the nightly sync fills `googleTypes`
+      (live only, the first night after deploy), pages are found by
+      their names as before; a Mikvah has no Google type, so always by
+      name. The category list now also expires with any listing save.
+      **Migration 126** (`supabase/migrations/20240101000126_google_types_are_site_state.sql`)
+      makes it one of the site's own keys, so an edit can't wipe or set
+      it. Run it after this is live, dev then live. Not run anywhere yet
+      (safe twice on the local test database).
+    - **Three kinds of watch** to keep in mind: checkers (keep fields we
+      chose current: hours, shul times, eruv status); lists (bring new
+      places and their facts: Keystone, Mekor); and one whose shape our
+      fields copy (Refuah). For Refuah, keep its section-to-field list in
+      one place and say when Refuah adds or drops a section (not checked
+      whether it does today).
+    - **A new place from a list goes to To do with a page suggested**
+      (Keystone says "grocery"), and the admin picks the page when two
+      have the field (the user, Dec 1). Google's types are the other
+      option, not taken.
+
 ### You do
 
 87. Settings, a few minutes each (the user will do them, Nov 24):

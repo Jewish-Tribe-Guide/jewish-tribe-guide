@@ -10,6 +10,8 @@ import { fieldAbout, fieldRules } from '@/lib/fieldAbout'
 import { partnerRule } from '@/lib/fieldPartners'
 import { inFilter } from '@/lib/fieldBoxes'
 import { KOSHER_CAVEAT } from '@/lib/kosherQuestions'
+import { fieldSources, JOB_NAME, sourceOn, switchSource } from '@/lib/fieldSources'
+import type { NightKindId } from '@/lib/jobRuns'
 import { AdminBack, AdminBox, AdminField, AdminSwitch, AdminYesNo } from './AdminUI'
 import ChoiceList from './ChoiceList'
 
@@ -55,9 +57,13 @@ export default function FieldScreen({
   onKosherQuestions,
   partner,
   rows = false,
+  sources,
 }: {
   field: CategoryField
   pageName: string
+  /** What the page is for its sources (fieldSources.ts), and the watches
+   *  off on the Watches tab: the Kept current box (board J1). */
+  sources?: SourcesPage
   /** Visitors can add or edit places, so "required" means something. */
   canRequire: boolean
   onChange: (patch: Partial<CategoryField>) => void
@@ -69,7 +75,7 @@ export default function FieldScreen({
   /** The page lists its places on rows, so "Under the name" means something. */
   rows?: boolean
 }) {
-  if (!f.madeHere) return <ReadyFieldScreen field={f} pageName={pageName} canRequire={canRequire} onChange={onChange} onBack={onBack} onKosherQuestions={onKosherQuestions} partner={partner} rows={rows} />
+  if (!f.madeHere) return <ReadyFieldScreen field={f} pageName={pageName} canRequire={canRequire} onChange={onChange} onBack={onBack} onKosherQuestions={onKosherQuestions} partner={partner} rows={rows} sources={sources} />
   return <OwnFieldScreen field={f} pageName={pageName} canRequire={canRequire} onChange={onChange} onBack={onBack} rows={rows} />
 }
 
@@ -87,11 +93,12 @@ export function FieldTitle({ field: f }: { field: CategoryField }) {
   )
 }
 
-function ReadyFieldScreen({ field: f, pageName, canRequire, onChange, onBack, onKosherQuestions, partner, rows }: ScreenProps) {
+function ReadyFieldScreen({ field: f, pageName, canRequire, onChange, onBack, onKosherQuestions, partner, rows, sources }: ScreenProps) {
   return (
     <>
       <AdminBack back={{ label: pageName, onClick: onBack }} title={<FieldTitle field={f} />} />
-      <WhatThisIs field={f} partnerOn={!!partner?.on} />
+      <WhatThisIs field={f} partnerOn={!!partner?.on} watched={!sources} />
+      {sources ? <KeptCurrent field={f} pageName={pageName} page={sources} onChange={onChange} /> : null}
       <FieldChanges field={f} canRequire={canRequire} onChange={onChange} onKosherQuestions={onKosherQuestions} partner={partner} rows={rows} />
     </>
   )
@@ -125,8 +132,10 @@ const andList = (names: readonly string[]) => (names.length < 2 ? names.join('')
  *  start in bold, saying how often (Nov 9: "pretty explicit on what it
  *  is"), with a way to learn what a watch is: How watches work, a screen
  *  of its own off Watches, so Back comes back here. */
-export function WhatThisIs({ field, partnerOn = false }: { field: CategoryField; partnerOn?: boolean }) {
-  const { about, choices, comesWith, watchedBy } = fieldAbout(field, { partnerOn })
+export function WhatThisIs({ field, partnerOn = false, watched = true }: { field: CategoryField; partnerOn?: boolean; watched?: boolean }) {
+  const { about, choices, comesWith, watchedBy: said } = fieldAbout(field, { partnerOn })
+  // On a page's field the Kept current box says it, a row a source.
+  const watchedBy = watched ? said : undefined
   const community = useOptionalCommunitySlug()
   return (
     <AdminBox title="What this is">
@@ -161,6 +170,50 @@ export function WhatThisIs({ field, partnerOn = false }: { field: CategoryField;
           </div>
         ) : null}
       </div>
+    </AdminBox>
+  )
+}
+
+export type SourcesPage = { google: boolean; reads: 'times' | 'hours' | null; jobsOff: readonly NightKindId[] }
+
+/** What keeps the field current, a row each, with a switch for this page
+ *  only (board J1, Dec 1). A watch turned off on the Watches tab wins: its
+ *  rows keep this page's setting, greyed, and the link goes to it. A
+ *  field nothing reads has no box. */
+export function KeptCurrent({ field: f, pageName, page, onChange }: { field: CategoryField; pageName: string; page: SourcesPage; onChange: (patch: Partial<CategoryField>) => void }) {
+  const community = useOptionalCommunitySlug()
+  const sources = fieldSources(f, page)
+  if (!sources.length) return null
+  const off = sources.find((s) => page.jobsOff.includes(s.job))
+  const base = community ? adminBase(community) : null
+  return (
+    <AdminBox title="Kept current">
+      {sources.map((s) => {
+        const whole = page.jobsOff.includes(s.job)
+        const on = sourceOn(f, s.id)
+        return (
+          <div key={s.id} className={changeRow}>
+            <span className="flex flex-1 min-w-0 flex-col">
+              <span className="text-[0.9375rem] font-semibold text-slate-900">{s.name}</span>
+              <span className={`text-[0.8125rem] ${whole ? 'text-orange-700' : 'text-slate-600'}`}>{whole ? 'Off on Watches' : on ? s.when : `Not read for ${pageName}`}</span>
+            </span>
+            {whole ? (
+              <span className="opacity-50 pointer-events-none" aria-disabled="true">
+                <AdminSwitch checked={on} onChange={() => {}} label={`${s.name} (off on Watches)`} />
+              </span>
+            ) : (
+              <AdminSwitch checked={on} onChange={(next) => onChange(switchSource(f, s.id, next))} label={s.name} />
+            )}
+          </div>
+        )
+      })}
+      {base ? (
+        <div className="px-4 py-3">
+          <Link href={off ? `${base}/watches/job/${off.job}` : `${base}/watches/about`} className="text-[0.9375rem] font-semibold text-primary underline-offset-2 hover:underline">
+            {off ? `${JOB_NAME[off.job]} on Watches` : 'How watches work'}
+          </Link>
+        </div>
+      ) : null}
     </AdminBox>
   )
 }

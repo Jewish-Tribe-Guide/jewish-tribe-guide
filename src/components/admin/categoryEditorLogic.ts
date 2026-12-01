@@ -13,7 +13,6 @@ import { groupByKey, parseGroupBy } from '@/lib/listGroups'
 import { parseQuestionCard, questionCardKey } from '@/lib/questionCards'
 import { parseWalkLists, walkListKey } from '@/lib/walkList'
 import { listingPartsFromKey, listingPartsKey, parseListingParts } from '@/lib/listingParts'
-import { placeKindFromSlug, type PlaceKind } from '@/lib/placeKinds'
 import { onSecondLine } from '@/lib/cardLines'
 import { stableJson } from '@/lib/stableJson'
 
@@ -29,11 +28,7 @@ export type Draft = {
   id: string
   label: string
   pluralLabel: string
-  /** What kind of place it holds (placeKinds.ts): a copied page's, or Plain
-   *  for one made from nothing. Saved only when it differs from what the slug
-   *  implies, so a database without migration 088 still saves Philly's. */
-  placeKind: PlaceKind | ''
-  /** One emoji shown on the card (home grid, map legend, admin list). */
+  /** The page's icon, a key from pageIcon.ts's PAGE_ICONS (board J3). */
   icon: string
   description: string
   hasAddress: boolean
@@ -129,7 +124,6 @@ export function toDraft(c: CategoryConfig | null): Draft {
     id: c?.id ?? '',
     label: c?.label ?? '',
     pluralLabel: c?.pluralLabel ?? '',
-    placeKind: c ? (c.placeKind ?? placeKindFromSlug(c.id)) : 'plain',
     icon: c?.icon ?? '',
     description: c?.description ?? '',
     hasAddress: c?.hasAddress ?? true,
@@ -190,6 +184,9 @@ export function normalizeField(f: CategoryField): CategoryField {
   // alike — see MultiSelectField/SelectOtherField) — clear it if the type
   // changed away from 'select'.
   if (out.type !== 'select') out.allowOther = undefined
+  // What a field holds goes with its kind: a hechsher with a Choice field,
+  // a bikur cholim section with a Contacts field.
+  if ((out.holds === 'hechsher' && out.type !== 'select') || (out.holds === 'bikurCholim' && out.type !== 'contacts')) out.holds = undefined
   return out
 }
 

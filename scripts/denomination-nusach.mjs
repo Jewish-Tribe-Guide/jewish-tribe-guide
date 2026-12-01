@@ -34,8 +34,8 @@ export const NUSACHOT = ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot H
 const SEPHARDI = 'Sephardi (Edot HaMizrach)'
 const RENAMED = { 'Orthodox (Ashkenazi)': 'Orthodox', 'Orthodox (Sephardic)': 'Orthodox' }
 
-const SHUL_SLUGS = new Set(['synagogue', 'synagogues', 'shul', 'shuls'])
-export const isShulPage = (category) => (category.place_kind ?? null) === 'shuls' || SHUL_SLUGS.has(category.id)
+// A shul page is one with minyan times, by its fields, as the site finds it.
+export const isShulPage = (category) => (category.detail_fields ?? []).some((f) => f.type === 'minyanim')
 
 const isDenomination = (f) => f.type === 'select' && (f.key === 'denomination' || f.key === 'd') && /denomination/i.test(f.label ?? '')
 const opts = (values) => values.map((v) => ({ value: v, label: v }))

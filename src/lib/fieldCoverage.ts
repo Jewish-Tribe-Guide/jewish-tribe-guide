@@ -1,4 +1,4 @@
-import type { CategoryConfig } from './categories'
+import { hasBikurCholim, type CategoryConfig } from './categories'
 import { contactFields } from './contactRead'
 import { websiteKeyOf, type GooglePlace } from './googleJob'
 import { hoursJobCategories } from './hoursJob'
@@ -6,7 +6,6 @@ import type { NightKindId } from './jobRuns'
 import { isKosherJobCategory, KOSHER_LIST_NAMES, type KosherList } from './kosherJob'
 import { pageReadsFor } from './listingPageWatch'
 import type { LinkStanding } from './linkCheck'
-import { kindOf } from './placeKinds'
 import type { Watch } from './watches'
 import { MENU_CANT_READ_NOTE } from './watchJobs'
 
@@ -113,7 +112,7 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
   const mikvah = hoursJobCategories([category], 'hours').length > 0
   if (mikvah) add('hours', 'hours', on('hours') && reads(hours) ? ['website'] : [], true, pagesWhy('hours', hours))
   else if (category.detailFields.some((f) => f.key === 'hours' && f.type === 'hours') && filled(listing.hours)) add('hours', 'hours', google ? fromGoogle('hours') : ownSite ? ['website'] : [], false, googleWhy('hours'))
-  if (kindOf(category) === 'hospitals') {
+  if (hasBikurCholim(category)) {
     const h = find(input.hospitals)
     const why = h?.notOnRefuah ? 'not on Refuah' : h?.watch && !h.watch.active ? STOPPED : h?.watch && !on('hospitals') ? JOB_OFF : undefined
     add('hospital', 'hospital contacts', on('hospitals') && h?.watch?.active && !h.notOnRefuah ? ['refuah'] : [], true, why)

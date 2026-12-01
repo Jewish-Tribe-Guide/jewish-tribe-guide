@@ -17,6 +17,8 @@ import { CATEGORIES } from '@/lib/mekorRun'
 import { listDifference, type ListRead } from '@/lib/watches'
 import { KCL_NAME, KCL_WATCH_NAME, kclListLink, kclMatches, kclMissing, kclMissingKey, kclMissingNote, kclSubmissionKey, parseKclList, type KclEntry } from '@/lib/kclWatch'
 import { readAll } from '@/lib/readAll'
+import { listCategoriesUncached } from '@/lib/categoryStore'
+import { switchedOff } from '@/lib/kosherListRun'
 
 /** Fewer names than this means the PDF changed shape, not that KCL dropped
  *  most of its places. The December 2025 list had 205. */
@@ -83,9 +85,14 @@ export async function runKclWatch(community: string, homeUrl: string): Promise<K
     .in('category', CATEGORIES).order('id').range(from, to))
   if (error) return { ok: false, error: `Couldn’t read the guide's listings: ${error.message}` }
 
-  const listings = (rows ?? []) as Row[]
-  const matched = kclMatches(list.entries, listings)
-  const missing = kclMissing(list.entries, listings)
+  // A place on a page that switched KCL's list off (board J1).
+  const off = switchedOff(await listCategoriesUncached(community), 'kcl')
+  // Matched against every listing, so one place's name still tells the
+  // list's entries apart; then those places are left out.
+  const all = (rows ?? []) as Row[]
+  const listings = all.filter((l) => !off.has(l.category))
+  const matched = new Map([...kclMatches(list.entries, all)].filter(([id]) => listings.some((l) => l.id === id)))
+  const missing = kclMissing(list.entries, all).filter((f) => !off.has(f.listing.category))
 
   // Every card this watch has filed, whatever became of it: one an admin
   // rejected isn't filed again until the listing's hechshers change.

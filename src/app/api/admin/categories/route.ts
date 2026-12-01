@@ -1,6 +1,5 @@
 import { reportServerError } from '@/lib/serverError'
 import { adminRead, adminWrite } from '@/lib/adminRoute'
-import { isPlaceKind, type PlaceKind } from '@/lib/placeKinds'
 import { parseListingParts, type ListingParts } from '@/lib/listingParts'
 import { listCategoriesUncached, createCategory } from '@/lib/categoryStore'
 import { countApprovedByCategory } from '@/lib/resourceStore'
@@ -46,7 +45,6 @@ type CreateBody = {
   cardImageUrl?: string | null
   pinColor?: string | null
   active?: boolean
-  placeKind?: PlaceKind
   /** A copied page's boxes (listingParts.ts). */
   listingParts?: ListingParts | null
 }
@@ -94,7 +92,6 @@ export const POST = adminWrite(async (request: Request, { community }) => {
       cardImageUrl: body.cardImageUrl,
       pinColor: body.pinColor,
       active: body.active,
-      placeKind: isPlaceKind(body.placeKind) ? body.placeKind : undefined,
       listingParts: body.listingParts ? parseListingParts(body.listingParts) : undefined,
     })
     return Response.json({ ok: true, category })

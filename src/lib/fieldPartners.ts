@@ -1,4 +1,4 @@
-import type { CategoryField, FieldType } from './categories'
+import { isHechsherField, type CategoryField, type FieldType } from './categories'
 
 // A field that comes with another (the user, Nov 9): Kosher Certification
 // URL with Kosher Certification, Delivery WhatsApp Group with Delivery
@@ -19,7 +19,11 @@ export type Partner = {
 }
 
 const norm = (s: string) => s.trim().toLowerCase()
-const idOf = (f: Pick<CategoryField, 'label' | 'type'>) => `${f.type === 'textarea' ? 'text' : f.type}:${norm(f.label)}`
+type Named = Pick<CategoryField, 'label' | 'type'> & Partial<Pick<CategoryField, 'key' | 'holds'>>
+/** A field's rules go by its name and kind, except a Hechsher field's, which
+ *  go by the field whatever a page calls it (tracker 111). */
+const idOf = (f: Named) =>
+  isHechsherField({ key: f.key ?? '', type: f.type, holds: f.holds }) ? 'select:kosher certification' : `${f.type === 'textarea' ? 'text' : f.type}:${norm(f.label)}`
 
 const PARTNERS: Record<string, Partner> = {
   'select:kosher certification': {
@@ -57,7 +61,7 @@ const PARTNERS: Record<string, Partner> = {
 }
 
 /** What comes with this field, if anything. */
-export const partnerRule = (f: Pick<CategoryField, 'label' | 'type'>): Partner | undefined => PARTNERS[idOf(f)]
+export const partnerRule = (f: Named): Partner | undefined => PARTNERS[idOf(f)]
 
 /** The field this one comes with, by name and kind, when there's a rule. */
 function parentId(f: Pick<CategoryField, 'label' | 'type'>): string | null {

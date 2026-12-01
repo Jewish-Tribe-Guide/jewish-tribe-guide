@@ -150,6 +150,24 @@ describe('keptCurrent: where a field is kept current from, on its row (board H4b
   })
 })
 
+describe('keptCurrent names only the sources on for the page (board J2)', () => {
+  const hechsher = { key: 'kosherCert', label: 'Hechsher', type: 'select' } as const
+  it('names the kosher lists left on', () => {
+    expect(keptCurrent({ ...hechsher, watchOff: ['kosher:kcl'] }, { google: true })).toBe('From Keystone-K’s and Mekor Habracha’s lists, each night')
+    expect(keptCurrent({ ...hechsher, watchOff: ['kosher:kcl', 'kosher:mekor'] }, { google: true })).toBe('From Keystone-K’s list, each night')
+    expect(keptCurrent(hechsher, { google: true })).toBe('From the kosher lists, each night')
+  })
+  it('says Not checked when every source is off', () => {
+    expect(keptCurrent({ ...hechsher, watchOff: ['kosher:kcl', 'kosher:mekor', 'kosher:keystone'] }, { google: true })).toBe(NOT_CHECKED)
+    expect(keptCurrent({ key: 'f', label: 'Davening Times', type: 'minyanim', watchOff: ['site', 'emails'] }, { google: true })).toBe(NOT_CHECKED)
+  })
+  it('drops one of two', () => {
+    expect(keptCurrent({ key: 'f', label: 'Davening Times', type: 'minyanim', watchOff: ['emails'] }, { google: true })).toBe('From its schedule page')
+    expect(keptCurrent({ key: 'h', label: 'Hours', type: 'hours', watchOff: ['google'] }, { google: true })).toBe('From its website, each night')
+    expect(keptCurrent({ key: 'e', label: 'Website', type: 'url', watchOff: ['google'] }, { google: true })).toBe('Opened every Sunday to see it still works')
+  })
+})
+
 describe('readyCopy', () => {
   it('gives another page the field without what its page made its own', () => {
     const own: CategoryField = {

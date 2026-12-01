@@ -9,7 +9,7 @@ import { useCommunityPlace } from '@/lib/communityContext'
 import type { DirectoryResource } from '@/types'
 import { glyphSrcFor, glyphTextFor } from '@/lib/categoryIcons'
 import { useCategoriesIfAny } from '@/lib/contentContext'
-import { kindKeyById } from '@/lib/placeKinds'
+import { glyphKeyById } from '@/lib/pageIcon'
 import { BookmarkIcon } from '@/components/icons'
 import { clearEruvim, drawEruvim, emphasizeEruvim, eruvDrawKey, type DrawnEruv, type MapEruv } from './eruvLayer'
 import MapUnavailable from './MapUnavailable'
@@ -317,8 +317,8 @@ export const USER_PULSE_STYLE =
 // bounce draws the eye the instant a new pin is picked — the one visual tie
 // between "what the sheet is showing" and "where that is on the map".
 // Exported for its test.
-// `glyph`: the key its icon is found by, the category's kind's (placeKinds
-// .ts), so a community whose shuls aren't at /synagogue still gets the shul
+// `glyph`: the key its icon is found by, the page's pick or its kind's
+// (pageIcon.ts), so a community whose shuls aren't at /synagogue still gets the shul
 // pin (item 68, Nov 22), as CategoryGlyph does. Its own id without one.
 export function buildPin(p: MapPoint, isSelected: boolean, glyph: string | undefined = p.filterId): HTMLElement {
   if (!document.getElementById('jpc-pin-select-style')) {
@@ -520,7 +520,7 @@ export default function ResourceMap({ points, userLocation, directionsOrigin, fo
   useEffect(() => {
     categoriesRef.current = categoriesNow
   }, [categoriesNow])
-  const pinFor = (p: MapPoint, selected: boolean) => buildPin(p, selected, p.filterId && kindKeyById(p.filterId, categoriesRef.current))
+  const pinFor = (p: MapPoint, selected: boolean) => buildPin(p, selected, p.filterId && glyphKeyById(p.filterId, categoriesRef.current))
   // The `points` reference the marker-sync effect below last actually
   // rebuilt from — see that effect's own comment for why this exists.
   const syncedPointsRef = useRef<MapPoint[] | null>(null)
