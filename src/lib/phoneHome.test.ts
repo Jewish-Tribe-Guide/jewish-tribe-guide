@@ -79,7 +79,7 @@ describe('right now, on a weekday: what’s open', () => {
   const grocery = makeCategory({ id: 'grocery', label: 'Grocery', detailFields: [hours, kosherType] })
   const hotels = makeCategory({ id: 'hotels', label: 'Hotels', detailFields: [hours] })
   const shuls = makeCategory({ id: 'shuls', label: 'Synagogues', detailFields: [] })
-  const eruv = makeCategory({ id: 'eruv', kind: 'eruv', detailFields: [hours] })
+  const eruv = makeCategory({ id: 'eruv', kind: 'listing', detailFields: [hours] })
   // Open every day, 9 AM to 9 PM.
   const open = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '09:00', close: '21:00' }]))
   const shut = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '06:00', close: '07:00' }]))
@@ -173,8 +173,7 @@ describe('what Right now can answer, and what the admin chose', () => {
   const grocery = makeCategory({ id: 'grocery', detailFields: [hours] })
   const hotels = makeCategory({ id: 'hotels', detailFields: [hours] })
   const shuls = makeCategory({ id: 'shuls', detailFields: [hours, minyanim] })
-  const eruv = makeCategory({ id: 'eruv', kind: 'eruv', detailFields: [] })
-  const map = makeCategory({ id: 'map', kind: 'map', detailFields: [] })
+  const eruv = makeCategory({ id: 'eruv', kind: 'listing', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] })
   const plain = makeCategory({ id: 'plain', detailFields: [] })
   const open = { mon: { open: '09:00', close: '21:00' } }
   const listings = [
@@ -184,7 +183,7 @@ describe('what Right now can answer, and what the admin chose', () => {
     makeListing({ id: 'd', category: 'shuls', minyanim: [{ name: 'Shacharis', time: '07:00', days: ['mon'] }] }),
     makeListing({ id: 'e', category: 'plain' }),
   ]
-  const all = [map, shuls, food, plain, hotels, grocery, eruv]
+  const all = [shuls, food, plain, hotels, grocery, eruv]
 
   it('the ones that can, in the admin’s order: hours that places fill in, the minyan page, the eruv', () => {
     expect(rightNowPicks(all, listings).map((p) => [p.category.id, p.answer])).toEqual([
@@ -239,10 +238,8 @@ describe('the eruvim, on the Friday card, for someone who hasn’t said where th
   const eruv = (name: string, over: Partial<Eruv> = {}): Eruv => ({
     id: name.toLowerCase(),
     name: `${name} Eruv`,
-    covers: null,
-    website: null,
+    category: 'eruv-information',
     hotline: null,
-    alertsUrl: null,
     statusUrl: `https://${name.toLowerCase()}.example/`,
     statusDated: false,
     status: 'up',

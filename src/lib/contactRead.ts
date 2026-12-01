@@ -40,7 +40,8 @@ export function googleKeeps(listing: Listing, field: string): boolean {
   return typeof listing.placeId === 'string' && !!listing.placeId && Array.isArray(listing.googleFields) && listing.googleFields.includes(field)
 }
 
-const isEmail = (f: CategoryField) => (f.type === 'text' || f.type === 'url') && (f.key === 'e' || /\be-?mail\b/i.test(f.label))
+/** A text or link field that holds an email address. */
+export const isEmailField = (f: Pick<CategoryField, 'key' | 'label' | 'type'>) => (f.type === 'text' || f.type === 'url') && (f.key === 'e' || /\be-?mail\b/i.test(f.label))
 
 /** The fields the website checks on this listing: its phone, unless Google
  *  keeps it, and every phone and email the listing shows (a section's only
@@ -51,7 +52,7 @@ export function contactFields(category: Pick<CategoryConfig, 'hasPhone' | 'detai
   for (const f of category.detailFields) {
     if (f.audienceKey && !listing[f.audienceKey]) continue
     if (f.type === 'tel') out.push({ key: f.key, label: f.label, kind: 'phone' })
-    else if (isEmail(f)) out.push({ key: f.key, label: f.label, kind: 'email' })
+    else if (isEmailField(f)) out.push({ key: f.key, label: f.label, kind: 'email' })
   }
   return out
 }

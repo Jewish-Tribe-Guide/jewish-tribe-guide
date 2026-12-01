@@ -80,6 +80,11 @@ export type SiteSettings = {
    *  first two categories whose places say their hours. Needs migration
    *  098; reads as null without it. */
   rightNowCategories: string[] | null
+  /** How far, in miles, a place can be from the visitor (or the community's
+   *  centre) and still count toward the map's automatic "fit everything"
+   *  zoom (ResourceMap's zoomRadiusMiles). Null means no cap. It lived on
+   *  the Map's category row until that row went (migration 125, Nov 30). */
+  mapZoomRadiusMiles: number | null
 }
 
 /** How many answers Right now shows on a weekday. */
@@ -239,6 +244,7 @@ export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   desktopMapImage: null,
   beforeCandleItems: DEFAULT_BEFORE_CANDLE_ITEMS,
   rightNowCategories: null,
+  mapZoomRadiusMiles: null,
 }
 
 /** Bump when the icon RENDERING changes — the inset, the trim, the padding

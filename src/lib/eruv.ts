@@ -25,16 +25,19 @@
 
 export type EruvStatus = 'up' | 'down' | 'unknown'
 
+/** A listing's Status, as /api/eruv gives it to visitors' screens: the
+ *  live reading of its Status field, and only enough of the listing to draw
+ *  a line for it (its name, its page, its phone for when there's no
+ *  status). Not a copy of the listing (tracker 110, Nov 30): its other
+ *  fields are the listing's, read as any page's are. */
 export type Eruv = {
+  /** Its listing's id. */
   id: string
+  /** The page it's listed on (any page with a Status or Map field). */
+  category: string
   name: string
-  /** Where it goes, in words: "Center City and South Philadelphia, including
-   *  Jefferson." */
-  covers: string | null
-  website: string | null
+  /** Its page's phone field (contactKeysOf), whatever the field is called. */
   hotline: string | null
-  /** The eruv's own sign-up for alerts, if it has one. */
-  alertsUrl: string | null
   /** The page it posts its status on; null when it has none (a hotline). */
   statusUrl: string | null
   /** Its status comes by email instead (an admin gave its sending address,
@@ -56,9 +59,6 @@ export type Eruv = {
   /** Up or down as a visitor said it, approved by an admin, while it stands:
    *  until the eruv posts something new (board G2, Nov 30). */
   statusSaid?: { status: 'up' | 'down'; at: string }
-  /** What it holds for the fields its page's admin made ("Certified by"),
-   *  by field key (eruvFields.ts). Absent when none. */
-  details?: Record<string, unknown>
   /** The id it had in the old eruv table (`center-city`), so a link or a
    *  saved eruv from before still finds it (eruvStore.ts). */
   legacyId?: string

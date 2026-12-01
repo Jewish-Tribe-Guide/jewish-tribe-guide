@@ -141,6 +141,10 @@ type Props = {
   adminSave?: { label: string; via: SendVia; onSaved: () => void; beside?: ReactNode }
   /** On the right of a row, for an admin: the job that keeps it. */
   rowAside?: (row: EditorRow) => ReactNode
+  /** A closed row's line in place of what the field holds: the answer the
+   *  field's source gave (an eruv's Up, its map), for an admin (board H5).
+   *  Undefined keeps the usual line. */
+  rowValue?: (row: EditorRow) => ReactNode | undefined
   /** In a row, opened, above Done: where it's read from. `changed`: the
    *  draft has changed it. */
   rowSource?: (row: EditorRow, changed: boolean) => ReactNode
@@ -315,6 +319,7 @@ export default function ListingEditor({
   rowHolding,
   adminInput,
   rowSource,
+  rowValue,
   splitContact,
   allSections,
   patch,
@@ -741,7 +746,7 @@ export default function ListingEditor({
         {filled.map((r) => {
           if (inPlace && r.id === openId) return <li key={r.id}>{openInPlace(r)}</li>
           const isChanged = changed.has(r.id)
-          const summary = r.kind === 'name' ? rowSummary(r, values, timeText) : rowSummary(r, values, timeText) || (needed(r) ? 'Not added yet' : '')
+          const summary = (isChanged ? undefined : rowValue?.(r)) ?? (r.kind === 'name' ? rowSummary(r, values, timeText) : rowSummary(r, values, timeText) || (needed(r) ? 'Not added yet' : ''))
           return (
             <li key={r.id}>
               <EditorRowCard

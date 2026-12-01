@@ -145,7 +145,7 @@ describe('PATCH /api/admin/categories/:id — what each listing adds', () => {
   })
 })
 
-// The Eruv's confirm says how many eruvim and watches go with it (Nov 4).
+// The Eruv's confirm says how many eruvim (its listings) and watches go with it (Nov 4).
 // A category's id is its address, and every other row that names it
 // (banners, home sections, Right now, tabs, subscribers, pending
 // suggestions) points at it. No screen has offered to change it since Nov 5,
@@ -167,15 +167,15 @@ describe('DELETE /api/admin/categories/:id', () => {
     )
 
   it('?dry=1 only counts what would go', async () => {
-    m.categoryDeleteCounts.mockResolvedValue({ listings: 0, eruvim: 4, watches: 3 })
-    expect(await (await del('&dry=1')).json()).toEqual({ ok: true, listings: 0, eruvim: 4, watches: 3 })
+    m.categoryDeleteCounts.mockResolvedValue({ listings: 4, watches: 3 })
+    expect(await (await del('&dry=1')).json()).toEqual({ ok: true, listings: 4, watches: 3 })
     expect(m.deleteCategory).not.toHaveBeenCalled()
     expect(m.revalidatePublicContent).not.toHaveBeenCalled()
   })
 
   it('deletes, and says what went', async () => {
-    m.deleteCategory.mockResolvedValue({ listings: 0, eruvim: 4, watches: 3 })
-    expect(await (await del()).json()).toEqual({ ok: true, listings: 0, eruvim: 4, watches: 3 })
+    m.deleteCategory.mockResolvedValue({ listings: 4, watches: 3 })
+    expect(await (await del()).json()).toEqual({ ok: true, listings: 4, watches: 3 })
     expect(m.deleteCategory).toHaveBeenCalledWith('philly', 'eruv-information')
     expect(m.revalidatePublicContent).toHaveBeenCalled()
   })

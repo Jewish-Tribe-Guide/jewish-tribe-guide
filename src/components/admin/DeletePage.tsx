@@ -2,33 +2,34 @@
 
 import { useState } from 'react'
 import { useAdminApi } from './useAdminApi'
-import type { CategoryConfig } from '@/lib/categories'
+import { statusFieldOf, type CategoryConfig } from '@/lib/categories'
 
 // "Delete this page" at the foot of a category page (board 4), and the step
-// it opens: what goes with it, then Delete it / Keep it. The Eruv's says how
-// many eruvim and website watches go too, so it counts them first.
+// it opens: what goes with it, then Delete it / Keep it. A page with a
+// Status field says how many places and website watches go too (the status
+// watch's, categoryStore.ts), so it counts them first.
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export default function DeletePage({ token, category, onDeleted }: { token: string; category: CategoryConfig; onDeleted: () => void }) {
   const api = useAdminApi(token)
   const [asking, setAsking] = useState(false)
-  const [counts, setCounts] = useState<{ eruvim: number; watches: number } | null>(null)
+  const [counts, setCounts] = useState<{ listings: number; watches: number } | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const eruv = category.kind === 'eruv'
+  const counted = !!statusFieldOf(category)
   const path = `/api/admin/categories/${category.id}`
 
   async function ask() {
     setError(null)
     setAsking(true)
-    if (!eruv) return
+    if (!counted) return
     try {
-      const c = await api.send<{ eruvim: number; watches: number }>('DELETE', `${path}?dry=1`, undefined, 'Couldn’t count its eruvim.')
-      setCounts({ eruvim: c.eruvim, watches: c.watches })
+      const c = await api.send<{ listings: number; watches: number }>('DELETE', `${path}?dry=1`, undefined, 'Couldn’t count its places.')
+      setCounts({ listings: c.listings, watches: c.watches })
     } catch (err) {
       setAsking(false)
-      setError(err instanceof Error ? err.message : 'Couldn’t count its eruvim.')
+      setError(err instanceof Error ? err.message : 'Couldn’t count its places.')
     }
   }
 
@@ -55,17 +56,17 @@ export default function DeletePage({ token, category, onDeleted }: { token: stri
       {asking && (
         <section aria-label="Delete this page" className="flex flex-col gap-3 rounded-[10px] border border-red-200 bg-red-50 p-4">
           <p className="m-0 text-[0.9375rem] text-red-900">
-            {!eruv
+            {!counted
               ? `Delete ${name} and every place on it?`
               : counts
-                ? `Delete ${name}, its ${plural(counts.eruvim, 'eruv', 'eruvim')} and ${plural(counts.watches, 'website watch', 'website watches')}?`
-                : 'Counting its eruvim…'}
+                ? `Delete ${name}, its ${plural(counts.listings, 'place', 'places')} and ${plural(counts.watches, 'website watch', 'website watches')}?`
+                : 'Counting its places…'}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void remove()}
-              disabled={deleting || (eruv && !counts)}
+              disabled={deleting || (counted && !counts)}
               className="min-h-11 px-4 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-60 cursor-pointer"
             >
               {deleting ? 'Deleting…' : 'Delete it'}

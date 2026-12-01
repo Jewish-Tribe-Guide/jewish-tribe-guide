@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { parseLineFile } from '@/lib/eruvLine'
 import { clearEruvStatuses } from '@/lib/useEruvStatuses'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
-import { withEruvFields } from '@/lib/eruvFields'
+import { ERUV_PAGE_START } from '@/test/eruvPageFixture'
 import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
 import GenericDirectory from './GenericDirectory'
@@ -55,17 +55,17 @@ const screenSize = vi.hoisted(() => ({ wide: false }))
 vi.mock('./CategoryMap', async (actual) => ({ ...(await actual<typeof import('./CategoryMap')>()), useWide: () => screenSize.wide }))
 
 const base: Omit<Eruv, 'id' | 'name'> = {
-  covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: 'https://example.org', statusDated: false,
+  category: 'eruv-information', hotline: null, statusUrl: 'https://example.org', statusDated: false,
   status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null,
 }
 const CC_LINE = parseLineFile(readFileSync(join(__dirname, '../../lib/__fixtures__/eruv/center-city.geojson'), 'utf8'))
-const ERUVIM: Eruv[] = [
+const ERUVIM: (Eruv & { covers?: string; website?: string })[] = [
   { ...base, id: 'center-city', name: 'Center City Eruv', covers: 'Center City and South Philadelphia, including Jefferson.', website: 'https://www.centercityeruv.com/' },
   { ...base, id: 'lower-merion', name: 'Lower Merion Eruv', statusDated: true, statusPostedOn: '2026-10-02', covers: 'Lower Merion and Bala Cynwyd.', statusCheckedAt: '2026-10-07T14:00:00Z' },
   { ...base, id: 'elkins-park', name: 'Elkins Park Eruv', statusUrl: null, status: null, statusCheckedAt: null },
   { ...base, id: 'northeast', name: 'Northeast Eruv', statusSaid: { status: 'down', at: '2026-10-08T15:00:00Z' } },
 ]
-const PAGE: CategoryConfig = withEruvFields(makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruvim', detailFields: [], listingParts: null }))
+const PAGE: CategoryConfig = makeCategory({ id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruvim', ...ERUV_PAGE_START })
 const LISTINGS: DirectoryResource[] = ERUVIM.map((e) =>
   makeListing({
     id: e.id,
@@ -188,6 +188,29 @@ describe('the Eruv page, on the shared category screen', () => {
     await user.click(within(status).getByRole('button', { name: 'Edit' }))
     const sheet = await screen.findByRole('dialog', { name: 'Status' })
     expect(within(sheet).getByRole('button', { name: 'Up' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  // Board F8 (Nov 30): Status is a regular field. An empty one shows
+  // nothing, and one put in a box is drawn there.
+  it('a listing with no status shows no Status box', async () => {
+    const user = userEvent.setup()
+    show()
+    await screen.findAllByTestId('row-checked')
+    await user.click(within(row('Elkins Park Eruv')).getByTestId('row-name'))
+    await vi.waitFor(() => expect(screen.getAllByRole('heading', { name: 'Elkins Park Eruv' }).length).toBeGreaterThan(0))
+    expect(screen.queryByTestId('listing-eruv-status')).not.toBeInTheDocument()
+    expect(screen.queryByText('Not checked yet.')).not.toBeInTheDocument()
+  })
+
+  it('a Status put in Contact is a row of it, under its name, and not a box first', async () => {
+    const user = userEvent.setup()
+    show({ page: { ...PAGE, listingParts: { ...(ERUV_PAGE_START.listingParts ?? {}), contact: ['eruvStatus', 'website'] } } })
+    await screen.findAllByTestId('row-checked')
+    await user.click(within(row('Center City Eruv')).getByTestId('row-name'))
+    const placed = await screen.findByTestId('placed-big')
+    expect(placed).toHaveTextContent('Status')
+    expect(within(placed).getByTestId('eruv-status')).toHaveTextContent('Up')
+    expect(screen.queryByTestId('listing-eruv-status')).not.toBeInTheDocument()
   })
 
   it('tapping an eruv on the phone’s map opens its listing', async () => {

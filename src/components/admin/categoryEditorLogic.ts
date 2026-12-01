@@ -117,16 +117,14 @@ export function toDraft(c: CategoryConfig | null): Draft {
   // only ever this checkbox's own placement rule (photoInsertIndex). This
   // also self-heals categories saved before that rule existed.
   //
-  // Not the Eruv page's (Nov 9): an eruv has no photo, and its fields are
-  // what an eruv holds (eruvFields.ts).
+  // The Eruv page's too, since Nov 30: an eruv is a listing, and a listing
+  // can hold a photo (it had none while eruvs had a table of their own).
   const existingPhotoIndex = fields.findIndex((f) => f.type === 'image')
-  if (c?.kind !== 'eruv') {
-    const photoField =
-      existingPhotoIndex === -1
-        ? { key: PHOTO_FIELD_KEY, label: 'Photo', type: 'image' as FieldType, renderAs: 'row' as const }
-        : fields.splice(existingPhotoIndex, 1)[0]!
-    fields.splice(photoInsertIndex(fields), 0, photoField)
-  }
+  const photoField =
+    existingPhotoIndex === -1
+      ? { key: PHOTO_FIELD_KEY, label: 'Photo', type: 'image' as FieldType, renderAs: 'row' as const }
+      : fields.splice(existingPhotoIndex, 1)[0]!
+  fields.splice(photoInsertIndex(fields), 0, photoField)
   return {
     id: c?.id ?? '',
     label: c?.label ?? '',

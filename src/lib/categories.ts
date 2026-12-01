@@ -318,13 +318,13 @@ export function resolveCapabilities(
   return resolved
 }
 
-/** Almost every category row is a real listing directory ('listing'). The other
- *  kinds are singleton pseudo-categories — an admin can add/remove at most one
- *  of each, and they render as a fixed, code-driven screen (the sitewide map,
- *  the Zmanim card, the Eruv Information card, the Jewish Medical Resources
- *  card) instead of a generic directory. A category's `kind` is immutable once
- *  created, like its `id`. */
-export type CategoryKind = 'listing' | 'map' | 'zmanim' | 'eruv' | 'medical'
+/** Every category row is a page of places ('listing') but Candle Lighting
+ *  ('zmanim'), a fixed screen at most one per community. What an Eruv page
+ *  does that others don't comes from its fields (a Status, a Map), never its
+ *  kind (tracker 110, Nov 30). The Map is the site's own screen, with no row;
+ *  its zoom is a site setting. A category's `kind` is immutable once created,
+ *  like its `id`. */
+export type CategoryKind = 'listing' | 'zmanim'
 
 export type CategoryConfig = {
   /** Slug stored in `resource.category`, e.g. 'grocery'. */
@@ -376,15 +376,6 @@ export type CategoryConfig = {
    *  reassigned the colours of others; storing it makes the colour a property
    *  of the category, as it always should have been. */
   pinColor?: string | null
-  /** Map category only (kind === 'map'). Caps how far (in miles) a point can
-   *  be from the visitor — or the community center, if no location is set —
-   *  and still count toward the map's automatic "fit everything" zoom on
-   *  category select / search. Null means no cap (every point counts, the
-   *  original behavior). A far-off outlier (e.g. a delivery-only address)
-   *  is still plotted as a pin either way; this only keeps it from forcing
-   *  the initial zoom out to include it. See ResourceMap.tsx's own
-   *  zoomRadiusMiles prop. */
-  mapZoomRadiusMiles?: number | null
   /** Whether this category (and everything in it) shows anywhere on the
    *  public site — the directory grid, the map, search, sitemap, direct
    *  links. Defaults true; an admin can turn a category off without
@@ -496,11 +487,9 @@ export function addableCategories(categories: readonly CategoryConfig[] | null |
 }
 
 /** Whether a page is a list of places, drawn by the shared category screen
- *  (GenericDirectory): a listing page, or the Eruv page, whose eruvs are
- *  listings like any place (tracker 110, Nov 30). What makes the Eruv
- *  page's look its own is its fields (a Status, a Map), never its kind. */
+ *  (GenericDirectory): every page but Candle Lighting. */
 export function holdsListings(c: Pick<CategoryConfig, 'kind'>): boolean {
-  return c.kind === 'listing' || c.kind === 'eruv'
+  return c.kind === 'listing'
 }
 
 /** A page's Status field (an eruv's up or down), which its rows answer with. */
@@ -508,8 +497,26 @@ export function statusFieldOf(c: Pick<CategoryConfig, 'detailFields'>): Category
   return (c.detailFields ?? []).find((f) => f.type === 'eruvStatus') ?? null
 }
 
+/** The pages whose listings answer with a Status (an eruv's up or down),
+ *  in the admin's order: what the home's Shabbos line, Right now and an
+ *  "is the eruv up" search answer from. Found by the field, never by a
+ *  page's name or kind (tracker 110, Nov 30): a page made from scratch
+ *  with a Status field is one, as Philly's Eruv is. */
+export function statusPages<C extends Pick<CategoryConfig, 'kind' | 'detailFields' | 'active'>>(categories: readonly C[] | null | undefined): C[] {
+  return (categories ?? []).filter((c) => holdsListings(c) && c.active !== false && !!statusFieldOf(c))
+}
+
 /** A page's Map field (an area drawn as a line): its map draws each
  *  listing's area, and on a phone comes above the list (board P3). */
 export function mapFieldOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
   return (c.detailFields ?? []).find((f) => f.type === 'mapLine') ?? null
+}
+
+/** A page of areas: a Map field, and listings with no address (the Eruv
+ *  page). Its map is the lines alone, above the list on a phone, and its
+ *  Add skips Find the place. A page of places given a Map field keeps its
+ *  pins and its Map button, and draws the lines of the listings that have
+ *  one with them (board F8, Nov 30). */
+export function areasPageOf(c: Pick<CategoryConfig, 'detailFields' | 'hasAddress'>): boolean {
+  return !!mapFieldOf(c) && c.hasAddress === false
 }

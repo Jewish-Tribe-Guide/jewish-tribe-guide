@@ -646,7 +646,7 @@ describe('timesAnswer', () => {
 describe('metaAnswer', () => {
   const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food' })
   const hotel = makeCategory({ id: 'hotel', label: 'Hotel', pluralLabel: 'Hotels' })
-  const eruvCat = makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruv', kind: 'eruv' })
+  const eruvCat = makeCategory({ id: 'eruv', label: 'Eruv', pluralLabel: 'Eruv', kind: 'listing' })
   const places = [listing('restaurant', 'f1', 'A', 39.95), listing('restaurant', 'f2', 'B', 39.95), listing('hotel', 'h1', 'C', 39.95)]
   // Hotels first here, so the answer's order is its own, most first.
   const ctx = { listings: places, categories: [hotel, food, eruvCat], aboutHref: '/philly/about' }

@@ -1,4 +1,4 @@
-import { bandImageFor, type CategoryConfig } from '@/lib/categories'
+import { bandImageFor, holdsListings, type CategoryConfig } from '@/lib/categories'
 
 // A category's colour is stored on the category (CategoryConfig.pinColor,
 // editable in the category editor). Shared by the map (pins, NearbyList) and
@@ -89,14 +89,10 @@ export function getCategoryColor(categories: CategoryConfig[] | null | undefined
   return stored || PALETTE[index % PALETTE.length]
 }
 
-/** The category a home card stands for. Cards are keyed by category id,
- *  except the eruv card, which is always `eruv` (cardSearch.ts) whatever the
- *  community's eruv category is called: Philly's is `eruv-information`, so
- *  matching on id alone lost its picture. */
+/** The category a home card stands for: cards are keyed by category id. */
 function cardCategory(categories: readonly CategoryConfig[] | null | undefined, cardId: string | undefined): CategoryConfig | undefined {
   if (!cardId) return undefined
-  const list = categories ?? []
-  return list.find((c) => c.id === cardId) ?? (cardId === 'eruv' ? list.find((c) => c.kind === 'eruv') : undefined)
+  return (categories ?? []).find((c) => c.id === cardId)
 }
 
 /** The palette offered in the category editor's colour picker. Exported so the
@@ -160,8 +156,8 @@ export type ColorUser = { id: string; label: string; icon: string; automatic: bo
  *  one. `automatic` says which it was, since a clash with an automatic colour
  *  is the softer kind: it moves on its own when the list changes.
  *
- *  Only `listing` categories, and only visible ones: the pseudo-categories
- *  (map/zmanim/eruv/medical) draw no pins or avatars, and a hidden category is
+ *  Only pages of places, and only visible ones: Zmanim draws no pins or
+ *  avatars, and a hidden category is
  *  not on the map to clash with. */
 export function categoryColorUsage(
   categories: CategoryConfig[] | null | undefined,
@@ -169,7 +165,7 @@ export function categoryColorUsage(
 ): Map<string, ColorUser[]> {
   const usage = new Map<string, ColorUser[]>()
   for (const c of categories ?? []) {
-    if (c.kind !== 'listing' || c.active === false) continue
+    if (!holdsListings(c) || c.active === false) continue
     if (excludeId && c.id === excludeId) continue
     const key = getCategoryColor(categories, c.id).toLowerCase()
     const user: ColorUser = {

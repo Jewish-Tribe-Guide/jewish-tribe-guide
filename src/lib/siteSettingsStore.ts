@@ -41,6 +41,8 @@ type Row = {
   desktop_map_image?: unknown
   /** Migration 098. Absent on a row read before it's applied. */
   right_now_categories?: unknown
+  /** Migration 125. Absent on a row read before it's applied. */
+  map_zoom_radius_miles?: number | null
   /** Nothing reads this: the admin's accent colour was never applied to the
    *  site, and the redesign's one look retired it. The column stays rather
    *  than dropping data with a migration. */
@@ -116,6 +118,12 @@ export function toRightNowCategories(raw: unknown): string[] | null {
   return [...new Set(raw.filter((id): id is string => typeof id === 'string' && id.trim() !== ''))].slice(0, MAX_RIGHT_NOW)
 }
 
+/** The map's zoom cap: a positive number of miles, or none. */
+export function toZoomRadius(raw: unknown): number | null {
+  const n = typeof raw === 'string' ? Number(raw) : raw
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null
+}
+
 export function toBeforeCandleItems(raw: unknown): string[] {
   if (!Array.isArray(raw)) return DEFAULT_BEFORE_CANDLE_ITEMS
   const seen = new Set<string>()
@@ -161,6 +169,7 @@ function toSettings(row: Row | null, fallback: SiteSettings = SITE_SETTINGS_DEFA
     desktopMapImage: toMapCardPhoto(row.desktop_map_image),
     beforeCandleItems: toBeforeCandleItems(row.before_candle_items),
     rightNowCategories: toRightNowCategories(row.right_now_categories),
+    mapZoomRadiusMiles: toZoomRadius(row.map_zoom_radius_miles),
   }
 }
 

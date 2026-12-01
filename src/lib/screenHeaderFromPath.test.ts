@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { makeCategory } from '@/test/providerFixtures'
 import { screenHeaderFromPath } from './screenHeaderFromPath'
 
 const categories = [
-  { id: 'restaurant', kind: 'listing' as const, pluralLabel: 'Food' },
-  { id: 'eruv-information', kind: 'eruv' as const, pluralLabel: 'Eruv Information' },
-  { id: 'zmanim', kind: 'zmanim' as const, pluralLabel: 'Candle Lighting & Zmanim' },
-  { id: 'map', kind: 'map' as const, pluralLabel: 'Map' },
+  makeCategory({ id: 'restaurant', pluralLabel: 'Food' }),
+  makeCategory({ id: 'eruv-information', pluralLabel: 'Eruv Information', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }),
+  makeCategory({ id: 'zmanim', kind: 'zmanim', pluralLabel: 'Candle Lighting & Zmanim' }),
 ]
 const strip = (sh: ReturnType<typeof screenHeaderFromPath>) => sh && { title: sh.title, back: !!sh.onBack, named: !!sh.named }
 

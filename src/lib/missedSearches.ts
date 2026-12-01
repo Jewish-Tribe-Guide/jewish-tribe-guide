@@ -2,7 +2,7 @@ import { answerFor } from './askAnswer'
 import { parseAsk, withoutOpenWords } from './ask'
 import { cardMatches, categoryCards } from './cardSearch'
 import { nearMiss, searchAsk, type AskHit, type AskResult } from './askSearch'
-import { resolveCapabilities, type CategoryConfig } from './categories'
+import { resolveCapabilities, statusPages, type CategoryConfig } from './categories'
 import type { Place } from './places'
 import type { DirectoryResource } from '@/types'
 
@@ -94,7 +94,7 @@ export function classifyMiss(
   // "When is candle lighting": answered from the zmanim.
   if (asked.times) return { ...tally, askedCategory: null, verdict: { kind: 'found', summary: 'Answered from the zmanim.', places: [] } }
   // "Is the eruv up": answered with where each eruv posts its status.
-  if (asked.eruv && categories.some((c) => c.kind === 'eruv')) {
+  if (asked.eruv && statusPages(categories).length > 0) {
     return { ...tally, askedCategory: null, verdict: { kind: 'found', summary: "Answered with each eruv's status link.", places: [] } }
   }
   const asksOpen = asked.openNow || asked.openToday || !!asked.openAt

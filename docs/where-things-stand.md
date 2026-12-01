@@ -127,7 +127,8 @@ old number can still be looked up. When an item is done, move it to
        `claude/eruv-listings`). Built: Eruv status and Map line are
        kinds of field (`src/lib/eruvFieldTypes.ts`); each eruv row is
        copied to a listing (`scripts/move-eruvs-to-listings.mjs`, the
-       conversion in `scripts/eruvListing.mjs`, the id made from the
+       conversion in `scripts/eruvListing.mjs`, both gone since the
+       table was dropped, in git history; the id made from the
        old one, which stays as `legacyId` so old links and saved eruvs
        still find it); the site and the watches read and write the
        listings (`src/lib/eruvStore.ts`, readings in the site's own
@@ -196,7 +197,7 @@ old number can still be looked up. When an item is done, move it to
        rows their answer, a Map field gives the map lines and the map on
        top (`statusFieldOf`, `mapFieldOf`). Its own id is its address,
        and every link goes there; `/eruv` stays a short address to it
-       (`KIND_ADDRESSES`). A page of areas' + Add goes straight to the
+       (`SHORT_ADDRESSES` since Nov 30). A page of areas' + Add goes straight to the
        form ("Fill it in yourself"), with no Find the place.
        `src/test/eruvKindChecks.test.ts` lists every check left on the
        eruv kind with its reason (the watch, the status service, the
@@ -212,15 +213,112 @@ old number can still be looked up. When an item is done, move it to
        `newEruv.ts`, the eruv's own submissions (`/api/submissions`
        refuses `targetType: 'eruv'`) and every reader of them (the queue
        card, approval, the emails, To do) are gone.
-       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`. Live
-       dry run Nov 30: the same five eruvs, Status and Map added to the
-       Eruv page. Order for live: migration 123, then the copy just
-       before this merges (old code shows the copies twice for those
-       minutes; copied after, live would show no eruvs until it ran).
-       **Migration 123** (`supabase/migrations/20240101000123_eruv_readings_are_site_state.sql`)
-       must run on dev and live before the live copy, so an edit can't
-       overwrite what the watches read. Dropping the eruv and
-       eruv_suggestion tables is its own yes, after.
+       **Live since Nov 30**: migration 123 ran on dev and live, PR 480
+       merged, then the copy wrote the five eruvs as listings (the merge
+       landed first, so live showed no eruvs for those minutes). Checked
+       on phillyjewishguide.com: the Eruv page lists all five in its
+       server markup, each with its status, and draws their lines.
+       **The old eruv table goes** (Nov 30, `claude/drop-eruv-table`;
+       there never was an `eruv_suggestion` table). Nothing reads it:
+       deleting the Eruv page takes its listings and the eruv watch's
+       website watches (`categoryStore.ts`), the seed has no `eruv`
+       table, the copy script is gone, and a restore leaves out a
+       table a migration dropped (`DROPPED` in `scripts/restore.mjs`).
+       **Migration 124** (`supabase/migrations/20240101000124_drop_eruv_table.sql`)
+       rewrites `delete_category` without the table and drops it. It runs
+       after that PR is live, dev then live. Not run anywhere yet.
+       **The Eruv page is edited as every page is** (Nov 30, same
+       branch; the user: "I don't see a place to add a photo for
+       eruv?"). Its editor kept rules from the old table: no Photo, no
+       Before it's opened or Questions, a picker cut to seven kinds and
+       never showing other pages' fields, its fields filled in from code
+       when unsaved. Now one picker for every page (`readyMadeFields`,
+       `pageMenu`), Photo under Before it's opened → First line, and the
+       saved fields only. Live's and dev's Eruv pages have their fields
+       saved already (the starting-fields code went Nov 30: an Eruv page
+       is made as any page is).
+       **Status and Map are fields like any other** (board F8, Nov 30;
+       the user turned down F7's warning: "I feel like we can make these
+       like regular fields just like davening"). Every box's + Add a
+       field offers them, on any page, with no warning
+       (`cardFieldChoices`), and their own boxes take any field (Hotline
+       dragged into Status). A Status is drawn where its box puts it:
+       first as its own box, or a row of Contact under its name
+       (`EruvStatusIn`); a listing with nothing filled in shows nothing
+       (no "Not checked yet"). A page of places with a Map field keeps
+       its pins and Map button and draws the line of each listing that
+       has one under them (`useAreaLines`); only a page of areas, a Map
+       field and no addresses (`areasPageOf`: the Eruv page), is its
+       lines alone, above the list on a phone, with Add straight to the
+       form. An eruv is a listing with a Status or Map filled in, on any
+       page, plus every listing of a page of areas (`eruvListings`), so a
+       shul page given a Status field makes only the shuls it's filled in
+       for eruvs (the status service, the watch, the full map). The home
+       Eruv card counts its page's listings, as any card does
+       (`countsByCard`; it counted every eruv). Unchanged: a Map has no
+       row on a listing, and Make your own field offers neither.
+       **No eruv in the code, and every page a listing but Zmanim**
+       (Nov 30, same branch; the user: "every category is a listing
+       except zmanim. Map isn't a category anymore. Hospital is a
+       listing. And eruv is a listing"). `CategoryKind` is `listing` or
+       `zmanim`. An Eruv page is a page of places of kind Eruvs; what
+       makes its rows eruvs is its Status and Map fields, found the same
+       on any page (`statusPages`, `statusFieldOf`, `mapFieldOf`): Right
+       now's and the Friday card's eruv line, search's "eruv" words, the
+       Eruvs watch's places, the home card's count. A page someone makes
+       from scratch with a Status field is all of those, and is what the
+       old `/eruv` address now leads to (`SHORT_ADDRESSES`). The Map row
+       is gone: the map is the site's own screen, and its zoom cap is
+       `site_settings.map_zoom_radius_miles`. The medical kind is gone.
+       `AddEruv` is gone (Add is the page's form, as any page of areas);
+       saved eruvs are kept by listing id; a page's delete takes only
+       its own places' website watches. Until migration 125 runs, the
+       site reads an `eruv` row as a page of places and leaves out the
+       Map and medical rows (`rowKind`). `src/test/kindChecksMatchMigrations.test.ts`
+       fails if the code's kinds and the database's checks differ (125
+       also lets `place_kind` be `eruvs`, which 088's check refused).
+       **Migration 125** (`supabase/migrations/20240101000125_listing_and_zmanim_only.sql`)
+       makes the Eruv rows listings, copies the Map row's zoom into
+       site settings, deletes the Map and medical rows, swaps the home
+       card `eruv` for the page's id, and narrows the kind check. Run it
+       after this PR is live, dev then live, after 124. Not run
+       anywhere yet (tried on the local test database: right on the old
+       rows, safe twice).
+       A place's This Shabbos line shows the status of the listing its
+       pick-list answer names, matched by name wherever a page has a
+       Status field, no longer only when the answer says "eruv".
+       **An eruv's phone and links are fields like any other** (Nov 30,
+       same branch). Its hotline, alerts link and website are read from
+       its page's fields by kind (the first phone field; the url field
+       called Website, else the first; the other url field:
+       `contactKeysOf`), not from fixed detail keys, and an edit writes
+       them back to those fields. Covers is ordinary listing text, and an
+       edit's details keep it (only Status and Map are the watch's own).
+       `/api/eruv` serves the status alone, with the name, page and phone
+       the home screens show, never a copy of the listing (it stays for
+       its live re-read of stale statuses); the admin's copy keeps the
+       rest. The eruv watch files its findings into the page's own field
+       keys, and files nothing a page has no field for. A page's delete
+       finds each place's website by that page's field. The + Add button
+       no longer treats a page called `eruv` as a screen of its own.
+       **Map is now "Eruv boundary"** (Dec 1, same branch; the user:
+       "for eruv maybe it should just be eruv boundary as a feild and
+       then where it goes is separate"). The `mapLine` kind is called
+       Eruv boundary in + Add a field and on its field screen, which says
+       the map shows above the list on phones on a page without
+       addresses. That follows from the fields (no Address, a boundary):
+       there's no question and no switch for it. The ready-made
+       Eruv fields call it Boundary; Where it goes stays its own text
+       field. Philly's saved Eruv page still names it "Map" on dev and
+       live (an admin's rename, or a data fix with the user's go-ahead).
+       The config's `features.eruv` and `features.zmanim` went too (Dec
+       1): nothing read them, and `configFeaturesRead.test.ts` fails on
+       a flag with no reader. The starter pack still names the Eruv page
+       by Philly's id, as it does every page in the pack (by design: it
+       copies the default community's pages), so that isn't an eruv rule.
+       H1/H2, redrawn Dec 1 as H3/H4 (H4b) for any page, are BUILT
+       (below, under the watches note). Left: PR 481 live, then
+       migrations 124 and 125, dev then live.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.
@@ -578,7 +676,61 @@ old number can still be looked up. When an item is done, move it to
     an eruv from its website, each part saying in a sentence what we do
     with it, no "watch") and H2 (the Eruv page's fields as Every eruv,
     Most eruvs and Your own, each saying where it's kept current from,
-    or "Not checked"). Not built.
+    or "Not checked"). Not built. Redrawn Dec 1 for any page, since F8
+    made Status and Boundary ordinary fields: H3 (a page with no Address
+    field gets "Its website" and Find it in place of Google's Find the
+    place; found rows filled on today's step-3 form, each naming its
+    source; Places rows say in a sentence what we read and when) and H4
+    (every page's Fields rows say where each is kept current from, or
+    "Not checked"). H4 misdrew today's page (kind labels, Boundary under
+    Where it goes), so H4b redraws it from the real computer page: one
+    line under each row's name, a short form of the field screen's
+    "Watched:" (which keeps its word), and Hotline and Email alerts gain
+    a "Watched:" line they lack today. H1/H2 and H4 stay to compare.
+    H5 (Dec 1, the user: "these are sources, not values"): a field holds
+    what it says, and where it's read from is a source of the place.
+    Today an eruv's Status and Boundary fields hold the status page,
+    email and map, and what was read sits in hidden state, so Places
+    shows the domain as their value. Drawn: those move to the place's
+    source rows (`watch`, like a shul's schedule page), the fields hold
+    Up or Down and the line, Places rows show the answer, and Status
+    opened gets the shul's source line (Read now, Change) with a
+    visitor's word inside it. Shuls stay as they are; adding an eruv
+    stays source-first (H3). Needs a migration on dev then live.
+    H6 (Dec 1, the user's corrections to H5): an admin's add goes live,
+    so it reads the site first (H3's Find it); a visitor's waits for an
+    admin, and the queue reads it. Corrected by the user: the visitor's
+    Add stays today's form ("leave it how we have it today and not add
+    that front screen for the main site"). The queue card shows Status
+    as read and the map drawn (today it shows the map file's address,
+    so an admin approves a line unseen), an edit's map before and after,
+    and "not found" with a paste box. **Queue card BUILT Dec 1**
+    (`SuggestionLinksRead`, the eruv route's `preview` action,
+    `eruvSiteRead.ts`): it reads the links given, or for a new place
+    that gave none, looks on its website; a link found or pasted (read
+    on the card first) goes in with the yes unless the admin changed
+    that field in the editor. It reads when the card opens, not when the
+    suggestion arrives. Found by field kinds (Status, Boundary), on any
+    page.
+    **H3 BUILT Dec 1** (`AddFromWebsite.tsx`): an admin's Add on a page
+    with no Address field but a website field asks Its name and Its
+    website; Find it reads the site once (status page, map, phone,
+    alerts link, by field kinds) and fills step 3's rows, each saying
+    where it came from. What wasn't found opens first with "We didn't
+    find it on <site>." and its paste box; nothing is added until Add
+    listing. Pages with addresses keep Find the place. Checked on dev
+    against centercityeruv.org (status read Up; no map on the site).
+    Status opened loses "Its page dates each week's post" (worked out
+    from the post) and keeps Remove Status (every row has one). A link
+    row shows its address, not the field's name ("Email alerts").
+    **All of H3–H6 BUILT Dec 1**, Status and Boundary taking Add a field
+    included. Two differences from the boards, left for the user: the
+    queue reads a new place when its card opens ("Reading its
+    website…"), not when it arrives; and H5's storage move (sources as
+    `watch` rows) wasn't made, since the rows show the answer from what
+    the fields hold today, so no migration. Locally every row says Not
+    checked because the seed has every job off; on dev and live, where
+    the eruv job runs, Status shows "Its status page" with when.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any

@@ -10,6 +10,7 @@ import { SITE_SETTINGS_DEFAULTS } from '@/lib/siteSettings'
 import type { HomeSection } from '@/lib/homeSections'
 import { writePreviewDraft } from '@/lib/previewDraft'
 import SiteSettingsEditor, { countChanges } from './SiteSettingsEditor'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 
 // SiteSettingsEditor loads its own draft over the network (settings +
 // sections), so this mocks fetchJson/parseOkJson the way ModerationQueue's
@@ -440,7 +441,7 @@ describe('SiteSettingsEditor — Right now’s own screen', () => {
     makeCategory({ id: 'mikvah', pluralLabel: 'Mikvah', detailFields: [hours] }),
     makeCategory({ id: 'synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' as const }] }),
     makeCategory({ id: 'school', pluralLabel: 'Schools', detailFields: [] }),
-    makeCategory({ id: 'eruv', kind: 'eruv', pluralLabel: 'Eruv Information', detailFields: [] }),
+    makeCategory({ id: 'eruv', pluralLabel: 'Eruv Information', ...STATUS_AND_MAP }),
   ]
   const open = { mon: { open: '09:00', close: '17:00' } }
   const listings = [

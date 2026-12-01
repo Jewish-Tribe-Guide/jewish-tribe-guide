@@ -53,7 +53,7 @@ const watch = (over: Partial<Watch> = {}): Watch => ({
 const shul = (id: string, over: Partial<PagesPlace> = {}): PagesPlace => ({ id, name: id, href: `/philly/synagogue/${id}`, pages: [{ watch: watch() }], off: false, ...over })
 
 const CATEGORIES: WatchJobsIn['categories'] = [
-  { id: 'eruv-information', pluralLabel: 'Eruv', kind: 'eruv', hasAddress: true },
+  { id: 'eruv-information', pluralLabel: 'Eruv', kind: 'listing', hasAddress: true },
   { id: 'restaurant', pluralLabel: 'Food', kind: 'listing', hasAddress: true },
   { id: 'grocery', pluralLabel: 'Grocery', kind: 'listing', hasAddress: true },
   { id: 'synagogue', pluralLabel: 'Synagogues', kind: 'listing', hasAddress: true },
@@ -215,7 +215,7 @@ describe('watchKinds', () => {
 
   it('lists the eruvim under the eruv kind, from their own standing', () => {
     const eruv = (over: Partial<AdminEruv>): AdminEruv => ({
-      id: 'e', name: 'e', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false,
+      id: 'e', name: 'e', category: 'eruv-information', website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false,
       status: null, statusWords: null, statusPostedOn: null, statusCheckedAt: null, statusErrorAt: null, statusError: null,
       lineUrl: null, active: true, rawLine: null, lineReadAt: null, lineError: null, lineLeaveOut: [], lineHidePoints: false, lineMissing: [],
       statusEmail: null, statusEmailKept: null,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isCategorySyncEligible, resolveCapabilities } from './categories'
+import { areasPageOf, isCategorySyncEligible, resolveCapabilities } from './categories'
 
 describe('resolveCapabilities', () => {
   it('fills in defaults for missing keys', () => {
@@ -36,5 +36,17 @@ describe('isCategorySyncEligible', () => {
 
   it('is never eligible when hasAddress is false — no address means nothing for Google to match', () => {
     expect(isCategorySyncEligible({ hasAddress: false })).toBe(false)
+  })
+})
+
+describe('areasPageOf (board F8)', () => {
+  const map = { key: 'area', label: 'Map', type: 'mapLine' as const }
+  it('is a Map field on a page with no addresses', () => {
+    expect(areasPageOf({ detailFields: [map], hasAddress: false })).toBe(true)
+  })
+  it('is not a page of places given a Map field, or a page without one', () => {
+    expect(areasPageOf({ detailFields: [map], hasAddress: true })).toBe(false)
+    expect(areasPageOf({ detailFields: [map] })).toBe(false)
+    expect(areasPageOf({ detailFields: [], hasAddress: false })).toBe(false)
   })
 })

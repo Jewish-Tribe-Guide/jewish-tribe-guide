@@ -15,7 +15,7 @@ goes by two things the admin already chose when setting up a category:
    number, yes/no, choice, tags, web address, hours, minyanim, photo,
    contacts (`src/lib/categories.ts:13`).
 2. **A category's kind.** Shuls, Food, Groceries, Mikvahs, Hotels,
-   Hospitals or Plain, picked when the category is made
+   Hospitals, Eruvs or Plain, picked when the category is made
    (`src/lib/placeKinds.ts`). A category from before kinds existed takes
    its kind from its address ("synagogues" is Shuls, "mikveh" is Mikvahs,
    anything unfamiliar is Plain).
@@ -45,7 +45,7 @@ Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Kosher certification** | Categories of kind **Food** (`kosherJob.ts:123`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field (key `kosherCert`), and new places on a list | Code for each list (below) |
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
 | **Bikkur Cholim details** | Categories of kind **Hospitals** | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
-| **Eruv status** | Each eruv | The eruv's status page or emails | Up or down | An admin gives the page or sender |
+| **Eruv status** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails | Up or down, and its Map line | An admin gives the page or sender |
 | **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
 
 What every job has in common:

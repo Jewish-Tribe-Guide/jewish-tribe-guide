@@ -9,6 +9,7 @@ import {
   mapQueryString,
   parseMapQuery,
   routes,
+  SHORT_ADDRESSES,
   slugRejectionReason,
 } from './routes'
 
@@ -68,13 +69,10 @@ describe('slugRejectionReason', () => {
   // Oct 15: a saved eruv on You linked to /philly/eruv-information, its
   // category's id, which was an empty directory then. Since Nov 30 (tracker
   // 110) that is the Eruv page, and /eruv a short address leading to it.
-  it('links a fixed view by its own slug; the Eruv page is no longer one', () => {
-    expect(fixedViewSlug('eruv')).toBeNull()
+  it('links a fixed view by its own slug; /eruv is a short address, not a view', () => {
     expect(slugRejectionReason('eruv')).toMatch(/reserved/i)
     expect(fixedViewSlug('zmanim')).toBe('zmanim')
     expect(fixedViewSlug('listing')).toBeNull()
-    expect(routes.eruv('philly')).toBe('/philly/eruv')
-    expect(routes.eruv('philly', 'center city')).toBe('/philly/eruv?item=center%20city')
   })
 
   // /hospitals was the old Jewish Medical Resources screen, whose only content
@@ -259,5 +257,22 @@ describe('mapBackSteps', () => {
     expect(mapBackSteps({ mapSheetOpen: true }, '?place=a&editing=r1~listing')).toBe(3)
     expect(mapBackSteps({ mapSheetOpen: true }, '?place=a&editing=r1%7Elisting%2Fremoval')).toBe(4)
     expect(mapBackSteps({ mapSheetOpen: true }, '?place=a&editing=r1~removal')).toBe(3)
+  })
+})
+
+// `/eruv` from before Nov 30 leads to the page whose places answer with a
+// Status, however it was made: a page built from scratch, with no eruv in
+// its name, address or kind, is found by its field (tracker 110).
+describe('the old /eruv address', () => {
+  const page = (id: string, fields: { key: string; label: string; type: 'text' | 'eruvStatus' }[], active = true) =>
+    ({ id, kind: 'listing' as const, detailFields: fields, active })
+  it('leads to the first page with a Status field, made from scratch', () => {
+    const shuls = page('synagogue', [{ key: 'rabbi', label: 'Rabbi', type: 'text' }])
+    const hidden = page('old-boundaries', [{ key: 's', label: 'Up?', type: 'eruvStatus' }], false)
+    const fromScratch = page('boundaries', [{ key: 'up', label: 'Up this week?', type: 'eruvStatus' }])
+    expect(SHORT_ADDRESSES.eruv([shuls, hidden, fromScratch])?.id).toBe('boundaries')
+  })
+  it('leads nowhere when no page has one', () => {
+    expect(SHORT_ADDRESSES.eruv([page('eruv', [{ key: 'rabbi', label: 'Rabbi', type: 'text' }])])).toBeUndefined()
   })
 })

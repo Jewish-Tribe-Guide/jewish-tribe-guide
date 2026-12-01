@@ -1,5 +1,6 @@
 // What kind of place a category holds (the admin redesign's brief, question
-// 8): Shuls, Food, Groceries, Mikvahs, Hotels, Hospitals, or Plain. A kind
+// 8): Shuls, Food, Groceries, Mikvahs, Hotels, Hospitals, Eruvs (tracker
+// 110), or Plain. A kind
 // is picked when a category is made, and the things that used to follow
 // Philly's slugs follow it instead: the line icon, the hidden search words
 // and the schema.org type. Shul times and menus already follow a category's
@@ -9,7 +10,7 @@
 // any database without it) takes its kind from its slug, so Philly's
 // categories keep exactly what they had.
 
-export const PLACE_KINDS = ['shuls', 'food', 'groceries', 'mikvahs', 'hotels', 'hospitals', 'plain'] as const
+export const PLACE_KINDS = ['shuls', 'food', 'groceries', 'mikvahs', 'hotels', 'hospitals', 'eruvs', 'plain'] as const
 export type PlaceKind = (typeof PLACE_KINDS)[number]
 
 export const PLACE_KIND_INFO: Record<PlaceKind, { label: string; line: string; template?: string }> = {
@@ -19,6 +20,7 @@ export const PLACE_KIND_INFO: Record<PlaceKind, { label: string; line: string; t
   mikvahs: { label: 'Mikvahs', line: 'Hours, appointments and keilim', template: 'mikvah' },
   hotels: { label: 'Hotels', line: 'Shabbos-friendly stays and shuttles', template: 'hotel' },
   hospitals: { label: 'Hospitals', line: 'Chaplains, Shabbos rooms and kosher food' },
+  eruvs: { label: 'Eruvs', line: 'Each eruv’s status and map' },
   plain: { label: 'Plain', line: 'A list of places, with the fields you choose' },
 }
 
@@ -31,6 +33,7 @@ const KIND_KEY: Record<Exclude<PlaceKind, 'plain'>, string> = {
   mikvahs: 'mikvah',
   hotels: 'hotel',
   hospitals: 'hospital',
+  eruvs: 'eruv',
 }
 
 /** Slugs that mean a kind: Philly's, and their plain plurals. */
@@ -51,6 +54,9 @@ const KIND_BY_SLUG: Record<string, PlaceKind> = {
   hotels: 'hotels',
   hospital: 'hospitals',
   hospitals: 'hospitals',
+  eruv: 'eruvs',
+  eruvs: 'eruvs',
+  eruvim: 'eruvs',
 }
 
 export function isPlaceKind(value: unknown): value is PlaceKind {

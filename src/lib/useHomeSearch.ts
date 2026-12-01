@@ -4,7 +4,7 @@ import { openState, searchAsk, type AskResult } from '@/lib/askSearch'
 import { answerFor, metaAnswer, timesAnswer, type Answer } from '@/lib/askAnswer'
 import { minyanLine, searchLines, timesLine, type LinesContext, type SearchLine } from '@/lib/searchLands'
 import { haversineMiles, milesText, type LatLng } from '@/lib/geo'
-import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
+import { resolveCapabilities, statusPages, type CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
 import { useZmanim } from '@/lib/useZmanim'
 import { useEruvStatuses } from '@/lib/useEruvStatuses'
@@ -42,7 +42,7 @@ export function useHomeSearch(coords: LatLng | null, { eruv = false }: { eruv?: 
   // The community's neighborhoods, for "food in Center City" (towns come
   // from the listings' own addresses — see places.ts).
   const places = neighborhoodsFor(communitySlug)
-  const eruvPage = categories?.some((c) => c.kind === 'eruv') ?? false
+  const eruvPage = statusPages(categories).length > 0
   const zmanimPage = categories?.some((c) => c.kind === 'zmanim') ?? false
   const eruvStatuses = useEruvStatuses(communitySlug, eruvPage && eruv)
   // The same request the minyan schedule makes (same place, so one fetch).

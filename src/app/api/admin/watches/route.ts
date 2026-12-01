@@ -24,7 +24,7 @@ import { NIGHT_KINDS } from '@/lib/nightKinds'
 //      `purpose` (watchPurposes.ts) is what the admin said it keeps
 //      current: 'hours' is a listing's own page (as `forListing`),
 //      'times' a shul's own page or calendar, or its newsletter's address,
-//      'hospital' a Refuah page. An eruv's status is set on the eruv (/api/admin/eruvim).
+//      'hospital' a Refuah page. A Status field's sources are set on its listing (/api/admin/watches/eruv).
 //      Watches a new page and checks it once straight away, so the admin
 //      sees at once whether the guide can read it. `forListing`: the page
 //      is the listing's own (a shul's times, a mikvah's hours), read by the

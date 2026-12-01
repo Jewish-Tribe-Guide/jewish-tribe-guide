@@ -20,9 +20,9 @@ const supabase = createClient(url, serviceRoleKey, { auth: { persistSession: fal
 
 const sections = [
   { id: 'food-establishments', title: 'Food Establishments', sort_order: 100, card_ids: ['restaurant', 'grocery'] },
-  { id: 'jewish-institutions-and-information', title: 'Jewish Institutions and Information', sort_order: 200, card_ids: ['synagogue', 'mikvah', 'eruv', 'zmanim'] },
+  { id: 'jewish-institutions-and-information', title: 'Jewish Institutions and Information', sort_order: 200, card_ids: ['synagogue', 'mikvah', 'eruv-information', 'zmanim'] },
   { id: 'family-resources', title: 'Family Resources', sort_order: 300, card_ids: ['childcare', 'school'] },
-  { id: 'medical-resources', title: 'Medical Resources', sort_order: 400, card_ids: ['medical', 'support', 'volunteer'] },
+  { id: 'medical-resources', title: 'Medical Resources', sort_order: 400, card_ids: ['hospital', 'support', 'volunteer'] },
   { id: 'get-connected', title: 'Get Connected', sort_order: 500, card_ids: ['whatsapp', 'young-professional'] },
 ]
 

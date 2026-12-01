@@ -34,10 +34,8 @@ const source = (over: Partial<StarterSource> = {}): StarterSource => ({
     page('school', 'listing'),
     page('hospital', 'listing'),
     page('hotel', 'listing'),
-    page('eruv-information', 'eruv'),
+    page('eruv-information', 'listing'),
     page('zmanim', 'zmanim'),
-    page('map', 'map'),
-    page('medical', 'medical', { active: false }),
     page('integration-test-06e60c27', 'listing'),
   ],
   sections: [
@@ -73,9 +71,11 @@ const source = (over: Partial<StarterSource> = {}): StarterSource => ({
 const target = { slug: 'baltimore', name: 'Baltimore Jewish Guide', region: 'Baltimore', mission: 'A guide to Jewish Baltimore' }
 
 describe('starterRows', () => {
-  it('copies the pack’s pages only: the four listing pages, Candle Lighting, the Map and the Eruv', () => {
+  // Since Nov 30 the Eruv is one of the listing pages, and the Map is the
+  // site's own screen with no row (its zoom comes with the settings).
+  it('copies the pack’s pages only: the five listing pages and Candle Lighting', () => {
     const { categories } = starterRows(source(), target)
-    expect(categories.map((c) => c.id).sort()).toEqual(['eruv-information', 'grocery', 'map', 'mikvah', 'restaurant', 'synagogue', 'zmanim'])
+    expect(categories.map((c) => c.id).sort()).toEqual(['eruv-information', 'grocery', 'mikvah', 'restaurant', 'synagogue', 'zmanim'])
     expect(categories.every((c) => c.community_id === 'baltimore' && !('created_at' in c))).toBe(true)
   })
 

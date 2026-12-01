@@ -31,6 +31,8 @@ import {
   ERUV_WEBSITE_WATCH_NAME,
   detailsKey,
   eruvWebsiteLabel,
+  fromFieldKeys,
+  toFieldKeys,
   eruvWebsiteUrl,
   eruvWebsiteWatchChanges,
   readEruvDetails,
@@ -110,9 +112,12 @@ export async function runEruvWebsiteWatch(community: string, url: string, fetche
   const filed: { name: string; what: string }[] = []
   const lines = (r: EruvReading['changes'], e: AdminEruv) => Object.entries(r).map(([k, v]) => `${e.name}: ${LABEL[k]} ${e[k as 'hotline'] ?? 'none'} → ${v}`)
   for (const { eruv, reading } of differing) {
+    // Its page's own fields for the phone and the alerts link, whatever
+    // they're keyed (tracker 110: no fixed eruv keys).
+    const fields = categories.find((c) => c.id === eruv.category)?.detailFields ?? []
     const key = detailsKey(eruv.id, { ...pick(eruv), ...reading.changes })
     const mine = filedEarlier.filter((s) => s.target_id === eruv.id)
-    const keyOf = (s: Filed) => detailsKey(eruv.id, pick((s.payload?.details ?? {}) as Record<string, string | null>))
+    const keyOf = (s: Filed) => detailsKey(eruv.id, pick(fromFieldKeys(fields, s.payload?.details ?? {})))
     if (mine.some((s) => s.status === 'pending' && keyOf(s) === key)) {
       outcomes.push('waiting')
       continue
@@ -126,8 +131,11 @@ export async function runEruvWebsiteWatch(community: string, url: string, fetche
     const listing = row ? normalizeRow(row) : null
     const category = listing ? categories.find((c) => c.id === listing.category) : undefined
     if (!listing || !category) return { ok: false, error: `${eruv.name} has no listing to suggest a change to` }
-    const keys = Object.keys(reading.changes)
-    const { submission } = fieldsEdit(category, listing, reading.changes)
+    const sent = toFieldKeys(category.detailFields, reading.changes)
+    const keys = Object.keys(sent)
+    // Its page has no field for what changed: nothing to suggest it in.
+    if (!keys.length) continue
+    const { submission } = fieldsEdit(category, listing, sent)
     // Its first line names the page, for To do's "From lowermerioneruv.org"
     // (watchFindings.ts pageOf).
     const note = `From its website: ${url}`

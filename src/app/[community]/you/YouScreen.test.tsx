@@ -36,9 +36,11 @@ const listings = [
   makeListing({ id: 'ac', name: 'ACME', category: 'grocery', m: ['Challah'] }),
 ]
 const save = (...ids: string[]) => localStorage.setItem('jpc:pinned-listings', JSON.stringify(ids.map((id) => ({ id, categoryId: 'grocery' }))))
-const eruvPage = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv Information', pluralLabel: 'Eruvim' })
+const eruvPage = makeCategory({ id: 'eruv-information', label: 'Eruv Information', pluralLabel: 'Eruvim', hasAddress: false, detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] })
+// Its listing, as every eruv is one (tracker 110).
+const centerCityListing = makeListing({ id: 'center-city', name: 'Center City Eruv', category: 'eruv-information' })
 const centerCity: Eruv = {
-  id: 'center-city', name: 'Center City Eruv', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: 'https://example.org', statusDated: false,
+  id: 'center-city', name: 'Center City Eruv', category: 'eruv-information', hotline: null, statusUrl: 'https://example.org', statusDated: false,
   status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null,
 }
 // /api/eruv, answered; anything else as it was.
@@ -56,11 +58,11 @@ function swipe(el: HTMLElement) {
 }
 const challah = makeSavedSearch({ words: 'challah', kind: 'category', categoryId: 'grocery', href: '/test-community/grocery?q=challah' })
 
-function show(changes: ChangeLogRow[] | null = null, { mobile = false } = {}) {
+function show(changes: ChangeLogRow[] | null = null, { mobile = false, items = listings } = {}) {
   return renderWithProviders(
     <ForcedViewport isMobile={mobile}>
       <LocationProvider>
-        <ListingsProvider listings={listings}>
+        <ListingsProvider listings={items}>
           <ChangesProvider rows={changes}>
             <YouScreen />
           </ChangesProvider>
@@ -280,16 +282,16 @@ describe('You', () => {
     expect(within(row).queryByText(/davening/i)).toBeNull()
   })
 
-  it('a saved eruv: whether it’s up and when the guide checked, opening it on the Eruv page; removing it says so', async () => {
+  it('a saved eruv: whether it’s up and when the guide checked, opening its listing; removing it says so', async () => {
     const user = userEvent.setup()
     clock.at = Date.parse('2026-10-09T19:00:00Z') // Fri 3 PM in Philadelphia
     eruvim([centerCity])
     localStorage.setItem('jpc:pinned-listings', JSON.stringify([{ id: 'tj', categoryId: 'grocery' }, { id: 'center-city', categoryId: 'eruv-information' }]))
-    show()
+    show(null, { items: [...listings, centerCityListing] })
     const places = await screen.findByTestId('you-places')
     const links = within(places).getAllByRole('link')
     expect(links.map((a) => a.textContent)).toEqual([expect.stringContaining('Center City EruvUp for this Shabbos · From example.org, 2:55 PM'), expect.stringContaining('Trader Joe’s')])
-    expect(links[0]).toHaveAttribute('href', '/test-community/eruv?item=center-city')
+    expect(links[0]).toHaveAttribute('href', '/test-community/eruv-information/center-city-eruv-center')
     expect(within(links[0]).getByText('Up for this Shabbos')).toHaveClass('text-green-700')
     await user.click(screen.getByRole('button', { name: 'Save Center City Eruv' }))
     expect(within(screen.getByTestId('you-places')).queryByText('Center City Eruv')).not.toBeInTheDocument()

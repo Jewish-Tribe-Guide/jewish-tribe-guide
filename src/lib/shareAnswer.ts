@@ -1,7 +1,7 @@
 import { answerFor } from './askAnswer'
 import { formatOpenAtTime, parseAsk, withoutOpenWords } from './ask'
 import { searchAsk, type AskResult } from './askSearch'
-import type { CategoryConfig } from './categories'
+import { statusPages, type CategoryConfig } from './categories'
 import type { Place } from './places'
 import type { DirectoryResource } from '@/types'
 
@@ -73,7 +73,7 @@ export function shareSummary(
     if (asked.times === 'shabbos') return "This week's candle lighting and havdalah, worked out when you open it."
     return `Today's ${asked.times.toLowerCase()}, worked out when you open it.`
   }
-  if (asked.eruv && categories.some((c) => c.kind === 'eruv')) {
+  if (asked.eruv && statusPages(categories).length > 0) {
     // Not the eruvim's names: they're the community's, not this code's
     // (until Oct 15, Philadelphia's two were written in here).
     return 'Whether each eruv is up this Shabbos, as its own site says.'

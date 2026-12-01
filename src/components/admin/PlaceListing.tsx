@@ -31,7 +31,7 @@ import { SignUpLine } from './SignUpLine'
 import { useWeekEmails } from './useWeekEmails'
 import { kindOf } from '@/lib/placeKinds'
 import { isEruv } from '@/lib/eruv'
-import { EruvMapAdmin, EruvStatusAdmin } from './EruvFieldInputs'
+import { EruvMapAdmin, EruvStatusAdmin, eruvRowValue } from './EruvFieldInputs'
 
 // A listing as an admin sees it, wherever it's opened from: Places, or a job's
 // row with nothing waiting (boards Listing6, States6, Menu5, Change5, Stopped6,
@@ -611,7 +611,7 @@ export default function PlaceListing({
     if (waiting) {
       const link = () =>
         void lineAct(row, async () => {
-          await post('/api/admin/eruvim', { action: 'save', id: place.id, edit: { statusEmail: waiting.sender } })
+          await post('/api/admin/watches/eruv', { action: 'save', id: place.id, edit: { statusEmail: waiting.sender } })
           await post('/api/admin/watches', { action: 'remove', id: waiting.id })
           await reloadEmails()
         })
@@ -678,6 +678,7 @@ export default function PlaceListing({
           return <RowJob source={failed ? { ...source, unchecked: true } : source} checking={!!source.line.read && reading === key(source.line)} />
         }}
         rowSource={rowSource}
+        rowValue={(row: EditorRow) => eruvRowValue(row.fields, eruv, now, jobs.eruvim?.timezone ?? 'UTC')}
         adminInput={(f, value, onChange) =>
           f.type === 'eruvStatus' ? (
             <EruvStatusAdmin eruv={eruv} now={now} timezone={jobs.eruvim?.timezone ?? 'UTC'} value={value} onChange={onChange} />

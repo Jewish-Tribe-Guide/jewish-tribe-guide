@@ -67,12 +67,12 @@ describe('SiteChrome', () => {
     expect(within(screen.getByRole('navigation', { name: 'Primary' })).getByText('Map')).toBeInTheDocument()
   })
 
-  it('shows the Map tab once the community has a Map pseudo-category', () => {
+  it('shows the Map tab', () => {
     renderWithProviders(
       <SiteChrome year={2026}>
         <p>Page content</p>
       </SiteChrome>,
-      { content: { categories: [makeCategory({ id: 'map', kind: 'map' })] } },
+      { content: { categories: [makeCategory({ id: 'grocery' })] } },
     )
 
     // Both the mobile tab bar and HeaderNav's own "Map" link render "Map" —

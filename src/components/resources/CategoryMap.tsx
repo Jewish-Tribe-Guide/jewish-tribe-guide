@@ -5,9 +5,10 @@ import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } fr
 import MapBoundary from '@/components/map/MapBoundary'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
-import { DEFAULT_CATEGORY_ICON, mapFieldOf } from '@/lib/categories'
+import { areasPageOf, DEFAULT_CATEGORY_ICON, mapFieldOf } from '@/lib/categories'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 import { usePinned } from '@/lib/pinnedContext'
 import { useOptionalLocation } from '@/lib/locationContext'
 import { useIsMobile } from '@/lib/useIsMobile'
@@ -17,6 +18,7 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import type { WalkShown } from './walkOnMap'
+import { useAreaLines } from './useAreaLines'
 
 // ── The map beside a category's list, on a wide screen ───────────────────────
 // List and map as equals: the map shows exactly the places the list holds
@@ -81,8 +83,8 @@ type Props = {
 }
 
 export default function CategoryMap(props: Props) {
-  // A page of areas (a Map field): their lines, not pins.
-  if (mapFieldOf(props.category)) {
+  // A page of areas (a Map field, no addresses): their lines, not pins.
+  if (areasPageOf(props.category)) {
     return (
       <MapBoundary>
         <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-slate-100" />}>
@@ -109,7 +111,10 @@ function PinMap({ category, items, searchActive, highlight, selectedId = null, o
   const { pinned } = usePinned()
   const coords = useOptionalLocation()?.coords ?? null
   const color = getCategoryColor(categories ?? [category], category.id)
-  const zoomRadiusMiles = categories?.find((c) => c.kind === 'map')?.mapZoomRadiusMiles ?? null
+  const zoomRadiusMiles = useSiteSettings().mapZoomRadiusMiles ?? null
+  // A page of places with a Map field: the lines of the listings that have
+  // one, under their pins (board F8). None asked for on a page without one.
+  const lines = useAreaLines(walk ? [] : items, wide && !!mapFieldOf(category))
 
   // Rebuilt only when the places or the pins change, not on every render of
   // the list (a hover re-renders it): the map redraws its markers for each
@@ -192,6 +197,9 @@ function PinMap({ category, items, searchActive, highlight, selectedId = null, o
           onSelectPoint={(p) => (p.filterId && p.filterId !== category.id && p.raw ? router.push(routes.listing(community, p.filterId, listingSlug(p.raw))) : onSelect(p.id))}
           onDeselectPoint={() => undefined}
           zoomRadiusMiles={zoomRadiusMiles}
+          eruvim={lines.length > 0 ? lines : undefined}
+          onSelectEruv={onSelect}
+          selectedEruvId={selectedId}
         />
         </Suspense>
         </MapBoundary>

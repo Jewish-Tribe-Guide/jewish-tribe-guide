@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import type { DirectoryResource } from '@/types'
 import { classifyMiss, tallyMisses, type MissTally } from './missedSearches'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 
 const grocery = makeCategory({
   id: 'grocery',
@@ -19,7 +20,7 @@ const restaurant = makeCategory({
   ],
 })
 const hotel = makeCategory({ id: 'hotel', label: 'Hotel', pluralLabel: 'Hotels', capabilities: { add: false, edit: true, report: true, directorySearch: true, map: true } })
-const eruv = makeCategory({ id: 'eruv-info', label: 'Eruv Information', pluralLabel: 'Eruv Information', kind: 'eruv' })
+const eruv = makeCategory({ id: 'eruv-info', label: 'Eruv Information', pluralLabel: 'Eruv Information', placeKind: 'eruvs', ...STATUS_AND_MAP })
 const categories = [grocery, restaurant, hotel, eruv]
 
 function listing(category: string, name: string, details: Record<string, unknown> = {}): DirectoryResource {

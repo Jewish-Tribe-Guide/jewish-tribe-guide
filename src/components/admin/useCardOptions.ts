@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useCategories } from '@/lib/useCategories'
+import { holdsListings } from '@/lib/categories'
 import { useForms } from '@/lib/useForms'
 import { community } from '@/community.config'
 
@@ -20,7 +21,6 @@ export function useCardOptions(): CardOption[] {
   return useMemo(() => {
     if (!categories) return []
     const zmanim = categories.find((c) => c.kind === 'zmanim')
-    const eruv = categories.find((c) => c.kind === 'eruv')
     const customForms = (forms ?? []).filter((f) => f.id !== 'support' && f.id !== 'volunteer')
     const supportForm = forms?.find((f) => f.id === 'support')
     const volunteerForm = forms?.find((f) => f.id === 'volunteer')
@@ -32,9 +32,8 @@ export function useCardOptions(): CardOption[] {
       ...(community.features.patientSupport && supportForm ? [{ id: 'support', label: 'Patient & Family Support' }] : []),
       ...(community.features.volunteer && volunteerForm ? [{ id: 'volunteer', label: 'Volunteer for Patients' }] : []),
       ...customForms.map((f) => ({ id: f.id, label: f.title })),
-      ...categories.filter((c) => c.kind === 'listing').map((c) => ({ id: c.id, label: c.pluralLabel })),
+      ...categories.filter(holdsListings).map((c) => ({ id: c.id, label: c.pluralLabel })),
       ...(zmanim ? [{ id: 'zmanim', label: zmanim.pluralLabel }] : []),
-      ...(eruv ? [{ id: 'eruv', label: eruv.pluralLabel }] : []),
     ]
   }, [categories, forms])
 }

@@ -395,9 +395,10 @@ export function rowSummary(row: EditorRow, values: EditorValues, timeText: (m: M
       const m = readMapLine(v)
       parts.push(m ? siteName(m.url) || 'Map' : '')
     }
-    // The website by name; any other link by what it is ("Kosher
-    // Certification"), not a file's address.
-    else if (f.type === 'url') parts.push((isWebsite(f) && siteName(/^https?:\/\//i.test(String(v)) ? String(v) : `https://${v}`)) || (f.linkLabel ?? f.label))
+    // A link by where it goes, the website and any other (board H6, Dec 1:
+    // "Email alerts" said nothing a row's title didn't). A certificate is
+    // a file we keep, so it's said by what it is ("Certification").
+    else if (f.type === 'url') parts.push((!isCertificateLink(f) && siteName(/^https?:\/\//i.test(String(v)) ? String(v) : `https://${v}`)) || (f.linkLabel ?? f.label))
     else parts.push(String(v).trim())
   }
   return parts.join(' · ')

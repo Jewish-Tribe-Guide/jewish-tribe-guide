@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -52,10 +53,11 @@ describe('a category’s one picture on the home', () => {
     expect(pictureIn(container, '/philly/hotel')).toContain('photo-hotel')
   })
 
-  it('computer home: the eruv card finds the eruv category, whatever its id', () => {
-    const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruv Information', icon: '⭕', cardImageUrl: 'https://images.unsplash.com/photo-eruv' })
-    const { container } = render(<CategoryTileRow cards={[card('eruv', 'Eruv Information')]} categories={[eruv]} expanded onExpand={() => {}} />)
-    expect(pictureIn(container, '/philly/eruv')).toContain('photo-eruv')
+  // Since Nov 30 the Eruv card is its page's own id, as any card's.
+  it('computer home: the Eruv page’s card shows its photo, as any', () => {
+    const eruv = makeCategory({ id: 'eruv-information', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruv Information', icon: '⭕', cardImageUrl: 'https://images.unsplash.com/photo-eruv' })
+    const { container } = render(<CategoryTileRow cards={[card('eruv-information', 'Eruv Information')]} categories={[eruv]} expanded onExpand={() => {}} />)
+    expect(pictureIn(container, '/philly/eruv-information')).toContain('photo-eruv')
   })
 
   it('computer home: no picture at all draws the line icon or the initial, never the emoji', () => {

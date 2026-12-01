@@ -189,3 +189,16 @@ describe('fieldLooks: the page’s own places', () => {
     expect(withRealPlaces(page, delivery, [], made)).toEqual({ places: made, answered: null })
   })
 })
+
+// Dec 1: an eruv's Boundary came out "[object Object]" in a field's
+// "How it looks": its value is where the map is, not words.
+describe('answerText for a Status and a Map', () => {
+  const status = { key: 'status', type: 'eruvStatus', label: 'Status' } as const
+  const map = { key: 'line', type: 'mapLine', label: 'Boundary' } as const
+  it('says Up, Down or the map, never the object', () => {
+    expect(answerText(status, { page: 'https://e.org/s' })).toBe('Up or down')
+    expect(answerText(status, { page: 'https://e.org/s', said: { status: 'down', at: '2026-11-30' } })).toBe('Down')
+    expect(answerText(map, { url: 'https://e.org/m.kml' })).toBe('The map')
+    expect(answerText({ key: 'x', type: 'text', label: 'X' }, { odd: 1 })).toBe('')
+  })
+})

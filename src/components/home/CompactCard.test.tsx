@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { CompactCardGrid, cardCount, eruvCardCount, resourceCards, withEruvCount } from './sections'
+import { CompactCardGrid, cardCount, resourceCards } from './sections'
 import type { CardDef } from './sections'
 import type { CategoryConfig } from '@/lib/categories'
 
@@ -149,23 +150,23 @@ describe('cardCount — the wording', () => {
 })
 
 // Oct 15: the Eruv card says how many eruvim, in a category card's words:
-// "5 listings", not "5 eruvim".
+// "5 listings", not "5 eruvim". Since Nov 30 that is its page's listings,
+// as any card's: a shul with a Status filled in is an eruv on the map, but
+// not one of the Eruv page's listings (board F8).
 describe('the Eruv card’s count', () => {
-  const eruv = category({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruv Information' })
+  const eruv = category({ id: 'eruv-information', ...STATUS_AND_MAP, pluralLabel: 'Eruv Information' })
   const grocery = category()
   const cards = (counts: Record<string, number> | null) => resourceCards(() => {}, [grocery, eruv], 'philly', counts)!
   const countOf = (counts: Record<string, number> | null, id: string) => cards(counts).find((c) => c.id === id)?.count
 
   it('"3 listings", "1 listing", as the categories’ counts read', () => {
-    expect(countOf(withEruvCount({ grocery: 22 }, 3), 'eruv')).toBe('3 listings')
-    expect(countOf(withEruvCount({ grocery: 22 }, 3), 'grocery')).toBe('22 listings')
-    expect(countOf(withEruvCount(null, 1), 'eruv')).toBe('1 listing')
-    expect(eruvCardCount({ eruv: 2 })).toBe('2 listings')
+    expect(countOf({ grocery: 22, 'eruv-information': 3 }, 'eruv-information')).toBe('3 listings')
+    expect(countOf({ grocery: 22, 'eruv-information': 3 }, 'grocery')).toBe('22 listings')
+    expect(countOf({ 'eruv-information': 1 }, 'eruv-information')).toBe('1 listing')
   })
 
   it('nothing until it’s known, or when there are none', () => {
-    expect(countOf(withEruvCount({ grocery: 22 }, null), 'eruv')).toBeUndefined()
-    expect(countOf(withEruvCount(null, 0), 'eruv')).toBeUndefined()
-    expect(withEruvCount(null, null)).toBeNull()
+    expect(countOf(null, 'eruv-information')).toBeUndefined()
+    expect(countOf({ grocery: 22 }, 'eruv-information')).toBeUndefined()
   })
 })

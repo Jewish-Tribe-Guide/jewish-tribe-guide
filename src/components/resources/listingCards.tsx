@@ -2,13 +2,14 @@
 
 import { useContext, type ReactNode } from 'react'
 import type { DirectoryResource, ZmanimData } from '@/types'
-import type { CategoryConfig, CategoryField } from '@/lib/categories'
+import { statusPages, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useCategories } from '@/lib/useCategories'
 import { useActiveCommunity } from '@/lib/communityContext'
 import { clockTime } from '@/lib/upcomingDavening'
 import { walkDistanceText, walkMinutes } from '@/lib/walkList'
 import { haversineMiles, type LatLng } from '@/lib/geo'
 import Link from 'next/link'
+import { listingSlug } from '@/lib/listingSlug'
 import { useEruvStatuses } from '@/lib/useEruvStatuses'
 import { eruvView } from '@/lib/eruv'
 import { TONE_WORDS } from '@/lib/eruvTone'
@@ -156,16 +157,18 @@ function candleText(zmanim: ZmanimData | null, candlesAt: number | null): string
   return next ? `${next.label} ${next.time}` : null
 }
 
-/** A ticked field's line. A pick-list value that names an eruv shows that
- *  eruv's status as the Eruv page does, read from its own site, and opens
- *  that eruv there (Oct 15; it used to open the list). Without the eruv
- *  table (migration 074), just the name: the old links were Philadelphia's,
- *  written into the code. */
+/** A ticked field's line. A pick-list value that is the name of a listing
+ *  with a Status (on any page with a Status field) shows that listing's
+ *  status, as its own page does, and opens it there (Oct 15). Matched by the
+ *  name alone, never by the word "eruv" in it (Nov 30): an eruv called
+ *  "Merion Boundary" is one too. The statuses are only asked for where a
+ *  community has such a page. */
 function ShabbosField({ field, item }: { field: CategoryField; item: DirectoryResource }) {
   const text = fieldText(field, item[field.key])
   const { community } = useActiveCommunity()
   const clock = useNow()
-  const named = field.type === 'select' && /eruv/i.test(text)
+  const hasStatuses = statusPages(useCategories()).length > 0
+  const named = field.type === 'select' && !!text && hasStatuses
   const statuses = useEruvStatuses(community.slug, named)
   const live = statuses?.available && clock !== null ? statuses.eruvim.find((e) => e.name.toLowerCase() === text.toLowerCase()) : undefined
   const view = live && statuses?.available && clock !== null ? eruvView(live, new Date(clock), statuses.timezone, statuses.candles) : null
@@ -178,7 +181,7 @@ function ShabbosField({ field, item }: { field: CategoryField; item: DirectoryRe
             <>
               {' · '}
               <Link
-                href={routes.eruv(community.slug, live.id)}
+                href={routes.listing(community.slug, live.category, listingSlug(live))}
                 prefetch={false}
                 className={`font-bold hover:underline ${TONE_WORDS[view.tone]}`}
                 data-testid="shabbos-eruv-status"

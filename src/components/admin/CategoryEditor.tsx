@@ -35,7 +35,6 @@ import FieldPicker, { type FieldPickerScreen } from './FieldPicker'
 import { PreviewBeside } from './SitePreview'
 import SaveBar, { LEAVE_QUESTION, useLeaveGuard } from './SaveBar'
 import { useCommunitySlug } from '@/lib/communityContext'
-import { useAdminApi } from './useAdminApi'
 import { takeCategoryListings } from '@/lib/categoryListings'
 import { fieldFromRef, fieldRef, screenFromSearch, type EditorScreen } from '@/lib/editorScreenUrl'
 import { focusOn } from '@/lib/previewFocus'
@@ -98,12 +97,7 @@ function CategoryEditorScreen({
   onUndo,
 }: Props & { onUndo: () => void }) {
   const isNew = initial === null
-  // The Eruv's page (Nov 9): its fields and boxes, as every page's, and
-  // none of what a page of places has besides (Within a walk, Before it's
-  // opened, Questions). Its preview is the page alone.
-  const eruvPage = initial?.kind === 'eruv'
   const community = useCommunitySlug()
-  const api = useAdminApi(token)
   const [previewing, setPreviewing] = useState(false)
   // Page, A listing or Adding, beside the settings and opened full size.
   const [previewView, setPreviewView] = useState<PreviewView>('page')
@@ -148,22 +142,7 @@ function CategoryEditorScreen({
   const wide = useIsDesktop('(max-width: 1023px)')
   // Beside, the page's own preview counts its places; without it (a phone),
   // count them here.
-  const countId = !wide && !isNew && !eruvPage ? initial.id : null
-  // The Eruv's are eruvim, not listings: counted as Places counts them.
-  useEffect(() => {
-    if (!eruvPage) return
-    let cancelled = false
-    api
-      .fetch('/api/admin/eruvim')
-      .then(async (res) => {
-        const body = await res.json()
-        if (!cancelled && res.ok && body.ok) setPlaceCount((body.eruvim as { active: boolean }[]).filter((e) => e.active).length)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [eruvPage, api])
+  const countId = !wide && !isNew ? initial.id : null
   useEffect(() => {
     if (!countId) return
     let cancelled = false
@@ -415,19 +394,11 @@ function CategoryEditorScreen({
 
   // Page, A listing or Adding (boards 4 and 5): the page on a computer, the
   // other two as a phone shows them. No Adding where visitors can't add.
-  // The Eruv page's Editing is an eruv's Edit listing: visitors don't add
-  // eruvim, they suggest edits to them.
-  const views: { view: PreviewView; label: string }[] = eruvPage
-    ? [
-        { view: 'page', label: 'Page' },
-        { view: 'listing', label: 'A listing' },
-        { view: 'adding', label: 'Editing' },
-      ]
-    : [
-        { view: 'page', label: 'Page' },
-        { view: 'listing', label: 'A listing' },
-        ...(draft.capabilities.add ? [{ view: 'adding' as const, label: 'Adding' }] : []),
-      ]
+  const views: { view: PreviewView; label: string }[] = [
+    { view: 'page', label: 'Page' },
+    { view: 'listing', label: 'A listing' },
+    ...(draft.capabilities.add ? [{ view: 'adding' as const, label: 'Adding' }] : []),
+  ]
   const shownView = views.some((v) => v.view === previewView) ? previewView : 'page'
   const name = draft.pluralLabel.trim() || (isNew ? 'New category page' : initial!.pluralLabel)
   const pinColor = draft.pinColor || fallbackPinColor
@@ -443,8 +414,8 @@ function CategoryEditorScreen({
   // The page beside the settings, on a computer only: there's no room on
   // anything narrower. Clicking it opens it full size, to try.
   // `focus`: the field an admin is looking at, which Adding opens on.
-  // `onField`: beside one of the Eruv page's fields, which isn't on its
-  // list of eruvim, so only where it is: A listing and Editing.
+  // `onField`: beside a Status or Map field, which a made-up place can't
+  // show, so only where it is on a real one: A listing and Adding.
   const previewOf = (category: CategoryConfig, focus?: string, onField = false) => {
     const tabs = onField ? views.filter((v) => v.view !== 'page') : views
     const shownView = tabs.some((v) => v.view === previewView) ? previewView : tabs[0].view
@@ -477,9 +448,9 @@ function CategoryEditorScreen({
   // (boards 33c and 34, FieldLooks.tsx); the whole page one link away.
   const looksOf = (look: { category: CategoryConfig; focus?: string }, onShowOnRow?: (line: 'second' | 'third') => void) => {
     const f = look.category.detailFields.find((x) => x.key === look.focus)
-    // An eruv isn't a made-up place to draw a field on: a real one, opened
-    // and in its Edit listing, instead.
-    if (eruvPage) return previewOf(look.category, look.focus, !!f)
+    // A Status or Map is read from a real place's status page or map file,
+    // so it's shown on a real one, opened, rather than a made-up place.
+    if (f && (f.type === 'eruvStatus' || f.type === 'mapLine')) return previewOf(look.category, look.focus, true)
     if (previewing || !f) return previewOf(look.category, look.focus)
     return (
       <FieldLooks
@@ -572,7 +543,6 @@ function CategoryEditorScreen({
         pageName={name}
         pageLabel={draft.label}
         page={{ hasAddress: draft.hasAddress, hasPhone: draft.hasPhone, fields: draft.fields }}
-        kind={eruvPage ? 'eruv' : 'listing'}
         screen={adding}
         onScreen={(next) => showAdding(next)}
         onBack={() => void screens.back()}
@@ -644,8 +614,7 @@ function CategoryEditorScreen({
         onChange={(patch) => updateField(i, patch)}
         onKosherQuestions={(on) => toggleFieldCaveat(i, on)}
         partner={partnerRule(field) ? { on: !!partnerOf(draft.fields, field), onChange: (on) => togglePartner(i, on) } : undefined}
-        // An eruv isn't listed on rows (no "Before it's opened").
-        rows={!eruvPage}
+        rows
         onBack={() => void screens.back()}
       />
     )
@@ -824,7 +793,7 @@ function CategoryEditorScreen({
               {PlusIcon}
               Add a box
             </button>
-            {!eruvPage && draft.fields.some((f) => f.type === 'boolean') && (
+            {draft.fields.some((f) => f.type === 'boolean') && (
               <AddListButton onClick={() => setGroupForm({ audienceKey: '', prefix: '', phone: true, email: true, hours: true, notes: false })}>
                 Add audience group
               </AddListButton>
@@ -834,7 +803,7 @@ function CategoryEditorScreen({
 
         {!isNew && draft.hasAddress && <WalkBox value={draft.walkList} onChange={(v) => set('walkList', v)} self={initial!} categories={siblings ?? []} />}
 
-        {!eruvPage && <CardBox
+        <CardBox
           page={cardPage}
           sampleName={sampleName(draft.label, draft.pluralLabel)}
           open={openLine}
@@ -846,9 +815,9 @@ function CategoryEditorScreen({
             go({ line })
             window.scrollTo?.(0, 0)
           }}
-        />}
+        />
 
-        {!eruvPage && <AdminBox title="Questions" foldOnPhone summary={draft.upvotesEnabled ? 'Upvotes on' : 'Upvotes off'}>
+        <AdminBox title="Questions" foldOnPhone summary={draft.upvotesEnabled ? 'Upvotes on' : 'Upvotes off'}>
           <AdminYesNo question="Can visitors upvote places?" value={draft.upvotesEnabled} onChange={(yes) => set('upvotesEnabled', yes)} />
           <AdminYesNo question="A link for places not listed here?" value={draft.externalLinkEnabled} onChange={(yes) => set('externalLinkEnabled', yes)} />
           {draft.externalLinkEnabled && (
@@ -871,7 +840,7 @@ function CategoryEditorScreen({
               </AdminField>
             </div>
           )}
-        </AdminBox>}
+        </AdminBox>
 
         {isNew ? (
           <button type="button" onClick={leave} className="self-start min-h-11 px-1 text-[0.9375rem] font-semibold text-red-700 hover:underline cursor-pointer">

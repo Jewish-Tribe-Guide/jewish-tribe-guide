@@ -16,10 +16,8 @@ function eruv(over: Partial<Eruv> = {}): Eruv {
   return {
     id: 'center-city',
     name: 'Center City Eruv',
-    covers: null,
-    website: null,
+    category: 'eruv-information',
     hotline: null,
-    alertsUrl: null,
     statusUrl: 'https://www.centercityeruv.com/',
     statusDated: false,
     status: 'up',

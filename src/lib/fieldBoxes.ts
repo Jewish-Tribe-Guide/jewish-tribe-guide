@@ -99,7 +99,8 @@ export function homeOf(f: CategoryField, page: FieldPage): string {
   if (f.type === 'image') return 'name'
   if (f.type === 'minyanim') return 'minyanim'
   // An eruv's Status is the listing's first box, and its Map the map
-  // beside it (tracker 110): each its own, never in Contact.
+  // beside it (tracker 110), until it's put in a box like any field
+  // (board F8, Nov 30).
   if (f.type === 'eruvStatus') return 'status'
   if (f.type === 'mapLine') return 'map'
   if (f.type === 'tags' && f.showCountInHeader) return 'items'
@@ -198,7 +199,8 @@ export function fieldBoxes(page: FieldPage, parts: ListingParts): FieldBox[] {
   const about: FieldBox[] =
     homes.get('about')?.length || basicsAt('about').length ? [{ id: 'about', title: 'About', kind: 'fixed', moves: false, fields: homes.get('about') ?? [], ...withBasics('about') }] : []
   const middle = [...before, ...zone, ...contact, ...about].map((b) => ({ ...b, moves: true }))
-  // Status and Map stay where the listing draws them: first, and the map.
+  // Status and Map in no box: where the listing draws them, first and the
+  // map. Put in a box, they're drawn there (board F8).
   const fixedAt = (id: string) => listing(id, label(homes.get(id)?.[0] ?? ''))
   return [...fixedAt('status'), ...(parts.order ? arrange(middle, parts.order) : middle), ...fixedAt('map'), ...listing('hidden', 'Not on the listing')]
 }

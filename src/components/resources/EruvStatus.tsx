@@ -72,6 +72,22 @@ export function EruvStatusBox({ itemId, onEdit }: { itemId: string; onEdit?: () 
   )
 }
 
+/** A Status field put in a box (board F8, Nov 30): its line, inside the
+ *  box, as the Status box says it. */
+export function EruvStatusIn({ itemId }: { itemId: string }) {
+  const community = useCommunitySlug()
+  const live = useEruvStatuses(community)
+  const clock = useNow()
+  const eruv = live?.available ? live.eruvim.find((e) => isEruv(e, itemId)) : undefined
+  if (!live || clock === null) return null
+  if (!live.available || !eruv) return <p className="py-2 text-sm text-muted">{live.available ? 'Not checked yet.' : 'Couldn’t check the status just now.'}</p>
+  return (
+    <div className="py-2">
+      <EruvStatusLine eruv={eruv} now={new Date(clock)} timezone={live.timezone} candles={live.candles} />
+    </div>
+  )
+}
+
 /** A visitor's Status in Edit listing (board G2, Nov 30): Up or Down, the
  *  eruv's own status picked to start with, and under it what the eruv says
  *  now and where. Picking the other is the change an admin approves; it

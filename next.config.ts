@@ -180,8 +180,8 @@ const nextConfig: NextConfig = {
       { source: '/inbox', destination: '/philly/inbox', permanent: true },
       { source: '/:community/pinned', destination: '/:community/you', permanent: true },
       // Not 'api' as the community, as in rewrites() above: /api/admin/eruvim
-      // is the Eruv row's own data, and this sent it to /api/admin/categories
-      // (nextConfigRoutes.test.ts).
+      // (gone Nov 30) was an API route, and this sent it to
+      // /api/admin/categories (nextConfigRoutes.test.ts).
       // Main dishes became the Watches tab's Dishes job (Oct 21), and the
       // job pages became the tab's kinds of place (Oct 25).
       { source: '/:community((?!api\\b).*)/admin/dishes', destination: '/:community/admin/watches', permanent: false },

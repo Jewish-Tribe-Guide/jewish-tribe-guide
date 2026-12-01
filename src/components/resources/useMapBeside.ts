@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { mapFieldOf, type CategoryConfig } from '@/lib/categories'
+import { areasPageOf, type CategoryConfig } from '@/lib/categories'
 import { mapQueryString, routes } from '@/lib/routes'
 import { useSharedPreference } from '@/lib/useSharedPreference'
 import { createHighlight, useWide } from './CategoryMap'
@@ -34,9 +34,9 @@ export function useMapBeside({
   // Where the category has a map (an address and the Map capability). Below
   // lg it's simply not there; "Hide map" gives the list the whole width,
   // and this browser remembers it.
-  // A page of areas (a Map field: the Eruv page) has its map whatever else
-  // it has: the Map field is what it's for (board P1).
-  const areas = !!mapFieldOf(category)
+  // A page of areas (a Map field and no addresses: the Eruv page) has its
+  // map whatever else it has: the Map field is what it's for (board P1).
+  const areas = areasPageOf(category)
   const hasMapColumn = areas || (caps.map && category.hasAddress !== false)
   // The same on every category page, including ones kept open for Back.
   const [mapHidden, storeMapHidden] = useSharedPreference('jpc:map-hidden', (raw) => raw === '1')

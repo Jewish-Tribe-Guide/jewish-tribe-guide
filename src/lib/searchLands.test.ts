@@ -31,7 +31,7 @@ const food = makeCategory({
 })
 const shuls = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
 const zmanim = makeCategory({ id: 'prayer-shabbat-times', kind: 'zmanim', label: 'Zmanim', pluralLabel: 'Prayer & Shabbat Times' })
-const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruv' })
+const eruv = makeCategory({ id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] })
 const categories = [grocery, food, shuls, zmanim, eruv]
 
 const listings: DirectoryResource[] = [
@@ -132,7 +132,7 @@ describe('searchLines — where Enter goes', () => {
   // each eruv's status under it.
   describe('the eruvim, with their statuses', () => {
     const eruvRow = (id: string, name: string, more: Partial<Eruv> = {}): Eruv => ({
-      id, name, covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: `https://${id}.example/status`, statusDated: false,
+      id, name, category: 'eruv-information', hotline: null, statusUrl: `https://${id}.example/status`, statusDated: false,
       status: 'up', statusWords: 'The eruv is up', statusPostedOn: null, statusCheckedAt: '2026-10-15T17:55:00Z', statusErrorAt: null, statusError: null, ...more,
     })
     const eruvim = {
@@ -147,7 +147,7 @@ describe('searchLines — where Enter goes', () => {
 
     it('one named: that eruv, its status and when it was checked, then the page', () => {
       expect(brief('is center city eruv up?', { eruvim })).toEqual([
-        'Center City Eruv · Up · From cc.example, 1:55 PM → /philly/eruv?item=cc',
+        'Center City Eruv · Up · From cc.example, 1:55 PM → /philly/eruv-information/center-city-eruv-cc',
         'Eruv · Each eruv’s status this week → /philly/eruv-information',
       ])
       expect(lines('is center city eruv up?', { eruvim })[0]).toMatchObject({ kind: 'eruv', eruvId: 'cc', tone: 'green', categoryId: 'eruv-information' })
@@ -163,9 +163,9 @@ describe('searchLines — where Enter goes', () => {
     it('the eruv in general: the page, then each eruv’s status', () => {
       expect(brief('is the eruv up', { eruvim })).toEqual([
         'Eruv · Each eruv’s status this week → /philly/eruv-information',
-        'Center City Eruv · Up · From cc.example, 1:55 PM → /philly/eruv?item=cc',
-        'University City Eruv · Down · From uc.example, 1:55 PM → /philly/eruv?item=uc',
-        'Northeast Eruv · No status online · Hotline (215) 555-0100 → /philly/eruv?item=ne',
+        'Center City Eruv · Up · From cc.example, 1:55 PM → /philly/eruv-information/center-city-eruv-cc',
+        'University City Eruv · Down · From uc.example, 1:55 PM → /philly/eruv-information/university-city-eruv-uc',
+        'Northeast Eruv · No status online · Hotline (215) 555-0100 → /philly/eruv-information/northeast-eruv-ne',
       ])
     })
 

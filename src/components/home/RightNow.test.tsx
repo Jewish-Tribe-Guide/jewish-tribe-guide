@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -48,7 +49,7 @@ const FOOD_PICTURE = 'https://example.supabase.co/storage/v1/object/public/site-
 const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', icon: '🍽️', cardBandImageUrl: FOOD_PICTURE, detailFields: [hours, meatDairy] })
 const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Grocery', detailFields: [hours, kosherType, items] })
 const zmanimPage = makeCategory({ id: 'prayer-shabbat-times', kind: 'zmanim', label: 'Zmanim', pluralLabel: 'Zmanim' })
-const eruvPage = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruv Information' })
+const eruvPage = makeCategory({ id: 'eruv-information', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruv Information' })
 const categories = [shuls, food, grocery, zmanimPage, eruvPage]
 const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '09:00', close: '21:00' }]))
 const listings = [

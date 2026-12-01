@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { categories, categoryWithListings, defaultCommunity, minyanimCategory, ready, needs } from './helpers'
+import { categories, categoryWithListings, defaultCommunity, minyanimCategory, ready, needs, statusPage } from './helpers'
 import { fixedViewSlug } from '../src/lib/routes'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@ test('a zman: the times page, with the time asked for picked out', async ({ page
 
 test('the eruv: its page', async ({ page, request }) => {
   const community = await defaultCommunity(page)
-  const eruv = ((await categories(request, community)) as Cat[]).find((c) => c.kind === 'eruv')
+  const eruv = await statusPage(request, community)
   needs(eruv, 'no eruv page')
 
   const box = await homeBox(page, community)

@@ -80,7 +80,7 @@ describe('next.config.ts redirects and rewrites', () => {
 
   it('finds the sources and the API routes', () => {
     expect(sources).toContain('/:community((?!api\\b).*)/admin/eruvim')
-    expect(apiRoutes()).toContain('/api/admin/eruvim')
+    expect(apiRoutes()).toContain('/api/admin/watches/eruv')
   })
 
   it('never catch an API route', () => {

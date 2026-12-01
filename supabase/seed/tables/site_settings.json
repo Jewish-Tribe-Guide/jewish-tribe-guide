@@ -114,6 +114,7 @@
   "right_now_categories": [
    "restaurant",
    "grocery"
-  ]
+  ],
+  "map_zoom_radius_miles": 10
  }
 ]

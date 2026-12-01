@@ -607,8 +607,72 @@ describe('an Eruv page’s Status and Map', () => {
       ['Status', 'eruvStatus'],
       ['Where it goes', 'covers'],
       ['Contact', 'website, hotline, alertsUrl'],
-      ['Map', 'eruvMap'],
+      ['Boundary', 'eruvMap'],
     ])
     expect(boxes.filter((b) => b.id === 'status' || b.id === 'map').every((b) => !b.moves)).toBe(true)
+  })
+})
+
+// Board F8 (the user, Nov 30: "I feel like we can make these like regular
+// fields just like davening"): Status and Map are offered from every box,
+// with no warning, and their boxes take any field.
+describe('Status and Map as regular fields (board F8)', () => {
+  const shuls: FieldPage = { hasAddress: true, hasPhone: true, fields: [{ key: 'w', label: 'Website', type: 'url' }, { key: 'minyanim', label: 'Davening Times', type: 'minyanim' }] }
+  const status: CategoryField = { key: 'st', label: 'Status', type: 'eruvStatus' }
+  const map: CategoryField = { key: 'mp', label: 'Map', type: 'mapLine' }
+
+  it('are offered from Contact, About and an admin’s box on any page', () => {
+    const page = { ...shuls, fields: [...shuls.fields, { key: 'a', label: 'About', type: 'textarea' as const }] }
+    const boxes = fieldBoxes(page, { boxes: [{ title: 'Mine', fields: ['w'] }] })
+    for (const id of ['contact', 'about', 'box:0']) {
+      const box = boxes.find((b) => b.id === id)!
+      expect([id, whereAdded(box, status, page), whereAdded(box, map, page)]).toEqual([id, 'here', 'here'])
+    }
+  })
+
+  it('a Status put in Contact is a row of it, not a box first', () => {
+    const page = { ...shuls, fields: [...shuls.fields, status] }
+    const boxes = fieldBoxes(page, { contact: ['st'] })
+    expect(boxes.map((b) => b.id)).not.toContain('status')
+    expect(boxes.find((b) => b.id === 'contact')!.fields).toContain('st')
+  })
+
+  it('the Status box takes the Hotline, and becomes a box of the admin’s, still first', () => {
+    const eruvPage: FieldPage = { hasAddress: false, hasPhone: false, fields: ERUV_FIELDS }
+    const boxes = fieldBoxes(eruvPage, ERUV_PARTS)
+    const items = fieldItems(boxes)
+    const next = drop(items, 'field:hotline', items.findIndex((i) => itemKey(i) === 'field:eruvStatus') + 1)
+    expect(orderProblem(items, next, eruvPage)).toBeNull()
+    const { parts } = readOrder(items, next, ERUV_PARTS, eruvPage)
+    expect(fieldBoxes(eruvPage, parts).map((b) => [b.title, b.fields.join(', ')])).toEqual([
+      ['Status', 'eruvStatus, hotline'],
+      ['Where it goes', 'covers'],
+      ['Contact', 'website, alertsUrl'],
+      ['Boundary', 'eruvMap'],
+    ])
+  })
+})
+
+// Dec 1: adding a field to Status or Boundary makes the box the admin's,
+// and it stays where it was, first and last.
+describe('owning the Status and Boundary boxes', () => {
+  const eruv: FieldPage = {
+    fields: [
+      { key: 'status', type: 'eruvStatus', label: 'Status', renderAs: 'row' },
+      { key: 'goes', type: 'textarea', label: 'Where it goes', renderAs: 'row' },
+      { key: 'line', type: 'mapLine', label: 'Boundary', renderAs: 'row' },
+    ],
+    hasAddress: false,
+    hasPhone: false,
+  }
+  it('keeps each in its place', () => {
+    const shown = fieldBoxes(eruv, {})
+    const s = ownBox({}, shown, 'status', eruv)
+    expect(fieldBoxes(eruv, s.parts).map((b) => b.title)).toEqual(['Status', 'About', 'Boundary'])
+    expect(fieldBoxes(eruv, s.parts)[0].id).toBe(s.id)
+    const m = ownBox(s.parts, fieldBoxes(eruv, s.parts), 'map', eruv)
+    const after = fieldBoxes(eruv, m.parts)
+    expect(after.map((b) => b.title)).toEqual(['Status', 'About', 'Boundary'])
+    expect(after.at(-1)!.id).toBe(m.id)
   })
 })

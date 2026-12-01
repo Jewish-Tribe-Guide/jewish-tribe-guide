@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { kindFromGoogleTypes, kindOf } from '@/lib/placeKinds'
-import { addableCategories, mapFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { addableCategories, areasPageOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
@@ -225,9 +225,10 @@ export { addableCategories }
 // read badly, and "Add to Food", "Add to Synagogues", "Add to WhatsApp
 // Groups" read well for every category, a place or not.
 const addTitle = (c: CategoryConfig) => `Add to ${c.pluralLabel || c.label}`
-// A page of areas (a Map field: the Eruv page): what it lists isn't on
-// Google, so its own Add goes straight to the form, with no Find the place.
-const ofAreas = (c: CategoryConfig | null | undefined) => !!c && !!mapFieldOf(c)
+// A page of areas (a Map field and no addresses: the Eruv page): what it
+// lists isn't on Google, so its own Add goes straight to the form, with no
+// Find the place.
+const ofAreas = (c: CategoryConfig | null | undefined) => !!c && areasPageOf(c)
 
 /** A read that is one place's fields and nothing else opens that place's
  *  Edit listing with them filled in (Nov 27, board P6b): its rows marked

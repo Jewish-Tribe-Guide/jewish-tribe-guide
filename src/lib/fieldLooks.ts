@@ -11,6 +11,7 @@ import { formatPhone } from './validation'
 import { formatHoursSummary, type StructuredHours } from './hours'
 import { formatMinyanimSummary, type Minyan } from './davening'
 import { itemFields } from './itemFilter'
+import { readEruvStatus, readMapLine } from './eruvFieldTypes'
 
 // ── A field, how it looks (boards 33c and 34, Nov 9) ─────────────────────────
 // Beside a field an admin has open: the field in the places a visitor meets
@@ -105,8 +106,16 @@ export function answerText(field: CategoryField, value: unknown): string {
       return Array.isArray(value)
         ? (value as { name: string; phones?: string[] }[]).map((c) => [c.name, c.phones?.[0] && formatPhone(c.phones[0])].filter(Boolean).join(' · ')).join('; ')
         : ''
+    // An eruv's Status and Map hold where they're read from, not words:
+    // the listing says Up or Down, and draws the map.
+    case 'eruvStatus': {
+      const said = readEruvStatus(value)?.said?.status
+      return said === 'up' ? 'Up' : said === 'down' ? 'Down' : 'Up or down'
+    }
+    case 'mapLine':
+      return readMapLine(value) ? 'The map' : ''
     default:
-      return String(value)
+      return typeof value === 'object' ? '' : String(value)
   }
 }
 

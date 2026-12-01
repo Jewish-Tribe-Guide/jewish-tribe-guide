@@ -241,12 +241,13 @@ export function shabbosAfter(category: CategoryConfig): number | null {
 }
 
 /** The fields a card can show: what a person writes or picks, and the
- *  ones that are a box of their own elsewhere, the davening times and a
- *  list of items (the user, Nov 10: any field in any box). */
+ *  ones that are a box of their own elsewhere, the davening times, a list
+ *  of items, an eruv's Status and its Map (the user, Nov 10: any field in
+ *  any box; Nov 30, board F8: Status and Map are regular fields). */
 export function cardFieldChoices(fields: readonly CategoryField[]): CategoryField[] {
   return fields.filter(
     (f) =>
-      ['text', 'textarea', 'select', 'boolean', 'tel', 'url', 'contacts', 'number', 'hours', 'tags', 'minyanim'].includes(f.type) &&
+      ['text', 'textarea', 'select', 'boolean', 'tel', 'url', 'contacts', 'number', 'hours', 'tags', 'minyanim', 'eruvStatus', 'mapLine'].includes(f.type) &&
       !f.audienceKey &&
       f.renderAs !== 'hidden',
   )

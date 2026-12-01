@@ -22,7 +22,7 @@ export function sourceActions(placeId: string, post: Post) {
   async function readStep(s: ReadStep) {
     if (s.job === 'dishes') return post('/api/admin/main-dishes', { action: 'read', resourceId: s.resourceId })
     if (s.job === 'refuah' || s.job === 'watch') return post('/api/admin/watches', { action: 'check', id: s.watchId })
-    if (s.job === 'eruv') return post('/api/admin/eruvim', { id: s.id, action: 'check' })
+    if (s.job === 'eruv') return post('/api/admin/watches/eruv', { id: s.id, action: 'check' })
     // Its website, given its watch first when the daily run hasn't yet.
     if (s.job === 'eruv-site') return post('/api/admin/watches/eruv', { action: 'read', id: s.id })
     const res = await post<{ read?: string[] }>(hoursApi(s.job), { action: 'check', resourceId: s.resourceId })
@@ -69,22 +69,22 @@ export function sourceActions(placeId: string, post: Post) {
     else if (c.kind === 'eruv-map') {
       const problem = sourceProblem('hours', url)
       if (problem) throw new Error(problem)
-      await post('/api/admin/eruvim', { id: placeId, action: 'save', edit: { lineUrl: url } })
-      await post('/api/admin/eruvim', { id: placeId, action: 'check' })
-    } else if (c.kind === 'eruv-website') await post('/api/admin/eruvim', { id: placeId, action: 'save', edit: { website: url } })
+      await post('/api/admin/watches/eruv', { id: placeId, action: 'save', edit: { lineUrl: url } })
+      await post('/api/admin/watches/eruv', { id: placeId, action: 'check' })
+    } else if (c.kind === 'eruv-website') await post('/api/admin/watches/eruv', { id: placeId, action: 'save', edit: { website: url } })
     else if (c.kind === 'keystone') await post('/api/admin/watches/kosher', { action: 'page', resourceId: placeId, url })
     else await post('/api/admin/watches/hospitals', { action: 'choose', resourceId: placeId, url })
   }
 
   /** An eruv's one source for its status (eruvEdit.ts): a page or the
    *  address its emails come from, the other emptied; a page read now. */
-  async function eruvSource(source: string, dated?: boolean) {
+  async function eruvSource(source: string) {
     const problem = sourceProblem('eruv', source)
     if (problem) throw new Error(problem)
     const email = sourceKind(source) === 'email'
-    const edit = email ? { statusEmail: source, statusUrl: '' } : { statusUrl: source, statusEmail: '', ...(dated === undefined ? {} : { statusDated: dated }) }
-    await post('/api/admin/eruvim', { id: placeId, action: 'save', edit })
-    if (!email) await post('/api/admin/eruvim', { id: placeId, action: 'check' })
+    const edit = email ? { statusEmail: source, statusUrl: '' } : { statusUrl: source, statusEmail: '' }
+    await post('/api/admin/watches/eruv', { id: placeId, action: 'save', edit })
+    if (!email) await post('/api/admin/watches/eruv', { id: placeId, action: 'check' })
   }
 
   async function stopSource(s: Stop) {
@@ -92,7 +92,7 @@ export function sourceActions(placeId: string, post: Post) {
     else if (s.kind === 'page') await post(hoursApi(s.job), { action: 'stop', resourceId: placeId, id: s.watchId })
     else if (s.kind === 'menu') await post('/api/admin/main-dishes', { action: s.action, resourceId: placeId })
     else if (s.kind === 'refuah') await post('/api/admin/watches/hospitals', { action: 'stop', resourceId: placeId })
-    else await post('/api/admin/eruvim', { id: s.id, action: 'save', edit: s.kind === 'eruv-status' ? { statusUrl: '', statusEmail: '' } : { lineUrl: '' } })
+    else await post('/api/admin/watches/eruv', { id: s.id, action: 'save', edit: s.kind === 'eruv-status' ? { statusUrl: '', statusEmail: '' } : { lineUrl: '' } })
   }
 
   /** Read it again: a source turned off or stopped, read from now on. */

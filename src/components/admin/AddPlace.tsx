@@ -28,6 +28,7 @@ import { SignUpLine } from './SignUpLine'
 import { addSourceWords, sourcePlaceholder, useSourceFields, type FieldSpec } from './useSourceFields'
 import { sourceActions } from './sourceActions'
 import { useStepsInAddress } from './useStepsInAddress'
+import AddFromWebsite, { siteRowMissing, siteRowValue, websiteFinds, type SiteRead } from './AddFromWebsite'
 
 // Add a place (boards AddFind8, AddRows11, AddSelf11, Nov 1): find it on
 // Google first, as visitors do, then the rows and lines of a saved listing,
@@ -52,7 +53,10 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
   const naming = addingWords(category)
   const draft = useListingDraft(category)
   const googleFirst = isCategorySyncEligible(category)
-  const [step, setStep] = useState<'find' | 'finish'>(googleFirst ? 'find' : 'finish')
+  // No addresses, but a website to read (board H3): its step 2 is Find it.
+  const siteFirst = !googleFirst && !!websiteFinds(category)
+  const [step, setStep] = useState<'find' | 'site' | 'finish'>(googleFirst ? 'find' : siteFirst ? 'site' : 'finish')
+  const [siteRead, setSiteRead] = useState<SiteRead | null>(null)
   const [picked, setPicked] = useState<Partial<Record<CheckedField, string>> | null>(null)
   const [given, setGiven] = useState<GivenSources>({})
   // A source given or changed in a row itself, kept by its Done.
@@ -120,8 +124,8 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
     return () => clearTimeout(wait)
   }, [autoSlot, autoUrl])
 
-  const back = googleFirst ? () => setStep('find') : onClose
-  useSetScreenHeader(step === 'find', naming.title, onBack)
+  const back = googleFirst ? () => setStep('find') : siteFirst ? () => setStep('site') : onClose
+  useSetScreenHeader(step === 'find' || step === 'site', naming.title, onBack)
 
   // The form after Find has an address and an entry (?step=finish), so
   // Back goes to Find rather than out of Add, and Forward and a reload land
@@ -133,14 +137,33 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
     if (step === 'finish') beenToForm.current = true
   }, [step])
   useStepsInAddress(
-    googleFirst ? 'step' : null,
+    googleFirst || siteFirst ? 'step' : null,
     step === 'finish' ? ['finish'] : [],
     ([to]) => {
       if (to === 'finish' && !beenToForm.current) return false
-      setStep(to === 'finish' ? 'finish' : 'find')
+      setStep(to === 'finish' ? 'finish' : googleFirst ? 'find' : 'site')
     },
     { inner: ['row'] },
   )
+  if (step === 'site') {
+    return (
+      <AddFromWebsite
+        title={naming.title}
+        category={category}
+        draft={draft}
+        api={api}
+        onBack={onBack}
+        onFound={(read) => {
+          setSiteRead(read)
+          setStep('finish')
+        }}
+        onSelf={() => {
+          setSiteRead(null)
+          setStep('finish')
+        }}
+      />
+    )
+  }
   if (step === 'find') {
     return (
       <div className="flex flex-col gap-4">
@@ -299,6 +322,17 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
   }
 
   function rowSource(row: EditorRow): ReactNode {
+    const missing = siteRowMissing(row, siteRead)
+    const own = rowSourceLines(row)
+    return missing && own ? (
+      <div className="space-y-1.5">
+        {missing}
+        {own}
+      </div>
+    ) : (missing ?? own)
+  }
+
+  function rowSourceLines(row: EditorRow): ReactNode {
     const source = sources(row)
     if (!source) return null
     // Each field the row's Change or Add opens, once it's open.
@@ -496,6 +530,8 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
         return source ? <RowJob source={source} /> : null
       }}
       rowSource={rowSource}
+      rowValue={siteRead ? (row: EditorRow) => siteRowValue(row, siteRead, draft.details) : undefined}
+      startOpen={siteRead?.missing[0]}
       rowDone={(row) => fields.done(row)}
       rowHolding={fields.holds}
     />

@@ -3,6 +3,7 @@ import { makeCategory } from '@/test/providerFixtures'
 import type { DirectoryResource } from '@/types'
 import { routes, slugRejectionReason } from './routes'
 import { askMessage, asQuestion, categoryQuestion, questionFromSlug, questionSlug, questionTitle, shareMessage, shareSummary } from './shareAnswer'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 
 describe('a shared question’s link', () => {
   it('is readable, and reads back as the question', () => {
@@ -91,7 +92,7 @@ describe('shareSummary: the link preview', () => {
 
   // Oct 15: not the names of Philadelphia's two eruvim, written into the code.
   it('points an eruv question to each eruv’s own status, naming none', () => {
-    const eruv = makeCategory({ id: 'eruv-information', label: 'Eruv Information', pluralLabel: 'Eruv Information', kind: 'eruv' })
+    const eruv = makeCategory({ id: 'eruv-information', label: 'Eruv Information', pluralLabel: 'Eruv Information', ...STATUS_AND_MAP })
     expect(shareSummary('is the eruv up', listings, [...categories, eruv])).toBe('Whether each eruv is up this Shabbos, as its own site says.')
   })
 

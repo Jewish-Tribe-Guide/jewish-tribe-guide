@@ -5,7 +5,7 @@ import { useZmanim } from '@/lib/useZmanim'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
 import { useCategories } from '@/lib/useCategories'
 import { shabbosMoment } from '@/lib/todayHome'
-import { fixedViewSlug } from '@/lib/routes'
+import { statusPages } from '@/lib/categories'
 import FridayEruv from './FridayEruv'
 import { useNow } from '@/lib/useNow'
 import { countdown, shabbosCardView, type CardTime } from '@/lib/shabbosCard'
@@ -81,8 +81,9 @@ export default function ShabbatTimesCard({
   const loading = status === 'loading' || (status === 'ready' && now === null)
   const timezone = useCommunityTimezone()
   const categories = useCategories()
-  const eruvPage = categories?.find((c) => c.kind === 'eruv')
-  const eruvHref = eruvPage ? routes.slug(communitySlug, fixedViewSlug(eruvPage.kind) ?? eruvPage.id) : null
+  // The first page with a Status field, in the admin's order (tracker 110).
+  const eruvPage = statusPages(categories)[0]
+  const eruvHref = eruvPage ? routes.slug(communitySlug, eruvPage.id) : null
   const showEruv = eruvHref !== null && now !== null && shabbosMoment(data ?? null, now, timezone).kind !== 'weekday'
 
   // "This Shabbos", "This Sukkos"; a fast by its own name.

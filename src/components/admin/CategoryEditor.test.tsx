@@ -10,7 +10,8 @@ import { CATEGORY_TEMPLATES } from '@/lib/categoryTemplates'
 import { fetchJson } from '@/lib/fetchJson'
 import { CATEGORY_CAPABILITY_DEFAULTS, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { kosherQuestions } from '@/lib/kosherQuestions'
-import { withEruvFields } from '@/lib/eruvFields'
+import { ERUV_PAGE_START } from '@/test/eruvPageFixture'
+import { forgetCategoryListings } from '@/lib/categoryListings'
 
 // This component is ~1000 lines doing template application, field-schema
 // editing, and two separate destructive-change confirmation workflows
@@ -1677,7 +1678,7 @@ describe('CategoryEditor — the screen is in the address', () => {
 // no Questions, no card, no audiences. Its places are eruvim, counted as
 // Places counts them. (Until Nov 9 these were SingletonEditor's tests.)
 describe('CategoryEditor — the Eruv page', () => {
-  const page = withEruvFields({ id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv', icon: '', description: '', detailFields: [], kind: 'eruv' })
+  const page: CategoryConfig = { id: 'eruv-information', label: 'Eruv', pluralLabel: 'Eruv', icon: '', description: '', ...ERUV_PAGE_START }
   const payload = () =>
     vi.mocked(fetchJson)
       .mock.calls.map(([, init]) => JSON.parse(String((init as { body?: string } | undefined)?.body ?? '{}')))
@@ -1691,26 +1692,33 @@ describe('CategoryEditor — the Eruv page', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
-        new Response(JSON.stringify(String(url).includes('/api/admin/eruvim') ? { ok: true, eruvim: [{ id: 'a', active: true }, { id: 'b', active: false }] } : { ok: true, pages: [] })),
+        new Response(JSON.stringify(String(url).includes('/api/resources') ? { ok: true, resources: [{ id: 'a', name: 'Center City Eruv', category: 'eruv-information' }] } : { ok: true, pages: [] })),
       ),
     )
   })
 
-  it('has the rows an eruv always had, in their boxes, and nothing a page of places has', () => {
+  // The Eruv page is every page's editor since Nov 30 (tracker 110): an
+  // eruv is a listing. Until then it had no Photo, no Before it's opened
+  // and no Questions, kept from when eruvs had a table of their own.
+  it('has its rows in their boxes, and what every page has: Photo, Before it’s opened, Questions', () => {
     editor()
-    // No Top (Nov 10): the name and whether it's up are the eruv's own.
-    expect(screen.queryByRole('button', { name: 'Top' })).not.toBeInTheDocument()
     expect(shownIn('Where it goes')).toEqual(['Where it goes'])
     // Status and Map in boxes of their own, where the listing draws them
     // (the user, Nov 30: "Not seeing eruv status in category eruv").
     expect(shownIn('Status')).toEqual(['Status'])
     expect(shownIn('Contact')).toEqual(['Website', 'Hotline', 'Email alerts'])
-    expect(shownIn('Map')).toEqual(['Map'])
-    expect(screen.queryByText(/Photo/)).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /Questions|Before it’s opened|Within a walk/ })).not.toBeInTheDocument()
+    expect(shownIn('Boundary')).toEqual(['Boundary'])
+    expect(screen.getAllByText(/Photo/).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: /Before it’s opened/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Questions/ })).toBeInTheDocument()
+    // Within a walk is a page with addresses', and an eruv has none.
+    expect(screen.queryByRole('heading', { name: /Within a walk/ })).not.toBeInTheDocument()
   })
 
-  it('counts the eruvim on the site, opening them in Places', async () => {
+  it('counts its listings as every page does, opening them in Places', async () => {
+    // On a phone: beside, the preview counts them.
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }))
+    forgetCategoryListings()
     editor()
     const link = await screen.findByRole('link', { name: '1 place' })
     expect(link.getAttribute('href')).toMatch(/\/admin\/places\?category=eruv-information$/)
@@ -1724,9 +1732,10 @@ describe('CategoryEditor — the Eruv page', () => {
     await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(expect.stringMatching(/[?&]preview=1/), expect.anything()))
   })
 
-  // A page never saved shows the defaults: its first save, of anything,
-  // keeps them, Where it goes in its own box included.
-  it('its first save keeps the four rows and their boxes', async () => {
+  // A save sends its fields as every page's does, the Photo it now has
+  // among them. Its boxes are saved already (ERUV_PAGE_START), so a save
+  // that doesn't change them doesn't send them.
+  it('a save keeps its rows, with a Photo, and leaves its boxes as they are', async () => {
     const onSaved = vi.fn()
     const user = userEvent.setup()
     editor(page, onSaved)
@@ -1734,11 +1743,11 @@ describe('CategoryEditor — the Eruv page', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
     const sent = payload()
-    expect(sent.fields.map((f: CategoryField) => f.key)).toEqual(['eruvStatus', 'covers', 'website', 'hotline', 'alertsUrl', 'eruvMap'])
-    expect(sent.listingParts).toEqual({ boxes: [{ title: 'Where it goes', fields: ['covers'] }] })
+    expect(sent.fields.map((f: CategoryField) => f.key).sort()).toEqual(['alertsUrl', 'covers', 'eruvMap', 'eruvStatus', 'hotline', 'photo', 'website'])
+    expect(sent).not.toHaveProperty('listingParts')
   })
 
-  it('makes a field of its own, of a kind an eruv takes', async () => {
+  it('makes a field of its own, of any kind', async () => {
     const onSaved = vi.fn()
     const user = userEvent.setup()
     editor(page, onSaved)
@@ -1747,47 +1756,51 @@ describe('CategoryEditor — the Eruv page', () => {
     await user.type(await screen.findByRole('searchbox', { name: 'Search fields' }), 'Certified by')
     await user.click(screen.getByRole('button', { name: 'Make your own: Certified by' }))
     expect(screen.getByRole('button', { name: /^Choices/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^A list of items/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^A list of items/ })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Text/ }))
     await screen.findByRole('heading', { name: /^Certified by/ })
     history.back()
     await screen.findByRole('heading', { name: 'Eruv' })
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
-    expect(payload().fields.map((f: CategoryField) => f.key)).toEqual(['eruvStatus', 'covers', 'website', 'hotline', 'alertsUrl', 'eruvMap', 'certified_by'])
+    expect(payload().fields.map((f: CategoryField) => f.key)).toContain('certified_by')
   })
 
   // The user, Nov 9: "I'm not seeing the different views. Page, listing,
-  // adding." An eruv is opened and edited, not added: Editing is its Edit
-  // listing.
+  // adding." The same three as every page's since Nov 30: visitors can
+  // suggest an eruv, so Adding is a page's Adding.
   const computer = () => vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
   const tabs = () => within(screen.getByRole('group', { name: 'Preview of' })).getAllByRole('button').map((b) => b.textContent)
   const shown = () => screen.getByRole('complementary', { name: 'Preview' }).querySelector('iframe')!.contentDocument!.querySelector('[data-testid="preview-beside"]')?.getAttribute('data-view')
 
-  it('previews the page, an opened eruv and its Edit listing', async () => {
+  it('previews the page, a listing and Adding, as every page does', async () => {
     computer()
     const user = userEvent.setup()
     editor()
-    expect(tabs()).toEqual(['Page', 'A listing', 'Editing'])
+    expect(tabs()).toEqual(['Page', 'A listing', 'Adding'])
     await user.click(screen.getByRole('button', { name: 'A listing' }))
     await waitFor(() => expect(shown()).toBe('listing'))
-    await user.click(screen.getByRole('button', { name: 'Editing' }))
+    await user.click(screen.getByRole('button', { name: 'Adding' }))
     await waitFor(() => expect(shown()).toBe('adding'))
   })
 
-  it('beside a field, shows where it is: an opened eruv and its Edit listing, not the list', async () => {
+  // A Status or Map is read from a real eruv's status page or map file, so
+  // beside one is a real listing, opened, wherever the field is: by its
+  // kind, not the page's.
+  it('beside its Status, shows a real listing opened, not the list', async () => {
     computer()
     const user = userEvent.setup()
     editor()
-    await openBox(user, 'Contact')
-    await user.click(screen.getByRole('button', { name: /^Hotline/ }))
-    expect(tabs()).toEqual(['A listing', 'Editing'])
+    await openBox(user, 'Status')
+    // The box's own heading is called Status too: the field is the last.
+    await user.click(screen.getAllByRole('button', { name: /^Status/ }).at(-1)!)
+    expect(tabs()).toEqual(['A listing', 'Adding'])
     await waitFor(() => expect(shown()).toBe('listing'))
   })
 
   // The user, Nov 9: "when I add more fields I don't see the fields
   // existing showing up as options."
-  it('offers the fields other pages have that an eruv can hold', async () => {
+  it('offers the fields other pages have, every kind', async () => {
     const shuls: CategoryConfig = {
       id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues', icon: '', description: '', kind: 'listing',
       detailFields: [
@@ -1801,6 +1814,6 @@ describe('CategoryEditor — the Eruv page', () => {
     await openBox(user, 'Contact')
     await user.click(addField())
     expect(await screen.findByRole('button', { name: /^Denomination/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Davening Times/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Davening Times/ })).toBeInTheDocument()
   })
 })

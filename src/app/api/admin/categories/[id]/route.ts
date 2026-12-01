@@ -31,8 +31,6 @@ type PatchBody = {
   cardImageUrl?: string | null
   cardBandImageUrl?: string | null
   pinColor?: string | null
-  /** Map category only (kind === 'map') — see CategoryConfig's own doc. */
-  mapZoomRadiusMiles?: number | null
   /** Whether this category shows on the public site — see CategoryConfig's
    *  own doc. */
   active?: boolean
@@ -89,14 +87,6 @@ export const PATCH = adminWrite(async (request: NextRequest, { community }, ctx:
   if (body.cardBandImageUrl && !isHttpUrl(body.cardBandImageUrl)) {
     return Response.json({ ok: false, errors: ['The banner image must be a valid http(s) URL.'] }, { status: 400 })
   }
-  if (
-    body.mapZoomRadiusMiles !== undefined &&
-    body.mapZoomRadiusMiles !== null &&
-    (!Number.isFinite(body.mapZoomRadiusMiles) || body.mapZoomRadiusMiles <= 0)
-  ) {
-    return Response.json({ ok: false, errors: ['The map zoom radius must be a positive number of miles, or left blank.'] }, { status: 400 })
-  }
-
   // A grouping this code doesn't know would read back as no groups at all,
   // so it's refused here rather than saved and silently ignored.
   if (body.groupBy != null && !parseGroupBy(body.groupBy)) {
@@ -189,7 +179,7 @@ export const PATCH = adminWrite(async (request: NextRequest, { community }, ctx:
 })
 
 // DELETE /api/admin/categories/:id — permanently remove a category and all of
-// its listings (and the Eruv's eruvim and their watches). Admin only.
+// its listings (and the Eruv's website watches). Admin only.
 // ?dry=1 only counts what would go, for the confirm.
 export const DELETE = adminWrite(async (request: NextRequest, { community }, ctx: RouteContext<'/api/admin/categories/[id]'>) => {
   const { id } = await ctx.params

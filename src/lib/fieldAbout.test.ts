@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { basicField, fieldAbout } from './fieldAbout'
+import { basicField, fieldAbout, keptCurrent, keptCurrentPhone, NOT_CHECKED } from './fieldAbout'
 import { readyCopy } from './readyMade'
 import type { CategoryField } from './categories'
 
@@ -20,6 +20,16 @@ describe('fieldAbout', () => {
     expect(fieldAbout({ key: 'keilim', label: 'Keilim', type: 'boolean' }).about).toMatch(/keilim mikvah/)
     expect(fieldAbout({ key: 'w', label: 'Women’s Email', type: 'text' }).about).toMatch(/mikvah’s women’s side/)
     expect(fieldAbout({ key: 's', label: 'Short Description', type: 'text', showInHeader: true }).about).toMatch(/under its name on its row/)
+  })
+
+  // Nov 30: the kind once called "Map line" is an eruv's boundary; its
+  // link is only where the outline comes from, and the phone's map on top
+  // follows from it rather than from a switch.
+  it('calls the map-line kind an eruv’s boundary, and says the map shows on phones', () => {
+    const about = fieldAbout({ key: 'b', label: 'Boundary', type: 'mapLine' }).about
+    expect(about).toMatch(/^An eruv’s boundary, drawn on the map\./)
+    expect(about).toMatch(/link to the eruv’s map/)
+    expect(about).toMatch(/On a page without addresses, the map shows above the list on phones\./)
   })
 
   it('describes one without a paragraph by what its kind really does', () => {
@@ -93,6 +103,10 @@ describe('what keeps a field up to date', () => {
     expect(by({ key: 'minyanim', label: 'Davening Times', type: 'minyanim' })).toBe('The shul’s website is read every night, once its page is added in Places. Its emails are read as they come in, once they’re signed up for in Places.')
     expect(by({ key: 'dishes', label: 'Main dishes', type: 'tags' })).toBe('Its menu is read every night, once its menu link is added in Places.')
     expect(by({ key: 'menu', label: 'Menu', type: 'url' })).toBe('A check every Sunday makes sure the link still works.')
+    // Board H4b: what the website watch reads off a place's site says so.
+    const SITE = 'The place’s website is read every night, once its page is added in Places.'
+    expect(by({ key: 'hotline', label: 'Hotline', type: 'tel' })).toBe(SITE)
+    expect(by({ key: 'alerts', label: 'Email alerts', type: 'url' })).toBe(SITE)
     expect(by({ key: 'phone', label: 'Phone', type: 'tel' })).toBe('Google updates it about once a week, for places found on Google.')
   })
   it('says the link check is for a website Google doesn’t give', () => {
@@ -103,6 +117,36 @@ describe('what keeps a field up to date', () => {
   })
   it('says nothing for a field nothing keeps', () => {
     expect(by({ key: 'size', label: 'Size', type: 'select' })).toBeUndefined()
+  })
+  it('says what reads an eruv status and a boundary', () => {
+    expect(by({ key: 's', label: 'Status', type: 'eruvStatus' })).toMatch(/status page is read every 3 hours/)
+    expect(by({ key: 'm', label: 'Boundary', type: 'mapLine' })).toMatch(/map is read every night/)
+  })
+})
+
+describe('keptCurrent: where a field is kept current from, on its row (board H4b)', () => {
+  const on = (f: Pick<CategoryField, 'key' | 'label' | 'type'>, google = false) => keptCurrent(f, { google })
+  it('goes by the field’s kind, never the page', () => {
+    expect(on({ key: 'a', label: 'Status', type: 'eruvStatus' })).toBe('From its status page or its emails')
+    expect(on({ key: 'b', label: 'Boundary', type: 'mapLine' })).toBe('From its map, each night')
+    expect(on({ key: 'c', label: 'Hotline', type: 'tel' })).toBe('From its website, each night')
+    expect(on({ key: 'd', label: 'Email alerts', type: 'url' })).toBe('From its website, each night')
+    expect(on({ key: 'e', label: 'Website', type: 'url' })).toBe('Opened every Sunday to see it still works')
+    expect(on({ key: 'f', label: 'Davening Times', type: 'minyanim' })).toBe('From its schedule page or its emails')
+  })
+  it('names Google on a page whose places are found there', () => {
+    expect(on({ key: 'e', label: 'Website', type: 'url' }, true)).toBe('From Google; otherwise opened every Sunday')
+    expect(on({ key: 'h', label: 'Hours', type: 'hours' }, true)).toBe('From Google, or its website if Google has none')
+    expect(keptCurrentPhone({ google: true })).toBe('From Google, or its website if Google has none')
+  })
+  it('says Not checked for anything nothing reads, a community’s own field included', () => {
+    for (const f of [
+      { key: 'g', label: 'Where it goes', type: 'textarea' },
+      { key: 'r', label: 'Eruv rabbi', type: 'text' },
+      { key: 'z', label: 'Denomination', type: 'select' },
+      { key: 'p', label: 'Photo', type: 'image' },
+    ] as const)
+      expect(on(f)).toBe(NOT_CHECKED)
   })
 })
 

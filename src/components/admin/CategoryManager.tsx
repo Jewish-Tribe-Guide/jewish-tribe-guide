@@ -9,14 +9,12 @@ import { parseOkJson } from '@/lib/fetchJson'
 import { useAdminApi } from './useAdminApi'
 import { adminBase } from '@/lib/adminNav'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { MapFoldIcon } from '@/components/icons'
 import { CategoryEditor } from './CategoryEditor'
 import NewPagePicker from './NewPagePicker'
 import { useReadyMade } from './useReadyMade'
 import { pageToCopy } from '@/lib/readyMade'
 import { AdminBack, AdminBox, AdminEmpty, AdminRow, AdminSwitch } from './AdminUI'
-import { withEruvFields } from '@/lib/eruvFields'
-import { LISTED_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
+import { SITE_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
 
 // ── The categories manager: Site's Category pages tab (the Category pages
 // redesign's board 1) — one list of every page by name: the categories that
@@ -27,8 +25,9 @@ import { LISTED_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
 
 // editingId is opaque to the admin page's history plumbing — encoded here as
 // 'cat:<id>', 'cat:new' (the ready-made pages), 'cat:new:own' or
-// 'cat:new:<ready-made id>', and 'screen:<kind>' for the Eruv, Candle Lighting
-// and the Map, which may have no row yet. Places are added from Places (Nov
+// 'cat:new:<ready-made id>', and 'screen:zmanim' for Candle Lighting, which
+// may have no row yet. An Eruv is a page of places like any other (tracker
+// 110); an old 'screen:eruv' or 'screen:map' address lands on the list. Places are added from Places (Nov
 // 3), which offers hidden categories too; an old 'listing:<id>' address lands
 // on the list.
 const CAT_PREFIX = 'cat:'
@@ -37,7 +36,7 @@ const OWN_PAGE = 'own'
 const SCREEN_PREFIX = 'screen:'
 
 /** The line under a screen's row, where a category's says its places. */
-const SCREEN_LINES: Record<SiteScreen['kind'], string> = { eruv: 'Eruv page', zmanim: 'Times page', map: 'Map page' }
+const SCREEN_LINES: Record<SiteScreen['kind'], string> = { zmanim: 'Times page' }
 
 /** The category a save just moved to: see `justSaved` below. */
 let savedHandOff: string | null = null
@@ -172,11 +171,11 @@ export default function CategoryManager({
   useEffect(() => prefetchOpened(openedId), [openedId])
 
   // Every page in one list by name (board 1): the categories that hold
-  // places, and the Eruv and Candle Lighting, with or without a row yet
-  // (switching one on makes it).
+  // places, and Candle Lighting, with or without a row yet (switching it on
+  // makes it).
   const entries = useMemo(() => {
     if (!categories) return null
-    const screens = LISTED_SCREENS.map((screen) => {
+    const screens = SITE_SCREENS.map((screen) => {
       const st = screenState(categories, screen)
       return { key: `${SCREEN_PREFIX}${screen.kind}`, label: st.row?.pluralLabel ?? screen.label, on: st.on, line: SCREEN_LINES[screen.kind], glyph: screen.kind }
     })
@@ -253,14 +252,13 @@ export default function CategoryManager({
     }} onCancel={() => onOpenEditor(`${CAT_PREFIX}new`)} />
   }
 
-  // A page with fields: a page of places, or the Eruv's (Nov 9: its fields
-  // and boxes, as every page's; eruvFields.ts).
+  // A page with fields: a page of places.
   const editorFor = (initial: CategoryConfig) => (
     <CategoryEditor
       // Saved: start again from what's now saved, staying on the screen.
       key={`${initial.id}:${savedRound}:${listRound}`}
       token={token}
-      initial={withEruvFields(initial)}
+      initial={initial}
       siblings={categories}
       justSaved={justSaved === initial.id}
       onSaved={async (savedId) => {
@@ -277,16 +275,13 @@ export default function CategoryManager({
     />
   )
 
-  // Candle Lighting, and an Eruv with no row yet: the page's own switch and
-  // nothing else (neither has anything to change, Nov 3). The Map's old
-  // address is the list: it has no page (board 1).
-  const listedScreen = LISTED_SCREENS.find((sc) => `${SCREEN_PREFIX}${sc.kind}` === editingId)
+  // Candle Lighting: the page's own switch and nothing else (it has nothing
+  // to change, Nov 3).
+  const listedScreen = SITE_SCREENS.find((sc) => `${SCREEN_PREFIX}${sc.kind}` === editingId)
   if (listedScreen) {
     const screen = listedScreen
     if (!categories) return <p className="text-sm text-muted">Loading…</p>
     const st = screenState(categories, screen)
-    // The Eruv, once it has a row, is a page with fields.
-    if (screen.kind === 'eruv' && st.row) return editorFor(st.row)
     return (
       <div className="flex flex-col gap-4">
         <AdminBack back={{ label: 'Category pages', onClick: onCloseEditor }} title={st.row?.pluralLabel ?? screen.label} />
@@ -297,14 +292,13 @@ export default function CategoryManager({
   }
 
   const catId = editingId?.startsWith(CAT_PREFIX) ? editingId.slice(CAT_PREFIX.length) : null
-  if (catId !== null && categories?.find((c) => c.id === catId)?.kind !== 'map') {
+  if (catId !== null) {
     const id = catId
     const initial = categories?.find((c) => c.id === id) ?? null
     if (!initial) return <p className="text-sm text-muted">Loading…</p>
-    // An old address of the Eruv or Candle Lighting (the Map's is the list).
+    // An old address of Candle Lighting, by its row.
     if (initial.kind !== 'listing') {
-      const screen = LISTED_SCREENS.find((sc) => sc.kind === initial.kind)
-      if (screen?.kind === 'eruv') return editorFor(initial)
+      const screen = SITE_SCREENS.find((sc) => sc.kind === initial.kind)
       return (
         <div className="flex flex-col gap-4">
           <AdminBack back={{ label: 'Category pages', onClick: onCloseEditor }} title={initial.pluralLabel} />
@@ -344,7 +338,7 @@ export default function CategoryManager({
             <AdminRow
               key={e.key}
               onClick={() => onOpenEditor(e.key)}
-              icon={e.glyph === 'map' ? <MapFoldIcon className="h-5 w-5" /> : <CategoryGlyph categoryId={e.glyph} icon={'icon' in e ? (e.icon ?? '') : ''} className="h-5 w-5" />}
+              icon={<CategoryGlyph categoryId={e.glyph} icon={'icon' in e ? (e.icon ?? '') : ''} className="h-5 w-5" />}
               name={e.label}
               line={e.line}
               aside={!e.on && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Hidden</span>}

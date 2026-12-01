@@ -19,6 +19,7 @@ import { ForcedViewport } from '@/lib/useIsMobile'
 import Landing from './Landing'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
 import { HOME_CARD_OUTLINE, LIFT_ON_GROUP_HOVER } from './home/AnswerCard'
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 
 // Card tiles now render as real <Link>s (see sections.tsx's CardDef.href),
 // which is what makes cmd/ctrl-click "open in new tab" work — that pulled
@@ -1150,7 +1151,7 @@ describe('Landing — a shared question', () => {
 })
 
 describe('Landing — "is the eruv up"', () => {
-  const eruv = makeCategory({ id: 'eruv-information', label: 'Eruv Information', pluralLabel: 'Eruv Information', kind: 'eruv' })
+  const eruv = makeCategory({ id: 'eruv-information', label: 'Eruv Information', pluralLabel: 'Eruv Information', ...STATUS_AND_MAP })
 
   it('goes to the eruv page', async () => {
     const user = userEvent.setup()

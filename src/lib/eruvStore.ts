@@ -5,10 +5,9 @@ import type { Eruv, EruvStatus } from './eruv'
 import type { EruvLineFile } from './eruvLine'
 import { readingsToReset } from './eruvEdit'
 import type { KeptEmail } from './eruvEmail'
-import { mapLineFieldOf, readEruvStatus, readMapLine, statusFieldOf, type EruvStatusValue, type MapLineValue, type MapNote } from './eruvFieldTypes'
+import { contactKeysOf, mapLineFieldOf, readEruvStatus, readMapLine, statusFieldOf, type ContactKeys, type EruvStatusValue, type MapLineValue, type MapNote } from './eruvFieldTypes'
 import { patchListing } from './listingPatch'
 import { readAll } from './readAll'
-import { ERUV_FIELDS } from './eruvFields'
 import { listResourcesForAdmin } from './resourceStore'
 import { SITE_STATE_KEYS } from './syncFields'
 
@@ -21,8 +20,12 @@ import { SITE_STATE_KEYS } from './syncFields'
 // page an admin gives one. This file still speaks in eruvs, so the screens
 // and the watches that used the table read the listings unchanged.
 //
-// - What a person set is the listing's: its name, where it goes, its
-//   website, and where its status and map are read from (the fields).
+// - What a person set is the listing's: its name, its website, phone and
+//   alerts link, and where its status and map are read from (the fields).
+//   Each is found on its page by the field's kind (contactKeysOf), never by
+//   a fixed key: until Nov 30 the four the old table had ("covers",
+//   "website", "hotline", "alertsUrl") were read by those keys, so a page
+//   whose phone field was keyed otherwise lost its hotline everywhere.
 // - What the watches read is the site's: `eruvRead` and `lineRead` in the
 //   listing's state (SITE_STATE_KEYS), by the field's key, written through
 //   patchListing like every other job's.
@@ -31,12 +34,12 @@ import { SITE_STATE_KEYS } from './syncFields'
 //   before still finds it (eruvById).
 //
 // Uncached, as the table was: the status changes through the day, and
-// /api/eruv reads it fresh. The scripts/move-eruvs-to-listings.mjs copy
-// made the listings from the table.
+// /api/eruv reads it fresh. A copy made the listings from the old eruv
+// table on Nov 30; migration 124 dropped the table.
 
 type Details = Record<string, unknown>
 type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null }
-type Page = { community_id: string; id: string; kind: string; fields: CategoryField[] }
+type Page = { community_id: string; id: string; fields: CategoryField[] }
 
 /** What the watches last read of a status field. */
 type StatusRead = {
@@ -51,6 +54,11 @@ type StatusRead = {
    *  word stands until the eruv posts something new (board G2). Absent on
    *  reads from before Nov 30, until the post changes. */
   since?: string | null
+  /** A read once found a date on its post (Dec 1, board H6): from then on
+   *  an old date means not posted yet this week. Worked out from the post,
+   *  never asked of an admin. Cleared with the readings when the page
+   *  changes. */
+  dated?: boolean
 }
 /** What the watches last read of a map line field. */
 type LineRead = {
@@ -66,11 +74,20 @@ type LineRead = {
 /** Everything an admin sets and sees about one eruv. `rawLine` is the last
  *  good read of its map, every part of it. */
 export type AdminEruv = Eruv & {
+  /** Its page's Website and other link (contactKeysOf): what its website
+   *  watch reads, and the alerts link it finds there. */
+  website: string | null
+  alertsUrl: string | null
+  /** What it holds for its page's other fields ("Certified by"), by field
+   *  key. Absent when none. */
+  details?: Record<string, unknown>
   lineUrl: string | null
   active: boolean
   rawLine: EruvLineFile | null
   lineReadAt: string | null
   lineError: string | null
+  /** When its map last changed, as read (board H5: "Changed Nov 28"). */
+  lineSince?: string | null
   lineLeaveOut: string[]
   lineHidePoints: boolean
   /** Left-out names its map no longer has, as last told to the admins. */
@@ -101,28 +118,27 @@ export type EruvMapSource = {
   lineSince: string | null
 }
 
-/** The keys an eruv's own columns had, by the fields that hold them now. */
-const COLUMN_FIELDS = ['covers', 'website', 'hotline', 'alertsUrl'] as const
+/** A page's fields an eruv's status, map and website reading use. */
+type Keys = { status: string | null; map: string | null } & ContactKeys
+const contactKeys = (keys: ContactKeys): string[] => [keys.website, keys.hotline, keys.alerts].filter((k): k is string => !!k)
 const SITE_KEYS = new Set(SITE_STATE_KEYS)
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null)
 const obj = <T>(v: unknown): T | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : undefined)
 
 /** A page's status and map fields' keys, when it has either. */
-function eruvKeys(page: Pick<Page, 'fields' | 'kind'>): { status: string | null; map: string | null } | null {
-  const saved = Array.isArray(page.fields) ? page.fields : []
-  // An Eruv page whose fields were never saved (a new community's) has the
-  // ones it starts with (ERUV_FIELDS), Status and Map among them.
-  const fields = saved.length === 0 && page.kind === 'eruv' ? ERUV_FIELDS : saved
+function eruvKeys(page: Pick<Page, 'fields'>): Keys | null {
+  // A page has them or it doesn't, as with any field.
+  const fields = Array.isArray(page.fields) ? page.fields : []
   const status = statusFieldOf(fields)?.key ?? null
   const map = mapLineFieldOf(fields)?.key ?? null
-  return status || map ? { status, map } : null
+  return status || map ? { status, map, ...contactKeysOf(fields) } : null
 }
 
 /** The pages whose listings are eruvs, with the keys of their two fields:
  *  one community's, or every community's. */
-async function eruvPages(community?: string): Promise<(Page & { keys: { status: string | null; map: string | null } })[]> {
-  let q = getAdminClient().from('category').select('community_id, id, kind, fields')
+async function eruvPages(community?: string): Promise<(Page & { keys: Keys })[]> {
+  let q = getAdminClient().from('category').select('community_id, id, fields')
   if (community) q = q.eq('community_id', community)
   const { data, error } = await q
   if (error) throw new Error(`Failed to load the eruv pages: ${error.message}`)
@@ -132,10 +148,16 @@ async function eruvPages(community?: string): Promise<(Page & { keys: { status: 
   })
 }
 
-type Found = { row: ListingRow; keys: { status: string | null; map: string | null } }
+type Found = { row: ListingRow; keys: Keys }
 
 /** Every eruv listing of `community` (or of every community), with its
- *  page's keys. `approvedOnly` leaves out the hidden ones. */
+ *  page's keys. `approvedOnly` leaves out the hidden ones.
+ *
+ *  An eruv is a listing with its Status or Map filled in, on whatever
+ *  page (board F8, Nov 30): a shul page given a Status field doesn't make
+ *  every shul an eruv, only the ones it's filled in for, and the Eruv page
+ *  is no different (tracker 110: no page is told apart by its kind or its
+ *  addresses). */
 async function eruvListings(community: string | undefined, approvedOnly: boolean): Promise<Found[]> {
   const statuses = approvedOnly ? ['approved'] : ['approved', 'archived']
   // One community's: out of the read Places and every Watches job make,
@@ -149,7 +171,10 @@ async function eruvListings(community: string | undefined, approvedOnly: boolean
     .filter((row) => statuses.includes(row.status))
     .flatMap((row) => {
       const page = pages.find((p) => p.community_id === row.community_id && p.id === row.category)
-      return page ? [{ row, keys: page.keys }] : []
+      if (!page) return []
+      const f = { row, keys: page.keys }
+      const { status, map } = readings(f)
+      return status || map ? [f] : []
     })
     .sort((a, b) => a.row.name.localeCompare(b.row.name) || a.row.id.localeCompare(b.row.id))
 }
@@ -178,26 +203,23 @@ function readings(f: Found) {
   return { d, status, map, sRead, lRead }
 }
 
-/** The listing's details that are its page's own fields: not the four an
- *  eruv always had, not its status or map, not the site's own keys. */
+/** The listing's details that are its page's own fields: not its
+ *  website, phone or alerts, not its status or map, not the site's own keys. */
 function ownDetails(f: Found): Details | undefined {
-  const skip = new Set<string>([...COLUMN_FIELDS, ...(f.keys.status ? [f.keys.status] : []), ...(f.keys.map ? [f.keys.map] : [])])
+  const skip = new Set<string>([...contactKeys(f.keys), ...(f.keys.status ? [f.keys.status] : []), ...(f.keys.map ? [f.keys.map] : [])])
   const own = Object.fromEntries(Object.entries(f.row.details ?? {}).filter(([k]) => !skip.has(k) && !SITE_KEYS.has(k)))
   return Object.keys(own).length > 0 ? own : undefined
 }
 
 function fromListing(f: Found): Eruv {
   const { d, status, sRead } = readings(f)
-  const details = ownDetails(f)
   return {
     id: f.row.id,
+    category: f.row.category,
     name: f.row.name,
-    covers: str(d.covers),
-    website: str(d.website),
-    hotline: str(d.hotline),
-    alertsUrl: str(d.alertsUrl),
+    hotline: f.keys.hotline ? str(d[f.keys.hotline]) : null,
     statusUrl: status?.page ?? null,
-    statusDated: !!status?.dated,
+    statusDated: !!status?.page && (!!status.dated || !!sRead.dated),
     status: sRead.status ?? null,
     statusWords: sRead.words ?? null,
     statusPostedOn: sRead.postedOn ?? null,
@@ -209,21 +231,25 @@ function fromListing(f: Found): Eruv {
     // Whether, never the address: that's an admin's.
     statusEmailed: !status?.page && !!status?.email,
     ...(str(d.legacyId) && { legacyId: str(d.legacyId)! }),
-    ...(details && { details }),
   }
 }
 
 const latest = (...at: (string | null | undefined)[]) => at.filter((x): x is string => !!x).sort().pop() ?? null
 
 function fromAdminListing(f: Found): AdminEruv {
-  const { status, map, sRead, lRead } = readings(f)
+  const { d, status, map, sRead, lRead } = readings(f)
+  const details = ownDetails(f)
   return {
     ...fromListing(f),
+    website: f.keys.website ? str(d[f.keys.website]) : null,
+    alertsUrl: f.keys.alerts ? str(d[f.keys.alerts]) : null,
+    ...(details && { details }),
     lineUrl: map?.url ?? null,
     active: f.row.status === 'approved',
     rawLine: lRead.file ?? null,
     lineReadAt: lRead.readAt ?? null,
     lineError: lRead.error ?? null,
+    lineSince: lRead.since ?? null,
     lineLeaveOut: map?.leaveOut ?? [],
     lineHidePoints: !!map?.hidePoints,
     lineMissing: lRead.missing ?? [],
@@ -332,6 +358,7 @@ const statusChange = (read: StatusWrite) => (r: StatusRead): StatusRead =>
         status: read.status,
         words: read.words,
         postedOn: read.postedOn,
+        ...(read.postedOn && { dated: true }),
         checkedAt: read.at,
         error: null,
         since: r.status === read.status && (r.words ?? null) === read.words && (r.postedOn ?? null) === read.postedOn ? (r.since ?? null) : read.at,
@@ -380,7 +407,7 @@ export async function saveLineMissing(community: string, id: string, missing: st
 export type EruvEdit = Partial<
   Pick<
     AdminEruv,
-    'name' | 'covers' | 'website' | 'hotline' | 'alertsUrl' | 'statusUrl' | 'statusDated' | 'statusEmail' | 'lineUrl' | 'active' | 'lineLeaveOut' | 'lineHidePoints'
+    'name' | 'website' | 'hotline' | 'alertsUrl' | 'statusUrl' | 'statusDated' | 'statusEmail' | 'lineUrl' | 'active' | 'lineLeaveOut' | 'lineHidePoints'
   >
 > & {
   /** The page's own fields' values, all of them (eruvFields.ts). */
@@ -388,24 +415,25 @@ export type EruvEdit = Partial<
 }
 
 /** What `edit` makes of an eruv's details. `keys` are its page's fields. */
-export function editedDetails(before: Details, keys: { status: string | null; map: string | null }, edit: EruvEdit): Details {
+export function editedDetails(before: Details, keys: Keys, edit: EruvEdit): Details {
   const next: Details = { ...before }
   if (edit.details) {
     // All of the page's own fields: one not sent is one emptied.
-    for (const k of Object.keys(next)) if (!(COLUMN_FIELDS as readonly string[]).includes(k) && k !== keys.status && k !== keys.map && !SITE_KEYS.has(k)) delete next[k]
+    for (const k of Object.keys(next)) if (!contactKeys(keys).includes(k) && k !== keys.status && k !== keys.map && !SITE_KEYS.has(k)) delete next[k]
     Object.assign(next, edit.details)
   }
-  for (const k of COLUMN_FIELDS) {
-    if (!(k in edit)) continue
+  // Into the page's own field of that kind; a page without one keeps none.
+  for (const [k, key] of [['website', keys.website], ['hotline', keys.hotline], ['alertsUrl', keys.alerts]] as const) {
+    if (!(k in edit) || !key) continue
     const v = edit[k]
-    if (v) next[k] = v
-    else delete next[k]
+    if (v) next[key] = v
+    else delete next[key]
   }
   if (keys.status && ('statusUrl' in edit || 'statusEmail' in edit || 'statusDated' in edit)) {
     const was = readEruvStatus(before[keys.status])
     const page = 'statusUrl' in edit ? edit.statusUrl : was?.page
     const email = 'statusEmail' in edit ? edit.statusEmail : was?.email
-    const dated = 'statusDated' in edit ? edit.statusDated : was?.dated
+    const dated = 'statusDated' in edit ? edit.statusDated : page === was?.page ? was?.dated : undefined
     const value: EruvStatusValue = { ...(page && { page }), ...(!page && email && { email }), ...(page && dated && { dated: true }), ...(was?.said && { said: was.said }) }
     if (value.page || value.email || value.said) next[keys.status] = value
     else delete next[keys.status]
@@ -445,45 +473,4 @@ export async function updateEruv(community: string, id: string, edit: EruvEdit, 
       .eq('id', f.row.id)
     if (error) throw new Error(`Failed to save the eruv: ${error.message}`)
   }
-}
-
-/** A listing's id made from the community and an eruv's short id: the
- *  same every time, as scripts/eruvListing.mjs makes it (eruvStore.test.ts
- *  holds the two together). */
-export function eruvListingId(community: string, shortId: string): string {
-  const h = createHash('sha1').update(`eruv:${community}:${shortId}`).digest('hex')
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`
-}
-
-/** Adds an eruv to the community's Eruv page. False when it already has
- *  one by that short id, or has no page to add it to. */
-export async function addEruv(community: string, id: string, edit: EruvEdit & { name: string }): Promise<boolean> {
-  const pages = await eruvPages(community)
-  const page = pages.find((p) => p.kind === 'eruv') ?? pages[0]
-  if (!page) return false
-  const details = { ...editedDetails({}, page.keys, edit), legacyId: id }
-  const { error } = await getAdminClient()
-    .from('resource')
-    .insert({
-      id: eruvListingId(community, id),
-      community_id: community,
-      category: page.id,
-      name: edit.name,
-      details,
-      status: edit.active === false ? 'archived' : 'approved',
-      reviewed_at: new Date().toISOString(),
-    })
-  if (error) {
-    if (/duplicate key|unique/i.test(error.message)) return false
-    throw new Error(`Failed to add the eruv: ${error.message}`)
-  }
-  return true
-}
-
-/** Takes an eruv off the site: archived, as any listing removed is. */
-export async function removeEruv(community: string, id: string): Promise<void> {
-  const f = await eruvById(community, id)
-  if (!f) return
-  const { error } = await getAdminClient().from('resource').update({ status: 'archived' }).eq('community_id', community).eq('id', f.row.id)
-  if (error) throw new Error(`Failed to remove the eruv: ${error.message}`)
 }

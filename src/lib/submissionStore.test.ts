@@ -79,7 +79,7 @@ const mockListEruvimForAdmin = vi.hoisted(() => vi.fn())
 const mockUpdateEruv = vi.hoisted(() => vi.fn())
 const mockAddEruv = vi.hoisted(() => vi.fn())
 const mockRemoveEruv = vi.hoisted(() => vi.fn())
-vi.mock('./eruvStore', () => ({ listEruvimForAdmin: mockListEruvimForAdmin, updateEruv: mockUpdateEruv, addEruv: mockAddEruv, removeEruv: mockRemoveEruv }))
+vi.mock('./eruvStore', () => ({ listEruvimForAdmin: mockListEruvimForAdmin, updateEruv: mockUpdateEruv }))
 
 const mockReportServerError = vi.hoisted(() => vi.fn())
 vi.mock('./serverError', () => ({ reportServerError: mockReportServerError }))
@@ -1264,7 +1264,7 @@ describe('approveSubmission: Google-sync field ownership', () => {
       payload: listingPayload({ category: 'eruv-information', details: { eruvStatus: { emailed: true, said } } }) as unknown as Record<string, unknown>,
     })
     const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Northeast Eruv', category: 'eruv-information', details: { eruvStatus: { email: 'ne@groups.example' } } })
-    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }))
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'listing', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }))
 
     await approveSubmission('sub-1')
 
@@ -1283,7 +1283,7 @@ describe('approveSubmission: Google-sync field ownership', () => {
       payload: listingPayload({ category: 'eruv-information', details: { eruvMap: { url: 'https://cc.example/map.kml', notes: [cleared, note] } } }) as unknown as Record<string, unknown>,
     })
     const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Center City Eruv', category: 'eruv-information', details: { eruvMap: { url: 'https://cc.example/map.kml', leaveOut: ['Old'] } } })
-    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvMap', label: 'Map', type: 'mapLine' }] }))
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'listing', detailFields: [{ key: 'eruvMap', label: 'Map', type: 'mapLine' }] }))
 
     await approveSubmission('sub-1')
 
@@ -1293,7 +1293,7 @@ describe('approveSubmission: Google-sync field ownership', () => {
   // Tracker 110 (Nov 30): an admin's own Update the listing on Places sets
   // what of the map shows, clears notes, and says whether the page is dated;
   // where each is read from stays the listing's (its source line's Change).
-  it('an admin’s own edit: what shows, cleared notes and Dated are theirs; where it’s read from is not', async () => {
+  it('an admin’s own edit: what shows and cleared notes are theirs; where it’s read from and Dated are not', async () => {
     const note = { at: [39.95, -75.17], text: 'Wire down at 25th', on: '2026-11-30T12:00:00Z' }
     const said = { status: 'down', at: '2026-11-27T20:10:00Z' }
     const sub = baseSubmission({
@@ -1312,13 +1312,13 @@ describe('approveSubmission: Google-sync field ownership', () => {
       details: { eruvStatus: { page: 'https://cc.example/status', said }, eruvMap: { url: 'https://cc.example/map.kml', notes: [note] } },
     })
     mockGetCategoryById.mockResolvedValue(
-      makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }] }),
+      makeCategory({ id: 'eruv-information', kind: 'listing', detailFields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'eruvMap', label: 'Map', type: 'mapLine' }] }),
     )
 
     await approveSubmission('sub-1', 'philly', 'admin@x.co')
 
     const details = lastCallArg(updateBuilder.update).details
-    expect(details.eruvStatus).toEqual({ page: 'https://cc.example/status', dated: true })
+    expect(details.eruvStatus).toEqual({ page: 'https://cc.example/status' })
     expect(details.eruvMap).toEqual({ url: 'https://cc.example/map.kml', leaveOut: ['Bridge'], hidePoints: true })
   })
 
@@ -1326,7 +1326,7 @@ describe('approveSubmission: Google-sync field ownership', () => {
     const stored = { eruvStatus: { email: 'ne@groups.example' }, eruvMap: { url: 'https://ne.example/map.kml', leaveOut: ['Old'] } }
     const sub = baseSubmission({ operation: 'update', target_id: 'res-1', payload: listingPayload({ category: 'eruv-information', details: {} }) as unknown as Record<string, unknown> })
     const updateBuilder = mockUpdateFlow(sub, { id: 'res-1', name: 'Northeast Eruv', category: 'eruv-information', details: stored })
-    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'eruv', detailFields: [] }))
+    mockGetCategoryById.mockResolvedValue(makeCategory({ id: 'eruv-information', kind: 'listing', detailFields: [] }))
 
     await approveSubmission('sub-1')
 

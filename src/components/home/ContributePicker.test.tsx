@@ -117,7 +117,7 @@ describe('ContributePicker', () => {
   // listing"): an eruv is a listing too, so the Eruv page is offered, at
   // its own id like any page (the shared screen, board P1).
   it('offers the Eruv page, at its own address', () => {
-    const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruv Information' })
+    const eruv = makeCategory({ id: 'eruv-information', kind: 'listing', pluralLabel: 'Eruv Information' })
     renderWithProviders(<ContributePicker onClose={vi.fn()} />, {
       content: { categories: [eruv] },
     })

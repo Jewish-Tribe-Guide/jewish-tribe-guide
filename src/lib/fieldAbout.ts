@@ -1,4 +1,5 @@
 import { pickableOptions, type CategoryField, type FieldType } from './categories'
+import { isEmailField } from './contactRead'
 import { partnerRule } from './fieldPartners'
 
 // What a ready-made field is, in a few plain sentences: the first box on its
@@ -98,7 +99,7 @@ const KIND_LEAD: Record<FieldType, string> = {
   contacts: 'People to call.',
   number: 'A number.',
   eruvStatus: 'Whether an eruv is up.',
-  mapLine: 'Where something goes, as a line on the map.',
+  mapLine: 'An eruv’s boundary, drawn on the map.',
 }
 
 /** How people fill it in, and what visitors see, by its kind and settings. */
@@ -132,7 +133,7 @@ function kindHow(f: CategoryField): string {
     case 'eruvStatus':
       return 'You give the page that says whether it’s up, or the address its status emails come from. The site reads it from there through the day, and the listing shows it with when it was checked.'
     case 'mapLine':
-      return 'You give the address of its map file. The site reads the line from there each night and draws it on the map.'
+      return 'You give the link to the eruv’s map. The site reads its outline from there each night and draws it on the map. On a page without addresses, the map shows above the list on phones.'
   }
 }
 
@@ -164,9 +165,52 @@ function sources(f: CategoryField): string[] | undefined {
   if (f.type === 'hours') return [GOOGLE, SITE]
   if (f.type === 'minyanim') return ['The shul’s website is read every night, once its page is added in Places.', 'Its emails are read as they come in, once they’re signed up for in Places.']
   if (f.type === 'contacts') return ['Refuah’s page is read every night, for hospitals on Refuah.']
+  if (f.type === 'eruvStatus') return ['Its status page is read every 3 hours, and every 15 minutes on Friday afternoon. Its emails are read as they come in.']
+  if (f.type === 'mapLine') return ['Its map is read every night, so a change to its line shows up here.']
+  // Read off the place's website by the website watch (board H4b): a
+  // hotline, and an email or alerts link.
+  if (f.type === 'tel' || ((f.type === 'url' || f.type === 'text') && isEmailField(f))) return [SITE]
   if (f.type === 'url') return [LINK_CHECK]
   return undefined
 }
+
+/** Where a field is kept current from, as one short line on its row in a
+ *  page's Fields (board H4b, Dec 1): by its kind and what reads it, never
+ *  the page's name. `google`: the page has addresses, so its places are
+ *  found on Google. Shorter than the field screen's sentences, and the same
+ *  facts: anything nothing reads is Not checked. */
+export const NOT_CHECKED = 'Not checked'
+export function keptCurrent(f: Pick<CategoryField, 'key' | 'label' | 'type'>, { google }: { google: boolean }): string {
+  const id = idOf(f)
+  const LINK = 'Opened every Sunday to see it still works'
+  if (id === 'select:kosher certification') return 'From the kosher lists, each night'
+  if (id === 'url:kosher certification url') return 'From the kosher lists; otherwise opened every Sunday'
+  if (id === 'tags:main dishes') return 'From its menu, each night'
+  if (id === 'url:website') return google ? 'From Google; otherwise opened every Sunday' : LINK
+  switch (f.type) {
+    case 'eruvStatus':
+      return 'From its status page or its emails'
+    case 'mapLine':
+      return 'From its map, each night'
+    case 'minyanim':
+      return 'From its schedule page or its emails'
+    case 'hours':
+      return google ? 'From Google, or its website if Google has none' : 'From its website, each night'
+    case 'contacts':
+      return 'From Refuah, each night'
+    case 'tel':
+      return 'From its website, each night'
+    case 'url':
+      return isEmailField(f) ? 'From its website, each night' : LINK
+    case 'text':
+      return isEmailField(f) ? 'From its website, each night' : NOT_CHECKED
+    default:
+      return NOT_CHECKED
+  }
+}
+
+/** A page's own phone: Google's when the place is on it, else its website's. */
+export const keptCurrentPhone = ({ google }: { google: boolean }) => (google ? 'From Google, or its website if Google has none' : 'From its website, each night')
 
 /** Whole sentences: who reads it, how often, and what a place needs. */
 function watchedBy(f: CategoryField): string | undefined {

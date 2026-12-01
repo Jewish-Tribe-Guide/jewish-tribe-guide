@@ -79,7 +79,7 @@ function listing(overrides: Partial<DirectoryResource> = {}): DirectoryResource 
 }
 
 describe('FindResources — the Eruv page (board P1, Nov 30)', () => {
-  const eruvPage = makeCategory({ id: 'eruv-information', kind: 'eruv', pluralLabel: 'Eruvim', hasAddress: false })
+  const eruvPage = makeCategory({ id: 'eruv-information', kind: 'listing', pluralLabel: 'Eruvim', hasAddress: false })
   const center = listing({ id: 'cc-uuid', category: 'eruv-information', name: 'Center City Eruv', address: undefined, legacyId: 'center-city' })
 
   it('is the shared category screen, at its own id: a list of places like any', () => {

@@ -7,12 +7,15 @@ describe('readEruvEdit', () => {
   it('keeps what an admin may set, tidied, and nothing else', () => {
     expect(readEruvEdit({ name: ' Lower Merion Eruv ', covers: '', website: 'lowermerioneruv.org', statusDated: true, sortOrder: '3', lineColor: '#1d4ed8', lineLeaveOut: ['Fall 2025 Reroute Alert', 'Fall 2025 Reroute Alert', ''], status: 'up' })).toEqual({
       ok: true,
-      edit: { name: 'Lower Merion Eruv', covers: null, website: 'https://lowermerioneruv.org/', statusDated: true, lineLeaveOut: ['Fall 2025 Reroute Alert'] },
+      edit: { name: 'Lower Merion Eruv', website: 'https://lowermerioneruv.org/', statusDated: true, lineLeaveOut: ['Fall 2025 Reroute Alert'] },
     })
   })
   // Nov 9: what it keeps for the Eruv page's own fields (eruvFields.ts).
   it('the page’s own fields, as an eruv keeps them; never an object’s worth of anything', () => {
-    expect(readEruvEdit({ details: { certifiedBy: ' Rabbi A ', covers: 'not here', empty: '' } })).toEqual({ ok: true, edit: { details: { certifiedBy: 'Rabbi A' } } })
+    expect(readEruvEdit({ details: { certifiedBy: ' Rabbi A ', empty: '' } })).toEqual({ ok: true, edit: { details: { certifiedBy: 'Rabbi A' } } })
+    // "Where it goes" is a field like any other since tracker 110 (Nov 30);
+    // only Status and Map, which the edit's own parts set, are never text.
+    expect(readEruvEdit({ details: { covers: ' Bala Cynwyd ', eruvStatus: 'up', eruvMap: 'x' } })).toEqual({ ok: true, edit: { details: { covers: 'Bala Cynwyd' } } })
     expect(readEruvEdit({ details: 'Rabbi A' })).toMatchObject({ ok: false })
   })
   it('refuses what isn’t one', () => {

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type APIRequestContext } from '@playwright/test'
 import { listingActions } from '../src/lib/listingView'
 import { minyanimPage } from '../src/lib/davening'
-import type { CategoryConfig } from '../src/lib/categories'
+import { statusPages, type CategoryConfig } from '../src/lib/categories'
 import type { DirectoryResource } from '../src/types'
 import { madeByTests } from './testMadePages'
 
@@ -124,6 +124,15 @@ export async function categories(request: APIRequestContext, community: string):
   // from this list, and a page a test beside it is renaming fails whichever
   // test picked it (PR 389's CI, Nov 16).
   return (body.categories as Category[]).filter((c) => !madeByTests(c))
+}
+
+/** The page the site treats as the eruv page, by the app's own rule
+ *  (statusPages): the first live page of places with a Status field.
+ *  Never by kind or name: since Nov 30 (tracker 110) there is no eruv
+ *  kind, and a page made from scratch with a Status field is one. */
+export async function statusPage(request: APIRequestContext, community: string): Promise<Category | undefined> {
+  const all = (await categories(request, community)) as (Category & Pick<CategoryConfig, 'detailFields' | 'active'>)[]
+  return statusPages(all.map((c) => ({ ...c, kind: c.kind as CategoryConfig['kind'], detailFields: c.detailFields ?? [] })))[0]
 }
 
 /** The page Minyanim by time opens on, by the app's own rule

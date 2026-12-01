@@ -73,12 +73,11 @@ describe('what it files', () => {
 })
 
 describe('the Details box', () => {
-  const now = { covers: 'Bala Cynwyd', website: 'https://lowermerioneruv.org/', hotline: '(610) 664-5626, option 3', alertsUrl: null }
+  const now = { website: 'https://lowermerioneruv.org/', hotline: '(610) 664-5626, option 3', alertsUrl: null }
 
   it('rows as drawn: a change says what it was; a new one is only highlighted', () => {
     const rows = detailsRows(now, { hotline: '(610) 555-0199', alertsUrl: 'https://eepurl.com/abc' })
     expect(rows.map((r) => [r.name, r.value, r.was, r.mark])).toEqual([
-      ['Where it goes', 'Bala Cynwyd', undefined, 'same'],
       ['Website', 'lowermerioneruv.org', undefined, 'same'],
       ['Hotline', '(610) 555-0199', '(610) 664-5626, option 3', 'changed'],
       ['Email alerts', 'eepurl.com/abc', undefined, 'new'],
@@ -88,7 +87,7 @@ describe('the Details box', () => {
 
   it('with nothing from the website, the rows the eruv has', () => {
     const rows = detailsRows(now)
-    expect(rows.map((r) => r.name)).toEqual(['Where it goes', 'Website', 'Hotline'])
+    expect(rows.map((r) => r.name)).toEqual(['Website', 'Hotline'])
   })
 })
 

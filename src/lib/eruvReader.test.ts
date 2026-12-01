@@ -7,7 +7,7 @@ const page = (html: string, status = 200) => vi.fn(async () => new Response(html
 
 function eruv(over: Partial<Eruv> = {}): Eruv {
   return {
-    id: 'university-city', name: 'University City Eruv', covers: null, website: null, hotline: null, alertsUrl: null,
+    id: 'university-city', name: 'University City Eruv', category: 'eruv-information', hotline: null,
     statusUrl: 'https://www.pennocp.org/eruv', statusDated: false, status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null,
     statusCheckedAt: '2026-10-09T18:30:00Z', statusErrorAt: null, statusError: null, ...over,
   }

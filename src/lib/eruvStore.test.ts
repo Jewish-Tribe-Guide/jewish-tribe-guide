@@ -34,16 +34,17 @@ vi.mock('./supabase/admin', () => ({
   }),
 }))
 
-import { eruvListingId as scriptId } from '../../scripts/eruvListing.mjs'
-import { addEruv, eruvListingId, eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, saveLineRead, saveStatusRead, updateEruv } from './eruvStore'
+import { eruvMapsVersion, listEmailedEruvim, listEruvMapSources, listEruvim, listEruvimForAdmin, saveEmailRead, saveLineRead, saveStatusRead, updateEruv } from './eruvStore'
 
 const page = {
   community_id: 'philly',
   id: 'eruv-information',
-  kind: 'eruv',
+  kind: 'listing',
   fields: [
     { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
     { key: 'covers', label: 'Where it goes', type: 'textarea' },
+    { key: 'website', label: 'Website', type: 'url' },
+    { key: 'hotline', label: 'Hotline', type: 'tel' },
     { key: 'mikvah', label: 'Mikvah nearby', type: 'text' },
     { key: 'eruvMap', label: 'Map', type: 'mapLine' },
   ],
@@ -93,8 +94,6 @@ describe('eruvs are the listings of a page with a status or map field', () => {
     expect(eruvim[0]).toMatchObject({
       id: 'cc-uuid',
       legacyId: 'center-city',
-      covers: 'Center City',
-      website: 'https://cc.example',
       hotline: null,
       statusUrl: 'https://cc.example/status',
       statusDated: true,
@@ -106,8 +105,36 @@ describe('eruvs are the listings of a page with a status or map field', () => {
   })
 
   it('its own details are the page’s own fields only, never the site’s keys', async () => {
+    const cc = (await listEruvimForAdmin('philly')).eruvim[0]
+    expect(cc.details).toEqual({ covers: 'Center City', mikvah: 'Yes' })
+    expect(cc.website).toBe('https://cc.example')
+  })
+
+  // Tracker 110 (Nov 30): /api/eruv serves the status, not a copy of the
+  // listing. A visitor's screen takes the listing's own fields from the
+  // listing, as on any page.
+  it('gives visitors the status, its name and phone, and none of the listing’s other fields', async () => {
     const [cc] = (await listEruvim('philly')).eruvim
-    expect(cc.details).toEqual({ mikvah: 'Yes' })
+    for (const k of ['website', 'alertsUrl', 'covers', 'details']) expect(cc).not.toHaveProperty(k)
+    expect(JSON.stringify(cc)).not.toContain('cc.example/map')
+    expect(JSON.stringify(cc)).not.toContain('Mikvah')
+  })
+
+  // Tracker 110: the phone, website and alerts link are the page's fields
+  // of those kinds, whatever an admin keyed or named them.
+  it('reads the phone, website and alerts link from its page’s fields of those kinds', async () => {
+    db.category = [{
+      ...page,
+      fields: [
+        { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
+        { key: 'alerts', label: 'Email alerts', type: 'url' },
+        { key: 'site', label: 'Website', type: 'url' },
+        { key: 'line', label: 'Call for the status', type: 'tel' },
+      ],
+    }]
+    db.resource = [{ ...centerCity(), details: { ...centerCity().details, website: undefined, site: 'https://cc.example', line: '215-555-0199', alerts: 'https://cc.example/alerts' } }]
+    expect((await listEruvim('philly')).eruvim[0].hotline).toBe('215-555-0199')
+    expect((await listEruvimForAdmin('philly')).eruvim[0]).toMatchObject({ website: 'https://cc.example', hotline: '215-555-0199', alertsUrl: 'https://cc.example/alerts' })
   })
 
   it('says one is emailed, never the address, to visitors', async () => {
@@ -159,13 +186,36 @@ describe('eruvs are the listings of a page with a status or map field', () => {
     expect((await listEruvimForAdmin('philly')).eruvim.find((e) => e.name === 'Center City Eruv')?.active).toBe(false)
   })
 
-  it('a new community’s Eruv page, its fields never saved, holds its eruvs (Nov 30)', async () => {
+  // A page is read by its fields alone: a new Eruv page is made with its
+  // Status and Map saved (ERUV_PAGE_START), and a page without either, of
+  // any kind, holds no eruvs. Until Nov 30 an Eruv page with no fields
+  // saved was given them on every read.
+  it('an Eruv page with neither field holds none, as any page', async () => {
     db.category = [{ ...page, fields: [] }]
-    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['Center City Eruv', 'Northeast Eruv'])
+    expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })
+  })
+
+  // Board F8 (Nov 30): Status and Map are fields any page can have, and
+  // only the listings they're filled in for are eruvs, on any page: the
+  // Eruv page's own too (tracker 110, no page is read differently).
+  it('a page of places with a Status field: only the listings with one are eruvs', async () => {
+    db.category = [
+      { ...page, has_address: false },
+      { community_id: 'philly', id: 'shuls', kind: 'listing', has_address: true, fields: [{ key: 'st', label: 'Status', type: 'eruvStatus' }] },
+    ]
+    db.resource = [
+      centerCity(),
+      { id: 'elkins', community_id: 'philly', category: 'eruv-information', name: 'Elkins Park Eruv', status: 'approved', details: {} },
+      { id: 'shul-a', community_id: 'philly', category: 'shuls', name: 'A shul', status: 'approved', details: { st: { page: 'https://a.example/eruv' } } },
+      { id: 'shul-b', community_id: 'philly', category: 'shuls', name: 'B shul', status: 'approved', details: { st: {} } },
+      { id: 'shul-c', community_id: 'philly', category: 'shuls', name: 'C shul', status: 'approved', details: {} },
+    ]
+    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv'])
+    expect((await listEruvimForAdmin('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv'])
   })
 
   it('a community with no such page has none, and says so', async () => {
-    db.category = db.category.filter((c) => c.kind !== 'eruv')
+    db.category = db.category.filter((c) => c.id !== 'eruv-information')
     expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })
   })
 })
@@ -176,7 +226,7 @@ describe('the watches write what they read in the site’s own keys', () => {
     expect(db.patches).toHaveLength(1)
     expect(db.patches[0].p_id).toBe('cc-uuid')
     expect(Object.keys(db.patches[0].p_set)).toEqual(['eruvRead'])
-    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'down', words: 'Down.', postedOn: '2026-11-29', checkedAt: '2026-11-29T18:00:00Z', error: null, since: '2026-11-29T18:00:00Z' } })
+    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'down', words: 'Down.', postedOn: '2026-11-29', dated: true, checkedAt: '2026-11-29T18:00:00Z', error: null, since: '2026-11-29T18:00:00Z' } })
   })
 
   // Board G2 (Nov 30): a visitor's approved word stands until the eruv
@@ -188,6 +238,22 @@ describe('the watches write what they read in the site’s own keys', () => {
     expect(since(0)).toBe('2026-11-27T10:00:00Z')
     await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: 'Up again.', postedOn: null, at: '2026-11-29T18:15:00Z' })
     expect(since(1)).toBe('2026-11-29T18:15:00Z')
+  })
+
+  // Board H6 (Dec 1): no admin ticks "dated". A read that finds a date on
+  // the post marks the page dated, and it stays so when a later week's
+  // post has none (that is "Not posted yet this week").
+  it('a post with a date marks the page dated, and it stays', async () => {
+    const page = { ...db.resource[0], details: { ...(db.resource[0] as { details: Record<string, unknown> }).details, eruvStatus: { page: 'https://cc.example/status' } } }
+    db.resource[0] = page as (typeof db.resource)[0]
+    const dated = async () => (await listEruvim('philly')).eruvim[0].statusDated
+    ;(page.details as Record<string, unknown>).eruvRead = { eruvStatus: { status: 'up', postedOn: null, checkedAt: 't0' } }
+    expect(await dated()).toBe(false)
+    await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: 'Up for Nov 28.', postedOn: '2026-11-28', at: 't1' })
+    ;(page.details as Record<string, unknown>).eruvRead = db.patches[0].p_set.eruvRead
+    expect(await dated()).toBe(true)
+    await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: 'Up.', postedOn: null, at: 't2' })
+    expect((db.patches[1].p_set.eruvRead as { eruvStatus: { dated?: boolean } }).eruvStatus.dated).toBe(true)
   })
 
   it('a failed read keeps the last status', async () => {
@@ -219,7 +285,8 @@ describe('an admin’s edit', () => {
     await updateEruv('philly', 'cc-uuid', { name: 'Center City', statusUrl: 'https://new.example/status', hotline: '215-555-0100' }, { statusUrl: 'https://cc.example/status', lineUrl: 'https://cc.example/map.kml' })
     const { p_set, p_columns } = db.patches[0]
     expect(p_columns).toEqual({ name: 'Center City' })
-    expect(p_set.eruvStatus).toEqual({ page: 'https://new.example/status', dated: true })
+    // The old page's Dated went with it: the new one's is worked out from its post.
+    expect(p_set.eruvStatus).toEqual({ page: 'https://new.example/status' })
     expect(p_set.hotline).toBe('215-555-0100')
     expect(p_set.eruvRead).toEqual({ eruvStatus: {} })
     expect(p_set).not.toHaveProperty('lineRead')
@@ -238,24 +305,18 @@ describe('an admin’s edit', () => {
   it('its page’s own fields, all of them, and never the site’s keys', async () => {
     await updateEruv('philly', 'cc-uuid', { details: { parking: 'Street' } }, { statusUrl: 'https://cc.example/status', lineUrl: 'https://cc.example/map.kml' })
     expect(db.patches[0].p_set).toEqual({ parking: 'Street' })
-    expect(db.patches[0].p_unset).toEqual(['mikvah'])
+    expect(db.patches[0].p_unset).toEqual(['covers', 'mikvah'])
+  })
+
+  it('writes the phone to its page’s phone field, whatever it is keyed', async () => {
+    db.category = [{ ...page, fields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'line', label: 'Call', type: 'tel' }] }]
+    await updateEruv('philly', 'cc-uuid', { hotline: '215-555-0100' }, { statusUrl: 'https://cc.example/status', lineUrl: null })
+    expect(db.patches[0].p_set).toEqual({ line: '215-555-0100' })
   })
 
   it('hiding it archives the listing', async () => {
     await updateEruv('philly', 'cc-uuid', { active: false }, { statusUrl: null, lineUrl: null })
     expect(db.updates).toEqual([{ status: 'archived' }])
-  })
-
-  it('a new eruv is a listing in the Eruv page, its id made as the copy makes it', async () => {
-    expect(await addEruv('philly', 'south-philly', { name: 'South Philly Eruv', statusUrl: 'https://sp.example' })).toBe(true)
-    expect(db.inserts[0]).toMatchObject({
-      id: eruvListingId('philly', 'south-philly'),
-      category: 'eruv-information',
-      name: 'South Philly Eruv',
-      status: 'approved',
-      details: { eruvStatus: { page: 'https://sp.example' }, legacyId: 'south-philly' },
-    })
-    expect(eruvListingId('philly', 'south-philly')).toBe(scriptId('philly', 'south-philly'))
   })
 })
 

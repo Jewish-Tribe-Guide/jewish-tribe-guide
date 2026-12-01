@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -24,11 +25,11 @@ const hours: CategoryField = { key: 'hours', label: 'Hours', type: 'hours' }
 const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [hours], groupBy: { kind: 'open' } })
 const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Grocery' })
 const shuls = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
-const eruv = makeCategory({ id: 'eruv-information', kind: 'eruv', label: 'Eruv', pluralLabel: 'Eruv Information', icon: '🧵' })
+const eruv = makeCategory({ id: 'eruv-information', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruv Information', icon: '🧵' })
 const categories = [food, grocery, shuls, eruv]
 const sections = [
   { id: 's1', kind: 'section', title: 'Food and Hospitality', sortOrder: 0, cardIds: ['grocery', 'restaurant'], sharesRow: false },
-  { id: 's2', kind: 'section', title: 'Jewish Institutions', sortOrder: 1, cardIds: ['synagogue', 'eruv'], sharesRow: false },
+  { id: 's2', kind: 'section', title: 'Jewish Institutions', sortOrder: 1, cardIds: ['synagogue', 'eruv-information'], sharesRow: false },
 ] as HomeSection[]
 const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '09:00', close: '21:00' }]))
 const listings = [
@@ -56,8 +57,8 @@ function tuesday(): MinyanSchedule {
   } as unknown as MinyanSchedule
 }
 
-function show(feedbackEnabled = true) {
-  renderWithProviders(<BrowseAll communitySlug="philly" listings={listings} schedule={tuesday()} zmanim={null} timezone="America/New_York" coords={null} center={centre} />, {
+function show(feedbackEnabled = true, more: ReturnType<typeof makeListing>[] = []) {
+  renderWithProviders(<BrowseAll communitySlug="philly" listings={[...listings, ...more]} schedule={tuesday()} zmanim={null} timezone="America/New_York" coords={null} center={centre} />, {
     content: { categories, homeSections: sections, settings: { ...SITE_SETTINGS_DEFAULTS, feedbackEnabled } },
   })
 }
@@ -67,15 +68,6 @@ afterEach(() => {
   clearEruvStatuses()
   vi.unstubAllGlobals()
 })
-
-// /api/eruv, answered with this many eruvim.
-function eruvim(n: number) {
-  vi.stubGlobal('fetch', (url: string) =>
-    String(url).startsWith('/api/eruv')
-      ? Promise.resolve(new Response(JSON.stringify({ ok: true, available: true, timezone: 'America/New_York', candles: null, eruvim: Array.from({ length: n }, (_, i) => ({ id: `e${i}`, name: `Eruv ${i}` })) })))
-      : Promise.reject(new Error(`unexpected fetch ${url}`)),
-  )
-}
 
 describe('the Browse tab', () => {
   it('every category in the admin’s groups and order, each to its page', () => {
@@ -98,10 +90,10 @@ describe('the Browse tab', () => {
   })
 
   // Oct 15: "the Eruv category should show the number of eruvs like the
-  // other categories show the number of listings."
+  // other categories show the number of listings." Since Nov 30 its eruvs
+  // are its listings, counted as any page's (board F8).
   it('the Eruv page’s row counts its eruvim, as a category’s counts its listings', async () => {
-    eruvim(3)
-    show()
+    show(true, [0, 1, 2].map((i) => makeListing({ id: `e${i}`, name: `Eruv ${i}`, category: 'eruv-information' })))
     const eruvRow = within(screen.getByTestId('browse-group-Jewish Institutions')).getAllByRole('link')[1]
     await waitFor(() => expect(eruvRow).toHaveTextContent(/^Eruv Information3$/))
   })

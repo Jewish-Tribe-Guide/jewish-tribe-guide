@@ -9,25 +9,29 @@ const m = vi.hoisted(() => ({
   saveLineRead: vi.fn(),
   readEruvMap: vi.fn(),
   saveEmailRead: vi.fn(),
+  previewEruv: vi.fn(),
 }))
+vi.mock('@/lib/eruvSiteRead', () => ({ previewEruv: m.previewEruv }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: () => 'philly', resolveCommunity: async () => ({ slug: 'philly', timezone: 'America/New_York' }) }))
 vi.mock('@/lib/eruvFind', () => ({ findEruvStatusPages: m.findEruvStatusPages }))
 vi.mock('@/lib/eruvLines', () => ({ readEruvMap: m.readEruvMap }))
+vi.mock('@/lib/watchStore', () => ({ listWatches: vi.fn(), addWatch: vi.fn() }))
+vi.mock('@/lib/watchRunner', () => ({ runAndRecord: vi.fn() }))
+vi.mock('@/lib/categoryStore', () => ({ listCategoriesUncached: vi.fn() }))
+vi.mock('@/lib/watchFindingStore', () => ({ jobFindings: vi.fn() }))
 vi.mock('@/lib/eruvStore', () => ({
   listEruvimForAdmin: m.listEruvimForAdmin,
   updateEruv: m.updateEruv,
   saveStatusRead: m.saveStatusRead,
-  addEruv: vi.fn(),
-  removeEruv: vi.fn(),
   saveLineMissing: vi.fn(),
   saveLineRead: m.saveLineRead,
   saveEmailRead: m.saveEmailRead,
 }))
 
 const { POST } = await import('./route')
-const req = (body: unknown) => new Request('http://x/api/admin/eruvim', { method: 'POST', body: JSON.stringify(body) })
+const req = (body: unknown) => new Request('http://x/api/admin/watches/eruv', { method: 'POST', body: JSON.stringify(body) })
 const eruv = (over: Record<string, unknown>) => ({ id: 'center-city', name: 'Center City', website: 'https://centercityeruv.com/', statusUrl: null, lineUrl: null, ...over })
 
 beforeEach(() => {
@@ -36,7 +40,7 @@ beforeEach(() => {
   m.listEruvimForAdmin.mockResolvedValue({ eruvim: [eruv({})], available: true })
 })
 
-describe("POST /api/admin/eruvim { action: 'find' }", () => {
+describe("POST /api/admin/watches/eruv { action: 'find' }", () => {
   it('refuses anyone who isn’t this community’s admin', async () => {
     m.getAdminUserForCommunity.mockResolvedValue(null)
     expect((await POST(req({ action: 'find', id: 'center-city' }))).status).toBe(401)
@@ -67,7 +71,37 @@ describe("POST /api/admin/eruvim { action: 'find' }", () => {
   })
 })
 
-describe("POST /api/admin/eruvim { action: 'save' }", () => {
+describe("POST /api/admin/watches/eruv { action: 'preview' }", () => {
+  const read = { status: null, maps: [], site: null }
+  beforeEach(() => m.previewEruv.mockResolvedValue(read))
+
+  it('refuses anyone who isn’t this community’s admin', async () => {
+    m.getAdminUserForCommunity.mockResolvedValue(null)
+    expect((await POST(req({ action: 'preview', status: 'https://e.org/status' }))).status).toBe(401)
+    expect(m.previewEruv).not.toHaveBeenCalled()
+  })
+
+  it('reads links with no place to look up, and saves nothing', async () => {
+    const body = await (await POST(req({ action: 'preview', status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] }))).json()
+    expect(m.previewEruv).toHaveBeenCalledWith({ status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] })
+    expect(body).toEqual({ ok: true, ...read })
+    expect(m.listEruvimForAdmin).not.toHaveBeenCalled()
+    expect(m.updateEruv).not.toHaveBeenCalled()
+  })
+
+  it('keeps only web links, two maps at most, and the things it can look for', async () => {
+    await POST(req({ action: 'preview', status: 'file:///etc/passwd', maps: ['https://a.org/1', 'javascript:x', 'https://a.org/2', 'https://a.org/3'], website: 'https://e.org/', find: ['map', 'secrets'] }))
+    expect(m.previewEruv).toHaveBeenCalledWith({ status: undefined, maps: ['https://a.org/1', 'https://a.org/2'], website: 'https://e.org/', find: ['map'] })
+  })
+
+  it('refuses when there’s nothing to read', async () => {
+    const res = await POST(req({ action: 'preview', website: 'https://e.org/' }))
+    expect(res.status).toBe(400)
+    expect(m.previewEruv).not.toHaveBeenCalled()
+  })
+})
+
+describe("POST /api/admin/watches/eruv { action: 'save' }", () => {
   const edit = (lineUrl: string) => ({ action: 'save', id: 'center-city', edit: { name: 'Center City', lineUrl } })
   const save = { ok: true, file: { lines: [] }, at: '2026-10-22T12:00:00Z' }
   beforeEach(() => {
@@ -90,7 +124,7 @@ describe("POST /api/admin/eruvim { action: 'save' }", () => {
   })
 })
 
-describe("POST /api/admin/eruvim { action: 'check' }", () => {
+describe("POST /api/admin/watches/eruv { action: 'check' }", () => {
   it('Read them now dates its map’s read even when the map is the same', async () => {
     m.listEruvimForAdmin.mockResolvedValue({ eruvim: [eruv({ lineUrl: 'https://centercityeruv.com/map-data.geojson' })], available: true })
     m.readEruvMap.mockResolvedValue({ map: null, save: { ok: true, file: null, at: '2026-10-22T12:00:00Z' }, missing: [] })
