@@ -871,10 +871,17 @@ describe('showsSiteAdd', () => {
   it('shows on every screen but the Map, a category or listing, and the site’s own pages', () => {
     const cats = ['grocery', 'synagogue']
     expect(['/philly', '/philly/browse', '/philly/pinned', '/philly/changes', '/philly/ask'].map((p) => showsSiteAdd(p, 'philly', cats))).toEqual([true, true, true, true, true])
-    // The Eruv page has its own "+" (Nov 9), as a category page does.
-    expect(['/philly/map', '/philly/grocery', '/philly/grocery/abc', '/philly/eruv', '/philly/feedback', '/philly/about', '/philly/privacy', '/ues', '/admin'].map((p) => showsSiteAdd(p, 'philly', cats))).toEqual(
-      Array(9).fill(false),
+    expect(['/philly/map', '/philly/grocery', '/philly/grocery/abc', '/philly/feedback', '/philly/about', '/philly/privacy', '/ues', '/admin'].map((p) => showsSiteAdd(p, 'philly', cats))).toEqual(
+      Array(8).fill(false),
     )
+  })
+
+  // Tracker 110: an eruv page is a page of places like any. Its own "+" is
+  // the one every category page has, by its id; "eruv" is no screen of its own.
+  it('treats a page called eruv as any category page', () => {
+    expect(showsSiteAdd('/philly/eruv', 'philly', ['grocery', 'eruv'])).toBe(false)
+    expect(showsSiteAdd('/philly/eruv/center-city', 'philly', ['grocery', 'eruv'])).toBe(false)
+    expect(showsSiteAdd('/philly/eruv', 'philly', ['grocery', 'eruvs'])).toBe(true)
   })
 })
 
