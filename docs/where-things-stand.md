@@ -523,6 +523,16 @@ old number can still be looked up. When an item is done, move it to
     - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
       Mekor" with a switch on Groceries' Hechsher), not only the whole
       watch per community (`jobOff.ts` today).
+      **Step 6 drawn** (Dec 1, canvas "Fields and their watches",
+      https://claude.ai/artifact/G7NtovVqphmQZT9HSWueT9, section "Each
+      field's watch, and the page's icon"): J1, a field's screen gets a
+      Kept current box, one row and switch per source, for this page
+      only, saved on the field (no migration), greyed when the whole
+      watch is off on Watches; J2, the Fields rows name only the sources
+      that are on, and each watch's page lists "On these pages", linking
+      to the field; J3, the icon becomes a row in Basics opening an Icon
+      screen of the site's 14 line icons, saved on the page. Not built
+      until the user OKs it.
     - **What a place is comes from the place** (Google's types, a source
       like Keystone saying "grocery"), for search words, "+ Add" and
       schema.org. The icon is the admin's pick; a copy brings its own.
