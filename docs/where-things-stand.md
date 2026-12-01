@@ -316,7 +316,8 @@ old number can still be looked up. When an item is done, move it to
        a flag with no reader. The starter pack still names the Eruv page
        by Philly's id, as it does every page in the pack (by design: it
        copies the default community's pages), so that isn't an eruv rule.
-       Left: H1/H2.
+       Left: H1/H2, redrawn Dec 1 as H3/H4 for any page (below, under
+       the watches note), waiting on the user's OK.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.
@@ -674,7 +675,15 @@ old number can still be looked up. When an item is done, move it to
     an eruv from its website, each part saying in a sentence what we do
     with it, no "watch") and H2 (the Eruv page's fields as Every eruv,
     Most eruvs and Your own, each saying where it's kept current from,
-    or "Not checked"). Not built.
+    or "Not checked"). Not built. Redrawn Dec 1 for any page, since F8
+    made Status and Boundary ordinary fields: H3 (a page with no Address
+    field gets "Its website" and Find it in place of Google's Find the
+    place; found rows filled on today's step-3 form, each naming its
+    source; Places rows say in a sentence what we read and when) and H4
+    (every page's Fields rows say where each is kept current from, or
+    "Not checked"; the kind moves to the field's screen; "Watched:"
+    becomes "Kept current:"). H1/H2 stay on the canvas to compare.
+    Drawn only, waiting on the user's OK.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any
