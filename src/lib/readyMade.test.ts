@@ -136,7 +136,7 @@ describe('readyMadeFields', () => {
       tel: 'phone',
       minyanim: 'davening times',
       eruvStatus: 'an eruv status',
-      mapLine: 'a map line',
+      mapLine: 'an eruv boundary',
     }
     const detailFields = Object.keys(words).map((type) => ({ key: `k_${type}`, label: `F ${type}`, type: type as FieldType }))
     const rows = readyMadeFields([{ community: 'dc', category: makeCategory({ id: 'mikvah', pluralLabel: 'Mikvah', detailFields }) }], bare)
@@ -180,7 +180,7 @@ describe('the Eruv page’s fields and every page’s, in one list', () => {
   it('offers any page the Eruv page’s Status and Map, as ready-made fields', () => {
     const offered = readyMadeFields(pages, bare)
     expect(offered.find((f) => f.label === 'Status')).toMatchObject({ pages: ['Eruv'], line: 'Eruv · an eruv status', field: { type: 'eruvStatus' } })
-    expect(offered.find((f) => f.label === 'Map')).toMatchObject({ pages: ['Eruv'], line: 'Eruv · a map line', field: { type: 'mapLine' } })
+    expect(offered.find((f) => f.label === 'Map')).toMatchObject({ pages: ['Eruv'], line: 'Eruv · an eruv boundary', field: { type: 'mapLine' } })
   })
 
   it('offers the Eruv page what any page is offered: every kind, and the basics it hasn’t got', () => {

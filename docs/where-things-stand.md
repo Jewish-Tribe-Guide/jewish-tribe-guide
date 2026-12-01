@@ -301,6 +301,16 @@ old number can still be looked up. When an item is done, move it to
        keys, and files nothing a page has no field for. A page's delete
        finds each place's website by that page's field. The + Add button
        no longer treats a page called `eruv` as a screen of its own.
+       **Map is now "Eruv boundary"** (Dec 1, same branch; the user:
+       "for eruv maybe it should just be eruv boundary as a feild and
+       then where it goes is separate"). The `mapLine` kind is called
+       Eruv boundary in + Add a field and on its field screen, which says
+       the map shows above the list on phones on a page without
+       addresses. That follows from the fields (no Address, a boundary):
+       there's no question and no switch for it. The ready-made
+       Eruv fields call it Boundary; Where it goes stays its own text
+       field. Philly's saved Eruv page still names it "Map" on dev and
+       live (an admin's rename, or a data fix with the user's go-ahead).
        Left: H1/H2.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts

@@ -607,7 +607,7 @@ describe('an Eruv page’s Status and Map', () => {
       ['Status', 'eruvStatus'],
       ['Where it goes', 'covers'],
       ['Contact', 'website, hotline, alertsUrl'],
-      ['Map', 'eruvMap'],
+      ['Boundary', 'eruvMap'],
     ])
     expect(boxes.filter((b) => b.id === 'status' || b.id === 'map').every((b) => !b.moves)).toBe(true)
   })
@@ -648,7 +648,7 @@ describe('Status and Map as regular fields (board F8)', () => {
       ['Status', 'eruvStatus, hotline'],
       ['Where it goes', 'covers'],
       ['Contact', 'website, alertsUrl'],
-      ['Map', 'eruvMap'],
+      ['Boundary', 'eruvMap'],
     ])
   })
 })

@@ -22,6 +22,16 @@ describe('fieldAbout', () => {
     expect(fieldAbout({ key: 's', label: 'Short Description', type: 'text', showInHeader: true }).about).toMatch(/under its name on its row/)
   })
 
+  // Nov 30: the kind once called "Map line" is an eruv's boundary; its
+  // link is only where the outline comes from, and the phone's map on top
+  // follows from it rather than from a switch.
+  it('calls the map-line kind an eruv’s boundary, and says the map shows on phones', () => {
+    const about = fieldAbout({ key: 'b', label: 'Boundary', type: 'mapLine' }).about
+    expect(about).toMatch(/^An eruv’s boundary, drawn on the map\./)
+    expect(about).toMatch(/link to the eruv’s map/)
+    expect(about).toMatch(/On a page without addresses, the map shows above the list on phones\./)
+  })
+
   it('describes one without a paragraph by what its kind really does', () => {
     expect(fieldAbout({ key: 's', label: 'Seating', type: 'select', multiSelect: true, allowOther: true, options: [] }).about).toBe(
       'One of a set of choices. People adding a place pick any that fit, or type another.',

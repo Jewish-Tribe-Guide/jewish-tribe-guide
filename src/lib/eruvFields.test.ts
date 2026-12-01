@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readEruvDetails } from './eruvFields'
+import { ERUV_FIELDS, readEruvDetails } from './eruvFields'
+import { fieldKind } from '@/components/admin/FieldScreen'
 
 // Nov 9: the Eruv page has Fields like every page; a field an admin makes
 // is kept in the eruv's `details`.
@@ -21,5 +22,14 @@ describe('readEruvDetails', () => {
     expect(readEruvDetails({ note: 'x'.repeat(900) })!.note).toHaveLength(600)
     expect(readEruvDetails('text')).toBeNull()
     expect(readEruvDetails(['a'])).toBeNull()
+  })
+})
+
+// Nov 30: "Map" read as "show a map". A new Eruv page's field is its
+// Boundary, of the kind Eruv boundary.
+describe('the boundary field', () => {
+  it('is named Boundary on a new Eruv page, of the kind Eruv boundary', () => {
+    expect(ERUV_FIELDS.find((f) => f.type === 'mapLine')?.label).toBe('Boundary')
+    expect(fieldKind('mapLine')).toBe('Eruv boundary')
   })
 })

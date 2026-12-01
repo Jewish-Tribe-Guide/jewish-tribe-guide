@@ -20,7 +20,7 @@ export const ERUV_FIELDS: readonly CategoryField[] = [
   { key: 'website', label: 'Website', type: 'url' },
   { key: 'hotline', label: 'Hotline', type: 'tel' },
   { key: 'alertsUrl', label: 'Email alerts', type: 'url', linkLabel: 'Email alerts from the eruv' },
-  { key: 'eruvMap', label: 'Map', type: 'mapLine' },
+  { key: 'eruvMap', label: 'Boundary', type: 'mapLine' },
 ]
 
 /** Where it goes in a box of its own, by that name, as it always was. */

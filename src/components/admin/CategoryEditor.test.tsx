@@ -1707,7 +1707,7 @@ describe('CategoryEditor — the Eruv page', () => {
     // (the user, Nov 30: "Not seeing eruv status in category eruv").
     expect(shownIn('Status')).toEqual(['Status'])
     expect(shownIn('Contact')).toEqual(['Website', 'Hotline', 'Email alerts'])
-    expect(shownIn('Map')).toEqual(['Map'])
+    expect(shownIn('Boundary')).toEqual(['Boundary'])
     expect(screen.getAllByText(/Photo/).length).toBeGreaterThan(0)
     expect(screen.getByRole('heading', { name: /Before it’s opened/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Questions/ })).toBeInTheDocument()
