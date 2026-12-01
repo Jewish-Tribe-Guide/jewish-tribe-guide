@@ -530,6 +530,15 @@ old number can still be looked up. When an item is done, move it to
       their keys (`liaisons`, `pantry`, …), so either order works. Not
       run anywhere yet (safe twice locally). Drop that key fallback once
       it has run on live.
+      **Next, drawn** (Dec 1, same canvas, section "A bikur cholim field
+      built from Refuah", boards K1-K3; the user's idea: Refuah decides
+      what's shown, so a kind it adds should show with nothing set):
+      the six fields become one Bikur cholim help field whose sections
+      are Refuah's service types (Who to call first, our words for the
+      known ones, any other title-cased), a new or vanished type is a
+      change on To do like any other, hand-added entries stay, and a
+      migration folds each hospital's six fields and boxes into it.
+      Not built until the user OKs the boards.
     - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
       Mekor" with a switch on Groceries' Hechsher), not only the whole
       watch per community (`jobOff.ts` today).
