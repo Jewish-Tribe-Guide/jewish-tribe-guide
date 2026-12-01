@@ -14,7 +14,7 @@ import NewPagePicker from './NewPagePicker'
 import { useReadyMade } from './useReadyMade'
 import { pageToCopy } from '@/lib/readyMade'
 import { AdminBack, AdminBox, AdminEmpty, AdminRow, AdminSwitch } from './AdminUI'
-import { LISTED_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
+import { SITE_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
 
 // ── The categories manager: Site's Category pages tab (the Category pages
 // redesign's board 1) — one list of every page by name: the categories that
@@ -175,7 +175,7 @@ export default function CategoryManager({
   // makes it).
   const entries = useMemo(() => {
     if (!categories) return null
-    const screens = LISTED_SCREENS.map((screen) => {
+    const screens = SITE_SCREENS.map((screen) => {
       const st = screenState(categories, screen)
       return { key: `${SCREEN_PREFIX}${screen.kind}`, label: st.row?.pluralLabel ?? screen.label, on: st.on, line: SCREEN_LINES[screen.kind], glyph: screen.kind }
     })
@@ -277,7 +277,7 @@ export default function CategoryManager({
 
   // Candle Lighting: the page's own switch and nothing else (it has nothing
   // to change, Nov 3).
-  const listedScreen = LISTED_SCREENS.find((sc) => `${SCREEN_PREFIX}${sc.kind}` === editingId)
+  const listedScreen = SITE_SCREENS.find((sc) => `${SCREEN_PREFIX}${sc.kind}` === editingId)
   if (listedScreen) {
     const screen = listedScreen
     if (!categories) return <p className="text-sm text-muted">Loading…</p>
@@ -298,7 +298,7 @@ export default function CategoryManager({
     if (!initial) return <p className="text-sm text-muted">Loading…</p>
     // An old address of Candle Lighting, by its row.
     if (initial.kind !== 'listing') {
-      const screen = LISTED_SCREENS.find((sc) => sc.kind === initial.kind)
+      const screen = SITE_SCREENS.find((sc) => sc.kind === initial.kind)
       return (
         <div className="flex flex-col gap-4">
           <AdminBack back={{ label: 'Category pages', onClick: onCloseEditor }} title={initial.pluralLabel} />

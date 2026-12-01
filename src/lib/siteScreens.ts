@@ -20,9 +20,6 @@ export const SITE_SCREENS: readonly SiteScreen[] = [
   { kind: 'zmanim', label: 'Candle Lighting & Zmanim', icon: '🕯️' },
 ]
 
-/** The screens with a row in Category pages' list. */
-export const LISTED_SCREENS: readonly SiteScreen[] = SITE_SCREENS
-
 /** A screen, its row if it has one, and whether it's on. */
 export function screenState(categories: readonly CategoryConfig[], screen: SiteScreen) {
   const row = categories.find((c) => c.kind === screen.kind)
