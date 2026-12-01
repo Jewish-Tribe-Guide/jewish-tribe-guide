@@ -167,6 +167,9 @@ function sources(f: CategoryField): string[] | undefined {
   if (f.type === 'contacts') return ['Refuah’s page is read every night, for hospitals on Refuah.']
   if (f.type === 'eruvStatus') return ['Its status page is read every 3 hours, and every 15 minutes on Friday afternoon. Its emails are read as they come in.']
   if (f.type === 'mapLine') return ['Its map is read every night, so a change to its line shows up here.']
+  // Read off the place's website by the website watch (board H4b): a
+  // hotline, and an email or alerts link.
+  if (f.type === 'tel' || ((f.type === 'url' || f.type === 'text') && isEmailField(f))) return [SITE]
   if (f.type === 'url') return [LINK_CHECK]
   return undefined
 }
@@ -179,11 +182,11 @@ function sources(f: CategoryField): string[] | undefined {
 export const NOT_CHECKED = 'Not checked'
 export function keptCurrent(f: Pick<CategoryField, 'key' | 'label' | 'type'>, { google }: { google: boolean }): string {
   const id = idOf(f)
-  const LINK = 'Opened each Sunday to see it still works'
+  const LINK = 'Opened every Sunday to see it still works'
   if (id === 'select:kosher certification') return 'From the kosher lists, each night'
-  if (id === 'url:kosher certification url') return 'From the kosher lists, or opened each Sunday'
+  if (id === 'url:kosher certification url') return 'From the kosher lists; otherwise opened every Sunday'
   if (id === 'tags:main dishes') return 'From its menu, each night'
-  if (id === 'url:website') return google ? 'From Google, or opened each Sunday if Google has none' : LINK
+  if (id === 'url:website') return google ? 'From Google; otherwise opened every Sunday' : LINK
   switch (f.type) {
     case 'eruvStatus':
       return 'From its status page or its emails'

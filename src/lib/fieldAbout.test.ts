@@ -103,6 +103,10 @@ describe('what keeps a field up to date', () => {
     expect(by({ key: 'minyanim', label: 'Davening Times', type: 'minyanim' })).toBe('The shul’s website is read every night, once its page is added in Places. Its emails are read as they come in, once they’re signed up for in Places.')
     expect(by({ key: 'dishes', label: 'Main dishes', type: 'tags' })).toBe('Its menu is read every night, once its menu link is added in Places.')
     expect(by({ key: 'menu', label: 'Menu', type: 'url' })).toBe('A check every Sunday makes sure the link still works.')
+    // Board H4b: what the website watch reads off a place's site says so.
+    const SITE = 'The place’s website is read every night, once its page is added in Places.'
+    expect(by({ key: 'hotline', label: 'Hotline', type: 'tel' })).toBe(SITE)
+    expect(by({ key: 'alerts', label: 'Email alerts', type: 'url' })).toBe(SITE)
     expect(by({ key: 'phone', label: 'Phone', type: 'tel' })).toBe('Google updates it about once a week, for places found on Google.')
   })
   it('says the link check is for a website Google doesn’t give', () => {
@@ -127,11 +131,11 @@ describe('keptCurrent: where a field is kept current from, on its row (board H4b
     expect(on({ key: 'b', label: 'Boundary', type: 'mapLine' })).toBe('From its map, each night')
     expect(on({ key: 'c', label: 'Hotline', type: 'tel' })).toBe('From its website, each night')
     expect(on({ key: 'd', label: 'Email alerts', type: 'url' })).toBe('From its website, each night')
-    expect(on({ key: 'e', label: 'Website', type: 'url' })).toBe('Opened each Sunday to see it still works')
+    expect(on({ key: 'e', label: 'Website', type: 'url' })).toBe('Opened every Sunday to see it still works')
     expect(on({ key: 'f', label: 'Davening Times', type: 'minyanim' })).toBe('From its schedule page or its emails')
   })
   it('names Google on a page whose places are found there', () => {
-    expect(on({ key: 'e', label: 'Website', type: 'url' }, true)).toBe('From Google, or opened each Sunday if Google has none')
+    expect(on({ key: 'e', label: 'Website', type: 'url' }, true)).toBe('From Google; otherwise opened every Sunday')
     expect(on({ key: 'h', label: 'Hours', type: 'hours' }, true)).toBe('From Google, or its website if Google has none')
     expect(keptCurrentPhone({ google: true })).toBe('From Google, or its website if Google has none')
   })
