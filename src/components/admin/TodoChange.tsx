@@ -21,6 +21,7 @@ import { useAdminApi } from './useAdminApi'
 import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import ThingSwitches from './ThingSwitches'
 import { useSayWhy } from './useSayWhy'
+import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
 
 // A change on To do, in the listing's own editor (boards E1Times, R5Link,
 // R1Women, R6After): the rows it changes, filled in as it would leave them,
@@ -94,6 +95,10 @@ export default function TodoChange({
   // and a reload open it again. Its own, among the other things here.
   useStepsInAddress('step', path, ask, { owner: `${s.id.slice(0, 8)}${partId ? `.${partId}` : ''}` })
   const savedPart = useRef(false)
+  // What the card read for a changed Status or Map (board H6): a link
+  // pasted for one that wouldn't read goes in with the yes.
+  const links = useRef<Record<string, unknown>>({})
+  const onLinks = useCallback((l: Record<string, unknown>) => void (links.current = l), [])
 
   // The answers, named by what it changes.
   const before = current.details as Record<string, unknown>
@@ -136,7 +141,14 @@ export default function TodoChange({
       position={position}
       onBack={inStep ? step!.back : undefined}
       switches={inStep ? null : switches}
-      source={!inStep && <SubmissionSourceCard submission={s} details={sent.details} />}
+      source={
+        !inStep && (
+          <>
+            <SubmissionSourceCard submission={s} details={sent.details} />
+            <SuggestionLinksRead api={api} category={category} proposed={sent.details as Record<string, unknown>} current={before} onLinks={onLinks} />
+          </>
+        )
+      }
       error={error}
       foot={!inStep && (sayWhy.foot ?? <PlaceButtons buttons={buttons} />)}
     >
@@ -156,7 +168,7 @@ export default function TodoChange({
           adminSave={{
             label: answers.yes,
             via: async ({ payload }) => {
-              const res = await api.fetch(`/api/admin/submissions/${s.id}`, { method: 'PATCH', body: { status: 'approved', payload, ...(part ? { part: part.id } : {}) } })
+              const res = await api.fetch(`/api/admin/submissions/${s.id}`, { method: 'PATCH', body: { status: 'approved', payload: withLinks(sent.details as Record<string, unknown>, payload, links.current), ...(part ? { part: part.id } : {}) } })
               savedPart.current = res.ok && !!((await res.clone().json().catch(() => null)) as { partial?: boolean } | null)?.partial
               return res
             },

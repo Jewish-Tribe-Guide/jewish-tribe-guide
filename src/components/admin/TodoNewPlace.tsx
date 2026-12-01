@@ -10,6 +10,7 @@ import { SubmissionSourceCard } from './TodoChange'
 import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
 import { useSayWhy } from './useSayWhy'
+import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
 
 // A new place on To do (board L3NewPlace): the listing as it would go in,
 // in the site's own editor, a row for each thing it has and "Not on the
@@ -81,6 +82,9 @@ export default function TodoNewPlace({
   const control = useRef<EditorControl | null>(null)
   const [edit, setEdit] = useState({ ready: false, edited: false, sending: false })
   const edited = useRef(false)
+  // What the card read for its Status and Map (board H6): goes in with Add.
+  const links = useRef<Record<string, unknown>>({})
+  const onLinks = useCallback((l: Record<string, unknown>) => void (links.current = l), [])
   const onControl = useCallback((c: EditorControl) => {
     control.current = c
     edited.current = c.edited
@@ -111,7 +115,14 @@ export default function TodoNewPlace({
       position={position}
       onBack={inStep ? step!.back : undefined}
       switches={inStep ? null : switches}
-      source={!inStep && <SubmissionSourceCard submission={s} details={sent.details} />}
+      source={
+        !inStep && (
+          <>
+            <SubmissionSourceCard submission={s} details={sent.details} />
+            <SuggestionLinksRead api={api} category={category} proposed={sent.details as Record<string, unknown>} onLinks={onLinks} />
+          </>
+        )
+      }
       error={error}
       foot={!inStep && (sayWhy.foot ?? <PlaceButtons buttons={buttons} />)}
     >
@@ -127,11 +138,14 @@ export default function TodoNewPlace({
         adminSave={{
           label: 'Add to the guide',
           // As it was sent unless something was changed in it.
-          via: ({ payload }) =>
-            api.fetch(`/api/admin/submissions/${s.id}`, {
+          via: ({ payload }) => {
+            const found = Object.keys(links.current).length > 0
+            const out = edited.current ? withEdits(sent, payload) : sent
+            return api.fetch(`/api/admin/submissions/${s.id}`, {
               method: 'PATCH',
-              body: { status: 'approved', ...(edited.current ? { payload: withEdits(sent, payload) } : {}) },
-            }),
+              body: { status: 'approved', ...(edited.current || found ? { payload: found ? withLinks(sent.details as Record<string, unknown>, out, links.current) : out } : {}) },
+            })
+          },
           onSaved: () => onUpdated(s.id),
         }}
       />

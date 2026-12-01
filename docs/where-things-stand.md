@@ -698,10 +698,19 @@ old number can still be looked up. When an item is done, move it to
     stays source-first (H3). Needs a migration on dev then live.
     H6 (Dec 1, the user's corrections to H5): an admin's add goes live,
     so it reads the site first (H3's Find it); a visitor's waits for an
-    admin, so they give a name and website and Send, and the queue reads
-    it. The queue card shows Status as read and the map drawn (today it
-    shows the map file's address, so an admin approves a line unseen),
-    an edit's map before and after, and "not found" with a paste box.
+    admin, and the queue reads it. Corrected by the user: the visitor's
+    Add stays today's form ("leave it how we have it today and not add
+    that front screen for the main site"). The queue card shows Status
+    as read and the map drawn (today it shows the map file's address,
+    so an admin approves a line unseen), an edit's map before and after,
+    and "not found" with a paste box. **Queue card BUILT Dec 1**
+    (`SuggestionLinksRead`, the eruv route's `preview` action,
+    `eruvSiteRead.ts`): it reads the links given, or for a new place
+    that gave none, looks on its website; a link found or pasted (read
+    on the card first) goes in with the yes unless the admin changed
+    that field in the editor. It reads when the card opens, not when the
+    suggestion arrives. Found by field kinds (Status, Boundary), on any
+    page.
     Status opened loses "Its page dates each week's post" (worked out
     from the post) and keeps Remove Status (every row has one). A link
     row shows its address, not the field's name ("Email alerts").

@@ -9,7 +9,9 @@ const m = vi.hoisted(() => ({
   saveLineRead: vi.fn(),
   readEruvMap: vi.fn(),
   saveEmailRead: vi.fn(),
+  previewEruv: vi.fn(),
 }))
+vi.mock('@/lib/eruvSiteRead', () => ({ previewEruv: m.previewEruv }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: () => 'philly', resolveCommunity: async () => ({ slug: 'philly', timezone: 'America/New_York' }) }))
@@ -66,6 +68,36 @@ describe("POST /api/admin/watches/eruv { action: 'find' }", () => {
     const res = await POST(req({ action: 'find', id: 'center-city' }))
     expect(res.status).toBe(400)
     expect((await res.json()).errors).toEqual(['It has no website in the guide. Give its status page instead.'])
+  })
+})
+
+describe("POST /api/admin/watches/eruv { action: 'preview' }", () => {
+  const read = { status: null, maps: [], site: null }
+  beforeEach(() => m.previewEruv.mockResolvedValue(read))
+
+  it('refuses anyone who isn’t this community’s admin', async () => {
+    m.getAdminUserForCommunity.mockResolvedValue(null)
+    expect((await POST(req({ action: 'preview', status: 'https://e.org/status' }))).status).toBe(401)
+    expect(m.previewEruv).not.toHaveBeenCalled()
+  })
+
+  it('reads links with no place to look up, and saves nothing', async () => {
+    const body = await (await POST(req({ action: 'preview', status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] }))).json()
+    expect(m.previewEruv).toHaveBeenCalledWith({ status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] })
+    expect(body).toEqual({ ok: true, ...read })
+    expect(m.listEruvimForAdmin).not.toHaveBeenCalled()
+    expect(m.updateEruv).not.toHaveBeenCalled()
+  })
+
+  it('keeps only web links, two maps at most, and the things it can look for', async () => {
+    await POST(req({ action: 'preview', status: 'file:///etc/passwd', maps: ['https://a.org/1', 'javascript:x', 'https://a.org/2', 'https://a.org/3'], website: 'https://e.org/', find: ['map', 'secrets'] }))
+    expect(m.previewEruv).toHaveBeenCalledWith({ status: undefined, maps: ['https://a.org/1', 'https://a.org/2'], website: 'https://e.org/', find: ['map'] })
+  })
+
+  it('refuses when there’s nothing to read', async () => {
+    const res = await POST(req({ action: 'preview', website: 'https://e.org/' }))
+    expect(res.status).toBe(400)
+    expect(m.previewEruv).not.toHaveBeenCalled()
   })
 })
 

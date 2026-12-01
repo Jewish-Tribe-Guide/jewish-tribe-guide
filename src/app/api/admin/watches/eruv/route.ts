@@ -6,6 +6,7 @@ import { keptEmailSays } from '@/lib/eruvEmail'
 import { readAndSaveMap, readEruvNow } from '@/lib/eruvReadNow'
 import { readEruvEdit } from '@/lib/eruvEdit'
 import { findEruvStatusPages } from '@/lib/eruvFind'
+import { previewEruv, type PreviewAsk } from '@/lib/eruvSiteRead'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { addWatch, listWatches } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
@@ -38,6 +39,11 @@ import { listCategoriesUncached } from '@/lib/categoryStore'
 //     "Find it on its website" (step 5, Oct 21): the pages on its website
 //     that say it's up or down, offered for the admin to pick (eruvFind.ts).
 //     Nothing is saved: a status goes live with no approval.
+//     | { action: 'preview', status?, maps?, website?, find? }
+//     a place that isn't in the guide yet, or a suggested change to one
+//     (boards H3, H6, Dec 1): its status page and maps read now, and what
+//     wasn't given looked for on its website (eruvSiteRead.ts). No id:
+//     nothing is saved, and the links are a visitor's or an admin's.
 //
 // Until Nov 30 all but 'read' were /api/admin/eruvim's, with an Add and a
 // Remove of their own; a listing with a Status or Map is added and removed
@@ -72,6 +78,7 @@ export const GET = adminRead(async (request: Request, { community }) => {
 export const POST = adminRead(async (request: Request, { community }) => {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
   const bad = (msg: string) => Response.json({ ok: false, errors: [msg] }, { status: 400 })
+  if (body?.action === 'preview') return preview(request, body)
   if (typeof body?.id !== 'string') return bad('Unknown action.')
   if (body.action !== 'read') return sourceAction(request, community, body as Record<string, unknown> & { id: string })
   try {
@@ -96,6 +103,29 @@ export const POST = adminRead(async (request: Request, { community }) => {
     return Response.json({ ok: false, errors: ['Could not read its website.'] }, { status: 502 })
   }
 })
+
+const link = (v: unknown): string | undefined => (typeof v === 'string' && /^https?:\/\/\S+$/i.test(v.trim()) && v.length <= 600 ? v.trim() : undefined)
+const FINDS = ['status', 'map', 'phone', 'alerts'] as const
+
+/** Reading links before they're the guide's: nothing saved. */
+async function preview(request: Request, body: Record<string, unknown>): Promise<Response> {
+  const maps = Array.isArray(body.maps) ? body.maps.map(link).filter((u): u is string => !!u).slice(0, 2) : []
+  const ask: PreviewAsk = {
+    status: link(body.status),
+    maps,
+    website: link(body.website),
+    find: Array.isArray(body.find) ? FINDS.filter((k) => (body.find as unknown[]).includes(k)) : [],
+  }
+  if (!ask.status && maps.length === 0 && !(ask.website && ask.find!.length)) return Response.json({ ok: false, errors: ['Nothing to read.'] }, { status: 400 })
+  const limited = await enforceRateLimit(request, 'admin-eruv-preview', FIND_LIMIT)
+  if (limited) return limited
+  try {
+    return Response.json({ ok: true, ...(await previewEruv(ask)) })
+  } catch (err) {
+    reportServerError('[admin/watches/eruv] preview failed:', err)
+    return Response.json({ ok: false, errors: ['Could not read it.'] }, { status: 502 })
+  }
+}
 
 /** Where its Status and Map are read from, and reading them now. */
 async function sourceAction(request: Request, community: { slug: string; timezone: string }, body: Record<string, unknown> & { id: string }): Promise<Response> {
