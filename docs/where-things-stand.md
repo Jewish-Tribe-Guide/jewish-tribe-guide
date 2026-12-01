@@ -476,7 +476,8 @@ old number can still be looked up. When an item is done, move it to
     a category's hidden kind (`placeKinds.ts`, ~15 readers) still decides
     some things, and a page made from scratch is always Plain, so a
     self-made restaurant page gets no kosher watch, no "restaurant"
-    search words and no "+ Add" Google match. The plan:
+    search words and no "+ Add" Google match. `placeKindReaders.test.ts`
+    lists every reader left (24 files) and fails on a new one. The plan:
     - **A behaviour comes with a field type**, never a kind or a name.
       Shul week emails follow Minyanim (half there), the eruv follows
       Status and Boundary (done).

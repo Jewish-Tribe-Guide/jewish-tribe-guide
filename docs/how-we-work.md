@@ -95,7 +95,7 @@ work is in `docs/where-things-stand.md`.
   on a field type, named for what the information is, never on a
   category's kind, slug or name. What a place is comes from the place
   (Google, a source). `placeKinds.ts` is being phased out: don't add
-  readers of it (tracker 111).
+  readers of it (tracker 111; `placeKindReaders.test.ts` fails on a new one).
 - **Every screen of its own has an address**, through Next's router, so Back,
   Forward and reload work (see `AGENTS.md`). The user has hit this more than
   once. Prove it in a real browser.
