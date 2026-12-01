@@ -6,7 +6,7 @@ import { readEruvDetails } from './eruvFields'
 // addresses that are web addresses. Anything else in the body is ignored
 // (an order or a line colour too, since Nov 9).
 
-const TEXT: Record<string, number> = { name: 120, covers: 600, hotline: 60 }
+const TEXT: Record<string, number> = { name: 120, hotline: 60 }
 const URLS = ['website', 'alertsUrl', 'statusUrl', 'lineUrl'] as const
 
 function url(v: unknown): string | null | undefined {

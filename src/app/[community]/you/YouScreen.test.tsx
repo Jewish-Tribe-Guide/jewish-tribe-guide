@@ -40,7 +40,7 @@ const eruvPage = makeCategory({ id: 'eruv-information', label: 'Eruv Information
 // Its listing, as every eruv is one (tracker 110).
 const centerCityListing = makeListing({ id: 'center-city', name: 'Center City Eruv', category: 'eruv-information' })
 const centerCity: Eruv = {
-  id: 'center-city', name: 'Center City Eruv', category: 'eruv-information', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: 'https://example.org', statusDated: false,
+  id: 'center-city', name: 'Center City Eruv', category: 'eruv-information', hotline: null, statusUrl: 'https://example.org', statusDated: false,
   status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null,
 }
 // /api/eruv, answered; anything else as it was.

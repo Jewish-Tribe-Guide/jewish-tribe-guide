@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   eruvim: [] as unknown[],
   watches: [] as unknown[],
   earlier: [] as unknown[],
+  fields: [] as unknown[],
   submitListingUpdate: vi.fn(),
   replacePendingSuggestion: vi.fn(),
   addWatch: vi.fn(),
@@ -23,15 +24,10 @@ vi.mock('@/lib/categoryStore', () => ({
   listCategoriesUncached: async () => [
     {
       id: 'eruvin',
-      kind: 'eruv',
+      kind: 'listing',
       label: 'Eruv',
       pluralLabel: 'Eruvin',
-      detailFields: [
-        { key: 'covers', label: 'Where it goes', type: 'textarea' },
-        { key: 'website', label: 'Website', type: 'url' },
-        { key: 'hotline', label: 'Hotline', type: 'tel' },
-        { key: 'alertsUrl', label: 'Email alerts', type: 'url' },
-      ],
+      detailFields: m.fields,
     },
   ],
 }))
@@ -67,7 +63,13 @@ const LISTING_ROW = {
   phone: null,
   details: { covers: 'Bala Cynwyd', website: 'lowermerioneruv.org', hotline: '(610) 664-5626, option 3' },
 }
-const LOWER_MERION = { id: 'lower-merion', name: 'Lower Merion Eruv', covers: 'Bala Cynwyd', website: 'lowermerioneruv.org', hotline: '(610) 664-5626, option 3', alertsUrl: null }
+const FIELDS = [
+  { key: 'covers', label: 'Where it goes', type: 'textarea' },
+  { key: 'website', label: 'Website', type: 'url' },
+  { key: 'hotline', label: 'Hotline', type: 'tel' },
+  { key: 'alertsUrl', label: 'Email alerts', type: 'url' },
+]
+const LOWER_MERION = { id: 'lower-merion', category: 'eruvin', name: 'Lower Merion Eruv', website: 'lowermerioneruv.org', hotline: '(610) 664-5626, option 3', alertsUrl: null }
 const words = 'The Lower Merion eruv is checked every week by our volunteers. '.repeat(5)
 const site = (body: string) => (async () => new Response(`<html><body><p>${words}</p>${body}</body></html>`, { status: 200 })) as unknown as typeof fetch
 const NEW_NUMBER = site('Eruv hotline: (610) 555-0199')
@@ -76,6 +78,7 @@ beforeEach(() => {
   m.eruvim = [LOWER_MERION]
   m.watches = []
   m.earlier = []
+  m.fields = FIELDS
   vi.clearAllMocks()
   m.submitListingUpdate.mockResolvedValue({})
   m.replacePendingSuggestion.mockResolvedValue(true)
@@ -115,6 +118,20 @@ describe('reading an eruv’s website', () => {
       `From its website: ${URL_}`,
       { name: ERUV_WEBSITE_WATCH_NAME },
     )
+  })
+
+  // Tracker 110 (Nov 30): no fixed eruv keys. The number goes in its page's
+  // phone field, whatever an admin keyed or named it, and an earlier one
+  // filed there is known again.
+  it('files the number in its page’s phone field, whatever it is keyed', async () => {
+    m.fields = [{ key: 'covers', label: 'Where it goes', type: 'textarea' }, { key: 'website', label: 'Website', type: 'url' }, { key: 'line', label: 'Call for the status', type: 'tel' }]
+    expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 1 })
+    const sent = m.submitListingUpdate.mock.calls[0][2]
+    expect(sent.details).toMatchObject({ line: '(610) 555-0199' })
+    expect(sent.details).not.toHaveProperty('hotline')
+    expect(sent.source.section.keys).toEqual(['line'])
+    m.earlier = [{ id: 's1', status: 'pending', target_id: 'lower-merion', payload: { details: { line: '(610) 555-0199' } } }]
+    expect(await runEruvWebsiteWatch('philly', URL_, NEW_NUMBER)).toMatchObject({ filed: 0, check: { queue: 'waiting' } })
   })
 
   it('agrees, and files nothing, when the page has its number', async () => {

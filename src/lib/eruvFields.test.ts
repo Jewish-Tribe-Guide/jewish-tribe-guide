@@ -7,8 +7,10 @@ import { readEruvDetails } from './eruvFields'
 
 describe('readEruvDetails', () => {
   it('keeps short text, a yes and a few choices, by a field’s key; drops the rest', () => {
-    expect(readEruvDetails({ certifiedBy: '  Rabbi A ', open: true, closed: false, empty: '  ', picks: ['a', '', 'b'], count: 3, 'bad key': 'x', hotline: '215', nested: { a: 1 } })).toEqual({
+    expect(readEruvDetails({ certifiedBy: '  Rabbi A ', open: true, closed: false, empty: '  ', picks: ['a', '', 'b'], count: 3, 'bad key': 'x', hotline: '215', eruvStatus: 'up', nested: { a: 1 } })).toEqual({
       certifiedBy: 'Rabbi A',
+      // A field like any other since tracker 110 (Nov 30); Status isn't text.
+      hotline: '215',
       open: true,
       picks: ['a', 'b'],
       count: '3',

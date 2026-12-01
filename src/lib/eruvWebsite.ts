@@ -1,6 +1,9 @@
 import { formatPhone } from './validation'
 import { pageContacts, phoneDigits } from './contactRead'
-import { dialable, type Eruv } from './eruv'
+import { dialable } from './eruv'
+import type { AdminEruv } from './eruvStore'
+import { contactKeysOf, type ContactKeys } from './eruvFieldTypes'
+import type { CategoryField } from './categories'
 import { normalizeWatchUrl, type Watch } from './watches'
 import { ERUV_SUGGESTION_FIELDS, type EruvSuggestionField } from './eruvSuggestion'
 
@@ -44,7 +47,7 @@ export const eruvWebsiteUrl = (website: string | null | undefined): string | nul
  *  has (eruvim sharing one share it). A paused one stays, so it isn't
  *  added back; one whose eruv has gone, or changed its website, goes. */
 export function eruvWebsiteWatchChanges(
-  eruvim: readonly Pick<Eruv, 'name' | 'website'>[],
+  eruvim: readonly Pick<AdminEruv, 'name' | 'website'>[],
   watches: readonly Pick<Watch, 'id' | 'url' | 'createdBy'>[],
 ): { add: { url: string; label: string }[]; remove: string[] } {
   const wanted = new Map<string, string>()
@@ -118,7 +121,7 @@ const squeezed = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
  *  the eruv has them (`same`), and the ones it would change (`changes`). */
 export type EruvReading = { same: EruvReadField[]; changes: Partial<Record<EruvReadField, string>> }
 
-export function readEruvDetails(eruv: Pick<Eruv, 'hotline' | 'alertsUrl'>, page: { text: string; html: string; url: string }): EruvReading {
+export function readEruvDetails(eruv: Pick<AdminEruv, 'hotline' | 'alertsUrl'>, page: { text: string; html: string; url: string }): EruvReading {
   const out: EruvReading = { same: [], changes: {} }
   const contacts = pageContacts(page.text, page.html)
 
@@ -138,6 +141,33 @@ export function readEruvDetails(eruv: Pick<Eruv, 'hotline' | 'alertsUrl'>, page:
 }
 
 /** A reading's fingerprint, so the same one is never filed twice. */
+/** Which of its page's fields each thing the website watch reads goes in:
+ *  the phone field and the second link (contactKeysOf), whatever they are
+ *  keyed or labelled. A page without one gets nothing for it. */
+function readKeys(fields: readonly Pick<CategoryField, 'key' | 'type' | 'label'>[]): Record<EruvReadField, string | null> {
+  const k: ContactKeys = contactKeysOf(fields)
+  return { hotline: k.hotline, alertsUrl: k.alerts }
+}
+
+/** A reading's changes, keyed by its page's fields, as its suggestion files them. */
+export function toFieldKeys(fields: readonly Pick<CategoryField, 'key' | 'type' | 'label'>[], changes: Partial<Record<EruvReadField, string | null>>): Record<string, string | null> {
+  const keys = readKeys(fields)
+  const out: Record<string, string | null> = {}
+  for (const k of ERUV_READ_FIELDS) if (k in changes && keys[k]) out[keys[k]!] = changes[k] ?? null
+  return out
+}
+
+/** A filed suggestion's details, back as what the website watch reads. */
+export function fromFieldKeys(fields: readonly Pick<CategoryField, 'key' | 'type' | 'label'>[], details: Record<string, unknown>): Partial<Record<EruvReadField, string | null>> {
+  const keys = readKeys(fields)
+  const out: Partial<Record<EruvReadField, string | null>> = {}
+  for (const k of ERUV_READ_FIELDS) {
+    const v = keys[k] ? details[keys[k]!] : undefined
+    if (v !== undefined) out[k] = typeof v === 'string' ? v : null
+  }
+  return out
+}
+
 export const detailsKey = (eruvId: string, values: Partial<Record<EruvReadField, string | null | undefined>>) =>
   JSON.stringify([eruvId, ...ERUV_READ_FIELDS.map((k) => values[k] ?? null)])
 
@@ -152,7 +182,7 @@ const shown = (key: EruvSuggestionField, v: string | null | undefined): string =
 
 /** The box's rows: the eruv's now, marked by what its website says
  *  (`next`); a row neither says anything for is left out. */
-export function detailsRows(now: Pick<Eruv, EruvSuggestionField>, next: Partial<Record<EruvSuggestionField, string | null>> = now): DetailsRow[] {
+export function detailsRows(now: Pick<AdminEruv, EruvSuggestionField>, next: Partial<Record<EruvSuggestionField, string | null>> = now): DetailsRow[] {
   return ERUV_SUGGESTION_FIELDS.flatMap((f): DetailsRow[] => {
     const a = shown(f.key, now[f.key])
     const b = shown(f.key, f.key in next ? next[f.key] : now[f.key])

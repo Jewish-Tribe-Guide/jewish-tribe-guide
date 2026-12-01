@@ -132,7 +132,7 @@ describe('searchLines — where Enter goes', () => {
   // each eruv's status under it.
   describe('the eruvim, with their statuses', () => {
     const eruvRow = (id: string, name: string, more: Partial<Eruv> = {}): Eruv => ({
-      id, name, category: 'eruv-information', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: `https://${id}.example/status`, statusDated: false,
+      id, name, category: 'eruv-information', hotline: null, statusUrl: `https://${id}.example/status`, statusDated: false,
       status: 'up', statusWords: 'The eruv is up', statusPostedOn: null, statusCheckedAt: '2026-10-15T17:55:00Z', statusErrorAt: null, statusError: null, ...more,
     })
     const eruvim = {

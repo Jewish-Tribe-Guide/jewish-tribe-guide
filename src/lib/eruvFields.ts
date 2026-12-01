@@ -1,4 +1,4 @@
-import type { CategoryField, FieldType } from './categories'
+import type { CategoryField } from './categories'
 import type { ListingParts } from './listingParts'
 
 // ── An eruv's fields and boxes (Nov 9) ──────────────────────────────────────
@@ -9,14 +9,11 @@ import type { ListingParts } from './listingParts'
 // (EruvListing) shows its boxes from them, after its name and status, which
 // are always first.
 //
-// Four fields are the eruv table's own columns, and ready-made: the same
-// name everywhere, taken off and put back but never renamed. A page that has
-// never had its fields saved has these four, in the boxes an eruv always
-// had. A field an admin makes keeps its value in the eruv's `details`
-// (migration 094), by its key, as a listing keeps its own.
-
-// Since Nov 30 (tracker 110) the list includes Status and Map, by the keys
-// the copy from the old table used. They are field kinds any page may have.
+// Since Nov 30 (tracker 110) an eruv is a listing and its page a page of
+// places: these are only the fields a new Eruv page starts with
+// (ERUV_PAGE_START). An admin may rename, rekey or take off any of them;
+// the site finds the Status, Map, phone, website and alerts link by their
+// field kind (eruvFieldTypes.ts), never by these keys.
 export const ERUV_FIELDS: readonly CategoryField[] = [
   { key: 'eruvStatus', label: 'Status', type: 'eruvStatus' },
   { key: 'covers', label: 'Where it goes', type: 'textarea' },
@@ -29,7 +26,10 @@ export const ERUV_FIELDS: readonly CategoryField[] = [
 /** Where it goes in a box of its own, by that name, as it always was. */
 export const ERUV_PARTS: ListingParts = { boxes: [{ title: 'Where it goes', fields: ['covers'] }] }
 
-const BUILT_IN = new Set(ERUV_FIELDS.map((f) => f.key))
+// Status and Map hold the values an eruv edit's own parts set (statusUrl,
+// lineUrl…), so details never write them as text. Every other field,
+// "Where it goes" included, is the page's own (tracker 110, Nov 30).
+const BUILT_IN = new Set(ERUV_FIELDS.filter((f) => f.type === 'eruvStatus' || f.type === 'mapLine').map((f) => f.key))
 
 const KEY = /^[a-z][a-z0-9_]{0,59}$/i
 

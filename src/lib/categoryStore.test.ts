@@ -560,23 +560,29 @@ describe('deleteCategory — a page with a Status field (Nov 4, Nov 30)', () => 
   // websites of eruvim nothing showed. Since Nov 30 any page with a Status
   // field is that page, and it takes only the watches of its own places'
   // websites: one another page's place shares stays. The old eruv table is
-  // dropped (migration 124), so nothing may read or delete it.
-  const statusRow = { id: 'eruv-information', community_id: 'philly', kind: 'listing', label: 'Eruv', plural_label: 'Eruv', fields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }] }
+  // dropped (migration 124), so nothing may read or delete it. Each
+  // place's website is its own page's Website field, whatever it's keyed
+  // (tracker 110): here 'site' on the status page, 'website' on the shuls'.
+  const statusRow = {
+    id: 'eruv-information', community_id: 'philly', kind: 'listing', label: 'Eruv', plural_label: 'Eruv',
+    fields: [{ key: 'eruvStatus', label: 'Status', type: 'eruvStatus' }, { key: 'site', label: 'Website', type: 'url' }],
+  }
+  const shulRow = { id: 'synagogue', community_id: 'philly', kind: 'listing', label: 'Shul', plural_label: 'Shuls', fields: [{ key: 'website', label: 'Website', type: 'url' }] }
   const places = [
-    { category: 'eruv-information', details: { website: 'https://ucityeruv.org/' } },
-    { category: 'eruv-information', details: { website: 'https://shared.org/' } },
+    { category: 'eruv-information', details: { site: 'https://ucityeruv.org/' } },
+    { category: 'eruv-information', details: { site: 'https://shared.org/' } },
     { category: 'synagogue', details: { website: 'https://shared.org/' } },
   ]
   const watches = [
     { id: 'w-own', url: 'https://ucityeruv.org/' },
     { id: 'w-shared', url: 'https://shared.org/' },
   ]
-  function statusTables(deleted: string[], read: string[] = [], row: unknown = statusRow) {
+  function statusTables(deleted: string[], read: string[] = [], rows: unknown[] = [statusRow, shulRow]) {
     const inIds: unknown[] = []
     mockFrom.mockImplementation((table: string) => {
       read.push(table)
       const b = chainable(
-        table === 'category' ? { data: row, error: null } : table === 'resource' ? { count: 5, data: places, error: null } : { data: watches, error: null },
+        table === 'category' ? { data: rows, error: null } : table === 'resource' ? { count: 5, data: places, error: null } : { data: watches, error: null },
       )
       b.delete = vi.fn(() => {
         deleted.push(table)
@@ -610,7 +616,7 @@ describe('deleteCategory — a page with a Status field (Nov 4, Nov 30)', () => 
 
   it('a page without a Status field leaves the watches alone', async () => {
     const deleted: string[] = []
-    statusTables(deleted, [], { ...statusRow, id: 'synagogue', fields: [] })
+    statusTables(deleted, [], [statusRow, { ...shulRow, fields: [] }])
     expect(await deleteCategory('philly', 'synagogue')).toEqual({ listings: 5, watches: 0 })
     expect(deleted).toEqual(['resource', 'category'])
   })
@@ -704,7 +710,7 @@ describe('deleteCategory — in one step, once 109 has run (Nov 21)', () => {
   function tables(deleted: string[], kind: string) {
     mockFrom.mockImplementation((table: string) => {
       const counts: Record<string, number> = { resource: 2, watch: 3 }
-      const b = chainable(table === 'category' ? { data: { kind }, error: null } : { count: counts[table], data: null, error: null })
+      const b = chainable(table === 'category' ? { data: [{ id: 'synagogue', kind, fields: [] }], error: null } : { count: counts[table], data: null, error: null })
       b.delete = vi.fn(() => {
         deleted.push(table)
         return b

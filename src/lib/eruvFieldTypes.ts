@@ -192,6 +192,23 @@ export const statusFieldOf = (fields: readonly Pick<CategoryField, 'key' | 'type
 /** The field of a page holding its places' map line, if it has one. */
 export const mapLineFieldOf = (fields: readonly Pick<CategoryField, 'key' | 'type'>[]) => fields.find((f) => f.type === 'mapLine')
 
+/** The fields an eruv's website gives, found on its page by kind, never
+ *  by key or name (tracker 110, Nov 30): its phone is the page's phone
+ *  field, its website the link labelled Website (as Google's fill and the
+ *  sync find it), and its email alerts the page's other link. A page an
+ *  admin made with "Phone" and "Site" works as the Eruv page does. */
+export type ContactKeys = { website: string | null; hotline: string | null; alerts: string | null }
+
+export function contactKeysOf(fields: readonly Pick<CategoryField, 'key' | 'type' | 'label'>[]): ContactKeys {
+  const links = fields.filter((f) => f.type === 'url')
+  const website = links.find((f) => f.label.trim().toLowerCase() === 'website') ?? links[0]
+  return {
+    website: website?.key ?? null,
+    hotline: fields.find((f) => f.type === 'tel')?.key ?? null,
+    alerts: links.find((f) => f !== website)?.key ?? null,
+  }
+}
+
 /** How a status field reads in a sentence: "the status page", "emails
  *  from jcor@…". */
 export function statusSourceWords(v: EruvStatusValue | null): string {

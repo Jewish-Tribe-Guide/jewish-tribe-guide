@@ -215,7 +215,7 @@ describe('watchKinds', () => {
 
   it('lists the eruvim under the eruv kind, from their own standing', () => {
     const eruv = (over: Partial<AdminEruv>): AdminEruv => ({
-      id: 'e', name: 'e', category: 'eruv-information', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false,
+      id: 'e', name: 'e', category: 'eruv-information', website: null, hotline: null, alertsUrl: null, statusUrl: null, statusDated: false,
       status: null, statusWords: null, statusPostedOn: null, statusCheckedAt: null, statusErrorAt: null, statusError: null,
       lineUrl: null, active: true, rawLine: null, lineReadAt: null, lineError: null, lineLeaveOut: [], lineHidePoints: false, lineMissing: [],
       statusEmail: null, statusEmailKept: null,

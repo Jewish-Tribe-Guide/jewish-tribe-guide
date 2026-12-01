@@ -55,11 +55,11 @@ const screenSize = vi.hoisted(() => ({ wide: false }))
 vi.mock('./CategoryMap', async (actual) => ({ ...(await actual<typeof import('./CategoryMap')>()), useWide: () => screenSize.wide }))
 
 const base: Omit<Eruv, 'id' | 'name'> = {
-  category: 'eruv-information', covers: null, website: null, hotline: null, alertsUrl: null, statusUrl: 'https://example.org', statusDated: false,
+  category: 'eruv-information', hotline: null, statusUrl: 'https://example.org', statusDated: false,
   status: 'up', statusWords: 'The Eruv is Up!', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null,
 }
 const CC_LINE = parseLineFile(readFileSync(join(__dirname, '../../lib/__fixtures__/eruv/center-city.geojson'), 'utf8'))
-const ERUVIM: Eruv[] = [
+const ERUVIM: (Eruv & { covers?: string; website?: string })[] = [
   { ...base, id: 'center-city', name: 'Center City Eruv', covers: 'Center City and South Philadelphia, including Jefferson.', website: 'https://www.centercityeruv.com/' },
   { ...base, id: 'lower-merion', name: 'Lower Merion Eruv', statusDated: true, statusPostedOn: '2026-10-02', covers: 'Lower Merion and Bala Cynwyd.', statusCheckedAt: '2026-10-07T14:00:00Z' },
   { ...base, id: 'elkins-park', name: 'Elkins Park Eruv', statusUrl: null, status: null, statusCheckedAt: null },

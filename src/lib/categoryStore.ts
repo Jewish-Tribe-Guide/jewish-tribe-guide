@@ -13,6 +13,7 @@ import { parseGroupBy, type GroupBy } from './listGroups'
 import { parseQuestionCard, type QuestionCard } from './questionCards'
 import { parseWalkLists, type WalkList } from './walkList'
 import { hasListingParts, parseListingParts, type ListingParts } from './listingParts'
+import { contactKeysOf } from './eruvFieldTypes'
 
 export { slugify }
 import {
@@ -414,12 +415,20 @@ export type CategoryDeleteCounts = { listings: number; watches: number }
  *  field, and only those no other page's place shares. */
 async function pageWatchIds(community: string, id: string): Promise<string[]> {
   const supabase = getAdminClient()
-  const { data: row } = await supabase.from('category').select('*').eq('community_id', community).eq('id', id).maybeSingle()
-  if (!row || !statusFieldOf(toConfig(row as CategoryRow))) return []
+  const { data: rows } = await supabase.from('category').select('*').eq('community_id', community)
+  const pages = ((rows ?? []) as CategoryRow[]).map(toConfig)
+  const page = pages.find((c) => c.id === id)
+  if (!page || !statusFieldOf(page)) return []
+  // Each place's website is in its own page's Website field, whatever it's keyed.
+  const websiteKey = new Map(pages.map((c) => [c.id, contactKeysOf(c.detailFields).website]))
   const { data: places } = await readAll<{ category: string; details: Record<string, unknown> | null }>((from, to) =>
     supabase.from('resource').select('id, category, details').eq('community_id', community).order('id').range(from, to))
+  const websiteOf = (p: { category: string; details: Record<string, unknown> | null }) => {
+    const v = p.details?.[websiteKey.get(p.category) ?? '']
+    return typeof v === 'string' ? v : null
+  }
   const sites = (on: boolean) =>
-    new Set(places.filter((p) => (p.category === id) === on).map((p) => eruvWebsiteUrl(typeof p.details?.website === 'string' ? p.details.website : null)).filter((u): u is string => !!u))
+    new Set(places.filter((p) => (p.category === id) === on).map((p) => eruvWebsiteUrl(websiteOf(p))).filter((u): u is string => !!u))
   const mine = sites(true)
   const others = sites(false)
   const { data: watches } = await readAll<{ id: string; url: string }>((from, to) =>

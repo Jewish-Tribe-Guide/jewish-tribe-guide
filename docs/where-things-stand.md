@@ -287,6 +287,20 @@ old number can still be looked up. When an item is done, move it to
        A place's This Shabbos line shows the status of the listing its
        pick-list answer names, matched by name wherever a page has a
        Status field, no longer only when the answer says "eruv".
+       **An eruv's phone and links are fields like any other** (Nov 30,
+       same branch). Its hotline, alerts link and website are read from
+       its page's fields by kind (the first phone field; the url field
+       called Website, else the first; the other url field:
+       `contactKeysOf`), not from fixed detail keys, and an edit writes
+       them back to those fields. Covers is ordinary listing text, and an
+       edit's details keep it (only Status and Map are the watch's own).
+       `/api/eruv` serves the status alone, with the name, page and phone
+       the home screens show, never a copy of the listing (it stays for
+       its live re-read of stale statuses); the admin's copy keeps the
+       rest. The eruv watch files its findings into the page's own field
+       keys, and files nothing a page has no field for. A page's delete
+       finds each place's website by that page's field. The + Add button
+       no longer treats a page called `eruv` as a screen of its own.
        Left: H1/H2.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
