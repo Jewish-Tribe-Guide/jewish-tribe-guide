@@ -237,12 +237,29 @@ old number can still be looked up. When an item is done, move it to
        saved fields only; a new Eruv page is saved with its starting
        fields when the admin turns it on (`ERUV_PAGE_START`,
        `SiteScreen.starts`). Live's and dev's Eruv pages have theirs
-       saved already. **Not done: adding Status or Map** to a page that
-       has none, or back to the Eruv page once taken off. Each is a box
-       of its own, and a box's + Add a field offers only what lands in
-       that box (Nov 9), so no box offers them. Waiting on the user:
-       offer them from + Add a box, or another way.
-       Left: that, H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`.
+       saved already.
+       **Status and Map are fields like any other** (board F8, Nov 30;
+       the user turned down F7's warning: "I feel like we can make these
+       like regular fields just like davening"). Every box's + Add a
+       field offers them, on any page, with no warning
+       (`cardFieldChoices`), and their own boxes take any field (Hotline
+       dragged into Status). A Status is drawn where its box puts it:
+       first as its own box, or a row of Contact under its name
+       (`EruvStatusIn`); a listing with nothing filled in shows nothing
+       (no "Not checked yet"). A page of places with a Map field keeps
+       its pins and Map button and draws the line of each listing that
+       has one under them (`useAreaLines`); only a page of areas, a Map
+       field and no addresses (`areasPageOf`: the Eruv page), is its
+       lines alone, above the list on a phone, with Add straight to the
+       form. An eruv is a listing with a Status or Map filled in, on any
+       page, plus every listing of a page of areas (`eruvListings`), so a
+       shul page given a Status field makes only the shuls it's filled in
+       for eruvs (the status service, the watch, the full map). The home
+       Eruv card counts its page's listings, as any card does
+       (`countsByCard`; it counted every eruv). Unchanged: a Map has no
+       row on a listing, Make your own field offers neither, and a new
+       Eruv page starts with Status first and Map last.
+       Left: H1/H2, `AddEruv` (until H1) and `ERUV_FIELD_TYPES`.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts
        field can take a Refuah section. Not started.

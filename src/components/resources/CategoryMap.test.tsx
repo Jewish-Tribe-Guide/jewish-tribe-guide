@@ -22,7 +22,7 @@ const loaded = vi.hoisted(() => ({ count: 0, brokenOnLight: false }))
 vi.mock('@/components/map/ResourceMap', () => {
   loaded.count++
   return {
-  default: function ResourceMap({ points, selectedId, onSelectPoint }: { points: MapPoint[]; selectedId?: string; onSelectPoint: (p: MapPoint) => void }) {
+  default: function ResourceMap({ points, selectedId, onSelectPoint, eruvim, onSelectEruv }: { points: MapPoint[]; selectedId?: string; onSelectPoint: (p: MapPoint) => void; eruvim?: { id: string; name: string }[]; onSelectEruv?: (id: string) => void }) {
       // As Google's own code did when it had refused the map.
       if (loaded.brokenOnLight && selectedId) throw new TypeError("Cannot read properties of undefined (reading 'keys')")
       return (
@@ -33,11 +33,23 @@ vi.mock('@/components/map/ResourceMap', () => {
               {p.id === selectedId ? ' (larger)' : ''}
             </button>
           ))}
+          {eruvim?.map((e) => (
+            <button key={`line-${e.id}`} onClick={() => onSelectEruv?.(e.id)}>
+              {e.name} line
+            </button>
+          ))}
         </div>
       )
   },
   }
 })
+
+// The lines of the listings that have one (useAreaLines reads the status
+// service and its maps): here, Alpha Grill has one.
+vi.mock('./useAreaLines', () => ({
+  useAreaLines: (items: readonly DirectoryResource[], on = true) =>
+    on ? items.filter((i) => i.id === 'a').map((i) => ({ id: i.id, name: i.name, tone: 'up', map: { lines: [] } })) : [],
+}))
 
 const { default: CategoryMap, createHighlight } = await import('./CategoryMap')
 
@@ -188,5 +200,26 @@ describe('CategoryMap', () => {
     await user.click(screen.getByRole('button', { name: 'Hide map' }))
     expect(onHide).toHaveBeenCalled()
     expect(screen.getByRole('link', { name: 'Open the full map' })).toHaveAttribute('href', '/test-community/map?cat=restaurant')
+  })
+
+  // Board F8 (Nov 30): Status and Map are fields any page can have. A page
+  // of places given a Map field keeps its pins, and draws the line of each
+  // listing that has one with them; only a page of areas (no addresses,
+  // the Eruv page) is its lines alone.
+  it('a page of places with a Map field keeps its pins and adds the lines', async () => {
+    screenWidth(1280)
+    const withMap = makeCategory({ id: 'restaurant', label: 'Food', icon: '🍽️', detailFields: [{ key: 'area', label: 'Map', type: 'mapLine' }] })
+    const { onSelect } = render({ category: withMap })
+    expect(await screen.findByRole('button', { name: 'Alpha Grill' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cafe' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Alpha Grill line' }))
+    expect(onSelect).toHaveBeenCalledWith('a')
+  })
+
+  it('a page without a Map field draws no lines', async () => {
+    screenWidth(1280)
+    render()
+    expect(await screen.findByRole('button', { name: 'Alpha Grill' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Alpha Grill line' })).not.toBeInTheDocument()
   })
 })

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { isOptimizableImage, photoProps, storageThumbnailUrl } from '@/lib/imageHosts'
 import { CategoryGlyph, hasCategoryIcon, useGlyphKey } from '@/lib/categoryIcons'
-import type { CategoryConfig } from '@/lib/categories'
+import { holdsListings, type CategoryConfig } from '@/lib/categories'
 import type { HomeSection } from '@/lib/homeSections'
 import type { NavigateFn } from '@/types'
 import { categoryCards } from '@/lib/cardSearch'
@@ -408,19 +408,16 @@ export function cardCount(c: CategoryConfig, counts: Record<string, number> | nu
   return `${n} listing${n === 1 ? '' : 's'}`
 }
 
-/** "3 listings" for the Eruv card, in a category card's words (Oct 15),
- *  from `counts.eruv` (see withEruvCount); silent until known. */
-export function eruvCardCount(counts: Record<string, number> | null | undefined): string | undefined {
-  const n = counts?.eruv
-  if (!n) return undefined
-  return `${n} listing${n === 1 ? '' : 's'}`
-}
-
-/** The listing counts with the Eruv card's beside them, under its card id
- *  (`eruv`, never a listing category's id: see categoryCards), so the
- *  browse index counts it and sorts it as it does a category. */
-export function withEruvCount(counts: Record<string, number> | null, eruvim: number | null): Record<string, number> | null {
-  return eruvim === null ? counts : { ...(counts ?? {}), eruv: eruvim }
+/** The listing counts by card id, for what reads a card's count by its id
+ *  (the Browse list, the phone tiles' order): a page's card has its page's
+ *  id, except the Eruv card (`eruv`), which counts its page's listings as
+ *  any card does (board F8, Nov 30). */
+export function countsByCard(counts: Record<string, number>, categories: readonly CategoryConfig[] | null): Record<string, number> {
+  const out = { ...counts }
+  for (const { id, category } of categoryCards(categories ?? [])) {
+    if (id !== category.id && holdsListings(category) && counts[category.id] !== undefined) out[id] = counts[category.id]
+  }
+  return out
 }
 
 /** Resource cards: every live category (restaurants, groceries, hotels, …)
@@ -434,7 +431,7 @@ export function resourceCards(
   // alongside `nav` rather than derived from it.
   communitySlug: string,
   // How many approved listings each category holds, keyed by category id
-  // (and how many eruvim, under `eruv`: withEruvCount) —
+  // (the Eruv page's too: its eruvs are its listings, Nov 30) —
   // null while listings are still loading, which is why `cardCount` below
   // returns undefined rather than "0 places" for a missing entry. Threaded in
   // rather than fetched here because Landing already holds the full listing
@@ -450,7 +447,7 @@ export function resourceCards(
     title,
     id,
     icon: c.icon,
-    ...(c.kind === 'listing' ? { count: cardCount(c, counts) } : c.kind === 'eruv' ? { count: eruvCardCount(counts) } : {}),
+    ...(holdsListings(c) ? { count: cardCount(c, counts) } : {}),
     keywords,
     go: () => nav('patient', 'find', { findView: view }),
     href: routes.slug(communitySlug, view),

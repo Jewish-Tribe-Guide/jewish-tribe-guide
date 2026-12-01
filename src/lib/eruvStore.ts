@@ -35,7 +35,7 @@ import { SITE_STATE_KEYS } from './syncFields'
 
 type Details = Record<string, unknown>
 type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null }
-type Page = { community_id: string; id: string; kind: string; fields: CategoryField[] }
+type Page = { community_id: string; id: string; kind: string; fields: CategoryField[]; has_address?: boolean | null }
 
 /** What the watches last read of a status field. */
 type StatusRead = {
@@ -120,7 +120,7 @@ function eruvKeys(page: Pick<Page, 'fields'>): { status: string | null; map: str
 /** The pages whose listings are eruvs, with the keys of their two fields:
  *  one community's, or every community's. */
 async function eruvPages(community?: string): Promise<(Page & { keys: { status: string | null; map: string | null } })[]> {
-  let q = getAdminClient().from('category').select('community_id, id, kind, fields')
+  let q = getAdminClient().from('category').select('community_id, id, kind, fields, has_address')
   if (community) q = q.eq('community_id', community)
   const { data, error } = await q
   if (error) throw new Error(`Failed to load the eruv pages: ${error.message}`)
@@ -133,7 +133,13 @@ async function eruvPages(community?: string): Promise<(Page & { keys: { status: 
 type Found = { row: ListingRow; keys: { status: string | null; map: string | null } }
 
 /** Every eruv listing of `community` (or of every community), with its
- *  page's keys. `approvedOnly` leaves out the hidden ones. */
+ *  page's keys. `approvedOnly` leaves out the hidden ones.
+ *
+ *  An eruv is a listing with a Status or a Map, on whatever page (board
+ *  F8, Nov 30): a shul page given a Status field doesn't make every shul
+ *  an eruv, only the ones it's filled in for. A page of areas (no
+ *  addresses: the Eruv page) holds eruvs whatever is filled in, so a new
+ *  one counts, and is watched, from the start. */
 async function eruvListings(community: string | undefined, approvedOnly: boolean): Promise<Found[]> {
   const statuses = approvedOnly ? ['approved'] : ['approved', 'archived']
   // One community's: out of the read Places and every Watches job make,
@@ -147,7 +153,13 @@ async function eruvListings(community: string | undefined, approvedOnly: boolean
     .filter((row) => statuses.includes(row.status))
     .flatMap((row) => {
       const page = pages.find((p) => p.community_id === row.community_id && p.id === row.category)
-      return page ? [{ row, keys: page.keys }] : []
+      if (!page) return []
+      const f = { row, keys: page.keys }
+      if (page.has_address !== false) {
+        const { status, map } = readings(f)
+        if (!status && !map) return []
+      }
+      return [f]
     })
     .sort((a, b) => a.row.name.localeCompare(b.row.name) || a.row.id.localeCompare(b.row.id))
 }

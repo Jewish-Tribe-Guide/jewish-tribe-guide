@@ -190,6 +190,29 @@ describe('the Eruv page, on the shared category screen', () => {
     expect(within(sheet).getByRole('button', { name: 'Up' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  // Board F8 (Nov 30): Status is a regular field. An empty one shows
+  // nothing, and one put in a box is drawn there.
+  it('a listing with no status shows no Status box', async () => {
+    const user = userEvent.setup()
+    show()
+    await screen.findAllByTestId('row-checked')
+    await user.click(within(row('Elkins Park Eruv')).getByTestId('row-name'))
+    await vi.waitFor(() => expect(screen.getAllByRole('heading', { name: 'Elkins Park Eruv' }).length).toBeGreaterThan(0))
+    expect(screen.queryByTestId('listing-eruv-status')).not.toBeInTheDocument()
+    expect(screen.queryByText('Not checked yet.')).not.toBeInTheDocument()
+  })
+
+  it('a Status put in Contact is a row of it, under its name, and not a box first', async () => {
+    const user = userEvent.setup()
+    show({ page: { ...PAGE, listingParts: { ...(ERUV_PAGE_START.listingParts ?? {}), contact: ['eruvStatus', 'website'] } } })
+    await screen.findAllByTestId('row-checked')
+    await user.click(within(row('Center City Eruv')).getByTestId('row-name'))
+    const placed = await screen.findByTestId('placed-big')
+    expect(placed).toHaveTextContent('Status')
+    expect(within(placed).getByTestId('eruv-status')).toHaveTextContent('Up')
+    expect(screen.queryByTestId('listing-eruv-status')).not.toBeInTheDocument()
+  })
+
   it('tapping an eruv on the phone’s map opens its listing', async () => {
     const user = userEvent.setup()
     show({ isMobile: true })

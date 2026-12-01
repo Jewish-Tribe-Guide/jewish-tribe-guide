@@ -35,7 +35,6 @@ import FieldPicker, { type FieldPickerScreen } from './FieldPicker'
 import { PreviewBeside } from './SitePreview'
 import SaveBar, { LEAVE_QUESTION, useLeaveGuard } from './SaveBar'
 import { useCommunitySlug } from '@/lib/communityContext'
-import { useAdminApi } from './useAdminApi'
 import { takeCategoryListings } from '@/lib/categoryListings'
 import { fieldFromRef, fieldRef, screenFromSearch, type EditorScreen } from '@/lib/editorScreenUrl'
 import { focusOn } from '@/lib/previewFocus'
@@ -99,7 +98,6 @@ function CategoryEditorScreen({
 }: Props & { onUndo: () => void }) {
   const isNew = initial === null
   const community = useCommunitySlug()
-  const api = useAdminApi(token)
   const [previewing, setPreviewing] = useState(false)
   // Page, A listing or Adding, beside the settings and opened full size.
   const [previewView, setPreviewView] = useState<PreviewView>('page')

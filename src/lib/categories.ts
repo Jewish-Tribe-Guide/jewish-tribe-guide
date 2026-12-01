@@ -513,3 +513,12 @@ export function statusFieldOf(c: Pick<CategoryConfig, 'detailFields'>): Category
 export function mapFieldOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
   return (c.detailFields ?? []).find((f) => f.type === 'mapLine') ?? null
 }
+
+/** A page of areas: a Map field, and listings with no address (the Eruv
+ *  page). Its map is the lines alone, above the list on a phone, and its
+ *  Add skips Find the place. A page of places given a Map field keeps its
+ *  pins and its Map button, and draws the lines of the listings that have
+ *  one with them (board F8, Nov 30). */
+export function areasPageOf(c: Pick<CategoryConfig, 'detailFields' | 'hasAddress'>): boolean {
+  return !!mapFieldOf(c) && c.hasAddress === false
+}

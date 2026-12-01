@@ -18,8 +18,7 @@ import type { LatLng } from '@/lib/geo'
 import { ChevronRightIcon } from '@/components/icons'
 import CategoryIcon from '@/components/CategoryIcon'
 import SearchBox from './SearchBox'
-import { groupCardsIntoSections, resourceCards, useEntryCards, withEruvCount } from './sections'
-import { useEruvCount } from '@/lib/useEruvStatuses'
+import { countsByCard, groupCardsIntoSections, resourceCards, useEntryCards } from './sections'
 
 // ── The Browse tab (step 6) ──────────────────────────────────────────────────
 // Every category, in the admin's home page groups, one compact row each: its
@@ -82,11 +81,11 @@ export function useBrowseCards(communitySlug: string, listings: readonly Directo
   const { navigate, openFlow } = useSiteNavigation()
   const entryCards = useEntryCards(openFlow)
 
-  const eruvCount = useEruvCount(communitySlug, !!categories?.some((c) => c.kind === 'eruv'))
   const listingCounts: Record<string, number> = {}
   for (const l of listings ?? []) listingCounts[l.category] = (listingCounts[l.category] ?? 0) + 1
-  const counts = withEruvCount(listings ? listingCounts : null, eruvCount)
-  const resources = resourceCards(navigate, categories, communitySlug, counts)
+  // The Eruv card's count is its page's listings, as any card's (Nov 30).
+  const resources = resourceCards(navigate, categories, communitySlug, listings ? listingCounts : null)
+  const counts = listings ? countsByCard(listingCounts, categories) : null
   const sections = resources ? groupCardsIntoSections([...entryCards, ...resources], homeSections ?? []) : null
   return { categories, sections, counts }
 }

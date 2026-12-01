@@ -89,7 +89,8 @@ import { useItemMarks, type ItemMarksApi } from './useItemMarks'
 import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
 import { TappedMinyanBox } from './TappedMinyan'
-import { EruvStatusBox } from './EruvStatus'
+import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
+import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { dialable } from '@/lib/eruv'
 
 // ── An opened listing: the seven parts (see lib/listingView.ts) ─────────────
@@ -466,10 +467,6 @@ export default function ListingView({ item, category, color, place = null, upvot
     </section>
   )
 
-  // A Status field's box (an eruv's, board S1, Nov 30): first, right under
-  // the name, whether it's up being what the listing is for.
-  const statusField = category.detailFields.find((f) => f.type === 'eruvStatus' && f.renderAs !== 'hidden')
-  const statusBox = statusField ? <EruvStatusBox itemId={item.id} onEdit={editBox ? () => editBox({ title: statusField.label, fields: [statusField] }) : undefined} /> : null
 
   // ── 3 · The main thing ─────────────────────────────────────────────────
   // The davening times and the items, as their own boxes or in one of the
@@ -531,24 +528,28 @@ export default function ListingView({ item, category, color, place = null, upvot
   }
 
   // A field that's a box of its own elsewhere, drawn in another box as it
-  // is there (the user, Nov 10: "Let's say same for now").
+  // is there (the user, Nov 10: "Let's say same for now"). A Status, its
+  // line, when this listing has one (board F8); a Map has no row.
   const bigOf = (f: CategoryField): ReactNode | null =>
-    f.type === 'minyanim'
+    f.type === 'eruvStatus'
+      ? readEruvStatus(item[f.key]) ? <EruvStatusIn itemId={item.id} /> : null
+      : f.type === 'minyanim'
       ? isMinyanim(item[f.key]) && (item[f.key] as unknown[]).length > 0 ? daveningOf(f) : null
       : f.key === itemsF?.key
         ? itemsBox
         : f.key === lead?.text?.key || (lead && !lead.text && f.key === lead.field.key)
           ? <Card title={lead.title}>{leadBody}</Card>
           : null
-  const isBig = (f: CategoryField) => f.type === 'minyanim' || f.type === 'contacts' || !!f.caveat || f.key === itemsF?.key || f.key === lead?.text?.key || f.key === lead?.field.key
+  const isBig = (f: CategoryField) => f.type === 'eruvStatus' || f.type === 'mapLine' || f.type === 'minyanim' || f.type === 'contacts' || !!f.caveat || f.key === itemsF?.key || f.key === lead?.text?.key || f.key === lead?.field.key
   // Those put in Contact or About: drawn there, under their names.
   const bigIn = (where: 'contact' | 'about') =>
     category.detailFields
       .filter((f) => fixedPlace(f.key) === where && isBig(f) && f.renderAs !== 'hidden')
       .flatMap((f) => {
         const big = bigOf(f)
-        // A box drawn in this one names itself (Card, inside one).
-        if (big) return [{ f, node: <InBoxProvider value={{ title: '' }}>{big}</InBoxProvider>, named: true }]
+        // A box drawn in this one names itself (Card, inside one); a
+        // Status is a line, under its name as a row is.
+        if (big) return [{ f, node: <InBoxProvider value={{ title: '' }}>{big}</InBoxProvider>, named: f.type !== 'eruvStatus' }]
         return hasValue(f, item[f.key]) ? [{ f, node: <BoxField field={f} item={item} />, named: false }] : []
       })
   const bigShown = (where: 'contact' | 'about') =>
@@ -564,6 +565,15 @@ export default function ListingView({ item, category, color, place = null, upvot
   // The admin's boxes, and lists of contacts in none (listingBoxes). Each
   // dated on its own.
   const placed = new Set([...boxesOf(category).flatMap((b) => b.fields.map((f) => f.key)), ...(named?.fields.map((f) => f.key) ?? []), ...(shabbosFieldsOf(category) ?? []).map((f) => f.key)])
+  // A Status field in no box (an eruv's, board S1, Nov 30): first, right
+  // under the name, whether it's up being what the listing is for. Put in
+  // a box, it's drawn there; a listing with no status shows none (board
+  // F8: a shul given the field by mistake looks as it did).
+  const statusField = category.detailFields.find((f) => f.type === 'eruvStatus' && f.renderAs !== 'hidden' && !placed.has(f.key) && !fixedPlace(f.key))
+  const statusBox =
+    statusField && readEruvStatus(item[statusField.key]) ? (
+      <EruvStatusBox itemId={item.id} onEdit={editBox ? () => editBox({ title: statusField.label, fields: [statusField] }) : undefined} />
+    ) : null
   const boxDefs = listingBoxes(item, category)
   const boxes = boxDefs.map((b) => {
     const key = b.key

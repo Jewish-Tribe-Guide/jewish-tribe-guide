@@ -56,8 +56,8 @@ function tuesday(): MinyanSchedule {
   } as unknown as MinyanSchedule
 }
 
-function show(feedbackEnabled = true) {
-  renderWithProviders(<BrowseAll communitySlug="philly" listings={listings} schedule={tuesday()} zmanim={null} timezone="America/New_York" coords={null} center={centre} />, {
+function show(feedbackEnabled = true, more: ReturnType<typeof makeListing>[] = []) {
+  renderWithProviders(<BrowseAll communitySlug="philly" listings={[...listings, ...more]} schedule={tuesday()} zmanim={null} timezone="America/New_York" coords={null} center={centre} />, {
     content: { categories, homeSections: sections, settings: { ...SITE_SETTINGS_DEFAULTS, feedbackEnabled } },
   })
 }
@@ -67,15 +67,6 @@ afterEach(() => {
   clearEruvStatuses()
   vi.unstubAllGlobals()
 })
-
-// /api/eruv, answered with this many eruvim.
-function eruvim(n: number) {
-  vi.stubGlobal('fetch', (url: string) =>
-    String(url).startsWith('/api/eruv')
-      ? Promise.resolve(new Response(JSON.stringify({ ok: true, available: true, timezone: 'America/New_York', candles: null, eruvim: Array.from({ length: n }, (_, i) => ({ id: `e${i}`, name: `Eruv ${i}` })) })))
-      : Promise.reject(new Error(`unexpected fetch ${url}`)),
-  )
-}
 
 describe('the Browse tab', () => {
   it('every category in the admin’s groups and order, each to its page', () => {
@@ -98,10 +89,10 @@ describe('the Browse tab', () => {
   })
 
   // Oct 15: "the Eruv category should show the number of eruvs like the
-  // other categories show the number of listings."
+  // other categories show the number of listings." Since Nov 30 its eruvs
+  // are its listings, counted as any page's (board F8).
   it('the Eruv page’s row counts its eruvim, as a category’s counts its listings', async () => {
-    eruvim(3)
-    show()
+    show(true, [0, 1, 2].map((i) => makeListing({ id: `e${i}`, name: `Eruv ${i}`, category: 'eruv-information' })))
     const eruvRow = within(screen.getByTestId('browse-group-Jewish Institutions')).getAllByRole('link')[1]
     await waitFor(() => expect(eruvRow).toHaveTextContent(/^Eruv Information3$/))
   })

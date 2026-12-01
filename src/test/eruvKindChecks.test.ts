@@ -16,8 +16,9 @@ import { describe, expect, it } from 'vitest'
 //
 // Counts are per file: a second check added beside an allowed one fails
 // too. A file that no longer has its checks fails as well, so the list
-// shrinks as the plumbing goes (the home cards, AddEruv). The category
-// editor's went Nov 30: the Eruv page is edited as every page is.
+// shrinks as the plumbing goes (AddEruv). The category editor's went Nov
+// 30, the Eruv page edited as every page is, and the home cards' counts
+// with board F8: the Eruv card counts its page's listings, as any card.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SRC = join(process.cwd(), 'src')
@@ -43,9 +44,6 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/components/admin/DeletePage.tsx': [1, 'deleting the page says which eruvim and watches go with it'],
   // The home page's cards and answers: "is the eruv up?" asked of the whole
   // community, not a category screen.
-  'src/components/Landing.tsx': [1, 'home: the Eruv card’s count'],
-  'src/components/home/BrowseAll.tsx': [1, 'home: the Eruv card’s count'],
-  'src/components/home/sections.tsx': [1, 'home: the Eruv card’s count'],
   'src/components/home/ShabbatTimesCard.tsx': [1, 'home: the eruv line on the Shabbos card'],
   'src/components/home/PinnedPlaces.tsx': [4, 'a saved eruv, by the status service’s id'],
   'src/app/[community]/you/YouScreen.tsx': [3, 'a saved eruv, by the status service’s id'],

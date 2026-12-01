@@ -167,6 +167,25 @@ describe('eruvs are the listings of a page with a status or map field', () => {
     expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })
   })
 
+  // Board F8 (Nov 30): Status and Map are fields any page can have, and
+  // only the listings they're filled in for are eruvs. The Eruv page (no
+  // addresses) holds eruvs whatever is filled in.
+  it('a page of places with a Status field: only the listings with one are eruvs', async () => {
+    db.category = [
+      { ...page, has_address: false },
+      { community_id: 'philly', id: 'shuls', kind: 'listing', has_address: true, fields: [{ key: 'st', label: 'Status', type: 'eruvStatus' }] },
+    ]
+    db.resource = [
+      centerCity(),
+      { id: 'elkins', community_id: 'philly', category: 'eruv-information', name: 'Elkins Park Eruv', status: 'approved', details: {} },
+      { id: 'shul-a', community_id: 'philly', category: 'shuls', name: 'A shul', status: 'approved', details: { st: { page: 'https://a.example/eruv' } } },
+      { id: 'shul-b', community_id: 'philly', category: 'shuls', name: 'B shul', status: 'approved', details: { st: {} } },
+      { id: 'shul-c', community_id: 'philly', category: 'shuls', name: 'C shul', status: 'approved', details: {} },
+    ]
+    expect((await listEruvim('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv', 'Elkins Park Eruv'])
+    expect((await listEruvimForAdmin('philly')).eruvim.map((e) => e.name)).toEqual(['A shul', 'Center City Eruv', 'Elkins Park Eruv'])
+  })
+
   it('a community with no such page has none, and says so', async () => {
     db.category = db.category.filter((c) => c.kind !== 'eruv')
     expect(await listEruvim('philly')).toEqual({ eruvim: [], available: false })

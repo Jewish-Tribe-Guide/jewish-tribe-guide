@@ -28,7 +28,20 @@ test('the Eruv page’s editor has a Photo, every page’s boxes and every kind 
   await visible(page, page.getByRole('button', { name: 'Add a field to Contact' })).click()
   await visible(page, page.getByRole('searchbox', { name: 'Search fields' })).fill('Davening')
   await expect(visible(page, page.getByRole('button', { name: /^Davening Times/ })).first()).toBeVisible()
-  await visible(page, page.getByRole('searchbox', { name: 'Search fields' })).fill('')
+  // (Its own Status isn't offered again: a page's picker leaves out what
+  // the page has. A page without one is, below.)
   await visible(page, page.getByRole('button', { name: 'Make your own field' })).click()
   await expect(visible(page, page.getByRole('button', { name: /^A list of items/ }))).toBeVisible()
+})
+
+// Board F8 (Nov 30): a page of places is offered Status and Map in its
+// boxes too, with no warning, as any field.
+test('a page of places is offered Status and Map in any box', async ({ page }) => {
+  await openAdmin(page, `/${TEST_COMMUNITY}/admin/categories/cat:synagogue`)
+  await visible(page, page.getByRole('button', { name: 'Add a field to Contact' })).click()
+  const search = visible(page, page.getByRole('searchbox', { name: 'Search fields' }))
+  await search.fill('Status')
+  await expect(visible(page, page.getByRole('button', { name: /^Status/ })).first()).toBeVisible()
+  await search.fill('Map')
+  await expect(visible(page, page.getByRole('button', { name: /^Map/ })).first()).toBeVisible()
 })
