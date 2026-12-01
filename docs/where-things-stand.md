@@ -311,6 +311,11 @@ old number can still be looked up. When an item is done, move it to
        Eruv fields call it Boundary; Where it goes stays its own text
        field. Philly's saved Eruv page still names it "Map" on dev and
        live (an admin's rename, or a data fix with the user's go-ahead).
+       The config's `features.eruv` and `features.zmanim` went too (Dec
+       1): nothing read them, and `configFeaturesRead.test.ts` fails on
+       a flag with no reader. The starter pack still names the Eruv page
+       by Philly's id, as it does every page in the pack (by design: it
+       copies the default community's pages), so that isn't an eruv rule.
        Left: H1/H2.
     3. **Refuah reads a section saved on the field**, not five fixed
        field keys (`FIELD_FOR_TYPE`, `refuahWatch.ts`), so a new contacts

@@ -8,8 +8,8 @@
 //    drives the browser chrome, the PWA manifest, and the Tailwind `primary`
 //    utilities (injected as --color-primary in src/app/layout.tsx). The value
 //    in globals.css is only a build-time fallback.
-//  • Eruvim are in the eruv table, edited from the admin. Hospitals are
-//    listings, like every other place.
+//  • Eruvs and hospitals are listings, like every other place, and the
+//    Eruv and Candle Lighting pages are rows an admin turns on and off.
 //  • Initial listings — the seed arrays in src/data/resources, loaded into
 //    the database once by scripts/seed.mjs. Replace with your own content.
 //  • Logo — the StarOfDavid mark in src/components/icons.tsx, and the browser
@@ -66,10 +66,6 @@ export const community = {
    *  managed in the DB, not here — these flags cover the community-specific
    *  cards only.) Everything defaults on, matching this deployment. */
   features: {
-    /** "Eruv Information" card + page. */
-    eruv: true,
-    /** "Zmanim & Shabbos" (candle-lighting / davening times) card + page. */
-    zmanim: true,
     /** "Patient & Family Support" request flow. */
     patientSupport: true,
     /** "Volunteer for Patients" flow. */
