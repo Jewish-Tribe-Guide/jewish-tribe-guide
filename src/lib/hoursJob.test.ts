@@ -152,7 +152,7 @@ describe('the kinds of place whose own websites are read', () => {
     { id: 'cemetery', hasPhone: false, detailFields: [] },
     { id: 'synagogue', hasPhone: true, detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] },
     { id: 'mikvah', hasPhone: true, detailFields: [hours, { key: 'women_s_hours', label: 'Women’s Hours', type: 'hours' }] },
-    { id: 'hospital', hasPhone: true, detailFields: [hours] },
+    { id: 'hospital', hasPhone: true, detailFields: [hours, { key: 'liaisons', type: 'contacts', label: 'Liaisons' } as const] },
     { id: 'zmanim', kind: 'zmanim', hasPhone: true, detailFields: [] },
   ].map((c) => ({ kind: 'listing', ...c })) as Pick<CategoryConfig, 'id' | 'kind' | 'hasPhone' | 'detailFields'>[]
 

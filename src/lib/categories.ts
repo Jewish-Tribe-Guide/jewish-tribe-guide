@@ -245,11 +245,14 @@ export type CategoryField = {
   /** For `type: 'contacts'`: each entry also says where it's from ("From
    *  Monsey"), for a hospital's rides, which families arrange from home. */
   entryFrom?: boolean
-  /** For `type: 'select'`: what the information is, when the site acts on
-   *  it. `hechsher`: who supervises a place, which the kosher watch checks
-   *  on any page that has it (tracker 111). Comes with the ready-made
-   *  field, so a page that adds it is watched, whatever it's called. */
-  holds?: 'hechsher'
+  /** What the information is, when the site acts on it (tracker 111), so a
+   *  page that has the field gets the behaviour, whatever it's called.
+   *  - `hechsher` (a Choice field): who supervises a place, which the kosher
+   *    watch checks. Comes with the ready-made Kosher Certification.
+   *  - `bikurCholim` (a Contacts field): one of a hospital's bikur cholim
+   *    sections (liaisons, a pantry, rides), which a bikur cholim agency like
+   *    Refuah fills. A page with one is a hospital page. */
+  holds?: 'hechsher' | 'bikurCholim'
   /** Shown on a listing only from Rosh Hashanah to the end of Sukkos (a
    *  hospital's sukkah), worked out from the Hebrew date (sukkosWindow.ts). Still
    *  edited, searched and shown to a moderator all year. */
@@ -508,6 +511,27 @@ export function isHechsherField(f: Pick<CategoryField, 'key' | 'type' | 'holds'>
  *  with one, by the field, never by the page's kind or name (tracker 111). */
 export function hechsherFieldOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField | null {
   return (c.detailFields ?? []).find(isHechsherField) ?? null
+}
+
+/** Philly's hospital sections, set up on Refuah's (Oct 6), before `holds`:
+ *  known by their keys until migration 128 has run everywhere. */
+const BIKUR_CHOLIM_KEYS = new Set(['liaisons', 'pantry', 'food_packages', 'accommodations', 'transportation', 'miscellaneous'])
+
+/** Whether a field holds one of a hospital's bikur cholim sections. */
+export function isBikurCholimField(f: Pick<CategoryField, 'key' | 'type' | 'holds'>): boolean {
+  return f.type === 'contacts' && (f.holds === 'bikurCholim' || (f.holds === undefined && BIKUR_CHOLIM_KEYS.has(f.key)))
+}
+
+/** A page's bikur cholim sections: a page with any is a hospital page, which
+ *  Refuah fills and a form's "which hospital" lists, by the fields, never by
+ *  the page's kind or name (tracker 111). */
+export function bikurCholimFieldsOf(c: Pick<CategoryConfig, 'detailFields'>): CategoryField[] {
+  return (c.detailFields ?? []).filter(isBikurCholimField)
+}
+
+/** Whether a page is a hospital page: it has a bikur cholim section. */
+export function hasBikurCholim(c: Pick<CategoryConfig, 'detailFields'>): boolean {
+  return bikurCholimFieldsOf(c).length > 0
 }
 
 /** A page's Status field (an eruv's up or down), which its rows answer with. */

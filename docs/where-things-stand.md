@@ -480,7 +480,7 @@ old number can still be looked up. When an item is done, move it to
     some things, and a page made from scratch is always Plain, so a
     self-made restaurant page gets no kosher watch, no "restaurant"
     search words and no "+ Add" Google match. `placeKindReaders.test.ts`
-    lists every reader left (22 files) and fails on a new one. The plan:
+    lists every reader left (14 files since step 4) and fails on a new one. The plan:
     - **A behaviour comes with a field type**, never a kind or a name.
       Week emails follow a Minyanim or Status field (step 2 built,
       Dec 1: a place's listing in Places offers the email address by
@@ -506,6 +506,20 @@ old number can still be looked up. When an item is done, move it to
       database). Once it has run on live, drop
       that key fallback. New places from the kosher lists still go to
       the `restaurant` page (the To do item below).
+      **Step 4 built** (Dec 1): a bikur cholim section is a Contacts
+      field marked `holds: "bikurCholim"` (a marker, not a new field
+      type: each section is still a list of contacts). A page with one is
+      a hospitals page (`hasBikurCholim`): Refuah's watch and its morning
+      match, the volunteer form's hospitals, the hours and site jobs'
+      skip, the Hospitals row in Places and What's tracked all follow it,
+      and Refuah fills only the marked sections. Which Refuah section
+      goes in which field is still by key (`refuahWatch.ts`), as before.
+      **Migration 128**
+      (`supabase/migrations/20240101000128_bikur_cholim_fields.sql`)
+      marks Philly's six sections; until it runs, the code knows them by
+      their keys (`liaisons`, `pantry`, …), so either order works. Not
+      run anywhere yet (safe twice locally). Drop that key fallback once
+      it has run on live.
     - **Watch on/off moves onto the field, per page** ("Watched: Keystone,
       Mekor" with a switch on Groceries' Hechsher), not only the whole
       watch per community (`jobOff.ts` today).

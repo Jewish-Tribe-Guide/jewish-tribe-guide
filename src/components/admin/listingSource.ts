@@ -1,5 +1,5 @@
 import { isEruv } from '@/lib/eruv'
-import type { CategoryConfig } from '@/lib/categories'
+import { isBikurCholimField, type CategoryConfig } from '@/lib/categories'
 import type { EditorRow } from '@/lib/editorRows'
 import { contactFields } from '@/lib/contactRead'
 import type { CheckedField } from '@/lib/googleJob'
@@ -9,7 +9,6 @@ import type { NightKindId } from '@/lib/jobRuns'
 import { isKosherJobCategory } from '@/lib/kosherJob'
 import { jobPageReads } from '@/lib/listingPageWatch'
 import { keepsMenuLink } from '@/lib/menuLink'
-import { kindOf } from '@/lib/placeKinds'
 import type { AddSource, Again, Change, Foot, Opened, ReadStep, Stop } from './openedPlaceBoxes'
 import { openedPlace } from './openedPlaceBoxes'
 import { websiteWatchOf } from '@/lib/eruvJob'
@@ -306,7 +305,7 @@ export function listingSources(id: string, jobs: Jobs, now: number, category: Ca
     if (row.kind === 'items') return itemWording(row.fields[0]).noun === 'dish' ? dishesRow() : null
     if (row.kind === 'contact') return row.part === 'phone' ? keptField('phone') : null
     if (row.fields.some((f) => f.key === 'kosherCert')) return kosherRow()
-    if (row.fields.some((f) => f.type === 'contacts')) return kindOf(category) === 'hospitals' ? hospitalRow(row) : null
+    if (row.fields.some((f) => f.type === 'contacts')) return row.fields.some(isBikurCholimField) ? hospitalRow(row) : null
     if (row.fields.some((f) => f.type === 'hours')) return reads?.kind === 'hours' ? pagesRow('hours', null) : keptField('hours')
     // An eruv's Status and Map, and its website (read for its news), are
     // the Eruvs job's (tracker 110: an eruv opens on this screen too).

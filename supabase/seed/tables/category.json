@@ -410,6 +410,7 @@
    {
     "key": "liaisons",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Liaisons",
     "renderAs": "row",
     "filterable": false
@@ -417,6 +418,7 @@
    {
     "key": "pantry",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Pantry",
     "renderAs": "row",
     "filterable": false
@@ -424,6 +426,7 @@
    {
     "key": "food_packages",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Food packages",
     "renderAs": "row",
     "filterable": false
@@ -431,6 +434,7 @@
    {
     "key": "accommodations",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Accommodations",
     "renderAs": "row",
     "filterable": false
@@ -438,6 +442,7 @@
    {
     "key": "transportation",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Transportation",
     "renderAs": "row",
     "entryFrom": true,
@@ -446,6 +451,7 @@
    {
     "key": "miscellaneous",
     "type": "contacts",
+    "holds": "bikurCholim",
     "label": "Miscellaneous",
     "renderAs": "row",
     "filterable": false

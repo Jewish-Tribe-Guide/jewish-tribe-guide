@@ -2,9 +2,8 @@ import { LISTING_PAGE_FOUND_CREATOR, pageReadsFor } from './listingPageWatch'
 import { MENU_WATCH_CREATOR, normalizeWatchUrl, settles, watchHealth, type Watch } from './watches'
 import type { HoursPage } from './hoursPages'
 import type { JobCounts } from './watchJobs'
-import type { CategoryConfig } from './categories'
+import { hasBikurCholim, type CategoryConfig } from './categories'
 import { contactFields, googleKeeps } from './contactRead'
-import { kindOf } from './placeKinds'
 
 // The hours job (the user, Oct 21): every place in a category with named
 // weekly hours (a mikvah's women's, men's and keilim hours) is read from
@@ -244,7 +243,7 @@ export function homePageReads(category: Pick<CategoryConfig, 'hasPhone' | 'detai
  *  zmanim). */
 export function ownSiteCategories<C extends Pick<CategoryConfig, 'id' | 'kind' | 'hasPhone' | 'detailFields' | 'placeKind'>>(categories: readonly C[]): C[] {
   return categories.filter(
-    (c) => c.kind === 'listing' && kindOf(c) !== 'hospitals' && pageReadsFor(c)?.kind !== 'times' && !hoursJobCategories([c], 'hours').length && homePageReads(c, {}).length > 0,
+    (c) => c.kind === 'listing' && !hasBikurCholim(c) && pageReadsFor(c)?.kind !== 'times' && !hoursJobCategories([c], 'hours').length && homePageReads(c, {}).length > 0,
   )
 }
 

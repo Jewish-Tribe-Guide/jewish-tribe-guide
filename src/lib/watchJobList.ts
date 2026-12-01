@@ -1,11 +1,10 @@
 import type { CategoryConfig } from './categories'
 import { dayInTimezone } from './isoDay'
-import { isCategorySyncEligible, statusPages } from './categories'
+import { hasBikurCholim, isCategorySyncEligible, statusPages } from './categories'
 import { hoursJobCategories, ownSiteCategories } from './hoursJob'
 import type { NightKindId } from './jobRuns'
 import { isKosherJobCategory } from './kosherJob'
 import { NIGHT_KINDS, type NightKindView } from './nightKinds'
-import { kindOf } from './placeKinds'
 
 // ── Which jobs a community sees (the user, Oct 31) ──────────────────────────
 // One Watches page, for a new admin and an old one alike. A job with
@@ -42,7 +41,7 @@ export function hasPlacesFor(id: NightKindId, categories: readonly Cat[]): boole
     case 'menus':
       return places.some(isKosherJobCategory)
     case 'hospitals':
-      return places.some((c) => kindOf(c) === 'hospitals')
+      return places.some(hasBikurCholim)
     case 'eruvs':
       return statusPages(live).length > 0
     case 'sites':

@@ -41,14 +41,6 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/components/TellUsSheet.tsx': [2, '“+ Add” starts a Google place in a page of its kind: '.concat(PHASE_OUT)],
   'src/lib/ask.ts': [1, 'a question’s “restaurants” finds Food pages: '.concat(PHASE_OUT)],
   'src/lib/questionReader.ts': [1, PHASE_OUT],
-  'src/app/api/admin/watches/hospitals/route.ts': [1, 'Refuah: a Bikur cholim field (111)'],
-  'src/components/admin/addSources.ts': [1, 'Refuah: a Bikur cholim field (111)'],
-  'src/components/admin/listingSource.ts': [1, 'Refuah: a Bikur cholim field (111)'],
-  'src/lib/fieldCoverage.ts': [1, 'Refuah: a Bikur cholim field (111)'],
-  'src/lib/hospitalChoices.ts': [2, 'Refuah: a Bikur cholim field (111)'],
-  'src/lib/hoursJob.ts': [1, 'skips hospitals, Refuah’s: a Bikur cholim field (111)'],
-  'src/lib/refuahMatchRun.ts': [2, 'Refuah: a Bikur cholim field (111)'],
-  'src/lib/watchJobList.ts': [1, 'Refuah: a Bikur cholim field (111)'],
 }
 
 function sourceFiles(dir: string): string[] {

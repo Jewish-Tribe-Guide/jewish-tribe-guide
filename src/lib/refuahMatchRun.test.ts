@@ -44,17 +44,17 @@ const refuah = (value: unknown, status = 'success') => vi.fn(async () => new Res
 beforeEach(() => {
   vi.clearAllMocks()
   m.rows = [row('pa', 'philly', { lat: 39.9451, lng: -75.1556 })]
-  m.categories = [{ id: 'hospital', community_id: 'philly', place_kind: 'hospitals' }]
+  m.categories = [{ id: 'hospital', community_id: 'philly', fields: [{ key: 'liaisons', type: 'contacts', label: 'Liaisons' }] }]
   m.listWatches.mockResolvedValue({ watches: [], available: true })
   m.addWatch.mockImplementation(async () => ({ id: 'new' }))
 })
 
 describe('syncRefuahWatches', () => {
   // Item 68 (Nov 22): by the category's kind, not its address.
-  it('finds a community’s hospitals on a hospitals page at any address, and only there', async () => {
+  it('finds a community’s hospitals on a page with a bikur cholim section, at any address, and only there', async () => {
     m.categories = [
-      { id: 'medical', community_id: 'ues', place_kind: 'hospitals' },
-      { id: 'medical', community_id: 'philly', place_kind: 'plain' },
+      { id: 'medical', community_id: 'ues', fields: [{ key: 'liaisons', type: 'contacts', label: 'Liaisons' }] },
+      { id: 'medical', community_id: 'philly', fields: [] },
     ]
     m.rows = [{ ...row('ms', 'ues', { lat: 39.9451, lng: -75.1556 }), category: 'medical' }, { ...row('clinic', 'philly', { lat: 39.9451, lng: -75.1556 }), category: 'medical' }]
     expect(await syncRefuahWatches(refuah([PA]))).toEqual([{ community: 'ues', added: 1, removed: 0 }])
