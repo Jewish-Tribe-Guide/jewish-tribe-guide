@@ -686,6 +686,16 @@ old number can still be looked up. When an item is done, move it to
     line under each row's name, a short form of the field screen's
     "Watched:" (which keeps its word), and Hotline and Email alerts gain
     a "Watched:" line they lack today. H1/H2 and H4 stay to compare.
+    H5 (Dec 1, the user: "these are sources, not values"): a field holds
+    what it says, and where it's read from is a source of the place.
+    Today an eruv's Status and Boundary fields hold the status page,
+    email and map, and what was read sits in hidden state, so Places
+    shows the domain as their value. Drawn: those move to the place's
+    source rows (`watch`, like a shul's schedule page), the fields hold
+    Up or Down and the line, Places rows show the answer, and Status
+    opened gets the shul's source line (Read now, Change) with a
+    visitor's word inside it. Shuls stay as they are; adding an eruv
+    stays source-first (H3). Needs a migration on dev then live.
     Drawn only, waiting on the user's OK.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
