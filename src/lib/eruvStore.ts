@@ -86,6 +86,8 @@ export type AdminEruv = Eruv & {
   rawLine: EruvLineFile | null
   lineReadAt: string | null
   lineError: string | null
+  /** When its map last changed, as read (board H5: "Changed Nov 28"). */
+  lineSince?: string | null
   lineLeaveOut: string[]
   lineHidePoints: boolean
   /** Left-out names its map no longer has, as last told to the admins. */
@@ -247,6 +249,7 @@ function fromAdminListing(f: Found): AdminEruv {
     rawLine: lRead.file ?? null,
     lineReadAt: lRead.readAt ?? null,
     lineError: lRead.error ?? null,
+    lineSince: lRead.since ?? null,
     lineLeaveOut: map?.leaveOut ?? [],
     lineHidePoints: !!map?.hidePoints,
     lineMissing: lRead.missing ?? [],

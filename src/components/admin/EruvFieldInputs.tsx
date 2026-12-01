@@ -7,6 +7,8 @@ import { statusPill } from '@/lib/eruvJob'
 import type { AdminEruv } from '@/lib/eruvStore'
 import { partNames } from '@/lib/eruvLine'
 import { readEruvStatus, readMapLine } from '@/lib/eruvFieldTypes'
+import type { CategoryField } from '@/lib/categories'
+import type { EruvTone } from '@/lib/eruv'
 import { shortDay } from '@/lib/todo'
 import { editorFieldLabel } from '@/components/resources/editorParts'
 
@@ -16,6 +18,31 @@ import { editorFieldLabel } from '@/components/resources/editorParts'
 // (its Change reads the new page at once); what's here is what an admin
 // sets about it, saved with Update the listing (adminEruvStatus,
 // adminMapLine).
+
+const DOT: Record<EruvTone, string> = { green: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-red-500', grey: 'bg-slate-400' }
+
+/** A closed row on Places says what its source gave, not where it's from
+ *  (board H5, Dec 1): Status as visitors see it ("Up"), Boundary "On the
+ *  map" and when it last changed. Where from is the row's source line.
+ *  Undefined for any other row, or before anything was read. */
+export function eruvRowValue(fields: readonly CategoryField[], eruv: AdminEruv | undefined, now: number, timezone: string): ReactNode | undefined {
+  if (!eruv || fields.length !== 1) return undefined
+  const f = fields[0]
+  if (f.type === 'eruvStatus' && (eruv.statusUrl || eruv.statusEmail)) {
+    const pill = statusPill(eruv, new Date(now), timezone)
+    return (
+      <span className="inline-flex items-center gap-1.5" data-testid="row-value">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[pill.tone]}`} />
+        {pill.text}
+      </span>
+    )
+  }
+  if (f.type === 'mapLine' && eruv.lineUrl) {
+    if (!eruv.rawLine) return <span data-testid="row-value">{eruv.lineError ? 'Couldn’t read its map' : 'Not read yet'}</span>
+    return <span data-testid="row-value">{eruv.lineSince ? `On the map · Changed ${shortDay(eruv.lineSince)}` : 'On the map'}</span>
+  }
+  return undefined
+}
 
 const CLEAR = 'cursor-pointer text-[0.8125rem] font-semibold text-primary hover:underline'
 

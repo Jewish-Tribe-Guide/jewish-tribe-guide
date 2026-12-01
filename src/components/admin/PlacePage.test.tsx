@@ -828,6 +828,9 @@ describe('an eruv', () => {
     expect(screen.queryByRole('region', { name: 'Read from' })).toBeNull()
     const status = await screen.findByTestId('editor-row-field:eruvStatus')
     expect(within(status).getByTestId('row-job')).toHaveAttribute('data-job', 'Website')
+    // Board H5: the answer, not the page's address.
+    expect(within(status).getByTestId('row-value')).toHaveTextContent('Up')
+    expect(status).not.toHaveTextContent('lowermerioneruv.org')
     await user.click(status)
     expect(screen.getByTestId('row-source')).toHaveTextContent(`from its status page · last ${day(at)}`)
     expect(screen.getByTestId('editor-open-field:eruvStatus')).not.toHaveTextContent('Sign up')

@@ -159,6 +159,11 @@ describe('what a row says', () => {
   it('the certificate link by what it is, not a file’s address', () => {
     expect(rowSummary(facts, values({ kosherCert: 'IKC', k: 'https://x1.blob.vercel-storage.com/cert.pdf' }), timeText)).toBe('IKC · Certification · Everything here is kosher')
   })
+  // Board H6 (Dec 1): any other link by where it goes, not its field's name.
+  it('a link by its site', () => {
+    const alerts = { id: 'field:alerts', title: 'Email alerts', kind: 'fields' as const, fields: [{ key: 'alerts', label: 'Email alerts', type: 'url' as const }] }
+    expect(rowSummary(alerts, values({ alerts: 'https://groups.google.com/g/riverdale-eruv' }), timeText)).toBe('groups.google.com')
+  })
   it('hours as a short line', () => {
     const hours = editorRows(FOOD, {}).find((r) => r.id === 'hours')!
     const week = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '09:00', close: '19:00' }]))
