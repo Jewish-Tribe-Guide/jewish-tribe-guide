@@ -160,7 +160,7 @@ test('an eruv in Places: a row', async ({ page }) => {
   await page.getByRole('button', { name: `Open ${eruvName}`, exact: true }).click()
   await walk(page, [
     { shows: page.getByTestId('editor-row-field:eruvStatus') },
-    { shows: page.getByRole('checkbox', { name: 'Its page dates each week’s post' }), open: () => page.getByTestId('editor-row-field:eruvStatus').click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
+    { shows: page.getByTestId('editor-open-field:eruvStatus'), open: () => page.getByTestId('editor-row-field:eruvStatus').click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
   ])
   await expect(page).toHaveURL(new RegExp(`\\?place=${eruvId}$`))
 })
