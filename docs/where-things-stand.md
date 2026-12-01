@@ -696,6 +696,15 @@ old number can still be looked up. When an item is done, move it to
     opened gets the shul's source line (Read now, Change) with a
     visitor's word inside it. Shuls stay as they are; adding an eruv
     stays source-first (H3). Needs a migration on dev then live.
+    H6 (Dec 1, the user's corrections to H5): an admin's add goes live,
+    so it reads the site first (H3's Find it); a visitor's waits for an
+    admin, so they give a name and website and Send, and the queue reads
+    it. The queue card shows Status as read and the map drawn (today it
+    shows the map file's address, so an admin approves a line unseen),
+    an edit's map before and after, and "not found" with a paste box.
+    Status opened loses "Its page dates each week's post" (worked out
+    from the post) and keeps Remove Status (every row has one). A link
+    row shows its address, not the field's name ("Email alerts").
     Drawn only, waiting on the user's OK.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
