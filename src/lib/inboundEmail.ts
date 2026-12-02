@@ -11,6 +11,9 @@
 // - from an eruv's sender: read for up or down, live at once (eruvEmailRun);
 // - from a watched shul newsletter: read and filed for an admin
 //   (newsletterRun);
+// - any other newsletter or list (Dec 2): dropped. The admins see only
+//   what a watched one files, as To do (the user: "why do I need to see
+//   that JCOR has a channukah party?"); add it on Watches to have it read;
 // - anything else (a visitor answering "Just reply to this email", a
 //   shul's office writing in): forwarded to the community's admins, with
 //   Reply-To the sender, so the admin's Reply answers them.
@@ -95,6 +98,16 @@ export function isAutomatic(headers: Record<string, string> | null | undefined, 
   const precedence = headerOf(headers, 'precedence')?.trim().toLowerCase()
   if (precedence === 'junk' || precedence === 'auto_reply') return true
   return /^(mailer-daemon|postmaster)@/i.test(senderAddress(from) ?? '')
+}
+
+/** A newsletter or a list's post: it says so in its List- headers
+ *  (RFC 2369/2919, and the List-Unsubscribe every bulk sender must set).
+ *  Never forwarded: one the guide watches is read for To do, and the rest
+ *  are no admin's business (Dec 2). A list's "confirm your address" is
+ *  sent by the list's service, not through the list, so it usually has
+ *  none and still reaches an admin. */
+export function isNewsletterMail(headers: Record<string, string> | null | undefined): boolean {
+  return ['list-id', 'list-post', 'list-unsubscribe'].some((h) => headerOf(headers, h)?.trim())
 }
 
 /** The words of an email: its text part, or its HTML with the tags off. */

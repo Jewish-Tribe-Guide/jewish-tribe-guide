@@ -4,7 +4,7 @@ import { listCommunities } from '@/lib/communityStore'
 import { receiveEruvEmail } from '@/lib/eruvEmailRun'
 import { receiveNewsletter } from '@/lib/newsletterRun'
 import { sendForwardedEmail } from '@/lib/email'
-import { communityOfRecipients, inboundDomain, isAutomatic, toNewsletterEmail } from '@/lib/inboundEmail'
+import { communityOfRecipients, inboundDomain, isAutomatic, isNewsletterMail, toNewsletterEmail } from '@/lib/inboundEmail'
 import { attachmentOf } from '@/lib/receivedEmail'
 
 // POST /api/inbound/email — Resend's `email.received` webhook (tracker 100).
@@ -87,6 +87,8 @@ export async function POST(request: Request) {
     if (newsletter.status !== 'unknown' && newsletter.status !== 'not_newsletter') return Response.json({ ok: true, ...newsletter })
 
     if (isAutomatic(received.headers, received.from)) return Response.json({ ok: true, status: 'automatic' })
+    // A newsletter or list the guide doesn't watch: no admin's business.
+    if (isNewsletterMail(received.headers)) return Response.json({ ok: true, status: 'newsletter' })
     await sendForwardedEmail(community.slug, {
       emailId: data.email_id,
       from: email.from,

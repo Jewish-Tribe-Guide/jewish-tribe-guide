@@ -7,8 +7,8 @@
 // Watches tab with the shul it's from, so the AI is never left to guess
 // which shul an email is from. Each email to the community's address
 // arrives at /api/inbound/email (tracker 100); one from a sender the guide
-// doesn't have is never added as a newsletter, and is forwarded to the
-// admins like any other mail. Until Nov 29 a Gmail script in the guide's
+// doesn't have is never added as a newsletter; a list's is dropped (Dec 2:
+// isNewsletterMail), and only a person's is forwarded to the admins. Until Nov 29 a Gmail script in the guide's
 // old inbox sent only the watched senders' emails here.
 //
 // Times go through the shul card's own week reader (shulWeekReading.ts);

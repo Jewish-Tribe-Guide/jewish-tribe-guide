@@ -147,6 +147,14 @@ describe('POST /api/inbound/email', () => {
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
   })
 
+  // Dec 2: JCOR's Chanukah party reached the admins whole.
+  it('forwards no newsletter the guide doesn’t watch', async () => {
+    m.get.mockResolvedValue({ data: received({ from: 'jcor@groups.io', headers: { From: 'JCOR <jcor@groups.io>', 'List-Id': '<jcor-ne-philadelphia.groups.io>', 'List-Unsubscribe': '<mailto:jcor+unsubscribe@groups.io>' } }), error: null })
+    expect(await (await POST(req())).json()).toMatchObject({ status: 'newsletter' })
+    expect(m.receiveNewsletter).toHaveBeenCalled()
+    expect(m.sendForwardedEmail).not.toHaveBeenCalled()
+  })
+
   // Nov 27: the live sending key could only send, so every email stopped here.
   it('reads with its own key, and says when the key can only send', async () => {
     vi.stubEnv('RESEND_RECEIVING_API_KEY', 're_full')

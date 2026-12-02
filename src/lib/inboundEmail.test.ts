@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sentFrom } from './emailAuth'
-import { communityInboundAddress, communityOfRecipients, headerOf, inboundDomain, isAutomatic, listAddress, plainText, readableAttachment, toNewsletterEmail, topHeader, INBOUND_AUTH_SERVERS } from './inboundEmail'
+import { communityInboundAddress, communityOfRecipients, headerOf, inboundDomain, isAutomatic, isNewsletterMail, listAddress, plainText, readableAttachment, toNewsletterEmail, topHeader, INBOUND_AUTH_SERVERS } from './inboundEmail'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -28,6 +28,23 @@ describe('communityOfRecipients', () => {
     expect(communityOfRecipients(['philly@example.org'], domain, slugs)).toBeNull()
     expect(communityOfRecipients(['admin@in.example.org'], domain, slugs)).toBeNull()
     expect(communityOfRecipients(['not an address'], domain, slugs)).toBeNull()
+  })
+})
+
+// Dec 2: a list the guide doesn't watch (JCOR's Chanukah party) reached
+// the admins whole.
+describe('isNewsletterMail: a list or newsletter, never forwarded', () => {
+  it('knows one by its List- headers', () => {
+    expect(isNewsletterMail({ 'List-Id': '<jcor-ne-philadelphia.groups.io>' })).toBe(true)
+    expect(isNewsletterMail({ 'List-Post': '<mailto:JCOR-NE-Philadelphia@groups.io>' })).toBe(true)
+    expect(isNewsletterMail({ 'list-unsubscribe': '<https://news.shul.org/u?x=1>' })).toBe(true)
+  })
+
+  it('lets a person’s email and a list’s confirmation through', () => {
+    expect(isNewsletterMail({ From: 'Dana <dana@gmail.com>' })).toBe(false)
+    expect(isNewsletterMail(null)).toBe(false)
+    expect(isNewsletterMail({ 'Auto-Submitted': 'auto-generated', From: 'Groups.io <noreply@groups.io>' })).toBe(false)
+    expect(isNewsletterMail({ 'List-Id': '  ' })).toBe(false)
   })
 })
 
