@@ -595,9 +595,12 @@ old number can still be looked up. When an item is done, move it to
       field's own (`eruvEmailRun.ts`, `eruvLineRun.ts`).
       **Decided** (Dec 1, the user): Places' Not checked lists every
       field some watch could read but nothing is reading, not every
-      field. Today's list (`fieldCoverage.ts`) is a fixed eight, close to
-      that but missing some (an eruv's Status and Map among them);
-      lining it up with `fieldSources` is not built.
+      field. Built: `placeCoverage` keeps its eight and adds any other
+      filled field with a `fieldSources` row (an eruv's Status, its main
+      thing, and Map; a second phone; a link), and a source a page
+      switched off for a field checks nothing there ("turned off for
+      this page"). An eruv nothing reads now says "Not checked: status"
+      on Places, where it used to say nothing after the colon.
       On the way: the Watches tab's off list is asked only once a
       field's screen opens (`useJobsOff`), and switching Delivery
       Details' WhatsApp group off no longer slides its screen onto the
@@ -866,6 +869,13 @@ old number can still be looked up. When an item is done, move it to
     line under each row's name, a short form of the field screen's
     "Watched:" (which keeps its word), and Hotline and Email alerts gain
     a "Watched:" line they lack today. H1/H2 and H4 stay to compare.
+    **Changed Dec 1** (the user: "a tag that says watch instead of that
+    whole green line"): the line under each row's name is gone. A row a
+    watch keeps current carries a Watched tag beside Filter, and where
+    it's read from is on the field's own screen. No "Not watched" tag:
+    a field that can be watched is, unless someone switched it off on
+    its screen or on the Watches tab, and then it has no tag; whether a
+    given place is read is that listing's business (`FieldBoxes.tsx`).
     H5 (Dec 1, the user: "these are sources, not values"): a field holds
     what it says, and where it's read from is a source of the place.
     Today an eruv's Status and Boundary fields hold the status page,

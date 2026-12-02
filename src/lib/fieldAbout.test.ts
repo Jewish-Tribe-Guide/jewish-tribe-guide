@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { basicField, fieldAbout, keptCurrent, keptCurrentPhone, NOT_CHECKED } from './fieldAbout'
+import { basicField, fieldAbout, keptCurrent, NOT_CHECKED } from './fieldAbout'
 import { readyCopy } from './readyMade'
 import type { CategoryField } from './categories'
 
@@ -137,7 +137,6 @@ describe('keptCurrent: where a field is kept current from, on its row (board H4b
   it('names Google on a page whose places are found there', () => {
     expect(on({ key: 'e', label: 'Website', type: 'url' }, true)).toBe('From Google; otherwise opened every Sunday')
     expect(on({ key: 'h', label: 'Hours', type: 'hours' }, true)).toBe('From Google, or its website if Google has none')
-    expect(keptCurrentPhone({ google: true })).toBe('From Google, or its website if Google has none')
   })
   it('says Not checked for anything nothing reads, a community’s own field included', () => {
     for (const f of [

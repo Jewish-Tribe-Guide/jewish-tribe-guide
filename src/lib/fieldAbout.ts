@@ -224,9 +224,6 @@ function allOn(f: Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<C
   }
 }
 
-/** A page's own phone: Google's when the place is on it, else its website's. */
-export const keptCurrentPhone = ({ google }: { google: boolean }) => (google ? 'From Google, or its website if Google has none' : 'From its website, each night')
-
 /** Whole sentences: who reads it, how often, and what a place needs. */
 function watchedBy(f: CategoryField): string | undefined {
   return sources(f)?.join(' ')

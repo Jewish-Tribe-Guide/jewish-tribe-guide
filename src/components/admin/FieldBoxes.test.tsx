@@ -42,7 +42,7 @@ function show(onChange = vi.fn()) {
 describe('FieldBoxes', () => {
   it('lists a partner with its field, not as a row of its own', () => {
     show()
-    expect(screen.getByRole('button', { name: /^Kosher Certification$/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Kosher Certification, Watched' })).toBeTruthy()
     expect(screen.queryByText('Kosher Certification URL')).toBeNull()
   })
 
@@ -61,20 +61,26 @@ describe('FieldBoxes', () => {
   })
 })
 
-// Board H4b (Dec 1): every row says where it's kept current from, or Not
-// checked, by its kind; the phone and address too.
-describe('where each row is kept current from', () => {
-  it('says it under each field’s name', () => {
+// Board H4b, changed Dec 1 (the user: "a tag that says watch instead of
+// that whole green line"): a row a watch keeps current is tagged Watched,
+// and where from is on the field's own screen. No line under the name.
+const tagsOn = () =>
+  Object.fromEntries(
+    [...document.querySelectorAll('[data-row-name]')].map((n) => [n.textContent, [...n.parentElement!.querySelectorAll('[data-row-tag]')].map((t) => t.textContent)]),
+  )
+describe('a row a watch keeps current is tagged Watched', () => {
+  it('Status, Boundary and the phone are; Where it goes isn’t; no line under the name', () => {
     const eruvFields: CategoryField[] = [
       { key: 'status', type: 'eruvStatus', label: 'Status', renderAs: 'row' },
       { key: 'goes', type: 'textarea', label: 'Where it goes', renderAs: 'row' },
       { key: 'line', type: 'mapLine', label: 'Boundary', renderAs: 'row' },
     ]
-    const p: FieldPage = { fields: eruvFields, hasAddress: false, hasPhone: true }
+    const p: FieldPage = { fields: eruvFields, hasAddress: true, hasPhone: true }
     const ps: ListingParts = { main: { title: 'Details', fields: ['status', 'goes', 'line'] } }
     render(<FieldBoxes page={p} boxes={fieldBoxes(p, ps)} parts={ps} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={() => {}} onShowField={() => {}} onRemoveRow={() => {}} />)
-    const lines = screen.getAllByTestId('kept-current').map((e) => `${e.closest('div')?.querySelector('[data-row-name]')?.textContent}: ${e.textContent}`)
-    expect(lines).toEqual(expect.arrayContaining(['Status: From its status page or its emails', 'Where it goes: Not checked', 'Boundary: From its map, each night', 'Phone: From its website, each night']))
+    expect(tagsOn()).toMatchObject({ Status: ['Watched'], 'Where it goes': [], Boundary: ['Watched'], Phone: ['Watched'], Address: [] })
+    expect(screen.queryByTestId('kept-current')).toBeNull()
+    expect(screen.queryByText(/each night|Not checked/)).toBeNull()
   })
 })
 
@@ -98,15 +104,16 @@ describe('the Status and Boundary boxes', () => {
   })
 })
 
-// Board J2: a row's line names only the sources on for this page.
-describe('a field’s line follows its page’s switches', () => {
-  it('drops a switched-off list, and says Not checked with all off', () => {
+// Board J2: the tag follows the page's switches. A field stays Watched
+// while any of its sources is on, and loses the tag with all of them off.
+describe('a field’s Watched tag follows its page’s switches', () => {
+  it('stays with one list off, and goes with every source off', () => {
     const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select' as const, options: [], watchOff: ['kosher:kcl'] }
     const notes = { key: 'notes', label: 'Opening hours', type: 'hours' as const, watchOff: ['google', 'site'] }
     const p: FieldPage = { fields: [hechsher, notes], hasAddress: true, hasPhone: false }
     const ps: ListingParts = { main: { title: 'Details', fields: ['kosherCert', 'notes'] } }
     render(<FieldBoxes page={p} boxes={fieldBoxes(p, ps)} parts={ps} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={() => {}} onShowField={() => {}} onRemoveRow={() => {}} />)
-    const lines = screen.getAllByTestId('kept-current').map((e) => e.textContent)
-    expect(lines).toEqual(expect.arrayContaining(['From Keystone-K’s and Mekor Habracha’s lists, each night', 'Not checked']))
+    expect(tagsOn()['Kosher Certification']).toContain('Watched')
+    expect(tagsOn()['Opening hours']).not.toContain('Watched')
   })
 })

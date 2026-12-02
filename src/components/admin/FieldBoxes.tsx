@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CategoryField } from '@/lib/categories'
 import { boxOf, boxRenames, fieldItems, ownable, fieldLine, itemKey, orderProblem, readOrder, rowsOfBox, type FieldBox, type FieldItem, type FieldPage } from '@/lib/fieldBoxes'
 import type { ListingParts } from '@/lib/listingParts'
-import { keptCurrent, keptCurrentPhone, NOT_CHECKED } from '@/lib/fieldAbout'
+import { keptCurrent, NOT_CHECKED } from '@/lib/fieldAbout'
 import { pageReads } from '@/lib/fieldSources'
 import { partnerOf } from '@/lib/fieldPartners'
 import { Chevron, GoChevron } from './AdminUI'
@@ -226,7 +226,7 @@ export default function FieldBoxes({
             const name = item.basic === 'address' ? 'Address' : 'Phone'
             // Nothing to set on them: no screen, only the X. The address is
             // never checked; the phone is Google's or its website's.
-            return <Inner row={row} name={name} kept={item.basic === 'address' ? NOT_CHECKED : keptCurrentPhone({ google: page.hasAddress })} onRemove={() => onRemoveRow(item.basic)} />
+            return <Inner row={row} name={name} tags={item.basic === 'phone' ? [WATCHED] : []} onRemove={() => onRemoveRow(item.basic)} />
           }
           const f = byKey.get(item.field)
           // A hechsher's part is switched on the hechsher's own screen: no X.
@@ -235,8 +235,7 @@ export default function FieldBoxes({
             <Inner
               row={part ? still(row) : row}
               name={f?.label || 'New field'}
-              tags={f ? tagsOf(f) : []}
-              kept={f ? keptCurrent(f, { google: page.hasAddress, reads: pageReads({ detailFields: page.fields }) }) : undefined}
+              tags={f ? [...tagsOf(f), ...(keptCurrent(f, { google: page.hasAddress, reads: pageReads({ detailFields: page.fields }) }) === NOT_CHECKED ? [] : [WATCHED])] : []}
               onOpen={() => onShowField(item.field)}
               onRemove={part ? undefined : () => onRemoveRow({ field: item.field })}
             />
@@ -261,10 +260,14 @@ function partnersAfter(all: readonly FieldItem[], fields: readonly CategoryField
   return out
 }
 
-/** A field's tags on its row (E1b): Filter, Under the name. Under its name,
- *  only where it's kept current from (board H4b, Dec 1), never a
- *  description (the user, Nov 10: "I don't think we need those
- *  descriptions underneath the fields"). */
+/** A field's tags on its row (E1b): Filter, Under the name, and Watched
+ *  while a watch keeps it current on this page. Nothing under its name
+ *  (the user, Nov 10: "I don't think we need those descriptions
+ *  underneath the fields"). Where it's kept current from, and each
+ *  source's switch, are on the field's own screen (the user, Dec 1: "a
+ *  tag that says watch instead of that whole green line"). The phone is
+ *  always watched (Google's or its website's); the address never is. */
+const WATCHED = 'Watched'
 function tagsOf(f: CategoryField): string[] {
   return (fieldLine(f) ?? '').split(' · ').filter((t) => t === 'Filter' || t === 'Under the name')
 }
@@ -272,31 +275,22 @@ function tagsOf(f: CategoryField): string[] {
 /** A field in its box: its handle, name and tags, a chevron to its own
  *  screen, and last its X (the user, Nov 10: removing is where the field
  *  is, as a link's × is), the way a tab's X sits after its chevron. */
-function Inner({ row, name, tags = [], kept, onOpen, onRemove }: { row: DragRow; name: string; tags?: string[]; kept?: string; onOpen?: () => void; onRemove?: () => void }) {
-  // The line describes the row; its name stays the field's name.
-  const keptId = useId()
+function Inner({ row, name, tags = [], onOpen, onRemove }: { row: DragRow; name: string; tags?: string[]; onOpen?: () => void; onRemove?: () => void }) {
   const label = (
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="flex min-w-0 flex-wrap items-center gap-2">
-        <span data-row-name className="text-[0.9375rem] text-slate-900">{name}</span>
-        {tags.map((t) => (
-          <span key={t} className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
-            {t}
-          </span>
-        ))}
-      </span>
-      {kept ? (
-        <span id={keptId} aria-hidden="true" data-testid="kept-current" className={`text-[0.8125rem] ${kept === NOT_CHECKED ? 'text-slate-500' : 'text-teal-700'}`}>
-          {kept}
+    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <span data-row-name className="text-[0.9375rem] text-slate-900">{name}</span>
+      {tags.map((t) => (
+        <span key={t} data-row-tag className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
+          {t}
         </span>
-      ) : null}
+      ))}
     </span>
   )
   return (
     <div className="flex min-h-[46px] items-center gap-1 pl-1 pr-1">
       {row.handle}
       {onOpen ? (
-        <button type="button" onClick={onOpen} {...row.rowProps} {...(kept && { 'aria-describedby': keptId })} className="flex min-h-11 min-w-0 flex-1 cursor-pointer select-none items-center gap-2 rounded-md py-1.5 pl-2 pr-2 text-left hover:bg-slate-100">
+        <button type="button" onClick={onOpen} {...row.rowProps} aria-label={tags.length ? [name, ...tags].join(', ') : undefined} className="flex min-h-11 min-w-0 flex-1 cursor-pointer select-none items-center gap-2 rounded-md py-1.5 pl-2 pr-2 text-left hover:bg-slate-100">
           {label}
           <GoChevron />
         </button>

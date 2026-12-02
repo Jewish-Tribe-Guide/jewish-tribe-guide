@@ -244,17 +244,20 @@ export default function PlacesList({ token }: { token: string }) {
   if (opened) return <PlaceListing key={opened.id} place={opened} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changed} />
 
   // What checks each place, by the Watches jobs (watchList.ts). An eruv
-  // is Eruv status's while its website is read or its status is emailed
-  // (Source: Email finds it beside the shuls whose emails are read).
+  // is Eruv status and map's while its status page or map is read or its
+  // status is emailed (Source: Email finds it beside the shuls whose emails
+  // are read). Not checked is its coverage's, as every place's is.
   const off = jobs.runs?.off ?? []
   const eruvWatched = (id: string): PlaceWatched | undefined => {
     const e = eruvs.find((x) => isEruv(x, id))
-    if (!e || !coverage) return undefined
+    const c = coverage?.get(id)
+    if (!e || !c) return undefined
     const on = !off.includes('eruvs')
     const sources: WatchSourceKey[] = []
-    if (on && websiteWatchOf(e, jobs.eruvim?.watches ?? [])?.active) sources.push('website')
+    if (on && (e.statusUrl || websiteWatchOf(e, jobs.eruvim?.watches ?? [])?.active)) sources.push('website')
     if (on && e.statusEmail) sources.push('email')
-    return sources.length ? { jobs: ['eruvs'], sources, unchecked: false } : { jobs: [], sources: [], unchecked: true }
+    const read = c.fields.some((f) => f.by.includes('eruv'))
+    return { jobs: read ? ['eruvs'] : [], sources: read ? sources : [], unchecked: c.notWatched.length > 0 }
   }
   const watchedOf = (p: AdminPlace): PlaceWatched | undefined => {
     // An eruv's is the Eruvs job's, by its status and map.

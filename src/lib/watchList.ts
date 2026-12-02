@@ -166,6 +166,7 @@ export function placeWatches(c: Pick<PlaceCoverage, 'fields' | 'lists'>): { jobs
         jobs.add('hospitals')
         sources.add('refuah')
       } else if (by === 'links') jobs.add('links')
+      else if (by === 'eruv') jobs.add('eruvs')
     }
   }
   return { jobs: WATCH_JOBS.filter((j) => jobs.has(j.id)).map((j) => j.id), sources: [...sources] }

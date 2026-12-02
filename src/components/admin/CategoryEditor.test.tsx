@@ -685,7 +685,7 @@ describe('CategoryEditor — Page · A listing · Adding', () => {
     })
     renderWithProviders(<CategoryEditor token="t" initial={initial} siblings={null} onSaved={onSaved} onCancel={vi.fn()} />)
     // Its row says it's in the filter.
-    await user.click(screen.getByRole('button', { name: 'Kosher items availableFilter' }))
+    await user.click(screen.getByRole('button', { name: 'Kosher items available, Filter' }))
     const looks = screen.getByRole('complementary', { name: 'How it looks' })
     expect(within(looks).getByRole('tab', { name: 'Filters' })).toBeInTheDocument()
     const filter = screen.getByRole('switch', { name: 'In the filter' })
