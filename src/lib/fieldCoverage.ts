@@ -1,6 +1,6 @@
 import { hasBikurCholim, isHechsherField, type CategoryConfig, type CategoryField } from './categories'
 import { contactFields, isEmailField } from './contactRead'
-import { fieldSources, pageReads, sourceOn, type SourceId } from './fieldSources'
+import { fieldSources, pageReads } from './fieldSources'
 import { websiteKeyOf, type GooglePlace } from './googleJob'
 import { hoursJobCategories } from './hoursJob'
 import type { NightKindId } from './jobRuns'
@@ -27,8 +27,7 @@ import { MENU_CANT_READ_NOTE } from './watchJobs'
 // Any other field a watch could read (fieldSources) counts too, once filled
 // in: an eruv's status (its main thing) and map, a second phone, a link
 // (the user, Dec 1: "every field that has a watch as an option but isn't
-// watching"). A field with no watch to offer never does. A source a page
-// switched off for a field (board J1) checks nothing there.
+// watching"). A field with no watch to offer never does.
 
 export type CoverageBy = 'google' | 'website' | 'newsletter' | 'certifier' | 'refuah' | 'links' | 'eruv'
 
@@ -78,16 +77,6 @@ const reads = (p: PagesIn | undefined) => !!p && !p.off && p.pages.some((x) => x
 const JOB_OFF = 'its job is off'
 const STOPPED = 'stopped reading'
 const CANT_READ = 'can’t be read'
-const SWITCHED_OFF = 'turned off for this page'
-
-/** The source a check is, for the field it checks (for a page's switches). */
-function sourceOf(by: CoverageBy, f: Pick<CategoryField, 'type'>): SourceId | null {
-  if (by === 'google' || by === 'links') return by
-  if (by === 'refuah') return 'hospitals'
-  if (by === 'newsletter') return 'emails'
-  if (by === 'website') return 'site'
-  return f.type === 'mapLine' ? 'map' : null
-}
 
 export function placeCoverage(listing: Listing, category: CategoryConfig, input: CoverageIn): PlaceCoverage {
   const on = (kind: NightKindId) => !input.off.includes(kind)
@@ -124,9 +113,7 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
   const done = new Set<CategoryField>()
   const add = (key: string, label: string, by: CoverageBy[], main = false, why?: string, field?: CategoryField) => {
     if (field) done.add(field)
-    const kept = field ? by.filter((b) => { const id = sourceOf(b, field); return !id || sourceOn(field, id) }) : by
-    const reason = kept.length === 0 && by.length > 0 ? SWITCHED_OFF : why
-    fields.push({ key, label, by: kept, main, ...(kept.length === 0 && reason ? { why: reason } : {}) })
+    fields.push({ key, label, by, main, ...(by.length === 0 && why ? { why } : {}) })
   }
   const fieldOf = (test: (f: CategoryField) => boolean) => category.detailFields.find(test)
 
@@ -150,10 +137,8 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
     add('hospital', 'hospital contacts', on('hospitals') && h?.watch?.active && !h.notOnRefuah ? ['refuah'] : [], true, why)
     for (const f of category.detailFields) if (f.type === 'contacts') done.add(f)
   }
-  // A list switched off for the hechsher doesn't check it there.
   const hechsher = fieldOf(isHechsherField)
-  const listOn = (o: { list?: string }) => !hechsher || !o.list || sourceOn(hechsher, `kosher:${o.list}` as SourceId)
-  const onLists = on('kosher') && isKosherJobCategory(category) ? (find(input.kosher)?.on ?? []).filter(listOn) : []
+  const onLists = on('kosher') && isKosherJobCategory(category) ? (find(input.kosher)?.on ?? []) : []
   if (isKosherJobCategory(category)) add('hechsher', 'hechsher', onLists.length ? ['certifier'] : [], true)
   if (hechsher) done.add(hechsher)
   const dishesField = fieldOf((f) => f.type === 'tags' && f.label.trim().toLowerCase() === 'main dishes')
@@ -191,13 +176,13 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
     if (!sources.length || (!main && !filled(listing[f.key]))) continue
     const by = new Set<CoverageBy>()
     for (const s of sources) {
-      if (!on(s.job) || !sourceOn(f, s.id)) continue
+      if (!on(s.job)) continue
       if (s.id === 'eruvs' ? eruv?.page : s.id === 'emails' && s.job === 'eruvs' ? eruv?.email : s.id === 'map' ? eruv?.map : false) by.add('eruv')
       else if (s.id === 'links' && input.links?.some((l) => l.resourceId === id && (l.key ? l.key === f.key : l.field === f.label))) by.add('links')
       else if (s.id === 'site' && ownSite) by.add('website')
       else if (s.id === 'hospitals' && hospital?.watch?.active && !hospital.notOnRefuah) by.add('refuah')
     }
-    const why = by.size ? undefined : sources.every((s) => !sourceOn(f, s.id)) ? SWITCHED_OFF : sources.every((s) => !on(s.job)) ? JOB_OFF : undefined
+    const why = by.size ? undefined : sources.every((s) => !on(s.job)) ? JOB_OFF : undefined
     fields.push({ key: f.key, label: f.label.trim().toLowerCase(), by: [...by], main, ...(why ? { why } : {}) })
   }
 

@@ -3,10 +3,9 @@ import type { AdminEruv } from './eruvStore'
 
 // An email from an eruv's sender, received: its status saved at once, as a
 // page read is, and nothing done twice.
-const m = vi.hoisted(() => ({ listEmailedEruvim: vi.fn(), saveEmailRead: vi.fn(), reportServerError: vi.fn(), listWatches: vi.fn(), listCategoriesUncached: vi.fn() }))
+const m = vi.hoisted(() => ({ listEmailedEruvim: vi.fn(), saveEmailRead: vi.fn(), reportServerError: vi.fn(), listWatches: vi.fn() }))
 vi.mock('@/lib/eruvStore', () => ({ listEmailedEruvim: m.listEmailedEruvim, saveEmailRead: m.saveEmailRead }))
 vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches }))
-vi.mock('@/lib/categoryStore', () => ({ listCategoriesUncached: m.listCategoriesUncached }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError }))
 
 const { receiveEruvEmail } = await import('./eruvEmailRun')
@@ -23,8 +22,6 @@ const NE = {
   statusErrorAt: null,
   category: 'eruv',
 } as unknown as AdminEruv
-const STATUS = { key: 'status', label: 'Status', type: 'eruvStatus' }
-const page = (status: Record<string, unknown> = STATUS) => ({ id: 'eruv', label: 'Eruv', detailFields: [status] })
 const email = (over: Record<string, unknown> = {}) => ({
   messageId: 'g1',
   from: 'JCOR NE <JCOR-NE-Philadelphia@groups.io>',
@@ -42,26 +39,18 @@ beforeEach(() => {
   m.listEmailedEruvim.mockResolvedValue([NE])
   m.saveEmailRead.mockResolvedValue(undefined)
   m.listWatches.mockResolvedValue({ watches: [] })
-  m.listCategoriesUncached.mockResolvedValue([page()])
 })
 
 describe('receiveEruvEmail', () => {
-  // Its switches (Dec 1): the Eruv watch on Watches, and Its emails on its
-  // page's Status field. Both used to change nothing for an email.
+  // Its switch: the Eruv watch on Watches (Dec 2: a page has none). It
+  // used to change nothing for an email.
   it('is taken in and not read while the Eruv watch is off on Watches', async () => {
     m.listWatches.mockResolvedValue({ watches: [{ createdBy: JOB_OFF_CREATOR, url: jobOffUrl('eruvs') }] })
     expect(await receiveEruvEmail('philly', email(), { timezone: TZ })).toEqual({ status: 'eruv', eruv: 'northeast', read: 'off' })
     expect(m.saveEmailRead).not.toHaveBeenCalled()
   })
 
-  it('is taken in and not read while its page has Its emails off', async () => {
-    m.listCategoriesUncached.mockResolvedValue([page({ ...STATUS, watchOff: ['emails'] })])
-    expect(await receiveEruvEmail('philly', email(), { timezone: TZ })).toEqual({ status: 'eruv', eruv: 'northeast', read: 'off' })
-    expect(m.saveEmailRead).not.toHaveBeenCalled()
-  })
-
-  it('is read with only its status page off, or the newsletters watch off', async () => {
-    m.listCategoriesUncached.mockResolvedValue([page({ ...STATUS, watchOff: ['eruvs'] })])
+  it('is read with the newsletters watch off', async () => {
     m.listWatches.mockResolvedValue({ watches: [{ createdBy: JOB_OFF_CREATOR, url: jobOffUrl('newsletters') }] })
     expect((await receiveEruvEmail('philly', email(), { timezone: TZ }))?.read).toBe('up')
   })

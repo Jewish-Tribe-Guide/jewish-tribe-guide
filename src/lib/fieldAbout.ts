@@ -1,7 +1,6 @@
 import { isHechsherField, isSectionedBikurCholim, pickableOptions, type CategoryField, type FieldType } from './categories'
 import { isEmailField } from './contactRead'
 import { partnerRule } from './fieldPartners'
-import { keptLine } from './fieldSources'
 
 // What a ready-made field is, in a few plain sentences: the first box on its
 // screen, before adding it and after (canvas row "Each kind of field", Nov 7).
@@ -185,16 +184,7 @@ function sources(f: CategoryField): string[] | undefined {
  *  found on Google. Shorter than the field screen's sentences, and the same
  *  facts: anything nothing reads is Not checked. */
 export const NOT_CHECKED = 'Not checked'
-export function keptCurrent(
-  f: Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<CategoryField, 'holds' | 'watchOff'>>,
-  page: { google: boolean; reads?: 'times' | 'hours' | null },
-): string {
-  // Only the sources on for this page are named (board J2). A certificate
-  // the lists give still comes with the hechsher, on that field's switches.
-  if (idOf(f) === 'url:kosher certification url' && f.watchOff?.includes('links')) return 'From the kosher lists, each night'
-  return keptLine(f, page, allOn(f, page), NOT_CHECKED)
-}
-function allOn(f: Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<CategoryField, 'holds'>>, { google }: { google: boolean }): string {
+export function keptCurrent(f: Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<CategoryField, 'holds'>>, { google }: { google: boolean; reads?: 'times' | 'hours' | null }): string {
   const id = idOf(f)
   const LINK = 'Opened every Sunday to see it still works'
   if (id === 'select:kosher certification') return 'From the kosher lists, each night'

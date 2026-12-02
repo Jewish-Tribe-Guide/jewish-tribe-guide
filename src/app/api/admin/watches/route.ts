@@ -21,7 +21,7 @@ import { NIGHT_KINDS } from '@/lib/nightKinds'
 //      page can be tied to, each with what its own page is read for
 //      (`reads`: 'times', 'hours' or null). Admin only.
 // GET  /api/admin/watches?off=1 — only the watches turned off on the
-//      Watches tab, for a field's Kept current box (board J1).
+//      Watches tab, for a field's Watched box.
 // POST /api/admin/watches  body: { action: 'add', purpose?, url, resourceId?, label?, forListing? }
 //      `purpose` (watchPurposes.ts) is what the admin said it keeps
 //      current: 'hours' is a listing's own page (as `forListing`),

@@ -577,6 +577,16 @@ old number can still be looked up. When an item is done, move it to
       basic Phone and Address have no field screen, so no switches.
       A kosher list's "agrees" date still lands on a switched-off page's
       places (only findings are left out).
+      **Switches taken off again** (Dec 2, the user: "i'm not really
+      sure what a hechsher on a grocery store even is… and if it did
+      have one somehow then maybe we would want to check it"). A watch
+      only suggests, so a wrong read costs one To do item; a watch is
+      on or off for the community, on the Watches tab. The box is now
+      **Watched**: a row a watch, naming what it reads ("Reads Google
+      and its website"), opening that watch's page, where what it does
+      is said; Off on Watches when it is. No switches, no How watches
+      work. `watchOff`, `pageSourceOff` and every run's skip went with
+      them (no data had any).
       **J2 built** (Dec 1): each watch's page ends with "On these
       pages", each page with a field the watch reads and which of its
       sources are on there ("Kosher Certification · All three lists"),
@@ -597,9 +607,8 @@ old number can still be looked up. When an item is done, move it to
       field some watch could read but nothing is reading, not every
       field. Built: `placeCoverage` keeps its eight and adds any other
       filled field with a `fieldSources` row (an eruv's Status, its main
-      thing, and Map; a second phone; a link), and a source a page
-      switched off for a field checks nothing there ("turned off for
-      this page"). An eruv nothing reads now says "Not checked: status"
+      thing, and Map; a second phone; a link). (Its "turned off for
+      this page" went with the switches, Dec 2.) An eruv nothing reads now says "Not checked: status"
       on Places, where it used to say nothing after the colon.
       On the way: the Watches tab's off list is asked only once a
       field's screen opens (`useJobsOff`), and switching Delivery

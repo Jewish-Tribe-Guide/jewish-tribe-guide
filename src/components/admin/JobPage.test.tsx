@@ -211,7 +211,7 @@ describe('Add a watch', () => {
 })
 
 describe('a watch’s page lists no pages (Dec 1, J2 taken off)', () => {
-  // Where a watch is on is each field's Kept current box (J1); the watch's
+  // Where a watch is on is each field's Watched box; the watch's
   // own page is its switch, its line and what it reads.
   const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }
   const pages = [{ id: 'food', kind: 'listing', label: 'Food', hasAddress: true, detailFields: [hechsher] }]

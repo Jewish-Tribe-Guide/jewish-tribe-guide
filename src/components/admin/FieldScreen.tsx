@@ -10,9 +10,10 @@ import { fieldAbout, fieldRules } from '@/lib/fieldAbout'
 import { partnerRule } from '@/lib/fieldPartners'
 import { inFilter } from '@/lib/fieldBoxes'
 import { KOSHER_CAVEAT } from '@/lib/kosherQuestions'
-import { fieldSources, JOB_NAME, sourceOn, switchSource } from '@/lib/fieldSources'
+import { fieldSources } from '@/lib/fieldSources'
+import { watchJobOf, type WatchJob } from '@/lib/watchList'
 import type { NightKindId } from '@/lib/jobRuns'
-import { AdminBack, AdminBox, AdminField, AdminSwitch, AdminYesNo } from './AdminUI'
+import { AdminBack, AdminBox, AdminField, AdminRow, AdminSwitch, AdminYesNo } from './AdminUI'
 import ChoiceList from './ChoiceList'
 
 // A field's own screen. A ready-made field's (canvas row "Each kind of
@@ -62,7 +63,7 @@ export default function FieldScreen({
   field: CategoryField
   pageName: string
   /** What the page is for its sources (fieldSources.ts), and the watches
-   *  off on the Watches tab: the Kept current box (board J1). */
+   *  off on the Watches tab: the Watched box. */
   sources?: SourcesPage
   /** Visitors can add or edit places, so "required" means something. */
   canRequire: boolean
@@ -98,7 +99,7 @@ function ReadyFieldScreen({ field: f, pageName, canRequire, onChange, onBack, on
     <>
       <AdminBack back={{ label: pageName, onClick: onBack }} title={<FieldTitle field={f} />} />
       <WhatThisIs field={f} partnerOn={!!partner?.on} watched={!sources} />
-      {sources ? <KeptCurrent field={f} pageName={pageName} page={sources} onChange={onChange} /> : null}
+      {sources ? <Watched field={f} page={sources} /> : null}
       <FieldChanges field={f} canRequire={canRequire} onChange={onChange} onKosherQuestions={onKosherQuestions} partner={partner} rows={rows} />
     </>
   )
@@ -134,7 +135,7 @@ const andList = (names: readonly string[]) => (names.length < 2 ? names.join('')
  *  of its own off Watches, so Back comes back here. */
 export function WhatThisIs({ field, partnerOn = false, watched = true }: { field: CategoryField; partnerOn?: boolean; watched?: boolean }) {
   const { about, choices, comesWith, watchedBy: said } = fieldAbout(field, { partnerOn })
-  // On a page's field the Kept current box says it, a row a source.
+  // On a page's field the Watched box says it, a row a watch.
   const watchedBy = watched ? said : undefined
   const community = useOptionalCommunitySlug()
   return (
@@ -176,44 +177,29 @@ export function WhatThisIs({ field, partnerOn = false, watched = true }: { field
 
 export type SourcesPage = { google: boolean; reads: 'times' | 'hours' | null; jobsOff: readonly NightKindId[] }
 
-/** What keeps the field current, a row each, with a switch for this page
- *  only (board J1, Dec 1). A watch turned off on the Watches tab wins: its
- *  rows keep this page's setting, greyed, and the link goes to it. A
- *  field nothing reads has no box. */
-export function KeptCurrent({ field: f, pageName, page, onChange }: { field: CategoryField; pageName: string; page: SourcesPage; onChange: (patch: Partial<CategoryField>) => void }) {
+/** Which watch keeps the field current, a row each, opening that watch's
+ *  page, where what it does is said (Dec 2). No switch here: a watch only
+ *  suggests, so it is on or off for every page, on the Watches tab, and
+ *  the row says when it's off. A field nothing reads has no box. */
+export function Watched({ field: f, page }: { field: CategoryField; page: SourcesPage }) {
   const community = useOptionalCommunitySlug()
   const sources = fieldSources(f, page)
-  if (!sources.length) return null
-  const off = sources.find((s) => page.jobsOff.includes(s.job))
+  const jobs = new Map<string, { job: WatchJob; names: string[]; off: boolean }>()
+  for (const s of sources) {
+    const job = watchJobOf(s.job)
+    if (!job) continue
+    const row = jobs.get(job.id) ?? { job, names: [], off: false }
+    row.names.push(s.name.replace(/^(Its|The) /, (w) => w.toLowerCase()))
+    row.off ||= page.jobsOff.includes(s.job)
+    jobs.set(job.id, row)
+  }
+  if (!jobs.size) return null
   const base = community ? adminBase(community) : null
   return (
-    <AdminBox title="Kept current">
-      {sources.map((s) => {
-        const whole = page.jobsOff.includes(s.job)
-        const on = sourceOn(f, s.id)
-        return (
-          <div key={s.id} className={changeRow}>
-            <span className="flex flex-1 min-w-0 flex-col">
-              <span className="text-[0.9375rem] font-semibold text-slate-900">{s.name}</span>
-              <span className={`text-[0.8125rem] ${whole ? 'text-orange-700' : 'text-slate-600'}`}>{whole ? 'Off on Watches' : on ? s.when : `Not read for ${pageName}`}</span>
-            </span>
-            {whole ? (
-              <span className="opacity-50 pointer-events-none" aria-disabled="true">
-                <AdminSwitch checked={on} onChange={() => {}} label={`${s.name} (off on Watches)`} />
-              </span>
-            ) : (
-              <AdminSwitch checked={on} onChange={(next) => onChange(switchSource(f, s.id, next))} label={s.name} />
-            )}
-          </div>
-        )
-      })}
-      {base ? (
-        <div className="px-4 py-3">
-          <Link href={off ? `${base}/watches/job/${off.job}` : `${base}/watches/about`} className="text-[0.9375rem] font-semibold text-primary underline-offset-2 hover:underline">
-            {off ? `${JOB_NAME[off.job]} on Watches` : 'How watches work'}
-          </Link>
-        </div>
-      ) : null}
+    <AdminBox title="Watched">
+      {[...jobs.values()].map(({ job, names, off }) => (
+        <AdminRow key={job.id} href={base ? `${base}/watches/job/${job.id}` : undefined} name={job.name} line={`Reads ${andList(names)}`} aside={off ? <span className="text-orange-700">Off on Watches</span> : undefined} />
+      ))}
     </AdminBox>
   )
 }

@@ -5,7 +5,6 @@ import { fetchPlaceSync, nextGoogleFields, syncMayWrite, type OwnableSyncField }
 import { submitGoogleClosure } from '@/lib/submissionStore'
 import type { StatusChange } from '@/lib/email'
 import { listCategories } from '@/lib/categoryStore'
-import { sourceOn } from '@/lib/fieldSources'
 import type { CategoryConfig } from '@/lib/categories'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -55,16 +54,9 @@ async function categoryOf(communityId: string, categoryId: string): Promise<Cate
   return (await categories).find((c) => c.id === categoryId)
 }
 
-/** The Website field's key, unless its page switched Google off for it (board J1). */
+/** The page's Website field's key, for Google to keep. */
 export function googleWebsiteKey(category: Pick<CategoryConfig, 'detailFields'> | undefined): string | undefined {
-  const f = category?.detailFields.find((f) => f.type === 'url' && f.label.trim().toLowerCase() === 'website')
-  return f && sourceOn(f, 'google') ? f.key : undefined
-}
-
-/** Whether Google keeps the page's Hours (board J1): on unless switched off. */
-export function googleKeepsHours(category: Pick<CategoryConfig, 'detailFields'> | undefined): boolean {
-  const f = category?.detailFields.find((f) => f.key === 'hours')
-  return !f || sourceOn(f, 'google')
+  return category?.detailFields.find((f) => f.type === 'url' && f.label.trim().toLowerCase() === 'website')?.key
 }
 
 /** Loads one listing in the shape syncOneListing needs. Null when it doesn't
@@ -181,7 +173,7 @@ export async function syncOneListing(row: SyncedRow, { statusOnly = false }: { s
     wrote.push('name')
   }
   const category = await categoryOf(row.community_id, row.category)
-  if (sync.hours && googleKeepsHours(category) && syncMayWrite(row.details, 'hours', row.details?.hours)) {
+  if (sync.hours && syncMayWrite(row.details, 'hours', row.details?.hours)) {
     details.hours = sync.hours
     wrote.push('hours')
   }

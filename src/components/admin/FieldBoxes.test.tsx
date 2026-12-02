@@ -104,17 +104,17 @@ describe('the Status and Boundary boxes', () => {
   })
 })
 
-// Board J2: the tag follows the page's switches. A field stays Watched
-// while any of its sources is on, and loses the tag with all of them off.
-describe('a field’s Watched tag follows its page’s switches', () => {
-  it('stays with one list off, and goes with every source off', () => {
-    const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select' as const, options: [], watchOff: ['kosher:kcl'] }
-    const notes = { key: 'notes', label: 'Opening hours', type: 'hours' as const, watchOff: ['google', 'site'] }
+// A field something reads is tagged Watched (Dec 2: a page has no
+// switches to take the tag off).
+describe('a field’s Watched tag', () => {
+  it('is on every field a watch reads', () => {
+    const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select' as const, options: [] }
+    const notes = { key: 'notes', label: 'Opening hours', type: 'hours' as const }
     const p: FieldPage = { fields: [hechsher, notes], hasAddress: true, hasPhone: false }
     const ps: ListingParts = { main: { title: 'Details', fields: ['kosherCert', 'notes'] } }
     render(<FieldBoxes page={p} boxes={fieldBoxes(p, ps)} parts={ps} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={() => {}} onShowField={() => {}} onRemoveRow={() => {}} />)
     expect(tagsOn()['Kosher Certification']).toContain('Watched')
-    expect(tagsOn()['Opening hours']).not.toContain('Watched')
+    expect(tagsOn()['Opening hours']).toContain('Watched')
   })
 })
 

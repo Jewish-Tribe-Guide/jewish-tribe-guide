@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
-import { fieldSources, JOB_NAME, pageReads, pageSourceOff, sourceOn, switchSource } from './fieldSources'
+import { fieldSources, JOB_NAME, pageReads } from './fieldSources'
 
 const f = (x: Partial<CategoryField> & Pick<CategoryField, 'label' | 'type'>): CategoryField => ({ key: x.label.toLowerCase(), ...x })
 
@@ -27,25 +27,6 @@ describe('fieldSources: what keeps a field current, by its kind (board J1)', () 
   })
   it('has nothing for a field nothing reads', () => {
     expect(fieldSources(f({ label: 'Denomination', type: 'select' }), { google: true })).toEqual([])
-  })
-})
-
-describe('switchSource and pageSourceOff', () => {
-  it('saves only what is off, and nothing when all are on', () => {
-    const off = switchSource({}, 'emails', false)
-    expect(off).toEqual({ watchOff: ['emails'] })
-    expect(sourceOn(off, 'emails')).toBe(false)
-    expect(switchSource(off, 'emails', true)).toEqual({ watchOff: undefined })
-  })
-  it('turns a source off for a page once every field it reads has it off', () => {
-    const hours = f({ label: 'Hours', type: 'hours', watchOff: ['site'] })
-    const phone = f({ label: 'Hotline', type: 'tel' })
-    expect(pageSourceOff({ detailFields: [hours] }, 'site')).toBe(true)
-    expect(pageSourceOff({ detailFields: [hours, phone] }, 'site')).toBe(false)
-    expect(pageSourceOff({ detailFields: [hours, { ...phone, watchOff: ['site'] }] }, 'site')).toBe(true)
-  })
-  it('leaves on a source no field on the page uses', () => {
-    expect(pageSourceOff({ detailFields: [f({ label: 'Hours', type: 'hours' })] }, 'menus')).toBe(false)
   })
 })
 

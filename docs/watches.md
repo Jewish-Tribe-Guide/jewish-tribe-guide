@@ -22,8 +22,9 @@ when setting up a page's fields:
    bikur cholim help (Refuah's watch). Since Dec 1 that is one field,
    `bikur_cholim`, whose sections are Refuah's kinds of help, so a kind
    Refuah adds shows up as a new section on To do (migration 131 folds
-   the old six fields into it). Each watch's switch for one page
-   is on the field too (`watchOff`, `src/lib/fieldSources.ts`).
+   the old six fields into it). A watch is on or off for the whole
+   community, on the Watches tab; there is no switch for one page (Dec 2,
+   `src/lib/fieldSources.ts`).
 
 So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
 to a watch **if the field's type is minyanim**. If someone makes it a plain

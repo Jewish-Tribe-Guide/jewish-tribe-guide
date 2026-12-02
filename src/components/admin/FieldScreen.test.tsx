@@ -138,40 +138,37 @@ describe('FieldScreen — a ready-made field', () => {
     expect(line.previousElementSibling).toHaveTextContent(/^Which hechsher/)
   })
 
-  // Board J1 (Dec 1): on a page's field, each source is a row with a
-  // switch for this page only, and the Watched sentence goes.
-  describe('Kept current', () => {
+  // Dec 2: on a page's field, a row a watch, opening that watch's page;
+  // no switches (a watch is on or off for every page, on Watches) and no
+  // How watches work.
+  describe('Watched', () => {
     const hechsher: CategoryField = { key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }
     const page: SourcesPage = { google: true, reads: null, jobsOff: [] }
-    it('has a row a source, each switched on, and How watches work', async () => {
-      const user = userEvent.setup()
+    it('has a row a watch, opening its page, and no switches', () => {
       renderWithProviders(<Screen field={hechsher} sources={page} />)
       expect(screen.queryByTestId('watched')).toBeNull()
-      const kept = box('Kept current')
-      const kcl = within(kept).getByRole('switch', { name: 'KCL’s list' })
-      expect(within(kept).getAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual(['Keystone-K’s list', 'Mekor Habracha’s list', 'KCL’s list'])
-      expect(kcl).toHaveAttribute('aria-checked', 'true')
-      await user.click(kcl)
-      expect(saved().watchOff).toEqual(['kosher:kcl'])
-      expect(kept).toHaveTextContent('Not read for Food')
-      await user.click(within(kept).getByRole('switch', { name: 'KCL’s list' }))
-      expect(saved().watchOff).toBeUndefined()
-      expect(within(kept).getByRole('link', { name: 'How watches work' })).toHaveAttribute('href', '/test-community/admin/watches/about')
+      expect(screen.queryByRole('region', { name: 'Kept current' })).toBeNull()
+      const watched = box('Watched')
+      const rows = within(watched).getAllByRole('link')
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toHaveAttribute('href', '/test-community/admin/watches/job/kosher')
+      expect(rows[0]).toHaveTextContent(/^Kosher certificationReads Keystone-K’s list, Mekor Habracha’s list and KCL’s list$/)
+      expect(within(watched).queryByRole('switch')).toBeNull()
+      expect(within(watched).queryByRole('link', { name: 'How watches work' })).toBeNull()
     })
-    it('greys the rows and links to the watch when it is off on Watches', async () => {
-      const user = userEvent.setup()
-      renderWithProviders(<Screen field={{ ...hechsher, watchOff: ['kosher:kcl'] }} sources={{ ...page, jobsOff: ['kosher'] }} />)
-      const kept = box('Kept current')
-      expect(within(kept).getAllByText('Off on Watches')).toHaveLength(3)
-      const kcl = within(kept).getByRole('switch', { name: 'KCL’s list (off on Watches)' })
-      expect(kcl).toHaveAttribute('aria-checked', 'false')
-      await user.click(kcl)
-      expect(saved().watchOff).toEqual(['kosher:kcl'])
-      expect(within(kept).getByRole('link', { name: 'Kosher certification on Watches' })).toHaveAttribute('href', '/test-community/admin/watches/job/kosher')
+    it('puts two sources of one watch on its one row', () => {
+      renderWithProviders(<Screen field={{ key: 'hours', label: 'Hours', type: 'hours' }} sources={page} />)
+      const rows = within(box('Watched')).getAllByRole('link')
+      expect(rows.map((r) => r.getAttribute('href'))).toEqual(['/test-community/admin/watches/job/google'])
+      expect(rows[0]).toHaveTextContent('Reads Google and its website')
+    })
+    it('says Off on Watches when the watch is off there', () => {
+      renderWithProviders(<Screen field={hechsher} sources={{ ...page, jobsOff: ['kosher'] }} />)
+      expect(within(box('Watched')).getAllByText('Off on Watches')).toHaveLength(1)
     })
     it('has no box for a field nothing reads', () => {
       renderWithProviders(<Screen field={{ key: 'size', label: 'Size', type: 'select', options: [] }} sources={page} />)
-      expect(screen.queryByRole('region', { name: 'Kept current' })).toBeNull()
+      expect(screen.queryByRole('region', { name: 'Watched' })).toBeNull()
     })
   })
 

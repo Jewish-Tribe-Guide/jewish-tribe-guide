@@ -1,6 +1,5 @@
 import { getAdminClient } from '@/lib/supabase/admin'
 import { jobsOff } from '@/lib/jobOff'
-import { pageSourceOff } from '@/lib/fieldSources'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { getResourceRowById, normalizeRow } from '@/lib/resourceStore'
 import { keepsMenuLink, menuWebsite, readElsewhere } from '@/lib/menuLink'
@@ -101,7 +100,7 @@ export async function syncMenuWatches(only?: string): Promise<{ community: strin
   const out = []
   for (const { slug } of (communities ?? []) as { slug: string }[]) {
     if (only && slug !== only) continue
-    const categories = (await listCategoriesUncached(slug)).filter((c) => keepsMenuLink(c) && !pageSourceOff(c, 'menus'))
+    const categories = (await listCategoriesUncached(slug)).filter(keepsMenuLink)
     if (categories.length === 0) continue
     const { data: rows, error: listError } = await readAll((from, to) => supabase
       .from('resource')

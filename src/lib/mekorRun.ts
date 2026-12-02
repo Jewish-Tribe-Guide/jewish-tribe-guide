@@ -71,7 +71,6 @@ export async function readMekorList(url: string): Promise<{ updated: string | nu
 function mekorList(community: string, url: string): KosherList<MekorEntry, MekorFinding> {
   return {
     watchName: MEKOR_WATCH_NAME,
-    listId: 'mekor',
     sourceName: MEKOR_NAME,
     categories: CATEGORIES,
     read: () => readMekorList(url),
