@@ -256,7 +256,7 @@ export default function PlacesList({ token }: { token: string }) {
     const sources: WatchSourceKey[] = []
     if (on && (e.statusUrl || websiteWatchOf(e, jobs.eruvim?.watches ?? [])?.active)) sources.push('website')
     if (on && e.statusEmail) sources.push('email')
-    const read = c.fields.some((f) => f.by.includes('eruv'))
+    const read = c.fields.some((f) => f.by.includes('eruv') || f.by.includes('website'))
     return { jobs: read ? ['eruvs'] : [], sources: read ? sources : [], unchecked: c.notWatched.length > 0 }
   }
   const watchedOf = (p: AdminPlace): PlaceWatched | undefined => {

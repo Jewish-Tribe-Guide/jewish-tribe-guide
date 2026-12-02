@@ -13,7 +13,7 @@ import type { Watch } from '@/lib/watches'
 import type { Finding } from '@/lib/watchFindings'
 import { menusReading, type DishPlace, type JobCounts } from '@/lib/watchJobs'
 import type { SitePlace } from '@/lib/watchPlaces'
-import type { EruvJobLoaded } from '@/lib/eruvJob'
+import { websiteWatchOf, type EruvJobLoaded } from '@/lib/eruvJob'
 import { linksWatchesOpen, type LinkStanding } from '@/lib/linkCheck'
 import type { Hospital } from './watchJobTypes'
 import type { HoursPlace } from './watchJobTypes'
@@ -93,7 +93,7 @@ export function coverageOf(jobs: Jobs): Map<string, PlaceCoverage> | null {
     kosher: jobs.kosher?.places ?? null,
     links: jobs.links ?? null,
     linksOpened,
-    eruvs: jobs.eruvim?.eruvim.map((e) => ({ ids: [e.id, ...(e.legacyId ? [e.legacyId] : [])], page: !!e.statusUrl, email: !!e.statusEmail, map: !!e.lineUrl })) ?? null,
+    eruvs: jobs.eruvim?.eruvim.map((e) => ({ ids: [e.id, ...(e.legacyId ? [e.legacyId] : [])], page: !!e.statusUrl, email: !!e.statusEmail, map: !!e.lineUrl, site: !!websiteWatchOf(e, jobs.eruvim?.watches ?? [])?.active })) ?? null,
     off: jobs.runs?.off ?? [],
   }
   const out = new Map<string, PlaceCoverage>()

@@ -1,5 +1,6 @@
 import { hasBikurCholim, isHechsherField, type CategoryConfig, type CategoryField } from './categories'
 import { contactFields, isEmailField } from './contactRead'
+import { contactKeysOf } from './eruvFieldTypes'
 import { fieldSources, pageReads } from './fieldSources'
 import { websiteKeyOf, type GooglePlace } from './googleJob'
 import { hoursJobCategories } from './hoursJob'
@@ -68,8 +69,9 @@ export type CoverageIn = {
    *  Refuah page, an eruv's status page as its website): linksWatchesOpen. */
   linksOpened?: readonly { resourceId: string; key: string }[]
   /** Each eruv by its listing's ids: whether its status page, its emails
-   *  and its map are read. */
-  eruvs?: readonly { ids: readonly string[]; page: boolean; email: boolean; map: boolean }[] | null
+   *  and its map are read, and (`site`) whether its website watch is on,
+   *  which reads the page's phone and other link (contactKeysOf). */
+  eruvs?: readonly { ids: readonly string[]; page: boolean; email: boolean; map: boolean; site?: boolean }[] | null
   off: readonly NightKindId[]
 }
 
@@ -124,10 +126,16 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
   // (Dec 2: every hospital was Not checked for its Refuah link).
   const eruv = input.eruvs?.find((e) => e.ids.includes(id))
   const hospital = find(input.hospitals)
+  // An eruv's website watch reads its page's phone and other link each day
+  // (eruvWebsiteRun, ERUV_READ_FIELDS), and opens its website to do it
+  // (Dec 2: every eruv's hotline was Not checked).
+  const siteKeys = eruv?.site && on('eruvs') ? contactKeysOf(category.detailFields) : null
+  const siteReads = (key: string) => !!siteKeys && [siteKeys.website, siteKeys.hotline, siteKeys.alerts].includes(key)
   const watchOpens = (key: string): CoverageBy[] | null => {
     if (!input.linksOpened?.some((l) => l.resourceId === id && l.key === key)) return null
     if (hospital?.watch?.active && on('hospitals')) return ['refuah']
     if (eruv?.page && on('eruvs')) return ['eruv']
+    if (siteReads(key)) return ['website']
     return ownSite ? ['website'] : []
   }
 
@@ -166,12 +174,12 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
   else if (dishes?.menuUrl) add('menu', 'menu', on('menus') && dishes.menuWatch?.active && !cantRead ? ['website'] : [], false, !on('menus') ? JOB_OFF : cantRead ? CANT_READ : dishes.menuWatch ? STOPPED : undefined)
   const phoneField = fieldOf((f) => f.key === 'phone')
   if (phoneField) done.add(phoneField)
-  if (category.hasPhone !== false && filled(listing.phone)) add('phone', 'phone', google ? fromGoogle('phone') : ownSite ? ['website'] : [], false, googleWhy('phone'), phoneField)
+  if (category.hasPhone !== false && filled(listing.phone)) add('phone', 'phone', google ? fromGoogle('phone') : ownSite || siteReads('phone') ? ['website'] : [], false, googleWhy('phone'), phoneField)
   const websiteKey = websiteKeyOf(category)
   const websiteField = websiteKey ? fieldOf((f) => f.key === websiteKey) : undefined
   if (websiteField) done.add(websiteField)
   if (websiteKey && filled(listing[websiteKey])) {
-    const opened = watchOpens(websiteKey) ?? (on('links') && input.links?.some((l) => l.resourceId === id && /website/i.test(l.field)) ? (['links'] as CoverageBy[]) : [])
+    const opened = watchOpens(websiteKey) ?? (siteReads(websiteKey) ? (['website'] as CoverageBy[]) : null) ?? (on('links') && input.links?.some((l) => l.resourceId === id && /website/i.test(l.field)) ? (['links'] as CoverageBy[]) : [])
     add('website', 'website', google ? fromGoogle('website') : opened, false, google ? googleWhy('website') : undefined, websiteField)
   }
   for (const f of category.detailFields) if (isEmailField(f)) done.add(f)
@@ -186,7 +194,7 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
     const sources = fieldSources(f, page)
     const main = f.type === 'eruvStatus'
     if (!sources.length || (!main && !filled(listing[f.key]))) continue
-    const by = new Set<CoverageBy>(watchOpens(f.key) ?? [])
+    const by = new Set<CoverageBy>(watchOpens(f.key) ?? (siteReads(f.key) ? ['website'] : []))
     for (const s of sources) {
       if (!on(s.job)) continue
       if (s.id === 'eruvs' ? eruv?.page : s.id === 'emails' && s.job === 'eruvs' ? eruv?.email : s.id === 'map' ? eruv?.map : false) by.add('eruv')

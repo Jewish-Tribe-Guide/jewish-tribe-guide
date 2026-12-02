@@ -150,6 +150,17 @@ describe('every field a watch could read', () => {
     expect(notCheckedLine(placeCoverage(eruv, eruvPage, { ...NONE, eruvs: [read], off: ['eruvs'] }))).toBe('Not checked: status (its job is off), map (its job is off)')
   })
 
+  it('an eruv’s website watch reads its hotline, website and alerts link', () => {
+    const page = makeCategory({ id: 'eruv', kind: 'listing', hasPhone: false, detailFields: [{ key: 'status', label: 'Status', type: 'eruvStatus' }, { key: 'hotline', label: 'Hotline', type: 'tel' }, { key: 'website', label: 'Website', type: 'url' }, { key: 'alerts', label: 'Email alerts', type: 'url' }] } as Partial<CategoryConfig>)
+    const place = { id: 'e', hotline: '215-555-0100', website: 'https://eruv.org/', alerts: 'https://eruv.org/signup' }
+    const c = placeCoverage(place, page, { ...NONE, eruvs: [{ ...read, map: false, site: true }] })
+    expect(c.notWatched).toEqual([])
+    expect(c.fields.find((f) => f.key === 'hotline')?.by).toEqual(['website'])
+    // Without it, or with the eruv job off, nothing reads them.
+    expect(placeCoverage(place, page, { ...NONE, eruvs: [{ ...read, map: false }] }).notWatched).toEqual(['website', 'hotline', 'email alerts'])
+    expect(placeCoverage(place, page, { ...NONE, eruvs: [{ ...read, map: false, site: true }], off: ['eruvs'] }).notWatched).toContain('hotline')
+  })
+
   it('a link a watch opens is checked by that watch: an eruv’s status page as its website, a hospital’s Refuah link', () => {
     const eruvLinks = makeCategory({ id: 'eruv', kind: 'listing', hasPhone: false, detailFields: [{ key: 'status', label: 'Status', type: 'eruvStatus' }, { key: 'website', label: 'Website', type: 'url' }, { key: 'alerts', label: 'Email alerts', type: 'url' }] } as Partial<CategoryConfig>)
     const place = { id: 'e', website: 'https://eruv.org/', alerts: 'https://eruv.org/signup' }
