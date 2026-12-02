@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { getAdminClient } from './supabase/admin'
 import type { CategoryField } from './categories'
-import type { Eruv, EruvStatus } from './eruv'
+import { postedInLaterWeek, type Eruv, type EruvStatus } from './eruv'
 import type { EruvLineFile } from './eruvLine'
 import { readingsToReset } from './eruvEdit'
 import type { KeptEmail } from './eruvEmail'
@@ -54,11 +54,13 @@ type StatusRead = {
    *  word stands until the eruv posts something new (board G2). Absent on
    *  reads from before Nov 30, until the post changes. */
   since?: string | null
-  /** A read once found a date on its post (Dec 1, board H6): from then on
-   *  an old date means not posted yet this week. Worked out from the post,
-   *  never asked of an admin. Cleared with the readings when the page
-   *  changes. */
-  dated?: boolean
+  /** The post's date was once seen to move to a later week, so the page
+   *  posts each week (Dec 1, after board H6): from then on an old date
+   *  means not posted yet this week. Worked out from the post, never asked
+   *  of an admin. A date alone isn't enough: Center City dates a post it
+   *  keeps "as needed". Cleared with the readings when the page changes.
+   *  (H6's first `dated`, set by any date, is no longer read.) */
+  weekly?: boolean
 }
 /** What the watches last read of a map line field. */
 type LineRead = {
@@ -219,7 +221,7 @@ function fromListing(f: Found): Eruv {
     name: f.row.name,
     hotline: f.keys.hotline ? str(d[f.keys.hotline]) : null,
     statusUrl: status?.page ?? null,
-    statusDated: !!status?.page && (!!status.dated || !!sRead.dated),
+    statusDated: !!status?.page && (!!status.dated || !!sRead.weekly),
     status: sRead.status ?? null,
     statusWords: sRead.words ?? null,
     statusPostedOn: sRead.postedOn ?? null,
@@ -358,7 +360,7 @@ const statusChange = (read: StatusWrite) => (r: StatusRead): StatusRead =>
         status: read.status,
         words: read.words,
         postedOn: read.postedOn,
-        ...(read.postedOn && { dated: true }),
+        ...(postedInLaterWeek(r.postedOn, read.postedOn) && { weekly: true }),
         checkedAt: read.at,
         error: null,
         since: r.status === read.status && (r.words ?? null) === read.words && (r.postedOn ?? null) === read.postedOn ? (r.since ?? null) : read.at,

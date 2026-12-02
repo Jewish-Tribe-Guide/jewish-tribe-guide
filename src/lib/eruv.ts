@@ -179,6 +179,16 @@ export function weekStart(date: string, weekday: number): string {
   return d.toISOString().slice(0, 10)
 }
 
+/** Whether a post dated `now` is from a later week than one dated `was`
+ *  (YYYY-MM-DD, weeks starting Sunday): the sign a page posts each week.
+ *  A page that dates its post but keeps one date ("Last updated: Friday,
+ *  August 28… Next update: As needed") never shows it. */
+export function postedInLaterWeek(was: string | null | undefined, now: string | null | undefined): boolean {
+  if (!was || !now) return false
+  const sunday = (date: string) => weekStart(date, new Date(`${date}T12:00:00Z`).getUTCDay())
+  return sunday(now) > sunday(was)
+}
+
 function timeOf(iso: string, now: Date, tz: string): string {
   const at = new Date(iso)
   const time = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at)

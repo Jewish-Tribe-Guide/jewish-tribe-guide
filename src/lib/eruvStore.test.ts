@@ -226,7 +226,7 @@ describe('the watches write what they read in the site’s own keys', () => {
     expect(db.patches).toHaveLength(1)
     expect(db.patches[0].p_id).toBe('cc-uuid')
     expect(Object.keys(db.patches[0].p_set)).toEqual(['eruvRead'])
-    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'down', words: 'Down.', postedOn: '2026-11-29', dated: true, checkedAt: '2026-11-29T18:00:00Z', error: null, since: '2026-11-29T18:00:00Z' } })
+    expect(db.patches[0].p_set.eruvRead).toEqual({ eruvStatus: { status: 'down', words: 'Down.', postedOn: '2026-11-29', checkedAt: '2026-11-29T18:00:00Z', error: null, since: '2026-11-29T18:00:00Z' } })
   })
 
   // Board G2 (Nov 30): a visitor's approved word stands until the eruv
@@ -240,20 +240,37 @@ describe('the watches write what they read in the site’s own keys', () => {
     expect(since(1)).toBe('2026-11-29T18:15:00Z')
   })
 
-  // Board H6 (Dec 1): no admin ticks "dated". A read that finds a date on
-  // the post marks the page dated, and it stays so when a later week's
-  // post has none (that is "Not posted yet this week").
-  it('a post with a date marks the page dated, and it stays', async () => {
+  // Board H6 (Dec 1): no admin ticks "dated". A page counts as posting
+  // each week once its post's date is seen to move to a later week, and
+  // stays so when a later week's post has none ("Not posted yet this
+  // week"). A date alone isn't enough: Center City dates a post it keeps
+  // "as needed", and read as "Not posted yet this week" while it was up.
+  it('a page counts as weekly once its date moves to a later week, and stays', async () => {
     const page = { ...db.resource[0], details: { ...(db.resource[0] as { details: Record<string, unknown> }).details, eruvStatus: { page: 'https://cc.example/status' } } }
     db.resource[0] = page as (typeof db.resource)[0]
     const dated = async () => (await listEruvim('philly')).eruvim[0].statusDated
+    const read = async (postedOn: string | null, at: string) => {
+      await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: `Up ${postedOn}`, postedOn, at })
+      ;(page.details as Record<string, unknown>).eruvRead = db.patches.at(-1)!.p_set.eruvRead
+    }
     ;(page.details as Record<string, unknown>).eruvRead = { eruvStatus: { status: 'up', postedOn: null, checkedAt: 't0' } }
+    await read('2026-11-28', 't1')
     expect(await dated()).toBe(false)
-    await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: 'Up for Nov 28.', postedOn: '2026-11-28', at: 't1' })
-    ;(page.details as Record<string, unknown>).eruvRead = db.patches[0].p_set.eruvRead
+    await read('2026-11-28', 't2')
+    expect(await dated()).toBe(false)
+    await read('2026-12-04', 't3')
     expect(await dated()).toBe(true)
-    await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: 'Up.', postedOn: null, at: 't2' })
-    expect((db.patches[1].p_set.eruvRead as { eruvStatus: { dated?: boolean } }).eruvStatus.dated).toBe(true)
+    await read(null, 't4')
+    expect(await dated()).toBe(true)
+  })
+
+  it('a date that never moves is not weekly, and H6’s old mark is not read', async () => {
+    const page = { ...db.resource[0], details: { ...(db.resource[0] as { details: Record<string, unknown> }).details, eruvStatus: { page: 'https://cc.example/status' } } }
+    db.resource[0] = page as (typeof db.resource)[0]
+    ;(page.details as Record<string, unknown>).eruvRead = { eruvStatus: { status: 'up', postedOn: '2026-08-28', dated: true, checkedAt: 't0' } }
+    expect((await listEruvim('philly')).eruvim[0].statusDated).toBe(false)
+    await saveStatusRead('philly', 'cc-uuid', { ok: true, status: 'up', words: 'Up.', postedOn: '2026-08-28', at: 't1' })
+    expect((db.patches[0].p_set.eruvRead as { eruvStatus: { weekly?: boolean } }).eruvStatus.weekly).toBeUndefined()
   })
 
   it('a failed read keeps the last status', async () => {

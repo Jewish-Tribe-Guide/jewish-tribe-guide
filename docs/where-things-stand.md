@@ -897,13 +897,15 @@ old number can still be looked up. When an item is done, move it to
     the eruv job runs, Status shows "Its status page" with when.
     After H6 (Dec 1, the user's questions): an open listing's name is no
     longer a link to the listing's own page, on every screen (the user:
-    "open to taking that off"); Share still gives the address. Two
-    things recommended, not yet OK'd: Center City shows "Not posted yet
-    this week" because H6 counts a page as dated weekly once a read
-    finds any date on it (its page says "Last updated: Friday, August
-    28… Next update: As needed"), so only a date seen to move to a later
-    week should count; and the eruv status's "From" line should move to
-    the box's foot beside Edit, like every other box's source.
+    "open to taking that off"); Share still gives the address. And
+    (the user's yes, Dec 1): Center City read "Not posted yet this
+    week" because H6 counted a page as posting weekly once a read found
+    any date on it (its page says "Last updated: Friday, August 28…
+    Next update: As needed"). Now only a date seen to move to a later
+    week counts (`weekly` in the read; H6's `dated` is no longer read,
+    so no data change). The Status box's "From centercityeruv.com,
+    9:30 PM" sits at its foot beside Edit, like every box's source,
+    without "every 15 minutes…".
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any

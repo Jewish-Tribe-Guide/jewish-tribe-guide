@@ -8,8 +8,9 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { useNow } from '@/lib/useNow'
 import { Card } from './listingParts'
 
-/** "● Up for this Shabbos", and under it when the guide checked. */
-export function EruvStatusLine({ eruv, now, timezone, candles }: { eruv: Eruv; now: Date; timezone: string; candles: number | null }) {
+/** "● Up for this Shabbos", and under it when the guide checked, unless
+ *  `noChecked`: the Status box says that at its foot instead. */
+export function EruvStatusLine({ eruv, now, timezone, candles, noChecked = false }: { eruv: Eruv; now: Date; timezone: string; candles: number | null; noChecked?: boolean }) {
   const view = eruvView(eruv, now, timezone, candles)
   return (
     <div data-testid="eruv-status" data-tone={view.tone}>
@@ -17,7 +18,7 @@ export function EruvStatusLine({ eruv, now, timezone, candles }: { eruv: Eruv; n
         <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[view.tone]}`} />
         <span className={`text-[0.9375rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
       </p>
-      {view.checked && <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted">{view.checked}</p>}
+      {!noChecked && view.checked && <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted">{view.checked}</p>}
     </div>
   )
 }
@@ -63,10 +64,15 @@ export function EruvStatusBox({ itemId, onEdit }: { itemId: string; onEdit?: () 
       </Card>
     )
   }
+  // Where and when it was read sits at the box's foot beside Edit, where
+  // every box says its source (the user, Dec 1): "From centercityeruv.com,
+  // 9:30 PM", without how often.
+  const now = new Date(clock)
+  const from = eruvView(eruv, now, live.timezone, live.candles).checked?.split(' · ')[0]
   return (
-    <Card testId="listing-eruv-status" onEdit={onEdit}>
+    <Card testId="listing-eruv-status" onEdit={onEdit} footer={from && <span data-testid="eruv-status-from">{from}</span>}>
       <div className="py-2">
-        <EruvStatusLine eruv={eruv} now={new Date(clock)} timezone={live.timezone} candles={live.candles} />
+        <EruvStatusLine eruv={eruv} now={now} timezone={live.timezone} candles={live.candles} noChecked />
       </div>
     </Card>
   )

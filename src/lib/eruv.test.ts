@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dialable, eruvView, firstDate, inCheckingHours, isStale, pageText, readStatus, shortDay, staleAfterMs, weekStart, type Eruv } from './eruv'
+import { dialable, eruvView, firstDate, inCheckingHours, isStale, pageText, postedInLaterWeek, readStatus, shortDay, staleAfterMs, weekStart, type Eruv } from './eruv'
 
 // The three status pages, as their words read on Oct 7 2026.
 const CENTER_CITY =
@@ -225,5 +225,16 @@ describe('shortDay', () => {
   })
   it('a moment is the day it was where the community is', () => {
     expect(shortDay('2026-10-08T02:00:00Z', TZ)).toBe('Oct 7')
+  })
+})
+
+describe('postedInLaterWeek', () => {
+  it('is true only when the second date is in a later Sunday-to-Shabbos week', () => {
+    expect(postedInLaterWeek('2026-11-28', '2026-11-29')).toBe(true) // Shabbos → Sunday
+    expect(postedInLaterWeek('2026-11-29', '2026-12-05')).toBe(false) // same week
+    expect(postedInLaterWeek('2026-08-28', '2026-08-28')).toBe(false)
+    expect(postedInLaterWeek('2026-12-04', '2026-11-27')).toBe(false)
+    expect(postedInLaterWeek(null, '2026-11-28')).toBe(false)
+    expect(postedInLaterWeek('2026-11-28', null)).toBe(false)
   })
 })
