@@ -676,6 +676,13 @@ old number can still be looked up. When an item is done, move it to
       Dec 2, `nodeBuiltinsOutOfBrowser.test.ts`); after a week of `ai_read` rows, work out what a read costs
       and set the read caps from it (the user, Nov 29: "an informed
       decision with numbers instead of a guess");
+    - Keystone-K's list and Judah's menu stopped loading Nov 30: their
+      servers refuse a Chrome older than about 135, and every watch sent
+      Chrome/130. Fixed Dec 2: the agent's version moves with the date
+      (`watchUserAgent`). Both should read on the first night after the
+      deploy. Ben & Jerry's menu page answers 403 to the live site only
+      (it loads from here): probably its server blocks cloud addresses;
+      left as is;
     - Turn down two shul findings on live To do, both reader bugs fixed
       Dec 2: the Shtiebel's (Nov 30, its weekday newsletter took off its
       usual Shabbos times: a whole usual schedule now changes only the

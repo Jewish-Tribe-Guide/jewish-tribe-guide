@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { pageHash, pageWords, readWebsite } from './websiteWatch'
+import { WATCH_FETCH_HEADERS, chromeMajor, pageHash, pageWords, readWebsite } from './websiteWatch'
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ')
 const page = (body: string) => `<html><head><style>.a{color:red}</style><script>var t = ${Math.random()}</script></head><body>${body}</body></html>`
@@ -53,5 +53,20 @@ describe('readWebsite', () => {
   it('fails on a page that came back nearly empty', async () => {
     const out = await readWebsite('https://x.org/', fetcher(new Response(page('<div id="root"></div>'))))
     expect(out).toMatchObject({ ok: false, error: expect.stringContaining('nearly empty') })
+  })
+})
+
+describe('the agent every watch sends', () => {
+  it('names a current Chrome, since a stale one reads as a bot (Keystone-K, Dec 2)', () => {
+    const version = Number(WATCH_FETCH_HEADERS['user-agent'].match(/Chrome\/(\d+)/)?.[1])
+    // Keystone-K dropped Chrome 130 and answered 135 on Dec 2, 2026.
+    expect(version).toBeGreaterThanOrEqual(chromeMajor() - 1)
+    expect(WATCH_FETCH_HEADERS['user-agent']).toContain('PhillyJewishGuide/1.0')
+  })
+
+  it('moves a version every four weeks and never runs ahead of Chrome', () => {
+    expect(chromeMajor(Date.UTC(2024, 9, 15))).toBe(130)
+    expect(chromeMajor(Date.UTC(2026, 11, 2))).toBeGreaterThanOrEqual(135)
+    expect(chromeMajor(Date.UTC(2026, 11, 2))).toBeLessThanOrEqual(157)
   })
 })
