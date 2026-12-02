@@ -389,30 +389,32 @@ describe('Places', () => {
       posted.length = 0
     })
 
+  const serveEruv = (shown: Omit<typeof eruv, 'statusEmail'> & { statusEmail: string | null }, address: string) => {
+      window.history.replaceState(null, '', `/philly/admin/places${address}`)
+      vi.mocked(fetchJson).mockImplementation(async (url) => {
+        const u = String(url)
+        if (u.includes('/api/admin/listings')) return { ok: true, places: withEruv, categories: [...categories, eruvCategory] }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: [...categories, eruvCategory] }
+        if (u.includes('watches/eruv')) return { ok: true, available: true, timezone: 'America/New_York', eruvim: [shown], findings: [], watches: [] }
+        if (u.includes('hours?counts&job=times')) return { ok: true, name: 'Shul times', places: [] }
+        if (u.includes('hours?counts')) return { ok: true, name: 'Mikvah hours', places: [] }
+        if (u.includes('main-dishes') || u.includes('watches/sites')) return { ok: true, places: [] }
+        if (u.includes('watches/hospitals')) return { ok: true, hospitals: [] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [] }
+        if (u.includes('watches/google')) return { ok: true, counts: {}, places: [] }
+        if (u.includes('watches/links')) return { ok: true, links: [] }
+        if (u.includes('watches/newsletters')) return { ok: true, newsletters: [] }
+        if (u.includes('community-email')) return { ok: true, email: null }
+        return { ok: true, available: true, kinds: [], off: [] }
+      })
+      return renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
+    }
+
     // Nov 28 (the user): Source: Email is a shul's emails and an eruv's.
     // An eruv read only from its emails used to count as watched by nothing.
     it('an eruv whose status is emailed is the eruv watch’s, under Source: Email', async () => {
       const emailed = { ...eruv, statusEmail: 'eruv@cceruv.org' }
-      const serveWith = (address: string) => {
-        window.history.replaceState(null, '', `/philly/admin/places${address}`)
-        vi.mocked(fetchJson).mockImplementation(async (url) => {
-          const u = String(url)
-          if (u.includes('/api/admin/listings')) return { ok: true, places: withEruv, categories: [...categories, eruvCategory] }
-          if (u.includes('/api/admin/categories')) return { ok: true, categories: [...categories, eruvCategory] }
-          if (u.includes('watches/eruv')) return { ok: true, available: true, timezone: 'America/New_York', eruvim: [emailed], findings: [], watches: [] }
-          if (u.includes('hours?counts&job=times')) return { ok: true, name: 'Shul times', places: [] }
-          if (u.includes('hours?counts')) return { ok: true, name: 'Mikvah hours', places: [] }
-          if (u.includes('main-dishes') || u.includes('watches/sites')) return { ok: true, places: [] }
-          if (u.includes('watches/hospitals')) return { ok: true, hospitals: [] }
-          if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [] }
-          if (u.includes('watches/google')) return { ok: true, counts: {}, places: [] }
-          if (u.includes('watches/links')) return { ok: true, links: [] }
-          if (u.includes('watches/newsletters')) return { ok: true, newsletters: [] }
-          if (u.includes('community-email')) return { ok: true, email: null }
-          return { ok: true, available: true, kinds: [], off: [] }
-        })
-        return renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
-      }
+      const serveWith = (address: string) => serveEruv(emailed, address)
       serveWith('?source=email')
       await waitFor(() => expect(screen.getByRole('button', { name: 'Open Center City Eruv' })).toHaveTextContent('Eruv status and map'))
       expect(screen.getByText('1 place')).toBeInTheDocument()
@@ -423,6 +425,13 @@ describe('Places', () => {
       serveWith('?watch=nothing')
       await screen.findByText(/places?$/)
       await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Center City Eruv' })).toBeNull())
+    })
+
+    // Dec 1 (the user): Not checked is every field a watch could read that
+    // nothing reads. An eruv with no status page or emails said nothing.
+    it('an eruv nothing reads is Not checked: status', async () => {
+      serveEruv(eruv, '?watch=nothing')
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Open Center City Eruv' })).toHaveTextContent('Not checked: status'))
     })
 
     it('are listed under their category, and open on the shared place screen', async () => {

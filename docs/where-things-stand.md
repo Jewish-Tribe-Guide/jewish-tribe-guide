@@ -595,9 +595,12 @@ old number can still be looked up. When an item is done, move it to
       field's own (`eruvEmailRun.ts`, `eruvLineRun.ts`).
       **Decided** (Dec 1, the user): Places' Not checked lists every
       field some watch could read but nothing is reading, not every
-      field. Today's list (`fieldCoverage.ts`) is a fixed eight, close to
-      that but missing some (an eruv's Status and Map among them);
-      lining it up with `fieldSources` is not built.
+      field. Built: `placeCoverage` keeps its eight and adds any other
+      filled field with a `fieldSources` row (an eruv's Status, its main
+      thing, and Map; a second phone; a link), and a source a page
+      switched off for a field checks nothing there ("turned off for
+      this page"). An eruv nothing reads now says "Not checked: status"
+      on Places, where it used to say nothing after the colon.
       On the way: the Watches tab's off list is asked only once a
       field's screen opens (`useJobsOff`), and switching Delivery
       Details' WhatsApp group off no longer slides its screen onto the

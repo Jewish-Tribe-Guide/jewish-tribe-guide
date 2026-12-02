@@ -84,6 +84,7 @@ export function coverageOf(jobs: Jobs): Map<string, PlaceCoverage> | null {
     hospitals: jobs.hospitals ?? null,
     kosher: jobs.kosher?.places ?? null,
     links: jobs.links ?? null,
+    eruvs: jobs.eruvim?.eruvim.map((e) => ({ ids: [e.id, ...(e.legacyId ? [e.legacyId] : [])], page: !!e.statusUrl, email: !!e.statusEmail, map: !!e.lineUrl })) ?? null,
     off: jobs.runs?.off ?? [],
   }
   const categories = new Map(jobs.categories.map((c) => [c.id, c]))
