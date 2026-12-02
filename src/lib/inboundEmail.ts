@@ -11,9 +11,8 @@
 // - from an eruv's sender: read for up or down, live at once (eruvEmailRun);
 // - from a watched shul newsletter: read and filed for an admin
 //   (newsletterRun);
-// - any other newsletter or list (Dec 2): dropped. The admins see only
-//   what a watched one files, as To do (the user: "why do I need to see
-//   that JCOR has a channukah party?"); add it on Watches to have it read;
+// - any other newsletter or list (Dec 2): dropped. The address is for
+//   watches and To do (the user); add a list on Watches to have it read;
 // - anything else (a visitor answering "Just reply to this email", a
 //   shul's office writing in): forwarded to the community's admins, with
 //   Reply-To the sender, so the admin's Reply answers them.

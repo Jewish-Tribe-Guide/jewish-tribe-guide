@@ -31,8 +31,8 @@ describe('communityOfRecipients', () => {
   })
 })
 
-// Dec 2: a list the guide doesn't watch (JCOR's Chanukah party) reached
-// the admins whole.
+// Dec 2: the address is for watches and To do, so a list no watch reads
+// isn't forwarded.
 describe('isNewsletterMail: a list or newsletter, never forwarded', () => {
   it('knows one by its List- headers', () => {
     expect(isNewsletterMail({ 'List-Id': '<jcor-ne-philadelphia.groups.io>' })).toBe(true)

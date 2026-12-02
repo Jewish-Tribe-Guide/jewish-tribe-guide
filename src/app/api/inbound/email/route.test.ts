@@ -147,9 +147,10 @@ describe('POST /api/inbound/email', () => {
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
   })
 
-  // Dec 2: JCOR's Chanukah party reached the admins whole.
+  // Dec 2: the address is for watches and To do; a list no watch reads
+  // isn't an admin's mail.
   it('forwards no newsletter the guide doesn’t watch', async () => {
-    m.get.mockResolvedValue({ data: received({ from: 'jcor@groups.io', headers: { From: 'JCOR <jcor@groups.io>', 'List-Id': '<jcor-ne-philadelphia.groups.io>', 'List-Unsubscribe': '<mailto:jcor+unsubscribe@groups.io>' } }), error: null })
+    m.get.mockResolvedValue({ data: received({ from: 'news@shop.example', headers: { From: 'Shop <news@shop.example>', 'List-Id': '<news.shop.example>', 'List-Unsubscribe': '<https://shop.example/u>' } }), error: null })
     expect(await (await POST(req())).json()).toMatchObject({ status: 'newsletter' })
     expect(m.receiveNewsletter).toHaveBeenCalled()
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
