@@ -150,6 +150,22 @@ describe('every field a watch could read', () => {
     expect(notCheckedLine(placeCoverage(eruv, eruvPage, { ...NONE, eruvs: [read], off: ['eruvs'] }))).toBe('Not checked: status (its job is off), map (its job is off)')
   })
 
+  it('a link a watch opens is checked by that watch: an eruv’s status page as its website, a hospital’s Refuah link', () => {
+    const eruvLinks = makeCategory({ id: 'eruv', kind: 'listing', hasPhone: false, detailFields: [{ key: 'status', label: 'Status', type: 'eruvStatus' }, { key: 'website', label: 'Website', type: 'url' }, { key: 'alerts', label: 'Email alerts', type: 'url' }] } as Partial<CategoryConfig>)
+    const place = { id: 'e', website: 'https://eruv.org/', alerts: 'https://eruv.org/signup' }
+    const opened = [{ resourceId: 'e', key: 'website' }]
+    const links = [{ resourceId: 'e', field: 'Email alerts', key: 'alerts' }]
+    expect(placeCoverage(place, eruvLinks, { ...NONE, links, linksOpened: opened, eruvs: [{ ...read, map: false }] }).notWatched).toEqual([])
+    // Without the watch opening it, the website is not checked.
+    expect(placeCoverage(place, eruvLinks, { ...NONE, links, eruvs: [{ ...read, map: false }] }).notWatched).toEqual(['website'])
+
+    const hospitalPage = makeCategory({ id: 'h', kind: 'listing', hasPhone: false, detailFields: [{ key: 'r', label: 'Refuah Link', type: 'url' }] } as Partial<CategoryConfig>)
+    const h = { id: 'h1', r: 'https://refuah.com/hospitals/x?q=y' }
+    const refuah = [{ id: 'h1', watch: { active: true }, notOnRefuah: false }]
+    expect(placeCoverage(h, hospitalPage, { ...NONE, hospitals: refuah, linksOpened: [{ resourceId: 'h1', key: 'r' }] }).notWatched).toEqual([])
+    expect(placeCoverage(h, hospitalPage, { ...NONE, hospitals: refuah }).notWatched).toEqual(['refuah link'])
+  })
+
   it('a link field is the Sunday check’s; a field no watch reads never counts', () => {
     const page = makeCategory({ id: 'p', kind: 'listing', hasPhone: false, detailFields: [{ key: 'cert', label: 'Kosher certification URL', type: 'url' }, { key: 'rav', label: 'Rav', type: 'text' }] } as Partial<CategoryConfig>)
     const place = { id: 'a', cert: 'https://k.org/a', rav: 'Rabbi A' }

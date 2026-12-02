@@ -14,7 +14,7 @@ import type { Finding } from '@/lib/watchFindings'
 import { menusReading, type DishPlace, type JobCounts } from '@/lib/watchJobs'
 import type { SitePlace } from '@/lib/watchPlaces'
 import type { EruvJobLoaded } from '@/lib/eruvJob'
-import type { LinkStanding } from '@/lib/linkCheck'
+import { linksWatchesOpen, type LinkStanding } from '@/lib/linkCheck'
 import type { Hospital } from './watchJobTypes'
 import type { HoursPlace } from './watchJobTypes'
 import type { KosherLoaded } from './watchJobTypes'
@@ -75,6 +75,14 @@ export function troublesOf(jobs: Jobs, now: number): Map<string, string[]> {
  *  that didn't load counts as checking nothing, so jobsNotLoaded says so. */
 export function coverageOf(jobs: Jobs): Map<string, PlaceCoverage> | null {
   if (!jobs.categories || !jobs.places || !jobsSettled(jobs)) return null
+  // The watches that open a listing's links themselves: its Refuah page,
+  // its eruv's status page (linksWatchesOpen).
+  const watches = [...(jobs.hospitals ?? []).flatMap((h) => (h.watch ? [h.watch] : [])), ...(jobs.eruvim?.watches ?? [])]
+  const categoryOf = new Map(jobs.categories.map((c) => [c.id, c]))
+  const linksOpened = jobs.places.flatMap((p) => {
+    const category = categoryOf.get(p.category)
+    return p.status === 'approved' && category ? linksWatchesOpen({ id: p.id, details: p.listing as unknown as Record<string, unknown> }, category, watches) : []
+  })
   const input: CoverageIn = {
     google: jobs.google?.places ?? null,
     times: jobs.times?.places ?? null,
@@ -84,13 +92,13 @@ export function coverageOf(jobs: Jobs): Map<string, PlaceCoverage> | null {
     hospitals: jobs.hospitals ?? null,
     kosher: jobs.kosher?.places ?? null,
     links: jobs.links ?? null,
+    linksOpened,
     eruvs: jobs.eruvim?.eruvim.map((e) => ({ ids: [e.id, ...(e.legacyId ? [e.legacyId] : [])], page: !!e.statusUrl, email: !!e.statusEmail, map: !!e.lineUrl })) ?? null,
     off: jobs.runs?.off ?? [],
   }
-  const categories = new Map(jobs.categories.map((c) => [c.id, c]))
   const out = new Map<string, PlaceCoverage>()
   for (const p of jobs.places) {
-    const category = categories.get(p.category)
+    const category = categoryOf.get(p.category)
     if (p.status === 'approved' && category) out.set(p.id, placeCoverage(p.listing as unknown as Record<string, unknown> & { id: string }, category, input))
   }
   return out
