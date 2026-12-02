@@ -238,7 +238,11 @@ export async function readShulPage(
     const asTime = (t: (typeof r.times)[number]) => !!t.anchor || Number.isFinite(parseTimeToMinutes(t.time))
     const undated = r.times.filter((t) => !t.date && asTime(t))
     const inWords = r.times.filter((t) => !t.date && !asTime(t))
-    if (r.kind === 'schedule' && undated.length) usualUpdate = keepUnread(compareTimes(minyanim, { ...r, times: undated }, { season, zmanim: info.zmanim }), inWords)
+    // And only from a page that sets out its services: one about a class
+    // or an event that names a minyan in passing ("after the 9:00 AM
+    // Shacharit minyan", Lower Merion's learning page, Dec 1) gives none.
+    const setsOutServices = r.shape !== 'event'
+    if (r.kind === 'schedule' && setsOutServices && undated.length) usualUpdate = keepUnread(compareTimes(minyanim, { ...r, times: undated }, { season, zmanim: info.zmanim }), inWords)
   }
 
   const changes: string[] = []

@@ -31,11 +31,15 @@ export const BOX_DAYS: Record<MinyanBox, { choices: Minyan['days']; newRow: Miny
  *  belong to the shul's dated Yom Tov schedule, not its usual times (the
  *  user, Oct 10). A row's Yom Tov days stay on it untouched. */
 function boxDays(m: Minyan, box: MinyanBox): Minyan['days'] {
-  return m.days.filter((d) => {
-    if (d === 'yom_tov') return false
-    const shabbos = d === 'sat' || (d === 'fri' && m.tefillah !== 'shacharis')
-    return box === 'shabbos' ? shabbos : !shabbos
-  })
+  return m.days.filter((d) => usualBoxOf(d, m.tefillah) === box)
+}
+
+/** Which usual box a tefillah on a day is in: Friday night and Saturday
+ *  Shabbos's, Friday's Shacharis and the rest the week's, Yom Tov
+ *  neither's. */
+export function usualBoxOf(day: string, tefillah: Minyan['tefillah']): 'weekday' | 'shabbos' | null {
+  if (day === 'yom_tov') return null
+  return day === 'sat' || (day === 'fri' && tefillah !== 'shacharis') ? 'shabbos' : 'weekday'
 }
 
 /** The box's part of each row that has one, under the row's own id. */

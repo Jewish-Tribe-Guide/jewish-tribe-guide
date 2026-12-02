@@ -579,6 +579,17 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
     })
 
+    // Dec 1, Lower Merion's Daily & Weekly Learning page: a class "after
+    // the 9:00 AM Shacharit minyan", which the reader called an event
+    // page, was filed as the usual Shabbos Shacharis. Usual times come
+    // from the shul's schedule (docs/how-we-work.md): a page about
+    // something else that names a minyan in passing gives none.
+    it('a page about something other than its davening files no usual time', async () => {
+      m.readShulWeek.mockResolvedValue({ update: { ...moved, rows: [...moved.rows, sat('n', '9:00am')] }, model: 'cheap', shape: 'event' })
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 0 })
+      expect(m.submitListingUpdate).not.toHaveBeenCalled()
+    })
+
     it('a part waiting from another page holds back only that part, unless this page gives more of it', async () => {
       m.pending = [shabbosPart([{ id: 'a', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }, { id: 'b', tefillah: 'mincha', days: ['sat'], time: '5:00pm' }])]
       shabbosRead(sat('n', '8:30am'))

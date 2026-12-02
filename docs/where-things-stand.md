@@ -676,6 +676,12 @@ old number can still be looked up. When an item is done, move it to
       Dec 2, `nodeBuiltinsOutOfBrowser.test.ts`); after a week of `ai_read` rows, work out what a read costs
       and set the read caps from it (the user, Nov 29: "an informed
       decision with numbers instead of a guess");
+    - Turn down two shul findings on live To do, both reader bugs fixed
+      Dec 2: the Shtiebel's (Nov 30, its weekday newsletter took off its
+      usual Shabbos times: a whole usual schedule now changes only the
+      parts it gives) and Lower Merion's (Dec 1, its learning page's
+      "after the 9:00 AM Shacharit minyan" as the usual Shabbos time: a
+      page the reader calls an event gives no usual times);
     - Main dishes: Read now on the three menus stopped since Nov 4. (The
       phone "+ Add" hiding as you scroll: tried on a phone Nov 29, fine.)
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing

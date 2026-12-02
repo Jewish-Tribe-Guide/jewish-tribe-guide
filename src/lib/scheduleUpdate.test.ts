@@ -652,3 +652,29 @@ describe('the change lines for a week read again', () => {
     expect(readWeekLines(wk([ks()]), wk([ks(undefined, '6:15pm')]))).toEqual(['Times for Nov 8 – Nov 14: kabbalas shabbos · Fri Nov 13 · 6:15pm, was 6:00pm'])
   })
 })
+
+// The Shtiebel's newsletter, Nov 30: its weekday times, read as a whole
+// usual schedule, took off the usual Shabbos Shacharis and Kabbalas
+// Shabbos it never mentioned. A source changes only what it covers (the
+// user, Nov 19): a part it doesn't give, it says nothing about.
+describe('a whole usual schedule changes only the parts it gives', () => {
+  const shul: Minyan[] = [
+    { id: 'wk', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '6:45am' },
+    { id: 'tue', tefillah: 'maariv', days: ['tue'], time: '9:00pm' },
+    { id: 'ks', tefillah: 'mincha_maariv', days: ['fri'], time: 'At Candle Lighting', anchor: 'candle_lighting', offsetMinutes: 0 },
+    { id: 'sat', tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
+  ]
+  const schedule = (times: ReadRegularTime[]): RegularReading => ({ kind: 'schedule', complete: true, season: null, title: null, startsOn: null, from: null, to: null, times })
+
+  it('weekday times alone leave the Shabbos times standing', () => {
+    const u = compareTimes(shul, schedule([t({ tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:00am' })]), { season: null, newId })
+    expect(u.rows.filter((r) => r.status === 'gone').map((r) => `${r.day} ${r.tefillah}`)).toEqual(['tue maariv'])
+    const { minyanim } = applyUpdate(shul, [], u, { newId })
+    expect(minyanim.filter((m) => m.days.includes('sat') || (m.days.includes('fri') && m.tefillah !== 'shacharis')).map((m) => m.id).sort()).toEqual(['ks', 'sat'])
+  })
+
+  it('Shabbos times alone leave the weekday times standing', () => {
+    const u = compareTimes(shul, schedule([t({ tefillah: 'shacharis', days: ['sat'], time: '9:30am' })]), { season: null, newId })
+    expect(u.rows.filter((r) => r.status === 'gone').map((r) => `${r.day} ${r.tefillah}`)).toEqual(['fri mincha_maariv'])
+  })
+})
