@@ -41,7 +41,10 @@ export function googleKeeps(listing: Listing, field: string): boolean {
 }
 
 /** A text or link field that holds an email address. */
-export const isEmailField = (f: Pick<CategoryField, 'key' | 'label' | 'type'>) => (f.type === 'text' || f.type === 'url') && (f.key === 'e' || /\be-?mail\b/i.test(f.label))
+/** A field holding an email address: "Email", "Women's Email", "Office
+ *  email address". Not one that only starts with the word: an eruv's
+ *  "Email alerts" is the sign-up page's link (Dec 2). */
+export const isEmailField = (f: Pick<CategoryField, 'key' | 'label' | 'type'>) => (f.type === 'text' || f.type === 'url') && (f.key === 'e' || /\be-?mail(\s+address)?\s*$/i.test(f.label))
 
 /** The fields the website checks on this listing: its phone, unless Google
  *  keeps it, and every phone and email the listing shows (a section's only

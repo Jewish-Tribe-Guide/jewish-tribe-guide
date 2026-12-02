@@ -8,6 +8,9 @@ import { MENU_CANT_READ_NOTE, READING_GIVES_UP_MS } from './watchJobs'
 import { noteValidated } from './validatedDuring'
 import { readAll } from '@/lib/readAll'
 import { patchListing } from './listingPatch'
+import { listsChange } from './changeParts'
+import { recordActivity } from './activityStore'
+import type { ActivityInput } from './activity'
 
 // What the menu reader proposed for each food place, and what an admin
 // decided (menu_reading, migration 065). Uncached: an admin screen. A
@@ -287,25 +290,50 @@ export function withMenuDishes(
   return out
 }
 
+/** The activity log's line for an admin's menu decision, or none when the
+ *  dish lists didn't change (the user, Dec 2: an approval that only agrees
+ *  with the listing isn't a change, so What changed doesn't say it). Its
+ *  dishes come off the menu, not a person's edit, so it's an edit with no
+ *  submission behind it, said the way an edit to the field is. */
+export function menuApprovalActivity(
+  community: string,
+  resourceId: string,
+  field: { key: string; label: string },
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  by: string,
+): ActivityInput[] {
+  const value = listsChange(field.key, before, after)
+  if (!value) return []
+  return [{ community, resourceId, kind: 'listing_edited', source: 'submission', actorEmail: by, changes: [{ key: field.key, label: field.label, value }] }]
+}
+
 /** Sets a live listing's dish lists (withMenuDishes). Read, then what changed
- *  written, as saveMenuLink. False when the listing isn't live. */
+ *  written, as saveMenuLink. False when the listing isn't live. `log`: who
+ *  decided, and the field's label, for the activity log (Dec 2: menu
+ *  approvals never reached What changed). */
 export async function setMenuDishes(
   community: string,
   resourceId: string,
-  fieldKey: string,
+  field: { key: string; label: string },
   lists: { always: readonly string[]; sometimes: readonly string[] },
   dated: { names: readonly string[]; at: string; menuUrl: string | null; seen?: readonly string[] },
+  by: string,
 ): Promise<boolean> {
+  const fieldKey = field.key
   const supabase = getAdminClient()
   const { data, error } = await supabase.from('resource').select('details').eq('community_id', community).eq('id', resourceId).eq('status', 'approved').maybeSingle()
   if (error) throw new Error(`Failed to load the listing: ${error.message}`)
   if (!data) return false
   const had = (data as { details: Record<string, unknown> | null }).details ?? {}
+  const next = withMenuDishes(had, fieldKey, lists, dated)
   try {
-    await patchListing(community, resourceId, had, withMenuDishes(had, fieldKey, lists, dated))
+    await patchListing(community, resourceId, had, next)
   } catch (e) {
     throw new Error(`Failed to save the dishes: ${(e as Error).message}`)
   }
+  // Best-effort, as every log write: the dishes are on the listing by now.
+  await recordActivity(menuApprovalActivity(community, resourceId, field, had, next, by))
   return true
 }
 

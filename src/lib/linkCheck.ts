@@ -42,29 +42,46 @@ const hostOf = (url: string) => {
 
 const pathOf = (url: string) => url.replace(/[?#].*$/, '')
 
-/** The links of a listing to check: each link field it has filled in
- *  with a web address, less what something else opens. */
-export function linksToCheck(
-  place: { id: string; details: Record<string, unknown> },
-  category: Pick<CategoryConfig, 'detailFields'>,
-  watches: readonly Pick<Watch, 'url' | 'active' | 'resourceId' | 'createdBy'>[],
-): ListingLink[] {
+type Place = { id: string; details: Record<string, unknown> }
+type ReadingWatch = Pick<Watch, 'url' | 'active' | 'resourceId' | 'createdBy'>
+
+/** Each link field it has filled in with a web address, and what opens
+ *  it: the weekly check, a watch reading that page (or, for its website,
+ *  that site), or Google keeping its website. */
+type OpenedLink = ListingLink & { by: 'check' | 'watch' | 'google' }
+
+function listingLinks(place: Place, category: Pick<CategoryConfig, 'detailFields'>, watches: readonly ReadingWatch[]): OpenedLink[] {
   const google = Array.isArray(place.details.googleFields) ? (place.details.googleFields as unknown[]) : []
   const read = watches.filter((w) => w.active)
   const ownHosts = new Set(read.filter((w) => w.resourceId === place.id).map((w) => hostOf(w.url)))
-  return category.detailFields.flatMap((f): ListingLink[] => {
+  return category.detailFields.flatMap((f): OpenedLink[] => {
     if (f.type !== 'url') return []
     const raw = place.details[f.key]
     const url = typeof raw === 'string' ? raw.trim() : ''
     if (!/^https?:\/\//i.test(url) || !hostOf(url)) return []
-    if (read.some((w) => samePage(w.url, url))) return []
+    const link = { resourceId: place.id, key: f.key, field: f.label, url }
+    if (read.some((w) => samePage(w.url, url))) return [{ ...link, by: 'watch' as const }]
     // Its own watch on the page, less a search left on the link (a
     // hospital's Refuah link carries `?q=` its watch doesn't).
-    if (read.some((w) => w.resourceId === place.id && samePage(pathOf(w.url), pathOf(url)))) return []
+    if (read.some((w) => w.resourceId === place.id && samePage(pathOf(w.url), pathOf(url)))) return [{ ...link, by: 'watch' as const }]
     const website = f.label.trim().toLowerCase() === 'website'
-    if (website && (google.includes('website') || ownHosts.has(hostOf(url)))) return []
-    return [{ resourceId: place.id, key: f.key, field: f.label, url }]
+    if (website && google.includes('website')) return [{ ...link, by: 'google' as const }]
+    if (website && ownHosts.has(hostOf(url))) return [{ ...link, by: 'watch' as const }]
+    return [{ ...link, by: 'check' as const }]
   })
+}
+
+/** The links of a listing to check: each link field it has filled in
+ *  with a web address, less what something else opens. */
+export function linksToCheck(place: Place, category: Pick<CategoryConfig, 'detailFields'>, watches: readonly ReadingWatch[]): ListingLink[] {
+  return listingLinks(place, category, watches).flatMap(({ by, ...l }) => (by === 'check' ? [l] : []))
+}
+
+/** The links a watch already opens, which the weekly check leaves (a
+ *  hospital's Refuah page, an eruv's status page as its website): checked
+ *  all the same, so Places doesn't call them Not checked (Dec 2). */
+export function linksWatchesOpen(place: Place, category: Pick<CategoryConfig, 'detailFields'>, watches: readonly ReadingWatch[]): { resourceId: string; key: string }[] {
+  return listingLinks(place, category, watches).flatMap((l) => (l.by === 'watch' ? [{ resourceId: l.resourceId, key: l.key }] : []))
 }
 
 /** How a link answered:

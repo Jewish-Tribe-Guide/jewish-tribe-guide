@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerOf, checkedRecord, linkBroken, linkCheckUrl, linksToCheck, linkStatus, standingOf } from './linkCheck'
+import { answerOf, checkedRecord, linkBroken, linkCheckUrl, linksToCheck, linksWatchesOpen, linkStatus, standingOf } from './linkCheck'
 import type { Watch } from './watches'
 
 const NOW = Date.parse('2026-10-25T14:00:00Z')
@@ -52,6 +52,9 @@ describe('which links are checked', () => {
     expect(linksToCheck(place, refuah, [watch({ url: page, resourceId: 'p1' })])).toEqual([])
     // Another place's watch reads only that exact page.
     expect(linksToCheck(place, refuah, [watch({ url: page, resourceId: 'p2' })]).map((l) => l.key)).toEqual(['r'])
+    // And the links it leaves are the ones a watch opens.
+    expect(linksWatchesOpen(place, refuah, [watch({ url: page, resourceId: 'p1' })])).toEqual([{ resourceId: 'p1', key: 'r' }])
+    expect(linksWatchesOpen(place, refuah, [watch({ url: page, resourceId: 'p2' })])).toEqual([])
   })
 
   it('a watch that’s stopped, or another place’s on the same site, doesn’t count', () => {

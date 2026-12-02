@@ -156,7 +156,7 @@ async function dateAgreeing(slug: string, listing: DirectoryResource, field: Cat
   const found = proposal.rows.filter((r) => r.status === 'same').map((r) => r.name)
   if (proposal.updates || !found.length) return { body: { reading }, wrote: false }
   const at = new Date().toISOString()
-  if (!(await setMenuDishes(slug, listing.id, field.key, { always: proposal.always, sometimes: proposal.sometimes }, { names: found, at, menuUrl: reading.sourceUrl }))) return { body: { reading }, wrote: false }
+  if (!(await setMenuDishes(slug, listing.id, field, { always: proposal.always, sometimes: proposal.sometimes }, { names: found, at, menuUrl: reading.sourceUrl }, by))) return { body: { reading }, wrote: false }
   await decideMenuReading(slug, listing.id, 'approved', by)
   const dated = new Set([...found, ...listed.menuDated].map((n) => n.toLowerCase()))
   return { body: { reading: { ...reading, status: 'approved' as const, decidedAt: at, decidedBy: by }, menuDated: listed.dishes.filter((n) => dated.has(n.toLowerCase())) }, wrote: true }
@@ -386,7 +386,7 @@ export const POST = adminWrite(async (request: Request, { community, admin }) =>
       seen = [...lists.always, ...lists.sometimes].filter((n) => !onMenu.has(n.toLowerCase()) && !listed.has(n.toLowerCase()))
     }
     if (lists.always.length + lists.sometimes.length > MAX_DISHES) return Response.json({ ok: false, errors: ['That’s too many dishes.'] }, { status: 400 })
-    if (!(await setMenuDishes(community.slug, resourceId, kind.field.key, lists, { names: found, at, menuUrl: stored.sourceUrl, seen }))) {
+    if (!(await setMenuDishes(community.slug, resourceId, kind.field, lists, { names: found, at, menuUrl: stored.sourceUrl, seen }, admin.email))) {
       return Response.json({ ok: false, errors: ['That listing isn’t live any more.'] }, { status: 404 })
     }
     await decideMenuReading(community.slug, resourceId, 'approved', admin.email)

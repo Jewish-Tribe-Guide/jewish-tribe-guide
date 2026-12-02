@@ -106,7 +106,9 @@ describe('what keeps a field up to date', () => {
     // Board H4b: what the website watch reads off a place's site says so.
     const SITE = 'The place’s website is read every night, once its page is added in Places.'
     expect(by({ key: 'hotline', label: 'Hotline', type: 'tel' })).toBe(SITE)
-    expect(by({ key: 'alerts', label: 'Email alerts', type: 'url' })).toBe(SITE)
+    expect(by({ key: 'e', label: 'Women’s Email', type: 'text' })).toBe(SITE)
+    // An eruv's Email alerts is its sign-up page's link (Dec 2).
+    expect(by({ key: 'alerts', label: 'Email alerts', type: 'url' })).toBe('A check every Sunday makes sure the link still works.')
     expect(by({ key: 'phone', label: 'Phone', type: 'tel' })).toBe('Google updates it about once a week, for places found on Google.')
   })
   it('says the link check is for a website Google doesn’t give', () => {
@@ -130,7 +132,8 @@ describe('keptCurrent: where a field is kept current from, on its row (board H4b
     expect(on({ key: 'a', label: 'Status', type: 'eruvStatus' })).toBe('From its status page or its emails')
     expect(on({ key: 'b', label: 'Boundary', type: 'mapLine' })).toBe('From its map, each night')
     expect(on({ key: 'c', label: 'Hotline', type: 'tel' })).toBe('From its website, each night')
-    expect(on({ key: 'd', label: 'Email alerts', type: 'url' })).toBe('From its website, each night')
+    expect(on({ key: 'd', label: 'Email', type: 'url' })).toBe('From its website, each night')
+    expect(on({ key: 'd', label: 'Email alerts', type: 'url' })).toBe('Opened every Sunday to see it still works')
     expect(on({ key: 'e', label: 'Website', type: 'url' })).toBe('Opened every Sunday to see it still works')
     expect(on({ key: 'f', label: 'Davening Times', type: 'minyanim' })).toBe('From its schedule page or its emails')
   })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contactBoxName, contactFields, googleKeeps, listedContact, pageContacts, readContacts } from './contactRead'
+import { contactBoxName, contactFields, googleKeeps, isEmailField, listedContact, pageContacts, readContacts } from './contactRead'
 import type { CategoryField } from './categories'
 
 const mikvah = {
@@ -42,6 +42,12 @@ describe('which fields the website checks', () => {
       ],
     })
     expect(listedContact({ hasPhone: true, detailFields: [] }, { placeId: 'g', googleFields: ['phone'] })).toBeNull()
+  })
+
+  it('an email address field by its name; a sign-up link that only starts with “Email” is a link', () => {
+    const f = (label: string) => ({ key: 'x', label, type: 'url' as const })
+    expect(['Email', 'Women’s Email', 'E-mail address'].map((l) => isEmailField(f(l)))).toEqual([true, true, true])
+    expect(isEmailField(f('Email alerts'))).toBe(false)
   })
 
   it('names the box for its one field, else Contact', () => {
