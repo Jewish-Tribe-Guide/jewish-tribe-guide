@@ -155,7 +155,7 @@ describe('WatchesManager', () => {
       'Food: Menus, Kosher certification',
       'Mikvahs: Mikvah hours',
       'Hospitals: Bikkur Cholim details',
-      'Eruv: Eruv status',
+      'Eruv: Eruv status and map',
       'Links: Broken linksOff',
     ])
     expect(row(/^Basic information/)).toHaveAttribute('href', '/philly/admin/watches/job/google')

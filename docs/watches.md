@@ -50,7 +50,7 @@ Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field, and new places on a list (to the `restaurant` page for now) | Code for each list (below) |
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
 | **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
-| **Eruv status** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails | Up or down, and its Map line | An admin gives the page or sender |
+| **Eruv status and map** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails; its map file each night | Up or down, and its Map line; turned off on Watches, or per page on the Status or Map field, none of them is read | An admin gives the page or sender |
 | **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
 
 What every job has in common:

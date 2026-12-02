@@ -21,7 +21,7 @@ describe('the Watches jobs', () => {
       'Food: Kosher certification',
       'Mikvahs: Mikvah hours',
       'Hospitals: Bikkur Cholim details',
-      'Eruv: Eruv status',
+      'Eruv: Eruv status and map',
       'Links: Broken links',
     ])
     expect(listedJobs([view({ id: 'other', tracked: [read('a.org')] })]).at(-1)?.name).toBe('Other pages')

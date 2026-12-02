@@ -583,6 +583,21 @@ old number can still be looked up. When an item is done, move it to
       opening that field's screen (`pagesOnWatch` in `fieldSources.ts`,
       `OnThesePages` in `JobPage.tsx`). Found by the field, so a second
       city's Bakeries shows up with nothing set.
+      **Taken off again** (Dec 1, the user: "I would want to remove on
+      these pages"). A watch's page is its switch, its line and what it
+      reads; where it's on is each field's Kept current box (J1). Fixed
+      with it: an eruv's emails were filed under the newsletters watch,
+      so Minyan times' page listed the eruv's Status field. They're the
+      eruv watch's now, and the eruv watch, renamed **Eruv status and
+      map** ("Up or down, from its status page or emails. Its map, each
+      night."), is the switch for all three. Until then an eruv's emails
+      and its nightly map read ignored both the Watches switch and the
+      field's own (`eruvEmailRun.ts`, `eruvLineRun.ts`).
+      **Decided** (Dec 1, the user): Places' Not checked lists every
+      field some watch could read but nothing is reading, not every
+      field. Today's list (`fieldCoverage.ts`) is a fixed eight, close to
+      that but missing some (an eruv's Status and Map among them);
+      lining it up with `fieldSources` is not built.
       On the way: the Watches tab's off list is asked only once a
       field's screen opens (`useJobsOff`), and switching Delivery
       Details' WhatsApp group off no longer slides its screen onto the

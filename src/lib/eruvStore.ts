@@ -106,6 +106,8 @@ export type AdminEruv = Eruv & {
 export type EruvMapSource = {
   communityId: string
   id: string
+  /** Its page, whose Map field can switch Its map off (board J1). */
+  category: string
   name: string
   lineUrl: string
   rawLine: EruvLineFile | null
@@ -284,6 +286,7 @@ export async function listEruvMapSources(community?: string): Promise<EruvMapSou
           {
             communityId: f.row.community_id,
             id: e.id,
+            category: f.row.category,
             name: e.name,
             lineUrl: e.lineUrl,
             rawLine: e.rawLine,

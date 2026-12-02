@@ -34,7 +34,7 @@ const COUNTED_JOBS: [keyof Jobs, string][] = [
   ['hours', 'Mikvah hours'],
   ['times', 'Shul times'],
   ['sites', 'Websites'],
-  ['eruvim', 'Eruv status'],
+  ['eruvim', 'Eruv status and map'],
   ['kosher', 'Kosher lists'],
   ['links', 'Links'],
 ]

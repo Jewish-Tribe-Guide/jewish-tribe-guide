@@ -1,15 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { adminBase } from '@/lib/adminNav'
 import { useCommunitySlug } from '@/lib/communityContext'
 import type { NightKindId } from '@/lib/jobRuns'
 import type { NightKindView } from '@/lib/nightKinds'
 import { jobPlaceRows, type JobPlaceRow } from '@/lib/jobPlaceRows'
 import { shortDay, watchJobOf, watchSources, watchState, type WatchJob } from '@/lib/watchList'
-import { AdminBack, AdminBox, AdminGroup, AdminRow, AdminSwitch, adminInputClass } from './AdminUI'
-import { pagesOnWatch, type PageOnWatch } from '@/lib/fieldSources'
-import type { CategoryConfig } from '@/lib/categories'
+import { AdminBack, AdminBox, AdminGroup, AdminSwitch, adminInputClass } from './AdminUI'
 import KosherLists from './KosherLists'
 import { useAdminApi } from './useAdminApi'
 import { noteJobSwitched, useWatchJobsAndReload } from './useWatchJobs'
@@ -113,36 +111,6 @@ function WatchingCard({ job, views, off, token }: { job: WatchJob; views: readon
   )
 }
 
-/** On these pages (board J2): each page with a field this watch reads,
- *  and which of its sources are on there, each opening that field's
- *  screen, where its switches are. The watch keeps no copy of them. */
-function OnThesePages({ token, job }: { token: string; job: WatchJob }) {
-  const community = useCommunitySlug()
-  const base = adminBase(community)
-  const api = useAdminApi(token)
-  const [rows, setRows] = useState<PageOnWatch[] | null>(null)
-  useEffect(() => {
-    let live = true
-    api.get<{ categories: CategoryConfig[] }>('/api/admin/categories')
-      .then(({ categories }) => { if (live) setRows(pagesOnWatch(categories.filter((c) => c.kind === 'listing'), job.kinds)) })
-      .catch(() => { if (live) setRows([]) })
-    return () => { live = false }
-  }, [api, job.kinds])
-  if (!rows?.length) return null
-  return (
-    <AdminGroup title="On these pages">
-      {rows.map((r) => (
-        <AdminRow
-          key={`${r.pageId}:${r.fieldKey}`}
-          href={`${base}/categories/cat:${encodeURIComponent(r.pageId)}?field=${encodeURIComponent(r.fieldKey)}`}
-          name={r.page}
-          line={`${r.field} · ${r.line}`}
-        />
-      ))}
-    </AdminGroup>
-  )
-}
-
 /** Read rows shown before "Show all" (board W4), on Other pages. */
 const READ_SHOWN = 6
 
@@ -188,7 +156,6 @@ export default function JobPage({ token, id }: { token: string; id: string }) {
         {head}
         <WatchingCard job={watch} views={views} off={jobs.runs.off ?? []} token={token} />
         {from}
-        <OnThesePages token={token} job={watch} />
       </div>
     )
   }
