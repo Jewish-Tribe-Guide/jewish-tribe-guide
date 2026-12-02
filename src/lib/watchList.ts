@@ -56,7 +56,7 @@ export const WATCH_JOBS: readonly WatchJob[] = [
     runsWhen: 'Runs once the first shul has a website or email',
     from: [
       { key: 'website', label: 'Website' },
-      // Email, as Eruv status's: one Source in Places for both (the user,
+      // Email, as the eruv watch's: one Source in Places for both (the user,
       // Nov 28).
       { key: 'email', label: 'Email' },
     ],
@@ -66,7 +66,7 @@ export const WATCH_JOBS: readonly WatchJob[] = [
   { id: 'kosher', kinds: ['kosher'], heading: 'Food', name: 'Kosher certification', line: 'From each kosher agency’s list, every night.', runsWhen: 'Runs when a kosher list is added', from: [], also: ['Hechsher', 'List'] },
   { id: 'hours', kinds: ['hours'], heading: 'Mikvahs', name: 'Mikvah hours', line: 'From each mikvah’s website, every night.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }], also: ['Website'] },
   { id: 'hospitals', kinds: ['hospitals'], heading: 'Hospitals', name: 'Bikkur Cholim details', line: 'From each hospital’s page on Refuah, every night.', runsWhen: 'Runs when the first hospital is added', from: [{ key: 'refuah', label: 'Refuah' }], also: ['Refuah'] },
-  { id: 'eruvs', kinds: ['eruvs'], heading: 'Eruv', name: 'Eruv status', line: 'From the eruv’s website and emails.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }, { key: 'email', label: 'Email' }], also: ['Website', 'Email'] },
+  { id: 'eruvs', kinds: ['eruvs'], heading: 'Eruv', name: 'Eruv status and map', line: 'Up or down, from its status page or emails. Its map, each night.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }, { key: 'email', label: 'Email' }], also: ['Website', 'Email', 'Status', 'Map'] },
   { id: 'links', kinds: ['links'], heading: 'Links', name: 'Broken links', line: 'Opens every link nothing else reads, every Sunday.', runsWhen: FIRST_PLACE, from: [{ key: 'links', label: 'Links on each listing' }], also: [] },
   // Pages added by hand: listed only when there are some.
   { id: 'other', kinds: ['other'], heading: 'Links', name: 'Other pages', line: 'Pages added by hand. What they find waits on To do.', runsWhen: '', from: [], also: [] },

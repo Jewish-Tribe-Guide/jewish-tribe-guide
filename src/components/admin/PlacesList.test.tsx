@@ -391,7 +391,7 @@ describe('Places', () => {
 
     // Nov 28 (the user): Source: Email is a shul's emails and an eruv's.
     // An eruv read only from its emails used to count as watched by nothing.
-    it('an eruv whose status is emailed is Eruv status’s, under Source: Email', async () => {
+    it('an eruv whose status is emailed is the eruv watch’s, under Source: Email', async () => {
       const emailed = { ...eruv, statusEmail: 'eruv@cceruv.org' }
       const serveWith = (address: string) => {
         window.history.replaceState(null, '', `/philly/admin/places${address}`)
@@ -414,7 +414,7 @@ describe('Places', () => {
         return renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
       }
       serveWith('?source=email')
-      await waitFor(() => expect(screen.getByRole('button', { name: 'Open Center City Eruv' })).toHaveTextContent('Eruv status'))
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Open Center City Eruv' })).toHaveTextContent('Eruv status and map'))
       expect(screen.getByText('1 place')).toBeInTheDocument()
       cleanup()
       serveWith('?watch=eruvs&source=email')

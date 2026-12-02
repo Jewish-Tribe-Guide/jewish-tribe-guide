@@ -183,7 +183,10 @@ describe('the Eruv page, on the shared category screen', () => {
     await screen.findAllByTestId('row-checked')
     await user.click(within(row('Center City Eruv')).getByTestId('row-name'))
     const status = await screen.findByTestId('listing-eruv-status')
-    expect(status).toHaveTextContent('From example.org, 2:55 PM')
+    // Where it was read sits at the box's foot beside Edit, without how
+    // often, like every box's source (Dec 1).
+    expect(within(status).getByTestId('eruv-status-from')).toHaveTextContent(/^From example\.org, 2:55 PM$/)
+    expect(within(status).getByTestId('eruv-status')).not.toHaveTextContent('From')
     expect(screen.getByText('Center City and South Philadelphia, including Jefferson.')).toBeInTheDocument()
     await user.click(within(status).getByRole('button', { name: 'Edit' }))
     const sheet = await screen.findByRole('dialog', { name: 'Status' })

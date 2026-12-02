@@ -93,7 +93,9 @@ async function landedOn(address: string) {
 }
 
 describe('MapPlaceDetail', () => {
-  it('links the name to the listing\'s own canonical category-page URL', () => {
+  // Dec 1: the open listing is the place; its name no longer links to the
+  // listing's own page (Share gives the address).
+  it('shows the name as a heading, not a link to the listing\'s own page', () => {
     const category = makeCategory({ id: 'grocery', label: 'Grocery Store' })
     const item = makeListing({ id: 'abc123def456', name: 'Goldi Market' })
 
@@ -104,8 +106,8 @@ describe('MapPlaceDetail', () => {
       { community: { slug: 'test-community' } },
     )
 
-    const link = screen.getByRole('link', { name: 'Goldi Market' })
-    expect(link).toHaveAttribute('href', '/test-community/grocery/goldi-market-abc123')
+    expect(screen.getByRole('heading', { name: 'Goldi Market' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Goldi Market' })).toBeNull()
   })
 
   // Regression: the header avatar used to overlay a small category-glyph

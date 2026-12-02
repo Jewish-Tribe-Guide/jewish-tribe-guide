@@ -179,8 +179,8 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
   it('every job says what it reads under From', async () => {
     serve([view({ id: 'eruvs', name: 'Eruvs', tracked: [{ name: 'Lower Merion', status: 'Read', bad: false, page: 'place/lm' }] })])
     show('eruvs')
-    expect(await screen.findByRole('heading', { name: 'Eruv status' })).toBeInTheDocument()
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('From the eruv’s website and emails.')
+    expect(await screen.findByRole('heading', { name: 'Eruv status and map' })).toBeInTheDocument()
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('Up or down, from its status page or emails. Its map, each night.')
     expect(within(screen.getByRole('region', { name: 'From' })).getAllByTestId('job-source').map((r) => r.textContent)).toEqual(['Website', 'Email'])
     for (const [id, from] of [['menus', ['Website']], ['hours', ['Website']], ['hospitals', ['Refuah']]] as const) {
       cleanup()
@@ -210,25 +210,16 @@ describe('Add a watch', () => {
   })
 })
 
-describe('On these pages (board J2)', () => {
+describe('a watch’s page lists no pages (Dec 1, J2 taken off)', () => {
+  // Where a watch is on is each field's Kept current box (J1); the watch's
+  // own page is its switch, its line and what it reads.
   const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }
-  const pages = [
-    { id: 'food', kind: 'listing', label: 'Food', hasAddress: true, detailFields: [{ ...hechsher, watchOff: ['kosher:kcl'] }] },
-    { id: 'grocery', kind: 'listing', label: 'Grocery', hasAddress: true, detailFields: [{ ...hechsher, label: 'Hechsher' }] },
-    { id: 'bakery', kind: 'listing', label: 'Bakery', hasAddress: true, detailFields: [{ ...hechsher, watchOff: ['kosher:kcl', 'kosher:keystone', 'kosher:mekor'] }] },
-    { id: 'shuls', kind: 'listing', label: 'Synagogue', hasAddress: true, detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] },
-    { id: 'volunteer', kind: 'form', label: 'Volunteer', detailFields: [hechsher] },
-  ]
-  it('lists each page with a field the watch reads, with the sources on there, each opening its field', async () => {
+  const pages = [{ id: 'food', kind: 'listing', label: 'Food', hasAddress: true, detailFields: [hechsher] }]
+  it('has no On these pages', async () => {
     serve([KOSHER], [], (url) => (url.includes('/api/admin/categories') ? { categories: pages } : undefined))
     show('kosher')
-    const box = await screen.findByRole('region', { name: 'On these pages' })
-    const rows = within(box).getAllByRole('link')
-    expect(rows.map((r) => r.textContent)).toEqual([
-      'FoodKosher Certification · Keystone-K’s and Mekor Habracha’s lists',
-      'GroceryHechsher · All three lists',
-      'BakeryKosher Certification · Off on this page',
-    ])
-    expect(rows[0]).toHaveAttribute('href', '/philly/admin/categories/cat:food?field=kosherCert')
+    await screen.findByTestId('watching-line')
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('region', { name: 'On these pages' })).toBeNull()
   })
 })

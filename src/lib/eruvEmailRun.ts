@@ -9,12 +9,17 @@ import { senderAddress } from '@/lib/newsletter'
 import type { NewsletterEmail } from '@/lib/newsletterRun'
 import { sentFrom } from '@/lib/emailAuth'
 import { reportServerError } from '@/lib/serverError'
+import { listCategoriesUncached } from '@/lib/categoryStore'
+import { pageSourceOff } from '@/lib/fieldSources'
+import { jobsOff } from '@/lib/jobOff'
+import { listWatches } from '@/lib/watchStore'
 
 /** What became of it: every one is done with.
  *  `unverified`: the mail service didn't find the eruv's address sent it,
  *  or the email came with no check at all, so it was not read
- *  (emailAuth.ts). */
-export type EruvEmailResult = { status: 'eruv'; eruv: string; read: 'up' | 'down' | 'unclear' | 'no_status' | 'already' | 'unverified' }
+ *  (emailAuth.ts). `off`: the eruv watch is off on Watches, or its
+ *  page's Status field has Its emails off (board J1): taken in, not read. */
+export type EruvEmailResult = { status: 'eruv'; eruv: string; read: 'up' | 'down' | 'unclear' | 'no_status' | 'already' | 'unverified' | 'off' }
 
 /**
  * Receives one email, if it's from an eruv's sender, or came through its
@@ -29,6 +34,13 @@ export async function receiveEruvEmail(community: string, email: NewsletterEmail
   const eruv = (await listEmailedEruvim(community)).find((e) => addresses.includes(e.statusEmail))
   if (!eruv) return null
   const done = (read: EruvEmailResult['read']): EruvEmailResult => ({ status: 'eruv', eruv: eruv.id, read })
+
+  // Its switches (Dec 1): until now an eruv's emails were read whatever the
+  // Eruv watch or its page's Its emails said, so both read as a switch
+  // that did nothing. Still the eruv's, so no newsletter reader takes it.
+  const [{ watches }, pages] = await Promise.all([listWatches(community), listCategoriesUncached(community)])
+  const page = pages.find((c) => c.id === eruv.category)
+  if (jobsOff(watches).includes('eruvs') || (page && pageSourceOff(page, 'emails'))) return done('off')
 
   // Its From and List-Post are only words in the email: Gmail's own check
   // of who sent it decides (the health sweep, Nov 20). With no check to go

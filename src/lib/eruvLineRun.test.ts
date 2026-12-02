@@ -11,14 +11,20 @@ vi.mock('./eruvStore', () => ({
   saveLineMissing: async (...a: unknown[]) => void store.missing.push(a),
 }))
 const sent = vi.hoisted(() => [] as unknown[])
+const switches = vi.hoisted(() => ({ watches: [] as unknown[], pages: [] as unknown[] }))
+vi.mock('./watchStore', () => ({ listWatches: async () => ({ watches: switches.watches }) }))
+vi.mock('./categoryStore', () => ({ listCategoriesUncached: async () => switches.pages }))
 vi.mock('./email', () => ({ sendEruvLineAlert: async (...a: unknown[]) => void sent.push(a) }))
 
 const { runEruvLines } = await import('./eruvLineRun')
+const { JOB_OFF_CREATOR, jobOffUrl } = await import('./jobOff')
+const MAP = { key: 'map', label: 'Map', type: 'mapLine' }
+const page = (map: Record<string, unknown> = MAP) => ({ id: 'eruv', label: 'Eruv', detailFields: [map] })
 
 const file = (names: string[]) =>
   JSON.stringify({ type: 'FeatureCollection', features: names.map((name, i) => ({ type: 'Feature', properties: { name }, geometry: { type: 'LineString', coordinates: [[-75.1, 39.9 + i / 100], [-75.2, 39.9 + i / 100]] } })) })
 const source = (over: Partial<EruvMapSource> = {}): EruvMapSource => ({
-  communityId: 'philly', id: 'center-city', name: 'Center City Eruv', lineUrl: 'https://example.org/map.geojson', rawLine: null, lineLeaveOut: ['Washington Border'], lineHidePoints: false, lineMissing: [], lineError: null, lineNotes: [], lineSince: null, ...over,
+  communityId: 'philly', id: 'center-city', category: 'eruv', name: 'Center City Eruv', lineUrl: 'https://example.org/map.geojson', rawLine: null, lineLeaveOut: ['Washington Border'], lineHidePoints: false, lineMissing: [], lineError: null, lineNotes: [], lineSince: null, ...over,
 })
 const serve = (body: string, status = 200) => vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status })))
 
@@ -27,10 +33,27 @@ beforeEach(() => {
   store.reads.length = 0
   store.missing.length = 0
   sent.length = 0
+  switches.watches = []
+  switches.pages = [page()]
 })
 afterEach(() => vi.unstubAllGlobals())
 
 describe('runEruvLines', () => {
+  // Its switches (Dec 1): the Eruv watch on Watches, and Its map on the
+  // page's Map field. Before, the map was read whatever either said.
+  it('reads no map while the Eruv watch is off, or its page has Its map off', async () => {
+    serve(file(['Washington Border']))
+    store.sources = [source()]
+    switches.watches = [{ createdBy: JOB_OFF_CREATOR, url: jobOffUrl('eruvs') }]
+    expect(await runEruvLines()).toEqual([])
+    switches.watches = []
+    switches.pages = [page({ ...MAP, watchOff: ['map'] })]
+    expect(await runEruvLines()).toEqual([])
+    expect(store.reads).toEqual([])
+    switches.pages = [page()]
+    expect(await runEruvLines()).toEqual([{ id: 'center-city', result: 'read' }])
+  })
+
   it('a map as it should be: kept, nobody told', async () => {
     store.sources = [source()]
     serve(file(['Main', 'Washington Border']))

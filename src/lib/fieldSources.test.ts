@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
-import { fieldSources, JOB_NAME, pageReads, pageSourceOff, sourceOn, switchSource, pagesOnWatch } from './fieldSources'
+import { fieldSources, JOB_NAME, pageReads, pageSourceOff, sourceOn, switchSource } from './fieldSources'
 
 const f = (x: Partial<CategoryField> & Pick<CategoryField, 'label' | 'type'>): CategoryField => ({ key: x.label.toLowerCase(), ...x })
 
@@ -17,6 +17,13 @@ describe('fieldSources: what keeps a field current, by its kind (board J1)', () 
   it('ties each source to the watch that reads it', () => {
     expect(fieldSources(f({ label: 'Hours', type: 'hours' }), { google: false, reads: 'hours' })[0].job).toBe('hours')
     expect(fieldSources(f({ label: 'Davening Times', type: 'minyanim' }), { google: true }).map((s) => s.job)).toEqual(['times', 'newsletters'])
+  })
+  // An eruv's emails are read by the eruv's own reader (eruvEmailRun), never
+  // the newsletters watch, so Minyan times never lists an eruv's Status
+  // (Dec 1: it did, as "Eruv · Status").
+  it('ties an eruv’s status and map, emails included, to the eruv watch alone', () => {
+    expect(fieldSources(f({ label: 'Status', type: 'eruvStatus' }), { google: true }).map((s) => [s.id, s.job])).toEqual([['eruvs', 'eruvs'], ['emails', 'eruvs']])
+    expect(fieldSources(f({ label: 'Map', type: 'mapLine' }), { google: true }).map((s) => s.job)).toEqual(['eruvs'])
   })
   it('has nothing for a field nothing reads', () => {
     expect(fieldSources(f({ label: 'Denomination', type: 'select' }), { google: true })).toEqual([])
@@ -59,24 +66,4 @@ describe('pageReads agrees with pageReadsFor', async () => {
 it('names each watch as the Watches tab does', async () => {
   const { NIGHT_KINDS } = await import('./nightKinds')
   expect(JOB_NAME).toEqual(Object.fromEntries(NIGHT_KINDS.map((k) => [k.id, k.name])))
-})
-
-describe('pagesOnWatch: a watch’s On these pages (board J2)', () => {
-  const hechsher = { key: 'kosherCert', label: 'Kosher Certification', type: 'select' as const }
-  const pages = [
-    { id: 'restaurant', label: 'Food', detailFields: [{ ...hechsher, watchOff: ['kosher:kcl'] }, { key: 'menu', label: 'Menu', type: 'url' as const }] },
-    { id: 'grocery', label: 'Grocery', detailFields: [{ ...hechsher, label: 'Hechsher' }] },
-    { id: 'shul', label: 'Shuls', detailFields: [{ key: 'minyanim', label: 'Davening times', type: 'minyanim' as const }] },
-  ]
-  it('lists each page with a field the watch reads, and which sources are on', () => {
-    expect(pagesOnWatch(pages, ['kosher'])).toEqual([
-      { pageId: 'restaurant', page: 'Food', fieldKey: 'kosherCert', field: 'Kosher Certification', line: 'Keystone-K’s and Mekor Habracha’s lists' },
-      { pageId: 'grocery', page: 'Grocery', fieldKey: 'kosherCert', field: 'Hechsher', line: 'All three lists' },
-    ])
-  })
-  it('names a page with every source off', () => {
-    const off = [{ ...pages[2], detailFields: [{ ...pages[2].detailFields[0], watchOff: ['site', 'emails'] }] }]
-    expect(pagesOnWatch(off, ['times', 'newsletters'])).toEqual([{ pageId: 'shul', page: 'Shuls', fieldKey: 'minyanim', field: 'Davening times', line: 'Off on this page' }])
-    expect(pagesOnWatch(pages, ['times', 'newsletters'])[0].line).toBe('Its schedule page and its emails')
-  })
 })

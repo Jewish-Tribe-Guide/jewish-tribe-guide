@@ -583,6 +583,21 @@ old number can still be looked up. When an item is done, move it to
       opening that field's screen (`pagesOnWatch` in `fieldSources.ts`,
       `OnThesePages` in `JobPage.tsx`). Found by the field, so a second
       city's Bakeries shows up with nothing set.
+      **Taken off again** (Dec 1, the user: "I would want to remove on
+      these pages"). A watch's page is its switch, its line and what it
+      reads; where it's on is each field's Kept current box (J1). Fixed
+      with it: an eruv's emails were filed under the newsletters watch,
+      so Minyan times' page listed the eruv's Status field. They're the
+      eruv watch's now, and the eruv watch, renamed **Eruv status and
+      map** ("Up or down, from its status page or emails. Its map, each
+      night."), is the switch for all three. Until then an eruv's emails
+      and its nightly map read ignored both the Watches switch and the
+      field's own (`eruvEmailRun.ts`, `eruvLineRun.ts`).
+      **Decided** (Dec 1, the user): Places' Not checked lists every
+      field some watch could read but nothing is reading, not every
+      field. Today's list (`fieldCoverage.ts`) is a fixed eight, close to
+      that but missing some (an eruv's Status and Map among them);
+      lining it up with `fieldSources` is not built.
       On the way: the Watches tab's off list is asked only once a
       field's screen opens (`useJobsOff`), and switching Delivery
       Details' WhatsApp group off no longer slides its screen onto the
@@ -895,6 +910,17 @@ old number can still be looked up. When an item is done, move it to
     the fields hold today, so no migration. Locally every row says Not
     checked because the seed has every job off; on dev and live, where
     the eruv job runs, Status shows "Its status page" with when.
+    After H6 (Dec 1, the user's questions): an open listing's name is no
+    longer a link to the listing's own page, on every screen (the user:
+    "open to taking that off"); Share still gives the address. And
+    (the user's yes, Dec 1): Center City read "Not posted yet this
+    week" because H6 counted a page as posting weekly once a read found
+    any date on it (its page says "Last updated: Friday, August 28…
+    Next update: As needed"). Now only a date seen to move to a later
+    week counts (`weekly` in the read; H6's `dated` is no longer read,
+    so no data change). The Status box's "From centercityeruv.com,
+    9:30 PM" sits at its foot beside Edit, like every box's source,
+    without "every 15 minutes…".
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any
