@@ -39,7 +39,8 @@ const { listCategoriesUncached } = await import('../src/lib/categoryStore')
 const { normalizeRow } = await import('../src/lib/resourceStore')
 const { getAdminClient } = await import('../src/lib/supabase/admin')
 const { readListingPage, proposeFromPage, hasPendingSuggestion, earlierSuggestions } = await import('../src/lib/listingPageRun')
-const { pageReadsFor, filedBefore, listingPageNote, changedOn } = await import('../src/lib/listingPageWatch')
+const { pageReadsFor, listingPageNote, changedOn } = await import('../src/lib/listingPageWatch')
+const { filedBefore } = await import('../src/lib/suggestionKey')
 const { menuHash } = await import('../src/lib/menuWatch')
 import type { ResourceRow } from '../src/types'
 

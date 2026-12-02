@@ -54,4 +54,23 @@ describe('jobFindings', () => {
     const { findings } = await jobFindings('philly', 'kosher', [])
     expect(findings.map((f) => f.id)).toEqual(['s2', 's1', 's3'])
   })
+
+  // Dec 2, Sentry's N+1 on /api/admin/watches/jobs: each job asked for its
+  // own watches' findings, so the combined read sent near-identical
+  // reads, one pair a job. Every job now asks the same thing, which
+  // shareReads makes once, and keeps its own.
+  it('asks the same of the database whichever job it is, and keeps its own', async () => {
+    const asked = async (job: keyof typeof FINDING_SOURCES) => {
+      db.calls.length = 0
+      const { findings } = await jobFindings('philly', job, [])
+      return { filters: db.calls.filter((c) => c.table === 'submission').map((c) => c.filters), findings }
+    }
+    const kosher = await asked('kosher')
+    for (const job of Object.keys(FINDING_SOURCES) as (keyof typeof FINDING_SOURCES)[]) {
+      expect((await asked(job)).filters, job).toEqual(kosher.filters)
+    }
+    db.rows.push(row('s5', FINDING_SOURCES.hospitals[0]))
+    expect((await asked('kosher')).findings.map((f) => f.id)).toEqual(['s2', 's1', 's3'])
+    expect((await asked('hospitals')).findings.map((f) => f.id)).toEqual(['s5'])
+  })
 })

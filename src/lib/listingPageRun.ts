@@ -48,7 +48,6 @@ import type { DirectoryResource, ResourceSubmission } from '@/types'
 import {
   changedOn,
   checkFrom,
-  filedBefore,
   hoursNowIntro,
   hoursReadLines,
   hoursReads,
@@ -62,9 +61,9 @@ import {
   pageReadBoxes,
   pageReadsFor,
   sameNoteAsListed,
-  suggestionKey,
   type PageReads,
 } from '@/lib/listingPageWatch'
+import { filedBefore, suggestionKey } from '@/lib/suggestionKey'
 
 // A listing's own page: its database and network half (listingPageWatch.ts
 // has the rules). Run daily by /api/cron/watches for every listing-page

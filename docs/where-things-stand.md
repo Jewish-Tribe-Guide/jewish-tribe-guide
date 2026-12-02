@@ -666,9 +666,14 @@ old number can still be looked up. When an item is done, move it to
     - Supabase regions checked (Nov 29): live is us-east-1, beside
       Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
       a cross-country trip per read; visitors never do. Left as is;
-    - Migrations 120 and 121 ran on dev and live (Nov 29). Next: resolve
-      JAVASCRIPT-NEXTJS-12 and -13 in Sentry after a day without new
-      events; after a week of `ai_read` rows, work out what a read costs
+    - Migrations 120 and 121 ran on dev and live (Nov 29). Resolve
+      JAVASCRIPT-NEXTJS-12 in Sentry (its runs N+1, gone since Nov 29's
+      deploy). -13 was a second N+1 on the same read, each watch job's
+      findings asked separately; fixed Dec 2 (every job asks the same,
+      shared once): resolve it a day after that deploys, as with
+      JAVASCRIPT-NEXTJS-V, the CSP "unsafe eval" report (the admin's Add
+      screen had pulled Node's crypto polyfill into the browser, fixed
+      Dec 2, `nodeBuiltinsOutOfBrowser.test.ts`); after a week of `ai_read` rows, work out what a read costs
       and set the read caps from it (the user, Nov 29: "an informed
       decision with numbers instead of a guess");
     - Main dishes: Read now on the three menus stopped since Nov 4. (The
