@@ -1,6 +1,6 @@
 import { aiReadsDuring, type AiRead } from './aiReadLog'
 import { describe, expect, it, vi } from 'vitest'
-import { fetchPublic, publicFetch, findMenu, findMenus, htmlToText, isOrderingApp, isPrivateAddress, MAX_MENU_PAGES, MAX_MENU_PICTURES, menuLinks, menuMessages, menuPages, menuPictures, menuText, readMenu, readMenuPage, readMenus, tidyMenuReading, troubleClause, unreadMenuNote, type MenuSource, type Trouble } from './menuReader'
+import { fetchPublic, publicFetch, findMenu, findMenus, htmlToText, isOrderingApp, isPrivateAddress, keepStillOnPage, MAX_MENU_PAGES, MAX_MENU_PICTURES, menuLinks, menuMessages, menuPages, menuPictures, menuText, readMenu, readMenuPage, readMenus, tidyMenuReading, troubleClause, unreadMenuNote, type MenuSource, type Trouble } from './menuReader'
 
 const publicDns = async () => ['93.184.216.34']
 const page = (body: string, type = 'text/html; charset=utf-8', status = 200, headers: Record<string, string> = {}) =>
@@ -798,5 +798,30 @@ describe('why a page couldn’t be read', () => {
     expect(isOrderingApp('https://ordering.example.com/')).toBe(true)
     expect(isOrderingApp('https://orderly.example.com/')).toBe(false)
     expect(isOrderingApp('https://www.benjerry.com/scoop-shops/menu')).toBe(false)
+  })
+})
+
+describe('keepStillOnPage', () => {
+  const wings = { name: 'Wings', quote: 'BONELESS BUFFALO WINGS 🌶️', checked: true }
+  const page = 'Fried Chicken. RICE BOWLS. Boneless Buffalo Wings 🌶️ $14. Great food! – M. B.'
+  const tonight = { sourceUrl: 'u', dishes: [{ name: 'Fried Chicken', quote: 'Fried Chicken', checked: true, onListing: true as const }], note: null, missing: [] as string[] }
+
+  it('keeps a dish the last reading quoted while its words are on the page, give or take case and marks', () => {
+    expect(keepStillOnPage(tonight, { dishes: [wings] }, [page]).dishes.map((d) => d.name)).toEqual(['Fried Chicken', 'Wings'])
+  })
+
+  it('not one whose words are gone, nor one from a picture, nor one unchecked', () => {
+    expect(keepStillOnPage(tonight, { dishes: [wings] }, ['Fried Chicken. RICE BOWLS.'])).toBe(tonight)
+    expect(keepStillOnPage(tonight, { dishes: [{ ...wings, picture: true }, { ...wings, checked: false }] }, [page])).toBe(tonight)
+  })
+
+  it('takes a kept dish off "missing", and marks it listed by the listing now', () => {
+    const out = keepStillOnPage({ ...tonight, missing: ['wings'] }, { dishes: [wings] }, [page], ['Fried Chicken', 'Wings'])
+    expect(out.missing).toEqual([])
+    expect(out.dishes[1]).toEqual({ ...wings, onListing: true })
+  })
+
+  it('doesn’t add one tonight’s read named, under another spelling either', () => {
+    expect(keepStillOnPage({ ...tonight, dishes: [...tonight.dishes, { name: 'wings', quote: 'Wings', checked: true }] }, { dishes: [wings] }, [page]).dishes).toHaveLength(2)
   })
 })

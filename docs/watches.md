@@ -60,6 +60,11 @@ What every job has in common:
   fingerprinted each morning for nothing; the AI reads only a page whose
   words changed (`listingPageWatch.ts`, `menuWatch.ts`). A capped number
   of AI reads per night; past the cap, the rest wait for the next night.
+  A page drawn in a browser, or one that turns its reviews (Mike's), reads
+  as changed every night. So a menu re-read keeps any dish the last
+  reading quoted whose words are still on the page (`keepStillOnPage`,
+  Dec 2): the AI names a few different dishes each time, and a night it
+  left one out used to replace the reading that had it.
 - **A person approves every change.** What differs goes to To do as a
   suggestion; nothing writes to a listing on its own except Google's own
   fields, which Google keeps.
