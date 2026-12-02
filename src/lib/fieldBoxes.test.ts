@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
-import { addBox, addToBox, basicsLandIn, makesBox, boxLine, boxRenames, fieldBoxes, fieldItems, rowsOfBox, fieldLine, homeOf, itemKey, orderProblem, ownBox, placeBasic, readOrder, removeBox, removeFieldKey, renameKey, whereAdded, type FieldItem, type FieldPage } from './fieldBoxes'
+import { addBox, addToBox, basicsLandIn, makesBox, boxLine, boxRenames, fieldBoxes, fieldItems, rowsOfBox, homeOf, inFilter, itemKey, orderProblem, ownBox, placeBasic, readOrder, removeBox, removeFieldKey, renameKey, whereAdded, type FieldItem, type FieldPage } from './fieldBoxes'
 import type { ListingParts } from './listingParts'
 import { moveItem } from './reorder'
 import { ERUV_FIELDS, ERUV_PARTS } from './eruvFields'
@@ -150,21 +150,14 @@ describe('fieldBoxes', () => {
     expect(kept.find((b) => b.id === 'about')!.fields).toEqual(['liaisons', 'sukkah'])
   })
 
-  it('says what a field is, where its name doesn’t', () => {
-    expect(fieldLine(food.fields[5])).toBe('Filter · Under the name')
-    expect(fieldLine(food.fields[8])).toBe('Button: Certification')
-    expect(fieldLine(hospital.fields[4])).toBe('A list of contacts')
-    expect(fieldLine(food.fields[2])).toBeUndefined()
-  })
-
   it('tags each field visitors can filter by, the way the site filters', () => {
     // Grocery's items are always its "Has" filter, whatever was saved.
-    expect(fieldLine({ key: 'm', label: 'Kosher items available', type: 'tags', renderAs: 'badge', filterable: false })).toBe('Filter')
-    expect(fieldLine({ key: 'm', label: 'Kosher items available', type: 'tags', renderAs: 'badge', itemFilter: false })).toBeUndefined()
+    expect(inFilter({ key: 'm', label: 'Kosher items available', type: 'tags', renderAs: 'badge', filterable: false })).toBe(true)
+    expect(inFilter({ key: 'm', label: 'Kosher items available', type: 'tags', renderAs: 'badge', itemFilter: false })).toBe(false)
     // Hours is "Open now", a row all the same; off only when turned off.
-    expect(fieldLine({ key: 'hours', label: 'Hours', type: 'hours', renderAs: 'row', filterable: true })).toBe('Filter')
-    expect(fieldLine({ key: 'hours', label: 'Hours', type: 'hours' })).toBe('Filter')
-    expect(fieldLine({ key: 'hours', label: 'Hours', type: 'hours', filterable: false })).toBeUndefined()
+    expect(inFilter({ key: 'hours', label: 'Hours', type: 'hours', renderAs: 'row', filterable: true })).toBe(true)
+    expect(inFilter({ key: 'hours', label: 'Hours', type: 'hours' })).toBe(true)
+    expect(inFilter({ key: 'hours', label: 'Hours', type: 'hours', filterable: false })).toBe(false)
   })
 
   it('finds each field’s home', () => {

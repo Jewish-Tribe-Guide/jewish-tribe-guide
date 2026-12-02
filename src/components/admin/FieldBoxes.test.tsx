@@ -117,3 +117,19 @@ describe('a field’s Watched tag follows its page’s switches', () => {
     expect(tagsOn()['Opening hours']).not.toContain('Watched')
   })
 })
+
+// Dec 2, the user: "should we keep that under the name tag? I see that we
+// already have before it's open on that screen". Before it's opened shows
+// the card's lines, so a row says only Filter and Watched.
+describe('a row has no Under the name tag', () => {
+  it('a field under the name, in the filter, is tagged Filter alone', () => {
+    const fields: CategoryField[] = [
+      { key: 's', label: 'Short Description', type: 'text', showInHeader: true },
+      { key: 't', label: 'Food Type', type: 'select', options: [], renderAs: 'badge', filterable: true },
+    ]
+    const p: FieldPage = { fields, hasAddress: false, hasPhone: false }
+    const ps: ListingParts = { main: { title: 'Details', fields: ['s', 't'] } }
+    render(<FieldBoxes page={p} boxes={fieldBoxes(p, ps)} parts={ps} freshId={null} onChange={() => {}} onRename={() => {}} onRemoveBox={() => {}} onAddField={() => {}} onShowField={() => {}} onRemoveRow={() => {}} />)
+    expect(tagsOn()).toMatchObject({ 'Short Description': [], 'Food Type': ['Filter'] })
+  })
+})

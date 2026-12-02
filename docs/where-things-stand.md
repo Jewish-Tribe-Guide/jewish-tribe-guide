@@ -876,6 +876,8 @@ old number can still be looked up. When an item is done, move it to
     a field that can be watched is, unless someone switched it off on
     its screen or on the Watches tab, and then it has no tag; whether a
     given place is read is that listing's business (`FieldBoxes.tsx`).
+    Dec 2 (the user): the Under the name tag went too, since Before it's
+    opened shows the card's lines; a row's tags are Filter and Watched.
     H5 (Dec 1, the user: "these are sources, not values"): a field holds
     what it says, and where it's read from is a source of the place.
     Today an eruv's Status and Boundary fields hold the status page,
