@@ -5,6 +5,7 @@ import { dateText, saturdayOf, signUpGroup, weekKeepsHeading, type ScheduleDay, 
 import type { Season } from './season'
 import { isJoinLink } from './calendarFeed'
 import { isGroupLink } from './minyanLinks'
+import { usualBoxOf } from './minyanimBox'
 
 // ── Updating a shul's times from what it sent (agreed Oct 1) ────────────────
 // The user's words: a shul that redoes its times doesn't want to "go one by
@@ -309,7 +310,18 @@ function rowFrom(m: Minyan, day: string, newId: () => string): Omit<UpdateRow, '
 export function compareTimes(
   current: readonly Minyan[],
   reading: RegularReading,
-  { season, zmanim = {}, newId = () => crypto.randomUUID() }: { season: Season | null; zmanim?: Record<string, DayZmanim>; newId?: () => string },
+  {
+    season,
+    zmanim = {},
+    newId = () => crypto.randomUUID(),
+    parts = usualParts(reading),
+  }: {
+    season: Season | null
+    zmanim?: Record<string, DayZmanim>
+    newId?: () => string
+    /** The parts the whole reading gives, for one season's pass of it. */
+    parts?: ReadonlySet<'weekday' | 'shabbos' | null>
+  },
 ): TimesUpdate {
   // Usual times that say which are each season's ("7:00 PM · Summer"
   // beside "around candle-lighting · Winter", Mekor's website, Oct 21) are
@@ -318,7 +330,7 @@ export function compareTimes(
   // its way (the user, Oct 21: "we really want to mimic the website").
   if (reading.kind === 'schedule' && !reading.season && reading.times.some((t) => seasonOf({ notes: t.notes }))) {
     const pass = (s: Season) =>
-      compareTimes(current, { ...reading, season: s, times: reading.times.filter((t) => (seasonOf({ notes: t.notes }) ?? s) === s) }, { season: s, zmanim, newId }).rows
+      compareTimes(current, { ...reading, season: s, times: reading.times.filter((t) => (seasonOf({ notes: t.notes }) ?? s) === s) }, { season: s, zmanim, newId, parts }).rows
     const summer = pass('summer')
     const winter = pass('winter')
     const inWinter = new Set(winter.map(rowKey))
@@ -354,7 +366,8 @@ export function compareTimes(
     for (const tefillah of TEFILLAH_ORDER) {
       const c = scoped.filter((m) => m.tefillah === tefillah && m.days.includes(weekday)).map((row) => ({ row }))
       const r = read.filter((t) => t.tefillah === tefillah && readInScope(t))
-      if (c.length || r.length) rows.push(...pairDay(day, c, r, { complete: reading.complete, zm, newId }))
+      const complete = reading.complete && (reading.kind === 'week' || parts.has(usualBoxOf(weekday, tefillah)))
+      if (c.length || r.length) rows.push(...pairDay(day, c, r, { complete, zm, newId }))
     }
   }
 
@@ -391,6 +404,14 @@ export function compareTimes(
     rows,
     otherSeason: current.length - scoped.length,
   }
+}
+
+/** The usual parts (Shabbos, the weekdays) a reading gives a time in. A
+ *  whole usual schedule is whole for those only: a part it gives no time
+ *  in, it says nothing about, so nothing there comes off (the Shtiebel's
+ *  weekday newsletter took off its usual Shabbos times, Nov 30). */
+function usualParts(reading: RegularReading): Set<'weekday' | 'shabbos' | null> {
+  return new Set(reading.times.filter((t) => !t.date).flatMap((t) => t.days.map((d) => usualBoxOf(d, t.tefillah))))
 }
 
 /** A row, whatever its id: the same in both seasons' passes is all year. */

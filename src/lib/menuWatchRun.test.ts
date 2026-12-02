@@ -291,6 +291,40 @@ describe('runMenuWatch: the listing’s own dishes', () => {
   })
 })
 
+// The user, Dec 2: "for mikees I feel like every day it switches between
+// adding wings and removing wings". Mike's homepage turns its reviews, so it
+// reads as changed and is read every night, and the AI names a few different
+// dishes each time: a night without Wings replaced the reading that had them.
+describe('runMenuWatch: what the last reading found stays found while the page says it', () => {
+  const kept = { status: 'proposed', dishes: [{ name: 'Falafel', quote: 'Falafel plate', checked: true, onListing: true }, { name: 'Shawarma', quote: 'Shawarma laffa', checked: true }], missing: [] }
+
+  it('a re-read that leaves out a dish still on the page doesn’t take it off the waiting reading', async () => {
+    m.getMenuReading.mockResolvedValue(kept)
+    m.getResourceRowById.mockResolvedValue({ ...row, details: { ...row.details, dishes: ['Falafel', 'Kugel'] } })
+    m.readMenu.mockResolvedValue({ sourceUrl: URL_, dishes: [{ name: 'Falafel', quote: 'Falafel plate', checked: true, onListing: true }], note: null, model: 'gpt', missing: ['Kugel'] })
+    await runMenuWatch({ ...watch, pageHash: 'old' }, undefined, { apiKey: 'k' })
+    expect(m.saveMenuReading).toHaveBeenLastCalledWith('philly', 'r1', expect.objectContaining({
+      dishes: [expect.objectContaining({ name: 'Falafel' }), expect.objectContaining({ name: 'Shawarma', quote: 'Shawarma laffa' })],
+      note: 'Its menu changed. One dish isn’t on the listing yet: Shawarma. One listed dish isn’t on it any more: Kugel.',
+    }))
+  })
+
+  it('a listed dish whose words are still on the page isn’t "not on the menu" because the AI didn’t name it', async () => {
+    m.getMenuReading.mockResolvedValue({ status: 'approved', dishes: [{ name: 'Shawarma', quote: 'Shawarma laffa', checked: true, onListing: true }], missing: [] })
+    m.getResourceRowById.mockResolvedValue({ ...row, details: { ...row.details, dishes: ['Falafel', 'Shawarma'] } })
+    m.readMenu.mockResolvedValue({ sourceUrl: URL_, dishes: [{ name: 'Falafel', quote: 'Falafel plate', checked: true, onListing: true }], note: null, model: 'gpt', missing: ['Shawarma'] })
+    expect(await runMenuWatch({ ...watch, pageHash: 'old' }, undefined, { apiKey: 'k' })).toMatchObject({ ok: true, filed: 0, check: { differences: [] } })
+    expect(m.saveMenuReading).not.toHaveBeenCalled()
+  })
+
+  it('one whose words are gone from the page is gone', async () => {
+    m.getMenuReading.mockResolvedValue({ status: 'approved', dishes: [{ name: 'Kugel', quote: 'Kugel slice', checked: true, onListing: true }], missing: [] })
+    m.getResourceRowById.mockResolvedValue({ ...row, details: { ...row.details, dishes: ['Falafel', 'Kugel'] } })
+    m.readMenu.mockResolvedValue({ sourceUrl: URL_, dishes: [{ name: 'Falafel', quote: 'Falafel plate', checked: true, onListing: true }], note: null, model: 'gpt', missing: ['Kugel'] })
+    expect(await runMenuWatch({ ...watch, pageHash: 'old' }, undefined, { apiKey: 'k' })).toMatchObject({ filed: 1, check: { differences: ['Not on the menu: Kugel'] } })
+  })
+})
+
 // The user, Oct 26: "for the menu items that I manually added that you could
 // see on the menu it looks like they're not getting picked up by the reader."
 // On production none of them had been looked for: Espresso Cafe's Bagels and

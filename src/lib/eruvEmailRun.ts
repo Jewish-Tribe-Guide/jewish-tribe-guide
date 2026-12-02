@@ -7,6 +7,7 @@ import { listEmailedEruvim, saveEmailRead } from '@/lib/eruvStore'
 import { readEruvEmail } from '@/lib/eruvEmail'
 import { senderAddress } from '@/lib/newsletter'
 import type { NewsletterEmail } from '@/lib/newsletterRun'
+import { listsOf } from '@/lib/inboundEmail'
 import { sentFrom } from '@/lib/emailAuth'
 import { reportServerError } from '@/lib/serverError'
 import { jobsOff } from '@/lib/jobOff'
@@ -27,7 +28,7 @@ export type EruvEmailResult = { status: 'eruv'; eruv: string; read: 'up' | 'down
  * late) changes nothing.
  */
 export async function receiveEruvEmail(community: string, email: NewsletterEmail, { timezone, now = new Date().toISOString() }: { timezone: string; now?: string }): Promise<EruvEmailResult | null> {
-  const addresses = [senderAddress(email.from), email.list].filter(Boolean)
+  const addresses = [senderAddress(email.from), ...listsOf(email)].filter(Boolean)
   if (!addresses.length) return null
   const eruv = (await listEmailedEruvim(community)).find((e) => addresses.includes(e.statusEmail))
   if (!eruv) return null

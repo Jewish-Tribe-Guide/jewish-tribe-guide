@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sentFrom } from './emailAuth'
-import { communityInboundAddress, communityOfRecipients, headerOf, inboundDomain, isAutomatic, listAddress, plainText, readableAttachment, toNewsletterEmail, topHeader, INBOUND_AUTH_SERVERS } from './inboundEmail'
+import { communityInboundAddress, communityOfRecipients, headerOf, inboundDomain, isAutomatic, isNewsletterMail, listAddress, listIdAddress, listsOf, plainText, readableAttachment, toNewsletterEmail, topHeader, INBOUND_AUTH_SERVERS } from './inboundEmail'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -28,6 +28,23 @@ describe('communityOfRecipients', () => {
     expect(communityOfRecipients(['philly@example.org'], domain, slugs)).toBeNull()
     expect(communityOfRecipients(['admin@in.example.org'], domain, slugs)).toBeNull()
     expect(communityOfRecipients(['not an address'], domain, slugs)).toBeNull()
+  })
+})
+
+// Dec 2: the address is for watches and To do, so a list no watch reads
+// isn't forwarded.
+describe('isNewsletterMail: a list or newsletter, never forwarded', () => {
+  it('knows one by its List- headers', () => {
+    expect(isNewsletterMail({ 'List-Id': '<jcor-ne-philadelphia.groups.io>' })).toBe(true)
+    expect(isNewsletterMail({ 'List-Post': '<mailto:JCOR-NE-Philadelphia@groups.io>' })).toBe(true)
+    expect(isNewsletterMail({ 'list-unsubscribe': '<https://news.shul.org/u?x=1>' })).toBe(true)
+  })
+
+  it('lets a person’s email and a list’s confirmation through', () => {
+    expect(isNewsletterMail({ From: 'Dana <dana@gmail.com>' })).toBe(false)
+    expect(isNewsletterMail(null)).toBe(false)
+    expect(isNewsletterMail({ 'Auto-Submitted': 'auto-generated', From: 'Groups.io <noreply@groups.io>' })).toBe(false)
+    expect(isNewsletterMail({ 'List-Id': '  ' })).toBe(false)
   })
 })
 
@@ -104,9 +121,21 @@ describe('reading the email', () => {
       date: '2026-11-27T14:30:00.000Z',
       text: 'Mincha 4:15',
       attachment: null,
+      recipients: [],
       auth: 'mx.example; dkim=pass header.d=mekor.org',
       authServers: INBOUND_AUTH_SERVERS,
     })
+  })
+
+  // Dec 2: JCOR's Chanukah post reached the admins. Its From was the
+  // poster's, rewritten by groups.io, and no List-Post came to go by; it
+  // was sent To the list, and every groups.io post says its List-Id.
+  it('finds the list a post came through without its List-Post', () => {
+    const post = { from: 'dsimons1=yahoo.com@groups.io', to: ['JCOR-NE-Philadelphia@groups.io'], cc: [], subject: '[JCOR] Chanukah concert', message_id: '<1@groups.io>', created_at: '2026-12-01T15:00:00Z', text: 'Concert', html: null, headers: null }
+    expect(listsOf(toNewsletterEmail(post, null))).toEqual(['jcor-ne-philadelphia@groups.io'])
+    const bcc = { ...post, to: ['philly@phillyjewishguide.com'], headers: { 'List-Id': 'JCOR NE <JCOR-NE-Philadelphia.groups.io>' } }
+    expect(listsOf(toNewsletterEmail(bcc, null))).toEqual(['jcor-ne-philadelphia@groups.io', 'philly@phillyjewishguide.com'])
+    expect(listIdAddress('<shul.example.org>')).toBeNull()
   })
 
   // Read off the first real email to philly@ (Nov 28): Resend's receiving

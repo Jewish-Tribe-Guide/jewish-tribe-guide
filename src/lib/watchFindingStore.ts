@@ -9,6 +9,9 @@ import { readAll } from '@/lib/readAll'
 // last one was decided, so a place whose finding the admin approved or
 // skipped leaves To check at once rather than at the next morning's read.
 
+/** Every watch's name, in one order, so each job's read is the same. */
+const ALL_SOURCES = [...new Set(Object.values(FINDING_SOURCES).flat())].sort()
+
 /** When a place's last finding from this job was decided, and how. */
 export type Decided = { at: string; status: 'approved' | 'rejected' }
 
@@ -24,23 +27,27 @@ export async function jobFindings(
   listings?: Promise<readonly ResourceRow[]>,
 ): Promise<{ findings: Finding[]; decided: Map<string, Decided> }> {
   const supabase = getAdminClient()
-  // Every watch of this job's, in one read each: waiting (whole) and
-  // decided (only when, and how: a decided one carries the page it was
-  // read from, which isn't needed). One read for all the job's watches,
-  // not one a watch (Nov 23: Sentry's N+1 on the kosher job's three).
+  // Every watch's findings, in one read each: waiting (whole) and decided
+  // (only when, and how: a decided one carries the page it was read from,
+  // which isn't needed). Not one a watch (Nov 23: Sentry's N+1 on the
+  // kosher job's three), and not one a job either: the combined jobs read
+  // (/api/admin/watches/jobs) runs six of these side by side, and only an
+  // identical read is made once inside its shareReads (Dec 2, the same
+  // N+1 a level up). So every job asks for all of them and keeps its own,
+  // as latestRuns does with the runs; they're a few dozen small rows.
   const names = FINDING_SOURCES[job]
-  const read = async <T,>(waiting: boolean): Promise<T[]> => {
+  const read = async <T extends { submitted_by?: unknown },>(waiting: boolean): Promise<T[]> => {
     const { data, error } = await readAll((from, to) => {
       const q = supabase
         .from('submission')
         .select(waiting ? '*' : 'target_id,status,reviewed_at,submitted_by')
         .eq('community_id', community)
         .eq('target_type', 'listing')
-        .in('submitted_by->>name', [...names])
+        .in('submitted_by->>name', ALL_SOURCES)
       return (waiting ? q.eq('status', 'pending').order('created_at', { ascending: true }) : q.neq('status', 'pending')).order('id').range(from, to)
     })
     if (error) throw new Error(`Couldn’t read the findings: ${error.message}`)
-    return (data ?? []) as T[]
+    return ((data ?? []) as unknown as T[]).filter((r) => names.includes((r.submitted_by as { name?: string } | null)?.name ?? ''))
   }
   // In the order of the job's watches, as when each was read on its own.
   const byWatch = <T extends { submitted_by?: unknown }>(rows: T[]) => {

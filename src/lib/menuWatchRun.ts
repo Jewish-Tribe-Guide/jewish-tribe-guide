@@ -3,7 +3,7 @@ import { jobsOff } from '@/lib/jobOff'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { getResourceRowById, normalizeRow } from '@/lib/resourceStore'
 import { keepsMenuLink, menuWebsite, readElsewhere } from '@/lib/menuLink'
-import { findMenus, isOrderingApp, menuPages, readMenu, readMenuPage, readMenus, troubleClause, type Render, type Trouble } from '@/lib/menuReader'
+import { findMenus, isOrderingApp, keepStillOnPage, menuPages, readMenu, readMenuPage, readMenus, troubleClause, type Render, type Trouble } from '@/lib/menuReader'
 import { dateMenuDishes, getMenuReading, listMenuReadings, saveMenuReading } from '@/lib/menuReadingStore'
 import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
 import {
@@ -296,6 +296,9 @@ async function readMenuWatch(
     const pages = menuPages(source, website ? await findMenus(website, { fetchImpl: opts.fetchImpl }).catch(() => []) : [])
     const reading = budget && !opts.full ? pages.slice(0, 1 + takeMenuReads(budget, pages.length - 1)) : pages
     read = reading.length > 1 ? (await readMenus(reading, listing.name, { apiKey, fetchImpl: opts.fetchImpl, listed }))! : await readMenu(source, listing.name, { apiKey, fetchImpl: opts.fetchImpl, listed })
+    // What the last reading found that the page still says stays found
+    // (keepStillOnPage): the AI names a few different dishes each read.
+    read = keepStillOnPage(read, await getMenuReading(watch.communityId, listing.id), reading.map((p) => p.text), listed)
   } catch (err) {
     return { ok: false, error: `${changed ? 'The menu changed, and the AI' : 'The AI'} couldn’t read it (${err instanceof Error ? err.message : String(err)})` }
   }

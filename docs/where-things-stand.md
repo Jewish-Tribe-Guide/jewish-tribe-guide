@@ -440,7 +440,7 @@ old number can still be looked up. When an item is done, move it to
     down; a watched newsletter is read and filed, as the script's are;
     anything else from a person is forwarded to the community's admins
     with Reply-To the sender, so the admin's Reply answers them.
-    Auto-replies and bounces are never forwarded; other machine mail (a list's "confirm your address", a receipt) is, since an admin may need it (Nov 28). Once set,
+    Auto-replies and bounces are never forwarded; other machine mail (a list's "confirm your address", a receipt) is, since an admin may need it (Nov 28). A newsletter or list the guide doesn't watch (it has List- headers) is never forwarded either (Dec 2: the address is for watches and To do). A watched sender's email was never forwarded, even one its watch finds nothing in (a JCOR email that isn't about the eruv). A list's post is known by its List-Post, a groups.io List-Id, or the list it was sent To: JCOR's Chanukah post came with no List-Post the site could read and was forwarded (Dec 2), so all three are asked now (`listsOf`); an admin sees a list only as what a watched one files on To do, and adds it on Watches to have it read. A list's "confirm your address" usually comes without List- headers, so it still gets through; if one doesn't, that's the exception to add (`isNewsletterMail`). Once set,
     `getCommunityEmail` gives this address when Settings has none
     saved, so it becomes the reply-to on every email the site sends
     visitors, and the site sends from it too (one address a visitor
@@ -666,11 +666,29 @@ old number can still be looked up. When an item is done, move it to
     - Supabase regions checked (Nov 29): live is us-east-1, beside
       Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
       a cross-country trip per read; visitors never do. Left as is;
-    - Migrations 120 and 121 ran on dev and live (Nov 29). Next: resolve
-      JAVASCRIPT-NEXTJS-12 and -13 in Sentry after a day without new
-      events; after a week of `ai_read` rows, work out what a read costs
+    - Migrations 120 and 121 ran on dev and live (Nov 29). Resolve
+      JAVASCRIPT-NEXTJS-12 in Sentry (its runs N+1, gone since Nov 29's
+      deploy). -13 was a second N+1 on the same read, each watch job's
+      findings asked separately; fixed Dec 2 (every job asks the same,
+      shared once): resolve it a day after that deploys, as with
+      JAVASCRIPT-NEXTJS-V, the CSP "unsafe eval" report (the admin's Add
+      screen had pulled Node's crypto polyfill into the browser, fixed
+      Dec 2, `nodeBuiltinsOutOfBrowser.test.ts`); after a week of `ai_read` rows, work out what a read costs
       and set the read caps from it (the user, Nov 29: "an informed
       decision with numbers instead of a guess");
+    - Keystone-K's list and Judah's menu stopped loading Nov 30: their
+      servers refuse a Chrome older than about 135, and every watch sent
+      Chrome/130. Fixed Dec 2: the agent's version moves with the date
+      (`watchUserAgent`). Both should read on the first night after the
+      deploy. Ben & Jerry's menu page answers 403 to the live site only
+      (it loads from here): probably its server blocks cloud addresses;
+      left as is;
+    - Turn down two shul findings on live To do, both reader bugs fixed
+      Dec 2: the Shtiebel's (Nov 30, its weekday newsletter took off its
+      usual Shabbos times: a whole usual schedule now changes only the
+      parts it gives) and Lower Merion's (Dec 1, its learning page's
+      "after the 9:00 AM Shacharit minyan" as the usual Shabbos time: a
+      page the reader calls an event gives no usual times);
     - Main dishes: Read now on the three menus stopped since Nov 4. (The
       phone "+ Add" hiding as you scroll: tried on a phone Nov 29, fine.)
 19. Mekor's list against ours: PLNT Burger Jenkintown (IKC?), and Nothing

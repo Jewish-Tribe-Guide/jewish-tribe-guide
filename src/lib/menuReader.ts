@@ -757,6 +757,36 @@ export function tidyMenuReading(raw: unknown, source: MenuSource, listed: readon
   return { sourceUrl: source.url, dishes, note: dishes.length ? null : (note ?? 'No main dishes found on the menu.'), ...(listed.length ? { missing } : {}) }
 }
 
+/**
+ * A new reading, with what the last one read that the page still says
+ * (the user, Dec 2: "for mikees I feel like every day it switches between
+ * adding wings and removing wings"). The AI doesn't name the same dishes
+ * twice: a drawn page reads as changed every night (Mike's homepage turns
+ * its reviews), so it's read every night, and a night it left Wings out
+ * replaced the reading that had them, until a night that named them again.
+ * So a dish the last reading quoted, whose words are still on the page,
+ * is kept, and isn't "not on the menu"; one whose words are gone isn't.
+ * `pages`: the words of every page read. A picture's dish can't be
+ * checked, so it isn't kept.
+ */
+export function keepStillOnPage<R extends MenuReading>(read: R, kept: { dishes: readonly MenuDish[] } | null, pages: readonly (string | null)[], listed: readonly string[] = []): R {
+  const words = pages.filter((t): t is string => !!t)
+  if (!kept?.dishes.length || !words.length) return read
+  const page = ` ${words.map(plain).join(' ')} `
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase() || sameDish(a, b)
+  const dishes = [...read.dishes]
+  for (const d of kept.dishes) {
+    if (d.picture || !d.checked || dishes.some((x) => same(x.name, d.name))) continue
+    const said = typeof d.quote === 'string' ? plain(d.quote) : ''
+    if (!said || !page.includes(` ${said} `)) continue
+    const { onListing: _was, ...rest } = d
+    dishes.push(listed.some((n) => same(n, d.name)) ? { ...rest, onListing: true } : rest)
+  }
+  if (dishes.length === read.dishes.length) return read
+  const missing = read.missing?.filter((n) => !dishes.some((d) => same(d.name, n)))
+  return { ...read, dishes, note: null, ...(read.missing ? { missing } : {}) }
+}
+
 /** The page's menu pictures, fetched as the page was: those that can be
  *  read, in order. */
 async function fetchPictures(urls: readonly string[], opts: { fetchImpl?: typeof fetch; resolve?: Lookup }): Promise<{ mime: string; b64: string }[]> {

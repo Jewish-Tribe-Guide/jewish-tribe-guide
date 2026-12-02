@@ -19,6 +19,7 @@ import { partLines, splitParts, type PartSource } from '@/lib/timesParts'
 import type { ScheduleSource } from '@/lib/scheduleReader'
 import type { SubmissionSource } from '@/lib/submissionSource'
 import { jobsOff } from '@/lib/jobOff'
+import { listsOf } from '@/lib/inboundEmail'
 import { getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
 import { afterRun, type Watch } from '@/lib/watches'
 import type { ResourceSubmission } from '@/types'
@@ -39,6 +40,10 @@ export type NewsletterEmail = {
   /** The mailing list it came through (its List-Post address, lower case),
    *  if any: a list sends each email from whoever posted it. */
   list?: string | null
+  /** Who it was sent to (To and Cc, lower case): a list's post is
+   *  addressed to the list, so this finds the list when its headers don't
+   *  (Dec 2: JCOR's Chanukah post reached the admins). */
+  recipients?: readonly string[]
   subject: string
   /** When it was sent, ISO. */
   date: string | null
@@ -113,7 +118,8 @@ export async function receiveNewsletter(
   if (!address) return { status: 'not_newsletter' }
   // A list's email is from whoever posted it: the list's address is the
   // one a watch can have.
-  const watch = (await getWatchByUrl(community, newsletterUrl(address))) ?? (email.list ? await getWatchByUrl(community, newsletterUrl(email.list)) : null)
+  let watch = await getWatchByUrl(community, newsletterUrl(address))
+  for (const list of watch ? [] : listsOf(email)) if ((watch = await getWatchByUrl(community, newsletterUrl(list)))) break
   if (!watch) return { status: 'unknown' }
   if (isIgnoredSender(watch)) return { status: 'ignored' }
   if (!isNewsletterWatch(watch)) return { status: 'not_newsletter' }

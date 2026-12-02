@@ -9,7 +9,6 @@ import {
   changedOn,
   CHECK_READ_LINES,
   checkFrom,
-  filedBefore,
   hoursNowIntro,
   hoursReadLines,
   pageCheck,
@@ -24,8 +23,8 @@ import {
   listingPageSource,
   pageReadBoxes,
   pageReadsFor,
-  suggestionKey,
 } from './listingPageWatch'
+import { filedBefore, suggestionKey } from './suggestionKey'
 
 const shul = makeCategory({ id: 'synagogue', detailFields: [{ key: 'website', label: 'Website', type: 'url' }, { key: 'minyanim', label: 'Davening Times', type: 'minyanim' }] })
 const mikvah = makeCategory({
