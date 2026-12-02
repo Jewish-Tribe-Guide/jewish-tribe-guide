@@ -1,6 +1,5 @@
 import type { CategoryField, FieldType } from './categories'
 import { arrange, basicPlace, basicToken, BASICS, cardFieldChoices, FIXED_PLACES, LEAD_SLOTS, type Basic, type FixedPlace, type LeadSlot, type ListingParts } from './listingParts'
-import { underName } from './cardLines'
 import { partKeys } from './fieldParts'
 import { caveatTitle } from './listingView'
 
@@ -275,14 +274,6 @@ export function inFilter(f: CategoryField): boolean {
   if (f.type === 'tags') return f.itemFilter !== false
   if (f.type === 'hours') return f.filterable !== false
   return isBadge(f) && !!f.filterable
-}
-
-export function fieldLine(f: CategoryField): string | undefined {
-  if (f.type === 'contacts') return 'A list of contacts'
-  const says = [...(inFilter(f) ? ['Filter'] : []), ...(underName(f) ? ['Under the name'] : [])]
-  if (says.length) return says.join(' · ')
-  if (f.type === 'url' && f.linkLabel?.trim()) return `Button: ${f.linkLabel.trim()}`
-  return undefined
 }
 
 /** Whether a box can take this field: every box takes any field (the user,

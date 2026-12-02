@@ -146,10 +146,8 @@ describe('every field a watch could read', () => {
     expect(placeCoverage(eruv, eruvPage, { ...NONE, eruvs: [{ ...read, map: false }] }).notWatched).toEqual(['map'])
   })
 
-  it('the eruv watch off, or a source switched off for the page, checks nothing', () => {
+  it('the eruv watch off checks nothing', () => {
     expect(notCheckedLine(placeCoverage(eruv, eruvPage, { ...NONE, eruvs: [read], off: ['eruvs'] }))).toBe('Not checked: status (its job is off), map (its job is off)')
-    const mapOff = { ...eruvPage, detailFields: eruvPage.detailFields.map((f) => (f.key === 'map' ? { ...f, watchOff: ['map' as const] } : f)) }
-    expect(notCheckedLine(placeCoverage(eruv, mapOff, { ...NONE, eruvs: [read] }))).toBe('Not checked: map (turned off for this page)')
   })
 
   it('a link field is the Sunday check’s; a field no watch reads never counts', () => {
@@ -157,11 +155,5 @@ describe('every field a watch could read', () => {
     const place = { id: 'a', cert: 'https://k.org/a', rav: 'Rabbi A' }
     expect(placeCoverage(place, page, NONE).notWatched).toEqual(['kosher certification url'])
     expect(placeCoverage(place, page, { ...NONE, links: [{ resourceId: 'a', field: 'Kosher certification URL', key: 'cert' }] }).notWatched).toEqual([])
-  })
-
-  it('a shul page’s schedule page switched off reads its times nowhere else', () => {
-    const offShul = { ...shul, detailFields: shul.detailFields.map((f) => (f.type === 'minyanim' ? { ...f, watchOff: ['site' as const] } : f)) }
-    const input = { ...NONE, times: [{ id: 'a', pages: [on] }] }
-    expect(notCheckedLine(placeCoverage({ id: 'a' }, offShul, input))).toBe('Not checked: minyan times (turned off for this page)')
   })
 })

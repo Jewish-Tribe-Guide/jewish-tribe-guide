@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { CategoryField } from '@/lib/categories'
-import { boxOf, boxRenames, fieldItems, ownable, fieldLine, itemKey, orderProblem, readOrder, rowsOfBox, type FieldBox, type FieldItem, type FieldPage } from '@/lib/fieldBoxes'
+import { boxOf, boxRenames, fieldItems, ownable, inFilter, itemKey, orderProblem, readOrder, rowsOfBox, type FieldBox, type FieldItem, type FieldPage } from '@/lib/fieldBoxes'
 import type { ListingParts } from '@/lib/listingParts'
 import { keptCurrent, NOT_CHECKED } from '@/lib/fieldAbout'
 import { pageReads } from '@/lib/fieldSources'
@@ -13,7 +13,7 @@ import DragList, { addListButton, PLUS, RowName, useBarToggle, X, type DragRow }
 // Site → Category pages → a page → Fields, as board E1b draws it (the user,
 // Nov 10: "I like the creativity. I just want you to implement it"): every
 // box is open, a card of its own with its name on a grey head, its fields
-// as rows under it (each with its Filter and Under the name tags, opening
+// as rows under it (each with its Filter and Watched tags, opening
 // its own screen), and "+ Add a field" across its foot. A box's handle
 // carries the box with its fields; a field's moves it, into another box
 // too, which turns blue while it's over it, or red with why when it can't
@@ -260,8 +260,9 @@ function partnersAfter(all: readonly FieldItem[], fields: readonly CategoryField
   return out
 }
 
-/** A field's tags on its row (E1b): Filter, Under the name, and Watched
- *  while a watch keeps it current on this page. Nothing under its name
+/** A field's tags on its row (E1b): Filter, and Watched while a watch
+ *  keeps it current on this page. Not Under the name: Before it's opened
+ *  shows the card's lines (the user, Dec 2). Nothing under its name
  *  (the user, Nov 10: "I don't think we need those descriptions
  *  underneath the fields"). Where it's kept current from, and each
  *  source's switch, are on the field's own screen (the user, Dec 1: "a
@@ -269,7 +270,7 @@ function partnersAfter(all: readonly FieldItem[], fields: readonly CategoryField
  *  always watched (Google's or its website's); the address never is. */
 const WATCHED = 'Watched'
 function tagsOf(f: CategoryField): string[] {
-  return (fieldLine(f) ?? '').split(' · ').filter((t) => t === 'Filter' || t === 'Under the name')
+  return inFilter(f) ? ['Filter'] : []
 }
 
 /** A field in its box: its handle, name and tags, a chevron to its own

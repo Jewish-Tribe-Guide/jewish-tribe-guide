@@ -577,6 +577,16 @@ old number can still be looked up. When an item is done, move it to
       basic Phone and Address have no field screen, so no switches.
       A kosher list's "agrees" date still lands on a switched-off page's
       places (only findings are left out).
+      **Switches taken off again** (Dec 2, the user: "i'm not really
+      sure what a hechsher on a grocery store even is… and if it did
+      have one somehow then maybe we would want to check it"). A watch
+      only suggests, so a wrong read costs one To do item; a watch is
+      on or off for the community, on the Watches tab. The box is now
+      **Watched**: a row a watch, naming what it reads ("Reads Google
+      and its website"), opening that watch's page, where what it does
+      is said; Off on Watches when it is. No switches, no How watches
+      work. `watchOff`, `pageSourceOff` and every run's skip went with
+      them (no data had any).
       **J2 built** (Dec 1): each watch's page ends with "On these
       pages", each page with a field the watch reads and which of its
       sources are on there ("Kosher Certification · All three lists"),
@@ -597,9 +607,8 @@ old number can still be looked up. When an item is done, move it to
       field some watch could read but nothing is reading, not every
       field. Built: `placeCoverage` keeps its eight and adds any other
       filled field with a `fieldSources` row (an eruv's Status, its main
-      thing, and Map; a second phone; a link), and a source a page
-      switched off for a field checks nothing there ("turned off for
-      this page"). An eruv nothing reads now says "Not checked: status"
+      thing, and Map; a second phone; a link). (Its "turned off for
+      this page" went with the switches, Dec 2.) An eruv nothing reads now says "Not checked: status"
       on Places, where it used to say nothing after the colon.
       On the way: the Watches tab's off list is asked only once a
       field's screen opens (`useJobsOff`), and switching Delivery
@@ -876,6 +885,14 @@ old number can still be looked up. When an item is done, move it to
     a field that can be watched is, unless someone switched it off on
     its screen or on the Watches tab, and then it has no tag; whether a
     given place is read is that listing's business (`FieldBoxes.tsx`).
+    Dec 2 (the user): the Under the name tag went too, since Before it's
+    opened shows the card's lines; a row's tags are Filter and Watched.
+    Dec 2 (the user, wording theirs): each watch's Watching card says
+    what it does and what it needs from an admin, never how it works
+    (`about` in `watchList.ts`), and what every watch has in common is
+    said once at the top of the Watches tab (`WATCHES_IN_COMMON`), with
+    its two exceptions, Google's own facts and an eruv's up-or-down
+    email. Menus suggests taking a dish off as well as adding one.
     H5 (Dec 1, the user: "these are sources, not values"): a field holds
     what it says, and where it's read from is a source of the place.
     Today an eruv's Status and Boundary fields hold the status page,

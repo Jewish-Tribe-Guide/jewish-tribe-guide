@@ -1,6 +1,5 @@
 import { getAdminClient } from '@/lib/supabase/admin'
 import { jobsOff } from '@/lib/jobOff'
-import { pageSourceOff } from '@/lib/fieldSources'
 import { normalizeRow } from '@/lib/resourceStore'
 import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
 import { readRefuahNear } from '@/lib/refuahRun'
@@ -26,8 +25,7 @@ export async function syncRefuahWatches(fetcher: typeof fetch = fetch, only?: st
   if (categoriesError) throw new Error(`Couldn’t list the categories: ${categoriesError.message}`)
   const pages = new Set<string>()
   for (const c of (categories ?? []) as { id: string; community_id: string; fields?: CategoryField[] | null }[]) {
-    const page = { detailFields: c.fields ?? [] }
-    if (hasBikurCholim(page) && !pageSourceOff(page, 'hospitals')) pages.add(`${c.community_id}|${c.id}`)
+    if (hasBikurCholim({ detailFields: c.fields ?? [] })) pages.add(`${c.community_id}|${c.id}`)
   }
   const ids = [...new Set([...pages].map((p) => p.slice(p.indexOf('|') + 1)))]
   if (!ids.length) return []

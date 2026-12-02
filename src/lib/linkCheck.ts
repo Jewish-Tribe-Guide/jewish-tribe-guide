@@ -1,6 +1,5 @@
 import type { CategoryConfig } from './categories'
 import { samePage } from './hoursJob'
-import { sourceOn } from './fieldSources'
 import type { Watch } from './watches'
 
 // ── The links a listing shows, checked once a week (Oct 25) ─────────────────
@@ -55,8 +54,6 @@ export function linksToCheck(
   const ownHosts = new Set(read.filter((w) => w.resourceId === place.id).map((w) => hostOf(w.url)))
   return category.detailFields.flatMap((f): ListingLink[] => {
     if (f.type !== 'url') return []
-    // Its page switched the Sunday check off for this field (board J1).
-    if (!sourceOn(f, 'links')) return []
     const raw = place.details[f.key]
     const url = typeof raw === 'string' ? raw.trim() : ''
     if (!/^https?:\/\//i.test(url) || !hostOf(url)) return []

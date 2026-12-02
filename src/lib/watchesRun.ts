@@ -48,7 +48,6 @@ import { loadListings } from '@/lib/listingReads'
 import { jobsOffByCommunity } from '@/lib/jobOff'
 import { isNewsletterWatch } from '@/lib/newsletter'
 import { nightKindOf } from '@/lib/nightKinds'
-import { sourceOfWatch } from '@/lib/watchGroups'
 
 /** No watch starts after this much of the run: one AI read can take half
  *  a minute (Oct 24: 31s; 34s the slowest seen), and a shul's calendar is
@@ -123,9 +122,6 @@ async function runAll(started: number, community?: string): Promise<Body> {
   // What a community turned off isn't read, so it costs nothing (jobOff.ts).
   const off = jobsOffByCommunity(watches)
   const wanted = watches.filter((w) => {
-    // A page that switched this source off for its places (board J1).
-    const source = sourceOfWatch(w)
-    if (source && w.resourceId && listings?.sourceOff?.(w.resourceId, source)) return false
     const kinds = off.get(w.communityId)
     if (!kinds) return true
     const kind = isNewsletterWatch(w) ? 'newsletters' : nightKindOf(w, listings?.readsOf, listings?.siteGap)

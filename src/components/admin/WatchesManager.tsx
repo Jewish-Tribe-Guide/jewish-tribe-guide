@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { adminBase } from '@/lib/adminNav'
 import { useCommunitySlug } from '@/lib/communityContext'
-import { findWatches, listedJobs, watchAside, watchState, type WatchJob } from '@/lib/watchList'
+import { findWatches, listedJobs, WATCHES_IN_COMMON, watchAside, watchState, type WatchJob } from '@/lib/watchList'
 import { AdminGroup, AdminRow } from './AdminUI'
 import { JobsNotLoaded } from './WatchKinds'
 import { forgetWatchJobs, useWatchJobsAndReload } from './useWatchJobs'
@@ -51,6 +51,9 @@ export default function WatchesManager({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col gap-3">
+      <p className="m-0 rounded-[10px] border border-slate-200 bg-white px-4 py-3.5 text-[0.9375rem] leading-normal text-slate-700" data-testid="watches-in-common">
+        {WATCHES_IN_COMMON}
+      </p>
       <label className={`${field} flex items-center gap-2`}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#64748b" strokeWidth="1.8" aria-hidden="true">
           <circle cx="7" cy="7" r="4.5" />

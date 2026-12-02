@@ -22,8 +22,9 @@ when setting up a page's fields:
    bikur cholim help (Refuah's watch). Since Dec 1 that is one field,
    `bikur_cholim`, whose sections are Refuah's kinds of help, so a kind
    Refuah adds shows up as a new section on To do (migration 131 folds
-   the old six fields into it). Each watch's switch for one page
-   is on the field too (`watchOff`, `src/lib/fieldSources.ts`).
+   the old six fields into it). A watch is on or off for the whole
+   community, on the Watches tab; there is no switch for one page (Dec 2,
+   `src/lib/fieldSources.ts`).
 
 So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
 to a watch **if the field's type is minyanim**. If someone makes it a plain
@@ -46,7 +47,7 @@ Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Basic information** (Google) | Every place matched to Google (has a Google place id) | Google Places, every morning | Name, hours, phone, website, open or closed | Matching on Add, or Find it on Google |
 | **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** pages with minyanim, named hours or bikur cholim fields, which have jobs of their own (`hoursJob.ts`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
 | **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
-| **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes only, waiting on Main dishes; nothing is ever taken off | Automatic once the place has a menu link |
+| **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes, and listed dishes no longer on a menu read whole (text or PDF, not photos), waiting on Main dishes; nothing is taken off without an admin | Automatic once the place has a menu link |
 | **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field, and new places on a list (to the `restaurant` page for now) | Code for each list (below) |
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
 | **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |

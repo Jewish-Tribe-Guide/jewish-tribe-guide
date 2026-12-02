@@ -1,15 +1,14 @@
-import { isHechsherField, type CategoryConfig, type CategoryField } from './categories'
+import { isHechsherField, type CategoryField } from './categories'
 import { isEmailField } from './contactRead'
 import type { NightKindId } from './jobRuns'
 
-// What keeps a field current, a row each, with a switch for one page
-// (board J1, Dec 1). The sources come from the field's kind and what reads
-// it, never the page's name, so Grocery's hechsher and a second city's
-// Bakeries get the same rows. A page's setting is kept on its field
-// (`watchOff`), as In the filter is: no table, and a ready-made copy
-// starts with everything on. Each night's runs leave out a page's places
-// for a source switched off there (pageSourceOff); the Watches tab's
-// switch still turns a whole watch off for the community, and wins.
+// What keeps a field current, a row each (board J1, Dec 1), under the
+// watch that reads it (a field's Watched box). The sources come from the
+// field's kind and what reads it, never the page's name, so Grocery's
+// hechsher and a second city's Bakeries get the same rows. A source can't
+// be switched off for one page (Dec 2: a watch only suggests, so a wrong
+// read costs one To do item); the Watches tab's switch turns a whole watch
+// off for the community.
 
 export type KosherListId = 'keystone' | 'mekor' | 'kcl'
 export const KOSHER_LIST_IDS: readonly KosherListId[] = ['keystone', 'mekor', 'kcl']
@@ -18,9 +17,6 @@ const LIST_NAME: Record<KosherListId, string> = { keystone: 'Keystone-K’s list
 /** `site`: the place's own page (its schedule, its hours, its phone and
  *  email). `emails`: what it emails in. `map`: an eruv's map. */
 export type SourceId = 'google' | 'site' | 'emails' | 'menus' | 'hospitals' | 'eruvs' | 'map' | 'links' | `kosher:${KosherListId}`
-
-/** Every source a field can have, for a page's switches across its fields. */
-export const SOURCE_IDS: readonly SourceId[] = ['google', 'site', 'emails', 'menus', 'hospitals', 'eruvs', 'map', 'links', ...KOSHER_LIST_IDS.map((l) => `kosher:${l}` as const)]
 
 export type FieldSource = {
   id: SourceId
@@ -33,7 +29,7 @@ export type FieldSource = {
   line: string
 }
 
-type Field = Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<CategoryField, 'holds' | 'watchOff'>>
+type Field = Pick<CategoryField, 'key' | 'label' | 'type'> & Partial<Pick<CategoryField, 'holds'>>
 type Page = { google: boolean; reads?: 'times' | 'hours' | null }
 
 /** The watches' names on the Watches tab, as nightKinds.ts's NIGHT_KINDS
@@ -104,40 +100,4 @@ export function fieldSources(f: Field, { google, reads = null }: Page): FieldSou
 export function pageReads(c: { detailFields: readonly CategoryField[] }): 'times' | 'hours' | null {
   if (c.detailFields.some((f) => f.type === 'minyanim')) return 'times'
   return c.detailFields.some((f) => f.type === 'hours' && f.key !== 'hours') ? 'hours' : null
-}
-
-/** Whether this page reads `f` from `id`. */
-export const sourceOn = (f: Pick<CategoryField, 'watchOff'>, id: SourceId) => !f.watchOff?.includes(id)
-
-/** The field's switch for `id`, flipped: the patch to save. */
-export function switchSource(f: Pick<CategoryField, 'watchOff'>, id: SourceId, on: boolean): Pick<CategoryField, 'watchOff'> {
-  const rest = (f.watchOff ?? []).filter((s) => s !== id)
-  const next = on ? rest : [...rest, id]
-  return { watchOff: next.length ? next : undefined }
-}
-
-/** Whether a page has `id` switched off for its places: every field on it
- *  that the source keeps current has it off. A page none of whose fields
- *  it serves has nothing to switch, so it's on. A page is read whole, so
- *  while one field still wants a source, the page is still read for it
- *  (and the basic Phone, which has no screen, goes with its fields). */
-export function pageSourceOff(category: Pick<CategoryConfig, 'detailFields'>, id: SourceId, reads: Page['reads'] = null): boolean {
-  const serving = category.detailFields.filter((f) => fieldSources(f, { google: true, reads }).some((s) => s.id === id))
-  return serving.length > 0 && serving.every((f) => !sourceOn(f, id))
-}
-
-/** A Fields row's line, naming only the sources on for this page (board
- *  J2). `all`: the line when every source is on, which says it best. */
-export function keptLine(f: Field, page: Page, all: string, notChecked: string): string {
-  const sources = fieldSources(f, page)
-  const on = sources.filter((s) => sourceOn(f, s.id))
-  if (on.length === sources.length) return all
-  if (!on.length) return notChecked
-  const lists = on.filter((s) => s.job === 'kosher')
-  if (lists.length) {
-    const names = lists.map((s) => s.line.replace(/ list$/, ''))
-    const and = names.length < 2 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-    return `From ${and} ${names.length < 2 ? 'list' : 'lists'}, each night`
-  }
-  return on.map((s) => s.line).join('; ')
 }
