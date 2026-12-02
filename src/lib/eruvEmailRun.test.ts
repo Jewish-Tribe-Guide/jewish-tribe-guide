@@ -68,6 +68,14 @@ describe('receiveEruvEmail', () => {
     expect(await receiveEruvEmail('philly', { ...posted, list: null }, { timezone: TZ })).toBeNull()
   })
 
+  // Dec 2: JCOR's Chanukah post (From dsimons1=yahoo.com@groups.io) came
+  // with no List-Post the site could read, so it was forwarded to the
+  // admins. Sent To the list, it's the list's.
+  it('knows its list by who the email was sent to, when no header says', async () => {
+    const posted = email({ from: 'dsimons1=yahoo.com@groups.io', list: null, recipients: ['jcor-ne-philadelphia@groups.io'] })
+    expect(await receiveEruvEmail('philly', posted, { timezone: TZ })).toEqual({ status: 'eruv', eruv: 'northeast', read: 'up' })
+  })
+
   // Its From and List-Post are only words in the email (the health sweep,
   // Nov 20): an email written to look like the eruv's isn't read.
   it('an email Gmail didn’t find came from the eruv’s address isn’t read', async () => {

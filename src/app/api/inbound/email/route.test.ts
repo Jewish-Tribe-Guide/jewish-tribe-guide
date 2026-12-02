@@ -147,6 +147,21 @@ describe('POST /api/inbound/email', () => {
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
   })
 
+  // Dec 2, the user: what a watch gets isn't forwarded, even when it
+  // changes nothing (a JCOR email that isn't about the eruv).
+  it('forwards nothing a watch gets, even what changes nothing', async () => {
+    const jcor = received({ from: 'jcor-ne-philadelphia@groups.io', headers: { From: 'JCOR <jcor-ne-philadelphia@groups.io>', 'List-Post': '<mailto:jcor-ne-philadelphia@groups.io>' }, subject: 'Chanukah party' })
+    m.get.mockResolvedValue({ data: jcor, error: null })
+    m.receiveEruvEmail.mockResolvedValue({ status: 'eruv', eruv: 'northeast', read: 'no_status' })
+    expect(await (await POST(req())).json()).toMatchObject({ status: 'eruv', read: 'no_status' })
+    m.receiveEruvEmail.mockResolvedValue(null)
+    for (const result of [{ status: 'read', filed: 0 }, { status: 'already' }, { status: 'paused' }, { status: 'unlinked', watchId: 'w1' }]) {
+      m.receiveNewsletter.mockResolvedValue(result)
+      expect(await (await POST(req())).json()).toMatchObject(result)
+    }
+    expect(m.sendForwardedEmail).not.toHaveBeenCalled()
+  })
+
   // Dec 2: the address is for watches and To do; a list no watch reads
   // isn't an admin's mail.
   it('forwards no newsletter the guide doesn’t watch', async () => {

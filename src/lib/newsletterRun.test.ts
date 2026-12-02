@@ -162,6 +162,13 @@ describe('receiveNewsletter: who it’s from', () => {
     expect(m.getWatchByUrl).toHaveBeenCalledWith('philly', 'mailto:rabbi=gmail.com@groups.io')
   })
 
+  // Dec 2: JCOR's Chanukah post came with no List-Post to go by and was
+  // forwarded. A list's post is addressed to the list.
+  it('knows the list by who it was sent to, when no header says', async () => {
+    m.getWatchByUrl.mockImplementation(async (_c: string, url: string) => (url === 'mailto:mekor@groups.io' ? { ...watch, url, pageHash: emailHash('gmail-123') } : null))
+    expect(await receiveNewsletter('philly', { ...email, from: 'Rabbi Cohen <rabbi=gmail.com@groups.io>', list: null, recipients: ['philly@phillyjewishguide.com', 'mekor@groups.io'] }, opts)).toEqual({ status: 'already' })
+  })
+
   it('has nothing to do with an email without a sender’s address', async () => {
     expect(await receiveNewsletter('philly', { ...email, from: 'Mekor Habracha' }, opts)).toEqual({ status: 'not_newsletter' })
     expect(m.getWatchByUrl).not.toHaveBeenCalled()

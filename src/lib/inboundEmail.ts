@@ -135,9 +135,24 @@ export function listAddress(listPost: string | null | undefined): string | null 
   return mailto ? senderEmail(mailto) : null
 }
 
+/** A groups.io list's address from its List-Id (`<name.groups.io>`), the
+ *  one List- header every groups.io post carries. Other services' List-Ids
+ *  don't say the address, so only groups.io's is read. */
+export function listIdAddress(listId: string | null | undefined): string | null {
+  const id = listId?.match(/<\s*([^>\s]+)\.groups\.io\s*>/i)?.[1]
+  return id ? `${id.toLowerCase()}@groups.io` : null
+}
+
+/** Every address the email may have come through as a list: its
+ *  List-Post, and whoever it was sent to (a list's post is addressed to
+ *  the list). */
+export function listsOf(email: Pick<NewsletterEmail, 'list' | 'recipients'>): string[] {
+  return [...new Set([email.list, ...(email.recipients ?? [])].filter((a): a is string => !!a))]
+}
+
 /** The received email, as the eruv and newsletter readers take one. */
 export function toNewsletterEmail(
-  received: { from: string; subject: string; message_id: string; created_at: string; text: string | null; html: string | null; headers: Record<string, string> | null },
+  received: { from: string; to?: readonly string[] | null; cc?: readonly string[] | null; subject: string; message_id: string; created_at: string; text: string | null; html: string | null; headers: Record<string, string> | null },
   attachment: { mime: string; b64: string } | null,
 ): NewsletterEmail {
   const date = headerOf(received.headers, 'date')
@@ -146,7 +161,8 @@ export function toNewsletterEmail(
     messageId: received.message_id,
     // The display name too, as Gmail's From is ("Mekor <info@mekor.org>").
     from: headerOf(received.headers, 'from') || received.from,
-    list: listAddress(headerOf(received.headers, 'list-post')),
+    list: listAddress(headerOf(received.headers, 'list-post')) ?? listIdAddress(headerOf(received.headers, 'list-id')),
+    recipients: [...(received.to ?? []), ...(received.cc ?? [])].flatMap((a) => senderEmail(senderAddress(a) ?? '') ?? []),
     subject: received.subject ?? '',
     date: sent,
     text: plainText(received.text, received.html).slice(0, 200_000),
