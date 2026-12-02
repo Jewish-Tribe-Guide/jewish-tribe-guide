@@ -1,7 +1,6 @@
 'use client'
 
 import { Fragment, Suspense, useContext, useState, type ReactNode } from 'react'
-import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
@@ -275,12 +274,8 @@ export default function ListingView({ item, category, color, place = null, upvot
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
-            {/* The name links to the listing's own page: the address to send
-                someone, and from the map, the way to its category. */}
             <Title className={`min-w-0 flex-1 font-extrabold leading-tight tracking-tight text-slate-900 ${wide ? 'text-[1.625rem]' : 'text-[1.375rem]'}`}>
-              <Link href={path} className="hover:underline">
-                <bdi>{item.name}</bdi>
-              </Link>
+              <bdi>{item.name}</bdi>
             </Title>
             {/* Save, beside the thumbs-up (Oct 13, board YouSave): the
                 place is one tap from You, wherever it's opened. */}

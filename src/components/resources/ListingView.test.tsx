@@ -53,6 +53,12 @@ const view = (props: Partial<Parameters<typeof ListingView>[0]> = {}) =>
   renderWithProviders(<ListingView item={judah} category={food} color="#2657bf" path="/philly/restaurant/judah" foot={<p>foot</p>} {...props} />)
 
 describe('ListingView — who and whether', () => {
+  it('the name is the heading only, not a link to the listing’s own page (Dec 1)', () => {
+    view()
+    const heading = screen.getByRole('heading', { name: 'Judah Mediterranean Grille' })
+    expect(within(heading).queryByRole('link')).toBeNull()
+  })
+
   it('says what kind of place, where, and how far, then the deciding facts in the row’s words', () => {
     view({ place: 'Bustleton' })
     expect(screen.getByRole('heading', { name: 'Judah Mediterranean Grille' })).toBeInTheDocument()

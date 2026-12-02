@@ -1595,7 +1595,7 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
       await user.click(screen.getByRole('button', { name: 'Select Best Grocery' }))
 
       expect(confirm).toHaveBeenCalledTimes(1)
-      await waitFor(() => expect(screen.getByRole('link', { name: 'Best Grocery' })).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Best Grocery' })).toBeInTheDocument())
       expect(screen.queryByTestId('editor-list')).not.toBeInTheDocument()
       expect(go).toHaveBeenCalledWith(-1)
       await waitFor(() => expect(editing()).toBeNull())
@@ -1625,7 +1625,7 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
       await user.click(screen.getByRole('button', { name: 'Select Best Grocery' }))
 
       expect(confirm).not.toHaveBeenCalled()
-      await waitFor(() => expect(screen.getByRole('link', { name: 'Best Grocery' })).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Best Grocery' })).toBeInTheDocument())
       expect(go).toHaveBeenCalledWith(-1)
       await waitFor(() => expect(editing()).toBeNull())
     })

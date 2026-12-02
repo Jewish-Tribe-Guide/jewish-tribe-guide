@@ -895,6 +895,15 @@ old number can still be looked up. When an item is done, move it to
     the fields hold today, so no migration. Locally every row says Not
     checked because the seed has every job off; on dev and live, where
     the eruv job runs, Status shows "Its status page" with when.
+    After H6 (Dec 1, the user's questions): an open listing's name is no
+    longer a link to the listing's own page, on every screen (the user:
+    "open to taking that off"); Share still gives the address. Two
+    things recommended, not yet OK'd: Center City shows "Not posted yet
+    this week" because H6 counts a page as dated weekly once a read
+    finds any date on it (its page says "Last updated: Friday, August
+    28… Next update: As needed"), so only a date seen to move to a later
+    week should count; and the eruv status's "From" line should move to
+    the box's foot beside Edit, like every other box's source.
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any
