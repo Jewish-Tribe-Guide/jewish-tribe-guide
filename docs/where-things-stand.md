@@ -878,6 +878,12 @@ old number can still be looked up. When an item is done, move it to
     given place is read is that listing's business (`FieldBoxes.tsx`).
     Dec 2 (the user): the Under the name tag went too, since Before it's
     opened shows the card's lines; a row's tags are Filter and Watched.
+    Dec 2 (the user, wording theirs): each watch's Watching card says
+    what it does and what it needs from an admin, never how it works
+    (`about` in `watchList.ts`), and what every watch has in common is
+    said once at the top of the Watches tab (`WATCHES_IN_COMMON`), with
+    its two exceptions, Google's own facts and an eruv's up-or-down
+    email. Menus suggests taking a dish off as well as adding one.
     H5 (Dec 1, the user: "these are sources, not values"): a field holds
     what it says, and where it's read from is a source of the place.
     Today an eruv's Status and Boundary fields hold the status page,

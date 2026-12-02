@@ -164,6 +164,14 @@ describe('WatchesManager', () => {
     expect(screen.queryByRole('link', { name: /Reports/ })).toBeNull()
   })
 
+  it('says once, at the top, what every watch has in common, with the two exceptions (Dec 2)', async () => {
+    await renderTab([], { categories: [shulCategory], runs: { available: true, off: [], kinds: [view({ id: 'google', tracked: read })] } })
+    const common = screen.getByTestId('watches-in-common')
+    expect(common).toHaveTextContent('nothing changes on the site. The difference goes to To do as a suggestion')
+    expect(common).toHaveTextContent('Google’s own facts, which Google keeps, and an eruv’s up-or-down email')
+    expect(common).toHaveTextContent('off means it reads nothing')
+  })
+
   it('a job not running says why on its row', async () => {
     const whole = { name: 'Minyan times', why: 'Last run failed', page: 'job/times', whole: true }
     await renderTab([], { categories: [shulCategory], runs: { available: true, off: [], kinds: [view({ id: 'times', tracked: read, fixes: [whole] })] } })

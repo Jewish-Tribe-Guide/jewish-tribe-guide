@@ -27,6 +27,13 @@ describe('the Watches jobs', () => {
     expect(listedJobs([view({ id: 'other', tracked: [read('a.org')] })]).at(-1)?.name).toBe('Other pages')
   })
 
+  it('each says what it does, Menus taking a dish off too (Dec 2)', () => {
+    for (const j of WATCH_JOBS) expect(j.about.length, j.id).toBeGreaterThan(40)
+    expect(job('menus').about).toContain('When a dish is no longer on the menu, it suggests taking it off.')
+    expect(job('google').about).toContain('matching the place to Google when you add it')
+    expect(job('eruvs').about).toContain('goes on the site at once')
+  })
+
   it('an old address opens the job it is part of', () => {
     expect(watchJobOf('newsletters')?.name).toBe('Minyan times')
     expect(watchJobOf('sites')?.name).toBe('Basic information')

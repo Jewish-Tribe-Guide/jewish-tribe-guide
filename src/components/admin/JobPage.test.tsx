@@ -67,7 +67,7 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     show('times')
     expect(await screen.findByRole('heading', { name: 'Minyan times' })).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Minyan times on' })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('From each shul’s website or emails.')
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('Keeps each shul’s davening times right.')
     // Running well, it says nothing more.
     expect(screen.queryByTestId('watching-state')).toBeNull()
     const from = screen.getByRole('region', { name: 'From' })
@@ -89,7 +89,7 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     serve([view({ lastAt: null, tracked: [] })])
     show('times')
     expect(await screen.findByTestId('watching-state')).toHaveTextContent(/^Runs once the first shul has a website or email$/)
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('From each shul’s website or emails.')
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('Keeps each shul’s davening times right.')
   })
 
   it('the switch turns off both its jobs at once, nothing asked, and From stays', async () => {
@@ -131,7 +131,7 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     show('kosher')
     const rows = await screen.findAllByTestId('kosher-list')
     expect(rows.map((r) => r.textContent)).toEqual(['KCL’s listkcl.org · Read Nov 27', 'Keystone-K’s listkeystone-k.org · Read Nov 27'])
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('From each kosher agency’s list, every night.')
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('This reads the kosher agencies’ own lists of who they certify.')
     // No Read now: the job reads every list each night.
     expect(screen.queryByRole('button', { name: /Read now/ })).toBeNull()
     expect(within(rows[0]).getByRole('button', { name: 'Edit KCL’s list' })).toHaveAttribute('data-action', 'edit')
@@ -180,7 +180,7 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     serve([view({ id: 'eruvs', name: 'Eruvs', tracked: [{ name: 'Lower Merion', status: 'Read', bad: false, page: 'place/lm' }] })])
     show('eruvs')
     expect(await screen.findByRole('heading', { name: 'Eruv status and map' })).toBeInTheDocument()
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('Up or down, from its status page or emails. Its map, each night.')
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('An email saying up or down goes on the site at once')
     expect(within(screen.getByRole('region', { name: 'From' })).getAllByTestId('job-source').map((r) => r.textContent)).toEqual(['Website', 'Email'])
     for (const [id, from] of [['menus', ['Website']], ['hours', ['Website']], ['hospitals', ['Refuah']]] as const) {
       cleanup()

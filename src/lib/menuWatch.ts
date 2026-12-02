@@ -17,8 +17,10 @@ export { MENU_WATCH_CREATOR }
 // morning, which costs nothing, and its words fingerprinted. Only when they
 // change does the AI read it (menuReader.ts), and only dishes the listing
 // doesn't have yet are worth an admin's look: those wait on the Main dishes
-// tab as a reading, never on the listing. A dish missing from the reading
-// says nothing (the AI picks ten at most), so nothing is ever taken off.
+// tab as a reading, never on the listing. A listed dish a menu read whole
+// (its text or a PDF, not photos) no longer names waits there too, as
+// "Not on the menu" (menuReader.ts's `missing`); an admin takes it off,
+// the watch never does.
 //
 // The first read only sets the fingerprint: a menu nobody's seen change
 // isn't news.

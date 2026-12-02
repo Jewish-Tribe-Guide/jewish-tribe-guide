@@ -61,7 +61,7 @@ function AddPage({ token, onDone }: { token: string; onDone: () => Promise<void>
 
 /** The Watching card (boards L2b, L2f, Nov 28): the switch, what it's
  *  doing when that needs saying (Off · last read Nov 27, Runs when…, or
- *  what's wrong with it), and the job's line. No confirm: turning it back
+ *  what's wrong with it), and what the job does (its `about`). No confirm: turning it back
  *  on is the same switch. */
 function WatchingCard({ job, views, off, token }: { job: WatchJob; views: readonly NightKindView[]; off: readonly NightKindId[]; token: string }) {
   const community = useCommunitySlug()
@@ -105,7 +105,7 @@ function WatchingCard({ job, views, off, token }: { job: WatchJob; views: readon
           <AdminSwitch checked={on} onChange={(v) => void flip(v)} label={`${job.name} on`} />
         </span>
       </div>
-      <p className="m-0 px-4 pb-3 text-sm text-slate-600" data-testid="watching-line">{job.line}</p>
+      <p className="m-0 px-4 pb-3 text-[0.9375rem] leading-normal text-slate-700" data-testid="watching-line">{job.about}</p>
       {error && <p className="m-0 px-4 pb-3 text-sm text-red-700">{error}</p>}
     </div>
   )

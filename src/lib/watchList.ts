@@ -20,8 +20,10 @@ export type WatchJob = {
   kinds: readonly NightKindId[]
   heading: string
   name: string
-  /** Its line, under the switch. */
-  line: string
+  /** What it does and what it needs from an admin, under the switch (the
+   *  user, Dec 2): what it does, never how it works. What every watch has
+   *  in common is said once, on the Watches tab (WATCHES_IN_COMMON). */
+  about: string
   /** With nothing read yet and never run. */
   runsWhen: string
   /** What it reads, under From. Broken links' is the links on listings
@@ -33,13 +35,20 @@ export type WatchJob = {
 
 const FIRST_PLACE = 'Runs when the first place is added'
 
+/** What every watch has in common, said once at the top of the Watches
+ *  tab (the user's words, Dec 2). The two exceptions are what really goes
+ *  on the site unasked: Google's own fields (googlePlaces.ts) and an eruv's
+ *  up-or-down email (eruvEmail.ts). */
+export const WATCHES_IN_COMMON =
+  'A watch is the site checking a source for you, so you don’t have to. That source might be Google, a shul’s website, a newsletter or a kosher agency’s list. When what it reads matches the listing, the listing gets a fresh “checked” date, so visitors can see it’s current. When something differs, nothing changes on the site. The difference goes to To do as a suggestion, and a person approves it. There are two exceptions: Google’s own facts, which Google keeps, and an eruv’s up-or-down email, which goes on the site at once. Each watch has one switch: off means it reads nothing.'
+
 export const WATCH_JOBS: readonly WatchJob[] = [
   {
     id: 'google',
     kinds: ['google', 'sites'],
     heading: 'Every place',
     name: 'Basic information',
-    line: 'Its name, hours, phone and website, and whether it’s open. From Google, or the place’s own website when Google doesn’t have it.',
+    about: 'Every place gets this. If a place is on Google Maps, we take its name, hours, phone, website and whether it’s open or has closed from Google. When Google is missing something, like hours for a small shul, we check the place’s own website for just that piece. You set this up by matching the place to Google when you add it. If Google later has it all, the website check stops by itself.',
     runsWhen: FIRST_PLACE,
     from: [
       { key: 'google', label: 'Google' },
@@ -52,7 +61,7 @@ export const WATCH_JOBS: readonly WatchJob[] = [
     kinds: ['times', 'newsletters'],
     heading: 'Shuls',
     name: 'Minyan times',
-    line: 'From each shul’s website or emails.',
+    about: 'Keeps each shul’s davening times right. It reads the shul’s website for its usual weekday and Shabbos times. It reads the shul’s calendar or weekly email for this week’s schedule, which is kept separate from the usual times. The site usually finds the schedule page on its own; if it can’t, you give it the page. For an email, you tell it which sender is the shul’s newsletter.',
     runsWhen: 'Runs once the first shul has a website or email',
     from: [
       { key: 'website', label: 'Website' },
@@ -62,14 +71,14 @@ export const WATCH_JOBS: readonly WatchJob[] = [
     ],
     also: ['Website', 'Newsletter', 'Email'],
   },
-  { id: 'menus', kinds: ['menus'], heading: 'Food', name: 'Menus', line: 'From each place’s menu page, a few every night.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }], also: ['Website'] },
-  { id: 'kosher', kinds: ['kosher'], heading: 'Food', name: 'Kosher certification', line: 'From each kosher agency’s list, every night.', runsWhen: 'Runs when a kosher list is added', from: [], also: ['Hechsher', 'List'] },
-  { id: 'hours', kinds: ['hours'], heading: 'Mikvahs', name: 'Mikvah hours', line: 'From each mikvah’s website, every night.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }], also: ['Website'] },
-  { id: 'hospitals', kinds: ['hospitals'], heading: 'Hospitals', name: 'Bikkur Cholim details', line: 'From each hospital’s page on Refuah, every night.', runsWhen: 'Runs when the first hospital is added', from: [{ key: 'refuah', label: 'Refuah' }], also: ['Refuah'] },
-  { id: 'eruvs', kinds: ['eruvs'], heading: 'Eruv', name: 'Eruv status and map', line: 'Up or down, from its status page or emails. Its map, each night.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }, { key: 'email', label: 'Email' }], also: ['Website', 'Email', 'Status', 'Map'] },
-  { id: 'links', kinds: ['links'], heading: 'Links', name: 'Broken links', line: 'Opens every link nothing else reads, every Sunday.', runsWhen: FIRST_PLACE, from: [{ key: 'links', label: 'Links on each listing' }], also: [] },
+  { id: 'menus', kinds: ['menus'], heading: 'Food', name: 'Menus', about: 'For food places with a list of main dishes. It reads each place’s menu. When a dish is new, it suggests adding it. When a dish is no longer on the menu, it suggests taking it off. It starts as soon as a place has a menu link.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }], also: ['Website'] },
+  { id: 'kosher', kinds: ['kosher'], heading: 'Food', name: 'Kosher certification', about: 'This reads the kosher agencies’ own lists of who they certify. In Philly that’s Keystone-K, KCL and Mekor. If a place’s hechsher changes or it drops off a list, you hear about it, and a new place that shows up on a list is suggested too. The honest limit: those three each have a reader written for their own page. Any other list you add is only watched for “the page changed”, so you’d have to look yourself.', runsWhen: 'Runs when a kosher list is added', from: [], also: ['Hechsher', 'List'] },
+  { id: 'hours', kinds: ['hours'], heading: 'Mikvahs', name: 'Mikvah hours', about: 'This reads each mikvah’s page for women’s, men’s and keilim hours, plus notes like “by appointment”. The page is found automatically or given by you, the same as shuls.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }], also: ['Website'] },
+  { id: 'hospitals', kinds: ['hospitals'], heading: 'Hospitals', name: 'Bikkur Cholim details', about: 'For hospitals. It reads the hospital’s page on Refuah, which lists who to call, pantries, places to stay, rides and so on. It matches each hospital to its Refuah page by itself. Entries Refuah adds or removes come to you to approve, and anything you added by hand is never taken off.', runsWhen: 'Runs when the first hospital is added', from: [{ key: 'refuah', label: 'Refuah' }], also: ['Refuah'] },
+  { id: 'eruvs', kinds: ['eruvs'], heading: 'Eruv', name: 'Eruv status and map', about: 'This tells visitors whether the eruv is up this week. You give it the eruv’s status page or the email address its updates come from, and it reads “up” or “down” from those. An email saying up or down goes on the site at once, without waiting for you. Separately, each night it checks the eruv’s map file for boundary changes.', runsWhen: FIRST_PLACE, from: [{ key: 'website', label: 'Website' }, { key: 'email', label: 'Email' }], also: ['Website', 'Email', 'Status', 'Map'] },
+  { id: 'links', kinds: ['links'], heading: 'Links', name: 'Broken links', about: 'Every Sunday it opens every link on every listing that no other watch already reads, such as a WhatsApp group or a donation page. It changes nothing. A link that no longer works goes to To do so someone can fix or remove it.', runsWhen: FIRST_PLACE, from: [{ key: 'links', label: 'Links on each listing' }], also: [] },
   // Pages added by hand: listed only when there are some.
-  { id: 'other', kinds: ['other'], heading: 'Links', name: 'Other pages', line: 'Pages added by hand. What they find waits on To do.', runsWhen: '', from: [], also: [] },
+  { id: 'other', kinds: ['other'], heading: 'Links', name: 'Other pages', about: 'Pages added by hand. What they find waits on To do.', runsWhen: '', from: [], also: [] },
 ]
 
 /** The job a nightly job is part of: Shul emails is Minyan times. */
