@@ -869,6 +869,13 @@ old number can still be looked up. When an item is done, move it to
     line under each row's name, a short form of the field screen's
     "Watched:" (which keeps its word), and Hotline and Email alerts gain
     a "Watched:" line they lack today. H1/H2 and H4 stay to compare.
+    **Changed Dec 1** (the user: "a tag that says watch instead of that
+    whole green line"): the line under each row's name is gone. A row a
+    watch keeps current carries a Watched tag beside Filter, and where
+    it's read from is on the field's own screen. No "Not watched" tag:
+    a field that can be watched is, unless someone switched it off on
+    its screen or on the Watches tab, and then it has no tag; whether a
+    given place is read is that listing's business (`FieldBoxes.tsx`).
     H5 (Dec 1, the user: "these are sources, not values"): a field holds
     what it says, and where it's read from is a source of the place.
     Today an eruv's Status and Boundary fields hold the status page,
