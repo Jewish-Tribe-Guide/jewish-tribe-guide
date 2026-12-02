@@ -278,7 +278,7 @@ describe('/api/admin/main-dishes', () => {
     const res = await POST(req('POST', { action: 'use', resourceId: ID, dishes: ['Evil'], sourceUrl: 'https://evil.example' }))
     expect(res.status).toBe(200)
     // Tofu was found on its menu before: off. Laffa was added by hand: kept.
-    expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, 'dishes', { always: ['Falafel', 'Laffa', 'Shawarma'], sometimes: [] }, expect.objectContaining({ names: ['Falafel', 'Shawarma'], menuUrl: 'https://judah.example/menu' }))
+    expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, expect.objectContaining({ key: 'dishes', label: 'Main dishes' }), { always: ['Falafel', 'Laffa', 'Shawarma'], sometimes: [] }, expect.objectContaining({ names: ['Falafel', 'Shawarma'], menuUrl: 'https://judah.example/menu' }), 'me@x.co')
     expect(m.decideMenuReading).toHaveBeenCalledWith('philly', ID, 'approved', 'me@x.co')
     expect(m.revalidatePublicContent).toHaveBeenCalled()
     expect(await res.json()).toEqual({ ok: true, dishes: ['Falafel', 'Laffa', 'Shawarma'], sometimes: [], menuDated: ['Falafel', 'Shawarma'] })
@@ -288,7 +288,7 @@ describe('/api/admin/main-dishes', () => {
     m.getMenuReading.mockResolvedValue({ ...reading, dishes: [{ name: 'Shawarma', quote: 'Shawarma plate', checked: true }] })
     const res = await POST(req('POST', { action: 'save', resourceId: ID, always: ['shawarma', 'Laffa Wraps', 'laffa wraps', 'x', 42], sometimes: ['Soup', 'Shawarma'] }))
     expect(res.status).toBe(200)
-    expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, 'dishes', { always: ['Shawarma', 'Laffa Wraps'], sometimes: ['Soups'] }, expect.objectContaining({ names: ['Shawarma'] }))
+    expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, expect.objectContaining({ key: 'dishes', label: 'Main dishes' }), { always: ['Shawarma', 'Laffa Wraps'], sometimes: ['Soups'] }, expect.objectContaining({ names: ['Shawarma'] }), 'me@x.co')
     expect(m.decideMenuReading).toHaveBeenCalledWith('philly', ID, 'approved', 'me@x.co')
   })
 
@@ -298,7 +298,7 @@ describe('/api/admin/main-dishes', () => {
   it('Save to the listing dates a dish typed in by hand as seen, and only a new one', async () => {
     m.getMenuReading.mockResolvedValue({ ...reading, dishes: [{ name: 'Shawarma', quote: 'Shawarma plate', checked: true }] })
     await POST(req('POST', { action: 'save', resourceId: ID, always: ['Falafel', 'Shawarma', 'Kugel'], sometimes: ['Soup'] }))
-    expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, 'dishes', { always: ['Falafel', 'Shawarma', 'Kugel'], sometimes: ['Soups'] }, { names: ['Shawarma'], seen: ['Kugel', 'Soups'], at: expect.any(String), menuUrl: 'https://judah.example/menu' })
+    expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, expect.objectContaining({ key: 'dishes', label: 'Main dishes' }), { always: ['Falafel', 'Shawarma', 'Kugel'], sometimes: ['Soups'] }, { names: ['Shawarma'], seen: ['Kugel', 'Soups'], at: expect.any(String), menuUrl: 'https://judah.example/menu' }, 'me@x.co')
   })
 
   it('nothing used before a reading, nor from a reading already decided, nor at a place without a dish list', async () => {
@@ -521,7 +521,7 @@ describe('/api/admin/main-dishes', () => {
     it('a read that agrees with the listing dates what its menu names, as Use this would, with nothing left to decide', async () => {
       m.readMenuPage.mockResolvedValue({ url: 'https://judah.example/menu', text: 'menu', pdf: null })
       const body = await (await POST(req('POST', { action: 'link', resourceId: ID, url: 'https://judah.example/menu' }))).json()
-      expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, 'dishes', { always: ['Falafel'], sometimes: ['Kugel'] }, { names: ['Falafel'], at: expect.any(String), menuUrl: 'https://judah.example/menu' })
+      expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, expect.objectContaining({ key: 'dishes', label: 'Main dishes' }), { always: ['Falafel'], sometimes: ['Kugel'] }, { names: ['Falafel'], at: expect.any(String), menuUrl: 'https://judah.example/menu' }, 'me@x.co')
       expect(m.decideMenuReading).toHaveBeenCalledWith('philly', ID, 'approved', 'me@x.co')
       expect(body).toMatchObject({ reading: { status: 'approved', decidedBy: 'me@x.co' }, menuDated: ['Falafel'] })
 
@@ -533,7 +533,7 @@ describe('/api/admin/main-dishes', () => {
         form.append('resourceId', ID)
         form.append('file', new File(['PDF'], 'menu.pdf', { type: 'application/pdf' }))
         await POST(action === 'read' ? req('POST', { action, resourceId: ID }) : new Request('http://x/api/admin/main-dishes?community=philly', { method: 'POST', body: form }))
-        expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, 'dishes', expect.anything(), expect.objectContaining({ names: ['Falafel'] }))
+        expect(m.setMenuDishes).toHaveBeenCalledWith('philly', ID, expect.objectContaining({ key: 'dishes', label: 'Main dishes' }), expect.anything(), expect.objectContaining({ names: ['Falafel'] }), 'me@x.co')
       }
 
       // One with something new waits for an admin.

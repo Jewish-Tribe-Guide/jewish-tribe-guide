@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const m = vi.hoisted(() => ({ client: {} as unknown }))
+const m = vi.hoisted(() => ({ client: {} as unknown, recordActivity: vi.fn(async (_rows: unknown[]) => [] as number[]) }))
+vi.mock('./activityStore', () => ({ recordActivity: m.recordActivity }))
 vi.mock('@/lib/listingPatch', () => import('@/test/patchAsWholeWrite'))
 vi.mock('./supabase/admin', () => ({ getAdminClient: () => m.client }))
-const { dateMenuDishes, fromRow, isNoMenu, menuNamesListed, READING_GIVES_UP_MS, READING_NOTE, splitDishes, storedDishes, withMenuChecked, withMenuDishes } = await import('./menuReadingStore')
+const { dateMenuDishes, fromRow, setMenuDishes, isNoMenu, menuNamesListed, READING_GIVES_UP_MS, READING_NOTE, splitDishes, storedDishes, withMenuChecked, withMenuDishes } = await import('./menuReadingStore')
 const { validatedDuring } = await import('./validatedDuring')
 
 // The listing's dishes a menu doesn't name (the user, Oct 21) are kept
@@ -155,5 +156,40 @@ describe('a menu being read', () => {
     expect(seconds).toBeGreaterThanOrEqual(180)
     expect(READING_GIVES_UP_MS).toBeGreaterThan(seconds * 1000)
     expect(fromRow(row, at(seconds - 10)).status).toBe('reading')
+  })
+})
+
+// Dec 2: approving a menu's dishes never reached What changed, which reads
+// only the activity log. A decision that changes the lists is logged as an
+// edit to the field; one that only agrees with the listing isn't a change.
+describe('a menu decision in the activity log', () => {
+  const FIELD = { key: 'dishes', label: 'Main dishes' }
+  const AT = '2026-12-02T22:00:00.000Z'
+  const listing = (details: Record<string, unknown>) => {
+    const q = { select: () => q, eq: () => q, update: () => q, maybeSingle: async () => ({ data: { details }, error: null }), then: (r: (v: unknown) => void) => r({ error: null }) }
+    m.client = { from: () => q }
+  }
+
+  it('says what it added and took off, as an edit to the field', async () => {
+    m.recordActivity.mockClear()
+    listing({ dishes: ['Burgers', 'Donuts'], dishes_sometimes: ['Soup'] })
+    expect(await setMenuDishes('philly', 'r1', FIELD, { always: ['Burgers', 'Wings'], sometimes: ['Soup'] }, { names: ['Burgers', 'Wings'], at: AT, menuUrl: null }, 'me@x.co')).toBe(true)
+    expect(m.recordActivity).toHaveBeenCalledWith([
+      { community: 'philly', resourceId: 'r1', kind: 'listing_edited', source: 'submission', actorEmail: 'me@x.co', changes: [{ key: 'dishes', label: 'Main dishes', value: 'added Wings; taken off Donuts' }] },
+    ])
+  })
+
+  it('a dish moved to "not always" is said too', async () => {
+    m.recordActivity.mockClear()
+    listing({ dishes: ['Burgers', 'Soup'] })
+    await setMenuDishes('philly', 'r1', FIELD, { always: ['Burgers'], sometimes: ['Soup'] }, { names: ['Burgers'], at: AT, menuUrl: null }, 'me@x.co')
+    expect(m.recordActivity.mock.calls[0][0]).toEqual([expect.objectContaining({ changes: [{ key: 'dishes', label: 'Main dishes', value: 'taken off Soup; not always in stock: added Soup' }] })])
+  })
+
+  it('logs nothing when the lists stay as they were, dates and all', async () => {
+    m.recordActivity.mockClear()
+    listing({ dishes: ['Burgers', 'Wings'], dishes_sometimes: ['Soup'] })
+    await setMenuDishes('philly', 'r1', FIELD, { always: ['burgers', 'Wings'], sometimes: ['Soup'] }, { names: ['Burgers', 'Wings'], at: AT, menuUrl: 'https://mikes.example/menu' }, 'me@x.co')
+    expect(m.recordActivity.mock.calls.flatMap(([rows]) => rows)).toEqual([])
   })
 })

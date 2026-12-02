@@ -94,6 +94,15 @@ function listChange(before: unknown, after: unknown): string {
   return [added.length ? `added ${added.join(', ')}` : '', removed.length ? `taken off ${removed.join(', ')}` : ''].filter(Boolean).join('; ')
 }
 
+/** What changed in a list field and its "not always" companion, as one
+ *  value: "added Wings; not always in stock: taken off Soups". Empty when
+ *  neither list changed. */
+export function listsChange(key: string, before: Record<string, unknown>, after: Record<string, unknown>): string {
+  const main = listChange(before[key], after[key])
+  const sometimes = listChange(before[`${key}_sometimes`], after[`${key}_sometimes`])
+  return [main, sometimes && `not always in stock: ${sometimes}`].filter(Boolean).join('; ')
+}
+
 /** A web address as people say it: "benjerry.com/upenn". */
 const bareUrl = (v: unknown) => String(v ?? '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '')
 
@@ -137,9 +146,7 @@ export function visitorChanges(existing: DirectoryResource | null | undefined, p
         parts.push({ key: field.key, label: '', value: after ? 'New photo' : 'Photo taken off', quiet: true })
         break
       case 'tags': {
-        const main = listChange(before, after)
-        const sometimes = listChange(existing?.[`${field.key}_sometimes`], details[`${field.key}_sometimes`])
-        const value = [main, sometimes && `not always in stock: ${sometimes}`].filter(Boolean).join('; ')
+        const value = listsChange(field.key, { [field.key]: before, [`${field.key}_sometimes`]: existing?.[`${field.key}_sometimes`] }, details)
         if (value) parts.push({ key: field.key, label: field.label, value })
         break
       }
