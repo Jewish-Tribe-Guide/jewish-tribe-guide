@@ -1,5 +1,5 @@
 import { clockMinutes } from './clockMinutes'
-import { TEFILLAH_LABELS, TEFILLAH_ORDER, ZMAN_ANCHOR_LABELS, type Minyan } from './davening'
+import { fridayIsShabbos, isShabbosDay, TEFILLAH_LABELS, TEFILLAH_ORDER, ZMAN_ANCHOR_LABELS, type Minyan } from './davening'
 import type { MinyanBox } from './minyanimBox'
 
 // ── A minyan written as the listing writes it ───────────────────────────────
@@ -77,13 +77,13 @@ export const PART_ORDER: ShabbosPart[] = ['friday', 'morning', 'afternoon', 'mot
 /** Where one row of the usual Shabbos box sits: Friday night when it's on
  *  Friday, else its part of Shabbos (the box's edit list). */
 export function shabbosPartOf(m: Minyan): ShabbosPart {
-  return partOf(m, m.days.includes('fri') && m.tefillah !== 'shacharis' ? 'fri' : 'sat')
+  return partOf(m, m.days.includes('fri') && fridayIsShabbos(m) ? 'fri' : 'sat')
 }
 
 /** Whether a row is Shabbos's: Friday night or Saturday, nothing else. The
  *  box editor has its own copy (see the top of this file). */
 export function isShabbosRow(m: Minyan): boolean {
-  return m.days.length > 0 && m.days.every((d) => d === 'sat' || (d === 'fri' && m.tefillah !== 'shacharis'))
+  return m.days.length > 0 && m.days.every((d) => isShabbosDay(d, m))
 }
 
 // ── The box's minyanim as a list, one minyan at a time (Oct 10) ─────────────

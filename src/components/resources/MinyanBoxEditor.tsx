@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { RELATIVE_ELIGIBLE, SEASON_LABELS, TEFILLAH_LABELS, TEFILLAH_ORDER, formatDays, parseTimeToMinutes, type Minyan, type Season, type Tefillah } from '@/lib/davening'
+import { isShabbosDay, RELATIVE_ELIGIBLE, SEASON_LABELS, TEFILLAH_LABELS, TEFILLAH_ORDER, formatDays, parseTimeToMinutes, type Minyan, type Season, type Tefillah } from '@/lib/davening'
 import { BOX_DAYS, boxChangeCount, differsFrom, pairWithListing, type MinyanBox } from '@/lib/minyanimBox'
 import type { MinyanWriting } from '@/lib/minyanText'
 import type { MinyanPart } from '@/lib/categories'
@@ -43,7 +43,7 @@ const DAY_LABELS: Record<Minyan['days'][number], string> = {
  *  the week's, by its days. minyanText.ts's isShabbosRow, copied: the
  *  editor doesn't import from there (see the top of that file). */
 const kindOf = (m: Minyan, box: MinyanBox): 'weekday' | 'shabbos' =>
-  box !== 'this_week' ? box : m.days.length > 0 && m.days.every((d) => d === 'sat' || (d === 'fri' && m.tefillah !== 'shacharis')) ? 'shabbos' : 'weekday'
+  box !== 'this_week' ? box : m.days.length > 0 && m.days.every((d) => isShabbosDay(d, m)) ? 'shabbos' : 'weekday'
 
 /** In the Shabbos box, Friday is Friday night. */
 const dayLabel = (d: Minyan['days'][number], box: MinyanBox) => (box === 'shabbos' && d === 'fri' ? 'Friday night' : DAY_LABELS[d])

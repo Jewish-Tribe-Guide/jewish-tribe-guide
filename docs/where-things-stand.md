@@ -45,14 +45,15 @@ old number can still be looked up. When an item is done, move it to
 52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
     new watch (every week now showing was posted before it reached
     live, and all end by Nov 28). No write expected; then close.
-82. **Reviewed Dec 2: take out the old shul path. Waiting on the user's
-    OK to build.** Newsletters, "+ Add", the paste box and the website's
+82. **Reviewed Dec 2: take out the old shul path. Step 1 built Dec 2;
+    steps 2–5 wait on the user's OK.** Newsletters, "+ Add", the paste box and the website's
     usual times still run the old path (`readShulWeek` → `applyUpdate`),
     which step 6 of `docs/shul-watch-rebuild.md` meant to delete on
     Nov 19; only the website's weeks moved. The review,
     `docs/shul-rules-review.md`, lists each old patch and what happens
-    to it, and the order: (1) one Friday rule (a real bug: an early
-    Friday Mincha in a weekdays week isn't shown); (2) usual and dated
+    to it, and the order: (1) one Friday rule (built Dec 2:
+    `fridayIsShabbos` in `davening.ts`, used by every split, so an early
+    Friday Mincha in a weekdays week shows); (2) usual and dated
     stay apart (cuts `yieldToDated`, which changes the Oct 22 Sons of
     Israel call); (3) one page per usual part; (4) newsletters onto the
     new path (a missing day becomes "no minyan"); (5) "+ Add" and paste

@@ -1,4 +1,6 @@
-import { parseTimeToMinutes, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
+import { fridayIsShabbos, parseTimeToMinutes, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
+
+export { fridayIsShabbos }
 import { datesBetween, sameTime, weekdayOf, type DayZmanim, type RegularReading } from './scheduleUpdate'
 
 // ── A shul's week: what its sources say, by the rule ──────────────────────────
@@ -100,20 +102,6 @@ export type Finding =
       missing: { date: string; minyan: Minyan }[]
       quotes: string[]
     }
-
-/** Before this, a Friday Mincha is the day's, not Shabbos's: Lower
- *  Merion's "Mincha Gedolah: 12:18 PM" went on its Shabbos (Nov 25). An
- *  early Kabbalas Shabbos, even in winter, isn't before 3:00 PM. */
-const FRIDAY_SHABBOS_FROM = 14 * 60
-
-/** Whether a Friday time is Shabbos's: Friday night is, Friday morning and
- *  an early-afternoon Mincha at a clock time aren't. */
-export function fridayIsShabbos({ tefillah, time, anchor }: { tefillah?: Tefillah; time?: string; anchor?: ZmanAnchor }): boolean {
-  if (tefillah === 'shacharis') return false
-  if (tefillah !== 'mincha' || anchor || time === undefined) return true
-  const at = parseTimeToMinutes(time)
-  return !Number.isFinite(at) || at >= FRIDAY_SHABBOS_FROM
-}
 
 /** A time's part: Friday night and Shabbos are Shabbos; Friday morning,
  *  and an early Friday Mincha, are the weekdays' (fridayIsShabbos). */

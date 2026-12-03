@@ -1,6 +1,6 @@
 import type { Season } from './season'
 import { outOfSeason } from './seasonPairs'
-import { parseTimeToMinutes, SIGN_UP_MARK, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { fridayIsShabbos, isShabbosDay, parseTimeToMinutes, SIGN_UP_MARK, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import type { LatLng } from './geo'
 import type { ScheduledMinyan } from './schedules'
@@ -332,11 +332,11 @@ function shulRowStatus(shul: ShulMinyanim, opts: Parameters<typeof nextUpcomingD
   if (!anchorsReady && rows.some((row) => row.anchor && soon(row))) return null
 
   // Only Shabbos (and Yom Tov): Shabbos days, or Friday evening's davening
-  // (Mincha, Maariv, Kabbalas Shabbos). Friday Shacharis is a weekday's.
+  // (fridayIsShabbos). Friday Shacharis and an early Mincha are a weekday's.
   const shabbosOnly = rows.every(
     (row) =>
       row.days.length > 0 &&
-      row.days.every((d) => d === 'sat' || d === 'yom_tov' || (d === 'fri' && row.tefillah !== 'shacharis')),
+      row.days.every((d) => d === 'yom_tov' || isShabbosDay(d, row)),
   )
   if (shabbosOnly) {
     // A note every minyan shares ("Meets the first weekend of every
@@ -354,11 +354,12 @@ function shulRowStatus(shul: ShulMinyanim, opts: Parameters<typeof nextUpcomingD
  *  Null when neither has a time to give (a Yom Tov-only shul, words for
  *  times). */
 function shabbosTimes(shul: ShulMinyanim, opts: Parameters<typeof nextUpcomingDavening>[1]): string | null {
-  const first = (day: MinyanDayKey, keep: (t: Tefillah) => boolean) =>
+  const first = (day: MinyanDayKey, keep: (c: Candidate) => boolean) =>
     collectCandidates([shul], [day], opts.season, opts.anchors)
-      .filter((c) => keep(c.tefillah))
+      .filter(keep)
       .sort((a, b) => a.minutes - b.minutes)[0]
-  const fri = first('fri', (t) => t !== 'shacharis')
+  // An anchored time has no clock time of its own: Shabbos's.
+  const fri = first('fri', (c) => fridayIsShabbos({ tefillah: c.tefillah, time: c.anchored ? undefined : c.time }))
   const sat = first('sat', () => true)
   const parts = [fri && `Fri ${clockTime(fri.minutes)}`, sat && `Sat ${clockTime(sat.minutes)}`].filter(Boolean)
   return parts.length ? `Shabbos: ${parts.join(', ')}` : null

@@ -12,7 +12,7 @@ The old path is, and most of the special cases live there.
 The bar (Nov 23): behaviour that's predictable on a website the watch has
 never seen, even if it catches a little less.
 
-Nothing here is built yet.
+Step 1 is built (Dec 2). Steps 2–5 wait on the user's OK.
 
 ## The two paths today
 
@@ -75,8 +75,8 @@ usual times.
 
 ## A bug found on the way: Friday
 
-Friday is split between the weekdays and Shabbos in four places, and they
-disagree:
+**Fixed Dec 2 (step 1).** Friday was split between the weekdays and
+Shabbos in several places, and they disagreed:
 
 - `shulTimes.fridayIsShabbos` (the new path, Nov 25): Shacharis is the
   weekdays', and so is a Mincha at a clock time before 2 PM.
@@ -88,6 +88,13 @@ Proved Dec 2: a weekdays week filed with Friday Shacharis 7:00 AM and
 Mincha 1:30 PM shows only the Shacharis on the listing. The Mincha is
 filed and then dropped. This is a fix on its own, not part of the old
 path.
+
+Now `fridayIsShabbos` and `isShabbosDay` live in `davening.ts`, and every
+split asks them: the listing's weeks (`schedules.ts`), the usual boxes
+(`minyanimBox.ts`, `scheduleUpdate.ts`), Reads' parts (`timesParts.ts`),
+the box editor, the Shabbos lines and weekday table, and a Shabbos-only
+shul's row. `fridayRule.test.ts` fails on a split by Shacharis alone
+anywhere else.
 
 ## "Same minyan" is written five ways
 
@@ -103,8 +110,8 @@ all of them, goes with step 2.
 Each step is small, has its own tests shown red against the old code, and
 is pushed before the next.
 
-1. **One Friday rule.** `fridayIsShabbos` in one place, used by all four.
-   Fixes the bug. About 30 lines.
+1. **One Friday rule.** Built Dec 2. `fridayIsShabbos` in one place,
+   used by every split. Fixes the bug.
 2. **Usual and dated stay apart.** Delete `yieldToDated` and
    `dropListed`'s week half; move its listing half into `compareTimes`;
    one "same minyan" function.

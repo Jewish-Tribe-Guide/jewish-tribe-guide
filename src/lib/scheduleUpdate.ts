@@ -366,7 +366,9 @@ export function compareTimes(
     for (const tefillah of TEFILLAH_ORDER) {
       const c = scoped.filter((m) => m.tefillah === tefillah && m.days.includes(weekday)).map((row) => ({ row }))
       const r = read.filter((t) => t.tefillah === tefillah && readInScope(t))
-      const complete = reading.complete && (reading.kind === 'week' || parts.has(usualBoxOf(weekday, tefillah)))
+      // Whole for a part only if every time here is in a part it gives
+      // (a Friday Mincha's part is by its time, fridayIsShabbos).
+      const complete = reading.complete && (reading.kind === 'week' || [...c.map((x) => x.row), ...r].every((t) => parts.has(usualBoxOf(weekday, t))))
       if (c.length || r.length) rows.push(...pairDay(day, c, r, { complete, zm, newId }))
     }
   }
@@ -411,7 +413,7 @@ export function compareTimes(
  *  in, it says nothing about, so nothing there comes off (the Shtiebel's
  *  weekday newsletter took off its usual Shabbos times, Nov 30). */
 function usualParts(reading: RegularReading): Set<'weekday' | 'shabbos' | null> {
-  return new Set(reading.times.filter((t) => !t.date).flatMap((t) => t.days.map((d) => usualBoxOf(d, t.tefillah))))
+  return new Set(reading.times.filter((t) => !t.date).flatMap((t) => t.days.map((d) => usualBoxOf(d, t))))
 }
 
 /** A row, whatever its id: the same in both seasons' passes is all year. */

@@ -1,4 +1,4 @@
-import type { Minyan } from './davening'
+import { isShabbosDay, type Minyan, type Tefillah } from './davening'
 import { addDays } from './isoDay'
 import { mergeMinyanimBox, minyanimForBox } from './minyanimBox'
 import { seasonFromNotes } from './scheduleUpdate'
@@ -188,10 +188,10 @@ export type PartGiven = { part: TimesPart; size: number }
 
 const DATED = /^\d{4}-\d{2}-\d{2}$/
 /** One time's part: a dated one is this week's; Friday night and Saturday
- *  Shabbos's (minyanimForBox's split); Yom Tov neither's. */
-function rowPart(day: string, shacharis: boolean, week: boolean): TimesPart | null {
+ *  Shabbos's (fridayIsShabbos); Yom Tov neither's. */
+function rowPart(day: string, t: { tefillah?: Tefillah; time?: string }, week: boolean): TimesPart | null {
   if (week || DATED.test(day)) return 'week'
-  if (day === 'sat' || (day === 'fri' && !shacharis)) return 'shabbos'
+  if (isShabbosDay(day, t)) return 'shabbos'
   return day === 'yom_tov' ? null : 'weekday'
 }
 
@@ -203,8 +203,8 @@ const tally = (found: Iterable<TimesPart | null>): PartGiven[] => {
 
 /** The parts a reading's times give: every time the page gave, not one the
  *  listing has that it didn't mention. */
-export function partsGiven(updates: readonly { kind: string; rows: readonly { day: string; tefillah: string; status: string }[] }[]): PartGiven[] {
-  return tally(updates.flatMap((u) => u.rows.filter((r) => r.status !== 'gone' && r.status !== 'kept').map((r) => rowPart(r.day, r.tefillah === 'shacharis', u.kind === 'week'))))
+export function partsGiven(updates: readonly { kind: string; rows: readonly { day: string; tefillah: string; time?: string; status: string }[] }[]): PartGiven[] {
+  return tally(updates.flatMap((u) => u.rows.filter((r) => r.status !== 'gone' && r.status !== 'kept').map((r) => rowPart(r.day, { tefillah: r.tefillah as Tefillah, time: r.time }, u.kind === 'week'))))
 }
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
@@ -222,14 +222,16 @@ export function partsFromRead(lines: readonly string[]): PartGiven[] {
   return tally(
     lines.flatMap((line) => {
       if (isDatedLine(line)) return ['week' as const]
-      const shacharis = /^Shacharis\b/.test(line)
+      // "Mincha Fri 1:30 PM": its tefillah and clock time, for Friday.
+      const tefillah: Tefillah | undefined = /^Shacharis\b/.test(line) ? 'shacharis' : /^Mincha\b/.test(line) ? 'mincha' : undefined
+      const time = line.match(/\b\d{1,2}:\d{2}\s*[AP]M\b/i)?.[0]
       const days = new Set<string>()
       for (const m of line.matchAll(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:–(Sun|Mon|Tue|Wed|Thu|Fri|Sat))?\b/g)) {
         const from = SHORT_DAYS.indexOf(m[1] as (typeof SHORT_DAYS)[number])
         const to = m[2] ? SHORT_DAYS.indexOf(m[2] as (typeof SHORT_DAYS)[number]) : from
         for (let i = from; i <= to; i++) days.add(KEYS[i])
       }
-      return [...new Set([...days].map((d) => rowPart(d, shacharis, false)))]
+      return [...new Set([...days].map((d) => rowPart(d, { tefillah, time }, false)))]
     }),
   )
 }
