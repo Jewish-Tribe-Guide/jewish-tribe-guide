@@ -45,18 +45,20 @@ old number can still be looked up. When an item is done, move it to
 52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
     new watch (every week now showing was posted before it reached
     live, and all end by Nov 28). No write expected; then close.
-82. **Reviewed Dec 2; waiting on the user to pick what to build.** The
-    review is `docs/shul-rules-review.md` (it also answers 31: the
-    week is one rule now; the usual times and the newsletter/paste
-    paths are still patches). Four steps proposed, each small, with
-    its own red-first test, none built: P0 one Friday rule (a real bug:
-    an early Friday Mincha filed in a weekdays week isn't shown); P1
-    usual and dated stay apart (cuts `yieldToDated`, which changes the
-    Oct 22 Sons of Israel call) and one "same minyan" rule; P2 one page
-    per usual part (folds in `scheduleTakesPart`); P3 newsletters and
-    pastes on the week rule (a newsletter's missing day becomes "no
-    minyan"). No rewrite. GenericDirectory and ListingView get split
-    the next time work lands in them, not as a project.
+82. **Reviewed Dec 2: take out the old shul path. Waiting on the user's
+    OK to build.** Newsletters, "+ Add", the paste box and the website's
+    usual times still run the old path (`readShulWeek` → `applyUpdate`),
+    which step 6 of `docs/shul-watch-rebuild.md` meant to delete on
+    Nov 19; only the website's weeks moved. The review,
+    `docs/shul-rules-review.md`, lists each old patch and what happens
+    to it, and the order: (1) one Friday rule (a real bug: an early
+    Friday Mincha in a weekdays week isn't shown); (2) usual and dated
+    stay apart (cuts `yieldToDated`, which changes the Oct 22 Sons of
+    Israel call); (3) one page per usual part; (4) newsletters onto the
+    new path (a missing day becomes "no minyan"); (5) "+ Add" and paste
+    onto it, then the old week code goes. It answers 31 too: the new
+    path isn't patches, the old one is. No rewrite. GenericDirectory and
+    ListingView get split the next time work lands in them.
 86. **After 82: rehearse a second city before inviting anyone.**
     How the watches apply to a new city, and what nothing watches:
     `docs/watches.md` (Nov 29). Pick a
