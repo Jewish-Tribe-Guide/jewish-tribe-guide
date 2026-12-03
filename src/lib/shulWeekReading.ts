@@ -68,6 +68,39 @@ export async function readShulWeek(
   return { update, updates: [...(usual ? [usual] : []), ...weeks].map(compare), model: read.model, elsewhere: left }
 }
 
+/** A shul's newsletter, read for the new path (shulTimes.ts): the same
+ *  reading as readShulWeek's, from the day it was sent, with what the
+ *  source is (`describe`: its shape, heading and what it cancels), and
+ *  left as read rather than compared with the usual times. `week`: the
+ *  guide's week it was sent for, Sunday to Shabbos, the next once Shabbos
+ *  is over; its times by weekday are on it. */
+export async function readShulText(
+  listing: DirectoryResource,
+  minyanimKey: string,
+  source: ScheduleSource,
+  apiKey: string,
+  { where, sentAt, others }: { where: CommunityPlace; sentAt?: number; others?: () => Promise<readonly DirectoryResource[]> },
+) {
+  const { timezone } = where
+  const now = Date.now()
+  const dayOf = (ms: number) => dayInTimezone(timezone, ms)
+  const today = dayOf(now)
+  const sentOn = sentAt && Number.isFinite(sentAt) ? dayOf(Math.max(sentAt, now - 14 * 86_400_000)) : undefined
+  const first = sentOn && sentOn < today ? sentOn : today
+  const dates = datesFrom(first, 21 + Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${first}T12:00:00Z`)) / 86_400_000))
+  const coords = listing.geo ?? where.mapCenter
+  const ahead = await fetchDatesInfo({ latitude: coords.lat, longitude: coords.lng, timezone }, dates[0], dates.at(-1)!)
+  const days = { today, ...(first < today ? { sentOn: first } : {}), days: dates.map((date) => ({ date, names: ahead.names[date] ?? [] })) }
+  const raw = await readRegular(source, days, listing.name, { apiKey, describe: true })
+  const { times, left } = await leaveOutHeldElsewhere(raw.times, { shulId: listing.id, key: minyanimKey, zmanim: ahead.zmanim, others })
+  // Sent after Havdalah (a Motzei Shabbos email), it's for the week ahead.
+  const at = first === today ? now : (sentAt ?? now)
+  const shabbosOver = weekdayOf(first) === 'sat' && localMinutes(at, timezone) >= (ahead.zmanim[first]?.havdalah ?? Infinity)
+  const week = editWeek(first, shabbosOver)
+  const reading = weekdaysOnGuideWeek({ ...raw, times }, week, 'text' in source ? source.text : undefined)
+  return { reading, week, today, zmanim: ahead.zmanim, elsewhere: left, model: raw.model }
+}
+
 /** A page's times as the website gives them (the user, Oct 21, on Mikveh
  *  Israel's "Shabbat Lekh Lekha · Fri Oct 23 · 6:00 PM": "If we have
  *  specific dates then it should all go on this week"): its usual times,

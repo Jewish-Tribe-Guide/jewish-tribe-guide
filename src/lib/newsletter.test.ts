@@ -9,9 +9,7 @@ import {
   quietError,
   senderAddress,
   senderName,
-  timesWereRead,
 } from './newsletter'
-import type { UpdateRow } from './scheduleUpdate'
 
 describe('a sender', () => {
   it('is the address in the From header, lower case', () => {
@@ -64,19 +62,6 @@ describe('newsletterText', () => {
 
   it('cuts a long one to the window', () => {
     expect(newsletterText('a'.repeat(20_000))).toHaveLength(8_000)
-  })
-})
-
-describe('timesWereRead', () => {
-  const row = (status: UpdateRow['status']) => ({ id: status, day: 'sat', tefillah: 'mincha', time: '6:00pm', status }) as UpdateRow
-  it('is true only when the reader found a time', () => {
-    expect(timesWereRead({ rows: [row('same')] })).toBe(true)
-    expect(timesWereRead({ rows: [row('changed'), row('gone')] })).toBe(true)
-    expect(timesWereRead({ rows: [row('new')] })).toBe(true)
-    // A newsletter with no times read as "every minyan is gone" must not
-    // count as a reading.
-    expect(timesWereRead({ rows: [row('gone'), row('gone'), row('kept')] })).toBe(false)
-    expect(timesWereRead({ rows: [] })).toBe(false)
   })
 })
 

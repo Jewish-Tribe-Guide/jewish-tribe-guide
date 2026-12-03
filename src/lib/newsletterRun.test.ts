@@ -4,8 +4,9 @@ import { NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_WATCH_CREATOR, NEWSLETTER_WATCH_
 import type { Watch } from './watches'
 
 // A shul's newsletter, received: who it's from, what it changes, and what
-// the watch remembers of it. The readers are stood in for; applying the
-// times to the shul's own is the real thing (scheduleUpdate.ts).
+// the watch remembers of it. The AI reader, the calendar and the other
+// shuls' check are stood in for; filing the times is the real thing
+// (shulTimes.ts, shulWeekFiling.ts).
 const m = vi.hoisted(() => ({
   getWatchByUrl: vi.fn(),
   addWatch: vi.fn(),
@@ -13,7 +14,8 @@ const m = vi.hoisted(() => ({
   updateWatch: vi.fn(),
   listApprovedResources: vi.fn(),
   listCategories: vi.fn(),
-  readShulWeek: vi.fn(),
+  readRegular: vi.fn(),
+  leaveOut: vi.fn(),
   readMessage: vi.fn(),
   submitListingUpdate: vi.fn(),
   upload: vi.fn(),
@@ -21,13 +23,9 @@ const m = vi.hoisted(() => ({
 vi.mock('@/lib/watchStore', () => ({ getWatchByUrl: m.getWatchByUrl, addWatch: m.addWatch, updateWatch: m.updateWatch, listWatches: m.listWatches }))
 vi.mock('@/lib/resourceStore', () => ({ listApprovedResources: m.listApprovedResources }))
 vi.mock('@/lib/categoryStore', () => ({ listCategories: m.listCategories }))
-// Nothing left out as another shul's, unless a test says.
-vi.mock('@/lib/shulWeekReading', () => ({
-  readShulWeek: async (...args: unknown[]) => {
-    const got = await m.readShulWeek(...args)
-    return { elsewhere: [], updates: [got.update], ...got }
-  },
-}))
+vi.mock('@/lib/scheduleReader', async (orig) => ({ ...(await orig<typeof import('./scheduleReader')>()), readRegular: m.readRegular }))
+vi.mock('@/lib/dateZmanim', async (orig) => ({ ...(await orig<typeof import('./dateZmanim')>()), fetchDatesInfo: async () => ({ names: {}, zmanim: {} }) }))
+vi.mock('@/lib/heldElsewhere', async (orig) => ({ ...(await orig<typeof import('./heldElsewhere')>()), leaveOutHeldElsewhere: m.leaveOut }))
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate }))
 vi.mock('@/lib/email', () => ({}))
@@ -36,6 +34,8 @@ vi.mock('@/lib/supabase/admin', () => ({
 }))
 
 import { JOB_OFF_CREATOR, jobOffUrl } from './jobOff'
+import { readSchedules, resolveDay, weekdayOfDate } from './schedules'
+import type { Minyan } from './davening'
 
 const { receiveNewsletter, emailHash } = await import('./newsletterRun')
 
@@ -46,6 +46,7 @@ const groceries = makeCategory({ id: 'grocery', label: 'Groceries', detailFields
 const regular = [
   { id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:15am' },
   { id: 'm2', tefillah: 'mincha', days: ['sat'], time: '12:20pm' },
+  { id: 'm3', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '6:45am' },
 ]
 const shul = makeListing({ id: SHUL, category: 'synagogue', name: 'Mekor Habracha', minyanim: regular, minyanim_schedules: [] })
 const store = makeListing({ id: STORE, category: 'grocery', name: 'Spruce Market', website: 'https://old.example' })
@@ -69,48 +70,63 @@ const watch: Watch = {
   pageChangedAt: null,
   lastCheck: null,
 }
+// Sent Sunday morning, Oct 11: its week is Oct 11 – 17, Shabbos Oct 17.
+const NOW = '2026-10-11T14:00:00.000Z'
 const email = {
   messageId: 'gmail-123',
   from: 'Mekor Habracha <Info@MekorHabracha.org>',
   subject: 'This Shabbos at Mekor',
-  date: '2026-10-16T14:00:00.000Z',
-  text: 'Shabbos Noach. Shacharis 9:00am. Kiddush sponsored by the Cohens.',
+  date: '2026-10-11T13:00:00.000Z',
+  text: 'Shabbos Noach. Shacharis 9:00am, Mincha 12:20pm. Kiddush sponsored by the Cohens.',
   attachment: null,
 }
-const opts = { apiKey: 'k', communityName: 'Philadelphia', where: { timezone: 'America/New_York', mapCenter: { lat: 39.95, lng: -75.16 } }, now: '2026-10-16T15:00:00.000Z' }
+const opts = { apiKey: 'k', communityName: 'Philadelphia', where: { timezone: 'America/New_York', mapCenter: { lat: 39.95, lng: -75.16 } }, now: NOW }
 
-const changed = {
-  kind: 'schedule',
-  complete: false,
+type Time = { tefillah: string; days: string[]; time: string; date?: string }
+/** What the AI reads off the newsletter: its times, and that it's the
+ *  shul's schedule (every minyan it has) or a time or two it mentions. */
+const reading = (times: Time[], more: Record<string, unknown> = {}) => ({
+  kind: 'week',
+  complete: true,
+  shape: 'schedule',
+  heading: null,
   season: null,
   title: null,
   startsOn: null,
   from: null,
   to: null,
-  otherSeason: 0,
-  rows: [{ id: 'a', day: 'sat', tefillah: 'shacharis', time: '9:00am', status: 'changed', was: '9:15am', rowId: 'm1', quote: 'Shacharis 9:00am' }],
-}
-// What a newsletter with no times at all can come back as, if the reader
-// calls it complete: every minyan "gone".
-const allGone = {
-  ...changed,
-  complete: true,
-  rows: [
-    { id: 'a', day: 'sat', tefillah: 'shacharis', time: '9:15am', status: 'gone', rowId: 'm1' },
-    { id: 'b', day: 'sat', tefillah: 'mincha', time: '12:20pm', status: 'gone', rowId: 'm2' },
-  ],
-}
+  times: times.map((t, i) => ({ id: `t${i}`, quote: `${t.tefillah} ${t.time}`, checked: true, ...t })),
+  model: 'x',
+  ...more,
+})
+// Shabbos Noach's whole schedule, Shacharis moved to 9:00.
+const shabbos = reading([
+  { tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
+  { tefillah: 'mincha', days: ['sat'], time: '12:20pm' },
+])
 const nothing = { proposals: [], model: 'x', ms: 0, usage: { input: 0, cachedInput: 0, output: 0 } }
+
+/** What a filing gives the shul on a date, as the listing shows it. */
+function on(details: Record<string, unknown>, date: string): string[] {
+  const usual = details.minyanim as Minyan[]
+  const day = resolveDay(usual, readSchedules(details.minyanim_schedules), { date, weekday: weekdayOfDate(date), yomTov: false, cholHamoed: false, festival: null, name: null })
+  const rows = [...day.rows, ...(day.skip ? [] : usual.filter((x) => x.days.includes(weekdayOfDate(date))))]
+  return rows.map((x) => `${x.tefillah} ${x.time}`).sort()
+}
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(Date.parse(NOW))
+  onTestFinished(() => void vi.useRealTimers())
   m.getWatchByUrl.mockResolvedValue(watch)
   m.listWatches.mockResolvedValue({ available: true, watches: [watch] })
   m.addWatch.mockImplementation(async (_c: string, w: Partial<Watch>) => ({ ...watch, ...w, id: 'new' }))
   m.updateWatch.mockResolvedValue(undefined)
   m.listApprovedResources.mockResolvedValue([shul, store])
   m.listCategories.mockResolvedValue([shuls, groceries])
-  m.readShulWeek.mockResolvedValue({ update: changed, model: 'x' })
+  m.readRegular.mockResolvedValue(shabbos)
+  m.leaveOut.mockImplementation(async (times: unknown[]) => ({ times: [...times], left: [] }))
   m.readMessage.mockResolvedValue(nothing)
   m.submitListingUpdate.mockResolvedValue({ id: 'sub' })
   m.upload.mockResolvedValue({ error: null })
@@ -123,7 +139,7 @@ describe('receiveNewsletter: who it’s from', () => {
   it('reads nothing where Minyan times is turned off', async () => {
     m.listWatches.mockResolvedValue({ available: true, watches: [watch, { ...watch, id: 'off', createdBy: JOB_OFF_CREATOR, url: jobOffUrl('newsletters'), active: false }] })
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'paused' })
-    expect(m.readShulWeek).not.toHaveBeenCalled()
+    expect(m.readRegular).not.toHaveBeenCalled()
     expect(m.readMessage).not.toHaveBeenCalled()
   })
 
@@ -133,7 +149,7 @@ describe('receiveNewsletter: who it’s from', () => {
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'unknown' })
     expect(m.getWatchByUrl).toHaveBeenCalledWith('philly', 'mailto:info@mekorhabracha.org')
     expect(m.addWatch).not.toHaveBeenCalled()
-    expect(m.readShulWeek).not.toHaveBeenCalled()
+    expect(m.readRegular).not.toHaveBeenCalled()
     expect(m.readMessage).not.toHaveBeenCalled()
   })
 
@@ -144,14 +160,14 @@ describe('receiveNewsletter: who it’s from', () => {
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'paused' })
     m.getWatchByUrl.mockResolvedValue({ ...watch, resourceId: null, active: false, createdBy: NEWSLETTER_IGNORED_CREATOR })
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'ignored' })
-    expect(m.readShulWeek).not.toHaveBeenCalled()
+    expect(m.readRegular).not.toHaveBeenCalled()
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
   })
 
   it('reads the same email once, however many times it’s sent', async () => {
     m.getWatchByUrl.mockResolvedValue({ ...watch, pageHash: emailHash('gmail-123') })
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'already' })
-    expect(m.readShulWeek).not.toHaveBeenCalled()
+    expect(m.readRegular).not.toHaveBeenCalled()
   })
 
   // A mailing list sends each email from whoever posted it: the list's own
@@ -176,16 +192,16 @@ describe('receiveNewsletter: who it’s from', () => {
 })
 
 describe('receiveNewsletter: what it changes', () => {
-  it('files the shul’s changed times as from the shul, and the watch remembers the email', async () => {
+  it('files the shul’s week as from the shul, and the watch remembers the email', async () => {
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
-    expect(m.readShulWeek).toHaveBeenCalledWith(shul, 'minyanim', { text: email.text }, 'k', { where: opts.where, sentAt: Date.parse(email.date), others: expect.any(Function) })
+    expect(m.readRegular).toHaveBeenCalledWith({ text: email.text }, expect.anything(), 'Mekor Habracha', { apiKey: 'k', describe: true })
     const [community, target, payload, note, by] = m.submitListingUpdate.mock.calls[0]
     expect([community, target, by]).toEqual(['philly', SHUL, { name: NEWSLETTER_WATCH_NAME }])
-    expect(payload.details.minyanim.map((x: { tefillah: string; time: string }) => `${x.tefillah} ${x.time}`).sort()).toEqual(['mincha 12:20pm', 'shacharis 9:00am'])
+    expect(on(payload.details, '2026-10-17')).toEqual(['mincha 12:20pm', 'shacharis 9:00am'])
     // Approved, the shul's date says "Confirmed by Mekor Habracha".
     expect(payload.source).toMatchObject({ readBy: 'ai', from: 'Mekor Habracha’s newsletter', named: 'Mekor Habracha', original: email.text, note: email.subject })
-    expect(note).toContain('From Mekor Habracha’s newsletter: “This Shabbos at Mekor” (Oct 16).')
-    expect(note).toContain('9:00am')
+    expect(note).toContain('From Mekor Habracha’s newsletter: “This Shabbos at Mekor” (Oct 11).')
+    expect(note).toContain('Their whole schedule for Shabbos')
     expect(m.updateWatch).toHaveBeenCalledWith(
       'philly',
       'w1',
@@ -193,76 +209,111 @@ describe('receiveNewsletter: what it changes', () => {
     )
   })
 
-  // The user, Oct 22: Shul times showed a newsletter's update the old way
-  // (its source and Compare), not in the box for the times it changes, and
-  // a whole update waiting held back what the shul's website read.
-  it('files the times as the part they change, as a website’s reading is', async () => {
+  // The user, Oct 22: Shul times showed a newsletter's update the old way,
+  // not in the box for the times it changes.
+  it('files its week as this week’s part, as a website’s reading is', async () => {
     await receiveNewsletter('philly', email, opts)
-    expect(m.submitListingUpdate.mock.calls[0][2].source.part).toEqual({ part: 'shabbos', field: 'minyanim' })
-  })
-
-  it('files each part a newsletter changes on its own, each changing only its own times', async () => {
-    m.readShulWeek.mockResolvedValue({
-      update: { ...changed, rows: [...changed.rows, { id: 'b', day: 'mon', tefillah: 'shacharis', time: '7:00am', status: 'new', quote: 'Shacharis Monday 7am' }] },
-      model: 'x',
-    })
-    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 2 })
-    const filed = m.submitListingUpdate.mock.calls.map((c) => c[2])
-    const times = (p: { details: { minyanim: { tefillah: string; days: string[]; time: string }[] } }) => p.details.minyanim.map((x) => `${x.days.join('')} ${x.tefillah} ${x.time}`).sort()
-    expect(filed.map((p) => p.source.part.part)).toEqual(['weekday', 'shabbos'])
-    expect(times(filed[0])).toEqual(['mon shacharis 7:00am', 'sat mincha 12:20pm', 'sat shacharis 9:15am'])
-    expect(times(filed[1])).toEqual(['sat mincha 12:20pm', 'sat shacharis 9:00am'])
-  })
-
-  // Mekor's newsletter, Oct 23: "2:00pm Mincha at 1818 Market or Mikveh
-  // Israel", Mikveh Israel's own Mincha. The reader is handed the guide's
-  // listings to know it by, and the admin is told, once, what was left out.
-  it('says what it left out as another shul’s, once, and hands the reader the guide to know it by', async () => {
-    m.readShulWeek.mockResolvedValue({
-      update: { ...changed, rows: [...changed.rows, { id: 'b', day: 'mon', tefillah: 'shacharis', time: '7:00am', status: 'new', quote: 'Shacharis Monday 7am' }] },
-      model: 'x',
-      elsewhere: ['Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel'],
-    })
-    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 2 })
-    const notes = m.submitListingUpdate.mock.calls.map((c) => c[3] as string)
-    expect(notes.map((n) => n.includes('Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel'))).toEqual([true, false])
-    const { others } = m.readShulWeek.mock.calls[0][4] as { others: () => Promise<{ id: string }[]> }
-    expect((await others()).map((l) => l.id)).toContain(SHUL)
-  })
-
-  it('files a week’s times as this week’s schedule', async () => {
-    // The week is ahead: a day gone by is left as the listing has it.
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(Date.parse('2026-10-22T14:00:00Z'))
-    onTestFinished(() => void vi.useRealTimers())
-    m.readShulWeek.mockResolvedValue({
-      update: { ...changed, kind: 'week', title: 'Shabbos Noach', from: '2026-10-23', to: '2026-10-24', rows: [{ id: 'a', day: '2026-10-24', tefillah: 'shacharis', time: '9:00am', status: 'new', quote: 'Shacharis 9:00am' }] },
-      model: 'x',
-    })
-    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
     const payload = m.submitListingUpdate.mock.calls[0][2]
     expect(payload.source.part).toMatchObject({ part: 'week', field: 'minyanim' })
     expect(payload.source.part.schedules).toHaveLength(1)
-    expect(payload.details.minyanim).toEqual(regular)
   })
 
-  it('never reads a newsletter with no times as every minyan gone', async () => {
-    m.readShulWeek.mockResolvedValue({ update: allGone, model: 'x' })
+  // Item 82, step 4: a newsletter is about its week. Its times went into
+  // the usual ones when it didn't name dates (the old path).
+  it('never changes the usual times', async () => {
+    m.readRegular.mockResolvedValue(
+      reading([{ tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:00am' }, ...shabbos.times], { kind: 'schedule' }),
+    )
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    const payload = m.submitListingUpdate.mock.calls[0][2]
+    expect(payload.details.minyanim).toEqual(regular)
+    expect(payload.source.part.part).toBe('week')
+    expect(on(payload.details, '2026-10-13')).toEqual(['shacharis 7:00am'])
+  })
+
+  // Item 82, step 4: the rule (Nov 19), as the website's weeks have it. A
+  // day left out of a schedule kept the times we had (mergeReadWeek).
+  it('a day its weekday schedule leaves out has no minyan', async () => {
+    m.readRegular.mockResolvedValue(reading([{ tefillah: 'shacharis', days: ['sun', 'mon', 'tue', 'thu', 'fri'], time: '7:00am' }]))
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    const { details } = m.submitListingUpdate.mock.calls[0][2]
+    expect(on(details, '2026-10-13')).toEqual(['shacharis 7:00am'])
+    expect(on(details, '2026-10-14')).toEqual([])
+    // Shabbos, which it didn't give, keeps the usual times.
+    expect(on(details, '2026-10-17')).toEqual(['mincha 12:20pm', 'shacharis 9:15am'])
+  })
+
+  // A time or two it mentions is checked against the usual times, and
+  // takes nothing off.
+  it('a time it only mentions takes nothing off', async () => {
+    m.readRegular.mockResolvedValue(reading([{ tefillah: 'shacharis', days: ['sat'], time: '9:00am' }], { shape: 'highlight', complete: false }))
+    await receiveNewsletter('philly', email, opts)
+    for (const [, , payload] of m.submitListingUpdate.mock.calls) expect(on(payload.details, '2026-10-17')).toContain('mincha 12:20pm')
+  })
+
+  // Item 82, step 4: its week takes the place of one an earlier newsletter
+  // filed for the part, rather than being merged into it day by day.
+  it('replaces the week an earlier newsletter filed', async () => {
+    const earlier = {
+      id: 's-old',
+      name: 'Shabbos Noach',
+      kind: 'week',
+      from: '2026-10-11',
+      to: '2026-10-17',
+      mode: 'replace',
+      whole: true,
+      postedAt: '2026-10-09T12:00:00Z',
+      minyanim: [
+        { id: 'o1', tefillah: 'shacharis', time: '8:30am', on: ['2026-10-17'] },
+        { id: 'o2', tefillah: 'maariv', time: '7:00pm', on: ['2026-10-17'] },
+      ],
+    }
+    m.listApprovedResources.mockResolvedValue([{ ...shul, minyanim_schedules: [earlier] }, store])
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(on(m.submitListingUpdate.mock.calls[0][2].details, '2026-10-17')).toEqual(['mincha 12:20pm', 'shacharis 9:00am'])
+  })
+
+  it('files a later week’s dated times as that week', async () => {
+    m.readRegular.mockResolvedValue(reading([...shabbos.times, { tefillah: 'shacharis', days: ['sat'], date: '2026-10-24', time: '8:45am' }], { namesDates: true }))
+    await receiveNewsletter('philly', email, opts)
+    const filed = m.submitListingUpdate.mock.calls.map((c) => c[2].details)
+    expect(filed.some((d) => on(d, '2026-10-24').includes('shacharis 8:45am'))).toBe(true)
+    expect(filed.some((d) => on(d, '2026-10-17').includes('shacharis 9:00am'))).toBe(true)
+  })
+
+  it('files nothing when its week is what the shul already has', async () => {
+    m.readRegular.mockResolvedValue(reading([{ tefillah: 'shacharis', days: ['sat'], time: '9:15am' }, { tefillah: 'mincha', days: ['sat'], time: '12:20pm' }], { shape: 'highlight', complete: false }))
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 0 })
+  })
+
+  // Mekor's newsletter, Oct 23: "2:00pm Mincha at 1818 Market or Mikveh
+  // Israel", Mikveh Israel's own Mincha. The admin is told, once, what was
+  // left out, and the check is handed the guide's listings.
+  it('says what it left out as another shul’s, once, and hands the check the guide', async () => {
+    m.leaveOut.mockImplementation(async (times: unknown[]) => ({ times: [...times], left: ['Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel'] }))
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(m.submitListingUpdate.mock.calls[0][3]).toContain('Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel')
+    const { others } = m.leaveOut.mock.calls[0][1] as { others: () => Promise<{ id: string }[]> }
+    expect((await others()).map((l) => l.id)).toContain(SHUL)
+  })
+
+  it('files no times from a newsletter with none', async () => {
+    m.readRegular.mockResolvedValue(reading([], { complete: false, shape: 'event' }))
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 0 })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
   })
 
   it('reads the times off its PDF when the words have none, and keeps the PDF for the admin', async () => {
     const pdf = { mime: 'application/pdf', b64: Buffer.from('%PDF').toString('base64') }
-    m.readShulWeek.mockImplementation(async (_l: unknown, _k: string, source: Record<string, string>) => ({ update: source.pdf ? changed : allGone, model: 'x' }))
+    m.readRegular.mockImplementation(async (source: Record<string, string>) => (source.pdf ? shabbos : reading([], { complete: false })))
     expect(await receiveNewsletter('philly', { ...email, attachment: pdf }, opts)).toEqual({ status: 'read', filed: 1 })
-    expect(m.readShulWeek).toHaveBeenCalledWith(shul, 'minyanim', { pdf: pdf.b64 }, 'k', { where: opts.where, sentAt: Date.parse(email.date), others: expect.any(Function) })
+    expect(m.readRegular).toHaveBeenCalledWith({ pdf: pdf.b64 }, expect.anything(), 'Mekor Habracha', { apiKey: 'k', describe: true })
     expect(m.upload).toHaveBeenCalledWith(expect.stringMatching(/^newsletter-source\/.+\.pdf$/), expect.any(Buffer), { contentType: 'application/pdf', upsert: false })
     expect(m.submitListingUpdate.mock.calls[0][2].source.photoUrl).toMatch(/^https:\/\/kept\/newsletter-source\//)
   })
 
   it('files what it says about another place, not as from the shul, and skips what it couldn’t place', async () => {
-    m.readShulWeek.mockResolvedValue({ update: allGone, model: 'x' })
+    m.readRegular.mockResolvedValue(reading([], { complete: false }))
     m.readMessage.mockResolvedValue({
       ...nothing,
       proposals: [

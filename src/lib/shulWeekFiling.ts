@@ -1,7 +1,8 @@
 import { sameMinyan, TEFILLAH_LABELS, type Minyan, type Tefillah } from './davening'
 import { scheduleDayDates, weekdayOf } from './scheduleUpdate'
 import { dateText, type ScheduleMinyan, type SpecialSchedule } from './schedules'
-import { partDates, partOf, PARTS, type DatedTime, type Finding, type HeldWeek, type Part, type SourceRead, type WeekContext } from './shulTimes'
+import type { RegularReading } from './scheduleUpdate'
+import { fromReading, partDates, partOf, PARTS, type DatedTime, type Finding, type HeldWeek, type Part, type Source, type SourceRead, type WeekContext } from './shulTimes'
 
 // ── A shul's week, as the listing keeps it ───────────────────────────────────
 // shulTimes.ts decides, a part at a time, what a shul's sources say about a
@@ -192,18 +193,23 @@ function onlyPart(s: SpecialSchedule, part: Part, week: { from: string; to: stri
 }
 
 /**
- * The listing's weeks with a page's findings for one week put on: each
- * finding a week schedule of its own, for its part, posted by the website,
- * in place of the website's earlier ones for that part (the newsletter's
- * and a person's are never touched). One the same as the listing's is
- * left as it is, so reading again files nothing. `lines`: what each new
- * schedule's finding says, by its id, for the admin.
+ * The listing's weeks with a source's findings for one week put on: each
+ * finding a week schedule of its own, for its part.
+ *  - The website's (`by` 'website'): posted by the website, in place of
+ *    the website's earlier ones for that part. The newsletter's and a
+ *    person's are never touched: they rank above it.
+ *  - A newsletter's (`by` 'newsletter'): no postedBy, as a newsletter's
+ *    week always was (newsletterReads), in place of every earlier week for
+ *    that part. It ranks first, so whatever was there gives way.
+ * One the same as the listing's is left as it is, so reading again files
+ * nothing. `lines`: what each new schedule's finding says, by its id, for
+ * the admin.
  */
 export function withFindings(
   schedules: readonly SpecialSchedule[],
   findings: readonly Finding[],
   ctx: Pick<WeekContext, 'week' | 'usual'>,
-  { now, newId = () => crypto.randomUUID() }: { now: number; newId?: () => string },
+  { now, newId = () => crypto.randomUUID(), by = 'website' }: { now: number; newId?: () => string; by?: 'website' | 'newsletter' },
 ): { schedules: SpecialSchedule[]; lines: Record<string, string[]> } {
   let out = [...schedules]
   const lines: Record<string, string[]> = {}
@@ -219,12 +225,12 @@ export function withFindings(
       mode: 'replace',
       kind: 'week',
       postedAt: new Date(now).toISOString(),
-      postedBy: 'website',
+      ...(by === 'website' ? { postedBy: 'website' as const } : {}),
       whole: true,
       parts: [f.part],
       minyanim: asMinyanim(times, newId),
     }
-    const mine = covering(out, f.part, ctx.week).filter((s) => s.postedBy === 'website')
+    const mine = covering(out, f.part, ctx.week).filter((s) => by === 'newsletter' || s.postedBy === 'website')
     if (mine.length === 1 && sameSchedule(mine[0], next)) continue
     const other = PARTS.find((p) => p !== f.part)!
     const keep = mine.flatMap((s) => (speaksFor(s, other) && s.from <= partDates(other, ctx.week).at(-1)! && s.to >= partDates(other, ctx.week)[0] ? [onlyPart(s, other, ctx.week, newId)] : [])).filter((s): s is SpecialSchedule => !!s)
@@ -232,4 +238,28 @@ export function withFindings(
     lines[next.id] = findingLines(f)
   }
   return { schedules: out, lines }
+}
+
+/** The Sunday a date's week starts on. */
+const sundayOf = (date: string) => new Date(Date.parse(`${date}T12:00:00Z`) - new Date(`${date}T12:00:00Z`).getUTCDay() * 86_400_000).toISOString().slice(0, 10)
+
+/** A newsletter's reading as a source for each week it speaks of. The week
+ *  it was sent for (`week`, the guide's: Sunday to Shabbos, the next once
+ *  Shabbos is over) takes its times by weekday and its dated times in it,
+ *  and shows the whole week: a day a part it gives leaves out has no
+ *  minyan. Dated times in another week ("Shabbos Nov 29: …" in the Nov 21
+ *  email) are that week's, and show only from the first of them to the
+ *  last, so a Shabbos a week ahead says nothing of its weekdays. */
+export function newsletterWeeks(reading: RegularReading, source: Source, week: { from: string; to: string }): { week: { from: string; to: string }; read: SourceRead }[] {
+  const inWeek = (d: string) => d >= week.from && d <= week.to
+  const out = [{ week, read: fromReading({ ...reading, times: reading.times.filter((t) => !t.date || inWeek(t.date)) }, source, { week }) }]
+  const byWeek = new Map<string, RegularReading['times']>()
+  for (const t of reading.times) if (t.date && !inWeek(t.date)) byWeek.set(sundayOf(t.date), [...(byWeek.get(sundayOf(t.date)) ?? []), t])
+  for (const [sunday, times] of [...byWeek].sort(([a], [b]) => a.localeCompare(b))) {
+    const w = { from: sunday, to: new Date(Date.parse(`${sunday}T12:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10) }
+    const dates = times.map((t) => t.date!).sort()
+    const cancelled = (reading.cancelled ?? []).filter((c) => c.date >= w.from && c.date <= w.to)
+    out.push({ week: w, read: fromReading({ ...reading, times, cancelled }, source, { week: w, shows: { from: dates[0], to: dates.at(-1)! } }) })
+  }
+  return out
 }

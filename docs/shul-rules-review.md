@@ -12,7 +12,7 @@ The old path is, and most of the special cases live there.
 The bar (Nov 23): behaviour that's predictable on a website the watch has
 never seen, even if it catches a little less.
 
-Steps 1–3 are built (Dec 2–3). The user OK'd 3–5 to run straight
+Steps 1–4 are built (Dec 2–3). The user OK'd 3–5 to run straight
 through (Dec 2).
 
 ## The two paths today
@@ -36,7 +36,7 @@ Used by everything else:
 
 | What | File | What the old path does |
 | --- | --- | --- |
-| A shul's newsletter | `newsletterRun.ts` | A day the newsletter leaves out keeps the times we had (`mergeReadWeek`) |
+| A shul's newsletter | `newsletterRun.ts` | A day the newsletter leaves out keeps the times we had (`mergeReadWeek`). **Moved Dec 3 (step 4)** |
 | "+ Add" and forwarded posts | `messageFiling.ts` | Merged by name; a person's week takes over the website's dates (`withoutWebsiteDays`) |
 | The paste box, Add a minyan | `/api/resource/[id]/times`, `/api/schedule/read` | Same as "+ Add" |
 | The website watch's **usual times** | `shulPageRead.ts` | `compareTimes`, then `keepUnread`, `keepUncovered`, `dropListed`, `yieldToDated`, then `applyUpdate` |
@@ -155,6 +155,27 @@ is pushed before the next.
    first, so what it gives doesn't change. What it leaves out does: a
    missing day in a part it gives becomes "no minyan" instead of keeping
    the old times.
+   **Built Dec 3.** `readShulText` (`shulWeekReading.ts`) reads it as
+   the website's pages are read (shape, heading, what it cancels), and
+   `newsletterWeeks` (`shulWeekFiling.ts`) turns it into weeks: the week
+   it was sent for, Sunday to Shabbos (the next one once Shabbos is over),
+   plus a week of its own for each later week it names dates in. Each
+   goes through `weekFrom` and `withFindings`, as the website's do, and is
+   filed as This week's part. What changes, besides the missing day:
+   - A newsletter never changes the usual times. One that gave times
+     without dates used to be compared with them and could change them.
+   - Its week takes the place of any week already held for the part,
+     whoever posted it, rather than being merged in day by day.
+   - A week that differs only in a note, or only on days gone by, files
+     nothing (`weekChangesTimes`), as the website's doesn't.
+   - A time or two it mentions (a highlight) is checked against the usual
+     times and takes nothing off.
+   `timesWereRead` went with it (no times read now simply files nothing).
+   Looked back over Oct 20 – Dec 3 first, as planned: no newsletter
+   schedule left a day out. The weeks with days missing were one-item
+   mentions an admin had already rejected (the Shtiebel Oct 28, BZBI
+   Nov 10, Society Hill Nov 9) or the website's own weeks. So nothing
+   already filed would have come out differently.
 5. **"+ Add", forwarded posts, the paste box and Add a minyan onto the new
    path.** A person's whole week is a whole part. One day ("Mincha
    Tuesday is at 2") isn't, so it's sorted against the usual times and

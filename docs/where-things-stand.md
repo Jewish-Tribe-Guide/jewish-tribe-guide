@@ -45,11 +45,11 @@ old number can still be looked up. When an item is done, move it to
 52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
     new watch (every week now showing was posted before it reached
     live, and all end by Nov 28). No write expected; then close.
-82. **Reviewed Dec 2: take out the old shul path. Steps 1–3 built
-    Dec 2–3; the user OK'd running 3–5 straight through (Dec 2).** Newsletters, "+ Add", the paste box and the website's
+82. **Reviewed Dec 2: take out the old shul path. Steps 1–4 built
+    Dec 2–3; the user OK'd running 3–5 straight through (Dec 2).** "+ Add", the paste box and the website's
     usual times still run the old path (`readShulWeek` → `applyUpdate`),
     which step 6 of `docs/shul-watch-rebuild.md` meant to delete on
-    Nov 19; only the website's weeks moved. The review,
+    Nov 19; only the website's weeks moved then (newsletters Dec 3). The review,
     `docs/shul-rules-review.md`, lists each old patch and what happens
     to it, and the order: (1) one Friday rule (built Dec 2:
     `fridayIsShabbos` in `davening.ts`, used by every split, so an early
@@ -60,7 +60,8 @@ old number can still be looked up. When an item is done, move it to
     `speaksFor` picks it, and it speaks for the whole part, so a minyan
     it leaves out is proposed gone for an admin; `keepUncovered`,
     `scheduleTakesPart` and `fileParts`' replace rules gone); (4) newsletters onto the
-    new path (a missing day becomes "no minyan"); (5) "+ Add" and paste
+    new path (built Dec 3: a missing day becomes "no minyan", and a
+    newsletter never changes the usual times); (5) "+ Add" and paste
     onto it, then the old week code goes. It answers 31 too: the new
     path isn't patches, the old one is. No rewrite. GenericDirectory and
     ListingView get split the next time work lands in them.
