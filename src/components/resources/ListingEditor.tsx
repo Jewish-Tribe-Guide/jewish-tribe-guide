@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, fieldIsVisible, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from '@/lib/categories'
-import { editorRows, opensInPlace, rowChanged, rowHas, rowIsEmpty, rowSummary, type EditorRow, type EditorValues } from '@/lib/editorRows'
+import { editorRows, laterWeeksIn, opensInPlace, rowChanged, rowHas, rowIsEmpty, rowSummary, type EditorRow, type EditorValues } from '@/lib/editorRows'
 import { sameFieldValue } from '@/lib/listingDiff'
 import { fmt } from '@/lib/submissionDiff'
 import { isMinyanim, type Minyan } from '@/lib/davening'
@@ -289,7 +289,7 @@ export const asButtons = (f: CategoryField) => f.type === 'select' && !f.allowOt
 
 const article = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a')
 
-const noMinyanText = (r: EditorRow) => `No minyan ${r.id === 'minyans:next_week' ? 'next' : 'this'} week`
+const noMinyanText = (r: EditorRow) => `No minyan ${r.id === 'minyans:next_week' ? 'next week' : r.id === 'minyans:this_week' ? 'this week' : 'that week'}`
 
 export default function ListingEditor({
   item: itemProp,
@@ -396,7 +396,7 @@ export default function ListingEditor({
   // A shul's "This week's schedule" row (thisWeekEdit.ts), and for an admin
   // next week's too. One box's own Edit has them only if it's that box.
   const thisWeek = useEditWeek((!creating || !!rowSource) && category.detailFields.some((f) => f.type === 'minyanim') && (!onlyRows || onlyRows.some((id) => id === 'minyans:this_week' || id === 'minyans:next_week')))
-  const rows = editorRows(category, details, { week: thisWeek?.week, nextWeek: adminSave ? thisWeek?.next : null, splitContact, allSections })
+  const rows = editorRows(category, details, { week: thisWeek?.week, nextWeek: adminSave ? thisWeek?.next : null, laterWeeks: laterWeeksIn(onlyRows), splitContact, allSections })
   // Once, on the first render that has its row.
   const [startTaken, setStartTaken] = useState(false)
   if (startOpen && !startTaken) {
