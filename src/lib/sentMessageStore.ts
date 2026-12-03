@@ -9,6 +9,10 @@ import { schemaMissing } from './supabase/schemaMissing'
 
 export type SentMessageStatus = 'reading' | 'filed' | 'left' | 'done'
 
+/** Where it came from: the "+ Add" box, or forwarded to the WhatsApp
+ *  number (migration 132, docs/forwarding-number.md). */
+export type SentMessageSource = 'box' | 'whatsapp'
+
 export type SentMessage = {
   id: string
   community: string
@@ -23,6 +27,9 @@ export type SentMessage = {
   attempts: number
   createdAt: string
   readAt: string | null
+  source: SentMessageSource
+  /** The WhatsApp number it was forwarded from; admins only, for Block. */
+  sender: string | null
 }
 
 type Row = {
@@ -38,6 +45,8 @@ type Row = {
   attempts: number
   created_at: string
   read_at: string | null
+  source?: SentMessageSource | null
+  sender?: string | null
 }
 
 export function fromRow(r: Row): SentMessage {
@@ -54,6 +63,8 @@ export function fromRow(r: Row): SentMessage {
     attempts: r.attempts ?? 0,
     createdAt: r.created_at,
     readAt: r.read_at,
+    source: r.source ?? 'box',
+    sender: r.sender ?? null,
   }
 }
 
@@ -71,6 +82,46 @@ export async function createSentMessage(community: string, m: { text: string; ph
     throw new Error(`Failed to keep the message: ${error.message}`)
   }
   return fromRow(data as Row)
+}
+
+/** Keeps a message forwarded to the WhatsApp number. Null when Meta's id
+ *  for it was kept already: Meta sends a message again when we answer
+ *  slowly, and the second copy files nothing. */
+export async function keepForwarded(community: string, m: { text: string; photoUrls: string[]; sender: string; externalId: string }): Promise<SentMessage | null> {
+  const { data, error } = await getAdminClient()
+    .from(TABLE)
+    .insert({ community_id: community, text: m.text, photo_urls: m.photoUrls, source: 'whatsapp', sender: m.sender, external_id: m.externalId })
+    .select('*')
+    .single()
+  if (error) {
+    if (error.code === '23505') return null
+    schemaMissing(TABLE, error.message)
+    throw new Error(`Failed to keep the message: ${error.message}`)
+  }
+  return fromRow(data as Row)
+}
+
+/** Whether Meta's id for a message was kept already, so a repeat isn't
+ *  fetched again before it's refused. */
+export async function wasKept(externalId: string): Promise<boolean> {
+  const { data, error } = await getAdminClient().from(TABLE).select('id').eq('external_id', externalId).limit(1)
+  if (error) throw new Error(`Failed to look for the message: ${error.message}`)
+  return (data ?? []).length > 0
+}
+
+const BLOCKED = 'blocked_sender'
+
+export async function isBlocked(community: string, sender: string): Promise<boolean> {
+  const { data, error } = await getAdminClient().from(BLOCKED).select('sender').eq('community_id', community).eq('sender', sender).limit(1)
+  if (error) throw new Error(`Failed to check the sender: ${error.message}`)
+  return (data ?? []).length > 0
+}
+
+/** An admin's Block on a forwarded post: what that number sends isn't
+ *  kept any more. */
+export async function blockSender(community: string, sender: string): Promise<void> {
+  const { error } = await getAdminClient().from(BLOCKED).upsert({ community_id: community, sender }, { onConflict: 'community_id,sender', ignoreDuplicates: true })
+  if (error) throw new Error(`Failed to block the sender: ${error.message}`)
 }
 
 /** Takes one read of it: only while it's still waiting to be read, and

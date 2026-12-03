@@ -9,13 +9,14 @@ const m = vi.hoisted(() => ({
   done: vi.fn(),
   readAndFile: vi.fn(),
   doneEmail: vi.fn(),
+  block: vi.fn(),
   afterCallbacks: [] as (() => unknown)[],
 }))
 vi.mock('next/server', () => ({ after: (fn: () => unknown) => m.afterCallbacks.push(fn) }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.admin }))
 vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: () => 'philly', resolveCommunity: async () => ({ slug: 'philly' }) }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: vi.fn() }))
-vi.mock('@/lib/sentMessageStore', () => ({ listLeftForAdmin: m.left, listUnread: m.unread, markDone: m.done }))
+vi.mock('@/lib/sentMessageStore', () => ({ listLeftForAdmin: m.left, listUnread: m.unread, markDone: m.done, blockSender: m.block }))
 vi.mock('@/lib/messageFiling', () => ({ readAndFile: m.readAndFile, MAX_ATTEMPTS: 3 }))
 vi.mock('@/lib/confirmationEmail', () => ({ sendPostDoneEmail: m.doneEmail }))
 
@@ -35,7 +36,7 @@ beforeEach(() => {
 describe('/api/admin/sent-posts', () => {
   it('lists what was left, as sent, without the sender’s email; then tries stuck reads again', async () => {
     const body = await (await GET(req('GET'))).json()
-    expect(body.posts).toEqual([{ id: ID, text: 'TJ has challah', photoUrls: [], left: ['Which place? Arch St or Market St: “TJ”'], createdAt: '2026-11-27T12:00:00Z' }])
+    expect(body.posts).toEqual([{ id: ID, text: 'TJ has challah', photoUrls: [], left: ['Which place? Arch St or Market St: “TJ”'], createdAt: '2026-11-27T12:00:00Z', whatsapp: false }])
     expect(m.readAndFile).not.toHaveBeenCalled()
     await m.afterCallbacks[0]()
     expect(m.unread).toHaveBeenCalledWith('philly', 10 * 60 * 1000, 3)
@@ -62,6 +63,17 @@ describe('/api/admin/sent-posts', () => {
     expect(m.doneEmail).not.toHaveBeenCalled()
     await m.afterCallbacks[0]()
     expect(m.doneEmail).toHaveBeenCalledWith(post)
+  })
+
+  it('blocks a WhatsApp post’s number with Done, and nothing else’s', async () => {
+    m.done.mockResolvedValueOnce({ id: ID, community: 'philly', text: 'buy now', email: null, source: 'whatsapp', sender: '12155550100' })
+    expect(await (await POST(req('POST', { id: ID, block: true }))).json()).toEqual({ ok: true, done: true })
+    expect(m.block).toHaveBeenCalledWith('philly', '12155550100')
+    m.done.mockResolvedValueOnce({ id: ID, community: 'philly', text: 'x', email: null, source: 'box', sender: null })
+    await POST(req('POST', { id: ID, block: true }))
+    m.done.mockResolvedValueOnce({ id: ID, community: 'philly', text: 'x', email: null, source: 'whatsapp', sender: '12155550199' })
+    await POST(req('POST', { id: ID }))
+    expect(m.block).toHaveBeenCalledTimes(1)
   })
 
   it('is for admins only', async () => {

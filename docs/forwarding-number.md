@@ -1,9 +1,9 @@
-# A number to forward posts to (item 96, planned Dec 3)
+# A number to forward posts to (item 96, built Dec 3)
 
 The user, Nov 27: the paste and the camera in "+ Add" will likely be
 replaced by a phone number people forward posts to. Dec 3: start it
-while the focus group is pending. This is the plan. Nothing is built,
-and the account and the number are the user's to set up.
+while the focus group is pending. The four decisions below were agreed Dec 3 and
+the code is built; the account and the number are the user's to set up.
 
 ## What's already there
 
@@ -45,11 +45,19 @@ the number should be a WhatsApp number.
 2. A phone number for it that isn't already on WhatsApp, its own SIM or
    a cheap virtual number that can receive one verification call or text.
 3. The display name (e.g. "Philly Jewish Guide"), which Meta approves.
-4. Four values into Vercel (and `.env.local` for dev): the access token,
-   the app secret, the phone number's id, and a verify token of our
-   choosing. The user enters them; I name where each goes.
+4. Four values into Vercel (and `.env.local` for dev), named in
+   `.env.example`: `WHATSAPP_APP_SECRET`, `WHATSAPP_ACCESS_TOKEN` (a system
+   user's permanent token), `WHATSAPP_VERIFY_TOKEN` (any long random word)
+   and `WHATSAPP_NUMBERS` (`<phone number id>:philly`). The user enters
+   them.
+5. In the app's WhatsApp → Configuration: the webhook URL
+   `https://<site>/api/inbound/whatsapp`, the same verify token, and a
+   subscription to `messages`.
 
-## What gets built (once the decisions below are made)
+Before the deploy, migration `20240101000132_forwarded_posts.sql` runs on
+dev, then on live with the user's OK.
+
+## What was built
 
 1. **`/api/inbound/whatsapp`.** GET answers Meta's verify handshake.
    POST checks `X-Hub-Signature-256` against the app secret (anything
@@ -60,17 +68,20 @@ the number should be a WhatsApp number.
    and runs `readAndFile` in `after()`. Meta sends a message more than
    once when we're slow, so a message's id is kept and a repeat files
    nothing.
-2. **Where it came from.** A migration adds the source (`whatsapp`) and
-   the sender's number to a sent message, so the admin sees "Forwarded on
-   WhatsApp" on To do. Shown to admins only, never on the site.
+2. **Where it came from.** Migration 132 adds the source (`whatsapp`),
+   the sender's number and Meta's message id to a sent message, so To do
+   marks it "On WhatsApp". The number itself never leaves the server.
 3. **One reply.** "Got it, thanks. Someone checks it before it goes on
    the guide." Sent once, in the free window. Nothing more by default
    (see the decisions).
-4. **Limits.** Per number, the same as "+ Add" (6 in 5 minutes), and a
-   block list an admin can add a number to from To do.
-5. **Tests**, red first: an unsigned post is refused, a repeat files once,
-   a photo reaches `readAndFile` with its URL, a blocked number files
-   nothing.
+4. **Limits.** 20 messages per number in 10 minutes (a post with three
+   photos is four messages), the readers' daily ceiling (past it a post
+   waits, and To do's loading reads it later), and Block on To do,
+   which adds the number to `blocked_sender`.
+5. **Tests**, red first (`route.test.ts` beside the route,
+   `whatsapp.test.ts`): unsigned refused, a repeat files once, a photo
+   reaches `readAndFile` with its URL, blocked, contributions off, over
+   the limit, one reply, over the ceiling, too large, an unknown number.
 6. **The privacy page** says we keep the number a post was sent from.
    That's a production write to the live privacy policy, so it's shown
    to the user first and goes out only on their OK, after the code
@@ -79,7 +90,13 @@ the number should be a WhatsApp number.
 Paste and camera stay in "+ Add" until the number has been used for a
 while; taking them out is a separate call.
 
-## Decisions for the user
+## Known limit
+
+WhatsApp delivers a post forwarded with several photos as separate
+messages, so each is kept and read on its own. If that files poorly,
+messages from one number within a minute could be joined.
+
+## Decisions (agreed Dec 3)
 
 1. **WhatsApp through Meta's Cloud API** (recommended), or text messages
    through Twilio, or both.
@@ -87,7 +104,7 @@ while; taking them out is a separate call.
    number per community, starting with Philly's. A message carries no
    community, and a shared number would need to ask "which city?" on
    every first message. A second community gets its own when it wants
-   one (the number id is a community setting).
+   one (`WHATSAPP_NUMBERS` maps each number to its community).
 3. **Unknown senders.** Recommended: take everyone. Every forward is
    already a suggestion an admin approves, so a stranger's post can't
    change the site; the limits and block list handle spam.

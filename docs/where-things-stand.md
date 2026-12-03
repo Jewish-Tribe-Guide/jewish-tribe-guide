@@ -400,10 +400,14 @@ old number can still be looked up. When an item is done, move it to
     and the home page's nothing-found card's Add BUILT Nov 28. Left: the
     forwarding phone number the user hopes will replace paste and
     camera (Dec 3, the user: a good next thing while waiting on the
-    focus group). Planned Dec 3 in `docs/forwarding-number.md`:
-    WhatsApp through Meta's Cloud API, a webhook into the same
-    `readAndFile`; waiting on the user's four decisions there and on
-    them setting up the account and number. The AI read's speed: 97.
+    focus group). Decided and BUILT Dec 3 (`docs/forwarding-number.md`):
+    WhatsApp through Meta's Cloud API, one number per community, anyone
+    may send, one "Got it" reply; `/api/inbound/whatsapp` keeps a
+    forward as a sent message and reads it with the same `readAndFile`;
+    To do marks it "On WhatsApp" and has Block (not drawn). Waiting on:
+    migration 132 (dev, then live with the user's OK) before the deploy,
+    the user's Meta account, number and four env values, and the
+    privacy page line (a live write, after the deploy, on their OK). The AI read's speed: 97.
     Then BUILT Nov 27 (the user's OK, the dot chosen over a pop-up): a
     post or photo is sent as it is (S1b, S2: Send, then "Sent", no AI
     tag) and read afterwards at the "high" level into ordinary

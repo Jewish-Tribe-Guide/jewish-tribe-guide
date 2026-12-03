@@ -705,6 +705,7 @@ export const COMMUNITY_SCOPED_TABLES = [
   'job_run',
   'message_read_time',
   'sent_message',
+  'blocked_sender',
 ] as const
 
 /** A table whose migration hasn't been run on this project yet has nothing

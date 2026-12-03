@@ -106,7 +106,7 @@ describe('planFiling', () => {
 
 describe('readAndFile', () => {
   const community = { slug: 'philly', name: 'Philadelphia', timezone: 'America/New_York', ui: {} } as never
-  const sent = { id: 'm1', community: 'philly', listingId: null as string | null, text: 'ACME has challah now', photoUrls: [], email: 'me@x.co', status: 'reading' as const, submissionIds: [], left: [], attempts: 0, createdAt: '', readAt: null }
+  const sent = { id: 'm1', community: 'philly', listingId: null as string | null, text: 'ACME has challah now', photoUrls: [], email: 'me@x.co', status: 'reading' as const, submissionIds: [], left: [], attempts: 0, createdAt: '', readAt: null, source: 'box' as const, sender: null }
 
   beforeEach(() => {
     vi.resetAllMocks()
