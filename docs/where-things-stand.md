@@ -1005,6 +1005,12 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
+- **What arrives on its own is emailed as it arrives** (the user, Dec 3).
+  A person's suggestion, a forwarded post and a newsletter's findings
+  email the admins right away; only what the scheduled checks find
+  (websites, Keystone-K, Google) waits for the morning email, which still
+  lists newsletter findings. BUILT Dec 3 (`docs/watches.md`, "When the
+  admins hear").
 - **A site that refuses the reader is drawn in a browser** (the user, Nov
   29, dropping Oct's "never a way round a block"). A 401, 403 or 429 on a
   menu link or a watched listing page is drawn, by the nightly run's rules
