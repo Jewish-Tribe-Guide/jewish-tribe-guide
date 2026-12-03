@@ -42,9 +42,6 @@ old number can still be looked up. When an item is done, move it to
 
 ### Dated checks
 
-52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
-    new watch (every week now showing was posted before it reached
-    live, and all end by Nov 28). No write expected; then close.
 82. **Reviewed Dec 2: take out the old shul path. All five steps built
     Dec 2–3** (branch `claude/shul-rules-review`, not merged); the user
     OK'd running 3–5 straight through (Dec 2). Every way shul times
