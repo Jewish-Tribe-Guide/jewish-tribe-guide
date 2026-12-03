@@ -10,7 +10,7 @@ import { datesBetween, sameTime, weekdayOf, type DayZmanim, type RegularReading 
 //   1. A whole source for a part (it shows every day of the part and is
 //      the shul's schedule) is that part's week. A day it leaves out has
 //      no minyan. Where several are whole, one is picked: a newsletter, then
-//      a newsletter, then a regular-schedule page, then any other page.
+//      a calendar, then a regular-schedule page, then any other page.
 //      Its week is never set against the usual times.
 //   2. Only with no whole source is a short one looked at (a homepage box,
 //      Monday only), and not while the shul's newsletter is due to give

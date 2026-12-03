@@ -45,25 +45,18 @@ old number can still be looked up. When an item is done, move it to
 52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
     new watch (every week now showing was posted before it reached
     live, and all end by Nov 28). No write expected; then close.
-82. **After the Nov 28 check:** review the shul schedule and watch code
-    as one piece (read → compare → propose) and cut what the Nov 19
-    rules made unneeded (this also answers 31, "patches on patches?").
-    No rewrite. GenericDirectory and ListingView get split the next time
-    work lands in them, not as a project. Settled Nov 23 inside it: a
-    shul's home page leaves a usual part (weekday or Shabbos) to another
-    of its pages that gives it (`scheduleTakesPart`), and that page
-    replaces what the home page has waiting. Sons of Israel's home page
-    and Schedule of Tefillot had each filed the other's undoing. The
-    review can fold this into the "one regular-schedule page" pick.
-    The bar for it (Nov 23): behaviour that's predictable on a website
-    it has never seen, even if it catches a little less, since every
-    special case so far was learned from one Philly shul's site.
-    Since Nov 24 the same words are read the same way (kept readings),
-    a date-only line doesn't make a page new, and a week read mid-week
-    is compared with the week we hold (`docs/history.md`, "Shul
-    watches: the same page reads the same way"). Since Nov 25, five
-    more general rules from that night's findings (`docs/history.md`,
-    "Shul watches: what Nov 25 read wrong").
+82. **Reviewed Dec 2; waiting on the user to pick what to build.** The
+    review is `docs/shul-rules-review.md` (it also answers 31: the
+    week is one rule now; the usual times and the newsletter/paste
+    paths are still patches). Four steps proposed, each small, with
+    its own red-first test, none built: P0 one Friday rule (a real bug:
+    an early Friday Mincha filed in a weekdays week isn't shown); P1
+    usual and dated stay apart (cuts `yieldToDated`, which changes the
+    Oct 22 Sons of Israel call) and one "same minyan" rule; P2 one page
+    per usual part (folds in `scheduleTakesPart`); P3 newsletters and
+    pastes on the week rule (a newsletter's missing day becomes "no
+    minyan"). No rewrite. GenericDirectory and ListingView get split
+    the next time work lands in them, not as a project.
 86. **After 82: rehearse a second city before inviting anyone.**
     How the watches apply to a new city, and what nothing watches:
     `docs/watches.md` (Nov 29). Pick a
