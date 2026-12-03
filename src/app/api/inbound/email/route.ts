@@ -4,8 +4,8 @@ import { listCommunities } from '@/lib/communityStore'
 import { receiveEruvEmail } from '@/lib/eruvEmailRun'
 import { receiveNewsletter } from '@/lib/newsletterRun'
 import { sendForwardedEmail } from '@/lib/email'
-import { communityOfRecipients, inboundDomain, isAutomatic, isNewsletterMail, toNewsletterEmail } from '@/lib/inboundEmail'
-import { attachmentOf } from '@/lib/receivedEmail'
+import { communityOfRecipients, inboundDomain, isAutomatic, isNewsletterMail, listsOf, toNewsletterEmail } from '@/lib/inboundEmail'
+import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
 
 // POST /api/inbound/email — Resend's `email.received` webhook (tracker 100).
 // A community's own address, `<community>@<INBOUND_EMAIL_DOMAIN>`, is a
@@ -66,17 +66,32 @@ export async function POST(request: Request) {
   // Mail to an address that's no community's: spam, mostly. Done with.
   if (!community) return Response.json({ ok: true, status: 'no_community' })
 
-  const { data: received, error } = await resend.emails.receiving.get(data.email_id)
-  if (error || !received) {
+  const { data: got, error } = await resend.emails.receiving.get(data.email_id)
+  if (error || !got) {
     // Said plainly, since Resend's webhook log is where it'll be read.
     const why = error?.name === 'restricted_api_key' ? 'The Resend key can only send: set RESEND_RECEIVING_API_KEY to a full-access key.' : 'Couldn’t fetch it.'
     reportServerError(`[inbound/email] couldn’t fetch the email from Resend: ${why}`, error)
     return Response.json({ ok: false, error: why }, { status: 502 })
   }
+  // A list's post can reach us without the list's headers or address in
+  // Resend's copy; the original says (withOriginalHeaders).
+  const received = await withOriginalHeaders(got)
+  const seen = toNewsletterEmail(received, null)
+  // What the route went by, so a wrong forward can be traced in the logs.
+  const said = (status: string) => {
+    console.log(
+      `[inbound/email] ${data.email_id} ${status}: from ${seen.from}; lists ${listsOf(seen).join(', ') || 'none'}; ` +
+        `headers ${Object.keys(received.headers ?? {}).join(', ') || 'none'}${received.fromOriginal ? ' (read from the original)' : ''}`,
+    )
+    return status
+  }
 
   try {
-    const eruv = await receiveEruvEmail(community.slug, toNewsletterEmail(received, null), { timezone: community.timezone })
-    if (eruv) return Response.json({ ok: true, ...eruv })
+    const eruv = await receiveEruvEmail(community.slug, seen, { timezone: community.timezone })
+    if (eruv) {
+      said(eruv.status)
+      return Response.json({ ok: true, ...eruv })
+    }
 
     const email = toNewsletterEmail(received, await attachmentOf(resend, data.email_id, received.attachments))
     const newsletter = await receiveNewsletter(community.slug, email, {
@@ -84,11 +99,14 @@ export async function POST(request: Request) {
       communityName: community.name,
       where: community,
     })
-    if (newsletter.status !== 'unknown' && newsletter.status !== 'not_newsletter') return Response.json({ ok: true, ...newsletter })
+    if (newsletter.status !== 'unknown' && newsletter.status !== 'not_newsletter') {
+      said(newsletter.status)
+      return Response.json({ ok: true, ...newsletter })
+    }
 
-    if (isAutomatic(received.headers, received.from)) return Response.json({ ok: true, status: 'automatic' })
+    if (isAutomatic(received.headers, received.from)) return Response.json({ ok: true, status: said('automatic') })
     // A newsletter or list the guide doesn't watch: no admin's business.
-    if (isNewsletterMail(received.headers)) return Response.json({ ok: true, status: 'newsletter' })
+    if (isNewsletterMail(received.headers)) return Response.json({ ok: true, status: said('newsletter') })
     await sendForwardedEmail(community.slug, {
       emailId: data.email_id,
       from: email.from,
@@ -98,7 +116,7 @@ export async function POST(request: Request) {
       text: email.text,
       attachments: received.attachments.map((a) => a.filename ?? a.content_type),
     })
-    return Response.json({ ok: true, status: 'forwarded' })
+    return Response.json({ ok: true, status: said('forwarded') })
   } catch (err) {
     reportServerError('[inbound/email] failed:', err)
     return Response.json({ ok: false, error: err instanceof Error ? err.message : 'Couldn’t take it in.' }, { status: 500 })

@@ -109,6 +109,39 @@ export function isNewsletterMail(headers: Record<string, string> | null | undefi
   return ['list-id', 'list-post', 'list-unsubscribe'].some((h) => headerOf(headers, h)?.trim())
 }
 
+/** The header block at the top of a raw email (RFC 5322), with folded
+ *  lines joined. A header given twice keeps its first. */
+export function parseHeaderBlock(raw: string): Record<string, string> {
+  const end = raw.search(/\r?\n\r?\n/)
+  const lines = (end < 0 ? raw : raw.slice(0, end)).split(/\r?\n/)
+  const headers: Record<string, string> = {}
+  let name: string | null = null
+  for (const line of lines) {
+    if (/^[ \t]/.test(line)) {
+      if (name) headers[name] += ' ' + line.trim()
+      continue
+    }
+    const colon = line.indexOf(':')
+    if (colon <= 0) {
+      name = null
+      continue
+    }
+    const key = line.slice(0, colon).trim()
+    if (headerOf(headers, key) !== null) {
+      name = null
+      continue
+    }
+    name = key
+    headers[key] = line.slice(colon + 1).trim()
+  }
+  return headers
+}
+
+/** The addresses in a To or Cc header. */
+export function addressesIn(header: string | null | undefined): string[] {
+  return [...new Set((header?.match(/[^\s<>"',;:]+@[^\s<>"',;]+\.[a-z]{2,}/gi) ?? []).map((a) => a.toLowerCase()))]
+}
+
 /** The words of an email: its text part, or its HTML with the tags off. */
 export function plainText(text: string | null | undefined, html: string | null | undefined): string {
   if (text?.trim()) return text
