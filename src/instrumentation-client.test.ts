@@ -79,6 +79,14 @@ describe('instrumentation-client — only reports from the real Vercel productio
     expect(posthogInitMock).not.toHaveBeenCalled()
   })
 
+  it('names the environment itself, as the server does, not leaving it to the SDK', async () => {
+    process.env.NEXT_PUBLIC_VERCEL_ENV = 'production'
+    await import('./instrumentation-client')
+    await settle()
+
+    expect(sentryInitMock).toHaveBeenCalledWith(expect.objectContaining({ environment: 'production' }))
+  })
+
   it('initializes PostHog with the configured token/host on production', async () => {
     process.env.NEXT_PUBLIC_VERCEL_ENV = 'production'
     process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN = 'phc_test'

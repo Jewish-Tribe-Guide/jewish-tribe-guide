@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { confirmedEmail } from './confirmedEmail'
 import { getCommunityAdminEmails } from './communityStore'
+import { sharedFetch } from './supabase/sharedReads'
 
 // The single source of truth for who may administer the site: a comma-separated
 // list in the SUPERADMIN_EMAILS env var. Add an email here to grant admin access.
@@ -69,8 +70,13 @@ async function askSupabase(token: string): Promise<string | null> {
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !anon) return null
 
+  // Through sharedFetch, as the database's reads are: inside one request's
+  // shareReads (the combined jobs read) the gate before it and the thirteen
+  // routes it runs check the token once, not twice in a row (Dec 2, the
+  // speed email). Outside one it is plain fetch, a check each time.
   const supabase = createClient(url, anon, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: sharedFetch },
   })
 
   const { data, error } = await supabase.auth.getUser(token)

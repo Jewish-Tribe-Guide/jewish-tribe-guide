@@ -52,4 +52,16 @@ describe('instrumentation register — only reports from the real Vercel product
 
     expect(initMock).toHaveBeenCalledTimes(1)
   })
+
+  it.each(['nodejs', 'edge'])('names the environment itself on the %s runtime, not leaving it to the SDK', async (runtime) => {
+    // Sentry 10 guessed `vercel-production`, 11 `production`: the switch left
+    // the nightly email's cron monitor missing a run every morning (Dec 2).
+    process.env.VERCEL_ENV = 'production'
+    process.env.NEXT_RUNTIME = runtime
+    const { register } = await import('./instrumentation')
+
+    register()
+
+    expect(initMock).toHaveBeenCalledWith(expect.objectContaining({ environment: 'production' }))
+  })
 })

@@ -62,13 +62,26 @@ async function afterWrite(run: () => Promise<Response>, label: string, community
 
 const labelOf = (request: Request) => `admin ${request.method} ${new URL(request.url).pathname}`
 
+/** The community a request names and whether its admin is signed in, read
+ *  at once rather than one after the other (Dec 2: the community list is
+ *  cached per server copy, and on Vercel's quiet admin traffic most
+ *  requests found it cold, adding 250-700ms before the sign-in check even
+ *  started). The admin is checked against the slug the request names; when
+ *  that isn't the community it resolves to (no slug, or an unknown one, so
+ *  the default), it's checked again against the one resolved. */
+async function communityAdmin(request: Request): Promise<{ community: Community; admin: { email: string } | null }> {
+  const named = communitySlugFromRequest(request)
+  const [community, admin] = await Promise.all([resolveCommunity(named), named ? getAdminUserForCommunity(request, named) : null])
+  if (named && community.slug === named) return { community, admin }
+  return { community, admin: await getAdminUserForCommunity(request, community.slug) }
+}
+
 /** A community admin's read: signed in for the community the request names.
  *  Also the wrapper for a write the public site never shows (a watch's
  *  settings, the team, a run started): no invalidation, as before. */
 export function adminRead<R extends Request, P>(handler: (request: R, admin: AdminRequestContext, ctx: P) => Promise<Response>) {
   return async (request: R, ctx?: P): Promise<Response> => {
-    const community = await resolveCommunity(communitySlugFromRequest(request))
-    const admin = await getAdminUserForCommunity(request, community.slug)
+    const { community, admin } = await communityAdmin(request)
     if (!admin) return NOT_AUTHORIZED()
     return handler(request, { community, admin }, ctx as P)
   }
@@ -78,8 +91,7 @@ export function adminRead<R extends Request, P>(handler: (request: R, admin: Adm
  *  thrown away after it (see the top of this file for when). */
 export function adminWrite<R extends Request, P>(handler: (request: R, admin: AdminRequestContext, ctx: P) => Promise<Response>) {
   return async (request: R, ctx?: P): Promise<Response> => {
-    const community = await resolveCommunity(communitySlugFromRequest(request))
-    const admin = await getAdminUserForCommunity(request, community.slug)
+    const { community, admin } = await communityAdmin(request)
     if (!admin) return NOT_AUTHORIZED()
     return afterWrite(() => handler(request, { community, admin }, ctx as P), labelOf(request), community.slug)
   }

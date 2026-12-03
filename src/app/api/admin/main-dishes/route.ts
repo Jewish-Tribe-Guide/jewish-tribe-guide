@@ -272,8 +272,13 @@ export const POST = adminWrite(async (request: Request, { community, admin }) =>
   }
 
   try {
-    const listing = await getResourceById(resourceId, community.slug)
-    const kind = listing ? dishKinds(await listCategories(community.slug)).find((k) => k.category.id === listing.category) : undefined
+    // The listing, the categories and (for a decision) its menu reading,
+    // read at once (Dec 2, the speed email: adding a dish was 1.6s).
+    const decides = action === 'undo_no_menu' || action === 'skip' || action === 'use' || action === 'save'
+    const storedRead = decides ? getMenuReading(community.slug, resourceId) : null
+    storedRead?.catch(() => {})
+    const [listing, categories] = await Promise.all([getResourceById(resourceId, community.slug), listCategories(community.slug)])
+    const kind = listing ? dishKinds(categories).find((k) => k.category.id === listing.category) : undefined
     if (!listing || !kind) return Response.json({ ok: false, errors: ['Not a food place with a list of dishes.'] }, { status: 404 })
 
     if (action === 'stop') {
@@ -353,7 +358,7 @@ export const POST = adminWrite(async (request: Request, { community, admin }) =>
       return unchanged(Response.json({ ok: true, reading: forTab(await (action === 'cant_read' ? markNoMenu(community.slug, resourceId, admin.email, MENU_CANT_READ_NOTE) : markNoMenu(community.slug, resourceId, admin.email))) }))
     }
 
-    const stored = await getMenuReading(community.slug, resourceId)
+    const stored = await (storedRead ?? getMenuReading(community.slug, resourceId))
     if (action === 'undo_no_menu') {
       if (stored && isNoMenu(stored)) await clearMenuReading(community.slug, resourceId)
       return unchanged(Response.json({ ok: true, reading: null }))

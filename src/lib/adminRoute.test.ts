@@ -34,6 +34,39 @@ describe('adminRead / adminWrite', () => {
     expect(handler).toHaveBeenCalledWith(expect.any(Request), { community: { slug: 'ues' }, admin: { email: 'a@x.co' } }, { params: 1 })
   })
 
+  it('reads the community and checks the admin at once, not one after the other', async () => {
+    let communityRead!: (c: { slug: string }) => void
+    m.resolveCommunity.mockReturnValue(new Promise((r) => (communityRead = r)))
+    const handler = vi.fn(async () => json(200))
+    const answer = adminRead(handler)(req())
+    await Promise.resolve()
+    expect(m.getAdminUserForCommunity).toHaveBeenCalledWith(expect.any(Request), 'ues')
+    communityRead({ slug: 'ues' })
+    await answer
+    expect(m.getAdminUserForCommunity).toHaveBeenCalledTimes(1)
+    expect(handler).toHaveBeenCalledWith(expect.any(Request), { community: { slug: 'ues' }, admin: { email: 'a@x.co' } }, undefined)
+  })
+
+  it('checks the admin against the community resolved when the request names none, or an unknown one', async () => {
+    m.resolveCommunity.mockResolvedValue({ slug: 'philly' })
+    m.getAdminUserForCommunity.mockImplementation(async (_r: Request, slug: string) => (slug === 'philly' ? { email: 'a@x.co' } : null))
+    for (const q of ['', '?community=nowhere']) {
+      m.getAdminUserForCommunity.mockClear()
+      const handler = vi.fn(async (_r: Request, ctx: { community: { slug: string } }) => json(ctx.community.slug === 'philly' ? 200 : 500))
+      const res = await adminWrite(handler)(req(q))
+      expect(res.status, q).toBe(200)
+      expect(m.getAdminUserForCommunity.mock.calls.at(-1)?.[1], q).toBe('philly')
+    }
+  })
+
+  it('an admin of the slug named is not let into the community it falls back to', async () => {
+    m.resolveCommunity.mockResolvedValue({ slug: 'philly' })
+    m.getAdminUserForCommunity.mockImplementation(async (_r: Request, slug: string) => (slug === 'nowhere' ? { email: 'a@x.co' } : null))
+    const handler = vi.fn(async () => json(200))
+    expect((await adminRead(handler)(req('?community=nowhere'))).status).toBe(401)
+    expect(handler).not.toHaveBeenCalled()
+  })
+
   it('refuses without running the handler or touching the cache', async () => {
     m.getAdminUserForCommunity.mockResolvedValue(null)
     const handler = vi.fn(async () => json(200))

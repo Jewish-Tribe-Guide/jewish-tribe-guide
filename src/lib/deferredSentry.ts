@@ -21,6 +21,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type * as SentryModule from '@sentry/nextjs'
+import { SENTRY_ENVIRONMENT } from './sentryEnvironment'
 
 type Sentry = typeof SentryModule
 
@@ -63,6 +64,7 @@ export function startSentryAfterLoad(opts: DeferredSentryOptions): boolean {
     .then((Sentry) => {
       Sentry.init({
         dsn,
+        environment: SENTRY_ENVIRONMENT,
         tracesSampleRate: 0.1,
         // Session replay isn't worth the bundle weight for this app's traffic; leave off.
         replaysSessionSampleRate: 0,

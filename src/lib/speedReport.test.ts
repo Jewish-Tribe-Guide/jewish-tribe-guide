@@ -36,7 +36,11 @@ describe('reading Sentry', () => {
     const week = await readWeekSpeed(async (p) => {
       asked.push(p)
       return answers((q) => {
-        if (q === SPEED_QUERIES.pageload.query) return [{ 'p75(measurements.lcp)': 2266, 'p75(measurements.cls)': 0.19 }]
+        // As Sentry answers since its SDK sends web vitals as spans of
+        // their own: the page load has none (Dec 2).
+        if (q === 'is_transaction:true span.op:pageload') return [{ 'p75(measurements.lcp)': null, 'p75(measurements.cls)': null }]
+        if (q === 'span.op:ui.webvital.lcp') return [{ 'p75(measurements.lcp)': 2266 }]
+        if (q === 'span.op:ui.webvital.cls') return [{ 'p75(measurements.cls)': 0.19 }]
         if (q === SPEED_QUERIES.interaction.query) return [{ 'p75(measurements.inp)': 150 }]
         if (q === SPEED_QUERIES.adminRead.query) return [{ 'p75(span.duration)': 532 }]
         if (q === SPEED_QUERIES.adminSave.query) return [{ 'p75(span.duration)': null }]

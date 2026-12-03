@@ -52,25 +52,28 @@ const HANDLERS: Record<JobKey, Handler> = {
   lookAgain,
 }
 
-export const GET = adminRead(async (request: Request, { community }) => {
+const read = adminRead(async (request: Request, { community }) => {
   const only = new URL(request.url).searchParams.get('only')
   const keys = (only ? only.split(',') : Object.keys(JOB_READS)).filter((k): k is JobKey => k in JOB_READS)
 
-  const answers = await shareReads(() =>
-    Promise.all(
-      keys.map(async (key) => {
-        const handler = HANDLERS[key]
-        const url = new URL(JOB_READS[key], request.url)
-        url.searchParams.set('community', community.slug)
-        try {
-          const res = await handler(new Request(url, { headers: request.headers }))
-          return [key, res.ok ? await res.json() : null] as const
-        } catch (err) {
-          reportServerError(`[admin/watches/jobs] ${key} failed:`, err)
-          return [key, null] as const
-        }
-      }),
-    ),
+  const answers = await Promise.all(
+    keys.map(async (key) => {
+      const handler = HANDLERS[key]
+      const url = new URL(JOB_READS[key], request.url)
+      url.searchParams.set('community', community.slug)
+      try {
+        const res = await handler(new Request(url, { headers: request.headers }))
+        return [key, res.ok ? await res.json() : null] as const
+      } catch (err) {
+        reportServerError(`[admin/watches/jobs] ${key} failed:`, err)
+        return [key, null] as const
+      }
+    }),
   )
   return Response.json({ ok: true, jobs: Object.fromEntries(answers) })
 })
+
+// The shared reads start before the admin gate, so the routes it runs reuse
+// the gate's own sign-in check and admin list rather than asking again once
+// it has answered (Dec 2, the speed email: the jobs read was 1.7s).
+export const GET = (request: Request) => shareReads(() => read(request))
