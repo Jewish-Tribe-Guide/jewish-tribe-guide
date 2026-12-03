@@ -405,7 +405,7 @@ old number can still be looked up. When an item is done, move it to
     may send, one "Got it" reply; `/api/inbound/whatsapp` keeps a
     forward as a sent message and reads it with the same `readAndFile`;
     To do marks it "On WhatsApp" and has Block (not drawn). Waiting on:
-    migration 132 on live (on dev Dec 3),
+    merging PR 494 (migration 132 is on dev and live, Dec 3),
     the user's Meta account, number and four env values, and the
     privacy page line (a live write, after the deploy, on their OK). The AI read's speed: 97.
     Then BUILT Nov 27 (the user's OK, the dot chosen over a pop-up): a
