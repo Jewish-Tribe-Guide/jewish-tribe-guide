@@ -6,7 +6,7 @@ import { verifyTurnstile } from '@/lib/turnstile'
 import { getResourceById } from '@/lib/resourceStore'
 import { fetchFestivals } from '@/lib/festivals'
 import { readSchedule, type ScheduleSource } from '@/lib/scheduleReader'
-import { readShulWeek } from '@/lib/shulWeekReading'
+import { readShulUpdate } from '@/lib/shulWeekReading'
 import { getCategoryById } from '@/lib/categoryStore'
 import { editableCommunity } from '@/lib/listingWrite'
 import { UUID } from '@/lib/itemMarkRoutes'
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       const category = await getCategoryById(community.slug, listing.category)
       const minyanimField = category?.detailFields.find((f) => f.type === 'minyanim')
       if (!minyanimField) return Response.json({ ok: false, error: 'Not found.' }, { status: 404 })
-      result = await readShulWeek(listing, minyanimField.key, source, apiKey, { where: community })
+      result = await readShulUpdate(listing, minyanimField.key, source, apiKey, { where: community })
     } else {
       const festivals = await fetchFestivals(community.timezone)
       const festival = festivals.find((f) => f.name === field('festival')) ?? festivals.find((f) => f.festival === field('festival'))

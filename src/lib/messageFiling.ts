@@ -9,8 +9,10 @@ import { sendPostLeftNotification, sendSubmissionNotification } from './email'
 import { reportServerError } from './serverError'
 import { buildCatalog, itemsChange, messageSource, newPlaceSubmission, readMessage, type Proposal, type ReadImage } from './messageReader'
 import { fieldsEdit, readFieldChanges } from './fieldChanges'
-import { readShulWeek } from './shulWeekReading'
-import { applyUpdate, changesAnything, cleanUpdate, readAnything } from './scheduleUpdate'
+import { readShulUpdate } from './shulWeekReading'
+import { withPersonsTimes } from './shulWeekFiling'
+import { currentSeason } from './season'
+import { changesAnything, cleanUpdate, readAnything } from './scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey } from './schedules'
 import { editSubmission } from './editSubmission'
 import { dayInTimezone } from './isoDay'
@@ -201,12 +203,17 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
       if (!key) continue
       const first = images[0]
       const from = first && !claimed.text ? (first.mime === 'application/pdf' ? { pdf: first.b64 } : { image: first.b64, mime: first.mime }) : { text: claimed.text || '(see photo)' }
-      const update = cleanUpdate((await readShulWeek(listing, key, from, opts.apiKey, { where: community })).update)
+      const read = await readShulUpdate(listing, key, from, opts.apiKey, { where: community })
+      const update = cleanUpdate(read.update)
       if (!update || !(changesAnything(update) || (update.kind === 'week' && readAnything(update)))) {
         plan.left.push(`No davening times read for ${listing.name}.`)
         continue
       }
-      const applied = applyUpdate(regularMinyanim(listing[key]), readSchedules(listing[schedulesKey(key)]), update, { evenIfSame: true, keepBefore: dayInTimezone(community.timezone, Date.now()) })
+      const applied = withPersonsTimes(regularMinyanim(listing[key]), readSchedules(listing[schedulesKey(key)]), update, {
+        today: dayInTimezone(community.timezone, Date.now()),
+        season: currentSeason(Date.now(), community.timezone),
+        zmanim: read.zmanim,
+      })
       const note = [BEFORE, update.kind === 'week' ? 'Times for particular days.' : `${update.season ? `Their ${update.season} schedule.` : 'Their schedule.'}`, applied.changes.join('\n')].join('\n\n')
       filed.push(
         await submitListingUpdate(

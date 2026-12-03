@@ -4,18 +4,20 @@
 // address receives, and by a place's Read now. Server-only.
 
 import { createHash } from 'node:crypto'
-import { dayInTimezone } from '@/lib/isoDay'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { submitListingUpdate } from '@/lib/submissionStore'
 import { listCategories } from '@/lib/categoryStore'
 import { listApprovedResources } from '@/lib/resourceStore'
-import { readShulWeek, type CommunityPlace } from '@/lib/shulWeekReading'
+import { readShulText, type CommunityPlace } from '@/lib/shulWeekReading'
+import { heldWeeks, newsletterWeeks, withFindings } from '@/lib/shulWeekFiling'
+import { weekFrom } from '@/lib/shulTimes'
+import { currentSeason } from '@/lib/season'
 import { buildCatalog, itemsChange, readMessage } from '@/lib/messageReader'
 import { fieldsEdit, readFieldChanges } from '@/lib/fieldChanges'
 import { editSubmission } from '@/lib/editSubmission'
 import { readSchedules, regularMinyanim, schedulesKey } from '@/lib/schedules'
-import { applyUpdate, changesAnything, type TimesUpdate } from '@/lib/scheduleUpdate'
-import { partLines, splitParts, type PartSource } from '@/lib/timesParts'
+import { seasonOf } from '@/lib/scheduleUpdate'
+import { partLines, splitParts, weekChangesTimes, type PartSource } from '@/lib/timesParts'
 import type { ScheduleSource } from '@/lib/scheduleReader'
 import type { SubmissionSource } from '@/lib/submissionSource'
 import { jobsOff } from '@/lib/jobOff'
@@ -30,7 +32,6 @@ import {
   newsletterText,
   newsletterUrl,
   senderAddress,
-  timesWereRead,
 } from '@/lib/newsletter'
 
 export type NewsletterEmail = {
@@ -179,8 +180,8 @@ async function readAndFile(
   // "Mincha at … Mikveh Israel") is that shul's, not this one's.
   const guide = async () => listings
   const [fromText, fromFile, others] = await Promise.all([
-    key && text.length >= 10 ? readShulWeek(shul, key, { text }, apiKey, { where, sentAt, others: guide }) : null,
-    key && fileSource ? readShulWeek(shul, key, fileSource, apiKey, { where, sentAt, others: guide }) : null,
+    key && text.length >= 10 ? readShulText(shul, key, { text }, apiKey, { where, sentAt, others: guide }) : null,
+    key && fileSource ? readShulText(shul, key, fileSource, apiKey, { where, sentAt, others: guide }) : null,
     text.length >= 10
       ? readMessage({ text, images: [] }, buildCatalog(listings, live), {
           apiKey,
@@ -213,58 +214,44 @@ async function readAndFile(
   }[] = []
 
   // The shul's times: from the email's words, or from its PDF or picture
-  // when the words had none.
-  const update: { u: TimesUpdate[]; file: boolean; elsewhere: string[] } | null =
-    fromText && timesWereRead(fromText.update)
-      ? { u: fromText.updates, file: false, elsewhere: fromText.elsewhere }
-      : fromFile && timesWereRead(fromFile.update)
-        ? { u: fromFile.updates, file: true, elsewhere: fromFile.elsewhere }
-        : null
-  if (key && update) {
+  // when the words had none. A newsletter with no times at all (most of
+  // them: classes, simchas, a kiddush) files nothing.
+  const gave = (r: typeof fromText) => !!r && (r.reading.times.length > 0 || (r.reading.cancelled?.length ?? 0) > 0)
+  const got = gave(fromText) ? { r: fromText!, file: false } : gave(fromFile) ? { r: fromFile!, file: true } : null
+  if (key && got) {
     const sk = schedulesKey(key)
-    // A newsletter's week holds what it gives, never the usual times it
-    // left out (the user, Oct 28). Dates past a week's length come back as
-    // their own weeks (datedAsWeeks).
-    const today = dayInTimezone(where.timezone, Date.now())
-    const applied = update.u.filter(changesAnything).reduce<ReturnType<typeof applyUpdate>>(
-      (sofar, u) => {
-        const next = applyUpdate(sofar.minyanim, sofar.schedules, u, u.kind === 'week' ? { onlyRead: { today } } : {})
-        return { ...next, changes: [...sofar.changes, ...next.changes] }
-      },
-      { minyanim: regularMinyanim(shul[key]), schedules: readSchedules(shul[sk]), changes: [] },
-    )
-    if (applied.changes.length) {
-      const photoUrl = update.file && email.attachment ? await keepAttachment(email.attachment) : null
-      const whole = editSubmission(shulCategory, shul, {
-        [key]: applied.minyanim,
-        [sk]: applied.schedules,
-      })
-      // A part at a time, as a website's reading is filed (timesParts.ts):
-      // Shul times shows each in its own box, and a whole one waiting
-      // holds back what the shul's website files (the user, Oct 22: some
-      // shuls' updates came the old way). What fits no part, a Yom Tov
-      // time, is filed whole as before.
-      const listed = { ...whole.details, [key]: shul[key] ?? null, [sk]: shul[sk] ?? null }
-      const parts = splitParts(listed, whole.details ?? {}, key)
-      if (parts.length)
-        for (const p of parts)
-          filings.push({
-            listingId: shul.id,
-            name: shul.name,
-            submission: { ...whole, details: p.details },
-            lines: [...(parts.length === 1 ? applied.changes : partLines(p.source, listed, p.details)), ...(p === parts[0] ? update.elsewhere : [])],
-            photoUrl,
-            part: p.source,
-          })
-      else
-        filings.push({
-          listingId: shul.id,
-          name: shul.name,
-          submission: whole,
-          lines: [...applied.changes, ...update.elsewhere],
-          photoUrl,
-        })
+    const { reading, week, today, zmanim, elsewhere } = got.r
+    // By the rule (shulTimes.ts), as the website's weeks are: each part it
+    // gives whole is that part's week, and a day it leaves out has no
+    // minyan; one it gives a time or two of is set against the usual
+    // times. It never changes the usual times: a newsletter is about its
+    // week (item 82, step 4).
+    const minyanim = regularMinyanim(shul[key])
+    const season = currentSeason(Date.now(), where.timezone)
+    const usual = minyanim.filter((m) => !seasonOf(m) || !season || seasonOf(m) === season)
+    const source = { id: `newsletter:${email.messageId}`, kind: 'newsletter' as const, label: from, at: email.date ?? new Date().toISOString() }
+    let schedules = readSchedules(shul[sk])
+    const weekLines: Record<string, string[]> = {}
+    for (const w of newsletterWeeks(reading, source, week)) {
+      const ctx = { week: w.week, today, usual, held: heldWeeks(schedules, w.week), zmanim }
+      const put = withFindings(schedules, weekFrom([w.read], ctx), ctx, { now: Date.now(), by: 'newsletter' })
+      schedules = put.schedules
+      Object.assign(weekLines, put.lines)
     }
+    const whole = editSubmission(shulCategory, shul, { [key]: minyanim, [sk]: schedules })
+    const listed = { ...whole.details, [key]: shul[key] ?? null, [sk]: shul[sk] ?? null }
+    // A week that differs only in a note or on a day gone by isn't filed.
+    const parts = Object.keys(weekLines).length ? splitParts(listed, whole.details ?? {}, key).filter((p) => weekChangesTimes(p.source, listed, p.details, today)) : []
+    const photoUrl = parts.length && got.file && email.attachment ? await keepAttachment(email.attachment) : null
+    for (const p of parts)
+      filings.push({
+        listingId: shul.id,
+        name: shul.name,
+        submission: { ...whole, details: p.details },
+        lines: [...partLines(p.source, listed, p.details), ...(p.source.schedules ?? []).flatMap((id) => weekLines[id] ?? []), ...(p === parts[0] ? elsewhere : [])],
+        photoUrl,
+        part: p.source,
+      })
   }
 
   // Anything else it says about a place in the guide. Only what the reader

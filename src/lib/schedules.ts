@@ -1,5 +1,5 @@
 import { DAY_KEYS, dayLabel, type DayKey } from './hours'
-import { formatAnchorRule, isMinyanim, joinText, parseTimeToMinutes, SEASON_LABELS, signUpText, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type MinyanDayKey } from './davening'
+import { formatAnchorRule, fridayIsShabbos, isMinyanim, joinText, parseTimeToMinutes, SEASON_LABELS, sameMinyan, signUpText, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type MinyanDayKey } from './davening'
 import type { CalendarDay } from './jewishDays'
 
 // ── Special schedules: a shul's Yom Tov times (step 4, agreed Oct 1) ────────
@@ -248,10 +248,11 @@ function rowsOn(s: SpecialSchedule, d: DateFacts): ScheduledMinyan[] {
     })
 }
 
-/** Friday's halves: Shacharis is the weekdays' part, the rest Shabbos's. */
-const FRIDAY_HALVES: readonly { part: WeekPart; has: (t: Minyan['tefillah']) => boolean }[] = [
-  { part: 'weekdays', has: (t) => t === 'shacharis' },
-  { part: 'shabbos', has: (t) => t !== 'shacharis' },
+/** Friday's halves: Shacharis and an early Mincha are the weekdays' part,
+ *  the rest Shabbos's (fridayIsShabbos). */
+const FRIDAY_HALVES: readonly { part: WeekPart; has: (m: Pick<Minyan, 'tefillah' | 'time' | 'anchor'>) => boolean }[] = [
+  { part: 'weekdays', has: (m) => !fridayIsShabbos(m) },
+  { part: 'shabbos', has: (m) => fridayIsShabbos(m) },
 ]
 
 /**
@@ -275,9 +276,9 @@ export function withSchedules(
     const halves = covered ? FRIDAY_HALVES : [null]
     const found: DayPosting[] = []
     for (const half of halves) {
-      const own = (t: Minyan['tefillah']) => !half || half.has(t)
-      const reg = regular.filter((m) => own(m.tefillah))
-      const sch = half ? schedules.filter((s) => !s.parts || s.parts.includes(half.part)).map((s) => ({ ...s, minyanim: s.minyanim.filter((m) => own(m.tefillah)) })) : schedules
+      const own = (m: Pick<Minyan, 'tefillah' | 'time' | 'anchor'>) => !half || half.has(m)
+      const reg = regular.filter(own)
+      const sch = half ? schedules.filter((s) => !s.parts || s.parts.includes(half.part)).map((s) => ({ ...s, minyanim: s.minyanim.filter(own) })) : schedules
       const r = resolveDay(reg, sch, d)
       if (r.skip) for (const m of reg) skip.set(m, [...(skip.get(m) ?? []), d.date])
       extra.push(...r.rows)
@@ -427,15 +428,6 @@ export function weekByDates(post: Pick<SpecialSchedule, 'name' | 'from' | 'to'>)
  *  can head its Friday with: as a name it showed "Fri Oct 30, Oct 30". */
 const ONLY_DATES = /^(?=.*\d)(?:[\s\d,.\/–-]|(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)+$/i
 
-const SAME_CROWD: Partial<Record<Minyan['tefillah'], Minyan['tefillah'][]>> = {
-  mincha_maariv: ['mincha', 'maariv'],
-  mincha: ['mincha_maariv'],
-  maariv: ['mincha_maariv'],
-}
-
-/** Tefillos that are the same minyan said another way: a newsletter's
- *  "Mincha followed by Maariv" is the usual weekday Maariv's crowd. */
-export const sameCrowd = (a: Minyan['tefillah'], b: Minyan['tefillah']) => a === b || (SAME_CROWD[a] ?? []).includes(b)
 
 /** The group a minyan read as sign-up signs up in: the usual minyan's for
  *  the same tefillah on one of its weekdays, else one that's the same
@@ -443,7 +435,7 @@ export const sameCrowd = (a: Minyan['tefillah'], b: Minyan['tefillah']) => a ===
  *  there: still sign-up, for an admin to give the group. */
 export function signUpGroup(regular: readonly Minyan[], tefillah: Minyan['tefillah'], weekdays: readonly DayKey[]): NonNullable<Minyan['signUp']> {
   const on = (r: Minyan) => !!r.signUp && weekdays.some((d) => r.days.includes(d))
-  return regular.find((r) => on(r) && r.tefillah === tefillah)?.signUp ?? regular.find((r) => on(r) && sameCrowd(tefillah, r.tefillah))?.signUp ?? {}
+  return regular.find((r) => on(r) && r.tefillah === tefillah)?.signUp ?? regular.find((r) => on(r) && sameMinyan(tefillah, r.tefillah))?.signUp ?? {}
 }
 
 /** A week post's minyanim as rows on weekdays, the way its box shows them
@@ -575,7 +567,7 @@ export function thisWeeksDays(
       if (!p) continue
       post ??= p
       if (p.whole && date >= today && !wholeOn.has(date)) wholeOn.set(date, p)
-      const mine = p.minyanim.filter((m) => (m.on.includes(date) || m.on.includes(weekday)) && (!half || half.has(m.tefillah))).map((minyan) => ({ minyan, from: p }))
+      const mine = p.minyanim.filter((m) => (m.on.includes(date) || m.on.includes(weekday)) && (!half || half.has(m))).map((minyan) => ({ minyan, from: p }))
       if (mine.length && date >= today) used.add(p)
       own.push(...mine)
     }

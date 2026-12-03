@@ -1,4 +1,6 @@
-import { parseTimeToMinutes, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
+import { fridayIsShabbos, parseTimeToMinutes, sameMinyan, type Minyan, type MinyanSignUp, type Tefillah, type ZmanAnchor } from './davening'
+
+export { fridayIsShabbos }
 import { datesBetween, sameTime, weekdayOf, type DayZmanim, type RegularReading } from './scheduleUpdate'
 
 // ── A shul's week: what its sources say, by the rule ──────────────────────────
@@ -10,7 +12,7 @@ import { datesBetween, sameTime, weekdayOf, type DayZmanim, type RegularReading 
 //   1. A whole source for a part (it shows every day of the part and is
 //      the shul's schedule) is that part's week. A day it leaves out has
 //      no minyan. Where several are whole, one is picked: a newsletter, then
-//      a newsletter, then a regular-schedule page, then any other page.
+//      a calendar, then a regular-schedule page, then any other page.
 //      Its week is never set against the usual times.
 //   2. Only with no whole source is a short one looked at (a homepage box,
 //      Monday only), and not while the shul's newsletter is due to give
@@ -37,7 +39,7 @@ const RANK: readonly SourceKind[] = ['newsletter', 'calendar', 'schedule', 'page
  *  (a homepage box, "This Shabbat"), or an event (a talk, a party). */
 export type Shape = 'schedule' | 'highlight' | 'event'
 
-export type DatedTime = { date: string; tefillah: Tefillah; time: string; anchor?: ZmanAnchor; offsetMinutes?: number; notes?: string; quote?: string; joinLink?: string }
+export type DatedTime = { date: string; tefillah: Tefillah; time: string; anchor?: ZmanAnchor; offsetMinutes?: number; notes?: string; quote?: string; signUp?: MinyanSignUp; joinLink?: string }
 
 /** A cancellation in words ("No Shabbat Services!"), for a date, or one
  *  tefillah on it. */
@@ -101,20 +103,6 @@ export type Finding =
       quotes: string[]
     }
 
-/** Before this, a Friday Mincha is the day's, not Shabbos's: Lower
- *  Merion's "Mincha Gedolah: 12:18 PM" went on its Shabbos (Nov 25). An
- *  early Kabbalas Shabbos, even in winter, isn't before 3:00 PM. */
-const FRIDAY_SHABBOS_FROM = 14 * 60
-
-/** Whether a Friday time is Shabbos's: Friday night is, Friday morning and
- *  an early-afternoon Mincha at a clock time aren't. */
-export function fridayIsShabbos({ tefillah, time, anchor }: { tefillah?: Tefillah; time?: string; anchor?: ZmanAnchor }): boolean {
-  if (tefillah === 'shacharis') return false
-  if (tefillah !== 'mincha' || anchor || time === undefined) return true
-  const at = parseTimeToMinutes(time)
-  return !Number.isFinite(at) || at >= FRIDAY_SHABBOS_FROM
-}
-
 /** A time's part: Friday night and Shabbos are Shabbos; Friday morning,
  *  and an early Friday Mincha, are the weekdays' (fridayIsShabbos). */
 export function partOf(t: { date: string; tefillah?: Tefillah; time?: string; anchor?: ZmanAnchor }): Part {
@@ -133,14 +121,6 @@ export function pick<T extends Source>(sources: readonly T[]): T | null {
   return [...sources].sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || b.at.localeCompare(a.at))[0] ?? null
 }
 
-const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos']
-const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
-
-/** The same minyan, however it's named: Friday night's "Mincha, Kabbalas
- *  Shabbos & Maariv" is one minyan, but a weekday's Mincha isn't its Maariv. */
-function sameName(a: Tefillah, b: Tefillah): boolean {
-  return a === b || ((COMBINED.includes(a) || COMBINED.includes(b)) && EVENING.includes(a) && EVENING.includes(b))
-}
 
 /** Words that say nothing a note needs: joiners, "only", and the
  *  tefillah's own name ("Shacharit & Torah Study"). */
@@ -172,7 +152,7 @@ function sameWeek(held: readonly DatedTime[], read: readonly DatedTime[], zmanim
   if (held.length !== read.length) return false
   const left = [...held]
   return read.every((t) => {
-    const i = left.findIndex((h) => h.date === t.date && sameName(h.tefillah, t.tefillah) && sameTime(h, t, zmanim[t.date]) && sameNote(h.notes, t.notes))
+    const i = left.findIndex((h) => h.date === t.date && sameMinyan(h.tefillah, t.tefillah) && sameTime(h, t, zmanim[t.date]) && sameNote(h.notes, t.notes))
     if (i < 0) return false
     left.splice(i, 1)
     return true
@@ -219,7 +199,7 @@ function isWhole(p: InPart, heldWeek: boolean): boolean {
   return p.read.source.kind === 'calendar' && !!p.read.lastPosted && p.read.lastPosted > p.dates.at(-1)!
 }
 
-const cancels = (c: Cancellation, t: DatedTime) => c.date === t.date && (!c.tefillah || sameName(c.tefillah, t.tefillah))
+const cancels = (c: Cancellation, t: DatedTime) => c.date === t.date && (!c.tefillah || sameMinyan(c.tefillah, t.tefillah))
 
 /** What a short source's days have against the usual times: what matches,
  *  what's extra or at another time, and the usual minyanim it leaves out
@@ -231,7 +211,7 @@ function againstUsual(p: InPart, part: Part, ctx: WeekContext) {
   const extra: DatedTime[] = []
   const different: { read: DatedTime; usual: Minyan }[] = []
   for (const t of p.times) {
-    const named = usualOn(t.date).filter((m) => sameName(m.tefillah, t.tefillah) && !accounted.has(key(t.date, m)))
+    const named = usualOn(t.date).filter((m) => sameMinyan(m.tefillah, t.tefillah) && !accounted.has(key(t.date, m)))
     const hit = named.find((m) => sameTime(m, t, ctx.zmanim[t.date])) ?? named[0]
     if (!hit) {
       extra.push(t)
@@ -252,7 +232,7 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
   const onlyUsual = (p: InPart) => {
     const { extra, different, missing } = againstUsual(p, part, ctx)
     if (extra.length || different.length || missing.length) return false
-    return p.times.every((t) => ctx.usual.some((m) => m.days.includes(weekdayOf(t.date)) && sameName(m.tefillah, t.tefillah) && sameTime(m, t, ctx.zmanim[t.date]) && sameNote(m.notes, t.notes)))
+    return p.times.every((t) => ctx.usual.some((m) => m.days.includes(weekdayOf(t.date)) && sameMinyan(m.tefillah, t.tefillah) && sameTime(m, t, ctx.zmanim[t.date]) && sameNote(m.notes, t.notes)))
   }
   // Of the whole sources, the pick; but if another of its rank gives the
   // week we hold, nothing. Kol Tzedek's homepage and calendar page carry
@@ -287,7 +267,7 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
   // What our week already has isn't news: Lower Merion's homepage, read
   // on a Tuesday, listed Thanksgiving's times and Friday's Kabbalas
   // Shabbos, all in the week we held, as "Not usual" (Nov 24).
-  const ours = (t: DatedTime) => !!held?.times.some((h) => h.date === t.date && sameName(h.tefillah, t.tefillah) && sameTime(h, t, ctx.zmanim[t.date]))
+  const ours = (t: DatedTime) => !!held?.times.some((h) => h.date === t.date && sameMinyan(h.tefillah, t.tefillah) && sameTime(h, t, ctx.zmanim[t.date]))
   const extra = against.extra.filter((t) => !ours(t))
   const different = against.different.filter((d) => !ours(d.read))
   const missing = against.missing.filter((x) => !held?.times.some((h) => h.date === x.date))
@@ -370,6 +350,7 @@ export function fromReading(
       ...(t.anchor ? { anchor: t.anchor } : {}),
       ...(t.offsetMinutes != null ? { offsetMinutes: t.offsetMinutes } : {}),
       ...(t.notes ? { notes: t.notes } : {}),
+      ...(t.signUp ? { signUp: t.signUpLink ? { link: t.signUpLink } : {} } : {}),
       ...(t.joinLink ? { joinLink: t.joinLink } : {}),
       quote: t.quote,
     }))

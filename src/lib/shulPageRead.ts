@@ -6,16 +6,17 @@ import { fetchDatesInfo } from '@/lib/dateZmanim'
 import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
 import { currentSeason } from '@/lib/season'
-import { applyUpdate, changesAnything, compareTimes, datesBetween, sameTime, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
+import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
 import { editSubmission } from '@/lib/editSubmission'
-import { partsGiven, type PartGiven } from '@/lib/timesParts'
+import { TIMES_PART_LABELS, partsGiven, speaksFor, type PageParts, type PartGiven } from '@/lib/timesParts'
+import { usualBoxOf } from '@/lib/minyanimBox'
 import { timesReadLines } from '@/lib/listingPageWatch'
-import { calendarListsUsual, fromReading, weekFrom, type DatedTime, type Finding, type SourceKind, type SourceRead } from '@/lib/shulTimes'
-import { heldWeeks, newsletterGives, newsletterReads, scheduleTimes, withFindings } from '@/lib/shulWeekFiling'
+import { calendarListsUsual, fromReading, weekFrom, type Finding, type SourceKind, type SourceRead } from '@/lib/shulTimes'
+import { heldWeeks, newsletterGives, newsletterReads, withFindings } from '@/lib/shulWeekFiling'
 import type { CommunityPlace } from '@/lib/shulWeekReading'
 import type { CategoryConfig } from '@/lib/categories'
-import { parseTimeToMinutes, type Minyan, type Tefillah } from '@/lib/davening'
+import { parseTimeToMinutes, sameMinyan, type Tefillah } from '@/lib/davening'
 import type { DirectoryResource, ResourceSubmission } from '@/types'
 import type { PageSource } from '@/lib/listingPageRun'
 import type { ReadingMemo } from '@/lib/readingMemo'
@@ -39,81 +40,11 @@ export type ShulPageReading = {
   shulReads: SourceRead[]
 }
 
-/** A shul's time comes off only where the page gives that tefillah on that
- *  day. A shul's site splits its times over pages (a weekday minyan's own
- *  page, a Shabbat page), and the AI calls one complete all the same:
- *  Society Hill's Monday-minyan page would have taken its Shabbos times
- *  off (Oct 19). The paste box asks a person, who can Keep it; here no
- *  one is asked. */
-export function keepUncovered(update: TimesUpdate): TimesUpdate {
-  // In its season, when the page gives both seasons': a page with only
-  // winter's Mincha takes no summer Mincha off.
-  const read = update.rows.filter((r) => r.status !== 'gone' && r.status !== 'kept')
-  const covered = (g: TimesUpdate['rows'][number]) => read.some((r) => r.day === g.day && r.tefillah === g.tefillah && (!r.season || !g.season || r.season === g.season))
-  return { ...update, rows: update.rows.map((r) => (r.status === 'gone' && !covered(r) ? { ...r, status: 'kept' } : r)) }
-}
-
-const EVENING: readonly Tefillah[] = ['mincha', 'maariv', 'mincha_maariv', 'kabbalas_shabbos']
-
-/** One minyan, whatever the page calls it: Friday night's "Mincha /
- *  Kabbalat Shabbat / Ma'ariv" is the listing's Mincha/Maariv, and a time
- *  the AI couldn't name ("other") is the listing's at that hour. */
-function sameMinyanName(a: Tefillah, b: Tefillah): boolean {
-  return a === b || a === 'other' || b === 'other' || (EVENING.includes(a) && EVENING.includes(b))
-}
-
-/** A row for one season (both seasons' times) is listed only by a minyan
- *  held then: winter's 7:00 PM isn't summer's. */
-const sameSeason = (m: Minyan, r: TimesUpdate['rows'][number]) => !r.season || !seasonOf(m) || seasonOf(m) === r.season
-
-/** A time the page gives that the listing already has, that day at that
- *  time, isn't new. A shul's page gives both seasons at once and the
- *  reader compares one, so Mekor Habracha's winter Maariv, on the listing
- *  as winter's, came back as new all week (Oct 19); and the AI names a
- *  minyan its own way. The paste box asks a person; here no one is. */
-export function dropListed(update: TimesUpdate, current: readonly Minyan[], schedules: readonly SpecialSchedule[] = []): TimesUpdate {
-  const listed = (r: TimesUpdate['rows'][number]) => {
-    const dated = /^\d{4}-\d{2}-\d{2}$/.test(r.day)
-    const day = dated ? weekdayOf(r.day) : r.day
-    return (
-      current.some((m) => m.days.includes(day as Minyan['days'][number]) && sameMinyanName(m.tefillah, r.tefillah) && sameTime(m, r) && sameSeason(m, r)) ||
-      (dated && schedules.some((s) => s.minyanim.some((m) => m.on.includes(r.day) && sameMinyanName(m.tefillah, r.tefillah) && sameTime(m, r))))
-    )
-  }
-  return { ...update, rows: update.rows.filter((r) => r.status !== 'new' || !listed(r)) }
-}
-
 /** The listing's minyan stays where the page gives that tefillah that day
  *  only in words (a time it can't read as one): the page still has it. */
 export function keepUnread(update: TimesUpdate, inWords: readonly { tefillah: Tefillah; days: readonly string[] }[]): TimesUpdate {
-  const said = (r: TimesUpdate['rows'][number]) => inWords.some((t) => t.days.includes(r.day) && sameMinyanName(t.tefillah, r.tefillah))
+  const said = (r: TimesUpdate['rows'][number]) => inWords.some((t) => t.days.includes(r.day) && sameMinyan(t.tefillah, r.tefillah))
   return { ...update, rows: update.rows.map((r) => (r.status === 'gone' && said(r) ? { ...r, status: 'kept' as const } : r)) }
-}
-
-/** What a page with no date says that a page with one says otherwise,
- *  taken out: the page with the date wins (the user, Oct 22, on Sons of
- *  Israel: its calendar gives this Saturday's Shacharis at 9:00, its
- *  Tefillot page 8:30, "since calendar has date and 9am we go with that").
- *  A usual time is held against what a date from today on gives that
- *  weekday, that tefillah; only clock times are, since "15 min before
- *  sunset" can't be held against a date's 5:50 PM, and only a time for
- *  the whole year, since a date is one season's. */
-export function yieldToDated(update: TimesUpdate, dated: readonly DatedTime[], today: string): TimesUpdate {
-  if (update.kind === 'week' || update.season) return update
-  const clock = (time: string) => parseTimeToMinutes(time)
-  const given = (r: TimesUpdate['rows'][number]) =>
-    dated.filter((d) => d.date >= today && !d.anchor && weekdayOf(d.date) === r.day && sameMinyanName(d.tefillah, r.tefillah)).map((d) => clock(d.time)).filter(Number.isFinite)
-  return {
-    ...update,
-    rows: update.rows.flatMap((r) => {
-      if (r.season || r.anchor || !Number.isFinite(clock(r.time))) return [r]
-      const times = given(r)
-      if (!times.length) return [r]
-      if (r.status === 'gone') return [times.includes(clock(r.time)) ? { ...r, status: 'kept' as const } : r]
-      if (r.status === 'changed' || r.status === 'new') return times.includes(clock(r.time)) ? [r] : []
-      return [r]
-    }),
-  }
 }
 
 /** A reading's weekday-only times put on the week it's about: a page that
@@ -125,8 +56,6 @@ function onItsWeek(r: RegularReading, week: { from: string; to: string }): Regul
   const dates = datesBetween(from, to)
   return { ...r, from, to, times: r.times.flatMap((t) => (t.date ? [t] : dates.filter((d) => t.days.includes(weekdayOf(d))).map((date) => ({ ...t, date })))) }
 }
-
-const DATED_HELD = 'Some usual times differ from what a date gives, and the date wins.'
 
 /** "Their newsletter usually gives Shabbos, so this page waits for it." */
 function waitingNote(findings: readonly Finding[]): string | null {
@@ -155,6 +84,8 @@ export async function readShulPage(
     fetchImpl,
     others,
     otherReads = [],
+    otherPages = [],
+    watchUrl = url,
     waiting = [],
     newId = () => crypto.randomUUID(),
     memo,
@@ -165,6 +96,12 @@ export async function readShulPage(
     fetchImpl?: typeof fetch
     others?: () => Promise<readonly DirectoryResource[]>
     otherReads?: readonly SourceRead[]
+    /** The shul's other pages and the parts each last gave: of them all,
+     *  one speaks for each usual part (speaksFor). */
+    otherPages?: readonly PageParts[]
+    /** The watch's own address, which the other pages' parts are known
+     *  by, when the page was fetched from another (a redirect). */
+    watchUrl?: string
     waiting?: readonly SpecialSchedule[]
     newId?: () => string
     /** Readings kept from the page's last read (readingMemo.ts). */
@@ -194,6 +131,8 @@ export async function readShulPage(
 
   const reads: SourceRead[] = []
   let usualUpdate: TimesUpdate | null = null
+  let spoken: TimesUpdate | null = null
+  const leftTo: string[] = []
   if (source.weeks) {
     // A calendar: a week at a time. It is the shul's schedule when it
     // lists the usual minyanim, else its classes and events.
@@ -242,23 +181,34 @@ export async function readShulPage(
     // or an event that names a minyan in passing ("after the 9:00 AM
     // Shacharit minyan", Lower Merion's learning page, Dec 1) gives none.
     const setsOutServices = r.shape !== 'event'
-    if (r.kind === 'schedule' && setsOutServices && undated.length) usualUpdate = keepUnread(compareTimes(minyanim, { ...r, times: undated }, { season, zmanim: info.zmanim }), inWords)
+    if (r.kind === 'schedule' && setsOutServices && undated.length) {
+      const usualRead = { ...r, times: undated }
+      usualUpdate = keepUnread(compareTimes(minyanim, usualRead, { season, zmanim: info.zmanim }), inWords)
+      // One page speaks for each usual part, and for the whole of it: a
+      // minyan it doesn't give is proposed gone, for an admin to approve.
+      // A part another page speaks for, this one files nothing of
+      // (the shul rules review, step 3, Dec 3).
+      const speaks = new Set<'weekday' | 'shabbos' | null>()
+      for (const given of partsGiven([usualUpdate])) {
+        if (given.part === 'week') continue
+        const to = speaksFor(watchUrl, given, otherPages)
+        if (to) leftTo.push(`${TIMES_PART_LABELS[given.part]} are left to ${to}.`)
+        else speaks.add(given.part)
+      }
+      if (speaks.size) {
+        const whole = keepUnread(compareTimes(minyanim, { ...usualRead, complete: true }, { season, zmanim: info.zmanim, parts: speaks }), inWords)
+        spoken = { ...whole, rows: whole.rows.filter((x) => speaks.has(usualBoxOf(x.day, x))) }
+      }
+    }
   }
 
   const changes: string[] = []
-  let heldByDate = false
-  if (usualUpdate) {
-    // A date this page, another of the shul's or a week on the listing
-    // gives wins over a usual time that says otherwise.
-    const onDates = [...reads, ...otherReads].flatMap((r) => r.times).concat([...schedules, ...waiting].filter((s) => s.kind === 'week').flatMap(scheduleTimes))
-    const listed = dropListed(keepUncovered(usualUpdate), minyanim, schedules)
-    const update = yieldToDated(listed, onDates, today)
-    if (update.rows.length < listed.rows.length || update.rows.some((r, i) => r.status !== listed.rows[i]?.status)) heldByDate = true
-    if (changesAnything(update)) {
-      const posted = applyUpdate(minyanim, schedules, update, { postedBy: 'website' })
-      minyanim = posted.minyanim
-      changes.push(...posted.changes)
-    }
+  // Usual times only: a date, this page's or a week's, is never held up
+  // against them (Nov 19).
+  if (spoken && changesAnything(spoken)) {
+    const posted = applyUpdate(minyanim, spoken)
+    minyanim = posted.minyanim
+    changes.push(...posted.changes)
   }
 
   // This week and next, by the rule, with the shul's other sources.
@@ -281,7 +231,7 @@ export async function readShulPage(
   const row = (t: (typeof dated)[number]): UpdateRow => ({ id: '', day: t.date, tefillah: t.tefillah, time: t.time, status: 'new' })
   const read = [...timesReadLines(usualUpdate?.rows ?? []), ...timesReadLines(dated.map(row))]
   const parts = [...partsGiven(usualUpdate ? [usualUpdate] : []), ...(dated.length ? [{ part: 'week' as const, size: dated.length }] : [])]
-  const note = [waitingNote(decided), heldByDate ? DATED_HELD : null, ...elsewhere.map((l) => `${l}.`)].filter(Boolean).join(' ') || undefined
+  const note = [waitingNote(decided), ...leftTo, ...elsewhere.map((l) => `${l}.`)].filter(Boolean).join(' ') || undefined
   const proposal = changes.length ? { submission: editSubmission(category, listing, { [key]: minyanim, [sk]: schedules }), lines: changes, keys: [key, sk], weekLines } : null
   // Kept only when it says something of a date: a calendar's empty week
   // does, a page of usual times doesn't.

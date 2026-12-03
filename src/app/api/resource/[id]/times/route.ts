@@ -5,7 +5,9 @@ import { submitListingUpdate } from '@/lib/submissionStore'
 import { sendSubmissionNotification } from '@/lib/email'
 import { editSubmission } from '@/lib/editSubmission'
 import { readSchedules, regularMinyanim, schedulesKey } from '@/lib/schedules'
-import { applyUpdate, changesAnything, cleanUpdate, readAnything } from '@/lib/scheduleUpdate'
+import { changesAnything, cleanUpdate, readAnything } from '@/lib/scheduleUpdate'
+import { withPersonsTimes } from '@/lib/shulWeekFiling'
+import { currentSeason } from '@/lib/season'
 import { editableListing, failsBotCheck, keptSourceUrl, openListingWrite, pastedSource } from '@/lib/listingWrite'
 
 // POST /api/resource/:id/times   { update, source?, sourceUrl?, turnstileToken, company }
@@ -14,15 +16,19 @@ import { editableListing, failsBotCheck, keptSourceUrl, openListingWrite, pasted
 // an admin to check, like "+ Add an item". The listing is read here and
 // the edit built from it, never from the browser: what the result says
 // about the shul's own minyanim (by id and day) is applied to the times as
-// stored. A week's times become a dated schedule beside them.
+// stored. A week's times are a source of their own, filed as a
+// newsletter's are (withPersonsTimes, the shul rules review step 5).
 //
 // `source` / `sourceUrl`: what it was read from, kept in the queue's note so
 // the admin checks the times against it. A result that changes nothing
 // isn't filed: the card confirms the times instead (/confirm). Except a
-// week: the same as the usual times, it's still that week's schedule, and
-// is posted as it (the user, Oct 23).
+// whole week: the same as the usual times, it's still that week's
+// schedule, and is posted as it (the user, Oct 23). A time or two that
+// matches the usual times files nothing on the new path, so it's
+// refused once filed, as nothing to change (Dec 3).
 const postsSomething = (u: NonNullable<ReturnType<typeof cleanUpdate>>) => changesAnything(u) || (u.kind === 'week' && readAnything(u))
 
+const NOTHING = { ok: false, error: 'Nothing to change: these are the times the guide has.' }
 const FAILED = { ok: false, error: 'That didn’t send. Please try again.' }
 
 export async function POST(request: Request, ctx: RouteContext<'/api/resource/[id]/times'>) {
@@ -31,7 +37,7 @@ export async function POST(request: Request, ctx: RouteContext<'/api/resource/[i
   const { id, body } = opened
   const update = cleanUpdate(body?.update)
   if (!body || !update) return Response.json({ ok: false, error: 'Those times couldn’t be read. Please try again.' }, { status: 400 })
-  if (!postsSomething(update)) return Response.json({ ok: false, error: 'Nothing to change: these are the times the guide has.' }, { status: 400 })
+  if (!postsSomething(update)) return Response.json(NOTHING, { status: 400 })
   const bot = await failsBotCheck(request, body)
   if (bot) return bot
   const source = pastedSource(body.source)
@@ -43,11 +49,12 @@ export async function POST(request: Request, ctx: RouteContext<'/api/resource/[i
     const { community, listing, category, field } = found
 
     const key = schedulesKey(field.key)
-    const applied = applyUpdate(regularMinyanim(listing[field.key]), readSchedules(listing[key]), update, {
-      evenIfSame: true,
+    const applied = withPersonsTimes(regularMinyanim(listing[field.key]), readSchedules(listing[key]), update, {
       // Today where the shul is: its community's clock, not the deployment's.
-      keepBefore: dayInTimezone(community.timezone, Date.now()),
+      today: dayInTimezone(community.timezone, Date.now()),
+      season: currentSeason(Date.now(), community.timezone),
     })
+    if (!applied.changes.length) return Response.json(NOTHING, { status: 400 })
     const note = [
       update.kind === 'week' ? 'Times for particular days, sent from the shul’s card.' : `${update.season ? `Their ${update.season} schedule` : 'Their schedule'}, sent from the shul’s card.`,
       applied.changes.join('\n'),

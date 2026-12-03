@@ -291,6 +291,40 @@ export function parseTimeToMinutes(time: string): number {
   return clockMinutes(time) ?? Infinity
 }
 
+// ── Friday: the weekdays' or Shabbos's (one rule, Dec 2) ────────────────────
+/** Before this, a Friday Mincha is the day's, not Shabbos's: Lower
+ *  Merion's "Mincha Gedolah: 12:18 PM" went on its Shabbos (Nov 25). An
+ *  early Kabbalas Shabbos, even in winter, isn't before 3:00 PM. */
+const FRIDAY_SHABBOS_FROM = 14 * 60
+
+/** Whether a Friday time is Shabbos's: Friday night is, Friday morning and
+ *  an early-afternoon Mincha at a clock time aren't. The one place Friday
+ *  is split; every box, table, part and week asks it (fridayRule.test.ts
+ *  fails on a split by Shacharis alone anywhere else). */
+export function fridayIsShabbos({ tefillah, time, anchor }: { tefillah?: Tefillah; time?: string; anchor?: ZmanAnchor }): boolean {
+  if (tefillah === 'shacharis') return false
+  if (tefillah !== 'mincha' || anchor || time === undefined) return true
+  return parseTimeToMinutes(time) >= FRIDAY_SHABBOS_FROM
+}
+
+const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos']
+const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
+
+/** One minyan, whatever a source calls it: Friday's "Mincha / Kabbalat
+ *  Shabbat" is the listing's Mincha/Maariv, and a "Mincha followed by
+ *  Maariv" the usual Maariv's crowd. Mincha alone isn't Maariv alone, and
+ *  a time the AI couldn't name ("other") is only another "other". The one
+ *  place this is decided (usualApart.test.ts). */
+export function sameMinyan(a: Tefillah, b: Tefillah): boolean {
+  return a === b || ((COMBINED.includes(a) || COMBINED.includes(b)) && EVENING.includes(a) && EVENING.includes(b))
+}
+
+/** Whether a time on this day of the week is Shabbos's: Saturday, or
+ *  Friday by fridayIsShabbos. */
+export function isShabbosDay(day: string, t: { tefillah?: Tefillah; time?: string; anchor?: ZmanAnchor }): boolean {
+  return day === 'sat' || (day === 'fri' && fridayIsShabbos(t))
+}
+
 /** Returns true when `v` is a valid Minyan[]. */
 export function isMinyanim(v: unknown): v is Minyan[] {
   return (

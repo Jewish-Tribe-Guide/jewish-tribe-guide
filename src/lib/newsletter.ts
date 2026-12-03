@@ -22,7 +22,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { isMinyanLink } from './minyanLinks'
-import type { TimesUpdate } from './scheduleUpdate'
 import type { Watch } from './watches'
 
 /** The `created_by` of a newsletter sender's watch, so the daily run knows
@@ -92,13 +91,6 @@ export function newsletterText(text: string): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim()
     .slice(0, MAX_NEWSLETTER_TEXT)
-}
-
-/** Whether the week reader found any times at all. A newsletter with none
- *  (most of them: classes, simchas, a kiddush) must never read as "every
- *  minyan is gone". */
-export function timesWereRead(update: Pick<TimesUpdate, 'rows'>): boolean {
-  return update.rows.some((r) => r.status === 'same' || r.status === 'changed' || r.status === 'new')
 }
 
 /** The daily run's check on a sender: an error once its newsletter has

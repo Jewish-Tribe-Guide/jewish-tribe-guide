@@ -70,6 +70,13 @@ What every job has in common:
   fields, which Google keeps.
 - **Agreement dates it.** A page that agrees with the listing stamps
   "checked <date>, from their website", so a visitor sees it's current.
+- **A shul's times come one way, from wherever they're read.** The
+  website's pages, the shul's newsletter, and what a person sends ("+ Add",
+  a forwarded post, the paste box) all go through `shulTimes.ts`: a part
+  of the week (Shabbos, or the weekdays) a source gives whole is that
+  week's, and a day it leaves out has no minyan; a time or two goes to an
+  admin as a question; a newsletter never changes the usual times (item
+  82, Dec 3).
 - **Each job has one switch.** Off means it reads nothing, and its places
   show as Not checked in Places.
 

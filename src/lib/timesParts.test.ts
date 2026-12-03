@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Minyan } from './davening'
 import type { SpecialSchedule } from './schedules'
-import { isHomePage, pageOfNote, partKey, partLines, partSize, partsFromRead, partsGiven, readPartSource, rebasePart, scheduleTakesPart, splitParts, weekChangesTimes, withPart } from './timesParts'
+import { isHomePage, pageOfNote, partKey, partLines, partSize, partsFromRead, partsGiven, readPartSource, rebasePart, speaksFor, splitParts, weekChangesTimes, withPart } from './timesParts'
 
 const K = 'minyanim'
 const SK = 'minyanim_schedules'
@@ -224,12 +224,23 @@ describe('a home page and the shul’s schedule page (Nov 23)', () => {
     expect(['https://soi.example/tefillot', 'https://soi.example/?p=12', null, 'not a url'].map(isHomePage)).toEqual([false, false, false, false])
   })
 
-  it('leaves a usual part to another page that gives it, never this week’s', () => {
-    const others = [{ url: 'https://soi.example/tefillot', parts: [{ part: 'shabbos' as const, size: 6 }, { part: 'week' as const, size: 3 }] }]
-    expect(scheduleTakesPart('https://soi.example/', 'shabbos', others)).toBe('https://soi.example/tefillot')
-    expect(scheduleTakesPart('https://soi.example/', 'weekday', others)).toBeNull()
-    expect(scheduleTakesPart('https://soi.example/', 'week', others)).toBeNull()
-    expect(scheduleTakesPart('https://soi.example/tefillot', 'shabbos', [{ url: 'https://soi.example/', parts: [{ part: 'shabbos', size: 9 }] }])).toBeNull()
+  // The shul rules review, step 3 (Dec 3): one page speaks for each
+  // usual part.
+  it('one page speaks for a usual part: not the home page, then the most of it, then by address', () => {
+    const tefillot = { url: 'https://soi.example/tefillot', parts: [{ part: 'shabbos' as const, size: 6 }, { part: 'week' as const, size: 3 }] }
+    // The home page leaves Shabbos to the schedule page, whatever its size.
+    expect(speaksFor('https://soi.example/', { part: 'shabbos', size: 9 }, [tefillot])).toBe('https://soi.example/tefillot')
+    expect(speaksFor('https://soi.example/', { part: 'weekday', size: 4 }, [tefillot])).toBeNull()
+    expect(speaksFor('https://soi.example/', { part: 'week', size: 4 }, [tefillot])).toBeNull()
+    expect(speaksFor('https://soi.example/tefillot', { part: 'shabbos', size: 6 }, [{ url: 'https://soi.example/', parts: [{ part: 'shabbos', size: 9 }] }])).toBeNull()
+    // Two schedule pages: the one giving more of it.
+    expect(speaksFor('https://soi.example/minyan', { part: 'shabbos', size: 1 }, [tefillot])).toBe('https://soi.example/tefillot')
+    expect(speaksFor('https://soi.example/minyan', { part: 'shabbos', size: 7 }, [tefillot])).toBeNull()
+    // The same: the first by address, so the two never both speak.
+    expect(speaksFor('https://soi.example/zzz', { part: 'shabbos', size: 6 }, [tefillot])).toBe('https://soi.example/tefillot')
+    expect(speaksFor('https://soi.example/aaa', { part: 'shabbos', size: 6 }, [tefillot])).toBeNull()
+    // Its own last read doesn't count against it.
+    expect(speaksFor(tefillot.url, { part: 'shabbos', size: 1 }, [tefillot])).toBeNull()
   })
 
   it('reads the page off a finding’s note', () => {

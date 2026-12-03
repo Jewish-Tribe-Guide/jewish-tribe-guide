@@ -10,7 +10,7 @@ import { communitySlugFromRequest, resolveCommunity } from '@/lib/communityStore
 import { listCategories } from '@/lib/categoryStore'
 import { listApprovedResources } from '@/lib/resourceStore'
 import { buildCatalog, itemsChange, newPlaceSubmission, readMessage, type ReadImage } from '@/lib/messageReader'
-import { readShulWeek } from '@/lib/shulWeekReading'
+import { readShulUpdate } from '@/lib/shulWeekReading'
 import { findMenus, isOrderingApp, readMenus, type MenuSource } from '@/lib/menuReader'
 import { readFieldChanges, type FieldRead } from '@/lib/fieldChanges'
 import { UUID } from '@/lib/itemMarkRoutes'
@@ -242,7 +242,7 @@ export async function POST(request: Request) {
           const source = first && !text ? (first.mime === 'application/pdf' ? { pdf: first.b64 } : { image: first.b64, mime: first.mime }) : { text: text || '(see photo)' }
           followUps++
           try {
-            const { update } = await readShulWeek(l, key, source, apiKey, { where: community })
+            const { update } = await readShulUpdate(l, key, source, apiKey, { where: community })
             return { ...p, listing: brief(p.listingId), item: l, minyanimKey: key, update }
           } catch (err) {
             reportServerError('[message/read] times not read:', err instanceof Error ? err.message : err)

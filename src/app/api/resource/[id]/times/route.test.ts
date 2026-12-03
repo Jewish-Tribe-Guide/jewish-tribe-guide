@@ -111,17 +111,22 @@ describe('POST /api/resource/:id/times', () => {
   })
 
   // The user, Oct 23: a week pasted with every time its usual one could
-  // only confirm the usual times. It's still that week's schedule.
-  it('a week the same as the usual times is filed, posted as that week’s schedule', async () => {
-    const week = { kind: 'week', complete: false, season: null, title: null, from: '2026-10-03', to: '2026-10-03', rows: [{ id: 'a', day: '2026-10-03', tefillah: 'shacharis', time: '9:15am', status: 'same', rowId: 'm1' }] }
+  // only confirm the usual times. It's still that week's schedule, when
+  // it's their whole week. Since Dec 3 (the new path, "we post schedules,
+  // not highlights", Nov 19) a time or two that matches the usual times
+  // is only that: nothing to file.
+  it('a whole week the same as the usual times is filed, as that week’s schedule; a time or two isn’t', async () => {
+    const week = { kind: 'week', complete: true, season: null, title: null, from: '2026-10-02', to: '2026-10-03', rows: [{ id: 'a', day: '2026-10-03', tefillah: 'shacharis', time: '9:15am', status: 'same', rowId: 'm1' }] }
     expect(await (await POST(req({ update: week, turnstileToken: 't' }), ctx())).json()).toEqual({ ok: true })
-    const [, , payload, note] = m.submitListingUpdate.mock.calls[0]
-    expect(payload.details.minyanim_schedules).toEqual([expect.objectContaining({ kind: 'week', from: '2026-10-03', to: '2026-10-03', minyanim: [expect.objectContaining({ on: ['2026-10-03'], time: '9:15am' })] })])
-    expect(note).toContain('the same as their usual times, posted as this week’s schedule')
+    const [, , payload] = m.submitListingUpdate.mock.calls[0]
+    expect(payload.details.minyanim_schedules).toEqual([expect.objectContaining({ kind: 'week', minyanim: [expect.objectContaining({ on: ['2026-10-03'], time: '9:15am' })] })])
+    // (This listing's season notes still become seasons, so it's filed, with no week.)
+    await POST(req({ update: { ...week, complete: false, from: '2026-10-03' }, turnstileToken: 't' }), ctx())
+    expect(m.submitListingUpdate.mock.calls[1][2].details.minyanim_schedules).toEqual([])
     // A week where nothing was read, only the shul's own times kept, still files nothing.
     const kept = { ...week, rows: [{ ...week.rows[0], status: 'kept' }] }
     expect((await POST(req({ update: kept, turnstileToken: 't' }), ctx())).status).toBe(400)
-    expect(m.submitListingUpdate).toHaveBeenCalledTimes(1)
+    expect(m.submitListingUpdate).toHaveBeenCalledTimes(2)
   })
 
   it('needs the bot check, and edits switched on', async () => {
@@ -135,6 +140,15 @@ describe('POST /api/resource/:id/times', () => {
 
   // Nov 18 review, item 33: a community's own switch was read by nothing,
   // so turning one community's edits off turned them off for none.
+  // Dec 3: decided by what the new path files, not before it. A time that
+  // agrees with the usual times files nothing, so there's nothing to send.
+  it('a time or two that agrees with the usual times is nothing to change', async () => {
+    m.getResourceById.mockResolvedValue({ ...listing, minyanim: [regular[0]] })
+    const one = { kind: 'week', complete: false, season: null, title: null, from: '2026-10-03', to: '2026-10-03', rows: [{ id: 'a', day: '2026-10-03', tefillah: 'shacharis', time: '9:15am', status: 'same', rowId: 'm1' }] }
+    expect((await POST(req({ update: one, turnstileToken: 't' }), ctx())).status).toBe(400)
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
+  })
+
   it('not where the listing’s own community has edits off', async () => {
     m.communityUi = { contributions: { edit: false } }
     const res = await POST(req({ update: winter, turnstileToken: 't' }), ctx())

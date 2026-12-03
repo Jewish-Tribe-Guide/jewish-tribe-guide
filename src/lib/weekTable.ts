@@ -1,4 +1,4 @@
-import { formatDays, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { formatDays, fridayIsShabbos, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import type { Season } from './season'
 import { outOfSeason, seasonPartner } from './seasonPairs'
 import { resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
@@ -89,9 +89,9 @@ export type WeekdayTable = {
   joins: Minyan[]
 }
 
-/** Friday's Shacharis is a weekday's; Friday's afternoon and night are
- *  Shabbos's. */
-const onWeekday = (m: Minyan, day: DayKey) => m.days.includes(day) && (day !== 'fri' || m.tefillah === 'shacharis')
+/** Friday's Shacharis and an early Mincha are a weekday's; Friday night
+ *  is Shabbos's (fridayIsShabbos). */
+const onWeekday = (m: Minyan, day: DayKey) => m.days.includes(day) && (day !== 'fri' || !fridayIsShabbos(m))
 
 /** The weekday table, or null when the shul has no weekday minyan. */
 /** `perDay`: a row a day, as a shul's listing draws it (board 7e, Nov 19:
@@ -187,7 +187,7 @@ export function shabbosList(minyanim: readonly Minyan[], season: Season | null, 
   const lineOf = (m: Minyan, day: 'fri' | 'sat'): ShabbosLine => ({ part: partOf(m, day), tefillah: m.tefillah, when: timeText(m), note: noteText(m.notes), row: m })
   const of = (keep: (m: Minyan) => boolean) =>
     minyanim.filter(keep).flatMap((m) => [
-      ...(m.days.includes('fri') && m.tefillah !== 'shacharis' ? [lineOf(m, 'fri')] : []),
+      ...(m.days.includes('fri') && fridayIsShabbos(m) ? [lineOf(m, 'fri')] : []),
       ...(m.days.includes('sat') ? [lineOf(m, 'sat')] : []),
     ])
   const order = (a: ShabbosLine, b: ShabbosLine) =>

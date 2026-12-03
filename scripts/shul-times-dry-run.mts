@@ -43,6 +43,7 @@ const { pageReadsFor } = await import('../src/lib/listingPageWatch')
 const { readShulPage } = await import('../src/lib/shulPageRead')
 const { readSchedules, schedulesKey } = await import('../src/lib/schedules')
 import type { SourceRead } from '../src/lib/shulTimes'
+import type { PageParts } from '../src/lib/timesParts'
 import type { ResourceRow } from '../src/types'
 
 const COMMUNITY = 'philly'
@@ -100,18 +101,24 @@ for (const { listing, category, key } of shuls) {
     if (source) sources.set(page, source)
     else notes.push(`${page}: couldn’t be read${why ? ` (${why})` : ''}`)
   }
-  const read = async (page: string, otherReads: readonly SourceRead[]) =>
-    readShulPage(listing, category, key, sources.get(page)!, page, { apiKey: process.env.OPENAI_API_KEY!, where, now: NOW, otherReads, waiting }).catch((err) => {
+  const read = async (page: string, otherReads: readonly SourceRead[], otherPages: readonly PageParts[] = []) =>
+    readShulPage(listing, category, key, sources.get(page)!, page, { apiKey: process.env.OPENAI_API_KEY!, where, now: NOW, otherReads, waiting, otherPages, watchUrl: page }).catch((err) => {
       notes.push(`${page}: the AI couldn’t read it (${err instanceof Error ? err.message : String(err)})`)
       return null
     })
-  // Once alone, to have each page's reads; then each with the others'.
+  // Once alone, to have each page's reads and parts; then each with the
+  // others', as the run has them from the night before.
   const alone = new Map<string, SourceRead[]>()
-  for (const page of sources.keys()) alone.set(page, (await read(page, []))?.shulReads ?? [])
+  const aloneParts: PageParts[] = []
+  for (const page of sources.keys()) {
+    const got = await read(page, [])
+    alone.set(page, got?.shulReads ?? [])
+    aloneParts.push({ url: page, parts: got?.parts ?? [] })
+  }
   const pages = []
   for (const page of sources.keys()) {
     const others = [...alone].filter(([p]) => p !== page).flatMap(([, r]) => r)
-    const got = await read(page, others)
+    const got = await read(page, others, aloneParts.filter((x) => x.url !== page))
     if (!got) continue
     pages.push({
       page,
@@ -119,6 +126,7 @@ for (const { listing, category, key } of shuls) {
       reads: got.shulReads.map((r) => ({ shape: r.shape, shows: r.shows, times: r.times.map((t) => `${t.date} ${t.tefillah} ${t.time}${t.notes ? ` (${t.notes})` : ''}`) })),
       note: got.note ?? null,
       parts: got.parts,
+      usual: got.proposal ? got.proposal.lines : null,
       files: got.proposal ? Object.values(got.proposal.weekLines).length ? got.proposal.weekLines : got.proposal.lines : null,
       weeks: got.proposal ? readSchedules(got.proposal.submission.details[sk]).filter((s) => s.postedBy === 'website' && !onListing.has(s.id)).map((s) => ({ name: s.name, from: s.from, to: s.to, parts: s.parts, whole: s.whole, minyanim: s.minyanim.map((m) => `${m.on.join(',')} ${m.tefillah} ${m.time}${m.joinLink ? ' (link)' : ''}`) })) : [],
     })
@@ -131,12 +139,13 @@ for (const { listing, category, key } of shuls) {
 
 const file = process.env.DRY_RUN_OUT ?? `shul-times-dry-run-${TODAY}.json`
 writeFileSync(file, JSON.stringify(out, null, 2))
-for (const s of out as { name: string; notes: string[]; pages: { page: string; note: string | null; weeks: { name: string; parts?: string[]; minyanim: string[] }[] }[]; oldFiled: unknown[] }[]) {
+for (const s of out as { name: string; notes: string[]; pages: { page: string; note: string | null; usual: unknown; weeks: { name: string; parts?: string[]; minyanim: string[] }[] }[]; oldFiled: unknown[] }[]) {
   console.log(`\n${s.name}${s.notes.length ? `  [${s.notes.join('; ')}]` : ''}`)
   for (const p of s.pages) {
     console.log(`  ${p.page}${p.note ? `  (${p.note})` : ''}`)
     for (const w of p.weeks) console.log(`    files ${w.name} [${w.parts?.join(',') ?? 'both'}]: ${w.minyanim.join('; ') || 'no minyan'}`)
     if (!p.weeks.length) console.log('    files no week')
+    if (p.usual) console.log(`    usual: ${JSON.stringify(p.usual)}`)
   }
   console.log(`  old watch filed since ${sunday}: ${s.oldFiled.length}`)
 }

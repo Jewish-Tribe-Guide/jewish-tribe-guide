@@ -1,4 +1,4 @@
-import type { Minyan } from './davening'
+import { isShabbosDay, type Minyan, type Tefillah } from './davening'
 import { addDays } from './isoDay'
 import { mergeMinyanimBox, minyanimForBox } from './minyanimBox'
 import { seasonFromNotes } from './scheduleUpdate'
@@ -188,10 +188,10 @@ export type PartGiven = { part: TimesPart; size: number }
 
 const DATED = /^\d{4}-\d{2}-\d{2}$/
 /** One time's part: a dated one is this week's; Friday night and Saturday
- *  Shabbos's (minyanimForBox's split); Yom Tov neither's. */
-function rowPart(day: string, shacharis: boolean, week: boolean): TimesPart | null {
+ *  Shabbos's (fridayIsShabbos); Yom Tov neither's. */
+function rowPart(day: string, t: { tefillah?: Tefillah; time?: string }, week: boolean): TimesPart | null {
   if (week || DATED.test(day)) return 'week'
-  if (day === 'sat' || (day === 'fri' && !shacharis)) return 'shabbos'
+  if (isShabbosDay(day, t)) return 'shabbos'
   return day === 'yom_tov' ? null : 'weekday'
 }
 
@@ -203,8 +203,8 @@ const tally = (found: Iterable<TimesPart | null>): PartGiven[] => {
 
 /** The parts a reading's times give: every time the page gave, not one the
  *  listing has that it didn't mention. */
-export function partsGiven(updates: readonly { kind: string; rows: readonly { day: string; tefillah: string; status: string }[] }[]): PartGiven[] {
-  return tally(updates.flatMap((u) => u.rows.filter((r) => r.status !== 'gone' && r.status !== 'kept').map((r) => rowPart(r.day, r.tefillah === 'shacharis', u.kind === 'week'))))
+export function partsGiven(updates: readonly { kind: string; rows: readonly { day: string; tefillah: string; time?: string; status: string }[] }[]): PartGiven[] {
+  return tally(updates.flatMap((u) => u.rows.filter((r) => r.status !== 'gone' && r.status !== 'kept').map((r) => rowPart(r.day, { tefillah: r.tefillah as Tefillah, time: r.time }, u.kind === 'week'))))
 }
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
@@ -222,14 +222,16 @@ export function partsFromRead(lines: readonly string[]): PartGiven[] {
   return tally(
     lines.flatMap((line) => {
       if (isDatedLine(line)) return ['week' as const]
-      const shacharis = /^Shacharis\b/.test(line)
+      // "Mincha Fri 1:30 PM": its tefillah and clock time, for Friday.
+      const tefillah: Tefillah | undefined = /^Shacharis\b/.test(line) ? 'shacharis' : /^Mincha\b/.test(line) ? 'mincha' : undefined
+      const time = line.match(/\b\d{1,2}:\d{2}\s*[AP]M\b/i)?.[0]
       const days = new Set<string>()
       for (const m of line.matchAll(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:–(Sun|Mon|Tue|Wed|Thu|Fri|Sat))?\b/g)) {
         const from = SHORT_DAYS.indexOf(m[1] as (typeof SHORT_DAYS)[number])
         const to = m[2] ? SHORT_DAYS.indexOf(m[2] as (typeof SHORT_DAYS)[number]) : from
         for (let i = from; i <= to; i++) days.add(KEYS[i])
       }
-      return [...new Set([...days].map((d) => rowPart(d, shacharis, false)))]
+      return [...new Set([...days].map((d) => rowPart(d, { tefillah, time }, false)))]
     }),
   )
 }
@@ -245,14 +247,35 @@ export function isHomePage(url: string | null | undefined): boolean {
   }
 }
 
-/** The shul's own schedule page that gives a usual part, when the page
- *  read is its home page: the home page leaves that part to it. A home
- *  page's box of usual times is a summary, and Sons of Israel's was out of
- *  date (Nov 23), so the two filed each other's undoing every night. This
- *  week's schedule isn't held back: it is weighed by date, not by page. */
-export function scheduleTakesPart(url: string, part: TimesPart, others: readonly { url: string; parts: readonly PartGiven[] }[]): string | null {
-  if (part === 'week' || !isHomePage(url)) return null
-  return others.find((o) => !isHomePage(o.url) && o.parts.some((p) => p.part === part))?.url ?? null
+/** A page of the shul's and the parts it gave on its last read. */
+export type PageParts = { url: string; parts: readonly PartGiven[] }
+
+/** The page that speaks for a usual part (Shabbos, the weekdays), when
+ *  it isn't this one: of the shul's pages that give the part, a page
+ *  other than the home page first (a home page's box of usual times is a
+ *  summary, and Sons of Israel's was out of date, Nov 23), then the one
+ *  giving the most of it, then the first by address. Only that page files
+ *  anything for the part, and it speaks for the whole part (the shul
+ *  rules review, step 3, Dec 3). This week's schedule isn't a page's: it
+ *  is weighed by source (shulTimes.ts). */
+export function speaksFor(url: string, given: PartGiven, others: readonly PageParts[]): string | null {
+  if (given.part === 'week') return null
+  const rank = (u: string, size: number) => [isHomePage(u) ? 0 : 1, size] as const
+  const beats = (a: { url: string; size: number }, b: { url: string; size: number }) => {
+    const [ah, as] = rank(a.url, a.size)
+    const [bh, bs] = rank(b.url, b.size)
+    return ah !== bh ? ah > bh : as !== bs ? as > bs : a.url < b.url
+  }
+  const mine = { url, size: given.size }
+  let best: { url: string; size: number } | null = null
+  for (const o of others) {
+    if (o.url === url) continue
+    const p = o.parts.find((x) => x.part === given.part)
+    if (!p || p.size <= 0) continue
+    const them = { url: o.url, size: p.size }
+    if (beats(them, mine) && (!best || beats(them, best))) best = them
+  }
+  return best?.url ?? null
 }
 
 /** The page a watch's finding was read from, as its source's note ends

@@ -1,4 +1,4 @@
-import type { Minyan } from './davening'
+import { isShabbosDay, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
 
 // ── One of a shul's two usual boxes, edited on its own (Oct 10) ─────────────
 // A shul's times are one list of rows, shown as two boxes: "Usual weekday
@@ -31,15 +31,15 @@ export const BOX_DAYS: Record<MinyanBox, { choices: Minyan['days']; newRow: Miny
  *  belong to the shul's dated Yom Tov schedule, not its usual times (the
  *  user, Oct 10). A row's Yom Tov days stay on it untouched. */
 function boxDays(m: Minyan, box: MinyanBox): Minyan['days'] {
-  return m.days.filter((d) => usualBoxOf(d, m.tefillah) === box)
+  return m.days.filter((d) => usualBoxOf(d, m) === box)
 }
 
-/** Which usual box a tefillah on a day is in: Friday night and Saturday
- *  Shabbos's, Friday's Shacharis and the rest the week's, Yom Tov
- *  neither's. */
-export function usualBoxOf(day: string, tefillah: Minyan['tefillah']): 'weekday' | 'shabbos' | null {
+/** Which usual box a time on a day is in: Friday night and Saturday
+ *  Shabbos's, Friday's Shacharis, an early Friday Mincha and the rest the
+ *  week's (fridayIsShabbos), Yom Tov neither's. */
+export function usualBoxOf(day: string, t: { tefillah: Tefillah; time?: string; anchor?: ZmanAnchor }): 'weekday' | 'shabbos' | null {
   if (day === 'yom_tov') return null
-  return day === 'sat' || (day === 'fri' && tefillah !== 'shacharis') ? 'shabbos' : 'weekday'
+  return isShabbosDay(day, t) ? 'shabbos' : 'weekday'
 }
 
 /** The box's part of each row that has one, under the row's own id. */

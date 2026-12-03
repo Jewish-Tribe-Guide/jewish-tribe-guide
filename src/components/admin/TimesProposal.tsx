@@ -2,7 +2,7 @@
 
 import type { SpecialSchedule } from '@/lib/schedules'
 import { usualProposal, type ProposalRow } from '@/lib/timesProposal'
-import { TIMES_PARTS, partsFromRead, type PartGiven, type TimesPart } from '@/lib/timesParts'
+import { TIMES_PARTS, partsFromRead, speaksFor, type PartGiven, type TimesPart } from '@/lib/timesParts'
 import type { Watch } from '@/lib/watches'
 import { samePage } from '@/lib/hoursJob'
 import type { Finding } from '@/lib/watchFindings'
@@ -31,16 +31,20 @@ const partsOf = (w: Watch): PartGiven[] => {
 }
 
 /** The page named for each part: the one its waiting update came from, else
- *  the page that gives the most of it, as fileParts files it. */
+ *  the page that speaks for it, as the watch picks it (speaksFor: not the
+ *  home page, then the most of it; a week's, the most of it). */
 export function partPages(pages: readonly Watch[], findings: readonly Finding[]): Map<TimesPart, Watch> {
   const out = new Map<TimesPart, Watch>()
   for (const part of TIMES_PARTS) {
     const from = findings.find((f) => f.part === part && f.page)
     const named = from && pages.find((w) => samePage(w.url, from.page!))
-    const most = pages
-      .map((w) => ({ w, size: partsOf(w).find((g) => g.part === part)?.size ?? 0 }))
-      .filter((x) => x.size > 0)
-      .sort((a, b) => b.size - a.size)[0]?.w
+    const giving = pages
+      .map((w) => ({ w, given: partsOf(w).find((g) => g.part === part) }))
+      .filter((x): x is { w: Watch; given: PartGiven } => !!x.given && x.given.size > 0)
+    const others = giving.map((x) => ({ url: x.w.url, parts: [x.given] }))
+    const most = part === 'week'
+      ? [...giving].sort((a, b) => b.given.size - a.given.size)[0]?.w
+      : giving.find((x) => !speaksFor(x.w.url, x.given, others))?.w
     const page = named ?? most
     if (page) out.set(part, page)
   }

@@ -1,7 +1,7 @@
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, fieldIsVisible, selectValues, type CategoryConfig, type CategoryField, type FieldType } from './categories'
 import { readContacts, sameContacts } from './contacts'
-import { isMinyanim, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from './davening'
+import { fridayIsShabbos, isMinyanim, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from './davening'
 import { formatHoursSummary, hasAnyHours } from './hours'
 import { sameFieldValue } from './listingDiff'
 import { boxesOf, fixedPlaceOf, isBasicField, mainCardOf, parseListingParts, shabbosFieldsOf } from './listingParts'
@@ -338,7 +338,7 @@ function inLineOrder(rows: readonly Minyan[], box: MinyanBox): Minyan[] {
   const at = (m: Minyan) => (m.anchor ? Infinity : parseTimeToMinutes(m.time))
   const byTime = (a: Minyan, b: Minyan) => at(a) - at(b) || 0
   const tefillah = (a: Minyan, b: Minyan) => TEFILLAH_ORDER.indexOf(a.tefillah) - TEFILLAH_ORDER.indexOf(b.tefillah)
-  const friday = (m: Minyan) => (m.days.includes('fri') && m.tefillah !== 'shacharis' ? 0 : 1)
+  const friday = (m: Minyan) => (m.days.includes('fri') && fridayIsShabbos(m) ? 0 : 1)
   if (box === 'shabbos') return [...rows].sort((a, b) => friday(a) - friday(b) || byTime(a, b) || tefillah(a, b))
   return [...rows].sort((a, b) => tefillah(a, b) || byTime(a, b))
 }

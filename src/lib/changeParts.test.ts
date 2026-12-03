@@ -76,13 +76,16 @@ describe('what an edit changed, said for visitors', () => {
   // The user, Nov 23: one Sons of Israel edit was eleven lines.
   it('a shul’s usual times: the box that changed, by name, never minyan by minyan', () => {
     const shacharis = { id: 'm1', days: ['sat'], time: '10:30am', tefillah: 'shacharis' }
-    const mincha = { id: 'm2', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], time: '1:30pm', tefillah: 'mincha' }
+    const mincha = { id: 'm2', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], time: '6:30pm', tefillah: 'mincha' }
     const sunday = { id: 'm3', days: ['sun'], time: '8:00am', tefillah: 'shacharis' }
     const said = (before: object[], after: object[]) => edit({ minyanim: before }, { minyanim: after }).map((p) => p.value)
     expect(said([shacharis, sunday], [{ ...shacharis, time: '10:45am' }, { ...sunday, time: '7:30am' }])).toEqual(['Usual weekday times updated', 'Usual Shabbos times updated'])
     expect(said([shacharis, sunday], [shacharis])).toEqual(['Usual weekday times updated'])
-    // Mincha Sunday to Friday: Friday's is Shabbos's.
+    // Mincha Sunday to Friday: Friday night's is Shabbos's.
     expect(said([shacharis, mincha], [shacharis, { ...mincha, notes: 'Friday only in summer' }])).toEqual(['Usual weekday times updated', 'Usual Shabbos times updated'])
+    // An early Friday Mincha is the weekdays' (fridayIsShabbos).
+    const early = { ...mincha, time: '1:30pm' }
+    expect(said([shacharis, early], [shacharis, { ...early, notes: 'Friday only in summer' }])).toEqual(['Usual weekday times updated'])
     expect(said([shacharis], [{ ...shacharis, days: ['sat', 'yom_tov'] }])).toEqual(['Usual times updated'])
     expect(edit({ minyanim: [shacharis] }, { minyanim: [{ ...shacharis, time: '11:00am' }] })[0]).toEqual({ key: 'minyanim:shabbos', label: '', value: 'Usual Shabbos times updated', quiet: true })
   })

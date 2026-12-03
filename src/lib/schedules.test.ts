@@ -561,6 +561,13 @@ describe('Friday is two halves: its Shacharis the weekdays’, its evening Shabb
     expect(onFriday([week({ parts: ['weekdays'], from: '2026-11-15', to: '2026-11-20' }, [{ id: 'a', tefillah: 'shacharis', on: ['2026-11-20'], time: '7:30am' }])])).toEqual(['kabbalas_shabbos 6:00pm', 'shacharis 7:30am'])
   })
 
+  // Dec 2: the watch files an early Friday Mincha in the weekdays' part
+  // (fridayIsShabbos, Nov 25), and the listing dropped it, splitting Friday
+  // by Shacharis alone.
+  it('a weekdays-only week’s early Friday Mincha is shown', () => {
+    expect(onFriday([week({ parts: ['weekdays'], from: '2026-11-15', to: '2026-11-20' }, [{ id: 'a', tefillah: 'shacharis', on: ['2026-11-20'], time: '7:00 AM' }, { id: 'b', tefillah: 'mincha', on: ['2026-11-20'], time: '1:30 PM' }])])).toEqual(['kabbalas_shabbos 6:00pm', 'shacharis 7:00 AM', 'mincha 1:30 PM'])
+  })
+
   it('a week of both parts with no Friday Shacharis has none', () => {
     expect(onFriday([week({ parts: ['weekdays', 'shabbos'], from: '2026-11-15' }, [{ id: 'a', tefillah: 'kabbalas_shabbos', on: ['2026-11-20'], time: '4:30pm' }])])).toEqual(['kabbalas_shabbos 4:30pm'])
   })
