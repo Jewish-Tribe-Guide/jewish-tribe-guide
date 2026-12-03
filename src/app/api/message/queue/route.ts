@@ -1,6 +1,5 @@
 import { after } from 'next/server'
 import { reportServerError } from '@/lib/serverError'
-import { getAdminClient } from '@/lib/supabase/admin'
 import { enforceRateLimit, clientIp, photoReaderSpend } from '@/lib/rateLimit'
 import { isHoneypotTripped } from '@/lib/honeypot'
 import { verifyTurnstile } from '@/lib/turnstile'
@@ -10,6 +9,7 @@ import { normalizeEmail } from '@/lib/activity'
 import { UUID } from '@/lib/itemMarkRoutes'
 import { createSentMessage } from '@/lib/sentMessageStore'
 import { readAndFile } from '@/lib/messageFiling'
+import { keepMessageFile, MESSAGE_FILE_MAX_BYTES as MAX_BYTES, MESSAGE_FILE_TYPES as FILE_TYPES } from '@/lib/messageFiles'
 
 // POST /api/message/queue   multipart: text, file (up to 3), listingId?, email?, turnstileToken, company
 // The "+ Add" box's Send for a post or a photo (Nov 27, board S1b): kept
@@ -26,10 +26,7 @@ import { readAndFile } from '@/lib/messageFiling'
 // The read after Send runs in after(), inside this function's time.
 export const maxDuration = 300
 
-const MAX_BYTES = 5 * 1024 * 1024
 const MAX_FILES = 3
-const FILE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf'])
-const BUCKET = 'site-assets'
 
 export async function POST(request: Request) {
   const limited = await enforceRateLimit(request, 'message-read', { limit: 6, windowSec: 300 })
@@ -62,13 +59,7 @@ export async function POST(request: Request) {
   try {
     // Kept, so the read has them and the admin sees them beside the change.
     const photoUrls: string[] = []
-    for (const f of files) {
-      const path = `message-source/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${f.type.split('/')[1]}`
-      const storage = getAdminClient().storage.from(BUCKET)
-      const { error } = await storage.upload(path, await f.arrayBuffer(), { contentType: f.type, upsert: false })
-      if (error) throw new Error(`could not keep the photo: ${error.message}`)
-      photoUrls.push(storage.getPublicUrl(path).data.publicUrl)
-    }
+    for (const f of files) photoUrls.push(await keepMessageFile(await f.arrayBuffer(), f.type))
     const sent = await createSentMessage(community.slug, { text, photoUrls, email: normalizeEmail(field('email')), listingId: UUID.test(field('listingId')) ? field('listingId') : null })
     after(() => readAndFile(community, sent, { apiKey }))
     return Response.json({ ok: true, id: sent.id })

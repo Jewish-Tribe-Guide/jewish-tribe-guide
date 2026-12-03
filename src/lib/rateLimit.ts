@@ -113,6 +113,22 @@ export async function rateLimit(
   return memoryDecision(key, limit, windowSec)
 }
 
+/** A limit on something that isn't a visitor's request: a WhatsApp
+ *  number's forwards (Meta's servers make every request, so the address
+ *  says nothing). Same limiter, the caller's key. */
+export async function limitFor(name: string, key: string, opts: { limit: number; windowSec: number }): Promise<Decision> {
+  const k = `${name}:${key}`
+  if (redis) {
+    try {
+      const res = await upstashLimiter(opts.limit, opts.windowSec).limit(k)
+      return res.success ? { ok: true } : { ok: false, retryAfter: Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) }
+    } catch (err) {
+      console.error('[rateLimit] Upstash error, falling back to memory:', err)
+    }
+  } else if (live()) reportMissingUpstash()
+  return memoryDecision(k, opts.limit, opts.windowSec)
+}
+
 // Convenience: returns a 429 Response when blocked, or null when allowed.
 export async function enforceRateLimit(
   request: Request,

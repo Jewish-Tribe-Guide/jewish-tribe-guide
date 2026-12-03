@@ -24,6 +24,22 @@ describe('SentPosts', () => {
     expect(api.post).toHaveBeenCalledWith('/api/admin/sent-posts', { id: ID }, expect.any(String))
   })
 
+  it('marks a WhatsApp post, and its Block, once confirmed, blocks and takes it off; a box post has no Block', async () => {
+    const api = apiWith([{ ...post, whatsapp: true }, { ...post, id: 'box1' }])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    render(<SentPosts api={api} />)
+    const [wa, box] = await screen.findAllByTestId('sent-post')
+    expect(wa).toHaveTextContent('On WhatsApp')
+    expect(box).not.toHaveTextContent('On WhatsApp')
+    expect(screen.getAllByRole('button', { name: 'Block' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }))
+    expect(api.post).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }))
+    await waitFor(() => expect(screen.getAllByTestId('sent-post')).toHaveLength(1))
+    expect(api.post).toHaveBeenCalledWith('/api/admin/sent-posts', { id: ID, block: true }, expect.any(String))
+    confirm.mockRestore()
+  })
+
   it('shows nothing when there are none, or they can’t be loaded', async () => {
     const api = apiWith([])
     render(<SentPosts api={api} />)

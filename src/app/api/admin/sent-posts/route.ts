@@ -2,7 +2,7 @@ import { after } from 'next/server'
 import { reportServerError } from '@/lib/serverError'
 import { adminRead } from '@/lib/adminRoute'
 import { UUID } from '@/lib/itemMarkRoutes'
-import { listLeftForAdmin, listUnread, markDone } from '@/lib/sentMessageStore'
+import { blockSender, listLeftForAdmin, listUnread, markDone } from '@/lib/sentMessageStore'
 import { MAX_ATTEMPTS, readAndFile } from '@/lib/messageFiling'
 import { sendPostDoneEmail } from '@/lib/confirmationEmail'
 
@@ -13,9 +13,13 @@ import { sendPostDoneEmail } from '@/lib/confirmationEmail'
 //      Also tries again, after answering, any post whose read never
 //      finished (the read after Send died, or the AI was down): the queue
 //      loading is the retry, so no job of its own is needed.
-// POST /api/admin/sent-posts   body: { id }
+// POST /api/admin/sent-posts   body: { id, block? }
 //      Done: the admin dealt with it. Nothing on the site changes; the
 //      visitor, if they left an email, hears it's on the site (tracker 103).
+//      With block, on a post forwarded to the WhatsApp number: Done, and
+//      what that number sends isn't kept any more (Dec 3,
+//      docs/forwarding-number.md). The number itself never leaves the
+//      server.
 
 // The retries run in after(), inside this function's time.
 export const maxDuration = 300
@@ -36,7 +40,7 @@ export const GET = adminRead(async (_request: Request, { community }) => {
         }
       })
     }
-    return Response.json({ ok: true, posts: posts.map((p) => ({ id: p.id, text: p.text, photoUrls: p.photoUrls, left: p.left, createdAt: p.createdAt })) })
+    return Response.json({ ok: true, posts: posts.map((p) => ({ id: p.id, text: p.text, photoUrls: p.photoUrls, left: p.left, createdAt: p.createdAt, whatsapp: p.source === 'whatsapp' })) })
   } catch (err) {
     reportServerError('[admin/sent-posts] GET failed:', err)
     return Response.json({ ok: false, errors: ['Could not load the posts.'] }, { status: 502 })
@@ -44,10 +48,11 @@ export const GET = adminRead(async (_request: Request, { community }) => {
 })
 
 export const POST = adminRead(async (request: Request, { community }) => {
-  const body = (await request.json().catch(() => null)) as { id?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { id?: unknown; block?: unknown } | null
   if (typeof body?.id !== 'string' || !UUID.test(body.id)) return Response.json({ ok: false, errors: ['Which post?'] }, { status: 400 })
   try {
     const post = await markDone(community.slug, body.id)
+    if (body.block === true && post?.source === 'whatsapp' && post.sender) await blockSender(community.slug, post.sender)
     if (post?.email) {
       after(() => sendPostDoneEmail(post).catch((err) => reportServerError('[admin/sent-posts] the visitor’s email failed:', err)))
     }
