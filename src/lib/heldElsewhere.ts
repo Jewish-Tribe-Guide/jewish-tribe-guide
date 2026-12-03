@@ -1,6 +1,6 @@
-import { TEFILLAH_LABELS } from './davening'
+import { sameMinyan, TEFILLAH_LABELS } from './davening'
 import { minutesOn, weekdayOf, type DayZmanim, type ReadRegularTime } from './scheduleUpdate'
-import { readSchedules, regularMinyanim, sameCrowd, schedulesKey } from './schedules'
+import { readSchedules, regularMinyanim, schedulesKey } from './schedules'
 
 // ── A minyan a shul's message says is held somewhere else ───────────────────
 // Mekor's newsletter lists "2:00pm Mincha at 1818 Market or Mikveh Israel":
@@ -59,9 +59,9 @@ export function hasMinyan(place: Place, key: string, t: ReadRegularTime, zmanim:
   if (t.date) {
     const weekday = weekdayOf(t.date)
     const that = [...regular.filter((m) => m.days.includes(weekday)), ...readSchedules(fields[schedulesKey(key)]).flatMap((s) => s.minyanim.filter((m) => m.on.includes(t.date!)))]
-    return that.some((m) => sameCrowd(t.tefillah, m.tefillah) && close(t, m, zmanim[t.date!]))
+    return that.some((m) => sameMinyan(t.tefillah, m.tefillah) && close(t, m, zmanim[t.date!]))
   }
-  return regular.some((m) => sameCrowd(t.tefillah, m.tefillah) && t.days.some((d) => m.days.includes(d)) && close(t, m))
+  return regular.some((m) => sameMinyan(t.tefillah, m.tefillah) && t.days.some((d) => m.days.includes(d)) && close(t, m))
 }
 
 /** "at 1818 Market", added to its note unless the note already says. */

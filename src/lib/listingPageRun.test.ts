@@ -495,8 +495,10 @@ describe('runListingPageWatch: a shul’s page of times', () => {
   })
 
   // Mekor Habracha's page gives both seasons; its winter Maariv is on the
-  // listing as winter's (Oct 19). And the AI names a minyan its own way.
-  it('files nothing for a time the listing already has that day, whatever season or name', async () => {
+  // listing as winter's (Oct 19). And the AI names a minyan its own way;
+  // a time it couldn't name ("other") is only another "other" (one
+  // sameMinyan, Dec 2), so it's new for an admin to see.
+  it('files nothing for a time the listing already has that day, whatever season or evening name', async () => {
     const listed = [
       minyan,
       { id: 'w', tefillah: 'maariv', days: ['sun'], time: '6:30pm', season: 'winter' },
@@ -522,7 +524,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     // The weekdays and Shabbos, each its own finding (timesParts.ts).
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ ok: true, filed: 2 })
     const notes = m.submitListingUpdate.mock.calls.map(([, , payload, note]) => [payload.source.part.part, note.split('\n\n')[1].split('\n')])
-    expect(notes).toEqual([['weekday', ['Changed: Mincha · Sun, 6:05 PM, was 6:15 PM', 'New: Maariv · Mon, 9 PM']], ['shabbos', ['Changed: Shacharis · Sat, 10 PM, was 10 AM']]])
+    expect(notes).toEqual([['weekday', ['Changed: Mincha · Sun, 6:05 PM, was 6:15 PM', 'New: Maariv · Mon, 9 PM']], ['shabbos', ['Changed: Shacharis · Sat, 10 PM, was 10 AM', 'New: Other · Sat, 10 AM']]])
   })
 
   // The user, Oct 21: "There are three possible shul times it's changing.
@@ -1421,77 +1423,45 @@ describe('both seasons on one page', () => {
     const u = keepUncovered(update([row({ status: 'gone', season: 'summer', rowId: 'a' }), row({ status: 'same', season: 'winter', rowId: 'b' })]))
     expect(u.rows.map((r) => r.status)).toEqual(['kept', 'same'])
   })
-
-  it('winter’s 7:00 PM on the listing isn’t summer’s', async () => {
-    const { dropListed } = await import('./shulPageRead')
-    const listing = [{ id: 'w', tefillah: 'mincha_maariv' as const, days: ['fri' as const], time: '7:00pm', season: 'winter' as const }]
-    expect(dropListed(update([row({ season: 'summer' })]), listing).rows).toHaveLength(1)
-    expect(dropListed(update([row({ season: 'winter' })]), listing).rows).toHaveLength(0)
-    expect(dropListed(update([row({})]), listing).rows).toHaveLength(0)
-  })
 })
 
 // The user, Oct 22, on Sons of Israel: its calendar gives this Saturday's
-// Shacharis at 9:00 AM, its Tefillot page "8:30", and the suggestion to
-// make 8:30 the usual time came back on every read. "Always go with the
-// page that has a date."
-describe('the page with a date wins', () => {
+// Shacharis at 9:00 AM, its Tefillot page "8:30". That was settled by
+// holding the usual time up against the date (yieldToDated). Changed Dec 2
+// (the shul rules review, step 2): a dated week is never compared with the
+// usual times (Nov 19). The 9:00 is that week's, the 8:30 the usual time,
+// each from the page that gives it.
+describe('usual times and a date stay apart', () => {
   const row = (x: Partial<TimesUpdate['rows'][number]>): TimesUpdate['rows'][number] => ({ id: 'r', day: 'sat', tefillah: 'shacharis', time: '8:30am', status: 'changed', was: '9:00AM', rowId: 'ms', ...x })
-  const update = (rows: TimesUpdate['rows']): TimesUpdate => ({ kind: 'schedule', complete: false, season: null, title: null, startsOn: null, from: null, to: null, rows, otherSeason: 0 })
-  const sat9 = { date: '2026-10-24', tefillah: 'shacharis' as const, time: '9:00AM' }
-  const TODAY = '2026-10-20'
-
-  it('a usual time a date gives otherwise is taken out; one it agrees with stays', async () => {
-    const { yieldToDated } = await import('./shulPageRead')
-    expect(yieldToDated(update([row({})]), [sat9], TODAY).rows).toEqual([])
-    expect(yieldToDated(update([row({ status: 'new', was: undefined })]), [sat9], TODAY).rows).toEqual([])
-    expect(yieldToDated(update([row({ time: '9:00 AM', status: 'new' })]), [sat9], TODAY).rows).toHaveLength(1)
-    // Taking off a time the date gives: kept.
-    expect(yieldToDated(update([row({ time: '9:00AM', status: 'gone' })]), [sat9], TODAY).rows.map((r) => r.status)).toEqual(['kept'])
-  })
-
-  it('holds a time only against its own weekday and tefillah, a date from today on, a clock time, all year', async () => {
-    const { yieldToDated } = await import('./shulPageRead')
-    const keeps = (x: Partial<TimesUpdate['rows'][number]>, dated: Parameters<typeof yieldToDated>[1] = [sat9], u: Partial<TimesUpdate> = {}) =>
-      expect(yieldToDated({ ...update([row(x)]), ...u }, dated, TODAY).rows).toHaveLength(1)
-    keeps({ day: 'sun' })
-    keeps({ tefillah: 'mincha' })
-    keeps({}, [{ ...sat9, date: '2026-10-17' }])
-    keeps({ time: '45 min before Sunset', anchor: 'sunset', offsetMinutes: -45 })
-    keeps({}, [{ ...sat9, time: '5 min before Havdalah', anchor: 'havdalah' }])
-    keeps({ season: 'summer' })
-    keeps({}, [sat9], { season: 'winter' })
-    keeps({}, [sat9], { kind: 'week' })
-  })
 
   const listingWith = (details: Record<string, unknown>) =>
     m.getResourceRowById.mockResolvedValue({ ...shul, details: { minyanim: [minyan, { id: 'ms', tefillah: 'shacharis', days: ['sat'], time: '9:00AM', notes: 'Main Sanctuary' }], ...details } })
   const week = { id: 'wk', kind: 'week', mode: 'replace', name: 'Times for Oct 18 – Oct 24', from: '2026-10-18', to: '2026-10-24', postedBy: 'website', minyanim: [{ id: 'x', on: ['2026-10-24'], tefillah: 'shacharis', time: '9:00AM' }] }
   const tefillot = { ...moved, rows: [...moved.rows, row({ quote: 'Shabbat Shacharit 8:30am' })] }
 
-  it('an undated page’s Shabbos time isn’t filed against the calendar’s week on the listing, and says why', async () => {
+  it('an undated page’s Shabbos time is filed beside the calendar’s week on the listing', async () => {
     listingWith({ minyanim_schedules: [week] })
     m.readShulWeek.mockResolvedValue({ update: tefillot, model: 'cheap' })
     const got = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW, full: true })
-    expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
-    expect(got.check?.differences.join('\n')).not.toContain('8:30')
-    expect(got.check?.note).toMatch(/the date wins/)
+    expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'shabbos'])
+    expect(got.check?.differences.join('\n')).toContain('8:30')
+    expect(got.check?.note ?? '').not.toMatch(/the date wins/)
   })
 
-  it('nor against a calendar’s week another page filed, still waiting', async () => {
+  it('and beside a calendar’s week another page filed, still waiting', async () => {
     listingWith({})
     m.pending = [{ id: 'p-week', payload: { details: { minyanim_schedules: [week] }, source: { readBy: 'ai', from: 'x', part: { part: 'week', field: 'minyanim', schedules: ['wk'] } } } }]
     m.readShulWeek.mockResolvedValue({ update: tefillot, model: 'cheap' })
     await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW, full: true })
-    expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
+    expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'shabbos'])
   })
 
-  it('nor against a date the same page gives', async () => {
+  it('and beside a date the same page gives', async () => {
     listingWith({})
     const dated: TimesUpdate = { ...moved, kind: 'week', from: '2026-10-18', to: '2026-10-24', rows: [{ id: 'd', day: '2026-10-24', tefillah: 'shacharis', time: '9:00AM', status: 'same', rowId: 'ms' }] }
     m.readShulWeek.mockResolvedValue({ update: tefillot, updates: [tefillot, dated], model: 'cheap' })
     await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW, full: true })
-    expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).not.toContain('shabbos')
+    expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toContain('shabbos')
   })
 
   it('with no date given, the usual time is filed as before', async () => {

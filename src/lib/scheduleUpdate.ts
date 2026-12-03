@@ -1,6 +1,6 @@
 import { DAY_KEYS, type DayKey } from './hours'
 import { addDays } from './isoDay'
-import { formatAnchorRule, parseTimeToMinutes, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
+import { formatAnchorRule, parseTimeToMinutes, sameMinyan, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
 import { dateText, saturdayOf, signUpGroup, weekKeepsHeading, type ScheduleDay, type ScheduleMinyan, type SpecialSchedule } from './schedules'
 import type { Season } from './season'
 import { isJoinLink } from './calendarFeed'
@@ -307,7 +307,34 @@ function rowFrom(m: Minyan, day: string, newId: () => string): Omit<UpdateRow, '
  * for a message that doesn't name one. `zmanim` are the covered dates'
  * (for a week's message), to match "6:12" with "at candle lighting".
  */
-export function compareTimes(
+export function compareTimes(current: readonly Minyan[], reading: RegularReading, opts: Parameters<typeof compareRaw>[2]): TimesUpdate {
+  return alreadyListed(compareRaw(current, reading, opts), current)
+}
+
+/** A usual time the listing already has, that day at that time, isn't
+ *  new, whatever the source calls it or whichever season the listing has
+ *  it in. Mekor's page gives both seasons and the reader compares one, so
+ *  its winter Maariv came back new all week (Oct 19); a page's "Kabbalat
+ *  Shabbat 6:00" is the listing's Friday Mincha/Maariv at 6:00, and that
+ *  minyan stays. Only usual times: a dated week is never compared with
+ *  them (Nov 19). */
+function alreadyListed(update: TimesUpdate, current: readonly Minyan[]): TimesUpdate {
+  if (update.kind === 'week') return update
+  const undated = (r: UpdateRow) => (DAY_KEYS as readonly string[]).includes(r.day)
+  const accounted = new Set(update.rows.filter((r) => r.rowId && (r.status === 'same' || r.status === 'changed')).map((r) => `${r.day} ${r.rowId}`))
+  const sameSeason = (m: Minyan, r: UpdateRow) => !r.season || !seasonOf(m) || seasonOf(m) === r.season
+  const stays = new Set<string>()
+  const rows = update.rows.filter((r) => {
+    if (r.status !== 'new' || !undated(r)) return true
+    const m = current.find((x) => x.days.includes(r.day as DayKey) && !accounted.has(`${r.day} ${x.id}`) && sameMinyan(x.tefillah, r.tefillah) && sameTime(x, r) && sameSeason(x, r))
+    if (!m) return true
+    stays.add(`${r.day} ${m.id}`)
+    return false
+  })
+  return { ...update, rows: rows.map((r) => (r.status === 'gone' && stays.has(`${r.day} ${r.rowId}`) ? { ...r, status: 'same' as const } : r)) }
+}
+
+function compareRaw(
   current: readonly Minyan[],
   reading: RegularReading,
   {
@@ -330,7 +357,7 @@ export function compareTimes(
   // its way (the user, Oct 21: "we really want to mimic the website").
   if (reading.kind === 'schedule' && !reading.season && reading.times.some((t) => seasonOf({ notes: t.notes }))) {
     const pass = (s: Season) =>
-      compareTimes(current, { ...reading, season: s, times: reading.times.filter((t) => (seasonOf({ notes: t.notes }) ?? s) === s) }, { season: s, zmanim, newId, parts }).rows
+      compareRaw(current, { ...reading, season: s, times: reading.times.filter((t) => (seasonOf({ notes: t.notes }) ?? s) === s) }, { season: s, zmanim, newId, parts }).rows
     const summer = pass('summer')
     const winter = pass('winter')
     const inWinter = new Set(winter.map(rowKey))
@@ -517,11 +544,6 @@ export function mergeSchedule(
   return existing.map((s, j) => (j === i ? merged : s))
 }
 
-const EVENING: readonly Tefillah[] = ['mincha', 'maariv', 'mincha_maariv', 'kabbalas_shabbos']
-
-/** One minyan, whatever a read calls it: Friday's "Mincha / Kabbalat
- *  Shabbat" is the listing's Mincha/Maariv, and "other" is anything. */
-const sameName = (a: Tefillah, b: Tefillah) => a === b || a === 'other' || b === 'other' || (EVENING.includes(a) && EVENING.includes(b))
 
 /** Whether two weeks start in the same one of the guide's weeks, Sunday to
  *  Shabbos. Mekor heads every Shabbos "Shabbat Schedule", and its Oct 30
@@ -583,7 +605,7 @@ export function mergeReadWeek(existing: readonly SpecialSchedule[], incoming: Sp
     return on.length ? [{ ...m, on }] : []
   })
   const was = (m: ScheduleMinyan) =>
-    old.minyanim.find((o) => o.on.includes(m.on[0]) && sameName(o.tefillah, m.tefillah) && sameTime(o, m) && (!m.notes || m.notes === o.notes))
+    old.minyanim.find((o) => o.on.includes(m.on[0]) && sameMinyan(o.tefillah, m.tefillah) && sameTime(o, m) && (!m.notes || m.notes === o.notes))
   const settled = minyanim.map((m) => {
     const o = m.on.length === 1 ? was(m) : undefined
     return o ? { ...o, id: m.id, on: m.on } : m

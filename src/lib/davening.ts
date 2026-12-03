@@ -307,6 +307,18 @@ export function fridayIsShabbos({ tefillah, time, anchor }: { tefillah?: Tefilla
   return parseTimeToMinutes(time) >= FRIDAY_SHABBOS_FROM
 }
 
+const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos']
+const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
+
+/** One minyan, whatever a source calls it: Friday's "Mincha / Kabbalat
+ *  Shabbat" is the listing's Mincha/Maariv, and a "Mincha followed by
+ *  Maariv" the usual Maariv's crowd. Mincha alone isn't Maariv alone, and
+ *  a time the AI couldn't name ("other") is only another "other". The one
+ *  place this is decided (usualApart.test.ts). */
+export function sameMinyan(a: Tefillah, b: Tefillah): boolean {
+  return a === b || ((COMBINED.includes(a) || COMBINED.includes(b)) && EVENING.includes(a) && EVENING.includes(b))
+}
+
 /** Whether a time on this day of the week is Shabbos's: Saturday, or
  *  Friday by fridayIsShabbos. */
 export function isShabbosDay(day: string, t: { tefillah?: Tefillah; time?: string; anchor?: ZmanAnchor }): boolean {

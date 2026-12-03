@@ -1,4 +1,4 @@
-import { fridayIsShabbos, parseTimeToMinutes, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
+import { fridayIsShabbos, parseTimeToMinutes, sameMinyan, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
 
 export { fridayIsShabbos }
 import { datesBetween, sameTime, weekdayOf, type DayZmanim, type RegularReading } from './scheduleUpdate'
@@ -121,14 +121,6 @@ export function pick<T extends Source>(sources: readonly T[]): T | null {
   return [...sources].sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || b.at.localeCompare(a.at))[0] ?? null
 }
 
-const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos']
-const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
-
-/** The same minyan, however it's named: Friday night's "Mincha, Kabbalas
- *  Shabbos & Maariv" is one minyan, but a weekday's Mincha isn't its Maariv. */
-function sameName(a: Tefillah, b: Tefillah): boolean {
-  return a === b || ((COMBINED.includes(a) || COMBINED.includes(b)) && EVENING.includes(a) && EVENING.includes(b))
-}
 
 /** Words that say nothing a note needs: joiners, "only", and the
  *  tefillah's own name ("Shacharit & Torah Study"). */
@@ -160,7 +152,7 @@ function sameWeek(held: readonly DatedTime[], read: readonly DatedTime[], zmanim
   if (held.length !== read.length) return false
   const left = [...held]
   return read.every((t) => {
-    const i = left.findIndex((h) => h.date === t.date && sameName(h.tefillah, t.tefillah) && sameTime(h, t, zmanim[t.date]) && sameNote(h.notes, t.notes))
+    const i = left.findIndex((h) => h.date === t.date && sameMinyan(h.tefillah, t.tefillah) && sameTime(h, t, zmanim[t.date]) && sameNote(h.notes, t.notes))
     if (i < 0) return false
     left.splice(i, 1)
     return true
@@ -207,7 +199,7 @@ function isWhole(p: InPart, heldWeek: boolean): boolean {
   return p.read.source.kind === 'calendar' && !!p.read.lastPosted && p.read.lastPosted > p.dates.at(-1)!
 }
 
-const cancels = (c: Cancellation, t: DatedTime) => c.date === t.date && (!c.tefillah || sameName(c.tefillah, t.tefillah))
+const cancels = (c: Cancellation, t: DatedTime) => c.date === t.date && (!c.tefillah || sameMinyan(c.tefillah, t.tefillah))
 
 /** What a short source's days have against the usual times: what matches,
  *  what's extra or at another time, and the usual minyanim it leaves out
@@ -219,7 +211,7 @@ function againstUsual(p: InPart, part: Part, ctx: WeekContext) {
   const extra: DatedTime[] = []
   const different: { read: DatedTime; usual: Minyan }[] = []
   for (const t of p.times) {
-    const named = usualOn(t.date).filter((m) => sameName(m.tefillah, t.tefillah) && !accounted.has(key(t.date, m)))
+    const named = usualOn(t.date).filter((m) => sameMinyan(m.tefillah, t.tefillah) && !accounted.has(key(t.date, m)))
     const hit = named.find((m) => sameTime(m, t, ctx.zmanim[t.date])) ?? named[0]
     if (!hit) {
       extra.push(t)
@@ -240,7 +232,7 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
   const onlyUsual = (p: InPart) => {
     const { extra, different, missing } = againstUsual(p, part, ctx)
     if (extra.length || different.length || missing.length) return false
-    return p.times.every((t) => ctx.usual.some((m) => m.days.includes(weekdayOf(t.date)) && sameName(m.tefillah, t.tefillah) && sameTime(m, t, ctx.zmanim[t.date]) && sameNote(m.notes, t.notes)))
+    return p.times.every((t) => ctx.usual.some((m) => m.days.includes(weekdayOf(t.date)) && sameMinyan(m.tefillah, t.tefillah) && sameTime(m, t, ctx.zmanim[t.date]) && sameNote(m.notes, t.notes)))
   }
   // Of the whole sources, the pick; but if another of its rank gives the
   // week we hold, nothing. Kol Tzedek's homepage and calendar page carry
@@ -275,7 +267,7 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
   // What our week already has isn't news: Lower Merion's homepage, read
   // on a Tuesday, listed Thanksgiving's times and Friday's Kabbalas
   // Shabbos, all in the week we held, as "Not usual" (Nov 24).
-  const ours = (t: DatedTime) => !!held?.times.some((h) => h.date === t.date && sameName(h.tefillah, t.tefillah) && sameTime(h, t, ctx.zmanim[t.date]))
+  const ours = (t: DatedTime) => !!held?.times.some((h) => h.date === t.date && sameMinyan(h.tefillah, t.tefillah) && sameTime(h, t, ctx.zmanim[t.date]))
   const extra = against.extra.filter((t) => !ours(t))
   const different = against.different.filter((d) => !ours(d.read))
   const missing = against.missing.filter((x) => !held?.times.some((h) => h.date === x.date))

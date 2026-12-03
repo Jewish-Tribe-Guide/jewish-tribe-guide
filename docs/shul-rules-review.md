@@ -12,7 +12,8 @@ The old path is, and most of the special cases live there.
 The bar (Nov 23): behaviour that's predictable on a website the watch has
 never seen, even if it catches a little less.
 
-Step 1 is built (Dec 2). Steps 2–5 wait on the user's OK.
+Steps 1 and 2 are built (Dec 2–3). The user OK'd 3–5 to run straight
+through (Dec 2).
 
 ## The two paths today
 
@@ -105,6 +106,12 @@ exact tefillah. So whether "Mincha / Kabbalat Shabbat" matches a listed
 Mincha/Maariv depends on the path. One function in `davening.ts`, used by
 all of them, goes with step 2.
 
+**Built Dec 3.** `sameMinyan` in `davening.ts`: the same tefillah, or two
+evening ones where one is Mincha/Maariv or Kabbalas Shabbos. Mincha alone
+isn't Maariv alone, and "other" is only "other" (the old path's copies
+let it match anything, so an unnamed 10 AM matched a listed Shacharis; it
+now comes to an admin as new). Every copy and `sameCrowd` are gone.
+
 ## The order
 
 Each step is small, has its own tests shown red against the old code, and
@@ -112,9 +119,12 @@ is pushed before the next.
 
 1. **One Friday rule.** Built Dec 2. `fridayIsShabbos` in one place,
    used by every split. Fixes the bug.
-2. **Usual and dated stay apart.** Delete `yieldToDated` and
-   `dropListed`'s week half; move its listing half into `compareTimes`;
-   one "same minyan" function.
+2. **Usual and dated stay apart.** Built Dec 3. `yieldToDated` and
+   `dropListed` are gone, and the "date wins" note with them. A usual
+   time the listing already has (another season's, or named another
+   way) is dropped inside `compareTimes` (`alreadyListed`), so the paste
+   box gets it too, and the listed minyan it matched stays rather than
+   coming off. One `sameMinyan`.
 3. **One page per usual part.** For each usual part (weekday, Shabbos),
    the shul's page that gives the most of it speaks for it, a home page
    last. It speaks for the whole part: a minyan it doesn't list is

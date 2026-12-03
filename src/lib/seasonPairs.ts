@@ -1,6 +1,5 @@
-import { parseTimeToMinutes, type Minyan } from './davening'
+import { parseTimeToMinutes, sameMinyan, type Minyan } from './davening'
 import { isOutOfSeason, type Season } from './season'
-import { sameCrowd } from './schedules'
 import { resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 
 // ── Summer and winter by the zman, not the clock change ─────────────────────
@@ -21,7 +20,7 @@ type Row = Pick<Minyan, 'tefillah' | 'days' | 'time' | 'season' | 'anchor' | 'of
  *  for its season ("instead of", weekTable.ts). */
 export function seasonPartner<R extends Row>(row: R, all: readonly R[]): R | null {
   if (!row.season) return null
-  return all.find((m) => m !== row && m.season && m.season !== row.season && !m.anchor !== !row.anchor && sameCrowd(m.tefillah, row.tefillah) && m.days.some((d) => row.days.includes(d))) ?? null
+  return all.find((m) => m !== row && m.season && m.season !== row.season && !m.anchor !== !row.anchor && sameMinyan(m.tefillah, row.tefillah) && m.days.some((d) => row.days.includes(d))) ?? null
 }
 
 /** The season a one-season minyan is judged by: its pair's

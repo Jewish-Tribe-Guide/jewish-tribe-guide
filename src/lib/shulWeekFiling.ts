@@ -1,4 +1,4 @@
-import { TEFILLAH_LABELS, type Minyan, type Tefillah } from './davening'
+import { sameMinyan, TEFILLAH_LABELS, type Minyan, type Tefillah } from './davening'
 import { scheduleDayDates, weekdayOf } from './scheduleUpdate'
 import { dateText, type ScheduleMinyan, type SpecialSchedule } from './schedules'
 import { partDates, partOf, PARTS, type DatedTime, type Finding, type HeldWeek, type Part, type SourceRead, type WeekContext } from './shulTimes'
@@ -86,9 +86,6 @@ function usualOn(usual: readonly Minyan[], date: string, part: Part): Minyan[] {
   return usual.filter((m) => m.days.includes(weekdayOf(date)) && partOf({ date, tefillah: m.tefillah, time: m.time, anchor: m.anchor }) === part)
 }
 
-const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos']
-const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
-const sameName = (a: Tefillah, b: Tefillah) => a === b || ((COMBINED.includes(a) || COMBINED.includes(b)) && EVENING.includes(a) && EVENING.includes(b))
 
 /** The week a finding puts on the listing, for its part: its days, and
  *  every minyan on them, so it is whole over them. A usual minyan kept in
@@ -106,13 +103,13 @@ export function findingWeek(f: Extract<Finding, { do: 'take' | 'ask' }>, ctx: Pi
   if (f.do === 'take') return { from: days[0], to: days.at(-1)!, times: f.times }
   const shown = days.filter((d) => d >= f.from.shows.from && d <= f.from.shows.to)
   const cancelled = (f.from.cancelled ?? []).filter((c) => shown.includes(c.date))
-  const off = (t: { date: string; tefillah: Tefillah }) => cancelled.some((c) => c.date === t.date && (!c.tefillah || sameName(c.tefillah, t.tefillah)))
+  const off = (t: { date: string; tefillah: Tefillah }) => cancelled.some((c) => c.date === t.date && (!c.tefillah || sameMinyan(c.tefillah, t.tefillah)))
   const read = f.from.times.filter((t) => shown.includes(t.date) && partOf(t) === f.part && t.tefillah !== 'other' && !off(t))
   const kept =
     f.from.shape === 'highlight'
       ? shown.flatMap((date) =>
           usualOn(ctx.usual, date, f.part)
-            .filter((m) => !read.some((t) => t.date === date && sameName(t.tefillah, m.tefillah)) && !off({ date, tefillah: m.tefillah }))
+            .filter((m) => !read.some((t) => t.date === date && sameMinyan(t.tefillah, m.tefillah)) && !off({ date, tefillah: m.tefillah }))
             .map((m) => ({
               date,
               tefillah: m.tefillah,
