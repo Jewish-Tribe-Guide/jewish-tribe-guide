@@ -34,7 +34,8 @@ p75 is measured over real visitors, not on a developer's laptop.
   `src/app/layout.tsx`) reports LCP, INP and CLS from the live site. Read it
   before and after anything that changes what a page loads.
 - **Every week, by email (Nov 24)**: Sentry measures the same web vitals
-  (its browser pageload and interaction spans) and every admin request's
+  (its `ui.webvital.*` and interaction spans; since Dec 2, LCP and CLS come
+  from their own spans, as the page load no longer carries them) and every admin request's
   duration, sampled at 10%. On Sundays the nightly email's run sends the
   site owners (`SUPERADMIN_EMAILS`) the last 7 days' p75 against each target
   above, and the slowest admin requests (`src/lib/speedReport.ts`). A

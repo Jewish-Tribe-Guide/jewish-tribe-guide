@@ -51,7 +51,11 @@ const ADMIN = 'is_transaction:true transaction:"* /api/admin/*"'
 
 /** The Sentry queries, by what they measure (spans dataset, last 7 days). */
 export const SPEED_QUERIES = {
-  pageload: { fields: ['p75(measurements.lcp)', 'p75(measurements.cls)'], query: 'is_transaction:true span.op:pageload' },
+  // Sentry's SDK sends each web vital as a span of its own; the page load
+  // itself no longer carries them (Dec 2: the email said "no data" for a
+  // week of 420 LCP and 410 CLS readings).
+  lcp: { fields: ['p75(measurements.lcp)'], query: 'span.op:ui.webvital.lcp' },
+  cls: { fields: ['p75(measurements.cls)'], query: 'span.op:ui.webvital.cls' },
   interaction: { fields: ['p75(measurements.inp)'], query: 'span.op:ui.interaction.*' },
   adminRead: { fields: ['p75(span.duration)'], query: `${ADMIN} transaction:"GET *"` },
   adminSave: { fields: ['p75(span.duration)'], query: `${ADMIN} !transaction:"GET *"` },
@@ -66,8 +70,9 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 export async function readWeekSpeed(get: Get): Promise<WeekSpeed> {
   const ask = (q: { fields: readonly string[]; query: string }, extra: [string, string][] = []) =>
     get(new URLSearchParams([...q.fields.map((f) => ['field', f] as [string, string]), ['query', q.query], ['dataset', 'spans'], ['statsPeriod', '7d'], ...extra]))
-  const [page, tap, read, save, routes] = await Promise.all([
-    ask(SPEED_QUERIES.pageload),
+  const [lcp, cls, tap, read, save, routes] = await Promise.all([
+    ask(SPEED_QUERIES.lcp),
+    ask(SPEED_QUERIES.cls),
     ask(SPEED_QUERIES.interaction),
     ask(SPEED_QUERIES.adminRead),
     ask(SPEED_QUERIES.adminSave),
@@ -75,8 +80,8 @@ export async function readWeekSpeed(get: Get): Promise<WeekSpeed> {
   ])
   const one = (r: { data?: Record<string, unknown>[] }, f: string) => num(r.data?.[0]?.[f])
   return {
-    lcp: one(page, 'p75(measurements.lcp)'),
-    cls: one(page, 'p75(measurements.cls)'),
+    lcp: one(lcp, 'p75(measurements.lcp)'),
+    cls: one(cls, 'p75(measurements.cls)'),
     inp: one(tap, 'p75(measurements.inp)'),
     adminRead: one(read, 'p75(span.duration)'),
     adminSave: one(save, 'p75(span.duration)'),
