@@ -301,7 +301,9 @@ Each is tested, committed and pushed before the next.
 6. **Switch the nightly run and the newsletter to it**, and change what
    the site shows. Delete the old pieces in the same PR. Nightly run
    switched Nov 19 ("The switch", below); the newsletter's run switched
-   Dec 3 (item 82, step 4, `docs/shul-rules-review.md`).
+   Dec 3 (item 82, step 4, `docs/shul-rules-review.md`), and "+ Add",
+   forwarded posts, the paste box and Add a minyan the same day (step 5),
+   with the old week code deleted.
 7. **Data on live.** Weeks already stored were built under the old rules,
    some with usual times copied in. They're dated, so most pass within a
    week or two. Anything left after that is a live data change, shown to

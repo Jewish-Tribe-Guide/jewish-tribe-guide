@@ -1,4 +1,4 @@
-import { fridayIsShabbos, parseTimeToMinutes, sameMinyan, type Minyan, type Tefillah, type ZmanAnchor } from './davening'
+import { fridayIsShabbos, parseTimeToMinutes, sameMinyan, type Minyan, type MinyanSignUp, type Tefillah, type ZmanAnchor } from './davening'
 
 export { fridayIsShabbos }
 import { datesBetween, sameTime, weekdayOf, type DayZmanim, type RegularReading } from './scheduleUpdate'
@@ -39,7 +39,7 @@ const RANK: readonly SourceKind[] = ['newsletter', 'calendar', 'schedule', 'page
  *  (a homepage box, "This Shabbat"), or an event (a talk, a party). */
 export type Shape = 'schedule' | 'highlight' | 'event'
 
-export type DatedTime = { date: string; tefillah: Tefillah; time: string; anchor?: ZmanAnchor; offsetMinutes?: number; notes?: string; quote?: string; joinLink?: string }
+export type DatedTime = { date: string; tefillah: Tefillah; time: string; anchor?: ZmanAnchor; offsetMinutes?: number; notes?: string; quote?: string; signUp?: MinyanSignUp; joinLink?: string }
 
 /** A cancellation in words ("No Shabbat Services!"), for a date, or one
  *  tefillah on it. */
@@ -350,6 +350,7 @@ export function fromReading(
       ...(t.anchor ? { anchor: t.anchor } : {}),
       ...(t.offsetMinutes != null ? { offsetMinutes: t.offsetMinutes } : {}),
       ...(t.notes ? { notes: t.notes } : {}),
+      ...(t.signUp ? { signUp: t.signUpLink ? { link: t.signUpLink } : {} } : {}),
       ...(t.joinLink ? { joinLink: t.joinLink } : {}),
       quote: t.quote,
     }))

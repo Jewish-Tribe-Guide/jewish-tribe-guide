@@ -12,7 +12,7 @@ const m = vi.hoisted(() => ({
   listApprovedResources: vi.fn(),
   listCategories: vi.fn(),
   readMessage: vi.fn(),
-  readShulWeek: vi.fn(),
+  readShulUpdate: vi.fn(),
   findMenu: vi.fn(),
   readMenu: vi.fn(),
   upload: vi.fn(),
@@ -38,7 +38,7 @@ vi.mock('@/lib/communityStore', () => ({
 }))
 vi.mock('@/lib/resourceStore', () => ({ listApprovedResources: m.listApprovedResources }))
 vi.mock('@/lib/categoryStore', () => ({ listCategories: m.listCategories }))
-vi.mock('@/lib/shulWeekReading', () => ({ readShulWeek: m.readShulWeek }))
+vi.mock('@/lib/shulWeekReading', () => ({ readShulUpdate: m.readShulUpdate }))
 vi.mock('@/lib/menuReader', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/menuReader')>()),
   findMenu: m.findMenu,
@@ -264,9 +264,9 @@ describe('POST /api/message/read — the reading', () => {
 
   it('reads a shul’s times with the week reader, from the pasted text', async () => {
     reads({ proposals: [{ kind: 'times', listingId: MEKOR, quote: 'Mincha 6:15', checked: true }] })
-    m.readShulWeek.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
+    m.readShulUpdate.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
     const body = await (await POST(req({ text: 'Mekor this week: Mincha 6:15' }))).json()
-    expect(m.readShulWeek).toHaveBeenCalledWith(expect.objectContaining({ id: MEKOR }), 'minyanim', { text: 'Mekor this week: Mincha 6:15' }, 'test-key', { where: expect.objectContaining({ timezone: 'America/New_York' }) })
+    expect(m.readShulUpdate).toHaveBeenCalledWith(expect.objectContaining({ id: MEKOR }), 'minyanim', { text: 'Mekor this week: Mincha 6:15' }, 'test-key', { where: expect.objectContaining({ timezone: 'America/New_York' }) })
     expect(body.proposals[0]).toMatchObject({ kind: 'times', listing: { name: 'Mekor Habracha' }, update: { kind: 'week' } })
   })
 
@@ -274,7 +274,7 @@ describe('POST /api/message/read — the reading', () => {
   // with the second read it took (the week reader) counted.
   it('keeps how long the read took, after answering, and nothing of the post', async () => {
     reads({ proposals: [{ kind: 'times', listingId: MEKOR, quote: 'Mincha 6:15', checked: true }] })
-    m.readShulWeek.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
+    m.readShulUpdate.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
     await POST(req({ text: 'Mekor this week: Mincha 6:15' }))
     expect(m.saveMessageReadTime).not.toHaveBeenCalled()
     expect(m.afterCallbacks).toHaveLength(1)
@@ -294,21 +294,21 @@ describe('POST /api/message/read — the reading', () => {
 
   it('keeps the photos for the admin, and reads times from a photo when that’s all there is', async () => {
     reads({ proposals: [{ kind: 'times', listingId: MEKOR, quote: 'photo', checked: false }] })
-    m.readShulWeek.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
+    m.readShulUpdate.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
     const body = await (await POST(req({ file: photo() }))).json()
     expect(m.readMessage.mock.calls[0][0].images).toEqual([{ mime: 'image/webp', b64: 'AQID' }])
-    expect(m.readShulWeek.mock.calls[0][2]).toEqual({ image: 'AQID', mime: 'image/webp' })
+    expect(m.readShulUpdate.mock.calls[0][2]).toEqual({ image: 'AQID', mime: 'image/webp' })
     expect(body.photoUrls).toEqual([expect.stringMatching(/site-assets\/message-source\/\d+-\w+\.webp$/)])
   })
 
   // Oct 6: a shul's schedule often comes as a PDF flyer.
   it('reads a shul’s times from a PDF, and keeps it for the admin as one', async () => {
     reads({ proposals: [{ kind: 'times', listingId: MEKOR, quote: 'flyer', checked: false }] })
-    m.readShulWeek.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
+    m.readShulUpdate.mockResolvedValue({ update: { kind: 'week', days: [] }, model: 'm' })
     const res = await POST(req({ file: photo('application/pdf') }))
     expect(res.status).toBe(200)
     expect(m.readMessage.mock.calls[0][0].images).toEqual([{ mime: 'application/pdf', b64: 'AQID' }])
-    expect(m.readShulWeek.mock.calls[0][2]).toEqual({ pdf: 'AQID' })
+    expect(m.readShulUpdate.mock.calls[0][2]).toEqual({ pdf: 'AQID' })
     expect((await res.json()).photoUrls).toEqual([expect.stringMatching(/message-source\/\d+-\w+\.pdf$/)])
   })
 

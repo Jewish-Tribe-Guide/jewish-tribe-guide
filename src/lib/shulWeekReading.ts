@@ -19,58 +19,8 @@ function datesFrom(today: string, n: number): string[] {
  *  config's for every community. */
 export type CommunityPlace = Pick<Community, 'timezone' | 'mapCenter'>
 
-/** "Update their times" (agreed Oct 1), the reading half: a shul's times
- *  read from what was sent, then compared with what the listing has, day by
- *  day, over the next three weeks (scheduleUpdate.ts). Shared by the shul
- *  card's own paste box and the "+ Add" box's reader.
- *
- *  `week`: one week of the shul's calendar (calendarFeed.ts), read as that
- *  week's times whatever the AI calls it, dated, each date only, and every
- *  minyan those days: a calendar is the shul's whole week (the user, Oct
- *  20: "if we have the schedule for the week then it's not usual times").
- *
- *  `others`: the guide's listings, asked for only when a time was read as
- *  held somewhere else, so one another shul already has is left out
- *  (heldElsewhere.ts); `elsewhere` says which, for the admin. */
-export async function readShulWeek(
-  listing: DirectoryResource,
-  minyanimKey: string,
-  source: ScheduleSource,
-  apiKey: string,
-  { where, sentAt, week, others }: { where: CommunityPlace; sentAt?: number; week?: { from: string; to: string }; others?: () => Promise<readonly DirectoryResource[]> },
-) {
-  const { timezone } = where
-  const now = Date.now()
-  const dayOf = (ms: number) => dayInTimezone(timezone, ms)
-  const today = dayOf(now)
-  // A message sent days ago (a newsletter): its days start when it was sent,
-  // at most two weeks back, so its "this Shabbos" lands where it meant.
-  const sentOn = sentAt && Number.isFinite(sentAt) ? dayOf(Math.max(sentAt, now - 14 * 86_400_000)) : undefined
-  const first = sentOn && sentOn < today ? sentOn : today
-  const dates = week
-    ? datesFrom(week.from, 1 + Math.round((Date.parse(`${week.to}T12:00:00Z`) - Date.parse(`${week.from}T12:00:00Z`)) / 86_400_000))
-    : datesFrom(first, 21 + Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${first}T12:00:00Z`)) / 86_400_000))
-  const coords = listing.geo ?? where.mapCenter
-  const ahead = await fetchDatesInfo({ latitude: coords.lat, longitude: coords.lng, timezone }, dates[0], dates.at(-1)!)
-  const days = { today, ...(!week && first < today ? { sentOn: first } : {}), days: dates.map((date) => ({ date, names: ahead.names[date] ?? [] })) }
-  const raw = await readRegular(source, days, listing.name, { apiKey })
-  const { times, left } = await leaveOutHeldElsewhere(raw.times, { shulId: listing.id, key: minyanimKey, zmanim: ahead.zmanim, others })
-  const read = { ...raw, times }
-  // "This week", given by weekday: the guide's week, Sunday to Shabbos,
-  // the next once Shabbos is over, as Edit listing's (thisWeekEdit.ts).
-  const shabbosOver = first === today && weekdayOf(today) === 'sat' && localMinutes(now, timezone) >= (ahead.zmanim[today]?.havdalah ?? Infinity)
-  const reading = week ? asCalendarWeek(read, week) : weekdaysOnGuideWeek(read, editWeek(first, shabbosOver), 'text' in source ? source.text : undefined)
-  const compare = (r: RegularReading) => compareTimes(regularMinyanim(listing[minyanimKey]), r, { season: currentSeason(now, timezone), zmanim: ahead.zmanim })
-  const update = compare(reading)
-  // A website page's: its usual times, then each week it gives dates for,
-  // as that week's schedule (datedAsWeeks).
-  const { usual, weeks } = datedAsWeeks(reading)
-  return { update, updates: [...(usual ? [usual] : []), ...weeks].map(compare), model: read.model, elsewhere: left }
-}
-
-/** A shul's newsletter, read for the new path (shulTimes.ts): the same
- *  reading as readShulWeek's, from the day it was sent, with what the
- *  source is (`describe`: its shape, heading and what it cancels), and
+/** A shul's newsletter, or what a person sent, read for the new path
+ *  (shulTimes.ts): read from the day it was sent, with what the source is (`describe`: its shape, heading and what it cancels), and
  *  left as read rather than compared with the usual times. `week`: the
  *  guide's week it was sent for, Sunday to Shabbos, the next once Shabbos
  *  is over; its times by weekday are on it. */
@@ -101,31 +51,23 @@ export async function readShulText(
   return { reading, week, today, zmanim: ahead.zmanim, elsewhere: left, model: raw.model }
 }
 
-/** A page's times as the website gives them (the user, Oct 21, on Mikveh
- *  Israel's "Shabbat Lekh Lekha · Fri Oct 23 · 6:00 PM": "If we have
- *  specific dates then it should all go on this week"): its usual times,
- *  and what it gives for particular dates as the schedule for their week,
- *  from the first of them to that Shabbos, never as one day's extra "as
- *  well as the regular times". The usual times those days are kept beside
- *  them (keepUncovered), since a page posting this Shabbos rarely lists
- *  everything. A week as read is left as it is. */
-export function datedAsWeeks(reading: RegularReading): { usual: RegularReading | null; weeks: RegularReading[] } {
-  const dated = reading.times.filter((t) => t.date)
-  if (reading.kind !== 'schedule' || !dated.length) return { usual: reading, weeks: [] }
-  const undated = reading.times.filter((t) => !t.date)
-  const shabbosOf = (date: string) => {
-    const d = new Date(`${date}T12:00:00Z`)
-    d.setUTCDate(d.getUTCDate() + 6 - d.getUTCDay())
-    return d.toISOString().slice(0, 10)
-  }
-  const byWeek = new Map<string, typeof dated>()
-  for (const t of [...dated].sort((a, b) => a.date!.localeCompare(b.date!))) byWeek.set(shabbosOf(t.date!), [...(byWeek.get(shabbosOf(t.date!)) ?? []), t])
-  const weeks = [...byWeek].map(([shabbos, times]): RegularReading => {
-    const occasions = new Set(times.map((t) => t.occasion ?? null))
-    const [occasion] = occasions
-    return { kind: 'week', complete: false, season: null, title: occasions.size === 1 ? occasion : null, startsOn: null, from: times[0].date!, to: shabbos, times }
-  })
-  return { usual: undated.length ? { ...reading, times: undated } : null, weeks }
+/** "Update their times" (agreed Oct 1), the reading half: what a person
+ *  sent (the paste box, "+ Add", a forwarded post), read as a newsletter
+ *  is, then set against the listing's usual times, day by day, for the
+ *  person to see and change (scheduleUpdate.ts). What they send back is
+ *  filed by withPersonsTimes. `others`: the guide's listings, asked for
+ *  only when a time was read as held somewhere else (heldElsewhere.ts);
+ *  `elsewhere` says which, for the admin. */
+export async function readShulUpdate(
+  listing: DirectoryResource,
+  minyanimKey: string,
+  source: ScheduleSource,
+  apiKey: string,
+  opts: { where: CommunityPlace; sentAt?: number; others?: () => Promise<readonly DirectoryResource[]> },
+) {
+  const read = await readShulText(listing, minyanimKey, source, apiKey, opts)
+  const update = compareTimes(regularMinyanim(listing[minyanimKey]), read.reading, { season: currentSeason(Date.now(), opts.where.timezone), zmanim: read.zmanim })
+  return { ...read, update }
 }
 
 // Minutes past midnight in the community's timezone.
@@ -171,19 +113,4 @@ export function weekdaysOnGuideWeek(reading: RegularReading, week: EditWeek, tex
     return [{ ...t, date }]
   })
   return { ...reading, from: week.from, to: week.to, times }
-}
-
-/** A calendar's week as the reader read it, held to what a calendar is:
- *  that week's times, on their dates, all of them. */
-export function asCalendarWeek(reading: RegularReading, week: { from: string; to: string }): RegularReading {
-  return {
-    kind: 'week',
-    complete: true,
-    season: null,
-    title: null,
-    startsOn: null,
-    from: week.from,
-    to: week.to,
-    times: reading.times.filter((t) => t.date && t.date >= week.from && t.date <= week.to),
-  }
 }

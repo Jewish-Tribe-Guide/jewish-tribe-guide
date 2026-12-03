@@ -45,26 +45,24 @@ old number can still be looked up. When an item is done, move it to
 52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
     new watch (every week now showing was posted before it reached
     live, and all end by Nov 28). No write expected; then close.
-82. **Reviewed Dec 2: take out the old shul path. Steps 1–4 built
-    Dec 2–3; the user OK'd running 3–5 straight through (Dec 2).** "+ Add", the paste box and the website's
-    usual times still run the old path (`readShulWeek` → `applyUpdate`),
-    which step 6 of `docs/shul-watch-rebuild.md` meant to delete on
-    Nov 19; only the website's weeks moved then (newsletters Dec 3). The review,
-    `docs/shul-rules-review.md`, lists each old patch and what happens
-    to it, and the order: (1) one Friday rule (built Dec 2:
-    `fridayIsShabbos` in `davening.ts`, used by every split, so an early
-    Friday Mincha in a weekdays week shows); (2) usual and dated
-    stay apart (built Dec 3: `yieldToDated` and `dropListed` gone, the
-    listing half in `compareTimes`, one `sameMinyan`; changes the Oct 22
-    Sons of Israel call); (3) one page per usual part (built Dec 3:
-    `speaksFor` picks it, and it speaks for the whole part, so a minyan
-    it leaves out is proposed gone for an admin; `keepUncovered`,
-    `scheduleTakesPart` and `fileParts`' replace rules gone); (4) newsletters onto the
-    new path (built Dec 3: a missing day becomes "no minyan", and a
-    newsletter never changes the usual times); (5) "+ Add" and paste
-    onto it, then the old week code goes. It answers 31 too: the new
-    path isn't patches, the old one is. No rewrite. GenericDirectory and
-    ListingView get split the next time work lands in them.
+82. **Reviewed Dec 2: take out the old shul path. All five steps built
+    Dec 2–3** (branch `claude/shul-rules-review`, not merged); the user
+    OK'd running 3–5 straight through (Dec 2). Every way shul times
+    arrive (the website, newsletters, "+ Add", forwarded posts, the paste
+    box, Add a minyan) now goes through `shulTimes.ts` and
+    `withFindings`; `readShulWeek`, `mergeReadWeek`, `ownWeek`,
+    `guideWeeks`, `withoutWebsiteDays`, `datesHeldOverWebsite` and
+    `datedAsWeeks` are gone, and `applyUpdate` handles usual times only.
+    `docs/shul-rules-review.md` has each step and what changed:
+    (1) one Friday rule; (2) usual and dated stay apart (changes the
+    Oct 22 Sons of Israel call); (3) one page per usual part (B'nai
+    Abraham's Mincha/Maariv now proposed gone, for an admin); (4) a
+    newsletter's missing day is no minyan, and it never changes the
+    usual times; (5) a person's whole week replaces the held week, and a
+    time or two goes to an admin as one, keeping the rest of the week.
+    It answers 31 too: the new path isn't patches, the old one was.
+    GenericDirectory and ListingView get split the next time work lands
+    in them.
 86. **After 82: rehearse a second city before inviting anyone.**
     How the watches apply to a new city, and what nothing watches:
     `docs/watches.md` (Nov 29). Pick a

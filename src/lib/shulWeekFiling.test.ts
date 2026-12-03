@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Minyan, Tefillah } from './davening'
 import type { SpecialSchedule } from './schedules'
 import { weekFrom, type DatedTime, type Finding, type SourceRead, type WeekContext } from './shulTimes'
-import { findingWeek, heldWeeks, newsletterGives, newsletterReads, withFindings } from './shulWeekFiling'
+import { findingWeek, heldWeeks, newsletterGives, newsletterReads, withFindings, withPersonsTimes } from './shulWeekFiling'
+import { compareTimes, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 
 // The week is Sun Nov 15 – Sat Nov 21, 2026; today Thu Nov 19.
 const WEEK = { from: '2026-11-15', to: '2026-11-21' }
@@ -92,6 +93,26 @@ describe('a finding as the week put on the listing', () => {
     expect([kept.from, kept.to]).toEqual([SUN, FRI])
     expect(schedules.find((s) => s.parts?.[0] === 'shabbos')!.minyanim.map((x) => x.time)).toEqual(['9:30 AM', '4:15 PM'])
   })
+
+  it('an ask over one day keeps the rest of the week held for that part', () => {
+    // "Shacharis Tuesday is at 8" beside a whole weekdays week the website
+    // gave: Tuesday goes to an admin, Sunday–Monday and Wednesday–Friday
+    // stay as they were (step 5: replaced whole, they all came off).
+    const TUE = '2026-11-17', WED = '2026-11-18'
+    const days = [SUN, MON, TUE, WED, THU, FRI]
+    const old = week({ id: 'old', postedBy: 'website', whole: true, parts: ['weekdays'], from: SUN, to: FRI, minyanim: [{ id: 'a', tefillah: 'shacharis', time: '6:45 AM', on: days }] })
+    const c = ctx({ today: MON, held: heldWeeks([old], WEEK) })
+    const note = page('highlight', { from: TUE, to: TUE }, [t(TUE, 'shacharis', '8:00 AM')])
+    const [weekdays] = weekFrom([note], c)
+    expect(weekdays.do).toBe('ask')
+    const { schedules } = withFindings([old], [weekdays], c, { now: NOW, newId })
+    const on = (s: SpecialSchedule) => `${s.from}..${s.to} ${s.minyanim.map((x) => `${x.time} ${[...x.on].sort().join(',')}`).join('; ')}`
+    expect(schedules.map(on).sort()).toEqual([
+      `${SUN}..${MON} 6:45 AM ${SUN},${MON}`,
+      `${TUE}..${TUE} 8:00 AM ${TUE}`,
+      `${WED}..${FRI} 6:45 AM ${WED},${THU},${FRI}`,
+    ])
+  })
 })
 
 describe('the listing’s weeks, read back', () => {
@@ -123,5 +144,60 @@ describe('the listing’s weeks, read back', () => {
     // A website's weeks and ones long gone don't count.
     expect(newsletterGives([...one, { ...shabbos('2026-11-07', 'b'), postedBy: 'website' }], THU)).toEqual([])
     expect(newsletterGives([...one, shabbos('2026-09-26', 'c')], THU)).toEqual([])
+  })
+})
+
+// The shul rules review, step 5 (Dec 3): what a person sends ("+ Add", a
+// forwarded post, the paste box, Add a minyan) is filed as a newsletter's
+// week is. A whole week is a whole part; one day is put to the admin.
+describe('a person’s times, on the new path', () => {
+  const r = (x: Partial<ReadRegularTime> & Pick<ReadRegularTime, 'tefillah' | 'time'>): ReadRegularTime => ({ id: newId(), days: [], quote: x.time, checked: true, ...x })
+  const read = (over: Partial<RegularReading>): RegularReading => ({ kind: 'week', complete: false, season: null, title: null, startsOn: null, from: SUN, to: SAT, times: [], ...over })
+  const file = (reading: RegularReading, schedules: SpecialSchedule[] = []) =>
+    withPersonsTimes(USUAL, schedules, compareTimes(USUAL, reading, { season: null, newId }), { today: MON, season: null, now: NOW, newId })
+  const on = (s: SpecialSchedule) => s.minyanim.map((x) => `${x.on.join(',')} ${x.tefillah} ${x.time}`)
+  const posted = { id: 'p', name: 'Times', from: SUN, to: SAT, mode: 'replace' as const, kind: 'week' as const, whole: true as const }
+
+  it('their whole week takes the place of the week held for the part, every day of it', () => {
+    const held = week({ ...posted, parts: ['weekdays'], minyanim: [{ id: 'h', tefillah: 'shacharis', on: [MON, '2026-11-17', '2026-11-18', THU], time: '6:30 AM' }] })
+    const whole = read({ complete: true, from: SUN, to: '2026-11-17', times: [r({ tefillah: 'shacharis', date: SUN, time: '8:00 AM' }), r({ tefillah: 'shacharis', date: MON, time: '7:00 AM' }), r({ tefillah: 'shacharis', date: '2026-11-17', time: '7:00 AM' })] })
+    const { schedules } = file(whole, [held])
+    const weekdays = schedules.filter((s) => s.parts?.includes('weekdays'))
+    // Theirs from Sunday to Tuesday, the rest of the held week kept.
+    expect(weekdays.map((s) => [s.from, s.to, on(s)])).toEqual([
+      ['2026-11-18', FRI, ['2026-11-18,2026-11-19 shacharis 6:30 AM']],
+      [SUN, '2026-11-17', [`${SUN} shacharis 8:00 AM`, `${MON},2026-11-17 shacharis 7:00 AM`]],
+    ])
+  })
+
+  it('a day missing from their whole week has no minyan, rather than keeping ours', () => {
+    const held = week({ ...posted, parts: ['weekdays'], minyanim: [{ id: 'h', tefillah: 'shacharis', on: [SUN, MON], time: '6:30 AM' }] })
+    const whole = read({ complete: true, from: SUN, to: MON, times: [r({ tefillah: 'shacharis', date: SUN, time: '8:00 AM' })] })
+    const weekdays = file(whole, [held]).schedules.filter((s) => s.parts?.includes('weekdays'))
+    // Monday is theirs with nothing on it; the held week keeps the days after.
+    expect(weekdays.map((s) => [s.from, s.to, on(s)])).toEqual([
+      ['2026-11-17', FRI, []],
+      [SUN, MON, [`${SUN} shacharis 8:00 AM`]],
+    ])
+  })
+
+  it('one day of theirs is put to the admin, and takes nothing else off the week', () => {
+    const held = week({ ...posted, parts: ['weekdays'], minyanim: [{ id: 'h', tefillah: 'shacharis', on: [SUN, MON, '2026-11-17'], time: '6:30 AM' }] })
+    const { schedules, changes } = file(read({ times: [r({ tefillah: 'shacharis', date: MON, time: '8:00 AM' })] }), [held])
+    const weekdays = schedules.filter((s) => s.parts?.includes('weekdays')).sort((a, b) => a.from.localeCompare(b.from))
+    expect(weekdays.map((s) => [s.from, s.to, on(s)])).toEqual([
+      [SUN, SUN, [`${SUN} shacharis 6:30 AM`]],
+      [MON, MON, [`${MON} shacharis 8:00 AM`]],
+      ['2026-11-17', FRI, ['2026-11-17 shacharis 6:30 AM']],
+    ])
+    expect(changes.join('\n')).toContain('Times for Nov 15 – Nov 21: ')
+  })
+
+  it('a schedule’s dated time is a highlight for its week, not a one-off beside the usual times', () => {
+    const winter = { kind: 'schedule' as const, complete: false, season: null, title: null, startsOn: null, from: null, to: null, times: [r({ tefillah: 'shacharis', date: THU, occasion: 'Thanksgiving', time: '8:00 AM' })] }
+    const { schedules, minyanim } = file(winter)
+    expect(minyanim).toEqual(USUAL)
+    expect(schedules).toHaveLength(1)
+    expect(schedules[0]).toMatchObject({ kind: 'week', mode: 'replace', parts: ['weekdays'], from: THU, to: THU })
   })
 })

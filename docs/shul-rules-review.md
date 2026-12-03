@@ -12,10 +12,10 @@ The old path is, and most of the special cases live there.
 The bar (Nov 23): behaviour that's predictable on a website the watch has
 never seen, even if it catches a little less.
 
-Steps 1–4 are built (Dec 2–3). The user OK'd 3–5 to run straight
-through (Dec 2).
+All five steps are built (Dec 2–3). The user OK'd 3–5 to run straight
+through (Dec 2). Only the new path is left.
 
-## The two paths today
+## The two paths (before Dec 3)
 
 Both start with the same AI read of the text (`readRegular`). They differ
 in what they do with it.
@@ -37,8 +37,8 @@ Used by everything else:
 | What | File | What the old path does |
 | --- | --- | --- |
 | A shul's newsletter | `newsletterRun.ts` | A day the newsletter leaves out keeps the times we had (`mergeReadWeek`). **Moved Dec 3 (step 4)** |
-| "+ Add" and forwarded posts | `messageFiling.ts` | Merged by name; a person's week takes over the website's dates (`withoutWebsiteDays`) |
-| The paste box, Add a minyan | `/api/resource/[id]/times`, `/api/schedule/read` | Same as "+ Add" |
+| "+ Add" and forwarded posts | `messageFiling.ts` | Merged by name; a person's week takes over the website's dates (`withoutWebsiteDays`). **Moved Dec 3 (step 5)** |
+| The paste box, Add a minyan | `/api/resource/[id]/times`, `/api/schedule/read` | Same as "+ Add". **Moved Dec 3 (step 5)** |
 | The website watch's **usual times** | `shulPageRead.ts` | `compareTimes`, then `keepUnread`, `keepUncovered`, `dropListed`, `yieldToDated`, then `applyUpdate` |
 
 So the same text can be filed differently depending on how it arrived.
@@ -55,8 +55,8 @@ schedule on the shul's website says there's no minyan Wednesday.
 | `yieldToDated`: a usual time gives way to a date's time | Sons of Israel, Oct 22 | **Goes** |
 | `scheduleTakesPart`: a home page leaves a usual part to the shul's schedule page | Sons of Israel, Nov 23 | **Gone** (step 3), folded into `speaksFor` |
 | `fileParts`' replace rules (a page giving more of a part, or any page over the home page, replaces a waiting finding) | `listingPageRun.ts` | **Gone** (step 3): only the page that speaks for a part gets to file it, so it replaces what waits |
-| `mergeReadWeek`, `ownWeek`, `guideWeeks`, `withoutWebsiteDays`, `datesHeldOverWebsite` | Oct 20–28 | **Go** once nothing uses the old path for weeks (steps 4–5). All five are used only inside `scheduleUpdate.ts`; `datesHeldOverWebsite` only by its test |
-| `readShulWeek`, `datedAsWeeks`, `weekdaysOnGuideWeek` | Oct–Nov | **Go**, or move beside the new path if it needs them, once their callers have moved |
+| `mergeReadWeek`, `ownWeek`, `guideWeeks`, `withoutWebsiteDays`, `datesHeldOverWebsite` | Oct 20–28 | **Gone** (step 5) |
+| `readShulWeek`, `datedAsWeeks`, `weekdaysOnGuideWeek` | Oct–Nov | **Gone** (step 5): `readShulUpdate` reads a person's text; `weekdaysOnGuideWeek` stays, for the website's weeks |
 
 What stays in `scheduleUpdate.ts`: `compareTimes` (the before-and-after
 of usual times), `sameTime`, `cleanUpdate`, and `mergeSchedule`, which
@@ -182,6 +182,27 @@ is pushed before the next.
    goes to an admin, as the new path already does with a short source.
    Then the old week code goes (the table above). Likely the largest
    step, a few hundred lines out.
+   **Built Dec 3.** `withPersonsTimes` (`shulWeekFiling.ts`): the usual
+   times a person changed go through the trimmed `applyUpdate` (usual
+   times only now); their dated times become a source of their own,
+   filed through `weekFrom` and `withFindings` for each week they touch,
+   as a newsletter's are. `readShulUpdate` replaces `readShulWeek`. What
+   changes:
+   - Their whole week takes the place of the week held for the part,
+     whoever posted it, every day of it; a day it leaves out is no
+     minyan.
+   - A time or two isn't a week: it goes to an admin as a question
+     ("Read as a highlight"), and the rest of the held week stays. Before,
+     a held week's other days could be taken off (a bug, fixed here).
+   - A time or two that only agrees with the usual times files nothing,
+     and the paste box says there's nothing to change. A whole week the
+     same as the usual times is still filed as that week's schedule (the
+     Oct 23 call stands for a whole week).
+   - A one-off in a schedule (Thanksgiving in a winter schedule) is a
+     question for that week, not an "add" schedule of its own.
+   - Sign-up ("only if enough sign up") and the group link a week's own
+     text gives now carry through the new path, for the website's weeks
+     too; before, only the old path kept them.
 
 ## Before building
 

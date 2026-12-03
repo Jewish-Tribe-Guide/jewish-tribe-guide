@@ -206,7 +206,7 @@ export async function readShulPage(
   // Usual times only: a date, this page's or a week's, is never held up
   // against them (Nov 19).
   if (spoken && changesAnything(spoken)) {
-    const posted = applyUpdate(minyanim, schedules, spoken, { postedBy: 'website' })
+    const posted = applyUpdate(minyanim, spoken)
     minyanim = posted.minyanim
     changes.push(...posted.changes)
   }

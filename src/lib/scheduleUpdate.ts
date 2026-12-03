@@ -1,7 +1,7 @@
 import { DAY_KEYS, type DayKey } from './hours'
 import { addDays } from './isoDay'
 import { formatAnchorRule, parseTimeToMinutes, sameMinyan, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
-import { dateText, saturdayOf, signUpGroup, weekKeepsHeading, type ScheduleDay, type ScheduleMinyan, type SpecialSchedule } from './schedules'
+import { dateText, saturdayOf, signUpGroup, type ScheduleDay, type ScheduleMinyan, type SpecialSchedule } from './schedules'
 import type { Season } from './season'
 import { isJoinLink } from './calendarFeed'
 import { isGroupLink } from './minyanLinks'
@@ -558,78 +558,6 @@ export function mergeSchedule(
  *  newsletter went into the week before's post (the user, Oct 31). */
 const sameGuideWeek = (a: Pick<SpecialSchedule, 'from'>, b: Pick<SpecialSchedule, 'from'>) => saturdayOf(a.from) === saturdayOf(b.from)
 
-/** The listing's copy of a week: the one of its name, or a week from the
- *  same place (the website, or a newsletter) over any of its days, and
- *  never another week's. Mikveh Israel's page gave "Shabbat Vayera" beside
- *  the calendar's "Times for Oct 25 – Oct 31", and the same two times came
- *  back as a new week (the user, Oct 28: "already has that exact Shabbos
- *  schedule"). */
-export function ownWeek(existing: readonly SpecialSchedule[], w: Pick<SpecialSchedule, 'name' | 'from' | 'to' | 'postedBy'>): SpecialSchedule | undefined {
-  const inWeek = existing.filter((s) => s.kind !== 'week' || sameGuideWeek(s, w))
-  return (
-    inWeek.find((s) => s.name.toLowerCase() === w.name.toLowerCase()) ??
-    inWeek.find((s) => s.kind === 'week' && s.postedBy === w.postedBy && s.from <= w.to && s.to >= w.from)
-  )
-}
-
-/** A week's result as the guide's weeks it reaches, Sunday to Shabbos: one
- *  message can give this Shabbos and the weekdays after it, and each is
- *  that week's schedule (the user, Oct 31, on Mekor's "Weekday Services:
- *  November 1 to November 6"). */
-export function guideWeeks<U extends Pick<TimesUpdate, 'from' | 'to' | 'rows'>>(update: U): U[] {
-  if (!update.from || !update.to) return [update]
-  const out: U[] = []
-  for (let from = update.from; from <= update.to; from = addDays(saturdayOf(from), 1)) {
-    const to = saturdayOf(from) < update.to ? saturdayOf(from) : update.to
-    out.push({ ...update, from, to, rows: update.rows.filter((r) => r.day >= from && r.day <= to) })
-  }
-  return out
-}
-
-/**
- * A week as a shul's own page or newsletter gives it, into the listing's
- * copy of that week, and nothing else: "This week compares this week.
- * Usual compares usual" (the user, Oct 28). A day before `today` is left
- * as the listing has it, since a page shows only the days ahead (Lower
- * Merion's dropped Tuesday on Wednesday, and Tuesday came back as the
- * usual times). A day the read gives is the read's; one it doesn't is
- * the listing's, unless the week is the shul's whole week. A time the
- * listing's week has that day, the same time under another name or with
- * a note the read left out ("Late"), is the listing's.
- */
-export function mergeReadWeek(existing: readonly SpecialSchedule[], incoming: SpecialSchedule, today: string): SpecialSchedule[] {
-  const from = incoming.from < today ? today : incoming.from
-  if (from > incoming.to) return [...existing]
-  const ahead = (d: string) => d >= from && d <= incoming.to
-  const minyanim = incoming.minyanim.flatMap((m) => {
-    const on = m.on.filter(ahead)
-    return on.length ? [{ ...m, on }] : []
-  })
-  const old = ownWeek(existing, incoming)
-  if (!old) return [...existing, { ...incoming, from, minyanim }]
-  const covered = new Set(incoming.whole ? datesBetween(from, incoming.to) : minyanim.flatMap((m) => m.on))
-  const kept = old.minyanim.flatMap((m) => {
-    const on = m.on.filter((d) => !covered.has(d))
-    return on.length ? [{ ...m, on }] : []
-  })
-  const was = (m: ScheduleMinyan) =>
-    old.minyanim.find((o) => o.on.includes(m.on[0]) && sameMinyan(o.tefillah, m.tefillah) && sameTime(o, m) && (!m.notes || m.notes === o.notes))
-  const settled = minyanim.map((m) => {
-    const o = m.on.length === 1 ? was(m) : undefined
-    return o ? { ...o, id: m.id, on: m.on } : m
-  })
-  const merged: SpecialSchedule = {
-    ...incoming,
-    id: old.id,
-    name: old.name,
-    from: old.from < from ? old.from : from,
-    to: old.to > incoming.to ? old.to : incoming.to,
-    minyanim: [...kept, ...settled],
-    ...(old.whole || incoming.whole ? { whole: true as const } : {}),
-  }
-  return existing.map((s) => (s === old ? merged : s))
-}
-
 /** "Times for Oct 25 – Oct 31: new, maariv · Wed Oct 28 · 9:00 PM": a
  *  read week against the listing's copy, day by day, for the admin's note. */
 export function readWeekLines(before: SpecialSchedule | undefined, after: SpecialSchedule | undefined): string[] {
@@ -661,26 +589,6 @@ export function readWeekLines(before: SpecialSchedule | undefined, after: Specia
   return lines
 }
 
-/** The dates a week from the shul's newsletter (or a person) holds: what
- *  the website gives for those days gives way (the user, Oct 20). */
-export function datesHeldOverWebsite(schedules: readonly SpecialSchedule[]): Set<string> {
-  return new Set(schedules.filter((s) => s.kind === 'week' && s.postedBy !== 'website').flatMap((s) => datesBetween(s.from, s.to)))
-}
-
-/** The schedules with what the website gave on these dates taken off, and
- *  a website schedule left with nothing dropped. */
-function withoutWebsiteDays(schedules: readonly SpecialSchedule[], dates: ReadonlySet<string>): SpecialSchedule[] {
-  return schedules.flatMap((s) => {
-    if (s.postedBy !== 'website' || !datesBetween(s.from, s.to).some((d) => dates.has(d))) return [s]
-    const minyanim = s.minyanim.flatMap((m) => {
-      const on = m.on.filter((d) => !dates.has(d))
-      return on.length ? [{ ...m, on }] : []
-    })
-    const left = datesBetween(s.from, s.to).filter((d) => !dates.has(d))
-    return minyanim.length && left.length ? [{ ...s, from: left[0], to: left.at(-1)!, minyanim }] : []
-  })
-}
-
 /** "Mincha · Fri · 6:12 PM", for the admin's note. */
 function rowText(r: UpdateRow): string {
   const day = (DAY_KEYS as readonly string[]).includes(r.day) ? (r.day === 'sat' ? 'Shabbos' : r.day[0].toUpperCase() + r.day.slice(1)) : dateText(r.day, { weekday: true })
@@ -688,51 +596,19 @@ function rowText(r: UpdateRow): string {
 }
 
 /**
- * The shul's times with the result applied: its regular minyanim, and its
- * schedules with a week's dated one (and any one-offs) merged in. `rows`
- * come from the person, so only what they say about the shul's own
- * minyanim (by id and day) is used; anything else is ignored. `changes` is
- * the admin's summary, one line each.
+ * The shul's usual times with a person's changes to them applied: a
+ * schedule's weekday rows, and a week's times they said are every week
+ * now. `rows` come from the person, so only what they say about the
+ * shul's own minyanim (by id and day) is used; anything else is ignored.
+ * A dated time is this week's, never the usual times', and is filed on the
+ * new path (withPersonsTimes, shulWeekFiling.ts). `changes` is the admin's
+ * summary, one line each.
  */
 export function applyUpdate(
   current: readonly Minyan[],
-  schedules: readonly SpecialSchedule[],
   update: Omit<TimesUpdate, 'otherSeason'>,
-  {
-    newId = () => crypto.randomUUID(),
-    now = Date.now(),
-    postedBy,
-    name: weekName,
-    evenIfSame = false,
-    whole = false,
-    onlyRead,
-    keepBefore,
-  }: {
-    newId?: () => string
-    now?: number
-    postedBy?: 'website'
-    /** The week's name, in place of its dates from `from`: a calendar's
-     *  week is named for the whole week, so reading it again on a later
-     *  day merges with it (mergeSchedule). */
-    name?: string
-    /** Post the week even when every time is the usual one: a calendar's
-     *  week is this week's schedule all the same (the user, Oct 20:
-     *  "usual times doesn't read as reliable as something that says this
-     *  is confirmed this week's schedule"). */
-    evenIfSame?: boolean
-    /** The shul's whole week (SpecialSchedule.whole): posted even with no
-     *  times at all, as no minyan that week. */
-    whole?: boolean
-    /** A week a shul's own page or newsletter gives, read with no one to
-     *  look it over first: it goes into the listing's copy of that week,
-     *  days before `today` left alone (mergeReadWeek). */
-    onlyRead?: { today: string }
-    /** A person's paste: the days before this are left as the listing has
-     *  them. Lower Merion's week, pasted on a Friday by weekday, lost
-     *  Thursday's Late Maariv (the user, Oct 31). */
-    keepBefore?: string
-  } = {},
-): { minyanim: Minyan[]; schedules: SpecialSchedule[]; changes: string[] } {
+  { newId = () => crypto.randomUUID() }: { newId?: () => string } = {},
+): { minyanim: Minyan[]; changes: string[] } {
   const changes: string[] = []
   // The shul's times, one per day, each remembering which minyan it was.
   let slots: DaySlot[] = current.flatMap(({ id, days, ...m }): DaySlot[] => (days.length ? days.map((day) => ({ ...m, day, from: id })) : [{ ...m, day: null, from: id }]))
@@ -764,28 +640,11 @@ export function applyUpdate(
       day: r.day as DayKey,
     })
   }
-  /** A dated row as a schedule's minyan: its own group and join link,
-   *  when the message gives them, and never the usual minyan's (the user,
-   *  Nov 5: "no borrowing"). One it says is sign-up with no group is
-   *  still sign-up, for an admin to give the group. */
-  const onDate = (r: UpdateRow) => {
-    const signUp = r.signUpLink ? { link: r.signUpLink } : r.signUp ? {} : undefined
-    const joinLink = r.joinLink
-    // A date isn't a season: Mekor's Friday 4:35pm in November paired with
-    // its usual Friday time, and came out "Summer only".
-    const notes = r.notes?.replace(SEASON_NOTE, '').trim()
-    return { id: newId(), tefillah: r.tefillah, on: [r.day], ...pickTime(r), ...(notes ? { notes } : {}), ...(signUp ? { signUp } : {}), ...(joinLink ? { joinLink } : {}) }
-  }
-
   const weekly = (r: UpdateRow) => (DAY_KEYS as readonly string[]).includes(r.day)
-  const dated: UpdateRow[] = []
 
   if (update.kind === 'schedule') {
     for (const r of update.rows) {
-      if (!weekly(r)) {
-        if (r.status === 'new') dated.push(r)
-        continue
-      }
+      if (!weekly(r)) continue
       // A row compared in one season (both seasons' times, compareTimes)
       // is that season's.
       const season = r.season ?? seasonal
@@ -801,7 +660,7 @@ export function applyUpdate(
       }
     }
   } else {
-    // A week's times: their usual time where the person said so…
+    // A week's times: their usual time where the person said so.
     for (const r of update.rows) {
       if (r.status !== 'changed' || !r.everyWeek || !r.rowId) continue
       const day = weekdayOf(r.day)
@@ -816,72 +675,8 @@ export function applyUpdate(
 
   // "Winter only" in a note becomes the season.
   const minyanim = regroup(slots.map((s) => seasonFromNotes(s)), current, newId)
-  let nextSchedules = [...schedules]
-
-  // …and the week itself, dated, in place of the regular times those days:
-  // each of the guide's weeks it reaches on its own.
-  for (const piece of update.kind === 'week' ? guideWeeks(update) : []) {
-    if (!piece.from || !piece.to) continue
-    // What was read, or a person kept: never a usual time it left out, which
-    // would then read as confirmed for that date (the user, Oct 28 and 31).
-    const minyanimOn = piece.rows.filter((r) => r.status === 'same' || r.status === 'changed' || r.status === 'new' || (r.status === 'gone' && r.keep)).map(onDate)
-    const heading = weekKeepsHeading({ from: piece.from, to: piece.to }) ? piece.title?.trim() : null
-    const name = (weekName || heading || `Times for ${dateText(piece.from)}${piece.to !== piece.from ? ` – ${dateText(piece.to)}` : ''}`).slice(0, 60)
-    // A week the listing has already: what was read is compared with it,
-    // whether or not it matches the usual times.
-    const listed = onlyRead ? ownWeek(schedules, { name, from: piece.from, to: piece.to, postedBy }) : undefined
-    if (!changesAnything(piece) && !(evenIfSame && minyanimOn.length) && !whole && !listed) continue
-    // A week from the newsletter or a person wins over one read off the
-    // website for the same days (the user, Oct 20): the website's come off.
-    if (!postedBy) nextSchedules = withoutWebsiteDays(nextSchedules, new Set(datesBetween(piece.from, piece.to)))
-    const week: SpecialSchedule = {
-      id: newId(),
-      name,
-      from: piece.from,
-      to: piece.to,
-      mode: 'replace',
-      minyanim: minyanimOn,
-      // A week the shul sent out, and when: “This week's schedule” (Oct 6).
-      kind: 'week',
-      postedAt: new Date(now).toISOString(),
-      ...(postedBy ? { postedBy } : {}),
-      ...(whole ? { whole: true as const } : {}),
-    }
-    if (onlyRead) {
-      const before = ownWeek(nextSchedules, week)
-      nextSchedules = mergeReadWeek(nextSchedules, week, onlyRead.today)
-      changes.push(...readWeekLines(before, ownWeek(nextSchedules, week)))
-    } else {
-      nextSchedules = mergeSchedule(nextSchedules, week, undefined, keepBefore)
-      if (whole && !minyanimOn.length) changes.push(`${name}: no minyan`)
-      for (const r of piece.rows) {
-        if (r.status === 'changed') changes.push(`${name}: ${rowText(r)}, usually ${r.was}`)
-        if (r.status === 'new') changes.push(`${name}: new, ${rowText(r)}`)
-        if (r.status === 'gone' && !r.keep) changes.push(`${name}: not held, ${rowText(r)}`)
-      }
-      if (!changesAnything(piece) && minyanimOn.length) changes.push(`${name}: the same as their usual times, posted as this week’s schedule`)
-    }
-  }
-
-  // One-offs on their dates, as well as the regular times.
-  const byDate = new Map<string, UpdateRow[]>()
-  for (const r of dated) byDate.set(r.day, [...(byDate.get(r.day) ?? []), r])
-  for (const [date, rs] of byDate) {
-    const name = (rs.find((r) => r.occasion)?.occasion ?? dateText(date, { weekday: true })).slice(0, 60)
-    nextSchedules = mergeSchedule(nextSchedules, {
-      id: newId(),
-      name,
-      from: date,
-      to: date,
-      mode: 'add',
-      minyanim: rs.map(onDate),
-      ...(postedBy ? { postedBy } : {}),
-    })
-    for (const r of rs) changes.push(`New, that day only: ${rowText(r)}`)
-  }
-
   if (current.some((m) => !m.season && seasonOf(m))) changes.push('Seasons set from the notes (“Winter only”, “Summer only”).')
-  return { minyanim, schedules: nextSchedules, changes }
+  return { minyanim, changes }
 }
 
 

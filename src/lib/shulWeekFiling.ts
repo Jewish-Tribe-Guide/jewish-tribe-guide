@@ -1,8 +1,10 @@
 import { sameMinyan, TEFILLAH_LABELS, type Minyan, type Tefillah } from './davening'
-import { scheduleDayDates, weekdayOf } from './scheduleUpdate'
+import { applyUpdate, scheduleDayDates, weekdayOf, type TimesUpdate } from './scheduleUpdate'
+import type { Season } from './season'
+import { addDays } from './isoDay'
 import { dateText, type ScheduleMinyan, type SpecialSchedule } from './schedules'
 import type { RegularReading } from './scheduleUpdate'
-import { fromReading, partDates, partOf, PARTS, type DatedTime, type Finding, type HeldWeek, type Part, type Source, type SourceRead, type WeekContext } from './shulTimes'
+import { fromReading, partDates, partOf, PARTS, weekFrom, type DatedTime, type Finding, type HeldWeek, type Part, type Source, type SourceRead, type WeekContext } from './shulTimes'
 
 // ── A shul's week, as the listing keeps it ───────────────────────────────────
 // shulTimes.ts decides, a part at a time, what a shul's sources say about a
@@ -20,6 +22,7 @@ export function scheduleTimes(s: SpecialSchedule): DatedTime[] {
       ...(m.anchor ? { anchor: m.anchor } : {}),
       ...(m.offsetMinutes != null ? { offsetMinutes: m.offsetMinutes } : {}),
       ...(m.notes ? { notes: m.notes } : {}),
+      ...(m.signUp ? { signUp: m.signUp } : {}),
       ...(m.joinLink ? { joinLink: m.joinLink } : {}),
     })),
   )
@@ -147,7 +150,7 @@ export function findingLines(f: Extract<Finding, { do: 'take' | 'ask' }>): strin
 function asMinyanim(times: readonly DatedTime[], newId: () => string): ScheduleMinyan[] {
   const byKey = new Map<string, ScheduleMinyan>()
   for (const t of times) {
-    const key = JSON.stringify([t.tefillah, t.time, t.anchor ?? null, t.offsetMinutes ?? null, t.notes ?? null, t.joinLink ?? null])
+    const key = JSON.stringify([t.tefillah, t.time, t.anchor ?? null, t.offsetMinutes ?? null, t.notes ?? null, t.signUp ?? null, t.joinLink ?? null])
     const had = byKey.get(key)
     if (had) {
       if (!had.on.includes(t.date)) had.on.push(t.date)
@@ -160,6 +163,7 @@ function asMinyanim(times: readonly DatedTime[], newId: () => string): ScheduleM
       ...(t.anchor ? { anchor: t.anchor } : {}),
       ...(t.offsetMinutes != null ? { offsetMinutes: t.offsetMinutes } : {}),
       ...(t.notes ? { notes: t.notes } : {}),
+      ...(t.signUp ? { signUp: t.signUp } : {}),
       ...(t.joinLink ? { joinLink: t.joinLink } : {}),
       on: [t.date],
     })
@@ -177,18 +181,21 @@ const sameSchedule = (a: SpecialSchedule, b: SpecialSchedule) => {
   return canon(a) === canon(b)
 }
 
-/** One part of a schedule: a website week that spoke for both, kept for
- *  the part it isn't being replaced in, over that part's days only. Kept
- *  over the whole week, Lower Merion's Shabbos half and its new weekdays
- *  were both Nov 22–27, and each was counted against the old week whole:
- *  "51 changes" in the nightly email (Nov 25). */
-function onlyPart(s: SpecialSchedule, part: Part, week: { from: string; to: string }, newId: () => string): SpecialSchedule | null {
+/** One part of a schedule over some of its days: a website week that
+ *  spoke for both, kept for the part it isn't being replaced in, over that
+ *  part's days only. Kept over the whole week, Lower Merion's Shabbos half
+ *  and its new weekdays were both Nov 22–27, and each was counted against
+ *  the old week whole: "51 changes" in the nightly email (Nov 25). And an
+ *  ask's days only: the rest of the week held stays (step 5). */
+function partOn(s: SpecialSchedule, part: Part, among: readonly string[], newId: () => string): SpecialSchedule | null {
+  const days = among.filter((d) => d >= s.from && d <= s.to)
+  if (!days.length) return null
+  const keep = new Set(days)
   const minyanim = s.minyanim.flatMap((m) => {
-    const on = m.on.filter((d) => scheduleDayDates(d, s).some((date) => partOf({ date, tefillah: m.tefillah, time: m.time, anchor: m.anchor }) === part))
+    const on = m.on.filter((d) => scheduleDayDates(d, s).some((date) => keep.has(date) && partOf({ date, tefillah: m.tefillah, time: m.time, anchor: m.anchor }) === part))
     return on.length ? [{ ...m, on }] : []
   })
-  const days = partDates(part, week).filter((d) => d >= s.from && d <= s.to)
-  if (!days.length || (!minyanim.length && !s.whole)) return null
+  if (!minyanim.length && !s.whole) return null
   return { ...s, id: newId(), parts: [part], from: days[0], to: days.at(-1)!, minyanim }
 }
 
@@ -233,7 +240,17 @@ export function withFindings(
     const mine = covering(out, f.part, ctx.week).filter((s) => by === 'newsletter' || s.postedBy === 'website')
     if (mine.length === 1 && sameSchedule(mine[0], next)) continue
     const other = PARTS.find((p) => p !== f.part)!
-    const keep = mine.flatMap((s) => (speaksFor(s, other) && s.from <= partDates(other, ctx.week).at(-1)! && s.to >= partDates(other, ctx.week)[0] ? [onlyPart(s, other, ctx.week, newId)] : [])).filter((s): s is SpecialSchedule => !!s)
+    // An ask is only the days its source shows: the week held keeps the
+    // rest of the part, before them and after. Replaced whole, "Mincha
+    // Tuesday is at 2" took every other weekday off the week (step 5).
+    const days = partDates(f.part, ctx.week)
+    const around = f.do === 'ask' ? [days.filter((d) => d < from), days.filter((d) => d > to)] : []
+    const keep = mine
+      .flatMap((s) => [
+        ...(speaksFor(s, other) ? [partOn(s, other, partDates(other, ctx.week), newId)] : []),
+        ...around.map((ds) => partOn(s, f.part, ds, newId)),
+      ])
+      .filter((s): s is SpecialSchedule => !!s)
     out = [...out.filter((s) => !mine.includes(s)), ...keep, next]
     lines[next.id] = findingLines(f)
   }
@@ -262,4 +279,81 @@ export function newsletterWeeks(reading: RegularReading, source: Source, week: {
     out.push({ week: w, read: fromReading({ ...reading, times, cancelled }, source, { week: w, shows: { from: dates[0], to: dates.at(-1)! } }) })
   }
   return out
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * What a person sent ("+ Add", a forwarded post, the paste box, Add a
+ * minyan), as they last saw it, filed on the new path (the shul rules
+ * review, step 5, Dec 3).
+ *  - Their usual times: a schedule's weekday rows, and a week's times they
+ *    said are every week now (applyUpdate).
+ *  - Their dated times: a source of their own, a week at a time, through
+ *    weekFrom and withFindings as a newsletter's are. A whole week they
+ *    give is a whole part, in place of the week held, and a day missing
+ *    from it has no minyan. One day ("Mincha Tuesday is at 2") is a
+ *    highlight: sorted against the usual times and put to the admin as
+ *    an ask, taking nothing off.
+ * `changes`: the admin's lines, one each.
+ */
+export function withPersonsTimes(
+  current: readonly Minyan[],
+  schedules: readonly SpecialSchedule[],
+  update: Omit<TimesUpdate, 'otherSeason'>,
+  {
+    today,
+    season,
+    zmanim = {},
+    now = Date.now(),
+    newId = () => crypto.randomUUID(),
+  }: { today: string; season: Season | null; zmanim?: WeekContext['zmanim']; now?: number; newId?: () => string },
+): { minyanim: Minyan[]; schedules: SpecialSchedule[]; changes: string[] } {
+  const usualTimes = applyUpdate(current, update, { newId })
+  const changes = [...usualTimes.changes]
+  let out = [...schedules]
+
+  // The dated times they sent, as they left them: what they gave, and a
+  // time their whole week left out that they said stays. Not the usual
+  // times they never mentioned ('kept').
+  const dated = update.rows.filter((r) =>
+    ISO_DATE.test(r.day) && (update.kind === 'week' ? ['same', 'changed', 'new'].includes(r.status) || (r.status === 'gone' && r.keep) : r.status === 'new'),
+  )
+  const times: DatedTime[] = dated.map((r) => ({
+    date: r.day,
+    tefillah: r.tefillah,
+    time: r.time,
+    ...(r.anchor ? { anchor: r.anchor, offsetMinutes: r.offsetMinutes ?? 0 } : {}),
+    ...(r.notes ? { notes: r.notes } : {}),
+    ...(r.quote ? { quote: r.quote } : {}),
+    ...(r.signUp ? { signUp: r.signUpLink ? { link: r.signUpLink } : {} } : {}),
+    ...(r.joinLink ? { joinLink: r.joinLink } : {}),
+  }))
+  const whole = update.kind === 'week' && update.complete
+  const span = whole && update.from && update.to ? { from: update.from, to: update.to } : null
+  const sundays = new Set(times.map((t) => sundayOf(t.date)))
+  if (span) for (let d = sundayOf(span.from); d <= span.to; d = addDays(d, 7)) sundays.add(d)
+  const source: Source = { id: `person:${now}`, kind: 'newsletter', label: 'Sent by a person', at: new Date(now).toISOString() }
+  const heading = update.title ?? dated.find((r) => r.occasion)?.occasion
+  const usual = usualTimes.minyanim.filter((m) => !season || !m.season || m.season === season)
+  for (const sunday of [...sundays].sort()) {
+    const week = { from: sunday, to: addDays(sunday, 6) }
+    const mine = times.filter((t) => t.date >= week.from && t.date <= week.to)
+    const shows = span
+      ? { from: span.from > week.from ? span.from : week.from, to: span.to < week.to ? span.to : week.to }
+      : { from: mine.map((t) => t.date).sort()[0], to: mine.map((t) => t.date).sort().at(-1)! }
+    if (!shows.from || shows.from > shows.to) continue
+    const read: SourceRead = {
+      source,
+      shape: whole ? 'schedule' : 'highlight',
+      ...(heading ? { heading } : {}),
+      shows,
+      times: mine,
+    }
+    const ctx = { week, today, usual, held: heldWeeks(out, week), zmanim }
+    const filed = withFindings(out, weekFrom([read], ctx), ctx, { now, newId, by: 'newsletter' })
+    out = filed.schedules
+    for (const ls of Object.values(filed.lines)) changes.push(...ls.map((l) => `${weekScheduleName(week)}: ${l}`))
+  }
+  return { minyanim: usualTimes.minyanim, schedules: out, changes }
 }
