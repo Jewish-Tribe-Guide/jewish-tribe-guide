@@ -17,6 +17,7 @@ import { buildSpeedEmail, isSpeedReportDay, readWeekSpeedFromSentry } from './sp
 import { buildNightlyEmail, waitingRow, type Night, type StoppedRow, type WaitingRow } from './nightlyEmail'
 import type { Watch } from './watches'
 import { readAll } from '@/lib/readAll'
+import { getSiteSettingsUncached } from './siteSettingsStore'
 
 // The nightly email's run (/api/cron/nightly-email, after the last job):
 // for each community, the night gathered from where it already is, then
@@ -127,10 +128,13 @@ async function queue(slug: string, since: string, today: string): Promise<{ wait
 async function gatherNight(community: Night['community'] & { timezone: string }, now: Date, runs: ReadonlyMap<string, readonly JobRun[]>): Promise<Night> {
   const since = new Date(now.getTime() - NIGHT_MS).toISOString()
   const today = dayInTimezone(community.timezone, now)
-  const [{ waiting, earlier, people }, { watches }, google] = await Promise.all([
+  const [{ waiting, earlier, people }, { watches }, google, site] = await Promise.all([
     queue(community.slug, since, today),
     listWatches(community.slug),
     statusChangesSince(community.slug, since),
+    // The site's name, as its admins know it ("Philly Jewish Guide"), not
+    // the community record's ("Philadelphia Jewish Community"; Dec 3).
+    getSiteSettingsUncached(community.slug).catch(() => null),
   ])
   const broke = watches.filter((w) => w.active && w.failingSince && w.failingSince >= since)
   const ids = [...new Set(broke.map((w) => w.resourceId).filter((id): id is string => !!id))]
@@ -140,7 +144,7 @@ async function gatherNight(community: Night['community'] & { timezone: string },
     for (const r of (data ?? []) as { id: string; name: string }[]) names.set(r.id, r.name)
   }
   return {
-    community: { slug: community.slug, name: community.name, shortName: community.shortName },
+    community: { slug: community.slug, name: site?.name?.trim() || community.name, shortName: community.shortName },
     timezone: community.timezone,
     at: now,
     waiting,

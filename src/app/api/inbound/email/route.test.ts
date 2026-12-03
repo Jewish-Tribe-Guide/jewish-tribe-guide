@@ -171,6 +171,56 @@ describe('POST /api/inbound/email', () => {
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
   })
 
+  // Dec 3: two JCOR posts were forwarded. groups.io kept each poster's own
+  // From, and Resend's copy of the email carried neither the list's
+  // headers nor its To, so nothing said it came through the eruv's list.
+  // The original email does.
+  it('finds the list in the original email when Resend’s copy leaves it out', async () => {
+    const yiska = received({
+      from: 'yiska@gmail.com',
+      headers: { From: 'Yiska <yiska@gmail.com>' },
+      subject: 'Looking for a ride Sunday',
+      raw: { download_url: 'https://raw.example/em_1', expires_at: '2026-12-04T00:00:00Z' },
+    })
+    m.get.mockResolvedValue({ data: yiska, error: null })
+    const original = [
+      'From: Yiska <yiska@gmail.com>',
+      'To: "JCOR-NE-Philadelphia" <JCOR-NE-Philadelphia@groups.io>',
+      'List-Id: <JCOR-NE-Philadelphia.groups.io>',
+      'List-Post: <mailto:JCOR-NE-Philadelphia@groups.io>',
+      'List-Unsubscribe: <mailto:JCOR-NE-Philadelphia+unsubscribe@groups.io>,',
+      ' <https://groups.io/g/JCOR-NE-Philadelphia/leave>',
+      'Subject: Looking for a ride Sunday',
+      '',
+      'Anyone driving to Lakewood?',
+    ].join('\r\n')
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(original))
+    try {
+      m.receiveEruvEmail.mockImplementation(async (_c, email) => (email.list === 'jcor-ne-philadelphia@groups.io' ? { status: 'eruv', eruv: 'northeast', read: 'no_status' } : null))
+      expect(await (await POST(req())).json()).toMatchObject({ status: 'eruv', read: 'no_status' })
+      // No eruv watches the list: it's a list's post, still not forwarded.
+      m.receiveEruvEmail.mockResolvedValue(null)
+      expect(await (await POST(req())).json()).toMatchObject({ status: 'newsletter' })
+      expect(m.receiveNewsletter).toHaveBeenCalledWith('philly', expect.objectContaining({ list: 'jcor-ne-philadelphia@groups.io', recipients: expect.arrayContaining(['jcor-ne-philadelphia@groups.io']) }), expect.anything())
+      expect(m.sendForwardedEmail).not.toHaveBeenCalled()
+    } finally {
+      fetchMock.mockRestore()
+    }
+  })
+
+  it('still forwards a person’s email when the original can’t be read, or says no list', async () => {
+    const raw = { download_url: 'https://raw.example/em_1', expires_at: '2026-12-04T00:00:00Z' }
+    m.get.mockResolvedValue({ data: received({ raw }), error: null })
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('From: Dana <dana@gmail.com>\nTo: philly@in.example.org\n\nThanks!')).mockRejectedValueOnce(new Error('expired'))
+    try {
+      expect(await (await POST(req())).json()).toMatchObject({ status: 'forwarded' })
+      expect(await (await POST(req())).json()).toMatchObject({ status: 'forwarded' })
+      expect(m.sendForwardedEmail).toHaveBeenCalledTimes(2)
+    } finally {
+      fetchMock.mockRestore()
+    }
+  })
+
   // Nov 27: the live sending key could only send, so every email stopped here.
   it('reads with its own key, and says when the key can only send', async () => {
     vi.stubEnv('RESEND_RECEIVING_API_KEY', 're_full')

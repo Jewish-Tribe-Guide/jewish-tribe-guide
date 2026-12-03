@@ -2,7 +2,7 @@ import { Resend } from 'resend'
 import { reportServerError } from './serverError'
 import { senderAddress } from './newsletter'
 import type { NewsletterEmail } from './newsletterRun'
-import { communityOfRecipients, headerOf, inboundDomain, listAddress, readableAttachment, toNewsletterEmail } from './inboundEmail'
+import { addressesIn, listsOf, communityOfRecipients, headerOf, inboundDomain, isNewsletterMail, parseHeaderBlock, readableAttachment, toNewsletterEmail } from './inboundEmail'
 
 // The mail the site's own address received (tracker 100), read back from
 // Resend: the webhook route's attachment, and Read now's "its latest
@@ -44,6 +44,56 @@ export async function attachmentOf(
   }
 }
 
+/** The most of a raw email read for its headers. */
+const HEADER_BYTES = 256 * 1024
+
+/** The header block of the original email, read from Resend's copy of
+ *  it until the blank line that ends it; null when it can't be. */
+async function originalHeaders(url: string): Promise<Record<string, string> | null> {
+  try {
+    const res = await fetch(url)
+    if (!res.ok || !res.body) return null
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder()
+    let text = ''
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (value) text += decoder.decode(value, { stream: true })
+      if (done || /\r?\n\r?\n/.test(text) || text.length > HEADER_BYTES) {
+        if (!done) await reader.cancel().catch(() => {})
+        break
+      }
+    }
+    return parseHeaderBlock(text)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The received email with what its original says about a list filled in.
+ * Resend's copy can carry neither a list's headers nor the list's address
+ * in To (Dec 2 and 3: JCOR posts from a person's own address were taken
+ * for a person's email and forwarded), so when it has no List- header the
+ * original is read: its headers fill in what Resend's copy lacks, and its
+ * To and Cc are added to the recipients. Unchanged when the original
+ * can't be read, or it already says.
+ */
+export async function withOriginalHeaders<T extends { headers: Record<string, string> | null; to: string[]; cc?: string[] | null; raw?: { download_url: string } | null }>(
+  received: T,
+): Promise<T & { fromOriginal: boolean }> {
+  const url = received.raw?.download_url
+  if (isNewsletterMail(received.headers) || !url) return { ...received, fromOriginal: false }
+  const original = await originalHeaders(url)
+  if (!original) return { ...received, fromOriginal: false }
+  const own = received.headers ?? {}
+  const headers = { ...own }
+  for (const [k, v] of Object.entries(original)) if (headerOf(own, k) === null) headers[k] = v
+  const listed = [...addressesIn(headerOf(original, 'to')), ...addressesIn(headerOf(original, 'cc'))]
+  const have = new Set([...received.to, ...(received.cc ?? [])].map((a) => (senderAddress(a) ?? a).toLowerCase()))
+  return { ...received, headers, cc: [...(received.cc ?? []), ...listed.filter((a) => !have.has(a))], fromOriginal: true }
+}
+
 /** Pages of 100 looked through, newest first, and emails opened to see
  *  which list sent them: enough for a community's two weeks. */
 const PAGES = 5
@@ -81,7 +131,7 @@ export async function latestReceivedFrom(
         if (from !== want && !(await isFromList(resend, e.id, want))) continue
         const { data: full, error: notGot } = await resend.emails.receiving.get(e.id)
         if (notGot || !full) return 'failed'
-        return toNewsletterEmail(full, await attachmentOf(resend, e.id, full.attachments))
+        return toNewsletterEmail(await withOriginalHeaders(full), await attachmentOf(resend, e.id, full.attachments))
       }
       if (!data.has_more || !data.data.length) return null
       after = data.data[data.data.length - 1].id
@@ -95,5 +145,6 @@ export async function latestReceivedFrom(
 
 async function isFromList(resend: Resend, id: string, list: string): Promise<boolean> {
   const { data } = await resend.emails.receiving.get(id)
-  return !!data && listAddress(headerOf(data.headers, 'list-post')) === list
+  if (!data) return false
+  return listsOf(toNewsletterEmail(await withOriginalHeaders(data), null)).includes(list)
 }

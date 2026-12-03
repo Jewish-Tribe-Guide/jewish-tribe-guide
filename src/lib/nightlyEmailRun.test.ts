@@ -33,8 +33,11 @@ vi.mock('./supabase/admin', () => ({
   }),
 }))
 vi.mock('./communityStore', () => ({
-  listCommunities: async () => [{ slug: 'philly', name: 'Philly Jewish Guide', shortName: 'Philly', timezone: 'America/New_York' }],
+  listCommunities: async () => [{ slug: 'philly', name: 'Philadelphia Jewish Community', shortName: 'Philly', timezone: 'America/New_York' }],
 }))
+// Dec 3: the subject said the community record's name; it's the site's,
+// as its admins see it on the site.
+vi.mock('./siteSettingsStore', () => ({ getSiteSettingsUncached: async () => ({ name: 'Philly Jewish Guide' }) }))
 vi.mock('./categoryStore', () => ({
   listCategoriesUncached: async () => [{ id: 'shul', label: 'Shul', pluralLabel: 'Synagogues', detailFields: [{ key: 'hechsher', label: 'Hechsher', type: 'text' }] }],
 }))

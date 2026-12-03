@@ -42,9 +42,6 @@ old number can still be looked up. When an item is done, move it to
 
 ### Dated checks
 
-52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
-    new watch (every week now showing was posted before it reached
-    live, and all end by Nov 28). No write expected; then close.
 82. **Reviewed Dec 2: take out the old shul path. All five steps built
     Dec 2–3** (branch `claude/shul-rules-review`, not merged); the user
     OK'd running 3–5 straight through (Dec 2). Every way shul times
@@ -402,7 +399,8 @@ old number can still be looked up. When an item is done, move it to
     place we have opens its Edit listing. Counting it (the plan's step 1)
     and the home page's nothing-found card's Add BUILT Nov 28. Left: the
     forwarding phone number the user hopes will replace paste and
-    camera. The AI read's speed: 97.
+    camera (Dec 3, the user: a good next thing while waiting on the
+    focus group, not started). The AI read's speed: 97.
     Then BUILT Nov 27 (the user's OK, the dot chosen over a pop-up): a
     post or photo is sent as it is (S1b, S2: Send, then "Sent", no AI
     tag) and read afterwards at the "high" level into ordinary
@@ -440,7 +438,7 @@ old number can still be looked up. When an item is done, move it to
     down; a watched newsletter is read and filed, as the script's are;
     anything else from a person is forwarded to the community's admins
     with Reply-To the sender, so the admin's Reply answers them.
-    Auto-replies and bounces are never forwarded; other machine mail (a list's "confirm your address", a receipt) is, since an admin may need it (Nov 28). A newsletter or list the guide doesn't watch (it has List- headers) is never forwarded either (Dec 2: the address is for watches and To do). A watched sender's email was never forwarded, even one its watch finds nothing in (a JCOR email that isn't about the eruv). A list's post is known by its List-Post, a groups.io List-Id, or the list it was sent To: JCOR's Chanukah post came with no List-Post the site could read and was forwarded (Dec 2), so all three are asked now (`listsOf`); an admin sees a list only as what a watched one files on To do, and adds it on Watches to have it read. A list's "confirm your address" usually comes without List- headers, so it still gets through; if one doesn't, that's the exception to add (`isNewsletterMail`). Once set,
+    Auto-replies and bounces are never forwarded; other machine mail (a list's "confirm your address", a receipt) is, since an admin may need it (Nov 28). A newsletter or list the guide doesn't watch (it has List- headers) is never forwarded either (Dec 2: the address is for watches and To do). A watched sender's email was never forwarded, even one its watch finds nothing in (a JCOR email that isn't about the eruv). A list's post is known by its List-Post, a groups.io List-Id, or the list it was sent To: JCOR's Chanukah post came with no List-Post the site could read and was forwarded (Dec 2), so all three are asked now (`listsOf`). Two more JCOR posts were forwarded Dec 3: each came with the poster's own From, and Resend's copy carried neither the list's headers nor its To. So when Resend's copy has no List- header, the route reads the original email's header block (`withOriginalHeaders`, `receivedEmail.ts`) and fills in what's missing, and Read now does the same. Each email's outcome is logged (`[inbound/email] <id> <status>: from …; lists …; headers …`), so a wrong forward can be traced in Vercel's logs; an admin sees a list only as what a watched one files on To do, and adds it on Watches to have it read. A list's "confirm your address" usually comes without List- headers, so it still gets through; if one doesn't, that's the exception to add (`isNewsletterMail`). Once set,
     `getCommunityEmail` gives this address when Settings has none
     saved, so it becomes the reply-to on every email the site sends
     visitors, and the site sends from it too (one address a visitor
