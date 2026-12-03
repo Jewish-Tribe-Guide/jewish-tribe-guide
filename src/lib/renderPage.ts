@@ -55,6 +55,14 @@ export async function requestAllowed(url: string, kind: string, navigation: bool
 
 type Browser = import('playwright-core').Browser
 
+// Each step's time, logged (Dec 3): the Dec 3 run hung on something in a
+// browser read and nothing said which step. `[renderPage] r3 launched +812ms`.
+let renderers = 0
+function stepLog(id: string) {
+  const start = Date.now()
+  return (step: string, url?: string) => console.log(`[renderPage] ${id} ${step} +${Date.now() - start}ms${url ? ` ${url}` : ''}`)
+}
+
 async function launch(): Promise<Browser> {
   const { chromium } = await import('playwright-core')
   if (process.env.VERCEL) {
@@ -79,6 +87,7 @@ export function drawTrouble(err: unknown): Trouble {
 export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render | null; close: () => Promise<void> } {
   if (process.env.MENU_RENDER === 'off') return { render: null, close: async () => {} }
   const resolve = opts.resolve ?? dnsLookup
+  const step = stepLog(`r${++renderers}`)
   let browser: Promise<Browser> | null = null
   const render: Render = async (url, trouble) => {
     const fail = (t: Trouble) => {
@@ -90,13 +99,17 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
     if (isGuidePage(url)) return fail({ why: 'guide_page' })
     let context: Awaited<ReturnType<Browser['newContext']>> | null = null
     try {
-      browser ??= launch()
+      if (!browser) {
+        step('launching', url)
+        browser = launch().then((b) => (step('launched'), b))
+      }
       // Ours, not their site's: say so, so it isn't held against the page.
       const opened = await browser.catch((err) => {
         console.error('[renderPage] no browser', err instanceof Error ? err.message.split('\n')[0] : err)
         return null
       })
       if (!opened) return fail({ why: 'no_browser' })
+      step('context', url)
       context = await opened.newContext({
         userAgent: MENU_FETCH_HEADERS['user-agent'],
         serviceWorkers: 'block',
@@ -109,29 +122,42 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       })
       await context.routeWebSocket(/.*/, (ws) => ws.close())
       const page = await context.newPage()
+      step('goto', url)
       const deadline = Date.now() + RENDER_TIMEOUT_MS
       const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: RENDER_TIMEOUT_MS })
       // A site can let the reader's plain fetch in and turn a browser away.
+      step(`loaded ${response?.status() ?? 'no response'}`, url)
       if (response && response.status() >= 400) return fail(refusal(response.status()))
       await page.waitForLoadState('networkidle', { timeout: Math.max(0, Math.min(SETTLE_MS, deadline - Date.now())) }).catch(() => {})
+      step('settled', url)
       const finalUrl = page.url()
       if (isOrderingApp(finalUrl)) return fail({ why: 'ordering_app' })
       if (!(await publicUrl(finalUrl, resolve))) return fail({ why: 'not_public' })
       if (isGuidePage(finalUrl)) return fail({ why: 'guide_page' })
       const html = await page.content()
-      if (isChallenge(await page.title(), html)) return fail({ why: 'person_check' })
+      step('content', url)
+      const title = await page.title()
+      step('title', url)
+      if (isChallenge(title, html)) return fail({ why: 'person_check' })
       return { url: finalUrl, body: html }
     } catch (err) {
       console.error('[renderPage] couldn’t draw', url, err instanceof Error ? err.message.split('\n')[0] : err)
       return fail(drawTrouble(err))
     } finally {
-      await context?.close().catch(() => {})
+      if (context) {
+        step('closing context', url)
+        await context.close().catch(() => {})
+        step('context closed', url)
+      }
     }
   }
   return {
     render,
     close: async () => {
-      if (browser) await (await browser.catch(() => null))?.close().catch(() => {})
+      if (!browser) return
+      step('closing browser')
+      await (await browser.catch(() => null))?.close().catch(() => {})
+      step('browser closed')
     },
   }
 }

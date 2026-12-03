@@ -14,12 +14,24 @@ import type { Render } from './menuReader'
 // pages (listingPageRun.ts) share the one browser.
 
 let browserFree: Promise<void> = Promise.resolve()
+let turns = 0
 
-/** Waits for the run's one browser; the answer frees it. */
-function drawOneAtATime(): Promise<() => void> {
+/** Waits for the run's one browser; the answer frees it. Each wait, turn
+ *  and freeing is logged with its time (Dec 3: a run hung waiting). */
+function drawOneAtATime(url: string): Promise<() => void> {
+  const id = `t${++turns}`
+  const asked = Date.now()
+  console.log(`[nightDraw] ${id} waiting ${url}`)
   let free!: () => void
   const mine = new Promise<void>((r) => (free = r))
-  const turn = browserFree.then(() => free)
+  const turn = browserFree.then(() => {
+    const taken = Date.now()
+    console.log(`[nightDraw] ${id} turn after ${taken - asked}ms ${url}`)
+    return () => {
+      console.log(`[nightDraw] ${id} freed after ${Date.now() - taken}ms ${url}`)
+      free()
+    }
+  })
   browserFree = browserFree.then(() => mine)
   return turn
 }
@@ -40,7 +52,7 @@ export function drawnInTurn(render: Render, limits: { drawUntil?: number } | nul
         state.undrawn = true
         return null
       }
-      state.free ??= await drawOneAtATime()
+      state.free ??= await drawOneAtATime(url)
       // Waited past the run's last start for its turn: the next night's.
       if (late()) {
         state.undrawn = true

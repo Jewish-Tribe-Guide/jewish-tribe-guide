@@ -135,9 +135,13 @@ async function runAll(started: number, community?: string): Promise<Body> {
     run: async (watch) => {
       // A watch that breaks is told of in the nightly email (nightlyEmail.ts).
       // What it found agreeing is kept for Activity (validatedDuring.ts).
+      // Each start and end, timed (Dec 3: a run hung and nothing said on what).
+      const at = () => `+${Math.round((Date.now() - started) / 1000)}s`
+      console.log(`[cron/watches] start ${at()} ${watch.url}`)
       try {
         const { result, validated: found } = await validatedDuring(() => aiReadsFor(watch.url, () => runAndRecord(watch, undefined, budgetOf(watch.communityId))))
         if (found.length) validated.set(watch.id, found)
+        console.log(`[cron/watches] end ${at()} ${result.outcome.ok ? (result.outcome.skipped ? 'skipped' : 'read') : 'failed'} ${watch.url}`)
         return { id: watch.id, url: watch.url, ...result.outcome }
       } catch (err) {
         // Its save failed (runAndRecord's own reading never throws): one
