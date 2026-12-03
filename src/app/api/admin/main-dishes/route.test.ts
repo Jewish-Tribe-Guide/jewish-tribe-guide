@@ -130,6 +130,21 @@ describe('/api/admin/main-dishes', () => {
     expect(m.findMenu).not.toHaveBeenCalled()
   })
 
+  it('reads the listing, the categories and its menu reading at once', async () => {
+    let listingRead!: (l: typeof judah) => void
+    m.getResourceById.mockReturnValue(new Promise((r) => (listingRead = r)))
+    const answer = POST(req('POST', { action: 'skip', resourceId: ID }))
+    // The listing hasn't come back, so these can only have started beside it.
+    await vi.waitFor(() => expect(m.getResourceById).toHaveBeenCalled())
+    await vi.waitFor(() => {
+      expect(m.listCategories).toHaveBeenCalled()
+      expect(m.getMenuReading).toHaveBeenCalled()
+    }, { timeout: 200 })
+    listingRead(judah)
+    expect((await answer).status).toBe(200)
+    expect(m.getMenuReading).toHaveBeenCalledTimes(1)
+  })
+
   // Nov 23: the tab uses only the watches job's last night, so it reads
   // only that job's runs. It read all seven jobs', which Sentry flagged as
   // an N+1 on every load.

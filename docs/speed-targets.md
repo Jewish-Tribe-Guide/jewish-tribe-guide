@@ -73,6 +73,21 @@ p75 is measured over real visitors, not on a developer's laptop.
   read from 1.0–1.1s to 0.75–0.85s; what's left is building its 858KB
   answer. `watchJobPlaces.test.ts` fails if a job's places or findings
   wait on its categories again, or the places are read more than once.
+- **Every admin read and save (Dec 2).** The speed email had adding a main
+  dish at 3.2s, the Watches read at 1.7s, Team and Community email near 1s.
+  Sentry's spans showed each one waiting three times before any work: the
+  community (cached per server copy, so usually cold on quiet admin
+  traffic), then the sign-in, then the admin list. The gate
+  (`adminRoute.ts`) now reads the community and checks the admin at once,
+  checking again only when the community named isn't the one found. Adding
+  a main dish reads the listing, the categories and its stored menu reading
+  together. The Watches read's thirteen routes each checked the sign-in
+  again after its own gate had; the shared scope now starts before the gate
+  and the sign-in check goes through it (`adminAuth.ts`, `sharedFetch`), so
+  it's asked once. Adding a main dish that reads a menu still waits on the
+  AI, which alone is over 1s. Tests: `adminRoute.test.ts`, the main-dishes
+  route test, `adminAuthShared.test.ts`, `jobs/sharedGate.test.ts`, each red
+  against the old code.
 
 - **The first tap on a place (Nov 16).** On a phone the sheet slid up empty
   and the place arrived about 0.3s later, on the first tap only. Two causes
