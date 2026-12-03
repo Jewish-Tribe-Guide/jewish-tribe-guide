@@ -400,7 +400,10 @@ old number can still be looked up. When an item is done, move it to
     and the home page's nothing-found card's Add BUILT Nov 28. Left: the
     forwarding phone number the user hopes will replace paste and
     camera (Dec 3, the user: a good next thing while waiting on the
-    focus group, not started). The AI read's speed: 97.
+    focus group). Planned Dec 3 in `docs/forwarding-number.md`:
+    WhatsApp through Meta's Cloud API, a webhook into the same
+    `readAndFile`; waiting on the user's four decisions there and on
+    them setting up the account and number. The AI read's speed: 97.
     Then BUILT Nov 27 (the user's OK, the dot chosen over a pop-up): a
     post or photo is sent as it is (S1b, S2: Send, then "Sent", no AI
     tag) and read afterwards at the "high" level into ordinary

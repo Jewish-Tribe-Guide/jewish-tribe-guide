@@ -289,4 +289,5 @@ nearest today's box. It costs a photo-only sender one more tap.
 
 ## Waiting on the user
 
-- The phone number for forwarding: which service, and when.
+- The phone number for forwarding: which service, and when. Planned Dec 3
+  in `docs/forwarding-number.md`, with the decisions it needs.
