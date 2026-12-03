@@ -6,8 +6,8 @@ that file.
 
 ## The shul weeks after Nov 29 come from the new watch (item 52, checked Dec 3)
 
-Read on live, writing nothing. Every week from Nov 29 on, across 8 shuls
-and 23 weeks, was filed by the new website watch: one part each
+Read on live, writing nothing. Of the 22 weeks from Nov 29 on, across 9 shuls,
+21 were filed by the new website watch: one part each
 (weekdays or Shabbos), the whole part. All but one: Mekor Habracha's
 weekdays Nov 29 – Dec 4, from its newsletter on Nov 27, before
 newsletters moved to the new path (item 82, step 4). Its times match
