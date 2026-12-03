@@ -143,7 +143,10 @@ describe('a website’s times for both seasons', () => {
   it('a time for one season only takes nothing off the other', () => {
     const winterOnly: RegularReading = { ...page, times: [page.times[1]] }
     const u = compareTimes(MEKOR.filter((m) => m.days.includes('fri')), winterOnly, { season: 'winter', newId })
-    expect(seasoned(u.rows)).toEqual(['fri mincha_maariv 7:00pm gone · summer', 'fri mincha_maariv At Candle Lighting same · winter'])
+    // Left as it is: a page with only winter's Friday time says nothing of
+    // summer's (was keepUncovered in shulPageRead.ts until Dec 3, so the
+    // paste box asked about it).
+    expect(seasoned(u.rows)).toEqual(['fri mincha_maariv 7:00pm kept · summer', 'fri mincha_maariv At Candle Lighting same · winter'])
   })
 
   it('a rule with a limit isn’t the same rule without it, except on a date it comes to the same minute', () => {

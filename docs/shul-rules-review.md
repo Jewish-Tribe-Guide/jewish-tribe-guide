@@ -12,7 +12,7 @@ The old path is, and most of the special cases live there.
 The bar (Nov 23): behaviour that's predictable on a website the watch has
 never seen, even if it catches a little less.
 
-Steps 1 and 2 are built (Dec 2–3). The user OK'd 3–5 to run straight
+Steps 1–3 are built (Dec 2–3). The user OK'd 3–5 to run straight
 through (Dec 2).
 
 ## The two paths today
@@ -50,11 +50,11 @@ schedule on the shul's website says there's no minyan Wednesday.
 | Patch | Learned from | What happens |
 | --- | --- | --- |
 | `keepUnread`: a time the page gives only in words stays | general | **Keeps**, it's general |
-| `keepUncovered`: a minyan comes off only if the page gives that tefillah that day | Society Hill, Oct 19 | **Goes**, replaced by "the page speaks for the whole part" (step 3) |
+| `keepUncovered`: a minyan comes off only if the page gives that tefillah that day | Society Hill, Oct 19 | **Gone** (step 3), replaced by "the page speaks for the whole part" |
 | `dropListed`: a "new" time already on the listing isn't new | Mekor, Oct 19 | **The listing half moves into `compareTimes`**, so the paste box gets it too. The half that checks this week's schedule **goes** |
 | `yieldToDated`: a usual time gives way to a date's time | Sons of Israel, Oct 22 | **Goes** |
-| `scheduleTakesPart`: a home page leaves a usual part to the shul's schedule page | Sons of Israel, Nov 23 | **Folds into one pick** (step 3) |
-| `fileParts`' replace rules (a page giving more of a part, or any page over the home page, replaces a waiting finding) | `listingPageRun.ts` | **Folds into the same pick** (step 3) |
+| `scheduleTakesPart`: a home page leaves a usual part to the shul's schedule page | Sons of Israel, Nov 23 | **Gone** (step 3), folded into `speaksFor` |
+| `fileParts`' replace rules (a page giving more of a part, or any page over the home page, replaces a waiting finding) | `listingPageRun.ts` | **Gone** (step 3): only the page that speaks for a part gets to file it, so it replaces what waits |
 | `mergeReadWeek`, `ownWeek`, `guideWeeks`, `withoutWebsiteDays`, `datesHeldOverWebsite` | Oct 20–28 | **Go** once nothing uses the old path for weeks (steps 4–5). All five are used only inside `scheduleUpdate.ts`; `datesHeldOverWebsite` only by its test |
 | `readShulWeek`, `datedAsWeeks`, `weekdaysOnGuideWeek` | Oct–Nov | **Go**, or move beside the new path if it needs them, once their callers have moved |
 
@@ -132,6 +132,24 @@ is pushed before the next.
    that part. Replaces `keepUncovered`, `scheduleTakesPart` and
    `fileParts`' replace rules. This is what "usual times come from the
    shul's regular-schedule page" (Nov 19) says.
+   **Built Dec 3.** `speaksFor` (`timesParts.ts`): of the pages that
+   gave a part on their last read, one that isn't the home page first,
+   then the most of it, then the first by address. That page's usual
+   read is compared as complete for its parts (`compareTimes` with
+   `parts`), so a minyan it doesn't give is proposed gone; any other
+   page's note says "Shabbos times are left to …". Admin's Reads
+   (`partPages`) names the same page. One more fix on the way: a usual
+   time a page gives for the other season only ("Winter: Mincha 4:15")
+   no longer takes this season's Mincha off (`compareTimes` keeps it),
+   which `keepUncovered` used to catch for the watch and nothing caught
+   for the paste box.
+   Dry run Dec 3 over Philly's 14 watched shuls (read only): one new
+   finding the old path held back. B'nai Abraham's minyans page gives
+   weekday Shacharis and Friday night only, so it proposes their
+   "Call to Confirm" weekday Mincha/Maariv and the Shabbos Mincha/Maariv
+   gone; `keepUncovered` kept them because the page never names Mincha
+   those days. An admin decides. Three shuls' pages couldn't be fetched
+   from this machine (406/403), as before.
 4. **Newsletters onto the new path.** A newsletter's week goes through
    `withFindings` as a whole part, as the website's does. It already ranks
    first, so what it gives doesn't change. What it leaves out does: a

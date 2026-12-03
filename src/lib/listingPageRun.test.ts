@@ -592,12 +592,40 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       expect(m.submitListingUpdate).not.toHaveBeenCalled()
     })
 
-    it('a part waiting from another page holds back only that part, unless this page gives more of it', async () => {
+    // The shul rules review, step 3 (Dec 3): only the page that speaks
+    // for a part gets to file it, so what it reads replaces what waits.
+    it('a part waiting from another page is replaced by the page that speaks for it, whatever their sizes', async () => {
       m.pending = [shabbosPart([{ id: 'a', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }, { id: 'b', tefillah: 'mincha', days: ['sat'], time: '5:00pm' }])]
+      m.replacePendingSuggestion.mockResolvedValue(true)
       shabbosRead(sat('n', '8:30am'))
-      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
       expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
-      expect(m.replacePendingSuggestion).not.toHaveBeenCalled()
+      expect(m.replacePendingSuggestion.mock.calls.map(([, id]) => id)).toEqual(['p1'])
+    })
+
+    // Society Hill's Monday-minyan page would have taken its Shabbos
+    // times off (Oct 19), so a minyan came off only where the page gave
+    // that tefillah that day (keepUncovered). Now the page that gives the
+    // most of a part speaks for all of it, whatever the AI says of the
+    // page: what it leaves out is proposed gone, for an admin.
+    it('the page that speaks for a part proposes gone what it leaves out of it, and nothing of a part it doesn’t give', async () => {
+      const mon = { id: 'x', tefillah: 'shacharis', days: ['mon'], time: '7:00am' }
+      const sat9 = { id: 'k', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }
+      m.getResourceRowById.mockResolvedValue({ ...shul, details: { minyanim: [minyan, mon, sat9] } })
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
+      const [[, , payload, note]] = m.submitListingUpdate.mock.calls
+      expect(payload.source.part.part).toBe('weekday')
+      expect(note).toContain('Off: shacharis · Mon')
+      expect(payload.details.minyanim.map((x: { id: string }) => x.id)).not.toContain('x')
+    })
+
+    it('a page another page speaks for files nothing of that part, and says which page has it', async () => {
+      const mon = { id: 'x', tefillah: 'shacharis', days: ['mon'], time: '7:00am' }
+      m.getResourceRowById.mockResolvedValue({ ...shul, details: { minyanim: [minyan, mon] } })
+      m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/minyan', parts: [{ part: 'weekday', size: 6 }] }])
+      const o = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })
+      expect(o).toMatchObject({ filed: 0, check: { note: 'Usual weekday times are left to https://lms.example/minyan.' } })
+      expect(m.submitListingUpdate).not.toHaveBeenCalled()
     })
 
     it('a page giving more of a part waiting replaces it, still pending', async () => {
@@ -636,9 +664,14 @@ describe('runListingPageWatch: a shul’s page of times', () => {
         expect(await runListingPageWatch(home, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
       })
 
-      it('another page that isn’t the home page doesn’t hold one back', async () => {
+      it('of two schedule pages, the one giving more of a part speaks for it', async () => {
         m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/shabbat', parts: [{ part: 'shabbos', size: 6 }] }])
         shabbosRead(sat('n', '9:00am'))
+        expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
+        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
+        m.submitListingUpdate.mockClear()
+        m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/shabbat', parts: [{ part: 'shabbos', size: 1 }] }])
+        shabbosRead(sat('n', '9:00am'), { ...sat('o', '5:00pm'), tefillah: 'mincha' })
         expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
       })
 
@@ -1408,20 +1441,6 @@ describe('a shul’s month posted as pictures', () => {
     const out = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: THU, full: true })
     expect(out).toMatchObject({ ok: true, filed: 0, check: { from: 'pictures', note: 'Their calendar’s pictures couldn’t be opened.' } })
     expect(m.readShulWeek).not.toHaveBeenCalled()
-  })
-})
-
-// A page that gives both seasons' times is compared season by season
-// (compareTimes), each row marked with its season. Neither filter may
-// cross seasons.
-describe('both seasons on one page', () => {
-  const row = (x: Partial<TimesUpdate['rows'][number]>): TimesUpdate['rows'][number] => ({ id: 'r', day: 'fri', tefillah: 'mincha_maariv', time: '7:00 PM', status: 'new', ...x })
-  const update = (rows: TimesUpdate['rows']): TimesUpdate => ({ kind: 'schedule', complete: true, season: null, title: null, startsOn: null, from: null, to: null, rows, otherSeason: 0 })
-
-  it('a page with only winter’s time takes no summer time off', async () => {
-    const { keepUncovered } = await import('./shulPageRead')
-    const u = keepUncovered(update([row({ status: 'gone', season: 'summer', rowId: 'a' }), row({ status: 'same', season: 'winter', rowId: 'b' })]))
-    expect(u.rows.map((r) => r.status)).toEqual(['kept', 'same'])
   })
 })
 

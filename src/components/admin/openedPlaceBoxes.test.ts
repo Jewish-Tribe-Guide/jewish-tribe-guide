@@ -82,6 +82,13 @@ describe('openedPlace', () => {
     expect(o.add).toEqual({ job: 'times', email: true, label: 'A web page, or the email its newsletter comes from' })
   })
 
+  it('names the page that speaks for a part as the watch picks it: the schedule page over a home page that gives more (Dec 3)', () => {
+    const home = watch('w0', 'https://mekorhabracha.org/', { lastCheck: check({ parts: [{ part: 'weekday', size: 9 }] }) })
+    const davening = watch('w1', 'https://mekorhabracha.org/davening', { lastCheck: check({ parts: [{ part: 'weekday', size: 2 }] }) })
+    const o = openedPlace('p', jobs({ times: { name: 'Shul times', places: [shul({ pages: [{ watch: home }, { watch: davening }] }) as never] } }), NOW)
+    expect(foot(o, 'weekday')).toMatchObject({ links: [{ url: 'https://mekorhabracha.org/davening' }] })
+  })
+
   it('shows this week’s from its newsletter, and has nothing to read now with only Google and a newsletter', () => {
     const news = watch('n1', 'mailto:admin@mekorhabracha.org', { pageChangedAt: '2026-10-25T07:48:00Z', lastCheck: null })
     const week = { id: 's', name: 'Week', from: '2026-10-23', to: '2026-10-30', mode: 'add' as const, kind: 'week' as const, minyanim: [{ id: 'm', tefillah: 'shacharis' as const, on: ['2026-10-24'], time: '9:15 AM' }] }

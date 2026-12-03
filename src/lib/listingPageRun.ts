@@ -31,7 +31,7 @@ import { dateText, readSchedules, schedulesKey, type SpecialSchedule } from '@/l
 import { buildCatalog, readMessage } from '@/lib/messageReader'
 import { fieldsEdit, readFieldChanges } from '@/lib/fieldChanges'
 import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionStore'
-import { TIMES_PART_LABELS, isHomePage, pageOfNote, partKey, partLines, partSize, readPartSource, scheduleTakesPart, splitParts, weekChangesTimes, type PartGiven, type PartReading, type PartSource } from '@/lib/timesParts'
+import { TIMES_PART_LABELS, partKey, partLines, readPartSource, splitParts, weekChangesTimes, type PageParts, type PartGiven, type PartReading, type PartSource } from '@/lib/timesParts'
 import { hoursSections, readSectionSource, splitSections, type HoursSection, type SectionSource } from '@/lib/hoursSections'
 import { CONTACT_SECTION, contactBoxName, contactFields, googleKeeps, pageContacts, readContacts, type ContactField, type ContactReading, type PageContacts } from '@/lib/contactRead'
 import { confirmFromSource } from '@/lib/sourceConfirm'
@@ -271,6 +271,8 @@ export async function readPageFor(
     now = Date.now(),
     others,
     otherReads = [],
+    otherPages = [],
+    watchUrl,
     waiting = [],
     where,
     memo,
@@ -286,6 +288,10 @@ export async function readPageFor(
     others?: () => Promise<readonly DirectoryResource[]>
     /** A shul's other pages' last reads (shulPageRead.ts). */
     otherReads?: readonly SourceRead[]
+    /** A shul's other pages and the parts each gave (speaksFor). */
+    otherPages?: readonly PageParts[]
+    /** The watch's own address, which otherPages know it by. */
+    watchUrl?: string
     /** Weeks waiting in To do: the newsletter's, and other pages'. */
     waiting?: readonly SpecialSchedule[]
     /** A shul page's kept readings (readingMemo.ts). */
@@ -294,7 +300,7 @@ export async function readPageFor(
 ): Promise<PageReading> {
   const text = source.text?.slice(0, MAX_PAGE_TEXT) ?? null
   // A shul's times: read as sources and decided by the rule (shulTimes.ts).
-  if (reads.kind === 'times') return readShulPage(listing, category, reads.key, { ...source, text }, source.url ?? '', { apiKey, where, now, fetchImpl, others, otherReads, waiting, memo })
+  if (reads.kind === 'times') return readShulPage(listing, category, reads.key, { ...source, text }, source.url ?? '', { apiKey, where, now, fetchImpl, others, otherReads, otherPages, watchUrl, waiting, memo })
   // Weekly hours: the any-field reader (messageReader.ts), told only of this
   // listing, and only its hours kept.
   const intro = hoursNowIntro(listing.name, category, reads.keys, listing, reads.notes)
@@ -570,9 +576,10 @@ async function readAndFileOnce(
       const ids = new Set(part.schedules)
       return readSchedules(detailsOf(s)[schedulesKey(part.field)]).filter((x) => ids.has(x.id))
     })
-    const otherReads = reads.kind === 'times' && listing.id ? await otherShulReads(watch.communityId, listing.id, watch.url) : []
+    const shul = reads.kind === 'times' && !!listing.id
+    const [otherReads, otherPages] = shul ? await Promise.all([otherShulReads(watch.communityId, listing.id, watch.url), otherShulPages(watch.communityId, listing.id, watch.url)]) : [[], []]
     const others = () => listApprovedResources(watch.communityId)
-    reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, waiting, memo })
+    reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, otherPages, watchUrl: watch.url, waiting, memo })
   } catch (err) {
     return { ok: false, error: `${changed ? 'The page changed, and the AI' : 'The AI'} couldn’t read it (${err instanceof Error ? err.message : String(err)})` }
   }
@@ -593,18 +600,12 @@ async function readAndFileOnce(
   const parts = split.filter((p) => weekChangesTimes(p.source, listed, p.details, today))
   if (split.length && !parts.length) return { ok: true, filed: 0, pageHash, check: check(null) }
   if (parts.length) {
-    // A home page leaves a usual part to the shul's own schedule page.
-    const pages = isHomePage(watch.url) && listing.id ? await otherShulPages(watch.communityId, listing.id, watch.url) : []
-    const leftTo = parts.flatMap((p) => { const to = scheduleTakesPart(watch.url, p.part, pages); return to ? [{ part: p.part, to }] : [] })
-    const left = leftTo.length ? leftTo.map((l) => `${TIMES_PART_LABELS[l.part]} are left to ${l.to}.`).join(' ') : undefined
-    const toFile = parts.filter((p) => !leftTo.some((l) => l.part === p.part))
-    if (!toFile.length) return { ok: true, filed: 0, pageHash, check: check(null, left) }
-    if (blocked) return { ok: true, filed: 0, ...(watch.pageHash ? {} : { pageHash }), check: check('waiting', left) }
-    const { queue, filed } = await fileParts(watch, listing, proposal, toFile, waitingNow, source.text, { now: opts.now, seen: changed ? 'changed' : 'read', timezone: opts.where.timezone })
+    if (blocked) return { ok: true, filed: 0, ...(watch.pageHash ? {} : { pageHash }), check: check('waiting') }
+    const { queue, filed } = await fileParts(watch, listing, proposal, parts, waitingNow, source.text, { now: opts.now, seen: changed ? 'changed' : 'read', timezone: opts.where.timezone })
     // Read, so its fingerprint is kept even with a part waiting: once
     // nothing waits it's read again (stoodBehind), and keeping the old one
     // read it with the AI every night till then (Nov 18 review).
-    return { ok: true, filed: filed.length, pageHash, check: check(queue, left) }
+    return { ok: true, filed: filed.length, pageHash, check: check(queue) }
   }
   // A mikvah's hours: filed as the sections they change, each on its own.
   const sections = reads.kind === 'hours' ? splitSections(hoursSections(category, reads.keys), listing, proposal.submission.details) : []
@@ -635,11 +636,10 @@ async function readAndFileOnce(
  *  usual Shabbos times and this week's schedule each a finding of its own
  *  (the user, Oct 21: "Readings should very clearly fall into one of
  *  those"). A part already waiting as read here is left waiting; one
- *  filed before isn't filed again; one waiting from another page is
- *  replaced only by a page that gives more of it (Sons of Israel's
- *  Tefillot page, beside its home page's few lines), or by any page but
- *  the home page when the home page filed it. `filed`: what each part
- *  filed, for the email. */
+ *  filed before isn't filed again; one waiting otherwise is replaced:
+ *  only the page that speaks for a usual part (speaksFor), or the source
+ *  that wins a week (shulTimes.ts), gets this far with it. `filed`: what
+ *  each part filed, for the email. */
 async function fileParts(
   watch: Pick<Watch, 'communityId' | 'url'>,
   listing: DirectoryResource,
@@ -677,8 +677,7 @@ async function fileParts(
     const what = `${TIMES_PART_LABELS[p.part]}: ${lines.join('; ')}`
     const there = same[0]
     if (there) {
-      const overHome = !isHomePage(watch.url) && isHomePage(pageOfNote((there.payload as { source?: { note?: unknown } } | null)?.source?.note))
-      if ((!overHome && p.size <= partSize(partOf(there)!, detailsOf(there))) || !(await replacePendingSuggestion(watch.communityId, there.id, payload, note))) {
+      if (!(await replacePendingSuggestion(watch.communityId, there.id, payload, note))) {
         outcomes.push('waiting')
         continue
       }

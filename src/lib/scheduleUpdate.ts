@@ -362,9 +362,17 @@ function compareRaw(
     const winter = pass('winter')
     const inWinter = new Set(winter.map(rowKey))
     const allYear = new Set(summer.map(rowKey).filter((k) => inWinter.has(k)))
+    // A tefillah it gives that day for the other season only says nothing
+    // of this season's: a page with only winter's Mincha takes no summer
+    // Mincha off.
+    const onlyOther = (r: UpdateRow, s: Season) => {
+      const there = reading.times.filter((t) => !t.date && t.days.includes(r.day as DayKey) && t.tefillah === r.tefillah)
+      return there.length > 0 && there.every((t) => { const ts = seasonOf({ notes: t.notes }); return !!ts && ts !== s })
+    }
+    const marked = (r: UpdateRow, s: Season): UpdateRow => (r.status === 'gone' && onlyOther(r, s) ? { ...r, status: 'kept', season: s } : { ...r, season: s })
     const rows = [
-      ...summer.map((r): UpdateRow => (allYear.has(rowKey(r)) ? r : { ...r, season: 'summer' })),
-      ...winter.filter((r) => !allYear.has(rowKey(r))).map((r): UpdateRow => ({ ...r, season: 'winter' })),
+      ...summer.map((r): UpdateRow => (allYear.has(rowKey(r)) ? r : marked(r, 'summer'))),
+      ...winter.filter((r) => !allYear.has(rowKey(r))).map((r): UpdateRow => marked(r, 'winter')),
     ]
     const at = (r: UpdateRow) => [DAY_KEYS.indexOf(r.day as DayKey) === -1 ? 7 : DAY_KEYS.indexOf(r.day as DayKey), TEFILLAH_ORDER.indexOf(r.tefillah)]
     rows.sort((a, b) => at(a)[0] - at(b)[0] || at(a)[1] - at(b)[1] || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))

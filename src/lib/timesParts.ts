@@ -247,14 +247,35 @@ export function isHomePage(url: string | null | undefined): boolean {
   }
 }
 
-/** The shul's own schedule page that gives a usual part, when the page
- *  read is its home page: the home page leaves that part to it. A home
- *  page's box of usual times is a summary, and Sons of Israel's was out of
- *  date (Nov 23), so the two filed each other's undoing every night. This
- *  week's schedule isn't held back: it is weighed by date, not by page. */
-export function scheduleTakesPart(url: string, part: TimesPart, others: readonly { url: string; parts: readonly PartGiven[] }[]): string | null {
-  if (part === 'week' || !isHomePage(url)) return null
-  return others.find((o) => !isHomePage(o.url) && o.parts.some((p) => p.part === part))?.url ?? null
+/** A page of the shul's and the parts it gave on its last read. */
+export type PageParts = { url: string; parts: readonly PartGiven[] }
+
+/** The page that speaks for a usual part (Shabbos, the weekdays), when
+ *  it isn't this one: of the shul's pages that give the part, a page
+ *  other than the home page first (a home page's box of usual times is a
+ *  summary, and Sons of Israel's was out of date, Nov 23), then the one
+ *  giving the most of it, then the first by address. Only that page files
+ *  anything for the part, and it speaks for the whole part (the shul
+ *  rules review, step 3, Dec 3). This week's schedule isn't a page's: it
+ *  is weighed by source (shulTimes.ts). */
+export function speaksFor(url: string, given: PartGiven, others: readonly PageParts[]): string | null {
+  if (given.part === 'week') return null
+  const rank = (u: string, size: number) => [isHomePage(u) ? 0 : 1, size] as const
+  const beats = (a: { url: string; size: number }, b: { url: string; size: number }) => {
+    const [ah, as] = rank(a.url, a.size)
+    const [bh, bs] = rank(b.url, b.size)
+    return ah !== bh ? ah > bh : as !== bs ? as > bs : a.url < b.url
+  }
+  const mine = { url, size: given.size }
+  let best: { url: string; size: number } | null = null
+  for (const o of others) {
+    if (o.url === url) continue
+    const p = o.parts.find((x) => x.part === given.part)
+    if (!p || p.size <= 0) continue
+    const them = { url: o.url, size: p.size }
+    if (beats(them, mine) && (!best || beats(them, best))) best = them
+  }
+  return best?.url ?? null
 }
 
 /** The page a watch's finding was read from, as its source's note ends

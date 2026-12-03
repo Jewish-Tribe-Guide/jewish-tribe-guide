@@ -45,7 +45,7 @@ old number can still be looked up. When an item is done, move it to
 52. **Nov 28–29:** check that the shul weeks from Nov 29 on come from the
     new watch (every week now showing was posted before it reached
     live, and all end by Nov 28). No write expected; then close.
-82. **Reviewed Dec 2: take out the old shul path. Steps 1–2 built
+82. **Reviewed Dec 2: take out the old shul path. Steps 1–3 built
     Dec 2–3; the user OK'd running 3–5 straight through (Dec 2).** Newsletters, "+ Add", the paste box and the website's
     usual times still run the old path (`readShulWeek` → `applyUpdate`),
     which step 6 of `docs/shul-watch-rebuild.md` meant to delete on
@@ -56,7 +56,10 @@ old number can still be looked up. When an item is done, move it to
     Friday Mincha in a weekdays week shows); (2) usual and dated
     stay apart (built Dec 3: `yieldToDated` and `dropListed` gone, the
     listing half in `compareTimes`, one `sameMinyan`; changes the Oct 22
-    Sons of Israel call); (3) one page per usual part; (4) newsletters onto the
+    Sons of Israel call); (3) one page per usual part (built Dec 3:
+    `speaksFor` picks it, and it speaks for the whole part, so a minyan
+    it leaves out is proposed gone for an admin; `keepUncovered`,
+    `scheduleTakesPart` and `fileParts`' replace rules gone); (4) newsletters onto the
     new path (a missing day becomes "no minyan"); (5) "+ Add" and paste
     onto it, then the old week code goes. It answers 31 too: the new
     path isn't patches, the old one is. No rewrite. GenericDirectory and
