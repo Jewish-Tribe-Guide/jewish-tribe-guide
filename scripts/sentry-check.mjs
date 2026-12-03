@@ -60,7 +60,10 @@ const query = (q) => [
   ['limit', '25'],
   ['project', PROJECT],
 ]
-const issues = await get('issues/', query('is:unresolved environment:production'))
+// `vercel-production` is the name Sentry 10 gave the live site until Nov 22
+// (src/lib/sentryEnvironment.ts). Issues first seen under it stay filed
+// there, so asking for `production` alone hid them.
+const issues = await get('issues/', query('is:unresolved environment:[production,vercel-production]'))
 // CSP violation reports come from the browser with no environment, so the
 // query above never returns them.
 const csp = await get('issues/', query('is:unresolved event.type:csp'))

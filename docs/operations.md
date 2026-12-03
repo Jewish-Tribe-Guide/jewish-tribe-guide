@@ -33,6 +33,18 @@ data back is in `docs/backups.md`.
   A Sentry "missed" or "timed out" email about it before this fix
   deployed was this, not a real failure.
 
+## Found and fixed Dec 2
+
+- **A "Cron failure: job-nightly-email" every morning since Nov 23, while
+  the email ran fine.** Sentry 11 (Nov 22's upgrade) files the live site
+  under `production`; Sentry 10 filed it under `vercel-production`. The
+  monitor kept expecting check-ins under the old name too, so it marked
+  that one missed every day at 10:15 UTC, and `sentry:check`, asking for
+  `production` only, never listed the issue. The name is now set in code
+  (`src/lib/sentryEnvironment.ts`), and the check asks for both names.
+  In Sentry, delete (or mute) the `vercel-production` environment on the
+  `job-nightly-email` monitor, then resolve JAVASCRIPT-NEXTJS-11.
+
 ## Only you can do these (a few minutes each)
 
 Done Nov 22: Supabase keeps 7 days of daily backups (`docs/backups.md`);
