@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Nov 29, 2026.
+Last updated: Dec 4, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -106,6 +106,18 @@ old number can still be looked up. When an item is done, move it to
     announcement recommends (Nov 24). Both run in CI.
 
 ### Building now
+
+113. **Friday afternoon, a shul's Shabbos read again** (the user, Dec 4,
+    after Lower Merion's Shabbos was filed only on Saturday). BUILT on
+    `claude/friday-shabbos-reread`. Every hour on a Friday, from noon
+    until an hour before candle lighting where the community is, the
+    shuls still without this Shabbos are read again
+    (`/api/cron/shabbos-times`, `shabbosReread.ts`): only those whose own
+    pages gave a Shabbos before (Lower Merion and Kesher Israel on Dec 4;
+    not Society Hill, whose weeks come from its newsletter), and none
+    whose Shabbos already waits in To do. The AI reads a page only when it
+    changed. What one files is emailed to the admins at once. **Needs
+    Vercel Pro**: an hourly cron is refused on Hobby; check the deploy.
 
 110. **Every place is a listing** (the user, Nov 29: "I'd rather it all
     just be one thing"). Four steps, in the user's order:
