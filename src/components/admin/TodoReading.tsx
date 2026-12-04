@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
-import { ChangedTag } from '@/components/resources/editorParts'
+import { MARK_CARD, MARK_ROW, MarkTag, type ChangeMark } from '@/components/resources/editorParts'
 import BoxEditSheet, { type BoxEdit } from '@/components/resources/BoxEditSheet'
 import { withSave } from './findingEdits'
 import { sourceActions } from './sourceActions'
@@ -27,13 +27,8 @@ import { useAdminApiFor } from './useAdminApi'
 // the source"): Edit its dishes before they're added, and, folded under
 // where it was read, Read it again or Change the page it's read from.
 
-const CHANGED = 'border-amber-200 bg-yellow-50'
 const SOURCE_LINK = 'self-start min-h-8 cursor-pointer text-[0.9375rem] font-semibold text-primary hover:underline disabled:opacity-50'
-const MARK: Record<Exclude<WaitRow['mark'], 'same'>, string> = { new: 'New', gone: 'Going', changed: 'Changed' }
-
-function Tag({ children }: { children: ReactNode }) {
-  return <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.78125rem] font-extrabold text-amber-800">{children}</span>
-}
+const MARK: Record<Exclude<WaitRow['mark'], 'same'>, ChangeMark> = { new: 'New', gone: 'Taken off', changed: 'Changed' }
 
 /** A box's rows that change something, or all of them when none is
  *  marked: a menu's reading lists every dish, and the rest are as listed.
@@ -194,22 +189,22 @@ export default function TodoReading({
       {editing && <BoxEditSheet item={editing.item} category={editing.category} edit={editing.edit} onClose={() => setEditing(null)} />}
       <div className="flex flex-col gap-3" data-testid="todo-waiting">
         {g.lines.map((l) => (
-          <section key={l.label} aria-label={l.label} className={`flex items-start gap-3 rounded-2xl border px-4 py-2.5 ${CHANGED}`}>
+          <section key={l.label} aria-label={l.label} className={`flex items-start gap-3 rounded-2xl border px-4 py-2.5 ${MARK_CARD[l.old === null ? 'New' : 'Changed']}`}>
             <span className="min-w-0 flex-1">
               <span className="block text-[1rem] font-extrabold text-slate-900">{l.label}</span>
               <span className="mt-0.5 block text-[0.875rem] leading-snug text-slate-700 [overflow-wrap:anywhere]">{l.value}</span>
-              {l.old !== null && <span className="mt-1 block text-[0.84375rem] text-slate-500 [overflow-wrap:anywhere]">Was {l.old}</span>}
+              {l.old !== null && <del className="mt-1 block text-[0.84375rem] text-slate-400 [overflow-wrap:anywhere]">{l.old}</del>}
             </span>
-            {l.old === null ? <Tag>New</Tag> : <ChangedTag />}
+            <MarkTag mark={l.old === null ? 'New' : 'Changed'} />
           </section>
         ))}
         {g.boxes?.map((b, i) => (
           <PlaceCard key={i} title={b.name}>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {lit(b).map((r, j) => (
-                <li key={j} data-mark={r.mark} className={`-mx-2.5 flex min-h-11.5 items-center gap-2.5 rounded-xl px-2.5 py-1.5 ${r.mark === 'same' ? '' : 'bg-yellow-50'}`}>
+                <li key={j} data-mark={r.mark} className={`-mx-2.5 flex min-h-11.5 items-center gap-2.5 rounded-xl px-2.5 py-1.5 ${r.mark === 'same' ? '' : MARK_ROW[MARK[r.mark]]}`}>
                   <span className="min-w-0 flex-1">
-                    <span className={`block text-[0.96875rem] ${r.mark === 'gone' ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{r.name}</span>
+                    <span className={`block text-[0.96875rem] ${r.mark === 'gone' ? 'text-muted line-through' : 'text-slate-900'}`}>{r.name}</span>
                     {(r.sub || r.flag) && (
                       <span className="block text-[0.84375rem] text-slate-500">
                         {r.sub}
@@ -218,7 +213,7 @@ export default function TodoReading({
                     )}
                   </span>
                   {r.right && <span className="text-right text-[0.875rem] tabular-nums">{r.right}</span>}
-                  {r.mark !== 'same' && <Tag>{MARK[r.mark]}</Tag>}
+                  {r.mark !== 'same' && <MarkTag mark={MARK[r.mark]} />}
                 </li>
               ))}
             </ul>

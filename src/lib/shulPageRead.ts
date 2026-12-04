@@ -41,10 +41,17 @@ export type ShulPageReading = {
 }
 
 /** The listing's minyan stays where the page gives that tefillah that day
- *  only in words (a time it can't read as one): the page still has it. */
+ *  only in words (a time it can't read as one): the page still has it.
+ *  So does one the listing itself gives in words ("Call to Confirm"),
+ *  unless the page gives that tefillah that day a time: a page can't be
+ *  checked against it, and Chabad's "please call to find out if there
+ *  will be an evening minyan" read as nothing at all (Dec 4). */
 export function keepUnread(update: TimesUpdate, inWords: readonly { tefillah: Tefillah; days: readonly string[] }[]): TimesUpdate {
   const said = (r: TimesUpdate['rows'][number]) => inWords.some((t) => t.days.includes(r.day) && sameMinyan(t.tefillah, r.tefillah))
-  return { ...update, rows: update.rows.map((r) => (r.status === 'gone' && said(r) ? { ...r, status: 'kept' as const } : r)) }
+  const listedInWords = (r: TimesUpdate['rows'][number]) => !r.anchor && !Number.isFinite(parseTimeToMinutes(r.time))
+  const timed = (r: TimesUpdate['rows'][number]) => update.rows.some((x) => x.status !== 'gone' && x.day === r.day && sameMinyan(x.tefillah, r.tefillah))
+  const stays = (r: TimesUpdate['rows'][number]) => said(r) || (listedInWords(r) && !timed(r))
+  return { ...update, rows: update.rows.map((r) => (r.status === 'gone' && stays(r) ? { ...r, status: 'kept' as const } : r)) }
 }
 
 /** A reading's weekday-only times put on the week it's about: a page that

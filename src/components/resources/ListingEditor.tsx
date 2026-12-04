@@ -598,16 +598,16 @@ export default function ListingEditor({
   const changed = new Set(creating ? [] : rows.filter((r) => rowChanged(r, item, values)).map((r) => r.id))
 
   // A field a change on To do changed (`hosted.marks`): Changed by its
-  // label, and what the listing said under it (R5Link). A long one's own
+  // label, and what the listing said under it, crossed out (R5Link, T3c). A long one's own
   // editor marks it (a minyan, a dish); a note marks its new words.
   const marks = !!hosted?.marks && !creating
-  function marked(type: CategoryField['type'] | 'name' | 'address' | 'phone', was: unknown, now: unknown, field?: CategoryField): { was: string | null } | null {
+  function marked(type: CategoryField['type'] | 'name' | 'address' | 'phone', was: unknown, now: unknown, field?: CategoryField): { was: string | null; old?: boolean } | null {
     if (!marks || sameFieldValue(type, was, now)) return null
     if (type === 'textarea' || type === 'contacts' || type === 'minyanim' || type === 'mapLine') return { was: null }
     const before = field ? fmt(was, field) : String(was ?? '').trim() || '—'
     // A link as it's read: "keystone-k.org" (R5Link).
     const shown = type === 'url' ? before.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : before
-    return { was: before === '—' ? 'Wasn’t on the listing' : `Was ${shown}` }
+    return before === '—' ? { was: 'Wasn’t on the listing' } : { was: shown, old: true }
   }
   const markedLabel = (text: string, htmlFor: string | undefined, m: { was: string | null } | null) => (
     <div className="mb-1.5 flex items-center gap-2">
@@ -617,7 +617,8 @@ export default function ListingEditor({
       {m && <ChangedTag />}
     </div>
   )
-  const wasLine = (m: { was: string | null } | null) => m?.was && <p className="mt-1 whitespace-pre-line text-[0.84375rem] text-muted">{m.was}</p>
+  const wasLine = (m: { was: string | null; old?: boolean } | null) =>
+    m?.was && (m.old ? <del className="mt-1 block whitespace-pre-line text-[0.84375rem] text-slate-400">{m.was}</del> : <p className="mt-1 whitespace-pre-line text-[0.84375rem] text-muted">{m.was}</p>)
   /** The field whose label the row's title says (a one-field row). */
   const titleField = (r: EditorRow): CategoryField | null => {
     const only = r.fields.filter(visible)

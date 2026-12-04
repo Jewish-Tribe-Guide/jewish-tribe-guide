@@ -5,6 +5,7 @@ import { isSectionedBikurCholim, type CategoryField } from '@/lib/categories'
 import { contactSections, readContacts, sectionKey, sectionName, type ContactEntry } from '@/lib/contacts'
 import { formatPhone } from '@/lib/validation'
 import { ChevronRightIcon, PlusIcon } from '@/components/icons'
+import { MARK_ROW, MarkTag } from './editorParts'
 
 // ── A list of people, in the whole-listing editor ───────────────────────────
 // (agreed Oct 11, canvas boards "Who to call" and "One person"). One row per
@@ -142,17 +143,17 @@ function Sections({ field, entries, was, onOpen }: { field: CategoryField; entri
         const off = gone.filter((e) => sectionKey(e.section) === key)
         const fresh = marking && !hadSection.has(key)
         return (
-          <div key={key} data-testid="contact-section" className={fresh ? '-mx-2 rounded-xl bg-amber-50 px-2 py-1' : ''}>
+          <div key={key} data-testid="contact-section" className={fresh ? `-mx-2 rounded-xl px-2 py-1 ${MARK_ROW.New}` : ''}>
             <div className="flex items-center gap-2">
               <p className="text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{sectionName(key)}</p>
-              {fresh && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[0.6875rem] font-extrabold text-amber-900">New</span>}
+              {fresh && <MarkTag mark="New" />}
             </div>
             {here.length > 0 && <p className="text-[0.8125rem] text-muted">{sectionSources(here.map((h) => h.e))}</p>}
             <ul className="divide-y divide-slate-200/70">
               {here.map(({ e, i }) => {
                 const added = marking && !fresh && !before.some((b) => sameEntry(e, b))
                 return (
-                  <li key={`${e.name}:${i}`} className={added ? '-mx-2 rounded-lg bg-amber-50 px-2' : ''}>
+                  <li key={`${e.name}:${i}`} className={added ? `-mx-2 rounded-lg px-2 ${MARK_ROW.New}` : ''}>
                     <button type="button" onClick={() => onOpen(i)} className="flex min-h-13 w-full cursor-pointer items-center gap-2.5 py-2 text-left">
                       <span className="min-w-0 flex-1">
                         <span className="block text-[0.96875rem] font-bold text-slate-900">{e.name}</span>
@@ -161,15 +162,19 @@ function Sections({ field, entries, was, onOpen }: { field: CategoryField; entri
                         )}
                         {marking && !e.source && <span className="mt-0.5 block text-[0.8125rem] font-semibold text-muted">Not from Refuah · stays</span>}
                       </span>
+                      {added && <MarkTag mark="New" />}
                       <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
                     </button>
                   </li>
                 )
               })}
               {off.map((e) => (
-                <li key={`gone:${e.name}`} className="py-2" data-testid="contact-gone">
-                  <span className="block text-[0.96875rem] font-bold text-slate-400 line-through">{e.name}</span>
-                  <span className="mt-0.5 block text-[0.8125rem] font-semibold text-red-700">No longer on {e.source ?? 'Refuah'}</span>
+                <li key={`gone:${e.name}`} className={`-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 ${MARK_ROW['Taken off']}`} data-testid="contact-gone">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.96875rem] font-bold text-muted line-through">{e.name}</span>
+                    <span className="mt-0.5 block text-[0.8125rem] font-semibold text-red-800">No longer on {e.source ?? 'Refuah'}</span>
+                  </span>
+                  <MarkTag mark="Taken off" />
                 </li>
               ))}
             </ul>

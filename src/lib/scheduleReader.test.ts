@@ -188,6 +188,15 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toContain('"joinLink"')
   })
 
+  // Sons of Israel, Dec 4: under "Weekdays", beside "Sundays: 7:00am" and
+  // "Weekdays: 6:45am", "MINCHA/MAARIV Approximately 15 minutes before
+  // shkiah" came back Monday to Friday, and Sunday's was proposed off.
+  it('tells the reader a Weekdays section with Sunday times includes Sunday', () => {
+    const [system] = regularMessages({ text: 'Weekdays\nSundays: 7:00am\nWeekdays: 6:45am\nMINCHA/MAARIV\nApproximately 15 minutes before shkiah' }, DAYS, 'Sons of Israel') as { content: string }[]
+    expect(system.content).toContain('that gives Sunday times')
+    expect(system.content).toMatch(/without days of their own are Sunday to Friday/)
+  })
+
   // Kol Tzedek's calendar, Nov 5: the AI took "Online-Only" and "Hybrid"
   // for the services' names, and the week said neither.
   it('keeps how a dated service is held when its own line says so', () => {

@@ -78,7 +78,7 @@ describe('a whole source', () => {
   })
 
   it('never reads the usual times: the same week whatever they are', () => {
-    const email = read(src('email', 'newsletter'), 'schedule', WEEK, [...weekdayTimes([TUE]), t(SAT, 'shacharis', '9:15 AM')])
+    const email = read(src('email', 'newsletter'), 'schedule', WEEK, [...weekdayTimes([TUE]), t(FRI, 'mincha_maariv', '4:30 PM'), t(SAT, 'shacharis', '9:15 AM')])
     const strip = (fs: Finding[]) => JSON.stringify(fs)
     expect(strip(weekFrom([email], ctx({ usual: USUAL })))).toBe(strip(weekFrom([email], ctx({ usual: [] }))))
   })
@@ -160,7 +160,7 @@ describe('a calendar’s weeks', () => {
   })
 
   it('Sons of Israel: a calendar showing Thu–Sat is whole for Shabbos only; the days before aren’t cancelled', () => {
-    const calendar = read(src('calendar', 'calendar'), 'schedule', { from: THU, to: SAT }, [t(THU, 'shacharis', '6:45 AM'), t(FRI, 'shacharis', '6:45 AM'), t(SAT, 'shacharis', '9:15 AM')])
+    const calendar = read(src('calendar', 'calendar'), 'schedule', { from: THU, to: SAT }, [t(THU, 'shacharis', '6:45 AM'), t(FRI, 'shacharis', '6:45 AM'), t(FRI, 'mincha_maariv', '4:30 PM'), t(SAT, 'shacharis', '9:15 AM')])
     const fs = weekFrom([calendar], ctx({ usual: USUAL }))
     expect(part(fs, 'shabbos')).toMatchObject({ do: 'take' })
     expect(part(fs, 'weekdays')).toMatchObject({ do: 'nothing', reason: 'agrees' })
@@ -182,6 +182,21 @@ describe('a calendar’s weeks', () => {
     const calendar = read(src('calendar', 'calendar'), 'schedule', { from: TUE, to: SAT }, [...held.filter((x) => x.date >= TUE && x.date !== THU), t(THU, 'shacharis', '8:00 AM')])
     const fs = weekFrom([calendar], ctx({ today: TUE, usual: USUAL, held: [{ part: 'weekdays', times: held }] }))
     expect(part(fs, 'weekdays')).toMatchObject({ do: 'take' })
+  })
+
+  // Sons of Israel, Dec 4: its calendar's Shabbos came back without
+  // Friday's "4:20pm Mincha/Kabbalat Shabbat/Maariv", and taken whole it
+  // would have taken Friday night off the week we held.
+  it('Sons of Israel: a Shabbos read without Friday night isn’t the whole of Shabbos', () => {
+    const held = [t(FRI, 'mincha_maariv', '4:20 PM'), t(SAT, 'shacharis', '9:00 AM'), t(SAT, 'mincha', '4:00 PM')]
+    const calendar = read(src('calendar', 'calendar'), 'schedule', { from: FRI, to: '2026-12-31' }, [t(FRI, 'shacharis', '6:45 AM'), t(SAT, 'shacharis', '9:00 AM'), t(SAT, 'mincha', '4:00 PM')])
+    const got = part(weekFrom([calendar], ctx({ today: FRI, usual: USUAL, held: [{ part: 'shabbos', times: held }] })), 'shabbos')
+    expect(got).toMatchObject({ do: 'nothing', reason: 'agrees' })
+  })
+
+  it('…while a Friday it says is cancelled still makes it whole', () => {
+    const calendar = read(src('calendar', 'calendar'), 'schedule', { from: FRI, to: '2026-12-31' }, [t(SAT, 'shacharis', '9:00 AM')], { cancelled: [{ date: FRI, quote: 'No Friday night minyan' }] })
+    expect(part(weekFrom([calendar], ctx({ today: FRI, usual: USUAL, held: [{ part: 'shabbos', times: [t(FRI, 'mincha_maariv', '4:20 PM'), t(SAT, 'shacharis', '9:00 AM')] }] })), 'shabbos')).toMatchObject({ do: 'take' })
   })
 })
 

@@ -383,6 +383,34 @@ old number can still be looked up. When an item is done, move it to
   its text is shared, so only its count reads the address, in a boundary
   of its own, and a navigation to About shows the page at once.
   `src/test/instantNavigation.test.ts` holds both (13 of 14 red before).
+- **Built Dec 4, To do's change marks (T3c, canvas
+  KnHMPRKaRjkiZeF9HUR95s).** Found on Chabad's suggestion: a minyan the
+  read took off vanished from the card, and nothing said so. Now a
+  minyan taken off stays, crossed out, on a pale red row tagged Taken
+  off. A changed one crosses out its old time or days just before the
+  new ("was …" is gone), yellow, Changed. A new one is green, New. The
+  same three colours mark dishes, contacts and the AI-reading card
+  (its "Going" is now "Taken off"). A changed field's "Was X" is now X
+  crossed out. The buttons name the change: Take it off / Keep it,
+  Change to Mon–Thu / Keep Sun–Thu, Make the 3 changes / Don't change
+  them (`minyanAnswers`, `changeView.ts`). Look: `MARK_ROW`,
+  `MARK_CARD`, `MarkTag`, `OldValue` in `editorParts.tsx`.
+- **Fixed Dec 4, three shul misreads in To do.** Chabad's Sun–Thu
+  Mincha/Maariv "Call to Confirm" was proposed Off because the page says
+  it in a sentence, not a time: a minyan held in words stays unless the
+  page gives a time for it that day (`keepUnread`). Sons of Israel's
+  "Weekdays" section was read as Mon–Fri, dropping Sunday: the reader is
+  told a Weekdays section with a "Sundays:" line runs Sunday to Friday.
+  Its calendar's Dec 4–5 Shabbos came without Friday night (a misread;
+  5 of 5 reads again had it): a Shabbos with no Friday night, and no
+  Friday said cancelled, isn't the whole of Shabbos, so it files nothing
+  (`missesFridayNight` in `shulTimes.ts`). The two items already in To
+  do stay as they are: reject them.
+- **Fixed Dec 4, the top bar gone after Map and Back on a phone.** Next
+  keeps the map's page in the document, hidden by React's Activity, so
+  its `[data-collapses-header]` marker still hid the header on the
+  category page. The rule in `globals.css` now skips a marker inside a
+  hidden page. `e2e/mobile.spec.ts` (red on the old CSS).
 
 ### You decide
 

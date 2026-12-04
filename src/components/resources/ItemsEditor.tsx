@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { selectValues, type CategoryField } from '@/lib/categories'
 import { itemWording } from '@/lib/itemMarks'
 import { ChevronRightIcon } from '@/components/icons'
+import { MARK_ROW, MarkTag } from './editorParts'
 
 // ── A listing's dishes or kosher items, in the whole-listing editor ─────────
 // (agreed Oct 11, canvas boards "Main dishes" and "Kosher items"). This
@@ -125,10 +126,10 @@ export default function ItemsEditor({
                     type="button"
                     onClick={() => setOpen(name)}
                     aria-expanded={false}
-                    className={`flex min-h-11.5 w-full cursor-pointer items-center gap-2.5 text-left text-[0.96875rem] text-slate-900 ${isNew(name) ? '-mx-2.5 my-1 w-[calc(100%+20px)] rounded-xl bg-yellow-50 px-2.5' : ''}`}
+                    className={`flex min-h-11.5 w-full cursor-pointer items-center gap-2.5 text-left text-[0.96875rem] text-slate-900 ${isNew(name) ? `-mx-2.5 my-1 w-[calc(100%+20px)] rounded-xl px-2.5 ${MARK_ROW.New}` : ''}`}
                   >
                     <span className="flex-1">{name}</span>
-                    {isNew(name) && <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.78125rem] font-extrabold text-amber-800">New</span>}
+                    {isNew(name) && <MarkTag mark="New" />}
                     <ChevronRightIcon className="h-4 w-4 rotate-90 text-slate-400" />
                   </button>
                 </li>
@@ -140,8 +141,9 @@ export default function ItemsEditor({
       {removed.length > 0 && (
         <ul className="divide-y divide-slate-200/70">
           {removed.map((name) => (
-            <li key={name} className="flex min-h-11.5 items-center">
-              <span className="flex-1 text-[0.96875rem] text-slate-400 line-through">{name}</span>
+            <li key={name} className={`-mx-2.5 my-1 flex min-h-11.5 items-center gap-2.5 rounded-xl px-2.5 ${MARK_ROW['Taken off']}`}>
+              <span className="flex-1 text-[0.96875rem] text-muted line-through">{name}</span>
+              <MarkTag mark="Taken off" />
               <button type="button" onClick={() => keep(name)} className="cursor-pointer text-[0.90625rem] font-bold text-primary">
                 Keep
               </button>

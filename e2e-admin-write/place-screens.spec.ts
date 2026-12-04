@@ -182,7 +182,7 @@ test('a change in To do: a minyan in the box it changes', async ({ page }) => {
   await page.getByRole('button', { name: `Open ${name}`, exact: true }).click()
   await walk(page, [
     { shows: page.getByRole('button', { name: 'Change to 7:15 AM' }) },
-    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
+    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7 AM 7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
   ])
   await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin\\?open=[^&]+$`))
 })
@@ -202,7 +202,7 @@ test('a change found on a place in Places: To do’s screen, a minyan in it', as
   await expect(page.getByText('1 of 1')).toHaveCount(0)
   await walk(page, [
     { shows: page.getByRole('button', { name: 'Change to 7:15 AM' }) },
-    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
+    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7 AM 7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
   ])
   // Closed: back on the place, the change still waiting (nothing answered).
   await visible(page, page.getByRole('button', { name: 'Close' })).first().click()

@@ -79,6 +79,9 @@ describe('To do’s marks (K2)', () => {
     const gone = screen.getByTestId('contact-gone')
     expect(gone.textContent).toContain('Old Pantry')
     expect(gone.textContent).toContain('No longer on Refuah')
+    // T3c: tagged Taken off, red, like a minyan or a dish.
+    expect(gone.querySelector('[data-mark-tag]')?.getAttribute('data-mark-tag')).toBe('Taken off')
+    expect(gone.closest('.bg-red-50')).not.toBeNull()
     expect(screen.getAllByText('Not from Refuah · stays')).toHaveLength(1)
   })
 })

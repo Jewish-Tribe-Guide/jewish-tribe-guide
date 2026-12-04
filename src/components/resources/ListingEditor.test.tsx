@@ -280,6 +280,9 @@ describe('ListingEditor — dishes and items', () => {
     await u.click(within(editor).getByRole('button', { name: 'Cookies' }))
     await u.click(within(screen.getByRole('group', { name: 'Cookies' })).getByRole('button', { name: 'Remove' }))
     expect(within(editor).getByText('Cookies')).toHaveClass('line-through')
+    // T3c: a dish taken off is tagged and tinted red, like a minyan.
+    const cookies = within(editor).getByText('Cookies').closest('.bg-red-50') as HTMLElement
+    expect(cookies.querySelector('[data-mark-tag]')?.getAttribute('data-mark-tag')).toBe('Taken off')
     await u.click(within(editor).getByRole('button', { name: 'Brownies' }))
     await u.click(within(screen.getByRole('group', { name: 'Brownies' })).getByRole('button', { name: 'Not always' }))
     expect(within(editor).getByText('Not always on the menu')).toBeInTheDocument()
@@ -405,10 +408,12 @@ describe('ListingEditor — boxes with their own editors', () => {
   it('a change on To do marks each changed field, and says what it was', () => {
     renderWithProviders(<ListingEditor item={bakery} category={FOOD} onClose={() => {}} onlyRows={['contact', 'kind', 'facts']} hosted={{ onControl: () => {}, marks: true }} preset={{ kosherCert: 'OU', phone: '(215) 555-0100' }} />)
     const box = screen.getByTestId('editor-box')
-    expect(box).toHaveTextContent('Was IKC')
-    expect(box).toHaveTextContent('Was (267) 975-1711')
+    // What it was, crossed out (T3c), not "Was …".
+    expect(within(box).getByText('IKC', { selector: 'del' })).toBeInTheDocument()
+    expect(within(box).getByText('(267) 975-1711', { selector: 'del' })).toBeInTheDocument()
+    expect(box).not.toHaveTextContent(/Was /)
     expect(within(box).getAllByText('Changed')).toHaveLength(2)
-    expect(box).not.toHaveTextContent('Was 339 S 13th St')
+    expect(box).not.toHaveTextContent('339 S 13th St')
   })
 
   // R1Women: a note's new words marked in the box, no Changed pill.
@@ -423,7 +428,7 @@ describe('ListingEditor — boxes with their own editors', () => {
   // R5Link: a link it changed says what it was, short.
   it('a change on To do says a link it was, short', () => {
     renderWithProviders(<ListingEditor item={{ ...bakery, k: 'https://www.keystone-k.org/' }} category={FOOD} onClose={() => {}} onlyRows={['facts']} hosted={{ onControl: () => {}, marks: true }} preset={{ k: 'https://mekorhabracha.org/p' }} />)
-    expect(screen.getByTestId('editor-box')).toHaveTextContent('Was keystone-k.org')
+    expect(within(screen.getByTestId('editor-box')).getByText('keystone-k.org', { selector: 'del' })).toBeInTheDocument()
   })
 
   // R1Women: one field of a section, alone, titles its card, and the rest
@@ -438,16 +443,18 @@ describe('ListingEditor — boxes with their own editors', () => {
 
   it('without marks, a card says nothing of what changed', () => {
     renderWithProviders(<ListingEditor item={bakery} category={FOOD} onClose={() => {}} onlyRows={['kind', 'facts']} hosted={{ onControl: () => {} }} preset={{ kosherCert: 'OU' }} />)
-    expect(screen.getByTestId('editor-box')).not.toHaveTextContent('Was IKC')
+    expect(screen.getByTestId('editor-box').querySelector('del')).toBeNull()
+    expect(screen.queryByText('Changed')).toBeNull()
   })
 
-  // E1Times: "6:35 AM · Mon–Fri · was 6:45 AM", marked Changed.
-  it('a changed minyan says what its time was', () => {
+  // E1Times, T3c: the old time crossed out before the new, marked Changed.
+  it('a changed minyan shows its old time crossed out', () => {
     const shul = makeListing({ id: 'mi', category: 'synagogue', name: 'Mikveh Israel', minyanim: [{ id: 'a', tefillah: 'shacharis', days: ['mon'], time: '6:45am' }] })
     renderWithProviders(<ListingEditor item={shul} category={SHUL} onClose={() => {}} onlyRows={['minyans:weekday']} hosted={{ onControl: () => {} }} preset={{ minyanim: [{ id: 'a', tefillah: 'shacharis', days: ['mon'], time: '6:35am' }] }} />)
     const list = screen.getByTestId('minyan-box-list')
     expect(list).toHaveTextContent('6:35 AM')
-    expect(list).toHaveTextContent('was 6:45 AM')
+    expect(within(list).getByText('6:45 AM', { selector: 'del' })).toBeInTheDocument()
+    expect(list).not.toHaveTextContent(/was /i)
     expect(list).toHaveTextContent('Changed')
   })
 
