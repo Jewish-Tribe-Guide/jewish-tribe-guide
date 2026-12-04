@@ -117,7 +117,7 @@ describe('POST /api/inbound/email', () => {
     try {
       const res = await POST(req())
       expect(await res.json()).toMatchObject({ status: 'read', filed: 2 })
-      expect(m.receiveNewsletter).toHaveBeenCalledWith('philly', expect.objectContaining({ attachment: { mime: 'application/pdf', b64: 'JVBERg==' } }), expect.objectContaining({ apiKey: 'k' }))
+      expect(m.receiveNewsletter).toHaveBeenCalledWith('philly', expect.objectContaining({ attachment: { mime: 'application/pdf', b64: 'JVBERg==' } }), expect.objectContaining({ apiKey: 'k', tellAdmins: true }))
       expect(m.sendForwardedEmail).not.toHaveBeenCalled()
     } finally {
       fetchMock.mockRestore()

@@ -386,6 +386,22 @@ old number can still be looked up. When an item is done, move it to
 
 ### You decide
 
+112. **A newsletter whose dates don't match its days** (found Dec 3,
+    the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
+    cause was ours, fixed Dec 4: we read an email's plain-text copy, and
+    Mailchimp stops updating that copy once someone edits it by hand. The
+    Shtiebel's still held last December's Mikeitz email ("Friday, 12/19",
+    "Shabbat, 12/13"), while the copy people see had this week's. We now
+    read the HTML, as every mail app shows it, with its links written out
+    as a text part writes them, and the text part only when the HTML has
+    no words (`plainText`, `inboundEmail.ts`). #1427 is last year's
+    schedule: reject it. Still yours: whether a time the source calls
+    Shabbos (or Friday) on a date that isn't that day becomes a question
+    for an admin, as a backstop (my recommendation, not built). On the
+    way, a display bug was fixed (Dec 3): a change to a week past next
+    week showed the whole listing on To do, because the editor had rows
+    for this week and next only. Such a week has a row of its own now
+    (`laterWeekRowId`, `changeEdit.ts`).
 28. The drawings for asking for location when it helps (the hospital
     location boards, branch `claude/eager-nash-317067`): look, or let go.
 73. A phone that throws the page away in the background might ignore
@@ -1005,6 +1021,12 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
+- **What arrives on its own is emailed as it arrives** (the user, Dec 3).
+  A person's suggestion, a forwarded post and a newsletter's findings
+  email the admins right away; only what the scheduled checks find
+  (websites, Keystone-K, Google) waits for the morning email, which still
+  lists newsletter findings. BUILT Dec 3 (`docs/watches.md`, "When the
+  admins hear").
 - **A site that refuses the reader is drawn in a browser** (the user, Nov
   29, dropping Oct's "never a way round a block"). A 401, 403 or 429 on a
   menu link or a watched listing page is drawn, by the nightly run's rules

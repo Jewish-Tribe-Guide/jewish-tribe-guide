@@ -12,7 +12,7 @@ import { minyanimForBox, type MinyanBox } from './minyanimBox'
 import { itemWording } from './itemMarks'
 import { MENU_LINK_KEY, MENU_LINK_LABEL } from './menuLink'
 import { readSchedules, schedulesKey } from './schedules'
-import { isNoMinyan, weekDates, weekDiffers, weekPostFor, weekRowsFor, type EditWeek } from './thisWeekEdit'
+import { editWeek, isNoMinyan, weekDates, weekDiffers, weekPostFor, weekRowsFor, type EditWeek } from './thisWeekEdit'
 import { readEruvStatus, readMapLine } from './eruvFieldTypes'
 
 // ── The whole-listing editor's rows (agreed Oct 11, canvas page "editor") ───
@@ -98,7 +98,20 @@ const BROUGHT_UP: Partial<Record<FieldType, true>> = { url: true, text: true, te
  *  a row each, since a job keeps each one (the Places listing, Nov 1).
  *  `allSections`: a mikvah's sections offered whether on or not, for a place
  *  being added (sectionFlags turns on the ones written in). */
-export function editorRows(category: CategoryConfig, details: Record<string, unknown>, { week, nextWeek, splitContact, allSections }: { week?: EditWeek | null; nextWeek?: EditWeek | null; splitContact?: boolean; allSections?: boolean } = {}): EditorRow[] {
+/** A week past next week's has a row only when a change is about it (a
+ *  newsletter naming a Shabbos two weeks out, the Shtiebel's Dec 3). Its
+ *  id carries its Sunday, so the editor a change opens in (onlyRows) draws
+ *  the same row. */
+export const laterWeekRowId = (w: EditWeek) => `minyans:week:${w.from}`
+/** The later weeks among a change's rows (laterWeekRowId). */
+export function laterWeeksIn(ids: readonly string[] | undefined): EditWeek[] {
+  return (ids ?? []).flatMap((id) => {
+    const from = /^minyans:week:(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1]
+    return from ? [editWeek(from, false)] : []
+  })
+}
+
+export function editorRows(category: CategoryConfig, details: Record<string, unknown>, { week, nextWeek, laterWeeks, splitContact, allSections }: { week?: EditWeek | null; nextWeek?: EditWeek | null; laterWeeks?: readonly EditWeek[]; splitContact?: boolean; allSections?: boolean } = {}): EditorRow[] {
   const fields = category.detailFields
   const placed = new Set<string>()
   const take = (list: CategoryField[]) => {
@@ -196,6 +209,7 @@ export function editorRows(category: CategoryConfig, details: Record<string, unk
     ...(week ? [{ id: 'minyans:this_week', title: 'This week’s schedule', kind: 'minyans' as const, fields: [minyanim], box: 'this_week' as const, week }] : []),
     // An admin's too (the user, Oct 31): a newsletter before Shabbos is about next week.
     ...(nextWeek ? [{ id: 'minyans:next_week', title: 'Next week’s schedule', kind: 'minyans' as const, fields: [minyanim], box: 'this_week' as const, week: nextWeek }] : []),
+    ...(laterWeeks ?? []).map((w) => ({ id: laterWeekRowId(w), title: `Schedule for ${weekDates(w)}`, kind: 'minyans' as const, fields: [minyanim], box: 'this_week' as const, week: w })),
   ]
   for (const box of shownBoxes) {
     // Status and Map have rows of their own: Status after the name, Map last.

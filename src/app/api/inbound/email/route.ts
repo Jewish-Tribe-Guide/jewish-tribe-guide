@@ -98,6 +98,7 @@ export async function POST(request: Request) {
       apiKey: process.env.OPENAI_API_KEY ?? '',
       communityName: community.name,
       where: community,
+      tellAdmins: true,
     })
     if (newsletter.status !== 'unknown' && newsletter.status !== 'not_newsletter') {
       said(newsletter.status)

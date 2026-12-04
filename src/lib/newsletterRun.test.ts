@@ -19,6 +19,8 @@ const m = vi.hoisted(() => ({
   readMessage: vi.fn(),
   submitListingUpdate: vi.fn(),
   upload: vi.fn(),
+  notify: vi.fn(),
+  reportServerError: vi.fn(),
 }))
 vi.mock('@/lib/watchStore', () => ({ getWatchByUrl: m.getWatchByUrl, addWatch: m.addWatch, updateWatch: m.updateWatch, listWatches: m.listWatches }))
 vi.mock('@/lib/resourceStore', () => ({ listApprovedResources: m.listApprovedResources }))
@@ -28,7 +30,8 @@ vi.mock('@/lib/dateZmanim', async (orig) => ({ ...(await orig<typeof import('./d
 vi.mock('@/lib/heldElsewhere', async (orig) => ({ ...(await orig<typeof import('./heldElsewhere')>()), leaveOutHeldElsewhere: m.leaveOut }))
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate }))
-vi.mock('@/lib/email', () => ({}))
+vi.mock('@/lib/email', () => ({ sendSubmissionNotification: m.notify }))
+vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError }))
 vi.mock('@/lib/supabase/admin', () => ({
   getAdminClient: () => ({ storage: { from: () => ({ upload: m.upload, getPublicUrl: (p: string) => ({ data: { publicUrl: `https://kept/${p}` } }) }) } }),
 }))
@@ -130,6 +133,7 @@ beforeEach(() => {
   m.readMessage.mockResolvedValue(nothing)
   m.submitListingUpdate.mockResolvedValue({ id: 'sub' })
   m.upload.mockResolvedValue({ error: null })
+  m.notify.mockResolvedValue(undefined)
 })
 
 describe('receiveNewsletter: who it’s from', () => {
@@ -347,5 +351,37 @@ describe('receiveNewsletter: what it changes', () => {
     const patch = m.updateWatch.mock.calls[0][2]
     expect(patch).toMatchObject({ failingSince: opts.now, lastError: expect.stringContaining('This Shabbos at Mekor') })
     expect(patch.pageHash).toBeUndefined()
+  })
+})
+
+// Dec 3, the user: what arrives on its own is emailed as it arrives, as a
+// person's suggestion is; only what the scheduled checks find waits for the
+// morning email. A newsletter arrives on its own.
+describe('receiveNewsletter: telling the admins', () => {
+  it('emails the admins each suggestion as it’s filed, when it came in by email', async () => {
+    expect(await receiveNewsletter('philly', email, { ...opts, tellAdmins: true })).toEqual({ status: 'read', filed: 1 })
+    expect(m.notify).toHaveBeenCalledTimes(1)
+    expect(m.notify).toHaveBeenCalledWith({ id: 'sub' })
+  })
+
+  it('emails no one for an admin’s own Read now', async () => {
+    await receiveNewsletter('philly', email, opts)
+    expect(m.submitListingUpdate).toHaveBeenCalled()
+    expect(m.notify).not.toHaveBeenCalled()
+  })
+
+  it('emails no one when it files nothing, or has been read before', async () => {
+    m.readRegular.mockResolvedValue(reading([]))
+    expect(await receiveNewsletter('philly', email, { ...opts, tellAdmins: true })).toMatchObject({ status: 'read', filed: 0 })
+    m.getWatchByUrl.mockResolvedValue({ ...watch, pageHash: emailHash(email.messageId) })
+    expect(await receiveNewsletter('philly', email, { ...opts, tellAdmins: true })).toEqual({ status: 'already' })
+    expect(m.notify).not.toHaveBeenCalled()
+  })
+
+  it('still counts the email read when the admin email fails', async () => {
+    m.notify.mockRejectedValue(new Error('Resend down'))
+    expect(await receiveNewsletter('philly', email, { ...opts, tellAdmins: true })).toEqual({ status: 'read', filed: 1 })
+    expect(m.reportServerError).toHaveBeenCalled()
+    expect(m.updateWatch).toHaveBeenCalledWith('philly', 'w1', expect.objectContaining({ pageHash: emailHash('gmail-123') }))
   })
 })

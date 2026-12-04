@@ -6,6 +6,8 @@
 import { createHash } from 'node:crypto'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { submitListingUpdate } from '@/lib/submissionStore'
+import { sendSubmissionNotification } from '@/lib/email'
+import { reportServerError } from '@/lib/serverError'
 import { listCategories } from '@/lib/categoryStore'
 import { listApprovedResources } from '@/lib/resourceStore'
 import { readShulText, type CommunityPlace } from '@/lib/shulWeekReading'
@@ -24,7 +26,7 @@ import { jobsOff } from '@/lib/jobOff'
 import { listsOf } from '@/lib/inboundEmail'
 import { getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
 import { afterRun, type Watch } from '@/lib/watches'
-import type { ResourceSubmission } from '@/types'
+import type { ResourceSubmission, SubmissionRow } from '@/types'
 import {
   isIgnoredSender,
   isNewsletterWatch,
@@ -109,11 +111,17 @@ async function keepAttachment(a: NonNullable<NewsletterEmail['attachment']>): Pr
  *
  * A reader that fails (the AI down) throws, with nothing filed, and the
  * watch records the failure.
+ *
+ * `tellAdmins` emails the admins each suggestion as it's filed, as a
+ * person's suggestion is (Dec 3): a newsletter arrives on its own, so it
+ * doesn't wait for the morning email, which is for what the scheduled
+ * checks find. The inbound route sets it; an admin's own Read now doesn't,
+ * since they're looking at it.
  */
 export async function receiveNewsletter(
   community: string,
   email: NewsletterEmail,
-  { apiKey, communityName, where, now = new Date().toISOString() }: { apiKey: string; communityName: string; where: CommunityPlace; now?: string },
+  { apiKey, communityName, where, now = new Date().toISOString(), tellAdmins = false }: { apiKey: string; communityName: string; where: CommunityPlace; now?: string; tellAdmins?: boolean },
 ): Promise<NewsletterResult> {
   const address = senderAddress(email.from)
   if (!address) return { status: 'not_newsletter' }
@@ -133,17 +141,19 @@ export async function receiveNewsletter(
   if (watch.pageHash === hash) return { status: 'already' }
 
   try {
-    const filed = await readAndFile(community, watch, email, {
+    const rows = await readAndFile(community, watch, email, {
       apiKey,
       communityName,
       where,
     })
+    const filed = rows.length
     const { update } = afterRun(watch, { ok: true, filed }, now)
     await updateWatch(community, watch.id, {
       ...update,
       pageHash: hash,
       pageChangedAt: email.date ?? now,
     })
+    if (tellAdmins) for (const row of rows) await sendSubmissionNotification(row).catch((err) => reportServerError('[newsletter] admin notification failed:', err))
     return { status: 'read', filed }
   } catch (err) {
     const error = `Couldn’t read “${email.subject.slice(0, 80)}”: ${err instanceof Error ? err.message : String(err)}`
@@ -153,14 +163,14 @@ export async function receiveNewsletter(
   }
 }
 
-/** Reads the email for its shul, files what it changes, and says how many
- *  suggestions that came to. */
+/** Reads the email for its shul, files what it changes, and returns the
+ *  suggestions it filed. */
 async function readAndFile(
   community: string,
   watch: Watch,
   email: NewsletterEmail,
   { apiKey, communityName, where }: { apiKey: string; communityName: string; where: CommunityPlace },
-): Promise<number> {
+): Promise<SubmissionRow[]> {
   const [listings, categories] = await Promise.all([listApprovedResources(community), listCategories(community)])
   const live = categories.filter((c) => c.active !== false)
   const byId = new Map(listings.map((l) => [l.id, l]))
@@ -282,8 +292,9 @@ async function readAndFile(
     }
   }
 
+  const rows: SubmissionRow[] = []
   for (const f of filings) {
-    await submitListingUpdate(
+    rows.push(await submitListingUpdate(
       community,
       f.listingId,
       Object.assign({}, f.submission, {
@@ -291,7 +302,7 @@ async function readAndFile(
       }),
       [heading, f.lines.join('\n')].join('\n\n'),
       { name: NEWSLETTER_WATCH_NAME },
-    )
+    ))
   }
-  return filings.length
+  return rows
 }

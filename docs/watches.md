@@ -80,6 +80,16 @@ What every job has in common:
 - **Each job has one switch.** Off means it reads nothing, and its places
   show as Not checked in Places.
 
+## When the admins hear
+
+Decided Dec 3. What arrives on its own is emailed to the admins as it
+arrives: a person's suggestion, a forwarded post, and a newsletter's
+findings (`receiveNewsletter` with `tellAdmins`, set by
+`/api/inbound/email`). What the scheduled checks find (websites,
+Keystone-K, Google, the monthly look again) waits for the morning email
+(`nightlyEmail.ts`), which still lists newsletter findings under what's
+waiting. An admin's own Read now emails no one.
+
 ## What nothing watches, and nothing says so
 
 This is the biggest gap, and it's quiet.
