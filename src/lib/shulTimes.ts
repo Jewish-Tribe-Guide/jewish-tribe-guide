@@ -180,6 +180,18 @@ function inPart(read: SourceRead, part: Part, week: WeekContext['week'], today: 
   }
 }
 
+/** Shabbos read with nothing on Friday night, Friday still to come: a
+ *  line missed, not a Shabbos without Kabbalas Shabbos. Sons of Israel's
+ *  calendar, read on Dec 4, gave Shabbos morning to Havdalah without its
+ *  "4:20pm Mincha/Kabbalat Shabbat/Maariv", and as the whole of Shabbos
+ *  it would have taken Friday night off the week we held. Read again, the
+ *  same page gave it five times in five. A Friday cancelled is said. */
+function missesFridayNight(p: InPart, needed: readonly string[]): boolean {
+  const friday = needed.find((d) => weekdayOf(d) === 'fri')
+  if (!friday || !p.times.length || !p.dates.some((d) => weekdayOf(d) === 'sat')) return false
+  return !p.times.some((t) => t.date === friday) && !p.cancelled.some((c) => c.date === friday)
+}
+
 /** Whether a reading gives a part whole: the shul's schedule, every day of
  *  the part from today shown, and something said about it. A calendar's
  *  empty week says something when the calendar has a date posted after it.
@@ -195,6 +207,7 @@ function inPart(read: SourceRead, part: Part, week: WeekContext['week'], today: 
 function isWhole(p: InPart, heldWeek: boolean): boolean {
   const needed = heldWeek && p.due.length ? p.due : p.dates
   if (p.read.shape !== 'schedule' || !needed.every((d) => p.shown.includes(d))) return false
+  if (missesFridayNight(p, needed)) return false
   if (p.times.length || p.cancelled.length) return true
   return p.read.source.kind === 'calendar' && !!p.read.lastPosted && p.read.lastPosted > p.dates.at(-1)!
 }

@@ -102,8 +102,10 @@ const reading = (times: Time[], more: Record<string, unknown> = {}) => ({
   model: 'x',
   ...more,
 })
-// Shabbos Noach's whole schedule, Shacharis moved to 9:00.
+// Shabbos Noach's whole schedule, Shacharis moved to 9:00. Friday night
+// is in it: a Shabbos without one isn't the whole of Shabbos (isWhole).
 const shabbos = reading([
+  { tefillah: 'mincha_maariv', days: ['fri'], time: '6:00pm' },
   { tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
   { tefillah: 'mincha', days: ['sat'], time: '12:20pm' },
 ])

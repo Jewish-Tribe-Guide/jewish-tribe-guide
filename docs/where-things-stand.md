@@ -383,6 +383,17 @@ old number can still be looked up. When an item is done, move it to
   its text is shared, so only its count reads the address, in a boundary
   of its own, and a navigation to About shows the page at once.
   `src/test/instantNavigation.test.ts` holds both (13 of 14 red before).
+- **Fixed Dec 4, three shul misreads in To do.** Chabad's Sun–Thu
+  Mincha/Maariv "Call to Confirm" was proposed Off because the page says
+  it in a sentence, not a time: a minyan held in words stays unless the
+  page gives a time for it that day (`keepUnread`). Sons of Israel's
+  "Weekdays" section was read as Mon–Fri, dropping Sunday: the reader is
+  told a Weekdays section with a "Sundays:" line runs Sunday to Friday.
+  Its calendar's Dec 4–5 Shabbos came without Friday night (a misread;
+  5 of 5 reads again had it): a Shabbos with no Friday night, and no
+  Friday said cancelled, isn't the whole of Shabbos, so it files nothing
+  (`missesFridayNight` in `shulTimes.ts`). The two items already in To
+  do stay as they are: reject them.
 
 ### You decide
 
