@@ -441,7 +441,7 @@ describe('ModerationQueue — an opened card', () => {
     expect(screen.queryByRole('heading', { name: 'Usual weekday times' })).not.toBeInTheDocument()
     expect(screen.queryByText('Rabbi')).not.toBeInTheDocument()
     expect(screen.getByText('Changed')).toBeInTheDocument()
-    expect(screen.getByText(/was 6:23 PM/)).toBeInTheDocument()
+    expect(screen.getByText('6:23 PM', { selector: 'del' })).toBeInTheDocument()
     const decide = screen.getByRole('group', { name: 'Decide' })
     expect(within(decide).getAllByRole('button').map((b) => b.textContent)).toEqual(['Change to 6:20 PM', 'Keep 6:23 PM'])
     // Where it came from, folded: who and when.

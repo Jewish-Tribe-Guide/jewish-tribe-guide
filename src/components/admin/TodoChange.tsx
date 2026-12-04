@@ -17,7 +17,7 @@ import { itemLists } from '@/components/resources/ItemsEditor'
 import PlaceFrame, { PlaceButtons, SourceCard, placeSubline, type PlaceButton, type PlacePosition } from './PlaceFrame'
 import { TheOriginal, fieldKeyFor } from './SubmissionReview'
 import { changeEdit } from './changeEdit'
-import { changeAnswers, oneMinyanTime } from './changeView'
+import { changeAnswers, minyanAnswers } from './changeView'
 import { useAdminApi } from './useAdminApi'
 import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import ThingSwitches from './ThingSwitches'
@@ -106,7 +106,7 @@ export default function TodoChange({
   const keys = new Set(changed.map((d) => fieldKeyFor(d.key, fields)))
   const only = keys.size === 1 ? fields.find((f) => keys.has(f.key)) : undefined
   const minyans = (d: Record<string, unknown>, key: string) => (isMinyanim(d[key]) ? (d[key] as Minyan[]) : [])
-  const minyan = only?.type === 'minyanim' && changed.every((d) => d.key === only.key) ? oneMinyanTime(minyans(before, only.key), minyans(sent.details, only.key)) : null
+  const minyan = only?.type === 'minyanim' && changed.every((d) => d.key === only.key) ? minyanAnswers(minyans(before, only.key), minyans(sent.details, only.key)) : null
   const itemRow = rows?.length === 1 && rows[0].kind === 'items' ? rows[0].fields[0] : undefined
   const items = (() => {
     if (!itemRow || only?.key !== itemRow.key) return null

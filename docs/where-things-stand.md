@@ -383,6 +383,18 @@ old number can still be looked up. When an item is done, move it to
   its text is shared, so only its count reads the address, in a boundary
   of its own, and a navigation to About shows the page at once.
   `src/test/instantNavigation.test.ts` holds both (13 of 14 red before).
+- **Built Dec 4, To do's change marks (T3c, canvas
+  KnHMPRKaRjkiZeF9HUR95s).** Found on Chabad's suggestion: a minyan the
+  read took off vanished from the card, and nothing said so. Now a
+  minyan taken off stays, crossed out, on a pale red row tagged Taken
+  off. A changed one crosses out its old time or days just before the
+  new ("was …" is gone), yellow, Changed. A new one is green, New. The
+  same three colours mark dishes, contacts and the AI-reading card
+  (its "Going" is now "Taken off"). A changed field's "Was X" is now X
+  crossed out. The buttons name the change: Take it off / Keep it,
+  Change to Mon–Thu / Keep Sun–Thu, Make the 3 changes / Don't change
+  them (`minyanAnswers`, `changeView.ts`). Look: `MARK_ROW`,
+  `MARK_CARD`, `MarkTag`, `OldValue` in `editorParts.tsx`.
 - **Fixed Dec 4, three shul misreads in To do.** Chabad's Sun–Thu
   Mincha/Maariv "Call to Confirm" was proposed Off because the page says
   it in a sentence, not a time: a minyan held in words stays unless the

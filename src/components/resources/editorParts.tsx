@@ -15,8 +15,38 @@ import { SUBMIT_PILL } from './submitPill'
 export const editorInputClass = 'h-11.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none'
 export const editorFieldLabel = 'mb-1.5 block text-[0.875rem] font-bold text-slate-700'
 
+// ── How a change is marked, everywhere (board T3c, Dec 4) ──────────────────
+// New is green, Changed yellow, Taken off red: the row is tinted and its tag
+// says which. What a changed row said before is crossed out just before
+// what it says now (OldValue); a row taken off stays, crossed out.
+
+export type ChangeMark = 'New' | 'Changed' | 'Taken off'
+
+/** A marked row's tint. */
+export const MARK_ROW: Record<ChangeMark, string> = { New: 'bg-green-50', Changed: 'bg-yellow-50', 'Taken off': 'bg-red-50' }
+/** A marked card's tint and border. */
+export const MARK_CARD: Record<ChangeMark, string> = { New: 'border-green-200 bg-green-50', Changed: 'border-amber-200 bg-yellow-50', 'Taken off': 'border-red-200 bg-red-50' }
+const MARK_TAG: Record<ChangeMark, string> = { New: 'bg-green-100 text-green-800', Changed: 'bg-amber-100 text-amber-800', 'Taken off': 'bg-red-100 text-red-800' }
+
+export function MarkTag({ mark }: { mark: ChangeMark }) {
+  return (
+    <span data-mark-tag={mark} className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.78125rem] font-extrabold ${MARK_TAG[mark]}`}>
+      {mark}
+    </span>
+  )
+}
+
 export function ChangedTag() {
-  return <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.78125rem] font-extrabold text-amber-800">Changed</span>
+  return <MarkTag mark="Changed" />
+}
+
+/** What it said before, crossed out, then what it says now. */
+export function OldValue({ was, now }: { was: ReactNode; now: ReactNode }) {
+  return (
+    <>
+      <del className="font-semibold text-slate-400">{was}</del> {now}
+    </>
+  )
 }
 
 /** A row, closed: its heading, what it says now, and a ›. */
@@ -51,7 +81,7 @@ export function EditorRowCard({
       onClick={onOpen}
       data-testid={testId}
       data-opens={opens}
-      className={`flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-left ${changed ? 'border-amber-200 bg-yellow-50' : 'border-slate-200 bg-white'}`}
+      className={`flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-left ${changed ? MARK_CARD.Changed : 'border-slate-200 bg-white'}`}
     >
       {leading}
       <span className="min-w-0 flex-1">

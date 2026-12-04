@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { isShabbosDay, RELATIVE_ELIGIBLE, SEASON_LABELS, TEFILLAH_LABELS, TEFILLAH_ORDER, formatDays, parseTimeToMinutes, type Minyan, type Season, type Tefillah } from '@/lib/davening'
 import { BOX_DAYS, boxChangeCount, differsFrom, pairWithListing, type MinyanBox } from '@/lib/minyanimBox'
 import type { MinyanWriting } from '@/lib/minyanText'
@@ -9,6 +9,7 @@ import { RelativeTimeFields, ZMAN_ANCHOR_ORDER, useTimeModes } from '@/component
 import { ChevronRightIcon, PlusIcon } from '@/components/icons'
 import { SUBMIT_PILL } from './submitPill'
 import { SignUpFields, signUpLinkOk } from './SignUp'
+import { MARK_ROW, MarkTag, OldValue, type ChangeMark } from './editorParts'
 
 // ── Edit under a shul's usual box: a list, then one minyan (Oct 10) ─────────
 // Canvas page "Minyan edit". The box's minyanim as the box reads, one row
@@ -119,6 +120,10 @@ export default function MinyanBoxEditor({
   // and time (pairWithListing): a week read again is the same minyanim.
   const was = pairWithListing(original, rows)
   const isChanged = (m: Minyan) => !was.has(m.id) || differsFrom(was.get(m.id)!, m)
+  // The listing's that no row is paired with: taken off, and shown so,
+  // crossed out (board T3c).
+  const kept = new Set([...was.values()].map((m) => m.id))
+  const gone = original.filter((m) => !kept.has(m.id))
 
   const editing = open === 'new' ? null : rows.find((m) => m.id === open)
   const title = open === null ? null : open === 'new' ? 'Add a minyan' : TEFILLAH_LABELS[editing!.tefillah]
@@ -157,7 +162,7 @@ export default function MinyanBoxEditor({
   return (
     <div className="space-y-4" data-testid="minyan-box-list">
       {heading ? <p className="text-[0.96875rem] font-extrabold text-slate-900">{heading}</p> : !nameShown && <p className="-mt-1 text-[0.875rem] text-muted">{place}</p>}
-      <MinyanBoxRows rows={rows} box={box} writing={writing} mark={(m) => (isChanged(m) ? (was.has(m.id) ? 'Changed' : 'New') : null)} was={was} onOpen={setOpen} />
+      <MinyanBoxRows rows={rows} box={box} writing={writing} mark={(m) => (isChanged(m) ? (was.has(m.id) ? 'Changed' : 'New') : null)} was={was} gone={gone} onOpen={setOpen} />
       {rows.length === 0 && (empty ? <p className="text-[0.96875rem] font-bold text-slate-900">{empty}</p> : <p className="text-[0.9375rem] text-slate-600">No times listed yet.</p>)}
       <button
         type="button"
@@ -182,21 +187,25 @@ export function MinyanBoxRows({
   writing,
   mark,
   was,
+  gone = [],
   onOpen,
 }: {
   rows: readonly Minyan[]
   box: MinyanBox
   writing: MinyanWriting
-  mark?: (m: Minyan) => 'Changed' | 'New' | null
-  /** The listing's own, by the row's id (pairWithListing): a changed time
-   *  says what it was (E1Times), a changed note shows the old one crossed out. */
+  mark?: (m: Minyan) => Exclude<ChangeMark, 'Taken off'> | null
+  /** The listing's own, by the row's id (pairWithListing): a changed
+   *  time, days or note shows the old one crossed out before it (T3c). */
   was?: ReadonlyMap<string, Minyan>
+  /** The listing's that are taken off: they stay, crossed out (T3c). */
+  gone?: readonly Minyan[]
   onOpen?: (id: string) => void
 }) {
   const { timeText, noteText, boxGroups } = writing
+  const goneIds = new Set(gone.map((m) => m.id))
   return (
     <>
-      {boxGroups(rows, box).map((g) => (
+      {boxGroups([...rows, ...gone], box).map((g) => (
         <div key={g.label}>
           <p className="text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{g.label}</p>
           <ul className="divide-y divide-slate-200/70">
@@ -204,34 +213,48 @@ export function MinyanBoxRows({
               // The week's rows are under their tefillah already: the time
               // and the days. Shabbos's say which tefillah.
               const kind = kindOf(m, box)
-              const old = was?.get(m.id)
-              const sub = [kind === 'weekday' ? formatDays(m.days) : m.days.length > 1 ? m.days.map((d) => dayLabel(d, kind)).join(' and ') : null, m.season ? SEASON_LABELS[m.season] : null, m.signUp ? 'Sign-up' : null, m.joinLink ? 'Online' : null, noteText(m.notes), old && timeText(old) !== timeText(m) ? `was ${timeText(old)}` : null].filter(Boolean).join(' · ')
-              // A changed note: the old one crossed out under it, as a
-              // changed time says what it was (the user, Nov 11).
+              const taken = goneIds.has(m.id)
+              const old = taken ? undefined : was?.get(m.id)
+              const daysText = (x: Minyan) => (kind === 'weekday' ? formatDays(x.days) : x.days.length > 1 ? x.days.map((d) => dayLabel(d, kind)).join(' and ') : null)
+              const [days, oldDays] = [daysText(m), old ? daysText(old) : null]
+              const daysShown = old && oldDays !== days ? <OldValue was={oldDays ?? 'Every day'} now={<span className="font-semibold text-slate-900">{days ?? 'Every day'}</span>} /> : days
+              const parts: ReactNode[] = [daysShown, m.season ? SEASON_LABELS[m.season] : null, m.signUp ? 'Sign-up' : null, m.joinLink ? 'Online' : null, noteText(m.notes)].filter(Boolean)
+              // A changed note: the old one crossed out under it (the user,
+              // Nov 11).
               const oldNote = old && noteText(old.notes) !== noteText(m.notes) ? noteText(old.notes) : null
-              const marked = mark?.(m) ?? null
+              const time = old && timeText(old) !== timeText(m) ? <OldValue was={timeText(old)} now={timeText(m)} /> : timeText(m)
+              const marked: ChangeMark | null = taken ? 'Taken off' : (mark?.(m) ?? null)
               const inside = (
                 <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.96875rem] text-slate-900">
+                  <span className={`min-w-0 flex-1 ${taken ? 'line-through' : ''}`}>
+                    <span className={`block text-[0.96875rem] ${taken ? 'text-muted' : 'text-slate-900'}`}>
                       {kind === 'shabbos' && (
                         <>
                           <b>{TEFILLAH_LABELS[m.tefillah]}</b>{' '}
                         </>
                       )}
-                      <span className={kind === 'weekday' ? 'font-bold' : 'text-slate-700'}>{timeText(m)}</span>
+                      <span className={kind === 'weekday' ? 'font-bold' : taken ? '' : 'text-slate-700'}>{time}</span>
                     </span>
-                    {sub && <span className="mt-0.5 block text-[0.84375rem] text-muted">{sub}</span>}
+                    {parts.length > 0 && (
+                      <span className="mt-0.5 block text-[0.84375rem] text-muted">
+                        {parts.map((p, i) => (
+                          <Fragment key={i}>
+                            {i > 0 && ' · '}
+                            {p}
+                          </Fragment>
+                        ))}
+                      </span>
+                    )}
                     {oldNote && <del className="mt-0.5 block text-[0.84375rem] text-slate-500">{oldNote}</del>}
                   </span>
-                  {marked && <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.78125rem] font-extrabold text-amber-800">{marked}</span>}
-                  {onOpen && <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />}
+                  {marked && <MarkTag mark={marked} />}
+                  {onOpen && !taken && <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />}
                 </>
               )
-              const look = `flex min-h-13 w-full items-center gap-2.5 py-2 text-left ${marked ? '-mx-2.5 w-[calc(100%+20px)] rounded-xl bg-yellow-50 px-2.5' : ''}`
+              const look = `flex min-h-13 w-full items-center gap-2.5 py-2 text-left ${marked ? `-mx-2.5 w-[calc(100%+20px)] rounded-xl px-2.5 ${MARK_ROW[marked]}` : ''}`
               return (
-                <li key={m.id}>
-                  {onOpen ? (
+                <li key={m.id} data-taken-off={taken || undefined}>
+                  {onOpen && !taken ? (
                     <button type="button" onClick={() => onOpen(m.id)} className={`${look} cursor-pointer`}>
                       {inside}
                     </button>

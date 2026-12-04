@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeAnswers, oneMinyanTime } from './changeView'
+import { changeAnswers, minyanAnswers } from './changeView'
 import type { Minyan } from '@/lib/davening'
 import type { CategoryField } from '@/lib/categories'
 import type { FieldDiff } from '@/lib/submissionDiff'
@@ -21,7 +21,7 @@ describe('a change’s answers on To do', () => {
   })
 
   it('one minyan’s time: Change to it, Keep the old (E1Times)', () => {
-    expect(changeAnswers({ changed: [diff('minyanim', 'a', 'b')], fields, rows: ['Usual weekday times'], minyan: { was: '6:45 AM', now: '6:35 AM' } })).toEqual({ yes: 'Change to 6:35 AM', no: 'Keep 6:45 AM' })
+    expect(changeAnswers({ changed: [diff('minyanim', 'a', 'b')], fields, rows: ['Usual weekday times'], minyan: { yes: 'Change to 6:35 AM', no: 'Keep 6:45 AM' } })).toEqual({ yes: 'Change to 6:35 AM', no: 'Keep 6:45 AM' })
   })
 
   it('new dishes: Add the 3 dishes, Don’t add them (R6After)', () => {
@@ -46,17 +46,36 @@ describe('a change’s answers on To do', () => {
   })
 })
 
-describe('the one minyan a change moves', () => {
-  const m = (id: string, time: string, days: Minyan['days'] = ['mon']): Minyan => ({ id, tefillah: 'shacharis', days, time })
+describe('a change to the usual minyanim, named (E1Times, T3c)', () => {
+  const m = (id: string, time: string, days: Minyan['days'] = ['mon'], notes?: string): Minyan => ({ id, tefillah: 'shacharis', days, time, ...(notes ? { notes } : {}) })
   const was = [m('a', '6:45 AM'), m('b', '8:15 AM')]
 
-  it('names its time before and after (E1Times)', () => {
-    expect(oneMinyanTime(was, [m('a', '6:35 AM'), m('b', '8:15 AM')])).toEqual({ was: '6:45 AM', now: '6:35 AM' })
+  it('one time: Change to it, Keep the old', () => {
+    expect(minyanAnswers(was, [m('a', '6:35 AM'), m('b', '8:15 AM')])).toEqual({ yes: 'Change to 6:35 AM', no: 'Keep 6:45 AM' })
   })
 
-  it('none when more than its time moved, or more than one, or one is new', () => {
-    expect(oneMinyanTime(was, [m('a', '6:35 AM', ['tue']), m('b', '8:15 AM')])).toBeNull()
-    expect(oneMinyanTime(was, [m('a', '6:35 AM'), m('b', '8:05 AM')])).toBeNull()
-    expect(oneMinyanTime(was, [...was, m('c', '9 AM')])).toBeNull()
+  it('one minyan’s days: Change to Mon–Thu, Keep Sun–Thu', () => {
+    const sunThu = [m('a', '7 PM', ['sun', 'mon', 'tue', 'wed', 'thu'])]
+    expect(minyanAnswers(sunThu, [m('a', '7 PM', ['mon', 'tue', 'wed', 'thu'])])).toEqual({ yes: 'Change to Mon–Thu', no: 'Keep Sun–Thu' })
+  })
+
+  it('taken off: Take it off, Keep it; two, Take the 2 off', () => {
+    expect(minyanAnswers(was, [m('b', '8:15 AM')])).toEqual({ yes: 'Take it off', no: 'Keep it' })
+    expect(minyanAnswers(was, [])).toEqual({ yes: 'Take the 2 off', no: 'Keep them' })
+  })
+
+  it('added: Add the minyan; two, Add the 2 minyanim', () => {
+    expect(minyanAnswers(was, [...was, m('c', '9 AM', ['sun'])])).toEqual({ yes: 'Add the minyan', no: 'Don’t add it' })
+    expect(minyanAnswers(was, [...was, m('c', '9 AM', ['sun']), m('d', '10 AM', ['sun'])])).toEqual({ yes: 'Add the 2 minyanim', no: 'Don’t add them' })
+  })
+
+  it('several changes: Make the 3 changes, Don’t change them', () => {
+    expect(minyanAnswers(was, [m('a', '6:40 AM'), m('c', '9 AM', ['sun'])])).toEqual({ yes: 'Make the 3 changes', no: 'Don’t change them' })
+  })
+
+  it('none when nothing changed, or one minyan changed in more than one way', () => {
+    expect(minyanAnswers(was, was)).toBeNull()
+    expect(minyanAnswers(was, [m('a', '6:35 AM', ['tue']), m('b', '8:15 AM')])).toBeNull()
+    expect(minyanAnswers(was, [m('a', '6:45 AM', ['mon'], 'Upstairs'), m('b', '8:15 AM')])).toBeNull()
   })
 })
