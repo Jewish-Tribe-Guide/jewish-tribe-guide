@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sentFrom } from './emailAuth'
+import { newsletterText } from './newsletter'
 import { communityInboundAddress, communityOfRecipients, headerOf, inboundDomain, isAutomatic, isNewsletterMail, listAddress, listIdAddress, listsOf, plainText, readableAttachment, toNewsletterEmail, topHeader, INBOUND_AUTH_SERVERS } from './inboundEmail'
 
 afterEach(() => vi.unstubAllEnvs())
@@ -84,10 +85,42 @@ describe('reading the email', () => {
     expect(listAddress(null)).toBeNull()
   })
 
-  it('takes the text part, or the HTML’s words', () => {
-    expect(plainText('Mincha 6pm', '<p>other</p>')).toBe('Mincha 6pm')
+  it('reads the HTML, the copy people see, and the text part only when the HTML has no words', () => {
+    expect(plainText('Mincha 6pm', '<p>Mincha 6:15pm</p>')).toBe('Mincha 6:15pm')
     expect(plainText(null, '<style>p{}</style><p>Eruv is <b>up</b></p><p>Good&nbsp;Shabbos &amp; more</p>')).toBe('Eruv is up\nGood Shabbos & more')
+    expect(plainText('Mincha 6pm', '<table><tr><td><img src="times.png"></td></tr></table>')).toBe('Mincha 6pm')
+    expect(plainText('Mincha 6pm', null)).toBe('Mincha 6pm')
     expect(plainText(null, null)).toBe('')
+  })
+
+  // The Shtiebel's Dec 3 2026 email: Mailchimp's text part still held last
+  // December's Mikeitz email, the HTML this week's.
+  it('files a Mailchimp email’s current times when its text part is last year’s', () => {
+    const email = toNewsletterEmail(
+      {
+        from: 'shul@example.org',
+        subject: 'Shabbat VaYeishev 5787',
+        message_id: '<m@x>',
+        created_at: '2026-12-03T22:12:00Z',
+        headers: null,
+        text: '** Shabbat Parshat Mikeitz\n** Friday, 12/19\n5:00pm: Kabbalat Shabbat\n** Shabbat, 12/13\n9:00am: Shacharit',
+        html:
+          '<html><head><style>td{}</style></head><body><span style="display:none">This week</span>' +
+          '<table><tr><td><h2>Shabbat Parshat VaYeishev</h2></td></tr>' +
+          '<tr><td><h3>Friday, 12/4</h3><p>4:16pm: Candle Lighting<br>4:30pm: Kabbalat Shabbat</p></td></tr>' +
+          '<tr><td><h3>Shabbat, 12/5</h3><p>9:00am: Shacharit<br>4:05pm: Mincha</p></td></tr></table></body></html>',
+      },
+      null,
+    )
+    expect(email.text).toContain('Friday, 12/4\n4:16pm: Candle Lighting\n4:30pm: Kabbalat Shabbat')
+    expect(email.text).toContain('Shabbat, 12/5\n9:00am: Shacharit')
+    expect(email.text).not.toMatch(/Mikeitz|12\/19|12\/13/)
+  })
+
+  it('writes a link after its words, as a text part does, so a minyan’s WhatsApp link is kept', () => {
+    const html = '<p>Mincha 1:30pm <a href="https://chat.whatsapp.com/Gx7kQ2LmN9pR4tV">Join</a> · <a href="https://shul.org/a?b=1&amp;c=2">More</a> · <a href="mailto:a@b.org">Email</a></p>'
+    expect(plainText(null, html)).toBe('Mincha 1:30pm Join (https://chat.whatsapp.com/Gx7kQ2LmN9pR4tV) · More (https://shul.org/a?b=1&c=2) · Email')
+    expect(newsletterText(plainText(null, html)).replace(/\s+/g, ' ')).toBe('Mincha 1:30pm Join https://chat.whatsapp.com/Gx7kQ2LmN9pR4tV · More · Email')
   })
 
   it('picks the first PDF or picture under the size cap', () => {

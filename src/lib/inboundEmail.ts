@@ -23,6 +23,7 @@
 
 import { senderAddress } from './newsletter'
 import { senderEmail } from './eruvEmail'
+import { htmlToText } from './menuReader'
 import type { NewsletterEmail } from './newsletterRun'
 
 /** The servers whose Authentication-Results we believe for an email the
@@ -142,23 +143,28 @@ export function addressesIn(header: string | null | undefined): string[] {
   return [...new Set((header?.match(/[^\s<>"',;:]+@[^\s<>"',;]+\.[a-z]{2,}/gi) ?? []).map((a) => a.toLowerCase()))]
 }
 
-/** The words of an email: its text part, or its HTML with the tags off. */
+/** The words of an email: its HTML, the copy every mail app shows, read as
+ *  a page is (`htmlToText`); its text part only when the HTML has none.
+ *
+ *  Not the text part first (Dec 4): Mailchimp stops updating an email's
+ *  plain-text copy once someone has edited it by hand, so a shul that
+ *  starts each week from last year's email can send this week's times in
+ *  the HTML and last December's in the text part. The Shtiebel's "Shabbat
+ *  VaYeishev 5787" (sent Dec 3 2026) carried Mikeitz, "Friday, 12/19" and
+ *  "Shabbat, 12/13" in its text part, and those were filed as dated times. */
 export function plainText(text: string | null | undefined, html: string | null | undefined): string {
-  if (text?.trim()) return text
-  if (!html) return ''
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
+  const shown = html ? htmlToText(withLinksWritten(html)) : ''
+  return shown || text?.trim() || ''
+}
+
+/** Each web link written after its words, "Join (https://…)", as a text
+ *  part writes it: a minyan's WhatsApp or Zoom link is kept from there
+ *  (newsletterText), and a forwarded email keeps its links for the admin. */
+function withLinksWritten(html: string): string {
+  return html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi, (whole, attrs: string, inner: string) => {
+    const href = /\bhref\s*=\s*["'](https?:\/\/[^"']+)["']/i.exec(attrs)?.[1].replace(/&amp;/g, '&').trim()
+    return href && !inner.includes(href) ? `${inner} (${href})` : whole
+  })
 }
 
 /** A list's own address, from its List-Post header

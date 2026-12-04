@@ -387,16 +387,21 @@ old number can still be looked up. When an item is done, move it to
 ### You decide
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
-    the Shtiebel's "Shabbat VaYeishev" email, To do #1427). It says
-    "Shabbat, 12/13" (a Sunday) and "Friday, 12/19", and the reader filed
-    it as dated: Shabbos Shacharis 9:00 and Mincha 4:10 on Sunday Dec 13,
-    Kabbalas Shabbos on Dec 18–19. My recommendation: a time the source
-    calls Shabbos (or Friday) on a date that isn't that day is a question
-    for an admin, not filed as dated. Not built; the item waits on To do
-    for an admin. On the way, a display bug was fixed (Dec 3): a change to
-    a week past next week showed the whole listing on To do, because the
-    editor had rows for this week and next only. Such a week has a row of
-    its own now (`laterWeekRowId`, `changeEdit.ts`).
+    the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
+    cause was ours, fixed Dec 4: we read an email's plain-text copy, and
+    Mailchimp stops updating that copy once someone edits it by hand. The
+    Shtiebel's still held last December's Mikeitz email ("Friday, 12/19",
+    "Shabbat, 12/13"), while the copy people see had this week's. We now
+    read the HTML, as every mail app shows it, with its links written out
+    as a text part writes them, and the text part only when the HTML has
+    no words (`plainText`, `inboundEmail.ts`). #1427 is last year's
+    schedule: reject it. Still yours: whether a time the source calls
+    Shabbos (or Friday) on a date that isn't that day becomes a question
+    for an admin, as a backstop (my recommendation, not built). On the
+    way, a display bug was fixed (Dec 3): a change to a week past next
+    week showed the whole listing on To do, because the editor had rows
+    for this week and next only. Such a week has a row of its own now
+    (`laterWeekRowId`, `changeEdit.ts`).
 28. The drawings for asking for location when it helps (the hospital
     location boards, branch `claude/eager-nash-317067`): look, or let go.
 73. A phone that throws the page away in the background might ignore
