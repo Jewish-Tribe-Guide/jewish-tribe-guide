@@ -10,6 +10,7 @@ data back is in `docs/backups.md`.
 | --- | --- | --- |
 | The whole site is down | UptimeRobot, every 5 minutes, on `/philly` | Email to the Jewish Tribe Guide Gmail |
 | A nightly job fails or doesn't run | The nightly email (09:45 UTC) lists every job's run | The nightly email |
+| Friday's hourly Shabbos re-read fails | Sentry (`[shabbos-times]`); it isn't in the nightly email's job list | `npm run sentry:check` |
 | The nightly email itself doesn't run | Sentry cron monitor `job-nightly-email` | Email from Sentry |
 | The production smoke run fails after a push to `main` | `prod-smoke-report` in CI | A GitHub issue, assigned to whoever pushed |
 | Speed misses its targets (visitors and admin) | The Sundays speed email (`speedReport.ts`, from Sentry) | The site owners (`SUPERADMIN_EMAILS`) |

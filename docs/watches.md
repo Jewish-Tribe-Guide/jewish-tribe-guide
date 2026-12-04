@@ -77,6 +77,12 @@ What every job has in common:
   week's, and a day it leaves out has no minyan; a time or two goes to an
   admin as a question; a newsletter never changes the usual times (item
   82, Dec 3).
+- **A shul's Shabbos is read again on Friday afternoon.** Every hour from
+  noon until an hour before candle lighting, local, a shul with no
+  Shabbos for this week yet is read again, if its own pages gave one
+  before and none waits in To do (`shabbosReread.ts`,
+  `/api/cron/shabbos-times`, Dec 4). Off with Minyan times. A shul whose
+  Shabbos comes only by newsletter isn't read.
 - **Each job has one switch.** Off means it reads nothing, and its places
   show as Not checked in Places.
 
@@ -86,7 +92,9 @@ Decided Dec 3. What arrives on its own is emailed to the admins as it
 arrives: a person's suggestion, a forwarded post, and a newsletter's
 findings (`receiveNewsletter` with `tellAdmins`, set by
 `/api/inbound/email`). What the scheduled checks find (websites,
-Keystone-K, Google, the monthly look again) waits for the morning email
+Keystone-K, Google, the monthly look again) waits for the morning email,
+except a Shabbos found on Friday afternoon's re-read, which is emailed at
+once (`shabbosRereadRun.ts`): Shabbos is hours off
 (`nightlyEmail.ts`), which still lists newsletter findings under what's
 waiting. An admin's own Read now emails no one.
 
