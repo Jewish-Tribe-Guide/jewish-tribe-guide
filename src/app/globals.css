@@ -540,9 +540,14 @@ body {
 /* The map takes the whole of a phone's screen, header included, from the
    first paint: the page carries [data-collapses-header], and this does
    what SiteHeader's `collapsed` does once the page has measured the screen
-   (invisible, no height, not sticky; a popover inside can still show). */
+   (invisible, no height, not sticky; a popover inside can still show).
+   A page left for another stays in the document, hidden by React's
+   Activity with an inline `display: none !important`, so a marker
+   carrying that is the map's page kept for Back, not the one showing
+   (the user, Dec 4: Map, then Back, and the top bar was gone;
+   e2e/mobile.spec.ts). */
 @media (max-width: 639px), (max-height: 639px) {
-  body:has([data-collapses-header]) header[data-site-header] {
+  body:has([data-collapses-header]:not([style*='display: none'])) header[data-site-header] {
     position: static;
     visibility: hidden;
     height: 0;

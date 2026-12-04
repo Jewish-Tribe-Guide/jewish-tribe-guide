@@ -45,6 +45,27 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     await expect(bar).toBeVisible()
   })
 
+  // The user, Dec 4: a category's Map, then Back, and the top bar was gone.
+  // Next keeps the map's page in the document, hidden (React's Activity),
+  // so its [data-collapses-header] marker still matched globals.css's
+  // `body:has(...)` rule on the category page.
+  test('the header comes back after the map and Back', async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const { category } = await categoryWithGeocodedListings(request, community)
+    await page.goto(`/${community}/${category.id}`)
+    await ready(page)
+    const header = page.locator('header').first()
+    await expect(header).toBeVisible()
+
+    await page.getByRole('main').getByRole('link', { name: 'Map', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/${community}/map\\?`))
+    await expect(header).toBeHidden()
+
+    await page.goBack()
+    await expect(page).toHaveURL(`/${community}/${category.id}`)
+    await expect(header).toBeVisible()
+  })
+
   // The fixed tab bar drifted up the screen mid-flick on iOS. The cause was
   // `overflow-x: hidden` on <body> in globals.css: an axis specified `visible`
   // next to a non-visible, non-clip axis computes to `auto`, so that one

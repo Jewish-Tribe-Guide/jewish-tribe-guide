@@ -406,6 +406,11 @@ old number can still be looked up. When an item is done, move it to
   Friday said cancelled, isn't the whole of Shabbos, so it files nothing
   (`missesFridayNight` in `shulTimes.ts`). The two items already in To
   do stay as they are: reject them.
+- **Fixed Dec 4, the top bar gone after Map and Back on a phone.** Next
+  keeps the map's page in the document, hidden by React's Activity, so
+  its `[data-collapses-header]` marker still hid the header on the
+  category page. The rule in `globals.css` now skips a marker inside a
+  hidden page. `e2e/mobile.spec.ts` (red on the old CSS).
 
 ### You decide
 
