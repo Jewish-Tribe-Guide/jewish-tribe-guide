@@ -179,3 +179,30 @@ describe('what can be stored', () => {
     ).toEqual(['open', 'distance', 'field:kosher', 'field:denomination'])
   })
 })
+
+describe('groupListings: a page of dated things, by day (boards N1–N8)', () => {
+  const events = makeCategory({
+    id: 'events',
+    // Whatever the admin picked, a When field groups by day.
+    groupBy: { kind: 'distance', miles: 2 },
+    detailFields: [{ key: 'when', label: 'When', type: 'when' }],
+  })
+  const ev = (id: string, date?: string, start?: string) => makeListing({ id, name: id, when: date ? { date, start } : undefined })
+
+  it('heads each day, soonest first, with ones with no date last', () => {
+    const items = [ev('Later', '2026-12-16'), ev('None'), ev('Tonight', '2026-12-05', '19:30'), ev('Tomorrow', '2026-12-06'), ev('Friday', '2026-12-11')]
+    const g = groupListings(items, events, null, '2026-12-05')
+    expect(g?.closed).toBe(false)
+    expect(summary(g)).toEqual([
+      ['Today · Dec 5', ['Tonight']],
+      ['Tomorrow · Dec 6', ['Tomorrow']],
+      ['Friday · Dec 11', ['Friday']],
+      ['Wed, Dec 16', ['Later']],
+      ['No date yet', ['None']],
+    ])
+  })
+
+  it('waits, ungrouped, until the page knows the day', () => {
+    expect(groupListings([ev('Tonight', '2026-12-05')], events, null, null)).toBeNull()
+  })
+})

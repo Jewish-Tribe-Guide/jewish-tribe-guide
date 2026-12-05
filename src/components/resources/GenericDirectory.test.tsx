@@ -3064,3 +3064,45 @@ describe('GenericDirectory — Has', () => {
     expect(learnFrom).not.toHaveBeenCalled()
   })
 })
+
+describe('GenericDirectory: a page of dated things (boards N1–N8)', () => {
+  const events = makeCategory({
+    id: 'events',
+    pluralLabel: 'Events',
+    detailFields: [
+      { key: 'when', label: 'When', type: 'when' },
+      { key: 'by', label: 'Hosted by', type: 'host' },
+    ],
+  })
+  const kesher = { id: 'kesher', name: 'Kesher Israel' }
+  const ev = (id: string, name: string, date: string, by?: typeof kesher) => makeListing({ id, name, category: 'events', when: { date, start: '19:30' }, by })
+  const list = [
+    ev('a', 'Chanukah party', '2026-12-06', kesher),
+    ev('b', 'Gone by', '2026-12-01', kesher),
+    ev('c', 'Melave malka', '2026-12-05'),
+  ]
+  afterEach(() => vi.useRealTimers())
+
+  it('lists what’s to come by day, and leaves out what’s gone by', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T11:00:00-05:00'))
+    renderWithProviders(<GenericDirectory category={events} items={list} {...handlers} />, { content: { categories: [events] } })
+    expect(await screen.findByText('Today · Dec 5')).toBeInTheDocument()
+    expect(screen.getByText('Tomorrow · Dec 6')).toBeInTheDocument()
+    expect(screen.queryByText('Gone by')).not.toBeInTheDocument()
+  })
+
+  it('narrows to one host from ?host=, with a chip that takes it off', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T11:00:00-05:00'))
+    const onParamsChange = vi.fn()
+    renderWithProviders(<GenericDirectory category={events} items={list} {...handlers} initialFilters={{ host: 'kesher' }} onParamsChange={onParamsChange} />, {
+      content: { categories: [events] },
+    })
+    expect(await screen.findByText('Chanukah party')).toBeInTheDocument()
+    expect(screen.queryByText('Melave malka')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('host-filter'))
+    expect(screen.getByTestId('host-filter')).toHaveTextContent('At Kesher Israel')
+    expect(onParamsChange).toHaveBeenCalledWith({ host: null }, { replace: true, router: true })
+  })
+})

@@ -36,10 +36,12 @@ import { useLearnAfterPause } from '@/lib/useLearnAfterPause'
 import type { ListingOnwardSource } from './listingOnward'
 import ListingColumn from './ListingColumn'
 import UpvoteButton from './UpvoteButton'
-import { useActiveCommunity, useOptionalCommunitySlug, useContributions } from '@/lib/communityContext'
+import { useActiveCommunity, useOptionalCommunitySlug, useContributions, useCommunityTimezone } from '@/lib/communityContext'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
 import CategoryAsk from './CategoryAsk'
-import { PlusIcon } from '@/components/icons'
+import { CloseIcon, PlusIcon } from '@/components/icons'
+import { dayInTimezone } from '@/lib/isoDay'
+import { hostFieldsOf, readHost, whenFieldOf } from '@/lib/whenField'
 import MinyanSwitch from './MinyanSwitch'
 import { WalkOnMapContext } from './walkOnMap'
 import RowLookSwitch from './RowLookSwitch'
@@ -177,6 +179,17 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // useNow): nothing here guesses the time.
   const clock = useNow()
   const now = clock === null ? null : new Date(clock)
+  // A page of dated things (a When field, whenField.ts) lists what's to
+  // come, by the community's day: none until the page knows it.
+  const timezone = useCommunityTimezone()
+  const today = clock === null ? null : dayInTimezone(timezone, clock)
+  const whenKey = whenFieldOf(category)
+  // `?host=<id>`: what one place hosts, from its listing's "Events here".
+  const hostKeys = hostFieldsOf(category)
+  const hostId = hostKeys.length > 0 ? (initialFilters?.host ?? null) : null
+  const hostName = hostId
+    ? (items.flatMap((i) => hostKeys.map((k) => readHost(i[k]))).find((h) => h?.id === hostId)?.name ?? null)
+    : null
 
   const { search, setSearch, boolFilters, setBoolFilters, selectFilters, setSelectFilters, hasFilters, setHasFilters, landedSearch, openNow, setOpenNow } = useDirectorySearch({
     category,
@@ -341,6 +354,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     upvotes,
     byPopular,
     liveCount,
+    whenKey,
+    today,
+    host: hostId ? { keys: hostKeys, id: hostId } : null,
   })
 
   // fromId is the listing open in the column (its ‹ ›, or an arrow key) —
@@ -445,7 +461,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
 
   // ── Groups (see listGroups.ts) ──
   // Never a search's results: those are one list, best first.
-  const grouping = typed ? null : groupListings(filtered, category, now)
+  const grouping = typed ? null : groupListings(filtered, category, now, today)
   const { revealedId, setRevealedId, setReopenClosedId, isGroupOpen, toggleGroup } = useGroupOpenness({
     communitySlug,
     categoryId: category.id,
@@ -762,7 +778,24 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     ready: search !== (initialSearch ?? ''),
     community: communitySlug,
   })
+  // The place a `?host=` list is narrowed to, with × to see them all.
+  const hostChip = hostId && (
+    <div className="mb-2">
+      <button
+        type="button"
+        onClick={() => onParamsChange?.({ host: null }, { replace: true, router: true })}
+        aria-label={`${hostName ?? 'One place'}'s only, show all`}
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15"
+        data-testid="host-filter"
+      >
+        {hostName ? `At ${hostName}` : 'At one place'}
+        <CloseIcon className="h-4 w-4" />
+      </button>
+    </div>
+  )
   const listHeading = searchFoundNothing ? null : (
+    <>
+      {hostChip}
       <ListHeading
         // Open groups: the first group's heading is the list's own ("Open
         // now · 57"), saving a line above the first place on a phone.
@@ -777,6 +810,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         onShowMap={hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined}
         mapHref={phoneMapHref}
       />
+    </>
   )
   // The categories with no map keep the list's heading under the search,
   // as the toolbar's last line.

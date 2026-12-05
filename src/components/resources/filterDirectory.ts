@@ -3,6 +3,7 @@ import { selectValues, type CategoryConfig } from '@/lib/categories'
 import { hoursOpenNow, businessClosure } from '@/lib/hours'
 import { listingHas } from '@/lib/itemFilter'
 import { travelCompare } from '@/lib/listingTravel'
+import { byWhen, comingUp, hostedBy } from '@/lib/whenField'
 
 type Field = CategoryConfig['detailFields'][number]
 
@@ -24,6 +25,9 @@ export function filterDirectory(
     upvotes,
     byPopular,
     liveCount,
+    whenKey = null,
+    today = null,
+    host = null,
   }: {
     matchesSearch: (item: DirectoryResource) => boolean
     filterableBooleans: Field[]
@@ -38,11 +42,19 @@ export function filterDirectory(
     upvotes: boolean
     byPopular: boolean
     liveCount: (item: DirectoryResource) => number
+    /** A page of dated things (a When field): soonest first, and, once the
+     *  day is known, none gone by (whenField.ts). */
+    whenKey?: string | null
+    today?: string | null
+    /** `?host=`: only what this place hosts, by its Hosted by fields. */
+    host?: { keys: string[]; id: string } | null
   },
 ): DirectoryResource[] {
   return items
     .filter((item) => {
       if (!matchesSearch(item)) return false
+      if (whenKey && today && !comingUp(item[whenKey], today)) return false
+      if (host && !hostedBy(item as unknown as Record<string, unknown>, host.keys, host.id)) return false
       for (const f of filterableBooleans) {
         if (boolFilters[f.key] && !item[f.key]) return false
       }
@@ -79,6 +91,11 @@ export function filterDirectory(
         Number(!!businessClosure(a as unknown as Record<string, unknown>)) -
         Number(!!businessClosure(b as unknown as Record<string, unknown>))
       if (closedDiff !== 0) return closedDiff
+      // Dated things go by their day, whatever Sort says.
+      if (whenKey) {
+        const d = byWhen(a[whenKey], b[whenKey])
+        if (d !== 0) return d
+      }
       // Saved places don't float to the top (Oct 14): the order is what Sort
       // says. Their badge is how they stand out.
       return upvotes && byPopular
