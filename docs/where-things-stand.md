@@ -1080,6 +1080,12 @@ old number can still be looked up. When an item is done, move it to
   links, and + Add and shul newsletters reading events. Not yet: the
   website watch doesn't read events (it uses the uncached pages, which
   never have the field); no kind chips.
+  **Being redrawn (Dec 5, later):** the user: "an event is fundamentally
+  its own thing." Drawn, waiting on their OK (canvas WW3cjAPRRGvNPHS5YoWHHE,
+  boards N1–N8): Events as a category, hidden until shown; each event a
+  listing with its own address; an optional Hosted by a place, whose
+  listing shows "Events here"; admin edits events in Places. Needs two
+  field types (When, Hosted by). Not rebuilt until approved.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
