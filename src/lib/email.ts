@@ -15,6 +15,7 @@ import { MENU_LINK_PROPOSED, SHOWN_WHEN_PROPOSED } from './syncFields'
 import { MENU_LINK_LABEL } from './menuLink'
 import { getCommunityAdminEmails, getCommunityNotifyRecipients, getReviewActionRecipients, resolveCommunity } from './communityStore'
 import { communityInboundAddress } from './inboundEmail'
+import { getSiteSettingsUncached } from './siteSettingsStore'
 import { adminBase } from './adminNav'
 import { formatHoursSummary } from './hours'
 import type { ResourceSubmission, SubmissionRow, CategorySubmissionPayload } from '@/types'
@@ -183,18 +184,22 @@ export function namedSender(address: string, name: string | null | undefined): s
   return `"${clean}" <${address}>`
 }
 
-/** Who an email is from: the community's own name, and its own address
- *  once the site receives mail (`philly@<INBOUND_EMAIL_DOMAIN>`, tracker
- *  100), so a visitor sees one address everywhere and Reply comes back to
- *  it (the user, Nov 27). An email about no community (the sign-in links),
- *  or any before receiving is set up, is from RESEND_FROM under the default
- *  community's name. Never fails a send: with no name, the bare address. */
+/** Who an email is from: the site's name as its visitors see it (Site
+ *  settings, "Philly Jewish Guide"; the community record's name only when
+ *  the settings can't be read; the user, Dec 4), and the community's own
+ *  address once the site receives mail (`philly@<INBOUND_EMAIL_DOMAIN>`,
+ *  tracker 100), so a visitor sees one address everywhere and Reply comes
+ *  back to it (the user, Nov 27). An email about no community (the sign-in
+ *  links), or any before receiving is set up, is from RESEND_FROM under the
+ *  default community's name. Never fails a send: with no name, the bare
+ *  address. */
 async function sender(community: string | null | undefined): Promise<string> {
   const fallback = process.env.RESEND_FROM || 'onboarding@resend.dev'
   try {
     const found = await resolveCommunity(community)
     const own = community ? communityInboundAddress(found.slug) : null
-    return namedSender(own ?? fallback, found.name)
+    const site = await getSiteSettingsUncached(found.slug).catch(() => null)
+    return namedSender(own ?? fallback, site?.name?.trim() || found.name)
   } catch {
     return fallback
   }
