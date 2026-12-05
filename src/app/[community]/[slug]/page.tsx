@@ -12,6 +12,7 @@ import { siteUrl } from '@/lib/siteUrl'
 import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildCategoryJsonLd } from '@/lib/structuredData'
 import SlugScreen from './SlugScreen'
+import { loadEventLinks } from '@/lib/eventLinksLoad'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // One slug under a community is either a category directory or a guided form.
@@ -176,6 +177,7 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
   // (hospitalChoices) like any other place (Nov 29: the old hospital table
   // they once came from is gone). Only a form asks.
   const hospitals = resolved.kind === 'form' ? await hospitalChoices(community).catch(() => []) : []
+  const eventLinks = resolved.kind === 'category' ? await loadEventLinks(community) : undefined
 
   // A category directory as an ItemList of its listings' own URLs, plus the
   // breadcrumb — see structuredData.ts. Skipped for a form or fixed view, when
@@ -203,7 +205,7 @@ export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) 
     // painted its empty fallback first and then jumped (Nov 24).
     <>
       {jsonLdScript && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript }} />}
-      <SlugScreen slug={resolved.kind === 'category' ? resolved.id : slug} kind={resolved.kind} listings={listings} hospitals={hospitals} />
+      <SlugScreen slug={resolved.kind === 'category' ? resolved.id : slug} kind={resolved.kind} listings={listings} hospitals={hospitals} eventLinks={eventLinks} />
     </>
   )
 }

@@ -7,6 +7,8 @@ import { mockRouter } from '@/test/nextNavigationMock'
 import type { CategoryField } from '@/lib/categories'
 import { TellAboutContext } from './tellAbout'
 import ListingView from './ListingView'
+import { EventLinksProvider } from '@/lib/eventLinksContext'
+import type { EventLinks } from '@/lib/eventLinks'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 vi.mock('next/navigation', () => ({
@@ -1204,5 +1206,53 @@ describe('ListingView — Hebrew text', () => {
     const name = screen.getByRole('heading', { name: 'בית מדרש (חדש)' })
     expect(name.querySelector('bdi')).toHaveTextContent('בית מדרש (חדש)')
     expect(screen.getByText('שיעור בשעה 8:00.').closest('[dir="auto"]')).not.toBeNull()
+  })
+})
+
+describe('ListingView — a place and the events it hosts (boards N1–N8)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T17:00:00Z'))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const links = (hosting: EventLinks['hosting'], hosts: EventLinks['hosts'] = {}): EventLinks => ({ hosting, hosts })
+  const withLinks = (l: EventLinks, props: Partial<Parameters<typeof ListingView>[0]> = {}) =>
+    renderWithProviders(
+      <EventLinksProvider links={l}>
+        <ListingView item={judah} category={food} color="#2657bf" path="/philly/restaurant/judah" foot={<p>foot</p>} {...props} />
+      </EventLinksProvider>,
+    )
+
+  it('a host’s listing says Events here, with how many are to come, to the events page narrowed to it', () => {
+    withLinks(links({ judah: { page: 'events', dates: ['2026-12-01', '2026-12-05', '2026-12-09'] } }))
+    const row = screen.getByTestId('listing-events')
+    expect(row.textContent).toBe('Events here · 2 coming up')
+    expect(row.getAttribute('href')).toMatch(/\/events\?host=judah$/)
+  })
+
+  it('says nothing once every one has gone by, nor on a place hosting none', () => {
+    withLinks(links({ judah: { page: 'events', dates: ['2026-12-01'] } }))
+    expect(screen.queryByTestId('listing-events')).toBeNull()
+    cleanup()
+    withLinks(links({ other: { page: 'events', dates: ['2026-12-09'] } }))
+    expect(screen.queryByTestId('listing-events')).toBeNull()
+  })
+
+  it('an event’s Hosted by links to the place’s own listing', () => {
+    const events = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'by', label: 'Hosted by', type: 'host', renderAs: 'row' }] })
+    const shiur = makeListing({ id: 'shiur', name: 'Chanukah shiur', category: 'events', by: { id: 'k1', name: 'Kesher Israel' } })
+    withLinks(links({}, { k1: { page: 'shul', listing: 'kesher-israel' } }), { item: shiur, category: events, path: '/philly/events/shiur' })
+    const link = screen.getByTestId('listing-host-link')
+    expect(link.textContent).toBe('Kesher Israel')
+    expect(link.getAttribute('href')).toMatch(/\/shul\/kesher-israel$/)
+  })
+
+  it('a host not in the guide is its name alone', () => {
+    const events = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'by', label: 'Hosted by', type: 'host', renderAs: 'row' }] })
+    const shiur = makeListing({ id: 'shiur', name: 'Chanukah shiur', category: 'events', by: { id: 'k1', name: 'Kesher Israel' } })
+    withLinks(links({}), { item: shiur, category: events, path: '/philly/events/shiur' })
+    expect(screen.getByTestId('listing-host').textContent).toBe('Hosted by Kesher Israel')
+    expect(screen.queryByTestId('listing-host-link')).toBeNull()
   })
 })

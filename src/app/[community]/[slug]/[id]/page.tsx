@@ -12,6 +12,7 @@ import { siteUrl } from '@/lib/siteUrl'
 import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildListingJsonLd } from '@/lib/structuredData'
 import SlugScreen from '../SlugScreen'
+import { loadEventLinks } from '@/lib/eventLinksLoad'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // One listing's own URL — /philly/grocery/goldi-a1b2c3 — the link worth
@@ -132,6 +133,7 @@ export default async function ListingPage(props: PageProps<'/[community]/[slug]/
   const communities = await listCommunities().catch(() => [])
   const settings = await getSiteSettings(community).catch(() => SITE_SETTINGS_DEFAULTS)
   const siteName = settings.name || communities.find((c) => c.slug === community)?.name || community
+  const eventLinks = await loadEventLinks(community)
 
   // The same facts the page shows, as schema.org — see structuredData.ts.
   const jsonLd = buildListingJsonLd({
@@ -152,6 +154,7 @@ export default async function ListingPage(props: PageProps<'/[community]/[slug]/
         kind="category"
         listings={resolved.listings}
         initialItemId={resolved.item.id}
+        eventLinks={eventLinks}
       />
     </>
   )
