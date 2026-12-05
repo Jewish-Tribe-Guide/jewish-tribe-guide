@@ -200,34 +200,3 @@ describe('a list of contacts', () => {
     expect(sent.lines).toEqual(['Pantry: + Pavilion'])
   })
 })
-
-// ── A place's events (Dec 5): a flyer or a newsletter read in + Add ─────────
-describe('a place’s events', () => {
-  const shul = makeCategory({ id: 'synagogue', label: 'Synagogue', detailFields: [{ key: 'events', label: 'Events', type: 'events' }] })
-  const party = { id: 'p', name: 'Chanukah party', date: '2026-12-09', source: 'its website', read: '2026-12-01' }
-  const mekor = makeListing({ id: 'mekor', name: 'Mekor', category: 'synagogue', events: [party] })
-
-  it('adds what was read and updates the same event, taking nothing off', () => {
-    const r = readFieldChanges(shul, mekor, [
-      { key: 'events', value: [{ name: 'Chanukah Party', date: '2026-12-09', start: '19:30' }, { name: 'Shiur', date: '2026-12-10', source: 'its newsletter' }] },
-    ])
-    const events = r.values.events as { name: string; start?: string }[]
-    expect(events.map((e) => e.name)).toEqual(['Chanukah Party', 'Shiur'])
-    expect(events[0].start).toBe('19:30')
-    expect(r.lines).toEqual([
-      'Events: Wed, Dec 9: Chanukah party · From its website, Tue, Dec 1 → Wed, Dec 9, 7:30 PM: Chanukah Party · From its website, Tue, Dec 1',
-      'Events: + Thu, Dec 10: Shiur · From its newsletter',
-    ])
-  })
-
-  it('says so when the list already has it, and reads nothing from what is not an event', () => {
-    expect(readFieldChanges(shul, mekor, [{ key: 'events', value: [{ name: 'Chanukah party', date: '2026-12-09' }] }]).held).toEqual(['Events: already says that'])
-    expect(readFieldChanges(shul, mekor, [{ key: 'events', value: [{ name: 'Party' }] }]).unread).toHaveLength(1)
-  })
-
-  it('stamps an event new or changed at Send with the day it was read, and leaves the rest', () => {
-    const sent = [party, { id: 'k', name: 'Kiddush', date: '2026-12-12' }]
-    const { submission } = fieldsEdit(shul, mekor, { events: sent }, { today: '2026-12-05' })
-    expect((submission.details as { events: unknown[] }).events).toEqual([party, { id: 'k', name: 'Kiddush', date: '2026-12-12', read: '2026-12-05' }])
-  })
-})

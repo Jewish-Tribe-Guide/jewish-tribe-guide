@@ -5,7 +5,6 @@ import { dayLabel, fmt12, isStructuredHours, type DayHours, type DayKey, type St
 import { fmt } from './submissionDiff'
 import { formatPhone, normalizeUrl } from './validation'
 import { contactLine, mergeContacts, readContacts, sameContacts } from './contacts'
-import { eventLine, mergeEvents, readEvents, sameEvents, type ListingEvent } from './events'
 
 // ── A change to any field of a listing, read from a message ──────────────
 // Added Oct 5 after the box's first tries: "the women's hours go until 4pm
@@ -18,7 +17,7 @@ import { eventLine, mergeEvents, readEvents, sameEvents, type ListingEvent } fro
 // davening times keep their own readers.
 
 export const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
-const CHANGEABLE = new Set<FieldType>(['text', 'tel', 'textarea', 'url', 'number', 'boolean', 'select', 'hours', 'contacts', 'events'])
+const CHANGEABLE = new Set<FieldType>(['text', 'tel', 'textarea', 'url', 'number', 'boolean', 'select', 'hours', 'contacts'])
 const MAX_TEXT = 1000
 
 /** A field the box can change: the listing's own name, address and phone, or
@@ -93,11 +92,6 @@ export function fieldValue(f: ChangeableField, raw: unknown): unknown {
       const list = readContacts(raw)
       return list.length ? list : undefined
     }
-    // A place's events (events.ts), each checked; none is no value.
-    case 'events': {
-      const list = readEvents(raw)
-      return list.length ? list : undefined
-    }
     default:
       return typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, MAX_TEXT) : undefined
   }
@@ -107,7 +101,6 @@ const current = (listing: DirectoryResource, key: string): unknown => listing[ke
 
 /** The same value for this field: a list of contacts entry by entry. */
 function sameFor(f: ChangeableField, a: unknown, b: unknown): boolean {
-  if (f.type === 'events') return sameEvents(a, b)
   return f.type === 'contacts' ? sameContacts(a, b) : same(a, b)
 }
 
@@ -142,16 +135,6 @@ export function changeLines(fields: ChangeableField[], listing: DirectoryResourc
       for (const e of readContacts(after)) {
         const line = contactLine(e)
         const old = was.get(e.name)
-        if (old === line) continue
-        lines.push(old ? `${f.label}: ${old} → ${line}` : `${f.label}: + ${line}`)
-      }
-      continue
-    }
-    if (f.type === 'events') {
-      const was = new Map(readEvents(before).map((e) => [e.id, eventLine(e)]))
-      for (const e of readEvents(after)) {
-        const line = eventLine(e)
-        const old = was.get(e.id)
         if (old === line) continue
         lines.push(old ? `${f.label}: ${old} → ${line}` : `${f.label}: + ${line}`)
       }
@@ -272,14 +255,7 @@ export function readFieldChanges(category: CategoryConfig, listing: DirectoryRes
     }
     // A list gains what was read (mergeContacts): the message gives the
     // entries it's about, not the whole list.
-    // So do a place's events (mergeEvents): a flyer gives one event, a
-    // newsletter a few, and nothing already listed is taken off.
-    const next =
-      f.type === 'contacts'
-        ? mergeContacts(values[f.key] ?? current(listing, f.key), v)
-        : f.type === 'events'
-          ? mergeEvents(values[f.key] ?? current(listing, f.key), v)
-          : v
+    const next = f.type === 'contacts' ? mergeContacts(values[f.key] ?? current(listing, f.key), v) : v
     if (sameFor(f, next, current(listing, f.key))) held.push(`${f.label}: already says that`)
     else values[f.key] = next
   }
@@ -295,30 +271,16 @@ export function readFieldChanges(category: CategoryConfig, listing: DirectoryRes
 
 // ── Send: the edit itself, worked out again on the server ──────────────────
 
-/** Events new or changed by this message, stamped with the day it was read
- *  ("Added Dec 7" on the Events page) unless they say already. One that
- *  hasn't changed keeps what it had. */
-function readOn(before: unknown, after: ListingEvent[], today: string): ListingEvent[] {
-  const was = new Map(readEvents(before).map((e) => [e.id, eventLine(e)]))
-  return after.map((e) => (e.read || was.get(e.id) === eventLine(e) ? e : { ...e, read: today }))
-}
-
 /** The edit suggestion for what the person sent: only fields a person can
  *  change, each checked again, and only those that differ from the listing
  *  as it is now. Moving the address drops the old map pin. */
-export function fieldsEdit(
-  category: CategoryConfig,
-  listing: DirectoryResource,
-  sent: unknown,
-  { today }: { today?: string } = {},
-): { submission: ResourceSubmission; lines: string[] } {
+export function fieldsEdit(category: CategoryConfig, listing: DirectoryResource, sent: unknown): { submission: ResourceSubmission; lines: string[] } {
   const fields = changeableFields(category)
   const values: Record<string, unknown> = {}
   if (sent && typeof sent === 'object' && !Array.isArray(sent)) {
     for (const [key, raw] of Object.entries(sent as Record<string, unknown>)) {
       const f = fields.find((x) => x.key === key)
-      let v = f ? fieldValue(f, raw) : undefined
-      if (f?.type === 'events' && today && v !== undefined) v = readOn(current(listing, key), v as ListingEvent[], today)
+      const v = f ? fieldValue(f, raw) : undefined
       if (f && v !== undefined && !sameFor(f, v, current(listing, key))) values[key] = v
     }
   }

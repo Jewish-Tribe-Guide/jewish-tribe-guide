@@ -5,7 +5,6 @@ import { FOOD, GROCERY, HOSPITAL, MIKVAH, SHUL } from '@/test/editorFixtures'
 import { timeText } from './minyanText'
 import type { Minyan } from './davening'
 import { ERUV_PAGE_START } from '@/test/eruvPageFixture'
-import { withEventsField } from './events'
 import { sectionFlags, editorRows, opensInPlace, rowChanged, rowIsEmpty, rowSummary, type EditorValues } from './editorRows'
 
 const titles = (rows: ReturnType<typeof editorRows>) => rows.map((r) => r.title)
@@ -278,7 +277,6 @@ describe('every field type has a row', () => {
   const SAMPLE: Record<import('./categories').FieldType, true> = {
     eruvStatus: true,
     mapLine: true,
-    events: true,
     image: true,
     contacts: true,
     url: true,
@@ -379,28 +377,5 @@ describe('splitContact (an admin’s listing, Listing6)', () => {
     expect(on.map((r) => r.id)).toEqual(['contact:address', 'contact:phone'])
     expect(on.map((r) => rowSummary(r, values({}, { address: '1 Main', phone: '215' }), timeText))).toEqual(['1 Main', '215'])
     expect(on.map((r) => rowIsEmpty(r, values({}, { address: '1 Main' })))).toEqual([false, true])
-  })
-})
-
-// Events (Dec 5): one built-in field, its own row at the end, opened on a
-// screen of its own like the dishes, and a change to any event marks it.
-describe('a place’s events', () => {
-  const [food] = withEventsField([FOOD], true)
-  const rows = editorRows(food, {})
-  const row = rows.find((r) => r.id === 'field:events')!
-  const party = { id: 'p', name: 'Chanukah party', date: '2026-12-09' }
-  const item = { id: '1', category: 'restaurant', name: 'A place', anchorId: 'all', distance: 0, events: [party] } as unknown as DirectoryResource
-
-  it('is the last row, called Events, on its own screen', () => {
-    expect(titles(rows).at(-1)).toBe('Events')
-    expect(opensInPlace(row)).toBe(false)
-  })
-
-  it('is empty with none, says their names, and is marked when one changes', () => {
-    expect(rowIsEmpty(row, values({ events: [] }))).toBe(true)
-    expect(rowIsEmpty(row, values({ events: [{ name: 'No date' }] }))).toBe(true)
-    expect(rowSummary(row, values({ events: [party, { id: 'k', name: 'Kiddush', date: '2026-12-12' }] }), timeText)).toBe('Chanukah party, Kiddush')
-    expect(rowChanged(row, item, values({ events: [party] }, { name: 'A place' }))).toBe(false)
-    expect(rowChanged(row, item, values({ events: [{ ...party, start: '19:30' }] }, { name: 'A place' }))).toBe(true)
   })
 })

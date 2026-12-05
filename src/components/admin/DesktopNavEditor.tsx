@@ -31,17 +31,14 @@ import DragList, { AddListButton, AddMenu, AddRowButton, InnerRow, ListCard, Ord
 // mobile tab bar draw from — so a link can point anywhere those can, and a
 // newly added category shows up here without touching this file. ──────────
 
-type BuiltInLink = (typeof BUILT_IN_DESKTOP_LINK_TARGETS)[number]
-
 const BUILT_IN_LABELS: Record<string, string> = {
   map: 'Map',
   you: 'You (saved places and searches)',
   changes: 'What changed (held back from the site)',
-  events: 'Events (turns events on)',
   about: 'About page',
   privacy: 'Privacy page',
   feedback: 'Feedback form',
-} satisfies Record<BuiltInLink, string>
+}
 
 function newItemId(): string {
   return `nav_${Math.random().toString(36).slice(2, 9)}`
@@ -49,18 +46,17 @@ function newItemId(): string {
 
 /** A new link's name, as the site's own header calls it. Links aren't
  *  renamed here, so it has to read right on the site. */
-const LINK_NAMES: Record<string, string> = { map: 'Map', you: 'You', about: 'About', privacy: 'Privacy', feedback: 'Feedback', changes: 'What changed', events: 'Events' } satisfies Record<BuiltInLink, string>
+const LINK_NAMES: Record<string, string> = { map: 'Map', you: 'You', about: 'About', privacy: 'Privacy', feedback: 'Feedback', changes: 'What changed' }
 
 /** What a row says its link opens, as the site's own screens are called. */
 const OPENS: Record<string, string> = {
   map: 'the Map',
   you: 'You',
   changes: 'What changed',
-  events: 'Events',
   about: 'the About page',
   privacy: 'the Privacy page',
   feedback: 'the Feedback form',
-} satisfies Record<BuiltInLink, string>
+}
 
 type Option = { id: string; label: string }
 

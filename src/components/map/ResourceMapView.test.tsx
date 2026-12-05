@@ -21,7 +21,6 @@ import { historyRouter } from '@/test/nextNavigationMock'
 import type { MapPoint } from './ResourceMap'
 import ResourceMapView from './ResourceMapView'
 import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
-import { SITE_SETTINGS_DEFAULTS } from '@/lib/siteSettings'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
@@ -928,46 +927,6 @@ describe('ResourceMapView — arriving on the pins', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'All' })[0])
     expect(screen.getAllByRole('button', { name: 'All' })[0]).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByRole('button', { name: /^Saved/ })[0]).toHaveAttribute('aria-pressed', 'false')
-  })
-})
-
-describe('ResourceMapView — Events chip (board E3b)', () => {
-  const eventsOn = { ...SITE_SETTINGS_DEFAULTS, mobileTabs: [...SITE_SETTINGS_DEFAULTS.mobileTabs, { id: 'events', label: 'Events', target: 'events' }] }
-  const places = () => [
-    listingWithGeo({ id: 'g1', category: 'grocery', name: 'Acme Grocery' }),
-    listingWithGeo({ id: 'g2', category: 'grocery', name: 'Beth Grocery', events: [{ name: 'Chanukah party', date: '2099-12-09', start: '19:30' }] }),
-  ]
-  const renderWith = (settings: typeof SITE_SETTINGS_DEFAULTS) =>
-    renderWithProviders(
-      <PinnedProvider>
-        <DroppedPinsProvider>
-          <ListingsProvider listings={places()}>
-            <ResourceMapView />
-          </ListingsProvider>
-        </DroppedPinsProvider>
-      </PinnedProvider>,
-      { content: { categories: [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })], settings } },
-    )
-
-  it('is a chip while Events is on: the places with events, each row saying its next one', async () => {
-    renderWith(eventsOn)
-    const chip = await screen.findByRole('button', { name: /^Events/ })
-    fireEvent.click(chip)
-    expect(screen.getByTestId('point-count')).toHaveTextContent('1')
-    expect(screen.getByRole('button', { name: 'Select Beth Grocery' })).toBeInTheDocument()
-    expect(within(document.querySelector('aside')!).getByTestId('nearby-event')).toHaveTextContent('Chanukah party · Wed, Dec 9 · 7:30 PM')
-  })
-
-  it('under All, rows keep their hours', async () => {
-    renderWith(eventsOn)
-    await screen.findByRole('button', { name: /^Events/ })
-    expect(screen.getByTestId('point-count')).toHaveTextContent('2')
-    expect(document.querySelector('[data-testid="nearby-event"]')).toBeNull()
-  })
-
-  it('has no chip while Events is off', () => {
-    renderWith(SITE_SETTINGS_DEFAULTS)
-    expect(screen.queryByRole('button', { name: /^Events/ })).toBeNull()
   })
 })
 

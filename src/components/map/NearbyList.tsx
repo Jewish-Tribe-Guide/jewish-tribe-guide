@@ -6,7 +6,6 @@ import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
 import SwipeRow, { SwipeRowGroup, type SwipeAction } from '@/components/SwipeRow'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { EVENTS_CHIP_ID } from '@/lib/mapEvents'
 import { categoryTint } from '@/lib/categoryColor'
 import { PHOTO_FIELD_KEY, type CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
@@ -30,13 +29,7 @@ import { pointerHover } from '@/lib/pointerHover'
 // velocity, the trackpad path) and the reveal's look live there now.
 
 type LatLng = { lat: number; lng: number }
-type InputPoint = MapPoint & {
-  filterId: string
-  raw?: DirectoryResource
-  /** With the Events chip on: its next event, said where its hours would
-   *  be (board E3b). */
-  eventNote?: string
-}
+type InputPoint = MapPoint & { filterId: string; raw?: DirectoryResource }
 export type ScoredPoint = InputPoint & { miles: number | null }
 /** An eruv whose lines are on the map, with its status now and where and
  *  when that was read ("From centercityeruv.com, 2:55 PM"), or null. */
@@ -264,12 +257,7 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             {p.name}
             {place && <span className="text-[0.84375rem] font-normal text-slate-500"> · {place}</span>}
           </span>
-          {p.eventNote ? (
-            <span className="flex min-w-0 items-center gap-1 text-[0.84375rem] text-slate-700" data-testid="nearby-event">
-              <CategoryGlyph categoryId={EVENTS_CHIP_ID} className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{p.eventNote}</span>
-            </span>
-          ) : facts.length > 0 ? (
+          {facts.length > 0 ? (
             <span className="block truncate text-[0.84375rem] text-slate-600" data-testid="nearby-facts">
               {showCategory && p.categoryLabel && (
                 <>

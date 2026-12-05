@@ -97,9 +97,6 @@ export function homeOf(f: CategoryField, page: FieldPage): string {
   // The place's photo is with its name.
   if (f.type === 'image') return 'name'
   if (f.type === 'minyanim') return 'minyanim'
-  // Events (events.ts) are drawn by the listing itself, a line of their
-  // own: in no box.
-  if (f.type === 'events') return 'events'
   // An eruv's Status is the listing's first box, and its Map the map
   // beside it (tracker 110), until it's put in a box like any field
   // (board F8, Nov 30).

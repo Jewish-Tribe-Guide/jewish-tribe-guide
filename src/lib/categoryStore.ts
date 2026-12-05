@@ -14,9 +14,6 @@ import { parseQuestionCard, type QuestionCard } from './questionCards'
 import { parseWalkLists, type WalkList } from './walkList'
 import { hasListingParts, parseListingParts, type ListingParts } from './listingParts'
 import { contactKeysOf } from './eruvFieldTypes'
-import { withEventsField } from './events'
-import { eventsLinked } from './siteSettings'
-import { getSiteSettings } from './siteSettingsStore'
 
 export { slugify }
 import {
@@ -164,26 +161,18 @@ export async function listCategories(community: string): Promise<CategoryConfig[
   cacheTag(TAGS.askWords(community))
   // What a page's places are comes from the places (withPlacesAre).
   cacheTag(TAGS.resources(community))
-  // Events are on while a tab or header link has them (eventsLinked).
-  cacheTag(TAGS.siteSettings(community))
   cacheLife('days')
-  const [categories, banners, settings] = await Promise.all([
+  const [categories, banners] = await Promise.all([
     listCategoriesUncached(community).then((c) => withPlacesAre(community, c)),
     listCampaignBanners(community),
-    getSiteSettings(community),
   ])
   const promoted = activeCampaignCategoryIds(banners, Date.now())
   // With the words taught to the search (askWords.ts), so every search box
   // has them. Only here: the admin's editor reads the uncached categories,
   // and never saves these back onto one.
-  // And with the built-in Events field on every listing page while Events
-  // is on (events.ts); like the words, never saved back onto a page.
   return withAskWords(
     community,
-    withEventsField(
-      categories.filter((c) => c.active !== false || promoted.has(c.id)),
-      eventsLinked(settings),
-    ),
+    categories.filter((c) => c.active !== false || promoted.has(c.id)),
   )
 }
 

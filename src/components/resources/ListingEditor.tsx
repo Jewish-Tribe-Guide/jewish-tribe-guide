@@ -226,7 +226,7 @@ function AlreadyListed({ listing, reason, category }: { listing: DirectoryResour
 /** A field with nothing in it, in the shape it's stored in. */
 export function clearedValue(f: CategoryField, was: unknown): unknown {
   if (f.type === 'boolean') return false
-  if (f.type === 'tags' || f.type === 'contacts' || f.type === 'minyanim' || f.type === 'events' || Array.isArray(was)) return []
+  if (f.type === 'tags' || f.type === 'contacts' || f.type === 'minyanim' || Array.isArray(was)) return []
   return ''
 }
 
@@ -603,7 +603,7 @@ export default function ListingEditor({
   const marks = !!hosted?.marks && !creating
   function marked(type: CategoryField['type'] | 'name' | 'address' | 'phone', was: unknown, now: unknown, field?: CategoryField): { was: string | null; old?: boolean } | null {
     if (!marks || sameFieldValue(type, was, now)) return null
-    if (type === 'textarea' || type === 'contacts' || type === 'minyanim' || type === 'events' || type === 'mapLine') return { was: null }
+    if (type === 'textarea' || type === 'contacts' || type === 'minyanim' || type === 'mapLine') return { was: null }
     const before = field ? fmt(was, field) : String(was ?? '').trim() || '—'
     // A link as it's read: "keystone-k.org" (R5Link).
     const shown = type === 'url' ? before.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : before
@@ -824,7 +824,7 @@ export default function ListingEditor({
   // so it calls these before they're reached.
   function fieldInput(f: CategoryField, label?: string, labelHidden = false) {
     // A note's new words are marked in it instead (R1Women).
-    const m = f.type === 'contacts' || f.type === 'events' || f.type === 'textarea' ? null : marked(f.type, item[f.key], details[f.key], f)
+    const m = f.type === 'contacts' || f.type === 'textarea' ? null : marked(f.type, item[f.key], details[f.key], f)
     if (m) {
       return (
         <div key={f.key}>

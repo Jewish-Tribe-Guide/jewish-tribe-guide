@@ -158,8 +158,6 @@ export const PATCH = adminWrite(async (request: Request, { community }) => {
     // what changed working when I added it as a tab"). Expire it now, so
     // the next load is the new answer, as /about's save does (route.test.ts).
     revalidatePath(routes.changes(community.slug))
-    // Events the same (eventsLinked).
-    revalidatePath(routes.events(community.slug))
     return Response.json({ ok: true, settings })
   } catch (err) {
     if (err instanceof MissingCandleItemsColumnError || err instanceof MissingMapPhotoColumnError || err instanceof MissingRightNowColumnError) {

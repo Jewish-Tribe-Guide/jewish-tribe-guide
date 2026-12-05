@@ -33,7 +33,6 @@ function resolveHref(target: string, hrefById: Map<string, string>, communitySlu
   if (target === 'map') return routes.map(communitySlug)
   if (target === 'you') return routes.you(communitySlug)
   if (target === 'changes') return routes.changes(communitySlug)
-  if (target === 'events') return routes.events(communitySlug)
   if (target === 'about') return routes.about(communitySlug)
   if (target === 'privacy') return routes.privacy(communitySlug)
   // A page on a computer too since Nov 16 (the user: "let's do full

@@ -124,14 +124,4 @@ describe('MobileTabsEditor', () => {
     await user.selectOptions(screen.getByLabelText('Add a tab'), 'changes')
     expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ label: 'What changed', target: 'changes' })])
   })
-
-  // A tab to Events is what turns events on (Dec 5).
-  it('Events can be added, named as the site calls it', async () => {
-    const user = userEvent.setup()
-    const onChange = vi.fn()
-    renderWithProviders(<MobileTabsEditor tabs={[]} onChange={onChange} />)
-    expect(screen.getByRole('option', { name: 'Events (turns events on)' })).toBeInTheDocument()
-    await user.selectOptions(screen.getByLabelText('Add a tab'), 'events')
-    expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ label: 'Events', target: 'events' })])
-  })
 })

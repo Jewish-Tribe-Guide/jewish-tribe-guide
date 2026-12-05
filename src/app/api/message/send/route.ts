@@ -15,7 +15,6 @@ import { payloadTooLarge } from '@/lib/limits'
 import { itemWording } from '@/lib/itemMarks'
 import { itemsChange, messageSource, newPlaceSubmission, sentItems, sentPlace } from '@/lib/messageReader'
 import { fieldsEdit } from '@/lib/fieldChanges'
-import { dayInTimezone } from '@/lib/isoDay'
 import { prepareSubmission } from '@/lib/prepareSubmission'
 import { hasListingChanged } from '@/lib/listingDiff'
 import type { ResourceSubmission, SubmissionRow } from '@/types'
@@ -150,7 +149,7 @@ export async function POST(request: Request) {
       const category = listing && catById.get(listing.category)
       if (!listing || !category) continue
       if (!contributions.edit || !resolveCapabilities(category.capabilities).edit) continue
-      const { submission, lines } = fieldsEdit(category, listing, e.values, { today: dayInTimezone(community.timezone, Date.now()) })
+      const { submission, lines } = fieldsEdit(category, listing, e.values)
       const notes = sentNotes(e.notes)
       if (lines.length === 0 && notes.length === 0) continue
       const note = ['From a message sent with “Tell us”.', lines.join('\n'), notes.length ? `For the admin:\n${notes.join('\n')}` : ''].filter(Boolean).join('\n\n')

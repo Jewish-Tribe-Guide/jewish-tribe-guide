@@ -64,8 +64,6 @@ type Ctx = {
   catById: Map<string, CategoryConfig>
   canAdd: boolean
   canEdit: boolean
-  /** The community's day, stamped on events read (fieldsEdit). */
-  today?: string
 }
 
 const quoted = (s: string) => `“${s.trim().slice(0, 120)}”`
@@ -103,7 +101,7 @@ export function planFiling(proposals: Proposal[], ctx: Ctx): FilingPlan {
       const at = editable(p.listingId)
       if (!at) continue
       const read = readFieldChanges(at.category, at.listing, p.changes)
-      const { submission, lines } = fieldsEdit(at.category, at.listing, read.values, { today: ctx.today })
+      const { submission, lines } = fieldsEdit(at.category, at.listing, read.values)
       const notes = [...read.notes, ...(read.askWhen ? [`Filed as from now on. It may be only once: ${read.askWhen.oneDay}`] : []), ...(read.unread.length ? [`Read but not set:\n${read.unread.join('\n')}`] : [])]
       if (lines.length === 0 && read.notes.length === 0) {
         if (read.unread.length) plan.left.push(`${at.listing.name}: ${read.unread.join('; ')}`)
@@ -180,11 +178,10 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
       apiKey: opts.apiKey,
       communityName: community.name,
       about: claimed.listingId && byId.has(claimed.listingId) ? claimed.listingId : undefined,
-      today: dayInTimezone(community.timezone, Date.now()),
       effort: BACKGROUND_EFFORT,
       fetchImpl,
     })
-    const plan = planFiling(reading.proposals, { byId, catById, canAdd: contributions.add, canEdit: contributions.edit, today: dayInTimezone(community.timezone, Date.now()) })
+    const plan = planFiling(reading.proposals, { byId, catById, canAdd: contributions.add, canEdit: contributions.edit })
 
     const source = messageSource(claimed.text, claimed.photoUrls)
     const by = claimed.email ? { email: claimed.email } : null

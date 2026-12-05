@@ -5,7 +5,6 @@ import type { CategoryField, FieldType } from '@/lib/categories'
 import { formatAnchorRule, type Minyan } from '@/lib/davening'
 import type { ScheduleMinyan, SpecialSchedule } from '@/lib/schedules'
 import type { ContactEntry } from '@/lib/contacts'
-import type { ListingEvent } from '@/lib/events'
 import type { EnrichedSubmission, ResourceRow } from '@/types'
 import { SubmissionCard } from './SubmissionCard'
 import { makeCategory } from '@/test/providerFixtures'
@@ -58,11 +57,6 @@ const SAMPLES: Record<FieldType, { field: Omit<CategoryField, 'label'>; before: 
     after: [{ name: 'Bikur Cholim of Philadelphia', phones: ['215-805-8669'] }],
   },
   eruvStatus: { field: { key: 'f', type: 'eruvStatus' }, before: { page: 'https://eruv.example/status' }, after: { email: 'alerts@eruv.example' } },
-  events: {
-    field: { key: 'f', type: 'events' },
-    before: [{ id: 'e', name: 'Chanukah party', date: '2026-12-09', start: '19:30' }],
-    after: [{ id: 'e', name: 'Chanukah party', date: '2026-12-09', start: '20:00' }],
-  },
   mapLine: { field: { key: 'f', type: 'mapLine' }, before: { url: 'https://eruv.example/map.kml' }, after: { url: 'https://eruv.example/map.kml', leaveOut: ['Old line'] } },
 }
 
@@ -525,56 +519,6 @@ describe('moderation queue — every part of a contact a moderator should see', 
       expect(screen.getAllByText(untouched)).toHaveLength(1)
       expect(screen.getByText(untouched).className).not.toContain('line-through')
     }
-  })
-})
-
-// ── Events on a place (Dec 5) ────────────────────────────────────────────────
-// Every part of an event is classified: adding one to ListingEvent is a
-// compile error until someone decides how a moderator sees it.
-const EVENT_FIELD_VISIBILITY: Record<keyof ListingEvent, 'shown' | 'deliberately-hidden'> = {
-  // The id only keeps an event the same event across edits; a moderator
-  // sees its name and date, which say which one it is.
-  id: 'deliberately-hidden',
-  name: 'shown',
-  date: 'shown',
-  start: 'shown',
-  end: 'shown',
-  where: 'shown',
-  forWhom: 'shown',
-  link: 'shown',
-  note: 'shown',
-  source: 'shown',
-  read: 'shown',
-}
-
-describe('moderation queue — every part of an event a moderator should see', () => {
-  const base: ListingEvent = { id: 'e1', name: 'Chanukah party', date: '2026-12-09', start: '19:30', end: '21:00', where: 'Social hall', forWhom: 'Families', link: 'https://shul.example/chanukah', note: 'Bring a menorah.', source: 'its newsletter', read: '2026-12-07' }
-  const changed: Record<keyof ListingEvent, Partial<ListingEvent>> = {
-    id: {},
-    name: { name: 'Chanukah concert' },
-    date: { date: '2026-12-10' },
-    start: { start: '19:00' },
-    end: { end: '22:00' },
-    where: { where: 'Main sanctuary' },
-    forWhom: { forWhom: 'Everyone' },
-    link: { link: 'https://shul.example/signup' },
-    note: { note: 'Doughnuts.' },
-    source: { source: 'its website' },
-    read: { read: '2026-12-08' },
-  }
-  for (const key of (Object.keys(EVENT_FIELD_VISIBILITY) as (keyof ListingEvent)[]).filter((k) => EVENT_FIELD_VISIBILITY[k] === 'shown')) {
-    it(`surfaces a change to ${key}`, () => {
-      renderDiff({ key: 'events', type: 'events' }, [base], [{ ...base, ...changed[key] }])
-      expect(diffText()).toContain('→')
-    })
-  }
-
-  it('reads each event as a line, never as raw data', () => {
-    renderDiff({ key: 'events', type: 'events' }, [], [base])
-    const text = diffText()
-    expect(text).toContain('Wed, Dec 9, 7:30 PM–9 PM: Chanukah party · Social hall · For Families · https://shul.example/chanukah · Bring a menorah. · From its newsletter, Mon, Dec 7')
-    expect(text).not.toContain('[object Object]')
-    expect(text).not.toContain('{')
   })
 })
 

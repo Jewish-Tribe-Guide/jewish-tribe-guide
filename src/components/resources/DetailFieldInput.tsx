@@ -5,7 +5,6 @@ import { pickableOptions, selectValues, type CategoryField } from '@/lib/categor
 import { formatPhone, normalizeUrl } from '@/lib/validation'
 import TagsInput from './TagsInput'
 import ContactsInput from './ContactsInput'
-import EventsInput from './EventsInput'
 import ImageUploadField from '@/components/ImageUploadField'
 import HoursInput from '@/components/intake/HoursInput'
 import MinyanimInput from '@/components/intake/MinyanimInput'
@@ -226,10 +225,6 @@ export function DetailFieldInput({
 
   if (field.type === 'contacts') {
     return <ContactsInput field={field} label={label} value={value} onChange={onChange} />
-  }
-
-  if (field.type === 'events') {
-    return <EventsInput field={field} label={label} value={value} onChange={onChange} />
   }
 
   if (field.type === 'minyanim') {

@@ -9,7 +9,6 @@ const m = vi.hoisted(() => ({
   resolveCommunity: vi.fn(),
   getResourceById: vi.fn(),
   getCategoryById: vi.fn(),
-  getSiteSettings: vi.fn(),
   listCategories: vi.fn(async () => [] as unknown[]),
   validateSubmission: vi.fn(),
   hasListingChanged: vi.fn(),
@@ -30,7 +29,6 @@ vi.mock('@/lib/communityStore', () => ({
 }))
 vi.mock('@/lib/resourceStore', () => ({ getResourceById: m.getResourceById, validateSubmission: m.validateSubmission }))
 vi.mock('@/lib/categoryStore', () => ({ getCategoryById: m.getCategoryById, listCategories: m.listCategories }))
-vi.mock('@/lib/siteSettingsStore', () => ({ getSiteSettings: m.getSiteSettings }))
 vi.mock('@/lib/listingDiff', () => ({ hasListingChanged: m.hasListingChanged }))
 vi.mock('@/lib/submissionStore', () => ({
   submitListingCreate: m.submitListingCreate,
@@ -63,7 +61,6 @@ beforeEach(() => {
   m.getResourceById.mockResolvedValue({ id: 'r1', category: 'synagogue' })
   m.getCategoryById.mockResolvedValue({ id: 'synagogue', detailFields: [], capabilities: undefined })
   m.listCategories.mockResolvedValue([{ id: 'synagogue' }])
-  m.getSiteSettings.mockResolvedValue({ mobileTabs: [], desktopNavItems: [] })
   m.validateSubmission.mockReturnValue([])
   m.hasListingChanged.mockReturnValue(true)
   m.submitListingCreate.mockResolvedValue({ id: 's1' })
@@ -265,21 +262,6 @@ describe('POST /api/submissions — accepted submissions', () => {
     m.getCategoryById.mockResolvedValue({ id: 'hospital', detailFields: [{ key: 'pantry', type: 'contacts' }] })
     await post({ operation: 'create', payload: { ...listing, details: { pantry: [{ name: ' Pavilion ', phones: ['215-805-8668', ' '] }, { name: '' }, 'junk'] } } })
     expect(m.submitListingCreate.mock.calls[0][1].details.pantry).toEqual([{ name: 'Pavilion', phones: ['215-805-8668'] }])
-  })
-
-  // Events (Dec 5) are off until a tab or header link has them.
-  const events = [{ name: ' Chanukah   party ', date: '2026-12-09', start: '7:30 PM' }, { name: 'No date' }]
-  it('stores events tidied while Events is on', async () => {
-    m.getCategoryById.mockResolvedValue({ id: 'synagogue', kind: 'listing', detailFields: [] })
-    m.getSiteSettings.mockResolvedValue({ mobileTabs: [{ target: 'events' }], desktopNavItems: [] })
-    await post({ operation: 'create', payload: { ...listing, details: { events } } })
-    expect(m.submitListingCreate.mock.calls[0][1].details.events).toEqual([{ id: '2026-12-09-chanukahparty', name: 'Chanukah party', date: '2026-12-09', start: '19:30' }])
-  })
-
-  it('takes no events while Events is off', async () => {
-    m.getCategoryById.mockResolvedValue({ id: 'synagogue', kind: 'listing', detailFields: [] })
-    await post({ operation: 'create', payload: { ...listing, details: { events } } })
-    expect(m.submitListingCreate.mock.calls[0][1].details).not.toHaveProperty('events')
   })
 
   // Board G2 (Nov 30): a visitor's edit of an eruv says only Up or Down.

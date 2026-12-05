@@ -129,12 +129,10 @@ export function buildCatalog(listings: DirectoryResource[], categories: Category
   return { listings: out, categories: cats, itemNames }
 }
 
-const EVENTS_SAYS = 'list of events'
-
 /** A field's kind of value, as the prompt names it. */
 function fieldSays(type: string, choices?: string[], multi?: boolean): string {
   if (type === 'select') return `${multi ? 'any of' : 'one of'}: ${(choices ?? []).join(' | ')}`
-  return { tel: 'phone', textarea: 'long text', url: 'link', boolean: 'yes/no', hours: 'weekly hours', events: EVENTS_SAYS }[type] ?? type
+  return { tel: 'phone', textarea: 'long text', url: 'link', boolean: 'yes/no', hours: 'weekly hours' }[type] ?? type
 }
 
 /** Listing ids are shortened for the AI (fewer tokens, fewer typos) and
@@ -153,11 +151,7 @@ function shortIds(listings: CatalogListing[]): Map<string, string> {
 
 // ── The prompt ──────────────────────────────────────────────────────────────
 
-export function messageMessages(
-  source: MessageSource,
-  catalog: Catalog,
-  { about, communityName, today }: { about?: string; communityName: string; today?: string },
-): unknown[] {
+export function messageMessages(source: MessageSource, catalog: Catalog, { about, communityName }: { about?: string; communityName: string }): unknown[] {
   const short = new Map([...shortIds(catalog.listings)].map(([s, full]) => [full, s]))
   const catLabel = new Map(catalog.categories.map((c) => [c.id, c.label]))
   const lines = catalog.listings.map((l) => {
@@ -171,9 +165,6 @@ export function messageMessages(
     .join('; ')
   const fieldLines = catalog.categories.map((c) => `${c.id}: ${c.fields.map((f) => `${f.key} "${f.label}" (${f.says})`).join('; ')}`)
   const aboutListing = about ? catalog.listings.find((l) => l.id === about) : undefined
-  // Events are read only while the site has them on: only then do the
-  // pages carry the field (withEventsField, events.ts).
-  const hasEvents = catalog.categories.some((c) => c.fields.some((f) => f.says === EVENTS_SAYS))
 
   const system = `You read messages people forward to a community-kept guide for Jewish ${communityName}: WhatsApp posts, Instagram screenshots, flyers, product photos, shul emails. Turn each message into PROPOSED updates for a human admin to approve. Never invent facts: everything you propose must come from the message or its photos.
 
@@ -196,12 +187,7 @@ Rules
 - Before calling a place new, look for it under a slightly different name at a fitting address ("Spruce St Market on 16th and Spruce" is a listing named "Spruce Market" at 1523 Spruce St). If one fits, it is that listing, not a new place.
 - A store not in the guide that the message only says STOPPED carrying things (nothing it has now): propose nothing for that store. A store with nothing kosher is not worth adding.
 - If a new place is "by" or related to an existing listing, never change the existing listing.
-${
-    hasEvents
-      ? `- A shul's newsletter or announcement: its davening times and its events matter. Everything else in it (sponsors, the eruv, the sukkah, donations, volunteers, mazel tovs) is not an update and is never a new place.
-- An EVENT at a place in the guide (a party, a lecture or class with a date, a communal kiddush or meal, a program; from a flyer, a newsletter or a post): a "fields" proposal for that place, the events in its "${EVENTS_SAYS}" field. Only events with a date the message gives; a weekly class with no date is not an event. An event at a place not in the guide is not an update.`
-      : `- A shul's newsletter or announcement: only its davening times matter. Everything else in it (events, classes, kiddush, sponsors, the eruv, the sukkah, donations, volunteers) is not an update and is never a new place.`
-  }
+- A shul's newsletter or announcement: only its davening times matter. Everything else in it (events, classes, kiddush, sponsors, the eruv, the sukkah, donations, volunteers) is not an update and is never a new place.
 - Davening times for a shul in the guide (a weekly schedule, a newsletter's times, "Mincha is 6:15 this week"): one proposal of kind "times" with that shul's listing_id. Do not list the times; another reader reads them. Times for a shul not in the guide: "new_place".
 - Item availability: "always" (always, usually, almost always, regularly, has), "sometimes" (sometimes, occasionally, hard to find, varies, around the holidays), "seen" (a one-off find or sighting), "stopped" (no longer carries, used to).
 - Rarity is often said indirectly or as a joke: "if you're lucky", "if the planets are aligned", "tucked behind other things", "hit or miss", "when they have it", "a surprise". All of these are "sometimes", not "seen" or "always".
@@ -221,11 +207,7 @@ ${
 - Food places (restaurants, ice cream, food trucks): give kosher certification only if shown or stated; meat/dairy/parve only if stated, else say what it is inferred from.
 - Any OTHER change to a listing in the guide (its hours, phone, website, address, name, hechsher or certification, meat/dairy, a yes/no, notes; a mikvah's women's hours; anything in its category's fields above): one proposal of kind "fields" for that listing, with "changes": one entry per field, using that category's field key. Pick the field whose label fits ("women's hours" is the women's hours field when the category has one). Change only what the message says; never fill in anything else. Items and davening times are never "fields". The same store rules apply (which branch; ask the sender when unsure).
   A hospital's page or a list of its help (liaisons, a pantry, food packages, places to stay, rides, gemachs): one "fields" proposal for that hospital, each section into the "list of contacts" field whose label fits it.
-  Values: text, phone, link, long text: the new value as written. List of contacts: a list of entries, only those the message gives (they are added to the list, or update the entry of the same name), each {"name": the organisation, person or place as written ("Bikur Cholim of Philadelphia", "1st floor, Pavilion Building"), "who": a named person or the organisation running a place, or null, "phones": every phone given for it, "email", "web": or null, "note": a short line the message says about it ("Call to arrange.") or null, "from": for a list saying where from, the town as written ("Monsey"), else null}. A pantry, a room or any other place: "name" is where it is ("1st floor, Pavilion Building, near the cafeteria"), "who" the organisation running it. Never repeat in "note" what another part already says (the town it serves, the organisation, the website). "one of" / "any of": one of the listed choices exactly (a list for "any of"); a value that is none of them goes in "note" instead. yes/no: true or false. number: a number.${
-    hasEvents
-      ? ` List of events: a list of the events the message gives, each {"name": as written ("Chanukah party"), "date": "YYYY-MM-DD" (${today ? `today is ${today}, a ${new Date(`${today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}; a weekday or "this Sunday" is the next one from today` : 'a weekday alone is not a date'}; leave out an event whose date you cannot tell), "start" and "end": 24-hour "HH:MM" or null, "where": where in the place ("Social hall") or null, "forWhom": who it's for as written ("Women", "Families") or null, "link": a sign-up or its page, as given, or null, "note": one short line it says (a speaker, "Bring a menorah.") or null, "source": what the message is ("its newsletter", "a flyer") or null}.`
-      : ''
-  }
+  Values: text, phone, link, long text: the new value as written. List of contacts: a list of entries, only those the message gives (they are added to the list, or update the entry of the same name), each {"name": the organisation, person or place as written ("Bikur Cholim of Philadelphia", "1st floor, Pavilion Building"), "who": a named person or the organisation running a place, or null, "phones": every phone given for it, "email", "web": or null, "note": a short line the message says about it ("Call to arrange.") or null, "from": for a list saying where from, the town as written ("Monsey"), else null}. A pantry, a room or any other place: "name" is where it is ("1st floor, Pavilion Building, near the cafeteria"), "who" the organisation running it. Never repeat in "note" what another part already says (the town it serves, the organisation, the website). "one of" / "any of": one of the listed choices exactly (a list for "any of"); a value that is none of them goes in "note" instead. yes/no: true or false. number: a number.
   Weekly hours: "days" (a list of sun, mon, tue, wed, thu, fri, sat, or "all" when no day is named), "open" and "close" as 24-hour "HH:MM" (null when not said), "closed": true when it's closed those days, and "when": "every_week" (from now on, "now", "new hours", "every Wednesday", "on Wednesdays"), "one_day" (one date: "this Wednesday", "tomorrow", "on the 12th", a holiday) or "unclear" (a day named with nothing saying which, like "closes at 3pm on Wednesday").
 - Something that is not an update (a question, a greeting, chat, a suggestion about the website): one proposal of kind "not_update", with what it is in "note".
 - With every listing_id give "listing_name": that listing's name exactly as in the list, so a mistyped id is caught.
@@ -235,7 +217,7 @@ Reply with JSON only:
 {"proposals":[{"kind":"items"|"fields"|"menu"|"new_place"|"times"|"ask_others"|"not_update",
  "store":{"listing_id":string|null,"listing_name":string|null,"as_written":string,"scope":"branch"|"chain","ask_sender":{"question":string,"choices":[{"label":string,"listing_id":string}]}|null},
  "items":[{"name":string,"availability":"always"|"sometimes"|"seen"|"stopped"|"announced","doubt":boolean,"doubt_words":string|null}],
- "changes":[{"field":string,"value":string|boolean|number|string[]|{"name":string,"who":string|null,"phones":string[],"email":string|null,"web":string|null,"note":string|null,"from":string|null}[]${hasEvents ? '|{"name":string,"date":string,"start":string|null,"end":string|null,"where":string|null,"forWhom":string|null,"link":string|null,"note":string|null,"source":string|null}[]' : ''}|null,"days":string[]|"all"|null,"open":string|null,"close":string|null,"closed":boolean,"when":"every_week"|"one_day"|"unclear"|null}],
+ "changes":[{"field":string,"value":string|boolean|number|string[]|{"name":string,"who":string|null,"phones":string[],"email":string|null,"web":string|null,"note":string|null,"from":string|null}[]|null,"days":string[]|"all"|null,"open":string|null,"close":string|null,"closed":boolean,"when":"every_week"|"one_day"|"unclear"|null}],
  "category":string|null,
  "place":{"name":string,"kind":string,"address":string|null,"phone":string|null,"website":string|null,"kosher_cert":string|null,"meat_dairy":string|null,"notes":string|null}|null,
  "question":string|null,
@@ -635,7 +617,7 @@ export const DEFAULT_MESSAGE_EFFORT: string | null = 'low'
 export async function readMessage(
   source: MessageSource,
   catalog: Catalog,
-  opts: { apiKey: string; communityName: string; about?: string; today?: string; model?: string; effort?: string | null; fetchImpl?: typeof fetch },
+  opts: { apiKey: string; communityName: string; about?: string; model?: string; effort?: string | null; fetchImpl?: typeof fetch },
 ): Promise<MessageReadResult> {
   const { apiKey, model = DEFAULT_READER_MODEL, effort = DEFAULT_MESSAGE_EFFORT, fetchImpl = fetch } = opts
   const started = Date.now()

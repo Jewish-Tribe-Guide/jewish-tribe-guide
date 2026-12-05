@@ -41,7 +41,6 @@ function screenFromPath(pathname: string): { mode: AppMode; cardId: string | nul
   if (first === 'browse') return { mode: 'browse', cardId: null }
   if (first === 'you') return { mode: 'you', cardId: null }
   if (first === 'changes') return { mode: 'changes', cardId: null }
-  if (first === 'events') return { mode: 'events', cardId: null }
   // Anything else is a category or form slug.
   return { mode: 'find', cardId: first }
 }
@@ -65,7 +64,6 @@ function PathAwareTabBar({ tabs, iconForTarget }: {
     else if (tab.target === 'browse') navigate(null, 'browse')
     else if (tab.target === 'you') navigate(null, 'you')
     else if (tab.target === 'changes') navigate(null, 'changes')
-    else if (tab.target === 'events') navigate(null, 'events')
     // Anything else is a card id — a category opens its directory, a form
     // opens its wizard. Both live at the same path, so this is one call now;
     // the [slug] route decides which it is. That also retires the old guard

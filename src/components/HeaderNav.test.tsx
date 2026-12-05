@@ -204,14 +204,6 @@ describe('HeaderNav — More', () => {
     expect(screen.getByRole('link', { name: 'Tell us' })).toHaveAttribute('href', '/test-community/feedback')
   })
 
-  // A header link to Events is what turns events on (Dec 5).
-  it('links Events to its page', () => {
-    renderWithProviders(<HeaderNav />, {
-      content: { settings: { ...SITE_SETTINGS_DEFAULTS, desktopNavItems: [{ id: 'ev', label: 'Events', kind: 'link', target: 'events' }] } },
-    })
-    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/test-community/events')
-  })
-
   it('renders an admin-configured nav — a renamed top-level link, and a custom label on a More sub-item', async () => {
     const user = userEvent.setup()
     renderWithProviders(<HeaderNav />, {

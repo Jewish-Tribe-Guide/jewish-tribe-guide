@@ -3,9 +3,6 @@ import { getResourceById } from '@/lib/resourceStore'
 import { getCategoryById, listCategories } from '@/lib/categoryStore'
 import { resolveCapabilities } from '@/lib/categories'
 import { prepareSubmission } from '@/lib/prepareSubmission'
-import { withEventsFieldOn } from '@/lib/events'
-import { eventsLinked } from '@/lib/siteSettings'
-import { getSiteSettings } from '@/lib/siteSettingsStore'
 import {
   submitListingCreate,
   submitListingUpdate,
@@ -158,9 +155,7 @@ export async function POST(request: Request) {
   }
 
   if (payload) {
-    // As visitors see it: with the Events field while Events is on.
-    const [stored, settings] = await Promise.all([getCategoryById(community.slug, payload.category), getSiteSettings(community.slug)])
-    const category = withEventsFieldOn(stored, eventsLinked(settings))
+    const category = await getCategoryById(community.slug, payload.category)
     const errors = prepareSubmission(payload, category, {
       operation: operation === 'create' ? 'create' : 'update',
       storedPlaceId: existingResource?.placeId,

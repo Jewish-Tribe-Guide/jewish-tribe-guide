@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import type { AppMode } from '@/types'
-import { isBuiltInTabTarget, type BuiltInTabTarget, type MobileTabConfig } from '@/lib/siteSettings'
-import { BookmarkIcon, CalendarIcon, GridIcon, HomeIcon, MapFoldIcon, MessageIcon, PulseIcon } from './icons'
+import { isBuiltInTabTarget, type MobileTabConfig } from '@/lib/siteSettings'
+import { BookmarkIcon, GridIcon, HomeIcon, MapFoldIcon, MessageIcon, PulseIcon } from './icons'
 import { CategoryGlyph, hasCategoryIcon } from '@/lib/categoryIcons'
 import { useYouDot } from '@/lib/useYouDot'
 import { YouDot } from './YouDot'
@@ -27,8 +27,7 @@ const BUILT_IN_MODES: Record<string, AppMode[]> = {
   browse: ['browse'],
   you: ['you'],
   changes: ['changes'],
-  events: ['events'],
-} satisfies Record<BuiltInTabTarget, AppMode[]>
+}
 
 const BUILT_IN_ICONS: Record<string, typeof GridIcon> = {
   categories: GridIcon,
@@ -38,8 +37,7 @@ const BUILT_IN_ICONS: Record<string, typeof GridIcon> = {
   // The Save mark itself, as Google Maps does: You is what's been saved.
   you: BookmarkIcon,
   changes: PulseIcon,
-  events: CalendarIcon,
-} satisfies Record<BuiltInTabTarget, typeof GridIcon>
+}
 
 /** A built-in tab's line icon; with a Browse tab, the home tab is a house.
  *  Shared with the admin's list of tabs (MobileTabsEditor). */
