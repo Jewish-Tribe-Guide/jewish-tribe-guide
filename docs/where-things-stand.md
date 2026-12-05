@@ -1069,7 +1069,8 @@ old number can still be looked up. When an item is done, move it to
   Minyanim by time does. Anyone can add one, through To do. It is off
   until an admin puts Events on a phone tab or a header link, as Activity
   is (changesLinked): while neither has it, there is no page, chip,
-  listing line or reading. Could become a real category later, if it ever
+  listing line or reading. Not on the home page to start (board H3b's
+  Events tab and Right now line wait): the user decides that later. Could become a real category later, if it ever
   needs to; that move is made then. Start small: an accurate dated list
   first, filters only for fields events really have.
 - **A category page's rows are one flat list** (the user, Dec 5: one
