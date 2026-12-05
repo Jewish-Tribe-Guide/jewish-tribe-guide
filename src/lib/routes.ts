@@ -68,6 +68,8 @@ export const RESERVED_SLUGS = new Set([
   'browse',
   // What changed in the guide (step 7a).
   'changes',
+  // Every place's coming events (events.ts).
+  'events',
   // The fixed views and short addresses above: a listing category named
   // "Eruv" would otherwise shadow the Eruv page at the same URL.
   ...Object.keys(FIXED_VIEW_KINDS),
@@ -185,6 +187,8 @@ export const routes = {
   browse: (community: string) => `/${community}/browse`,
   /** Places added, edited or taken out, by day (see whatChanged.ts). */
   changes: (community: string) => `/${community}/changes`,
+  /** Every place's coming events (events.ts); `at`, one place's only. */
+  events: (community: string, at?: string) => `/${community}/events${at ? `?at=${encodeURIComponent(at)}` : ''}`,
   /** What one night validated (validatedNights.ts); `night` is its date. */
   validatedNight: (community: string, night: string) => `/${community}/changes/validated/${night}`,
   /** Community-agnostic content (one shared `page` row — see pagesStore.ts),

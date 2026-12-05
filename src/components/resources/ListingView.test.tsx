@@ -1206,3 +1206,34 @@ describe('ListingView — Hebrew text', () => {
     expect(screen.getByText('שיעור בשעה 8:00.').closest('[dir="auto"]')).not.toBeNull()
   })
 })
+
+// Board E5b (Dec 5): a place's events are one line of its contact box, how
+// many are coming up, opening the Events page at the place.
+describe('ListingView — events here', () => {
+  const withEvents = makeCategory({ ...food, detailFields: [...food.detailFields, { key: 'events', label: 'Events', type: 'events' }] })
+  const events = [
+    { id: 'gone', name: 'Last week', date: '2026-12-01' },
+    { id: 'party', name: 'Chanukah party', date: '2026-12-09' },
+    { id: 'kiddush', name: 'Kiddush', date: '2026-12-12' },
+  ]
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T15:00:00Z'))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('says how many are coming up, and opens the Events page at the place', () => {
+    view({ category: withEvents, item: { ...judah, events } })
+    const line = within(screen.getByTestId('listing-details')).getByTestId('listing-events')
+    expect(line).toHaveTextContent('Events here · 2 coming up')
+    expect(line).toHaveAttribute('href', expect.stringMatching(/\/events\?at=judah$/))
+  })
+
+  it('is not there once they have gone by, or while Events is off', () => {
+    view({ category: withEvents, item: { ...judah, events: events.slice(0, 1) } })
+    expect(screen.queryByTestId('listing-events')).not.toBeInTheDocument()
+    cleanup()
+    view({ item: { ...judah, events } })
+    expect(screen.queryByTestId('listing-events')).not.toBeInTheDocument()
+  })
+})

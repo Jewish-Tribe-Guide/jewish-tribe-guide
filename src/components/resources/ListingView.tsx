@@ -2,6 +2,7 @@
 
 import { Fragment, Suspense, useContext, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from '@/lib/categories'
@@ -52,6 +53,7 @@ import SavedBadge from '@/components/SavedBadge'
 import SaveButton from '@/components/SaveButton'
 import { usePinned } from '@/lib/pinnedContext'
 import {
+  CalendarIcon,
   CertificateIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -89,6 +91,9 @@ import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type Item
 import JoinLinkCheck from './JoinLinkCheck'
 import { TappedMinyanBox } from './TappedMinyan'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
+import { upcomingEvents } from '@/lib/events'
+import { routes } from '@/lib/routes'
+import { dayInTimezone } from '@/lib/isoDay'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { dialable } from '@/lib/eruv'
 
@@ -679,13 +684,18 @@ export default function ListingView({ item, category, color, place = null, upvot
   // its hours), the box's own "Confirmed Sep 29 · Edit", "Still right?"
   // once old (the user, Oct 15: what someone typed is dated the way every
   // other box is), under the box's own key (migration 082).
+  // Its events, as one line at the foot (board E5b): how many are coming
+  // up, opening the Events page at this place. None while Events is off
+  // (no page has the field then), and none once they've all gone by.
+  const eventsF = category.detailFields.find((f) => f.type === 'events')
+  const comingUp = eventsF && clock !== null ? upcomingEvents(item[eventsF.key], dayInTimezone(timezone, clock)).length : 0
   const contactDated = !googleLead && (showAddress || showPhone || !!websiteName || contactExtra.length > 0 || otherHours.length > 0)
   const detailsFoot = googleLead ? (
     <span data-testid="listing-google">{googleLead}.</span>
   ) : contactDated ? (
     <FreshnessFooter resourceId={item.id} {...boxDate(item, CONTACT_SECTION)} section={CONTACT_SECTION} onEdit={editDetails} />
   ) : undefined
-  const details = ((caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
+  const details = ((caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0 || comingUp > 0) && (
     <Card testId="listing-details" footer={detailsFoot} onEdit={contactDated ? undefined : editDetails}>
     {showMapTile && <ListingMapTile item={item} category={category} community={community.slug} />}
     <div className="divide-y divide-slate-100">
@@ -765,6 +775,13 @@ export default function ListingView({ item, category, color, place = null, upvot
         </Row>
       ))}
       {contactBig}
+      {comingUp > 0 && (
+        <Row icon={<CalendarIcon className="h-[17px] w-[17px]" />}>
+          <Link href={routes.events(community.slug, item.id)} className="tap-44 inline-block hover:underline" data-testid="listing-events">
+            <b className="font-bold text-slate-900">Events here</b> <span className="text-slate-600">· {comingUp} coming up</span>
+          </Link>
+        </Row>
+      )}
     </div>
     </Card>
   )
