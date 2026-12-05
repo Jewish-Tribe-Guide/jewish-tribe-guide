@@ -25,6 +25,15 @@ vi.mock('./communityStore', () => ({
   resolveCommunity: mockResolveCommunity,
 }))
 
+// The site's name in Site settings; null as if the settings couldn't be read.
+const mockSiteName = vi.hoisted(() => ({ bySlug: {} as Record<string, string> }))
+vi.mock('./siteSettingsStore', () => ({
+  getSiteSettingsUncached: async (slug: string) => {
+    if (!(slug in mockSiteName.bySlug)) throw new Error('no settings')
+    return { name: mockSiteName.bySlug[slug] }
+  },
+}))
+
 const mockGetCategoryById = vi.hoisted(() => vi.fn())
 vi.mock('./categoryStore', () => ({ getCategoryById: mockGetCategoryById }))
 
@@ -142,6 +151,25 @@ describe('sendEmail', () => {
       await sendEmail({ to: 'a@example.com', subject: 'Hi', html: '<p>hi</p>', community: 'ues' })
       expect(mockResolveCommunity).toHaveBeenCalledWith('ues')
       expect(sendSpy).toHaveBeenCalledWith(expect.objectContaining({ from: '"UES Jewish Guide" <notifications@ourdomain.org>' }))
+      mockResolveCommunity.mockReset()
+    })
+
+    // The user, Dec 4: the inbox showed the community record's name
+    // ("Philadelphia Jewish Community") while the site calls itself
+    // "Philly Jewish Guide".
+    it('sends in the site’s name from Site settings, not the community record’s', async () => {
+      vi.stubEnv('RESEND_FROM', 'notifications@ourdomain.org')
+      mockResolveCommunity.mockImplementation(async (slug?: string) => ({ slug: slug ?? 'philly', name: 'Philadelphia Jewish Community' }))
+      mockSiteName.bySlug = { philly: 'Philly Jewish Guide' }
+      await sendEmail({ to: 'a@example.com', subject: 'Hi', html: '<p>hi</p>', community: 'philly' })
+      expect(sendSpy).toHaveBeenLastCalledWith(expect.objectContaining({ from: '"Philly Jewish Guide" <notifications@ourdomain.org>' }))
+      // A sign-in link, about no community: the default community's site.
+      await sendEmail({ to: 'a@example.com', subject: 'Hi', html: '<p>hi</p>' })
+      expect(sendSpy).toHaveBeenLastCalledWith(expect.objectContaining({ from: '"Philly Jewish Guide" <notifications@ourdomain.org>' }))
+      // Settings unreadable: the community record's name, still a send.
+      mockSiteName.bySlug = {}
+      await sendEmail({ to: 'a@example.com', subject: 'Hi', html: '<p>hi</p>', community: 'philly' })
+      expect(sendSpy).toHaveBeenLastCalledWith(expect.objectContaining({ from: '"Philadelphia Jewish Community" <notifications@ourdomain.org>' }))
       mockResolveCommunity.mockReset()
     })
 

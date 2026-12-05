@@ -232,15 +232,16 @@ export function googleLine(changes: readonly StatusChange[]): string {
   return `Google: ${each.join(' ')} ${tail}`
 }
 
-/** "Philly Jewish Guide · Nightly watches: 5 to check". The count is the
- *  places waiting; with none and something broken, that instead. */
-export function nightSubject(night: Pick<Night, 'community' | 'waiting' | 'stopped'>): string {
+/** "Nightly watches: 5 to check". The count is the places waiting; with
+ *  none and something broken, that instead. No site name: the sender's
+ *  name already says who it's from (the user, Dec 4). */
+export function nightSubject(night: Pick<Night, 'waiting' | 'stopped'>): string {
   const what = night.waiting.length
     ? `${night.waiting.length} to check`
     : night.stopped.length
       ? `${night.stopped.length} stopped working`
       : 'nothing to check'
-  return `${night.community.name} · Nightly watches: ${what}`
+  return `Nightly watches: ${what}`
 }
 
 /** "Thursday night, Nov 12": the evening before it's sent. */
