@@ -350,11 +350,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
 }
 
 /** "+ Add or update" on a computer (Nov 27, board D1b): in the header,
- *  beside Set location and in its outlined style, on every screen with the
- *  header, the Map included, in place of a floating button. Outlined, not
- *  filled: finding is the main job, so the search stays the loudest thing
- *  and filled blue is for Send (sites built on visitors' help keep their
- *  contribute action quieter, Yelp's Write a Review). The header stays
+ *  beside Set location, on every screen with the header, the Map included,
+ *  in place of a floating button. Solid blue, like a phone's floating +
+ *  (the user, Dec 5: outlined, it was easy to miss). The header stays
  *  pinned on a computer, so it's always in reach. A phone keeps its
  *  floating + (AddButton), so this is computer-only. It opens the screen's
  *  own Add if it has one (a category page's knows its category), else the
@@ -370,7 +368,7 @@ function HeaderAddButton() {
       // pushed a 660px window sideways and wrapped the site's name at 1024.
       aria-label="Add or update"
       title="Add or update"
-      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 min-[1100px]:px-4 py-2 text-sm font-semibold text-primary shadow-sm transition-all hover:border-slate-300 hover:shadow-md active:bg-slate-50 cursor-pointer whitespace-nowrap"
+      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-2.5 min-[1100px]:px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md active:bg-primary-dark cursor-pointer whitespace-nowrap"
     >
       <PlusIcon className="h-4 w-4 shrink-0" />
       <span className="hidden min-[1100px]:inline">Add or update</span>

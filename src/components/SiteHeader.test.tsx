@@ -358,7 +358,7 @@ describe('SiteHeader — a tab’s own page', () => {
 
 
 describe('SiteHeader — Add or update (D1b)', () => {
-  it('has an outlined "Add or update" that asks the screen, then the site, to open Add', async () => {
+  it('has a solid blue "Add or update" that asks the screen, then the site, to open Add', async () => {
     const user = userEvent.setup()
     const opened = vi.fn()
     document.addEventListener(OPEN_ADD, opened)
@@ -373,6 +373,9 @@ describe('SiteHeader — Add or update (D1b)', () => {
       // A computer's button only: a phone has the floating +.
       expect(add.className).toMatch(/\bhidden\b/)
       expect(add.className).toMatch(/desktop:inline-flex/)
+      // Solid blue, like a phone's + (Dec 5), not outlined in white.
+      expect(add.className).toMatch(/\bbg-primary\b/)
+      expect(add.className).toMatch(/\btext-white\b/)
       await user.click(add)
       expect(opened).toHaveBeenCalledTimes(1)
     } finally {
