@@ -8,6 +8,7 @@ import { verifyTurnstile } from '@/lib/turnstile'
 import { contributionsFor } from '@/lib/uiConfig'
 import { communitySlugFromRequest, resolveCommunity } from '@/lib/communityStore'
 import { listCategories } from '@/lib/categoryStore'
+import { dayInTimezone } from '@/lib/isoDay'
 import { listApprovedResources } from '@/lib/resourceStore'
 import { buildCatalog, itemsChange, newPlaceSubmission, readMessage, type ReadImage } from '@/lib/messageReader'
 import { readShulUpdate } from '@/lib/shulWeekReading'
@@ -190,7 +191,7 @@ export async function POST(request: Request) {
       const proposal = await menuProposal(l, l.name, link, {}, link ? null : text || null)
       return Response.json({ ok: true, proposals: [proposal], photoUrls: await keepPhotos(), model: null })
     }
-    const reading = await readMessage({ text, images }, catalog, { apiKey, communityName: community.name, about })
+    const reading = await readMessage({ text, images }, catalog, { apiKey, communityName: community.name, about, today: dayInTimezone(community.timezone, Date.now()) })
     let followUps = 0
     const proposals = await Promise.all(
       reading.proposals.map(async (p) => {

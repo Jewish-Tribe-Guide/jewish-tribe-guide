@@ -402,3 +402,28 @@ describe('readMessage', () => {
     await expect(readMessage(text('x'), catalog, { apiKey: 'k', communityName: 'P', fetchImpl })).rejects.toThrow('Message reader: 401 bad key')
   })
 })
+
+// ── Events (Dec 5): read only while the site has them on ───────────────────
+describe('a place’s events', () => {
+  const shulsWithEvents = { ...shuls, detailFields: [...shuls.detailFields, { key: 'events', label: 'Events', type: 'events' }] } as unknown as CategoryConfig
+  const on = buildCatalog(listings, [grocery, food, shulsWithEvents])
+  const systemOf = (c: Catalog, today?: string) => (messageMessages(text('x'), c, { communityName: 'Philadelphia', today })[0] as { content: string }).content
+
+  it('asks for a shul’s events only while a page has the field, with today to count from', () => {
+    const off = systemOf(catalog)
+    expect(off).toContain('Everything else in it (events, classes')
+    expect(off).not.toContain('An EVENT at a place')
+    const system = systemOf(on, '2026-12-05')
+    expect(system).toContain('synagogue: name "Name" (text); address "Address" (text); phone "Phone" (phone); events "Events" (list of events)')
+    expect(system).toContain('An EVENT at a place in the guide')
+    expect(system).toContain('today is 2026-12-05, a Saturday')
+    expect(system).not.toContain('Everything else in it (events, classes')
+  })
+
+  it('keeps an events change for a place whose page has the field', () => {
+    const changes = [{ field: 'events', value: [{ name: 'Chanukah party', date: '2026-12-09', start: '19:30' }] }]
+    const proposal = { kind: 'fields', store: { listing_id: '44444444', listing_name: 'Mekor Habracha' }, changes, quote: 'Chanukah party' }
+    expect(tidyMessageReading({ proposals: [proposal] }, on, text('Chanukah party Wed 7:30')).proposals[0]).toMatchObject({ kind: 'fields', listingId: MEKOR, changes: [{ key: 'events' }] })
+    expect(tidyMessageReading({ proposals: [proposal] }, catalog, text('Chanukah party Wed 7:30')).proposals[0]).toMatchObject({ kind: 'not_update' })
+  })
+})

@@ -339,7 +339,7 @@ describe('receiveNewsletter: what it changes', () => {
       ],
     })
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
-    expect(m.readMessage).toHaveBeenCalledWith({ text: email.text, images: [] }, expect.anything(), { apiKey: 'k', communityName: 'Philadelphia', about: SHUL })
+    expect(m.readMessage).toHaveBeenCalledWith({ text: email.text, images: [] }, expect.anything(), { apiKey: 'k', communityName: 'Philadelphia', about: SHUL, today: '2026-10-11' })
     const [, target, payload] = m.submitListingUpdate.mock.calls[0]
     expect(target).toBe(STORE)
     expect(payload.details.website).toBe('https://new.example')

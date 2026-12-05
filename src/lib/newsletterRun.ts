@@ -9,6 +9,7 @@ import { submitListingUpdate } from '@/lib/submissionStore'
 import { sendSubmissionNotification } from '@/lib/email'
 import { reportServerError } from '@/lib/serverError'
 import { listCategories } from '@/lib/categoryStore'
+import { dayInTimezone } from '@/lib/isoDay'
 import { listApprovedResources } from '@/lib/resourceStore'
 import { readShulText, type CommunityPlace } from '@/lib/shulWeekReading'
 import { heldWeeks, newsletterWeeks, withFindings } from '@/lib/shulWeekFiling'
@@ -182,6 +183,9 @@ async function readAndFile(
   const text = newsletterText(email.text)
   // Read from the day it was sent: the first run reads two weeks back.
   const sentAt = email.date ? Date.parse(email.date) : undefined
+  // The day it was sent, which "this Sunday" counts from, and the day its
+  // events were read (fieldsEdit).
+  const sentDay = dayInTimezone(where.timezone, sentAt && Number.isFinite(sentAt) ? sentAt : Date.now())
   const fileSource = attachmentSource(email.attachment)
   const key = shulCategory.detailFields.find((f) => f.type === 'minyanim')?.key
   // All at once: three model calls one after another wouldn't fit the
@@ -197,6 +201,7 @@ async function readAndFile(
           apiKey,
           communityName,
           about: shul.id,
+          today: sentDay,
         })
       : null,
   ])
@@ -281,7 +286,7 @@ async function readAndFile(
           lines: change.lines,
         })
     } else {
-      const { submission, lines } = fieldsEdit(category, listing, readFieldChanges(category, listing, p.changes).values)
+      const { submission, lines } = fieldsEdit(category, listing, readFieldChanges(category, listing, p.changes).values, { today: sentDay })
       if (lines.length)
         filings.push({
           listingId: listing.id,
