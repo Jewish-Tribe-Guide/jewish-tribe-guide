@@ -68,7 +68,7 @@ export function automaticLines(page: CardPage): Record<'first' | 'second' | 'thi
   const has = (type: CategoryField['type']) => page.fields.some((f) => f.type === type)
   return {
     first: ['Name', ...(page.hasAddress ? ['Where it is'] : []), ...(page.upvotes ? ['Upvotes'] : [])],
-    second: [...(has('hours') ? ['Open or opens at'] : []), ...(page.hasAddress ? ['Distance'] : [])],
+    second: [...(has('when') ? ['Its time'] : []), ...(has('host') ? ['Hosted by'] : []), ...(has('hours') ? ['Open or opens at'] : []), ...(page.hasAddress ? ['Distance'] : [])],
     third: [
       ...(page.fields.some((f) => f.caveat) ? ['Not everything here is kosher'] : []),
       ...(has('minyanim') ? ['Times not confirmed by anyone yet'] : []),

@@ -385,3 +385,22 @@ describe('initialsOf', () => {
     expect(initialsOf('—')).toBe('?')
   })
 })
+
+describe('listingRowFacts: an event (board N6)', () => {
+  const fields: CategoryField[] = [
+    { key: 'when', label: 'When', type: 'when', renderAs: 'row' },
+    { key: 'host', label: 'Hosted by', type: 'host', renderAs: 'row' },
+  ]
+  it('leads with its time, then its host; the day is the heading’s', () => {
+    const cat = makeCategory({ detailFields: fields })
+    const item = makeListing({ when: { date: '2026-12-09', start: '19:30', end: '21:00' }, host: { id: 'h1', name: 'Lower Merion Synagogue' } })
+    const texts = listingRowFacts(item, cat, null).map((f) => f.text)
+    expect(texts.slice(0, 2)).toEqual(['7:30 PM–9 PM', 'Lower Merion Synagogue'])
+  })
+  it('says nothing of a time or host it wasn’t given', () => {
+    const cat = makeCategory({ detailFields: fields })
+    const texts = listingRowFacts(makeListing({ when: { date: '2026-12-09' } }), cat, null).map((f) => f.text)
+    expect(texts).not.toContain('')
+    expect(texts.some((t) => /PM|AM|Synagogue/.test(t))).toBe(false)
+  })
+})
