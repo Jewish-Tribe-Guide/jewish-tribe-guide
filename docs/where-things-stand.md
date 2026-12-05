@@ -1061,6 +1061,16 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
+- **Events hang off places, not a category of their own** (the user,
+  Dec 5). An event belongs to the listing that hosts it, like a shul's
+  this-week schedule, with a fixed, built-in set of fields (name, date and
+  time, place, who it's for, a link, a note, source and date read), as a
+  minyan has. The Events page gathers every listing's upcoming events, as
+  Minyanim by time does. Anyone can add one, through To do. A community
+  setting keeps all of it off (no tab, page, chip, line or reading) until
+  an admin turns it on. Could become a real category later, if it ever
+  needs to; that move is made then. Start small: an accurate dated list
+  first, filters only for fields events really have.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
