@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import {
   BUILT_IN_TAB_TARGETS,
   MAX_MOBILE_TABS,
+  type BuiltInTabTarget,
   type MobileTabConfig,
 } from '@/lib/siteSettings'
 import { CategoryGlyph, hasCategoryIcon } from '@/lib/categoryIcons'
@@ -32,7 +33,8 @@ const BUILT_IN_LABELS: Record<string, string> = {
   browse: 'Browse (every category, grouped)',
   you: 'You (saved places and searches)',
   changes: 'What changed (held back from the site)',
-}
+  events: 'Events (turns events on)',
+} satisfies Record<BuiltInTabTarget, string>
 
 /** What a row says its tab opens, as the bar's own screens are called. */
 const OPENS: Record<string, string> = {
@@ -42,7 +44,8 @@ const OPENS: Record<string, string> = {
   browse: 'the Browse page',
   you: 'You',
   changes: 'What changed',
-}
+  events: 'Events',
+} satisfies Record<BuiltInTabTarget, string>
 
 /** What a tab opens, as one link inside it, named as the site calls it. */
 const PLACE_NAMES: Record<string, string> = {
@@ -52,7 +55,8 @@ const PLACE_NAMES: Record<string, string> = {
   browse: 'Browse',
   you: 'You',
   changes: 'What changed',
-}
+  events: 'Events',
+} satisfies Record<BuiltInTabTarget, string>
 
 /** Ids must survive renames, so they're minted once and never derived from the
  *  label or target. */

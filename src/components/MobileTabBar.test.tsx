@@ -156,3 +156,18 @@ describe('a What changed tab', () => {
     expect(screen.getByRole('button', { name: 'Home' })).not.toHaveAttribute('aria-current')
   })
 })
+
+// Events, on while a tab or header link has them (Dec 5): a tab of its own.
+describe('an Events tab', () => {
+  const tabs: MobileTabConfig[] = [
+    { id: 'categories', label: 'Home', target: 'categories' },
+    { id: 'events', label: 'Events', target: 'events' },
+  ]
+  it('has its own line icon and is lit on its page', () => {
+    render(<MobileTabBar mode="events" tabs={tabs} onSelect={vi.fn()} />)
+    const tab = screen.getByRole('button', { name: 'Events' })
+    expect(tab).toHaveAttribute('aria-current', 'page')
+    expect(tab.querySelector('svg')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+})

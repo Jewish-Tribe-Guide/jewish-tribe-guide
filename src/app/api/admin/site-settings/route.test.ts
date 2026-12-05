@@ -111,6 +111,14 @@ describe('PATCH /api/admin/site-settings', () => {
     expect(m.revalidatePath).toHaveBeenCalledWith('/philly/changes')
   })
 
+  // Events the same (eventsLinked, Dec 5).
+  it("expires the Events page at once, so a new tab to it works on the next load", async () => {
+    m.revalidatePath.mockClear()
+    const res = await patch({ mobileTabs: [{ id: 't1', label: 'Home', target: 'home' }, { id: 't2', label: 'Events', target: 'events' }] })
+    expect(res.status).toBe(200)
+    expect(m.revalidatePath).toHaveBeenCalledWith('/philly/events')
+  })
+
   it('saves a phone tab with nothing in it yet', async () => {
     expect((await patch({ mobileTabs: [phone('map'), phone('')] })).status).toBe(200)
   })
