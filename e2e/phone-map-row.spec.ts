@@ -54,15 +54,24 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
   // Filters and Map always on the left, and the right holds what arranges
   // the list: Sort, Synagogues' switch, or nothing (the user, Nov 17:
   // "always know that filter and map are on the left").
-  function expectSides(boxes: { kind: string; name: string; box: { x: number; width: number } }[], row: { left: number; right: number }, where: string) {
+  // A page with nothing to filter (no filterable field, no hours: an
+  // Events page, Dec 5) has no Filters, so Map leads.
+  function expectSides(boxes: { kind: string; name: string; box: { x: number; width: number } }[], row: { left: number; right: number }, where: string, filters = true) {
     const kinds = boxes.map((b) => b.kind)
     const names = boxes.map((b) => b.name).join(' · ')
-    expect(kinds.slice(0, 2), `${where}: ${names}`).toEqual(['filters', 'map'])
-    expect(kinds.length, `${where}: ${names}`).toBeLessThanOrEqual(3)
-    if (kinds[2]) expect(['sort', 'switch'], `${where}: ${names}`).toContain(kinds[2])
-    expect(Math.abs(boxes[0].box.x - row.left), `${where}: Filters isn't at the left`).toBeLessThanOrEqual(1)
-    if (boxes[2]) expect(Math.abs(boxes[2].box.x + boxes[2].box.width - row.right), `${where}: "${boxes[2].name}" isn't at the right`).toBeLessThanOrEqual(1)
+    const left = filters ? ['filters', 'map'] : ['map']
+    expect(kinds.slice(0, left.length), `${where}: ${names}`).toEqual(left)
+    expect(kinds.length, `${where}: ${names}`).toBeLessThanOrEqual(left.length + 1)
+    const right = boxes[left.length]
+    if (right) expect(['sort', 'switch'], `${where}: ${names}`).toContain(right.kind)
+    expect(Math.abs(boxes[0].box.x - row.left), `${where}: "${boxes[0].name}" isn't at the left`).toBeLessThanOrEqual(1)
+    if (right) expect(Math.abs(right.box.x + right.box.width - row.right), `${where}: "${right.name}" isn't at the right`).toBeLessThanOrEqual(1)
   }
+
+  /** Whether the page has anything to filter by: a filterable field, or
+   *  hours (Open now). */
+  const hasFilters = (c: Category) =>
+    ((c as Category & { detailFields?: { type: string; filterable?: boolean }[] }).detailFields ?? []).some((f) => f.filterable || f.type === 'hours')
 
   // 360 is the narrowest phone; 375 is where Map gets wider, and leaves
   // Synagogues 3px (measured Nov 17).
@@ -76,7 +85,7 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
       await page.goto(`/${community}/${c.id}`)
       await ready(page)
       const boxes = await rowBoxes(page)
-      expectSides(boxes, await rowSides(page), `${c.label} at ${width}`)
+      expectSides(boxes, await rowSides(page), `${c.label} at ${width}`, hasFilters(c))
       expectOneLine(boxes, `${c.label} at ${width}`, width)
       // The Minyan view keeps Map, on the same line as the switch.
       const switchEl = page.getByTestId('minyan-switch').filter({ visible: true }).first()
@@ -84,7 +93,7 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
         await switchEl.getByRole('button').nth(1).click()
         await expect(page.getByTestId('minyanim-view')).toBeVisible()
         const inView = await rowBoxes(page)
-        expectSides(inView, await rowSides(page), `${c.label}, Minyan view, at ${width}`)
+        expectSides(inView, await rowSides(page), `${c.label}, Minyan view, at ${width}`, hasFilters(c))
         expectOneLine(inView, `${c.label}, Minyan view, at ${width}`, width)
       }
     }

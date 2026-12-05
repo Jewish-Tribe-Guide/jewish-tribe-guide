@@ -112,9 +112,8 @@ listing is neither watched nor counted as unwatched:
 - a grocery's kosher items (a tags field that isn't dishes),
 - a number, a text field, anything on a Plain category,
 - the address (never checked, on purpose).
-- a place's events (Dec 5, while Events is on): + Add and a shul's
-  newsletter read them, but the website watch doesn't (it reads the
-  uncached pages, which never carry the built-in Events field).
+- an event's When and Hosted by (Dec 5): an event is added through Add
+  or Places; no watch or reader proposes one.
 
 So if a new community adds a field, the site never says "nothing keeps
 this current". That was a fair choice while every field was one we'd

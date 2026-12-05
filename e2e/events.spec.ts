@@ -55,7 +55,7 @@ test('the events page lists what is to come, soonest first, and leaves out what 
   expect(first!.y).toBeLessThan(last!.y)
 })
 
-test('a host’s listing leads to its events, and an event back to its host', async ({ page, request }) => {
+test('a host’s listing leads to its events, narrowed to it', async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const ev = await eventsPage(request, community)
   needs(ev.atHost[0], 'an event to come at the host')
@@ -80,6 +80,12 @@ test('a host’s listing leads to its events, and an event back to its host', as
   await chip.click()
   await expect(page).not.toHaveURL(/host=/, { timeout: ADDRESS_WAIT })
   for (const e of elsewhere) await expect(main.getByText(e.name, { exact: true }).first()).toBeVisible()
+})
+
+test('an event’s Hosted by leads to its host’s listing, and Back returns', async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const ev = await eventsPage(request, community)
+  needs(ev.atHost[0], 'an event to come at the host')
 
   // An event's own page names its host, a link to the host's listing; Back
   // returns to the event.

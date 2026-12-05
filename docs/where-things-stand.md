@@ -1061,31 +1061,24 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
-- **Events hang off places, not a category of their own** (the user,
-  Dec 5). An event belongs to the listing that hosts it, like a shul's
-  this-week schedule, with a fixed, built-in set of fields (name, date and
-  time, place, who it's for, a link, a note, source and date read), as a
-  minyan has. The Events page gathers every listing's upcoming events, as
-  Minyanim by time does. Anyone can add one, through To do. It is off
-  until an admin puts Events on a phone tab or a header link, as Activity
-  is (changesLinked): while neither has it, there is no page, chip,
-  listing line or reading. Not on the home page to start (board H3b's
-  Events tab and Right now line wait): the user decides that later. Could become a real category later, if it ever
-  needs to; that move is made then. Start small: an accurate dated list
-  first, filters only for fields events really have.
-  BUILT Dec 5 on `claude/events` (no PR yet): the Events field in To do
-  and the queue, "Events here · N coming up" on a listing, the Events page
-  by day, an Events chip on the Map (first among the chips, each place's
-  next event in its row), the Events option on phone tabs and header
-  links, and + Add and shul newsletters reading events. Not yet: the
-  website watch doesn't read events (it uses the uncached pages, which
-  never have the field); no kind chips.
-  **Being redrawn (Dec 5, later):** the user: "an event is fundamentally
-  its own thing." Drawn, waiting on their OK (canvas WW3cjAPRRGvNPHS5YoWHHE,
-  boards N1–N8): Events as a category, hidden until shown; each event a
-  listing with its own address; an optional Hosted by a place, whose
-  listing shows "Events here"; admin edits events in Places. Needs two
-  field types (When, Hosted by). Not rebuilt until approved.
+- **An event is its own listing, on an Events page an admin makes** (the
+  user, Dec 5: "an event is fundamentally its own thing", replacing the
+  morning's "events hang off places"; canvas WW3cjAPRRGvNPHS5YoWHHE, boards
+  N1–N8, approved "Yes, rebuild it"). Events is a category, hidden until an
+  admin shows it; each event has its own address and pin. Two field types
+  make a page's listings dated things: **When** (a day, start, end) and
+  **Hosted by** (optional, a place in the guide). A page with a When field
+  lists what's to come by day ("Today", "Tomorrow", the weekday, then the
+  date), leaving out what's gone by. An event's Hosted by links to the
+  host's listing; the host's listing says "Events here · N coming up",
+  which opens the Events page narrowed to it (`?host=`, a chip with ×).
+  Admin edits events in Places, where such a page shows Coming up / Past.
+  Not on the home page to start (board H3b waits).
+  BUILT Dec 5 on `claude/events` (no PR yet), replacing the first model
+  (taken out in d4610ebf). Not yet: no reader proposes a new event (+ Add's
+  paste and the newsletters read changes to listings, not new events), so
+  an event comes in through Add's form or the admin's Places; Philly has
+  no Events page until an admin makes one.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
