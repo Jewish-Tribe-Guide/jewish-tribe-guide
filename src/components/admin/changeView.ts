@@ -11,7 +11,7 @@ import { boxChangeCount, differsFrom, pairWithListing } from '@/lib/minyanimBox'
 
 export type ChangeAnswers = { yes: string; no: string }
 
-const LONG: readonly string[] = ['textarea', 'hours', 'contacts', 'minyanim', 'url', 'image']
+const LONG: readonly string[] = ['when', 'textarea', 'hours', 'contacts', 'minyanim', 'url', 'image']
 const NONE = '—'
 const short = (v: string) => v === NONE || (!v.includes('\n') && v.length <= 30)
 

@@ -289,6 +289,8 @@ describe('every field type has a row', () => {
     textarea: true,
     tel: true,
     number: true,
+    when: true,
+    host: true,
   }
   it('a field of each type, shown on the listing, is in some row', () => {
     const fields = (Object.keys(SAMPLE) as (keyof typeof SAMPLE)[]).map((type) => ({ key: type === 'image' ? 'photo' : `f_${type}`, label: type, type, ...(type === 'select' ? { options: [{ label: 'A', value: 'a' }] } : {}) }))

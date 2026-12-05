@@ -104,6 +104,8 @@ const KIND_LEAD: Record<FieldType, string> = {
   number: 'A number.',
   eruvStatus: 'Whether an eruv is up.',
   mapLine: 'An eruv’s boundary, drawn on the map.',
+  when: 'A day, and the time it starts and ends.',
+  host: 'The place putting it on.',
 }
 
 /** How people fill it in, and what visitors see, by its kind and settings. */
@@ -136,6 +138,10 @@ function kindHow(f: CategoryField): string {
       return 'People adding a place type it in.'
     case 'eruvStatus':
       return 'You give the page that says whether it’s up, or the address its status emails come from. The site reads it from there through the day, and the listing shows it with when it was checked.'
+    case 'when':
+      return 'People adding one pick the day and the times. The page lists its listings by day, soonest first, and leaves out the ones gone by.'
+    case 'host':
+      return 'People adding one pick a place already on the site, or none. The place’s listing says how many are coming up there, and opens them.'
     case 'mapLine':
       return 'You give the link to the eruv’s map. The site reads its outline from there each night and draws it on the map. On a page without addresses, the map shows above the list on phones.'
   }

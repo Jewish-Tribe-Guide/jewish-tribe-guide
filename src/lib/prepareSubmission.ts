@@ -1,5 +1,6 @@
 import { isCategorySyncEligible } from './categories'
 import { readContacts } from './contacts'
+import { readHost, readWhen } from './whenField'
 import { keepsMenuLink } from './menuLink'
 import { validateSubmission } from './resourceStore'
 import { SERVER_ONLY_PAYLOAD_KEYS } from './submissionSource'
@@ -38,6 +39,10 @@ export function prepareSubmission(
     })
     for (const field of category?.detailFields ?? []) {
       if (field.type === 'contacts' && field.key in payload.details) payload.details[field.key] = readContacts(payload.details[field.key])
+      // A When or a Hosted by in its checked shape, or none.
+      if ((field.type === 'when' || field.type === 'host') && field.key in payload.details) {
+        payload.details[field.key] = (field.type === 'when' ? readWhen : readHost)(payload.details[field.key])
+      }
       // Where an eruv's status is read from stays the listing's; a
       // visitor's edit says only Up or Down (board G2).
       if (field.type === 'eruvStatus' && opts.operation === 'update') {

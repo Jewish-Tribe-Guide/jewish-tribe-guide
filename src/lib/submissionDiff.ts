@@ -18,6 +18,7 @@
 // this edit change anything at all, used to reject a no-op submission before
 // it reaches the queue. This one is about SHOWING a human what changed.
 
+import { readHost, whenText } from './whenField'
 import { readEruvStatus, readMapLine, statusSourceWords } from './eruvFieldTypes'
 import type { ResourceRow, ResourceSubmission } from '@/types'
 import { isStructuredHours, formatHoursSummary } from '@/lib/hours'
@@ -70,6 +71,10 @@ export function fmt(value: unknown, field?: CategoryField): string {
   // A list of contacts, a line an entry with every part of it, so a changed
   // phone is a changed line (contactLine) and the rest stay context.
   if (field?.type === 'contacts') return contactsSummary(value) || '—'
+
+  // An event's day and times, and the place hosting it, in words.
+  if (field?.type === 'when') return whenText(value) || '—'
+  if (field?.type === 'host') return readHost(value)?.name ?? '—'
 
   // Where an eruv's status and map are read from, every part, so a new
   // page, a new email address or a part left off the map is a change.

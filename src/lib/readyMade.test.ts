@@ -137,6 +137,8 @@ describe('readyMadeFields', () => {
       minyanim: 'davening times',
       eruvStatus: 'an eruv status',
       mapLine: 'an eruv boundary',
+      when: 'a date and time',
+      host: 'a host',
     }
     const detailFields = Object.keys(words).map((type) => ({ key: `k_${type}`, label: `F ${type}`, type: type as FieldType }))
     const rows = readyMadeFields([{ community: 'dc', category: makeCategory({ id: 'mikvah', pluralLabel: 'Mikvah', detailFields }) }], bare)

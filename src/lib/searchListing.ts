@@ -1,6 +1,7 @@
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import { contactsText } from '@/lib/contacts'
+import { readHost } from '@/lib/whenField'
 
 // Builds the lowercased text blob a listing is searched against — shared by the
 // landing-page "Places" search and every category directory's own search box, so
@@ -36,6 +37,10 @@ export function listingSearchText(item: DirectoryResource, category?: CategoryCo
       } else if (f.type === 'contacts') {
         const text = contactsText(v)
         if (text) parts.push(text)
+      } else if (f.type === 'host') {
+        // "Kesher Israel" finds the events it hosts.
+        const host = readHost(v)
+        if (host) parts.push(host.name)
       }
     }
   } else {

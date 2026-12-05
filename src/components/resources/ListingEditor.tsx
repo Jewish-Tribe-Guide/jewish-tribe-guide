@@ -226,6 +226,7 @@ function AlreadyListed({ listing, reason, category }: { listing: DirectoryResour
 /** A field with nothing in it, in the shape it's stored in. */
 export function clearedValue(f: CategoryField, was: unknown): unknown {
   if (f.type === 'boolean') return false
+  if (f.type === 'when' || f.type === 'host') return null
   if (f.type === 'tags' || f.type === 'contacts' || f.type === 'minyanim' || Array.isArray(was)) return []
   return ''
 }

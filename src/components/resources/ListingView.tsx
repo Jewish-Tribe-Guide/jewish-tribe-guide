@@ -66,6 +66,8 @@ import {
   PinIcon,
   PlusIcon,
   ShareIcon,
+  CalendarIcon,
+  HomeIcon,
 } from '@/components/icons'
 import Chip from './Chip'
 import ListingMapTile from './ListingMapTile'
@@ -91,6 +93,7 @@ import { TappedMinyanBox } from './TappedMinyan'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { dialable } from '@/lib/eruv'
+import { readHost, readWhen, whenDayText, whenTimeText, type Host } from '@/lib/whenField'
 
 // ── An opened listing: the seven parts (see lib/listingView.ts) ─────────────
 // The phone's sheet, the map's panel, the desktop column and a listing's own
@@ -685,10 +688,28 @@ export default function ListingView({ item, category, color, place = null, upvot
   ) : contactDated ? (
     <FreshnessFooter resourceId={item.id} {...boxDate(item, CONTACT_SECTION)} section={CONTACT_SECTION} onEdit={editDetails} />
   ) : undefined
-  const details = ((caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
+  // An event's day and its host, first in the box (board N3): what it is
+  // is when it is.
+  const whenFields = category.detailFields.filter((f) => f.type === 'when' && f.renderAs !== 'hidden' && readWhen(item[f.key]))
+  const hostFields = category.detailFields.filter((f) => f.type === 'host' && f.renderAs !== 'hidden' && readHost(item[f.key]))
+  const details = (whenFields.length > 0 || hostFields.length > 0 || (caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
     <Card testId="listing-details" footer={detailsFoot} onEdit={contactDated ? undefined : editDetails}>
     {showMapTile && <ListingMapTile item={item} category={category} community={community.slug} />}
     <div className="divide-y divide-slate-100">
+      {whenFields.map((f) => {
+        const w = readWhen(item[f.key])!
+        return (
+          <Row key={f.key} icon={<CalendarIcon className="h-[17px] w-[17px]" />}>
+            <span data-testid="listing-when">
+              <b className="font-bold text-slate-900">{whenDayText(w.date)}</b>
+              {whenTimeText(w) && <span className="text-slate-600"> · {whenTimeText(w)}</span>}
+            </span>
+          </Row>
+        )
+      })}
+      {hostFields.map((f) => (
+        <HostRow key={f.key} host={readHost(item[f.key])!} />
+      ))}
       {caveat?.title && !caveatFirst && (
         <Row>
           <span className="block text-[0.8125rem] font-semibold text-caution">{caveatTitle(category.detailFields)}</span>
@@ -1160,6 +1181,19 @@ function ShareButton({ path, name, pill = false }: { path: string; name: string;
 /** A phone field as written when it spells something ("215-EIRUV-11", an
  *  eruv's hotline): formatted, it lost its letters. */
 const phoneAsWritten = (v: string) => (/[a-z]/i.test(v) ? v.trim() : formatPhone(v))
+
+/** "Hosted by Kesher Israel" (board N3), the name a link to its listing
+ *  where the guide still has it (eventLinks). */
+function HostRow({ host }: { host: Host }) {
+  return (
+    <Row icon={<HomeIcon className="h-[17px] w-[17px]" />}>
+      <span data-testid="listing-host">
+        <span className="text-slate-600">Hosted by </span>
+        <b className="font-bold text-slate-900">{host.name}</b>
+      </span>
+    </Row>
+  )
+}
 
 function Row({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (

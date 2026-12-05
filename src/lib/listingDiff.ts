@@ -4,6 +4,7 @@ import type { DirectoryResource, ResourceSubmission } from '@/types'
 import { readSchedules, schedulesKey } from './schedules'
 import { contactsChange, sameContacts } from './contacts'
 import { MENU_LINK_KEY, MENU_LINK_LABEL } from './menuLink'
+import { readHost, sameHost, sameWhen, whenText } from './whenField'
 
 type Proposed = Pick<ResourceSubmission, 'name' | 'address' | 'phone' | 'details'>
 
@@ -120,6 +121,10 @@ export function sameFieldValue(type: FieldType | 'name' | 'address' | 'phone', a
       return canonicalHours(a) === canonicalHours(b)
     case 'contacts':
       return sameContacts(a, b)
+    case 'when':
+      return sameWhen(a, b)
+    case 'host':
+      return sameHost(a, b)
     case 'number':
       return normalize(a) === normalize(b) || (normalize(a) !== '' && Number(a) === Number(b))
     default:
@@ -151,6 +156,10 @@ function describe(field: CategoryField, v: unknown): string {
     }
     case 'hours':
       return formatHoursSummary(v)
+    case 'when':
+      return whenText(v) || '—'
+    case 'host':
+      return readHost(v)?.name ?? '—'
     default:
       return normalize(v) || '—'
   }
