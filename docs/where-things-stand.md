@@ -1066,9 +1066,10 @@ old number can still be looked up. When an item is done, move it to
   this-week schedule, with a fixed, built-in set of fields (name, date and
   time, place, who it's for, a link, a note, source and date read), as a
   minyan has. The Events page gathers every listing's upcoming events, as
-  Minyanim by time does. Anyone can add one, through To do. A community
-  setting keeps all of it off (no tab, page, chip, line or reading) until
-  an admin turns it on. Could become a real category later, if it ever
+  Minyanim by time does. Anyone can add one, through To do. It is off
+  until an admin puts Events on a phone tab or a header link, as Activity
+  is (changesLinked): while neither has it, there is no page, chip,
+  listing line or reading. Could become a real category later, if it ever
   needs to; that move is made then. Start small: an accurate dated list
   first, filters only for fields events really have.
 - **A category page's rows are one flat list** (the user, Dec 5: one
