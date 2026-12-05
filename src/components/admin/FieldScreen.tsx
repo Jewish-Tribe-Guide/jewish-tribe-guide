@@ -42,6 +42,7 @@ const KIND: Record<FieldType, string> = {
   number: 'Number',
   eruvStatus: 'Eruv status',
   mapLine: 'Eruv boundary',
+  events: 'Events',
 }
 
 /** The kind a field is, as the boards name it ("Choices"). */
@@ -204,7 +205,7 @@ export function Watched({ field: f, page }: { field: CategoryField; page: Source
   )
 }
 
-const NEVER_REQUIRED: ReadonlySet<FieldType> = new Set(['image', 'tags', 'contacts', 'minyanim'])
+const NEVER_REQUIRED: ReadonlySet<FieldType> = new Set(['image', 'tags', 'contacts', 'events', 'minyanim'])
 
 const changeRow = 'flex min-h-[60px] items-center gap-3 border-b border-slate-100 px-4 py-2.5 last:border-b-0'
 

@@ -1,4 +1,5 @@
 import { selectValues, type CategoryField, type FieldType } from './categories'
+import { eventsChange, sameEvents } from './events'
 import { DAY_KEYS, dayLabel, fmt12, formatHoursSummary, isStructuredHours, type DayKey, type DayHours } from './hours'
 import type { DirectoryResource, ResourceSubmission } from '@/types'
 import { readSchedules, schedulesKey } from './schedules'
@@ -120,6 +121,8 @@ export function sameFieldValue(type: FieldType | 'name' | 'address' | 'phone', a
       return canonicalHours(a) === canonicalHours(b)
     case 'contacts':
       return sameContacts(a, b)
+    case 'events':
+      return sameEvents(a, b)
     case 'number':
       return normalize(a) === normalize(b) || (normalize(a) !== '' && Number(a) === Number(b))
     default:
@@ -234,6 +237,8 @@ export function listingChanges(existing: DirectoryResource | null | undefined, p
         ? hoursSummary(before, after)
         : field.type === 'contacts'
           ? contactsChange(before, after)
+          : field.type === 'events'
+          ? eventsChange(before, after)
           : field.type === 'image'
           ? after
             ? before

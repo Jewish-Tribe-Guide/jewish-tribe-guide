@@ -1,4 +1,5 @@
 import type { DirectoryResource } from '@/types'
+import { eventsSummary } from './events'
 import { fieldIsVisible, pickableOptions, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { listingRowFacts, type RowFact, type RowFactTone } from './listingRow'
 import { lineChoices, onThirdLine, underName } from './cardLines'
@@ -56,6 +57,8 @@ export function sampleAnswer(field: CategoryField, place = 0): unknown {
       return SAMPLE_MINYANIM
     case 'contacts':
       return [{ name: 'Front desk', phones: ['2155550134'] }]
+    case 'events':
+      return [{ name: 'Chanukah party', date: '2026-12-09', start: '19:30' }]
     case 'image':
       return undefined
   }
@@ -102,6 +105,8 @@ export function answerText(field: CategoryField, value: unknown): string {
       return formatHoursSummary(value)
     case 'minyanim':
       return Array.isArray(value) ? formatMinyanimSummary(value as Minyan[]) : ''
+    case 'events':
+      return eventsSummary(value).replace(/\n/g, '; ')
     case 'contacts':
       return Array.isArray(value)
         ? (value as { name: string; phones?: string[] }[]).map((c) => [c.name, c.phones?.[0] && formatPhone(c.phones[0])].filter(Boolean).join(' · ')).join('; ')
@@ -449,7 +454,7 @@ export function addingScreen(
             .filter(Boolean)
             .join(' · '),
   })
-  const big = field.type === 'hours' || field.type === 'minyanim' || field.type === 'contacts' || field.type === 'image' || field.type === 'tags'
+  const big = field.type === 'hours' || field.type === 'minyanim' || field.type === 'contacts' || field.type === 'events' || field.type === 'image' || field.type === 'tags'
   if (at < 0) return { before: rows.slice(0, 1).map(summary), title: field.label, fields: [field], big, after: [] }
   const before = [rows[0], at > 1 ? rows[at - 1] : null].filter((r): r is (typeof rows)[number] => !!r && r !== rows[at]).map(summary)
   const row = rows[at]

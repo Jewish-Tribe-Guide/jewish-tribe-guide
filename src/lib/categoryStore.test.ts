@@ -39,6 +39,12 @@ vi.mock('./supabase/admin', () => ({
   getAdminClient: () => ({ from: mockFrom, rpc: mockRpc }),
 }))
 
+// listCategories reads the community's settings for whether Events is on
+// (eventsLinked): off unless a test says otherwise.
+const mockSettings = vi.hoisted(() => ({ current: { mobileTabs: [] as { target: string }[], desktopNavItems: [] as unknown[] } }))
+vi.mock('./siteSettingsStore', () => ({ getSiteSettings: async () => mockSettings.current }))
+beforeEach(() => { mockSettings.current = { mobileTabs: [], desktopNavItems: [] } })
+
 const {
   listCategoriesUncached,
   listCategories,
@@ -228,6 +234,15 @@ describe('listCategories', () => {
       chainable({ data: table === 'campaign_banner' ? bannerRows : categoryRows, error: null }),
     )
   }
+
+  it('gives every listing page the Events field only while a tab or header link has Events', async () => {
+    mockTables([rawRow])
+    expect((await listCategories('philly'))[0].detailFields.map((f) => f.key)).toEqual(['kosher'])
+    mockSettings.current = { mobileTabs: [{ target: 'events' }], desktopNavItems: [] }
+    expect((await listCategories('philly'))[0].detailFields.map((f) => f.key)).toEqual(['kosher', 'events'])
+    mockSettings.current = { mobileTabs: [], desktopNavItems: [{ kind: 'menu', items: [{ kind: 'link', target: 'events' }] }] }
+    expect((await listCategories('philly'))[0].detailFields.map((f) => f.key)).toEqual(['kosher', 'events'])
+  })
 
   it('excludes inactive categories, unlike listCategoriesUncached', async () => {
     mockTables([rawRow, { ...rawRow, id: 'hidden-cat', active: false }])

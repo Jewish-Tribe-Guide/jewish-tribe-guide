@@ -1,4 +1,5 @@
 import type { DirectoryResource } from '@/types'
+import { readEvents, sameEvents } from './events'
 import { PHOTO_FIELD_KEY, fieldIsVisible, selectValues, type CategoryConfig, type CategoryField, type FieldType } from './categories'
 import { readContacts, sameContacts } from './contacts'
 import { fridayIsShabbos, isMinyanim, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from './davening'
@@ -76,6 +77,7 @@ const IS_A_LIST: Record<FieldType, boolean> = {
   contacts: true,
   eruvStatus: false,
   mapLine: false,
+  events: true,
 }
 
 /** A row opens where it is, inside its own card, unless it holds a list
@@ -321,6 +323,7 @@ function blank(f: CategoryField, v: unknown): boolean {
   if (f.type === 'boolean') return v !== true
   if (f.type === 'select' || f.type === 'tags') return selectValues(v).length === 0
   if (f.type === 'contacts') return readContacts(v).length === 0
+  if (f.type === 'events') return readEvents(v).length === 0
   if (f.type === 'hours') return !hasAnyHours(v) && !(typeof v === 'string' && v.trim())
   if (f.type === 'minyanim') return !isMinyanim(v) || v.length === 0
   return String(v ?? '').trim() === ''
@@ -400,6 +403,7 @@ export function rowSummary(row: EditorRow, values: EditorValues, timeText: (m: M
     // "Mon–Fri 9 AM–7 PM", not "9:00 AM–7:00 PM": a line to recognise.
     else if (f.type === 'hours') parts.push(typeof v === 'string' ? v : formatHoursSummary(v).replace(/:00/g, ''))
     else if (f.type === 'contacts') parts.push(readContacts(v).map((c) => c.name).join(', '))
+    else if (f.type === 'events') parts.push(readEvents(v).map((e) => e.name).join(', '))
     else if (f.type === 'tags') parts.push(selectValues(v).join(', '))
     // Where an eruv's status and map are read from, by site.
     else if (f.type === 'eruvStatus') {
@@ -467,6 +471,7 @@ export function rowChanged(row: EditorRow, item: DirectoryResource, values: Edit
     if (!fieldIsVisible(f, d) && !fieldIsVisible(f, item)) return false
     const after = fieldIsVisible(f, d) ? d[f.key] : undefined
     if (f.type === 'contacts') return !sameContacts(item[f.key], after)
+    if (f.type === 'events') return !sameEvents(item[f.key], after)
     if (f.type === 'tags' && !sameFieldValue('tags', item[`${f.key}_sometimes`], d[`${f.key}_sometimes`])) return true
     return !sameFieldValue(f.type, item[f.key], after)
   })

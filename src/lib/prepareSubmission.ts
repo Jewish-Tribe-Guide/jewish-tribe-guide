@@ -1,5 +1,6 @@
 import { isCategorySyncEligible } from './categories'
 import { readContacts } from './contacts'
+import { EVENTS_KEY, readEvents } from './events'
 import { keepsMenuLink } from './menuLink'
 import { validateSubmission } from './resourceStore'
 import { SERVER_ONLY_PAYLOAD_KEYS } from './submissionSource'
@@ -36,7 +37,11 @@ export function prepareSubmission(
       storedPlaceId: opts.storedPlaceId ?? undefined,
       keepsMenuLink: keepsMenuLink(category),
     })
+    // Events are taken only while the page has the field: while Events is
+    // off (events.ts) one sent anyway comes off.
+    if (!category?.detailFields.some((f) => f.key === EVENTS_KEY)) delete payload.details[EVENTS_KEY]
     for (const field of category?.detailFields ?? []) {
+      if (field.type === 'events' && field.key in payload.details) payload.details[field.key] = readEvents(payload.details[field.key])
       if (field.type === 'contacts' && field.key in payload.details) payload.details[field.key] = readContacts(payload.details[field.key])
       // Where an eruv's status is read from stays the listing's; a
       // visitor's edit says only Up or Down (board G2).

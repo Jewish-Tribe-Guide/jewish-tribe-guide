@@ -124,7 +124,7 @@ export type DesktopNavItem = {
  *  pseudo-category, same gating the mobile tab bar and the old hardcoded nav
  *  already applied. 'feedback' opens the feedback modal instead of
  *  navigating. */
-export const BUILT_IN_DESKTOP_LINK_TARGETS = ['map', 'you', 'about', 'privacy', 'feedback', 'changes'] as const
+export const BUILT_IN_DESKTOP_LINK_TARGETS = ['map', 'you', 'about', 'privacy', 'feedback', 'changes', 'events'] as const
 
 /** What the desktop top nav has always been, as data — the fallback whenever
  *  nothing has been configured. Exactly today's hardcoded structure. */
@@ -163,7 +163,7 @@ export type MobileTabConfig = {
 /** The built-in targets, which behave differently from card targets: they're
  *  whole app screens rather than one category, and two of them are gated on
  *  site config (a Map category existing, feedback being enabled). */
-export const BUILT_IN_TAB_TARGETS = ['categories', 'map', 'feedback', 'browse', 'you', 'changes'] as const
+export const BUILT_IN_TAB_TARGETS = ['categories', 'map', 'feedback', 'browse', 'you', 'changes', 'events'] as const
 export type BuiltInTabTarget = (typeof BUILT_IN_TAB_TARGETS)[number]
 
 export function isBuiltInTabTarget(target: string): target is BuiltInTabTarget {
@@ -289,7 +289,20 @@ export function iconVersion(logoUrl: string | null | undefined): string {
  *  admin can put it on a phone tab or a header link to see it, and take it
  *  off again (the user, Nov 15). Its page answers while either has it. */
 export function changesLinked(settings: Pick<SiteSettings, 'mobileTabs' | 'desktopNavItems'>): boolean {
+  return linkedTo(settings, 'changes')
+}
+
+/** Events (Dec 5) are off until an admin puts Events on a phone tab or a
+ *  header link, as What changed is. While neither has it there is no
+ *  Events page, no Map chip, no line on a listing and no reading: no page
+ *  has the Events field (withEventsField, events.ts). */
+export function eventsLinked(settings: Pick<SiteSettings, 'mobileTabs' | 'desktopNavItems'>): boolean {
+  return linkedTo(settings, 'events')
+}
+
+/** Whether a phone tab or a header link, at any depth, goes to `target`. */
+function linkedTo(settings: Pick<SiteSettings, 'mobileTabs' | 'desktopNavItems'>, target: string): boolean {
   const inNav = (items: readonly DesktopNavItem[] | undefined): boolean =>
-    (items ?? []).some((i) => (i.kind === 'link' && i.target === 'changes') || inNav(i.items))
-  return settings.mobileTabs.some((t) => t.target === 'changes') || inNav(settings.desktopNavItems)
+    (items ?? []).some((i) => (i.kind === 'link' && i.target === target) || inNav(i.items))
+  return settings.mobileTabs.some((t) => t.target === target) || inNav(settings.desktopNavItems)
 }

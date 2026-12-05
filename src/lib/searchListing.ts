@@ -1,4 +1,5 @@
 import type { DirectoryResource } from '@/types'
+import { eventsText } from '@/lib/events'
 import type { CategoryConfig } from '@/lib/categories'
 import { contactsText } from '@/lib/contacts'
 
@@ -35,6 +36,9 @@ export function listingSearchText(item: DirectoryResource, category?: CategoryCo
         if (typeof v === 'string' && v) parts.push(v)
       } else if (f.type === 'contacts') {
         const text = contactsText(v)
+        if (text) parts.push(text)
+      } else if (f.type === 'events') {
+        const text = eventsText(v)
         if (text) parts.push(text)
       }
     }
