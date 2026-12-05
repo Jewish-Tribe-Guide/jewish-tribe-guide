@@ -3,25 +3,24 @@
 import { useSharedPreference } from '@/lib/useSharedPreference'
 import type { RowLook } from './GenericListingCard'
 
-// ── Cards or a flat list: trying both on the preview ────────────────────────
-// Whether a category page's rows are each their own card (today's look) or
-// rows of one flat list (the canvas's) is the last choice in step 2 of the
-// redesign, made on a phone with real data rather than from a mockup. Until
-// then this switch shows everywhere except the live site, which keeps the
-// cards. Once the choice is made, the switch and the look not chosen go.
+// ── Cards or a flat list ────────────────────────────────────────────────────
+// A category page's rows are one flat list: search, buttons, then the
+// listings read as one thing rather than a stack of separate cards (the
+// user, Dec 5: "calmer and simpler"). The live site has only the list;
+// previews and local dev keep this switch, so cards can still be tried.
 
-/** The live site never shows the switch, and so always has cards. */
+/** The live site never shows the switch, and so always has the list. */
 export const ROW_LOOK_SWITCH = process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production'
 
 const KEY = 'jpc:row-look'
 
-const parseLook = (raw: string | null): RowLook => (raw === 'list' ? 'list' : 'cards')
+const parseLook = (raw: string | null): RowLook => (raw === 'cards' ? 'cards' : 'list')
 
 /** The look chosen with the switch, remembered by this browser and the
  *  same on every category page. */
 export function useRowLook(): [RowLook, (look: RowLook) => void] {
   const [look, store] = useSharedPreference(KEY, parseLook)
-  return [ROW_LOOK_SWITCH ? look : 'cards', (value) => store(value === 'list' ? 'list' : null)]
+  return [ROW_LOOK_SWITCH ? look : 'list', (value) => store(value === 'cards' ? 'cards' : null)]
 }
 
 export default function RowLookSwitch({ look, onChange }: { look: RowLook; onChange: (look: RowLook) => void }) {
@@ -42,7 +41,7 @@ export default function RowLookSwitch({ look, onChange }: { look: RowLook; onCha
     <div
       role="group"
       aria-label="Row look, preview only"
-      title="Preview only: the live site shows cards"
+      title="Preview only: the live site shows the list"
       className="fixed left-4 bottom-[calc(3.75rem+env(safe-area-inset-bottom)+1.5rem)] desktop:bottom-7 z-40 flex items-center gap-0.5 rounded-full bg-slate-800/90 p-1 shadow-lg"
     >
       {option('cards', 'Cards')}

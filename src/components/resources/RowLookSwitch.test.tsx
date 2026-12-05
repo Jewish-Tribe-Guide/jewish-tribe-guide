@@ -28,17 +28,23 @@ async function onDeployment(env: string | undefined) {
 
 describe('RowLookSwitch', () => {
   it('shows on a preview, with the look this browser chose', async () => {
-    localStorage.setItem('jpc:row-look', 'list')
+    localStorage.setItem('jpc:row-look', 'cards')
     await onDeployment('preview')
     expect(screen.getByRole('group', { name: 'Row look, preview only' })).toBeInTheDocument()
-    expect(await screen.findByText('Rows: list')).toBeInTheDocument()
+    expect(await screen.findByText('Rows: cards')).toBeInTheDocument()
   })
 
-  it('never shows on the live site, which always has cards', async () => {
-    localStorage.setItem('jpc:row-look', 'list')
+  it('starts on the list on a preview where no one has chosen', async () => {
+    await onDeployment('preview')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(screen.getByText('Rows: list')).toBeInTheDocument()
+  })
+
+  it('never shows on the live site, which always has the list', async () => {
+    localStorage.setItem('jpc:row-look', 'cards')
     await onDeployment('production')
     expect(screen.queryByRole('group', { name: /Row look/ })).not.toBeInTheDocument()
     await new Promise((r) => setTimeout(r, 0))
-    expect(screen.getByText('Rows: cards')).toBeInTheDocument()
+    expect(screen.getByText('Rows: list')).toBeInTheDocument()
   })
 })

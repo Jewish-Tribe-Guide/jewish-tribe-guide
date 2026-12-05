@@ -1651,23 +1651,22 @@ describe('GenericDirectory — what the rows are told', () => {
     const items = [makeListing({ id: 'a', name: 'Goldie' }), makeListing({ id: 'b', name: 'Kosher Mart' })]
     afterEach(() => localStorage.clear())
 
-    it('starts on cards, and List turns every row into one flat list, remembered', async () => {
+    it('starts on the list, and Cards gives every row its own card, remembered', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      const cards = screen.getByRole('button', { name: 'Cards' })
-      expect(cards).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
-      expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
-
-      await user.click(screen.getByRole('button', { name: 'List' }))
       expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
-      expect(screen.getByText('Kosher Mart looks like list')).toBeInTheDocument()
       expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Cards' }))
+      expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
+      expect(screen.getByText('Kosher Mart looks like cards')).toBeInTheDocument()
+      expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
 
       cleanup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(await screen.findByText('Goldie looks like list')).toBeInTheDocument()
+      expect(await screen.findByText('Goldie looks like cards')).toBeInTheDocument()
     })
 
     it('isn’t there on an empty list', () => {
@@ -2147,7 +2146,8 @@ describe('GenericDirectory — the map beside the list', () => {
 
     await user.click(screen.getByRole('button', { name: 'pin Beta Shul' }))
     expect(reform).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('Beta Shul').closest('[class*="ring-2"]')).not.toBeNull()
+    // The list (the default look) outlines the row; cards ring it.
+    expect(screen.getByText('Beta Shul').closest('[class*="outline-2"]')).not.toBeNull()
   })
 
   it('hides when asked, remembers it, and comes back from "Show map" in the heading', async () => {
