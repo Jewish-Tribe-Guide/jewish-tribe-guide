@@ -12,6 +12,9 @@ import MobileNearbySheet, { type MobileNearbySheetHandle } from './MobileNearbyS
 import { useAllListings } from '@/lib/useAllListings'
 import { useCategories } from '@/lib/useCategories'
 import { useSiteSettings } from '@/lib/useSiteSettings'
+import { eventsLinked } from '@/lib/siteSettings'
+import { dayInTimezone } from '@/lib/isoDay'
+import { EVENTS_CHIP_ID, nextEventNote } from '@/lib/mapEvents'
 import {
   passesFields,
   setOpenNowFor,
@@ -78,7 +81,8 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // drive the map's automatic "fit everything" zoom, a site setting (it was
   // the Map category row's until migration 125). See ResourceMap's own
   // zoomRadiusMiles prop for what this actually changes.
-  const mapZoomRadiusMiles = useSiteSettings().mapZoomRadiusMiles ?? null
+  const siteSettings = useSiteSettings()
+  const mapZoomRadiusMiles = siteSettings.mapZoomRadiusMiles ?? null
   const { pinned, toggle: togglePinnedListing, filterActive: pinnedSelected, setFilterActive: setPinnedSelected } = usePinned()
   const pinnedIds = useMemo(() => new Set(pinned.map((p) => p.id)), [pinned])
   // Whether the Pinned chip is toggled on — it behaves like one more category
@@ -384,7 +388,12 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     [],
   )
 
-  const { colorById, allPoints, mappablePinnedCount, options } = useMapPoints({ categories, listings, pinnedIds })
+  // "Open now" has to re-answer as the clock moves: a pin that closed at 6pm
+  // should drop off a filtered map at 6pm, not when the visitor next reloads.
+  // And the Events chip's places are the ones with an event from today on.
+  const clock = useNow()
+  const eventsToday = eventsLinked(siteSettings) && clock !== null ? dayInTimezone(timezone, clock) : null
+  const { colorById, allPoints, mappablePinnedCount, options } = useMapPoints({ categories, listings, pinnedIds, eventsToday })
 
   // Restores the pin `initialPlaceId` named, once it's actually in allPoints
   // (a plain state initializer would run before listings have loaded).
@@ -525,9 +534,6 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     return m
   }, [categories])
 
-  // "Open now" has to re-answer as the clock moves: a pin that closed at 6pm
-  // should drop off a filtered map at 6pm, not when the visitor next reloads.
-  const clock = useNow()
 
   // Whether a listing passes its own category's filters, bar Open now (see
   // openNowIds below, which has the clock).
@@ -628,6 +634,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     [filters, clock, allPoints, hoursKeysByCat],
   )
 
+  const eventsShown = effectiveSelected.has(EVENTS_CHIP_ID) && !allSelected
   const visiblePoints = useMemo(() => {
     const openNow = new Set(openNowIds.split('|'))
     return allPoints
@@ -635,14 +642,19 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
       // pinned place shows up whether or not its own category chip happens
       // to be on, while an unpinned place in a selected category still
       // shows too (see the Pinned chip's own comment above).
-      .filter((p) => effectiveSelected.has(p.filterId) || (pinnedSelected && p.pinned))
+      // So is Events: a place with an event coming up shows while its chip
+      // is on, whatever its category (mapEvents.ts).
+      .filter((p) => effectiveSelected.has(p.filterId) || (pinnedSelected && p.pinned) || (!!p.nextEvent && effectiveSelected.has(EVENTS_CHIP_ID)))
       .filter((p) =>
         askIds === null ? true : p.raw ? askIds.has(p.raw.id) : activeTerms.length > 0 && activeTerms.every((t) => stripApostrophes(p.searchText).includes(t)),
       )
       .filter((p) => !p.raw || passesOwnFilters(p.raw))
       .filter((p) => !p.raw || !filters[p.raw.category]?.openNow || openNow.has(p.id))
+      // With Events on (not as part of All), a row says its next event
+      // where it would say its hours (board E3b).
+      .map((p) => (eventsShown && p.nextEvent && eventsToday ? { ...p, eventNote: nextEventNote(p.nextEvent, eventsToday) } : p))
     // filters as such: passesOwnFilters already changes with it.
-  }, [allPoints, effectiveSelected, askIds, activeTerms, passesOwnFilters, filters, openNowIds, pinnedSelected])
+  }, [allPoints, effectiveSelected, askIds, activeTerms, passesOwnFilters, filters, openNowIds, pinnedSelected, eventsShown, eventsToday])
   // A plain `[...visiblePoints, ...droppedMapPoints]` spread inline in the
   // JSX below would build a fresh array on every ResourceMapView render —
   // including ones that don't touch either input, e.g. a background tap

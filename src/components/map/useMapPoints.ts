@@ -14,15 +14,33 @@ import { listingSearchText } from '@/lib/searchListing'
 import type { useAllListings } from '@/lib/useAllListings'
 import type { useCategories } from '@/lib/useCategories'
 import type { DirectoryResource } from '@/types'
+import { EVENTS_KEY, type ListingEvent } from '@/lib/events'
+import { EVENTS_CHIP_COLOR, EVENTS_CHIP_ID, nextEvent } from '@/lib/mapEvents'
+
+/** A place on the map, as the view filters and lists it. */
+export type ViewPoint = MapPoint & {
+  filterId: string
+  searchText: string
+  raw?: DirectoryResource
+  /** Its next event, while Events is on (mapEvents.ts). */
+  nextEvent?: ListingEvent
+  /** What its row says in place of its facts: its next event, on the
+   *  Events chip. */
+  eventNote?: string
+}
 
 export function useMapPoints({
   categories,
   listings,
   pinnedIds,
+  eventsToday = null,
 }: {
   categories: ReturnType<typeof useCategories>
   listings: ReturnType<typeof useAllListings>
   pinnedIds: Set<string>
+  /** Today, while Events is on; null while it's off, so no place has an
+   *  event and there's no Events chip. */
+  eventsToday?: string | null
 }) {
   const colorById = useMemo(() => {
     const map = new Map<string, string>()
@@ -33,7 +51,7 @@ export function useMapPoints({
   const allPoints = useMemo(() => {
     // `raw` carries the underlying listing so field filters (open-now / kosher /
     // type) can be applied.
-    const out: (MapPoint & { filterId: string; searchText: string; raw?: DirectoryResource })[] = []
+    const out: ViewPoint[] = []
 
     const catById = new Map((categories ?? []).map((c) => [c.id, c]))
     for (const r of listings ?? []) {
@@ -68,10 +86,11 @@ export function useMapPoints({
         searchText: listingSearchText(r, cat),
         raw: r,
         pinned: pinnedIds.has(r.id),
+        ...(eventsToday && nextEvent(r[EVENTS_KEY], eventsToday) ? { nextEvent: nextEvent(r[EVENTS_KEY], eventsToday)! } : {}),
       })
     }
     return out
-  }, [listings, categories, colorById, pinnedIds])
+  }, [listings, categories, colorById, pinnedIds, eventsToday])
 
   // `pinned` (from usePinned) is every pinned listing regardless of category —
   // it has no idea a category can be non-mappable (WhatsApp Groups, Networking:
@@ -97,7 +116,14 @@ export function useMapPoints({
     }
     // Highest listing count first — the assumption being a category with more
     // listings is more likely to be the one a visitor's actually looking for.
-    return opts.sort((a, b) => b.count - a.count)
+    opts.sort((a, b) => b.count - a.count)
+    // Events, first of the chips while there's one coming up: what's on is
+    // the news on the map, and a count of places would sort it last.
+    const withEvents = allPoints.filter((p) => p.nextEvent).length
+    if (withEvents > 0 && !(categories ?? []).some((c) => c.id === EVENTS_CHIP_ID)) {
+      opts.unshift({ id: EVENTS_CHIP_ID, label: 'Events', icon: EVENTS_CHIP_ID, color: EVENTS_CHIP_COLOR, count: withEvents })
+    }
+    return opts
   }, [allPoints, categories, colorById])
 
   return { colorById, allPoints, mappablePinnedCount, options }
