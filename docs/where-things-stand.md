@@ -1073,6 +1073,13 @@ old number can still be looked up. When an item is done, move it to
   Events tab and Right now line wait): the user decides that later. Could become a real category later, if it ever
   needs to; that move is made then. Start small: an accurate dated list
   first, filters only for fields events really have.
+  BUILT Dec 5 on `claude/events` (no PR yet): the Events field in To do
+  and the queue, "Events here · N coming up" on a listing, the Events page
+  by day, an Events chip on the Map (first among the chips, each place's
+  next event in its row), the Events option on phone tabs and header
+  links, and + Add and shul newsletters reading events. Not yet: the
+  website watch doesn't read events (it uses the uncached pages, which
+  never have the field); no kind chips.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
