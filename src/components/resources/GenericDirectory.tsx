@@ -50,6 +50,7 @@ import { getCategoryColor, getCategoryTilePhoto } from '@/lib/categoryColor'
 import dynamic from 'next/dynamic'
 import { tellUsPlaceholder } from '@/lib/tellUs'
 import { TappedMinyanContext, type TappedMinyan } from './TappedMinyan'
+import { TappedEventContext, type TappedEvent } from './TappedEvent'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 
 import { LISTING_STEP, type ParamsOpts } from './directoryAddress'
@@ -103,6 +104,8 @@ type Props = {
   /** The minyan in Minyanim by time that opened a listing here, for that
    *  listing to open on (TappedMinyan). */
   tappedMinyan?: TappedMinyan | null
+  /** The event on the Events page that opened a listing here (TappedEvent). */
+  tappedEvent?: TappedEvent | null
   /** Seed the search box (e.g. "cheese" from a landing "Places" result). */
   initialSearch?: string
   /** Seed the "Open now" filter — `?openNow=1`, see onParamsChange below. */
@@ -151,7 +154,7 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, tappedMinyan = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, onUp, onEdit, onParamsChange }: Props) {
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, tappedMinyan = null, tappedEvent = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, onUp, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -794,6 +797,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     <TellAboutContext.Provider value={canAdd || canEdit ? tellAbout : null}>
     <WalkOnMapContext.Provider value={walkOnMap}>
     <TappedMinyanContext.Provider value={tappedMinyan}>
+    <TappedEventContext.Provider value={tappedEvent}>
     <div>
       {/* Phones: where the distances on each row are measured from, when
           the visitor hasn't set a location, with the way to set one. At the
@@ -1131,6 +1135,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       )}
 
     </div>
+    </TappedEventContext.Provider>
     </TappedMinyanContext.Provider>
     </WalkOnMapContext.Provider>
     </TellAboutContext.Provider>

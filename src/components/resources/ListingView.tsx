@@ -90,6 +90,7 @@ import { useItemMarks, type ItemMarksApi } from './useItemMarks'
 import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
 import { TappedMinyanBox } from './TappedMinyan'
+import { TappedEventBox } from './TappedEvent'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { upcomingEvents } from '@/lib/events'
 import { routes } from '@/lib/routes'
@@ -903,6 +904,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       {who}
       {foundBox}
       <TappedMinyanBox item={item} category={category} />
+      <TappedEventBox item={item} category={category} />
       {actions}
       {joinBox(onlyBox)}
       {statusBox}
