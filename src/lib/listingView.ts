@@ -7,7 +7,8 @@ import { haversineMiles, milesText, roundMiles } from './geo'
 import { rowBadgeFields, saysTheSame } from './listingRow'
 import { isMinyanim } from './davening'
 import { parseWalkLists } from './walkList'
-import { boxesOf, boxesWithIds, fixedPlaceOf, mainCardOf, shabbosFieldsOf } from './listingParts'
+import { basicsIn, boxesOf, boxesWithIds, fixedPlaceOf, mainCardOf, shabbosFieldsOf } from './listingParts'
+import { CONTACT_SECTION } from './contactRead'
 import { readContacts } from './contacts'
 import type { DirectoryResource } from '@/types'
 
@@ -457,6 +458,38 @@ export function listingBoxes(item: DirectoryResource, category: CategoryConfig):
 export function boxKeysHolding(item: DirectoryResource, category: CategoryConfig, fieldKeys: readonly string[]): string[] {
   const read = new Set(fieldKeys)
   return listingBoxes(item, category).flatMap((b) => (b.key && b.fields.some((f) => read.has(f.key)) ? [b.key] : []))
+}
+
+/** Field types the contact box shows as a line of their own: an event's
+ *  day and host, a phone, a website, the hours. */
+const CONTACT_LINES = new Set<CategoryField['type']>(['when', 'host', 'text', 'tel', 'number', 'url', 'hours'])
+
+/** The boxes holding the fields a source gave, which an admin's approval of
+ *  its change as it came dates by that source (Dec 6: an event from BZBI's
+ *  calendar said "Not confirmed yet"). Worked out from the page's fields,
+ *  so no watch names its box: an admin's box, an audience's section, or
+ *  the contact box. Nothing for About, the main card, the Shabbos card or
+ *  a big field (a shul's times: those watches name their part). */
+export function boxesGiven(item: DirectoryResource, category: CategoryConfig, fieldKeys: readonly string[]): string[] {
+  const out = new Set(boxKeysHolding(item, category, fieldKeys))
+  const there = fixedPlaceOf(category)
+  const elsewhere = new Set([
+    ...listingBoxes(item, category).flatMap((b) => b.fields.map((f) => f.key)),
+    ...(mainThing(item, category) === 'section' ? (mainCardOf(category)?.fields.map((f) => f.key) ?? []) : []),
+    ...(shabbosFieldsOf(category) ?? []).map((f) => f.key),
+  ])
+  const basics = new Set(basicsIn(category, 'contact').map((f) => f.key))
+  for (const key of fieldKeys) {
+    if (key === 'address' || key === 'phone') {
+      if (basics.has(key)) out.add(CONTACT_SECTION)
+      continue
+    }
+    const f = category.detailFields.find((d) => d.key === key)
+    if (!f || f.renderAs === 'hidden' || elsewhere.has(key)) continue
+    if (f.audienceKey) out.add(f.audienceKey)
+    else if (CONTACT_LINES.has(f.type) && !f.caveat && there(key) !== 'about') out.add(CONTACT_SECTION)
+  }
+  return [...out]
 }
 
 /** The key a box is confirmed under (migration 073): its first list of

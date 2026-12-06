@@ -1117,7 +1117,10 @@ old number can still be looked up. When an item is done, move it to
   not V5's own buttons) and one gone from its calendar. Read by code
   only; runs only while the Events page is on; host found by website,
   and its address is the event's. Google skips pages with a When field.
-  Still open: newsletters.
+  An approved event's box says "Confirmed by <its calendar>, <date>":
+  any source's approved change dates the boxes holding what it gave
+  (`boxesGiven`), and an event's day and host box is dated like any
+  other (Dec 6). Still open: newsletters.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),

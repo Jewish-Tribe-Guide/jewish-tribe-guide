@@ -1255,4 +1255,12 @@ describe('ListingView — a place and the events it hosts (boards N1–N8)', () 
     expect(screen.getByTestId('listing-host').textContent).toBe('Hosted by Kesher Israel')
     expect(screen.queryByTestId('listing-host-link')).toBeNull()
   })
+
+  it('an approved event’s day is dated by the calendar it came from (Dec 6)', () => {
+    const events = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', hasAddress: false, detailFields: [{ key: 'when', label: 'When', type: 'when', renderAs: 'row' }, { key: 'by', label: 'Hosted by', type: 'host', renderAs: 'row' }] })
+    const at = '2026-12-06T14:00:00.000Z'
+    const lighting = makeListing({ id: 'ml', name: 'Menorah lighting', category: 'events', address: '', phone: undefined, when: { date: '2026-12-08', start: '17:00' }, by: { id: 'r1', name: 'Rodeph Shalom' }, sectionConfirmed: { contact: at }, sectionFrom: { contact: { from: 'Rodeph Shalom', at } } })
+    withLinks(links({}), { item: lighting, category: events, path: '/philly/events/ml' })
+    expect(within(screen.getByTestId('listing-details')).getByTestId('freshness').textContent).toMatch(/^Confirmed by Rodeph Shalom, Dec 6/)
+  })
 })

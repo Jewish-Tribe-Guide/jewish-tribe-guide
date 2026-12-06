@@ -681,21 +681,23 @@ export default function ListingView({ item, category, color, place = null, upvot
     ...(quietBadges.length > 0 || (caveat?.title && !caveatFirst) ? ['facts'] : []),
     ...otherTags.map((f) => `field:${f.key}`),
   ])
+  // An event's day and its host, first in the box (board N3): what it is
+  // is when it is.
+  const whenFields = category.detailFields.filter((f) => f.type === 'when' && f.renderAs !== 'hidden' && readWhen(item[f.key]))
+  const hostFields = category.detailFields.filter((f) => f.type === 'host' && f.renderAs !== 'hidden' && readHost(item[f.key]))
   // Its foot: Google's date when the sync keeps it; otherwise, where it
   // shows a way to reach the place (an address, phone, website, email or
   // its hours), the box's own "Confirmed Sep 29 · Edit", "Still right?"
   // once old (the user, Oct 15: what someone typed is dated the way every
   // other box is), under the box's own key (migration 082).
-  const contactDated = !googleLead && (showAddress || showPhone || !!websiteName || contactExtra.length > 0 || otherHours.length > 0)
+  // An event's day and host are dated there too (Dec 6): what a calendar
+  // gave, once approved, says whose it was.
+  const contactDated = !googleLead && (showAddress || showPhone || !!websiteName || contactExtra.length > 0 || otherHours.length > 0 || whenFields.length > 0 || hostFields.length > 0)
   const detailsFoot = googleLead ? (
     <span data-testid="listing-google">{googleLead}.</span>
   ) : contactDated ? (
     <FreshnessFooter resourceId={item.id} {...boxDate(item, CONTACT_SECTION)} section={CONTACT_SECTION} onEdit={editDetails} />
   ) : undefined
-  // An event's day and its host, first in the box (board N3): what it is
-  // is when it is.
-  const whenFields = category.detailFields.filter((f) => f.type === 'when' && f.renderAs !== 'hidden' && readWhen(item[f.key]))
-  const hostFields = category.detailFields.filter((f) => f.type === 'host' && f.renderAs !== 'hidden' && readHost(item[f.key]))
   // A place that hosts events: "Events here", to the events page narrowed
   // to it (eventLinks.ts).
   const hosting = useEventLinks().hosting[item.id] ?? null

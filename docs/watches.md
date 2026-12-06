@@ -71,6 +71,12 @@ What every job has in common:
   fields, which Google keeps.
 - **Agreement dates it.** A page that agrees with the listing stamps
   "checked <date>, from their website", so a visitor sees it's current.
+- **An approved change dates the boxes it changed, by its source** (Dec
+  6). Approving a source's suggestion as it came dates each box holding
+  a field the source gave ("Confirmed by BZBI, Dec 6"), worked out from
+  the category's fields (`boxesGiven`), so it holds for any watch and
+  any category. An admin's own edit before approving dates it as theirs.
+  About isn't dated by a source: no watch reads descriptions.
 - **A shul's times come one way, from wherever they're read.** The
   website's pages, the shul's newsletter, and what a person sends ("+ Add",
   a forwarded post, the paste box) all go through `shulTimes.ts`: a part
