@@ -157,6 +157,20 @@ old number can still be looked up. When an item is done, move it to
       Edit listing on any listing, or + Add" line changes to Tell us.
     - Today's "+" sheet ("Add or update") and "What kind of place is it?"
       go.
+    - **One path for every Add** (the user, Dec 6: "the same path, not
+      duplicating and not missing one"). Each starts at S1, or at S2
+      where the page already says the kind, with what was typed filled
+      into "What's it called?":
+      - the home search's "Add it to the guide", when nothing is found;
+      - a category page's search: its nothing-found card and the "Add
+        <typed>" row under its results;
+      - the home and What changed "Add or fix a place" card
+        (`SuggestListingCard`), which today opens its own kind list
+        (`ContributePicker`, to go): it opens the Tell us box instead;
+      - the Map's search, which today has no Add when nothing is found:
+        it gets the same one.
+      The box's "Add it as a new place" card (a store it couldn't find)
+      goes with the AI's reading.
 
 113. **Friday afternoon, a shul's Shabbos read again** (the user, Dec 4,
     after Lower Merion's Shabbos was filed only on Saturday). BUILT on
