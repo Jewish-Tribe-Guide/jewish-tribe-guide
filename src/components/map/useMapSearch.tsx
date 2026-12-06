@@ -15,6 +15,8 @@ import { neighborhoodsFor } from '@/lib/places'
 import { learnFrom } from '@/lib/askReader'
 import { useLearnAfterPause } from '@/lib/useLearnAfterPause'
 import AskTheGroup from '@/components/home/AskTheGroup'
+import { openSiteAdd } from '@/lib/addHere'
+import { useContributions } from '@/lib/communityContext'
 import { isOpenNowWord, stripApostrophes, type MapViewPoint, type SelectablePoint } from './mapViewShared'
 
 export function useMapSearch({
@@ -46,6 +48,7 @@ export function useMapSearch({
   nearbySheetRef: RefObject<MobileNearbySheetHandle | null>
   setDesktopSelected: (p: SelectablePoint | null) => void
 }) {
+  const contributions = useContributions()
   const [input, setInput] = useState(initialQueryText)
   const [committedQuery, setCommittedQuery] = useState(initialQueryText)
 
@@ -124,7 +127,17 @@ export function useMapSearch({
   useLearnAfterPause({ query: input, foundNothing: typedNothing, ready: input !== initialQueryText, community: countCommunity })
   const searchedNothing = useMemo(() => findsNothing(committedQuery), [findsNothing, committedQuery])
   const nothingBox = (text: string, className?: string) =>
-    countCommunity ? <AskTheGroup query={text.trim()} nothingClose sharePath={routes.ask(countCommunity, text.trim())} className={className} /> : null
+    countCommunity ? (
+      <AskTheGroup
+        query={text.trim()}
+        nothingClose
+        sharePath={routes.ask(countCommunity, text.trim())}
+        // The same Add as the home search's (tracker 115, one path for
+        // every Add): "Add a place", the words in "What's it called?".
+        onAdd={contributions.add ? () => openSiteAdd(text.trim()) : undefined}
+        className={className}
+      />
+    ) : null
 
   // "Open now" is a real, working search (see OPEN_NOW_WORDS/openNowActive)
   // but a silent one — nothing on screen ever told a visitor typing into this

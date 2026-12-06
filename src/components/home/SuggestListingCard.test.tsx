@@ -7,6 +7,7 @@ import { makeCategory } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
 import SuggestListingCard from './SuggestListingCard'
 import { LIFT_ON_HOVER } from './AnswerCard'
+import { OPEN_ADD } from '@/lib/addHere'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -20,7 +21,7 @@ afterEach(() => {
 })
 
 // Board G5b (Nov 11): on its own after the map, a heading, one line and one
-// button that opens the same ContributePicker as "+ Add". No photo.
+// button that opens Tell us (tracker 115). No photo.
 describe('SuggestListingCard', () => {
   it('asks for a missing place, in words and no photo', () => {
     renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
@@ -39,29 +40,25 @@ describe('SuggestListingCard', () => {
     expect(screen.queryByText('Kept up by the community')).not.toBeInTheDocument()
   })
 
-  it('opens ContributePicker on "Suggest a listing"', async () => {
+  // Tracker 115: Tell us is the one way in, so the card opens it (the
+  // screen's own box, else the site's), once, from the button or anywhere
+  // on the card. ContributePicker, its own kind list, is gone.
+  it('opens Tell us, once, from the button or anywhere on the card', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
+    const opened = vi.fn()
+    document.addEventListener(OPEN_ADD, opened)
+    try {
+      renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
+      expect(screen.getByTestId('home-suggest')).toHaveClass(...LIFT_ON_HOVER.split(' '))
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Suggest a listing' }))
-
-    expect(screen.getByRole('dialog', { name: 'Add a listing' })).toBeInTheDocument()
-  })
-
-  // Nov 14: the whole card lifts like the other computer-home cards and
-  // opens the picker from anywhere on it; the picker can still close.
-  it('lifts on hover and opens the picker from anywhere on the card', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
-    const box = screen.getByTestId('home-suggest')
-    expect(box).toHaveClass(...LIFT_ON_HOVER.split(' '))
-
-    await user.click(screen.getByRole('heading', { name: 'Know a place we’re missing?' }))
-    expect(screen.getByRole('dialog', { name: 'Add a listing' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Suggest a listing' }))
+      expect(opened).toHaveBeenCalledTimes(1)
+      await user.click(screen.getByRole('heading', { name: 'Know a place we’re missing?' }))
+      expect(opened).toHaveBeenCalledTimes(2)
+      expect(screen.queryByRole('dialog', { name: 'Add a listing' })).not.toBeInTheDocument()
+    } finally {
+      document.removeEventListener(OPEN_ADD, opened)
+    }
   })
 
   // Board W7l (Nov 15): the page's quiet sign-off, so the map above stays

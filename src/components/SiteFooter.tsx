@@ -1,8 +1,7 @@
 'use client'
 
-import { EDIT_LISTING_LABEL } from './resources/editListingLabel'
 import Link from 'next/link'
-import FeedbackButton from './FeedbackButton'
+import { requestTellUs } from '@/lib/addHere'
 import { SkylineIcon } from '@/components/icons'
 import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useCommunityPlace, useCommunitySlug } from '@/lib/communityContext'
@@ -62,13 +61,16 @@ export default function SiteFooter({
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               Know something we don&rsquo;t?
             </p>
-            {/* Not "Spot something wrong or missing?": it told every visitor
-                the guide is likely wrong (a tester, Nov 17). And the links
-                it named, Edit and Report, are long gone. */}
-            <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted sm:ml-auto">
-              Tap <span className="font-medium text-slate-600">{EDIT_LISTING_LABEL}</span> on any listing, or{' '}
-              <span className="font-medium text-slate-600">+ Add</span> for a new place. A person checks each one.
-            </p>
+            {/* Board D4b (tracker 115): one link, the same Tell us as the
+                header's. The line before it named Edit listing and "+ Add",
+                ways the footer didn't give. */}
+            <button
+              type="button"
+              onClick={requestTellUs}
+              className="mt-1.5 cursor-pointer text-sm font-semibold text-primary-dark hover:underline"
+            >
+              Tell us →
+            </button>
           </div>
         </div>
 
@@ -80,9 +82,6 @@ export default function SiteFooter({
             {' · '}
             <Link href={routes.privacy(communitySlug)} className="underline hover:text-slate-600">Privacy</Link>
           </p>
-          {settings.feedbackEnabled && (
-<FeedbackButton buttonLabel={settings.feedbackButtonLabel} />
-          )}
         </div>
       </div>
     </footer>

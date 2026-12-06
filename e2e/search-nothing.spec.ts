@@ -45,3 +45,18 @@ test('the map says it found nothing as it is typed, and in the list once searche
   await expect(nothing.first()).toContainText(`Nothing in the guide for “${NOTHING}”.`)
   await expect(page.getByText('No places to show').filter({ visible: true })).toHaveCount(0)
 })
+
+// Tracker 115, one path for every Add: the map's nothing-found card gets
+// the same Add as the home's, "Add a place" (S1), where the kind comes
+// first. It had none.
+test('the map’s nothing-found card adds the place, through Add a place', async ({ page }) => {
+  const community = await defaultCommunity(page)
+  await page.goto(`/${community}/map`)
+  await page.locator('main').first().waitFor({ state: 'visible' })
+  const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
+  await box.click()
+  await box.fill(NOTHING)
+  const nothing = page.getByTestId('ask-the-group').filter({ visible: true })
+  await nothing.getByRole('button', { name: `Add ${NOTHING}` }).click()
+  await expect(page.getByRole('dialog', { name: 'Add a place' })).toBeVisible()
+})

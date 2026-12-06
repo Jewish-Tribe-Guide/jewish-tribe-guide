@@ -149,8 +149,8 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
   )
 }
 
-/** The guide's own pages, under the categories: What changed, Feedback,
- *  About and Privacy, which a phone has nowhere else.
+/** The guide's own pages, under the categories: About and Privacy, which a
+ *  phone has nowhere else. No Feedback (tracker 115): Tell us takes it.
  *
  *  Each link a full finger's height (44px), padded beside its words so the
  *  gaps between them are tappable too (the user, Oct 15: "not much room to
@@ -159,11 +159,9 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
  *  doesn't crowd them once scrolled to the end; not so much that they float
  *  (the user, Oct 15: 64px was "way too far"). */
 export function BrowseFoot({ communitySlug }: { communitySlug: string }) {
-  const settings = useSiteSettings()
   return (
     <nav aria-label="About the guide" className="mt-8 border-t border-slate-200 pt-1 pb-2 text-[0.9375rem] font-bold text-primary">
       <div className="-mx-3 flex flex-wrap">
-        {settings.feedbackEnabled && <Link href={routes.feedback(communitySlug)} className={FOOT_LINK}>Feedback</Link>}
         <Link href={routes.about(communitySlug)} className={FOOT_LINK}>About</Link>
         <Link href={routes.privacy(communitySlug)} className={FOOT_LINK}>Privacy</Link>
       </div>

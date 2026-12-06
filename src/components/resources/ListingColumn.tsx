@@ -55,6 +55,10 @@ export default function ListingColumn({ item, category, color, place, found, upv
   useEffect(() => {
     if (phone) return
     const onKey = (e: KeyboardEvent) => {
+      // A dialog over the listing (Tell us about it, L2) has its own Escape;
+      // closing the listing under it too left the box standing over the
+      // list (tracker 115).
+      if ((e.target as Element | null)?.closest?.('[aria-modal="true"]')) return
       // While editing, Escape steps back one level (out of Request removal
       // into the edit, out of the edit to the listing), as Back does: the
       // editor's levels are entries (useEditorInAddress).

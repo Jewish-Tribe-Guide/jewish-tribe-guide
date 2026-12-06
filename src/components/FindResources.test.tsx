@@ -177,7 +177,7 @@ describe('FindResources — a real listing category', () => {
   })
 
   // Unlike edit/report, 'create' has no listing to resolve — UpdateListingsCard's
-  // Add/Edit/Report picker (ContributePicker) links straight to
+  // Add picker (ContributePicker, gone since tracker 115) linked straight to
   // `?form=create` with no `?item=`, expecting the create form to just be
   // there on arrival, the same way a deep-linked edit/report already is.
   // Desktop: a dialog over the still-mounted directory, same as Edit/Report

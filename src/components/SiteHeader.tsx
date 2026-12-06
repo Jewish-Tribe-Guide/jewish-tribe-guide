@@ -364,10 +364,15 @@ function HeaderAddButton() {
       type="button"
       onClick={requestTellUs}
       data-testid="header-add"
-      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md active:bg-primary-dark cursor-pointer whitespace-nowrap"
+      // The icon alone under 1100px: beside the nav and Set location, the
+      // words pushed a 660px window sideways and wrapped the site's name at
+      // 1024. The name stays "Tell us" either way.
+      aria-label="Tell us"
+      title="Tell us"
+      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-2.5 min-[1100px]:px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md active:bg-primary-dark cursor-pointer whitespace-nowrap"
     >
       <MessageIcon className="h-4 w-4 shrink-0" />
-      Tell us
+      <span className="hidden min-[1100px]:inline">Tell us</span>
     </button>
   )
 }

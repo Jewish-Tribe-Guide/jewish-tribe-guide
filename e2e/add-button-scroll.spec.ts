@@ -69,9 +69,9 @@ test('a computer keeps Tell us in the header while scrolling', { tag: '@desktop'
   await expect(add(page)).toBeVisible()
 })
 
-// The header's Add or update (D1b) beside the nav and Set location pushed a
+// The header's Tell us (D1) beside the nav and Set location pushed a
 // 660px-wide window sideways (744px of page) and wrapped the site's name
-// at 1024px. Under 1100px it's the + alone.
+// at 1024px. Under 1100px it’s the icon alone.
 test('a narrow computer’s header fits without scrolling sideways', { tag: '@desktop' }, async ({ page }) => {
   for (const width of [660, 1024]) {
     await page.setViewportSize({ width, height: 700 })
