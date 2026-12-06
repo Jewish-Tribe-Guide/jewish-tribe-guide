@@ -20,8 +20,8 @@ describe('a page’s icon', () => {
     expect(glyphKeyById('bakery', pages)).toBe('grocery')
     expect(glyphKeyById('__hospitals__', pages)).toBe('__hospitals__')
   })
-  it('is one of the fourteen line icons, never an emoji', () => {
-    expect(PAGE_ICONS).toHaveLength(14)
+  it('is one of the fifteen line icons, never an emoji', () => {
+    expect(PAGE_ICONS).toHaveLength(15)
     expect(isPageIcon('squares')).toBe(true)
     expect(isPageIcon('🍽️')).toBe(false)
   })

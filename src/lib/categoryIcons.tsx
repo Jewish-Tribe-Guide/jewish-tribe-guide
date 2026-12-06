@@ -86,6 +86,8 @@ const CATEGORY_ICON_MARKUP: Record<string, string> = {
   // blobby mark rather than a crisp, wiry star like the rest of this set.
   cemetery:
     '<path d="M3 22V11.5a9 9 0 0 1 18 0v10.5"/><path d="M3 22h18"/><path d="M12 8.8 L16.5 18 L7.5 18 Z" stroke-width="1.1"/><path d="M12 20.3 L7.5 11.1 L16.5 11.1 Z" stroke-width="1.1"/>',
+  // A page of dated things, Events (Dec 5).
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/>',
   // A page that picked the plain icon (board J3).
   squares: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   zmanim: '<path d="M12 2.5c1.6 2 2.2 3.6 2.2 5a2.2 2.2 0 1 1-4.4 0c0-1.4.6-3 2.2-5Z"/><path d="M9 21.5h6M12 9v12.5"/>',

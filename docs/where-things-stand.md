@@ -1061,7 +1061,7 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
-- **An event is its own listing, on an Events page an admin makes** (the
+- **An event is its own listing, on an Events page every community has** (the
   user, Dec 5: "an event is fundamentally its own thing", replacing the
   morning's "events hang off places"; canvas WW3cjAPRRGvNPHS5YoWHHE, boards
   N1–N8, approved "Yes, rebuild it"). Events is a category, hidden until an
@@ -1077,8 +1077,18 @@ old number can still be looked up. When an item is done, move it to
   BUILT Dec 5 on `claude/events` (no PR yet), replacing the first model
   (taken out in d4610ebf). Not yet: no reader proposes a new event (+ Add's
   paste and the newsletters read changes to listings, not new events), so
-  an event comes in through Add's form or the admin's Places; Philly has
-  no Events page until an admin makes one.
+  an event comes in through Add's form or the admin's Places.
+  **Comes with the site** (the user, Dec 5, "yeah exactly"): like Activity
+  or You, every community has it without making it, but it's an ordinary
+  page in code (`src/lib/eventsPage.ts`), edited like a category, and can
+  be a bottom tab like any page. It starts hidden; the admin turns it on.
+  New communities get it from `addMissingSiteScreens`; existing ones from
+  migration
+  [`20240101000133_events_page.sql`](../supabase/migrations/20240101000133_events_page.sql),
+  **not run anywhere yet**: dev, then live once `claude/events` is on
+  main (it skips a community that already has a page with a When field).
+  Its icon is a new line icon, Calendar. For later (the user, Dec 5): an
+  Events tab on the home page, a Right now line, an events watch.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),

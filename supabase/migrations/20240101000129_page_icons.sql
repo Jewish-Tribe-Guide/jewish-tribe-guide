@@ -13,6 +13,9 @@
 -- Safe to run twice. Only `category.icon` changes.
 -- ─────────────────────────────────────────────────────────────────────────────
 
+-- Dec 5: 'calendar' added to both lists (the Events page's icon), so running
+-- this again never resets it. Where it already ran, the change does nothing.
+
 update public.category
 set icon = case
   when place_kind = 'shuls' then 'synagogue'
@@ -23,11 +26,11 @@ set icon = case
   when place_kind = 'hospitals' then 'hospital'
   when place_kind = 'eruvs' then 'eruv'
   when id in ('restaurant', 'grocery', 'hotel', 'mikvah', 'synagogue', 'hospital', 'childcare', 'school',
-              'eruv', 'whatsapp', 'young-professional', 'cemetery', 'zmanim', 'squares') then id
+              'eruv', 'whatsapp', 'young-professional', 'cemetery', 'zmanim', 'calendar', 'squares') then id
   else 'squares'
 end
 where icon is null
    or icon not in ('restaurant', 'grocery', 'hotel', 'mikvah', 'synagogue', 'hospital', 'childcare', 'school',
-                   'eruv', 'whatsapp', 'young-professional', 'cemetery', 'zmanim', 'squares');
+                   'eruv', 'whatsapp', 'young-professional', 'cemetery', 'zmanim', 'calendar', 'squares');
 
 insert into public.migration_ran (name) values ('20240101000129_page_icons') on conflict (name) do nothing;

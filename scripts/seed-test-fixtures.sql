@@ -28,19 +28,21 @@ select
 from (select id from resource where community_id = 'philly' and status = 'approved' order by id limit 3) r;
 
 -- An Events page (boards N1–N8): a When and a Hosted by field, so its
--- listings are dated things, listed by day. Shown here so e2e can open it;
--- on a real community it starts hidden. Two to come and one gone by, from
+-- listings are dated things, listed by day. The page every community has
+-- (src/lib/eventsPage.ts, migration 133), shown here so e2e can open it; on
+-- a real community it starts hidden. Two to come and one gone by, from
 -- today, two hosted by a shul in the seed: events.spec.ts's "Events here"
 -- and "Hosted by" links, and the page narrowed to one host.
 insert into category (id, community_id, label, plural_label, icon, description, fields, sort_order, kind, has_address, has_phone, active, capabilities)
 values (
-  'events', 'philly', 'Event', 'Events', 'squares', '',
+  'events', 'philly', 'Event', 'Events', 'calendar', '',
   '[{"key":"when","type":"when","label":"When","renderAs":"row","required":true,"filterable":false,"showInHeader":true},
     {"key":"host","type":"host","label":"Hosted by","renderAs":"row","filterable":false},
     {"key":"d","type":"textarea","label":"About","renderAs":"row","filterable":false}]'::jsonb,
   95, 'listing', true, false, true,
   '{"add": true, "map": true, "edit": true, "report": true, "directorySearch": true}'::jsonb
-);
+)
+on conflict (community_id, id) do update set active = true, icon = excluded.icon, fields = excluded.fields;
 
 insert into resource (community_id, category, name, anchor_id, address, status, details, state)
 select 'philly', 'events', v.name, 'all', v.address, 'approved',
