@@ -151,10 +151,11 @@ old number can still be looked up. When an item is done, move it to
       asking to remove a place works too.
     - Feedback: on a phone, the "Feedback" link at the foot of the home's
       category list goes (the user, Dec 6: "fine without it for mobile").
-      The footer is computer-only (`SiteChrome.tsx`); whether its "Send a
-      note" stays, opening the same box, is open (the user: "could be
-      open to it"; my view: keep it as "Contact us"). Either way its "Tap
-      Edit listing on any listing, or + Add" line changes to Tell us.
+      The footer is computer-only (`SiteChrome.tsx`). Under "Know
+      something we don't?" it has one link, **Tell us →**, opening the
+      same box (board D4b, the user, Dec 6). The "Tap Edit listing on any
+      listing, or + Add" line goes (it named ways the footer didn't
+      give), and so does the bottom-right "Send a note" (FeedbackButton).
     - Today's "+" sheet ("Add or update") and "What kind of place is it?"
       go.
     - **One path for every Add** (the user, Dec 6: "the same path, not
