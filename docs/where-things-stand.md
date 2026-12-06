@@ -1095,7 +1095,11 @@ old number can still be looked up. When an item is done, move it to
   merged and deployed** (main's code can't read When or Hosted by, so
   the page would show broken in the live admin). It skips a community
   that already has a page with a When field.
-  Its icon is a new line icon, Calendar. For later (the user, Dec 5): an
+  Its icon is a new line icon, Calendar. **Add opens on the event form**
+  (the user, Dec 5, "yeah do that"): on a page with a When field, the
+  page's + skips Find the place (an event isn't on Google; Hosted by finds
+  where it's held), and the same-name warning looks only at events still
+  to come. For later (the user, Dec 5): an
   Events tab on the home page, a Right now line, an events watch.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the

@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
 import SiteAddButton, { showsSiteAdd } from './SiteAddButton'
 import { openSiteAdd } from '@/lib/addHere'
-import TellUsSheet, { addableCategories, readForEditor } from './TellUsSheet'
+import TellUsSheet, { addableCategories, lookalikesFor, readForEditor } from './TellUsSheet'
 import { track } from '@vercel/analytics'
 
 vi.mock('@/components/resources/useListingSubmit', async (original) => ({ ...(await original<object>()), TURNSTILE_ACTIVE: false }))
@@ -779,6 +779,49 @@ describe('Saw something? Tell us', () => {
       expect(one({ values: {} })).toBeNull()
       expect(readForEditor([{ ...base }, { ...base }] as never)).toBeNull()
       expect(readForEditor([{ kind: 'items', listingId: 'pb' }] as never)).toBeNull()
+    })
+  })
+
+  // Dec 5: a page of dated things (Events) opens Add on its own form. An
+  // event isn't on Google, and Hosted by finds where it's held.
+  describe('Add on a page of dated things', () => {
+    const events = makeCategory({
+      id: 'events',
+      label: 'Event',
+      pluralLabel: 'Events',
+      detailFields: [
+        { key: 'when', label: 'When', type: 'when', required: true },
+        { key: 'host', label: 'Hosted by', type: 'host' },
+      ],
+    })
+    const party = makeListing({ id: 'e1', name: 'Chanukah party', category: 'events', when: { date: '2026-12-14' } })
+    const purim = makeListing({ id: 'e2', name: 'Purim seudah', category: 'events', when: { date: '2026-03-03' } })
+    beforeEach(() => {
+      respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [party, purim] } : { ok: true })
+    })
+
+    it('opens on the page’s form, named for what it was searched for, with no Find the place', async () => {
+      vi.mocked(track).mockClear()
+      renderWithProviders(<TellUsSheet isOpen onClose={() => {}} addFirst category={events} query="Chanukah party" />, { community: { slug: 'philly' }, content: { categories: [events] } })
+      expect(screen.getByRole('dialog', { name: 'Add to Events' })).toBeInTheDocument()
+      expect(screen.queryByPlaceholderText('Search by name or address…')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
+      // One coming up with the same name is pointed out.
+      expect(await screen.findByText('Chanukah party is already in the guide.')).toBeInTheDocument()
+      const counts = vi.mocked(track).mock.calls.filter(([e]) => String(e).startsWith('add_'))
+      expect(counts).toEqual([
+        ['add_opened', { from: 'category', searched: true }],
+        ['add_way', { way: 'by_hand' }],
+      ])
+    })
+
+    it('takes only events still to come for one already there', () => {
+      expect(lookalikesFor(events, [party, purim], '2026-12-05').map((l) => l.id)).toEqual(['e1'])
+      expect(lookalikesFor(events, [party, purim], '2026-12-15').map((l) => l.id)).toEqual([])
+      // Any other page: all of its listings.
+      const food = makeCategory({ id: 'restaurant', label: 'Food' })
+      const bagels = makeListing({ id: 'pb', name: 'Philly Bagels', category: 'restaurant' })
+      expect(lookalikesFor(food, [bagels, party], '2026-12-05').map((l) => l.id)).toEqual(['pb'])
     })
   })
 

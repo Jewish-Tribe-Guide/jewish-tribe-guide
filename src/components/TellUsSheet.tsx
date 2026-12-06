@@ -8,7 +8,9 @@ import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
 import { useCategories } from '@/lib/useCategories'
-import { useCommunitySlug } from '@/lib/communityContext'
+import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
+import { comingUp, whenFieldOf } from '@/lib/whenField'
+import { dayInTimezone } from '@/lib/isoDay'
 import { withCommunity } from '@/lib/useCommunityData'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { routes } from '@/lib/routes'
@@ -122,6 +124,7 @@ export default function TellUsSheet({
   heading,
   kind,
   findFirst = false,
+  addFirst = false,
   query,
 }: {
   isOpen: boolean
@@ -146,6 +149,10 @@ export default function TellUsSheet({
   /** Add's one way in (Nov 27, board R3b): opens on Find the place, the AI
    *  box a row on it. */
   findFirst?: boolean
+  /** Add on a page of dated things (an Events page, Dec 5): opens on the
+   *  page's own form. An event isn't on Google, and Hosted by finds the
+   *  place it's at inside the form. */
+  addFirst?: boolean
   /** Already searched for on Find the place: what was typed in a search
    *  that found nothing (boards R1, R2). */
   query?: string
@@ -185,7 +192,7 @@ export default function TellUsSheet({
     if (steps() > 0) void moveBackTo(router, steps, () => withoutSteps(window.location.pathname, window.location.search, ['box']))
   }, [isOpen, router])
   // Named for what it does (Oct 10): "Tell us about…" read like feedback.
-  const title = stepTitle ?? heading ?? (findFirst ? FIND_TITLE : null) ?? (about ? (kind === 'menu' ? 'Add their menu' : `Update ${about.name}`) : 'Add or update a place')
+  const title = stepTitle ?? heading ?? (findFirst ? FIND_TITLE : null) ?? (addFirst && category ? addTitle(category) : null) ?? (about ? (kind === 'menu' ? 'Add their menu' : `Update ${about.name}`) : 'Add or update a place')
   const onBack = hasBack ? () => back.current() : undefined
   const body = (
     <TellUsBody
@@ -198,6 +205,7 @@ export default function TellUsSheet({
       yourselfLabel={yourselfLabel}
       kind={kind}
       findFirst={findFirst}
+      addFirst={addFirst && !!category}
       query={query}
       onClose={onClose}
       onTitle={setStepTitle}
@@ -225,6 +233,15 @@ export { addableCategories }
 // read badly, and "Add to Food", "Add to Synagogues", "Add to WhatsApp
 // Groups" read well for every category, a place or not.
 const addTitle = (c: CategoryConfig) => `Add to ${c.pluralLabel || c.label}`
+// What a new listing on this page might already be: the page's listings,
+// and on a page of dated things only those still to come, so last year's
+// "Chanukah party" isn't taken for this year's (Dec 5).
+export function lookalikesFor(category: CategoryConfig, listings: DirectoryResource[], today: string | null): DirectoryResource[] {
+  const mine = listings.filter((l) => l.category === category.id)
+  const whenKey = whenFieldOf(category)
+  if (!whenKey || !today) return mine
+  return mine.filter((l) => comingUp((l as Record<string, unknown>)[whenKey], today))
+}
 // A page of areas (a Map field and no addresses: the Eruv page): what it
 // lists isn't on Google, so its own Add goes straight to the form, with no
 // Find the place.
@@ -314,6 +331,7 @@ export function TellUsBody({
   onBack,
   backFromStart,
   findFirst = false,
+  addFirst = false,
   query,
 }: {
   about?: { id: string; name: string }
@@ -333,18 +351,22 @@ export function TellUsBody({
   open?: boolean
   /** Opens on Find the place, the AI box one row on it (board R3b). */
   findFirst?: boolean
+  /** Opens on the page's own form (TellUsSheet's addFirst). */
+  addFirst?: boolean
   /** What Find the place starts searching for. */
   query?: string
 }) {
   const community = useCommunitySlug()
   const categories = useCategories()
-  const root: Step = findFirst ? 'find' : 'write'
+  const root: Step = findFirst ? 'find' : addFirst && pageCategory ? 'add' : 'write'
   const [step, setStepOnly] = useState<Step>(root)
   // Filling it in yourself: the listing found, or the place to add, and
   // where Back goes from there.
   const [listings, setListings] = useState<DirectoryResource[] | null>(null)
   const [editing, setEditing] = useState<DirectoryResource | null>(null)
-  const [adding, setAdding] = useState<{ category: CategoryConfig; place?: PlaceSelectResult; address?: string; coords?: { lat: number; lng: number } | null; name?: string; guessed?: boolean } | null>(null)
+  const [adding, setAdding] = useState<{ category: CategoryConfig; place?: PlaceSelectResult; address?: string; coords?: { lat: number; lng: number } | null; name?: string; guessed?: boolean } | null>(
+    root === 'add' && pageCategory ? { category: pageCategory, name: query || undefined } : null,
+  )
   const [findFrom, setFindFrom] = useState<Step>(root)
   const setStep = (next: Step, title: string | null = null) => {
     setStepOnly(next)
@@ -354,20 +376,26 @@ export function TellUsBody({
   // Counting Add (lib/addCounting.ts): once per open, then each way taken,
   // and the send. Only the Add box (opened on Find the place).
   const way = useRef<AddWay | null>(null)
+  const counting = findFirst || root === 'add'
   const takeWay = (next: AddWay) => {
-    if (!findFirst || way.current === next) return
+    if (!counting || way.current === next) return
     way.current = next
     countAddWay(next)
   }
   const counted = useRef(false)
   const countOpen = useEffectEvent(() => countAddOpened(pageCategory ? 'category' : 'site', !!query))
   useEffect(() => {
-    if (!findFirst || !open || counted.current) return
+    if (!counting || !open || counted.current) return
     counted.current = true
     countOpen()
-  }, [findFirst, open])
+    // Opened on the form, it's filled in by hand.
+    if (root === 'add') {
+      way.current = 'by_hand'
+      countAddWay('by_hand')
+    }
+  }, [counting, open, root])
   const sentByWay = () => {
-    if (findFirst && way.current) countAddSent(way.current)
+    if (counting && way.current) countAddSent(way.current)
   }
   // `back`: returning to the search from what was found, keeping where the
   // search itself goes back to.
@@ -382,8 +410,13 @@ export function TellUsBody({
     setStep('find', findFirst ? FIND_TITLE : 'Find the place')
     void loadListings()
   }
+  // The day the listings were loaded, in the community's own timezone: an
+  // event gone by isn't one being added again.
+  const timezone = useCommunityTimezone()
+  const [today, setToday] = useState<string | null>(null)
   const loadListings = async (): Promise<DirectoryResource[]> => {
     if (listings) return listings
+    setToday(dayInTimezone(timezone, Date.now()))
     const all = await fetch(withCommunity('/api/resources', community))
       .then((r) => r.json())
       .then((j: { resources?: DirectoryResource[] }) => j.resources ?? [])
@@ -394,8 +427,8 @@ export function TellUsBody({
   // Find the place marks the guide's own places as soon as it opens.
   const loadOnOpen = useEffectEvent(() => void loadListings())
   useEffect(() => {
-    if (findFirst) loadOnOpen()
-  }, [findFirst])
+    if (findFirst || root === 'add') loadOnOpen()
+  }, [findFirst, root])
   // "Change something else about Trader Joe's": the listing's own editor.
   const openEdit = async (id: string) => {
     const l = (await loadListings()).find((x) => x.id === id)
@@ -460,6 +493,8 @@ export function TellUsBody({
   const resultPath = [...writePath, 'result']
   const findPath = (): string[] => (findFrom === 'result' ? [...resultPath, 'find'] : findFirst ? [] : ['find'])
   const pathOf = (s: Step): string[] | null => {
+    // Opened on the form, it is the box's first step and its only one.
+    if (root === 'add') return s === 'add' && adding ? [] : null
     if (s === 'write') return writePath
     if (s === 'result') return reading ? resultPath : null
     if (s === 'sent') return ['sent']
@@ -769,7 +804,7 @@ export function TellUsBody({
       result: () => setStep('write', titleOf('write')),
       find: findFrom === root ? (findFirst ? (backFromStart ?? null) : () => setStep(root)) : () => setStep(findFrom, titleOf(findFrom)),
       kind: () => openFind(true),
-      add: editorStep ? editorStep.back : ofAreas(adding?.category) && ofAreas(pageCategory) ? () => setStep('write') : () => openFind(true),
+      add: editorStep ? editorStep.back : root === 'add' ? (backFromStart ?? null) : ofAreas(adding?.category) && ofAreas(pageCategory) ? () => setStep('write') : () => openFind(true),
       edit: editorStep ? editorStep.back : () => (editFrom === 'result' ? setStep('result') : editFrom === 'read' ? setStep('write', titleOf('write')) : openFind(true)),
     }
     onBack(go[step])
@@ -1188,7 +1223,7 @@ export function TellUsBody({
           address={adding.address}
           coords={adding.coords}
           values={aiPlace?.values ?? (adding.name ? { name: adding.name } : undefined)}
-          existing={(listings ?? []).filter((l) => l.category === adding.category.id)}
+          existing={lookalikesFor(adding.category, listings ?? [], today)}
           onClose={onClose}
           onStep={setEditorStep}
           reopen={editorAsk}

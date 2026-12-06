@@ -184,6 +184,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const timezone = useCommunityTimezone()
   const today = clock === null ? null : dayInTimezone(timezone, clock)
   const whenKey = whenFieldOf(category)
+  const dated = whenKey !== null
   // `?host=<id>`: what one place hosts, from its listing's "Events here".
   const hostKeys = hostFieldsOf(category)
   const hostId = hostKeys.length > 0 ? (initialFilters?.host ?? null) : null
@@ -1126,7 +1127,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             category={category}
             // A page of areas has nothing on Google to find: its + opens on
             // the box, whose Fill it in yourself goes straight to the form.
-            findFirst={!openItem && findQuery !== null && !areas}
+            findFirst={!openItem && findQuery !== null && !areas && !dated}
+            // A page of dated things (Events) opens on its own form: an
+            // event isn't on Google, and Hosted by finds where it's held.
+            addFirst={!openItem && findQuery !== null && dated}
             query={findQuery ?? undefined}
             placeholder={tellUsPlaceholder({ times: minyanimViewOn || (!!openItem && tellTimes), menu: !!openItem && tellMenu, about: openItem ?? undefined })}
             heading={openItem && tellTimes ? `Update ${openItem.name}’s times` : undefined}
