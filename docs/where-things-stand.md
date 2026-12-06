@@ -1108,7 +1108,16 @@ old number can still be looked up. When an item is done, move it to
   for now"). Sources won't only be shuls: the user expects to add
   non-shul ones later (schools, organisations), so a source is any
   listing with an events calendar, keyed off a field type, never a
-  category. Still open: newsletters; boards not drawn.
+  category. **BUILT Dec 6** on `claude/events` (no PR yet), as boards
+  V2d–V6 (canvas WW3cjAPRRGvNPHS5YoWHHE): the Events job's page lists
+  its sources (the watch's own, named by their page, Edit renames), "+ Add
+  a source" asks for the address and says how many events are coming up;
+  To do files a new event, one that may already be listed (Same event /
+  It's a different one), a time that moved (the shared change screen,
+  not V5's own buttons) and one gone from its calendar. Read by code
+  only; runs only while the Events page is on; host found by website,
+  and its address is the event's. Google skips pages with a When field.
+  Still open: newsletters.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),

@@ -37,6 +37,11 @@ describe('isCategorySyncEligible', () => {
   it('is never eligible when hasAddress is false — no address means nothing for Google to match', () => {
     expect(isCategorySyncEligible({ hasAddress: false })).toBe(false)
   })
+
+  it('is never eligible for a page of dated things: an event isn’t on Google (Dec 6)', () => {
+    expect(isCategorySyncEligible({ hasAddress: true, detailFields: [{ type: 'when' }, { type: 'host' }] })).toBe(false)
+    expect(isCategorySyncEligible({ hasAddress: true, detailFields: [{ type: 'hours' }] })).toBe(true)
+  })
 })
 
 describe('areasPageOf (board F8)', () => {

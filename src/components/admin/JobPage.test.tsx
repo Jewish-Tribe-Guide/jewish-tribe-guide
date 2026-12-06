@@ -223,3 +223,23 @@ describe('a watch’s page lists no pages (Dec 1, J2 taken off)', () => {
     expect(screen.queryByRole('region', { name: 'On these pages' })).toBeNull()
   })
 })
+
+describe('the Events job (board V2d)', () => {
+  it('its Watching line catches up once a source is read, without a reload (Dec 6)', async () => {
+    let read = false
+    const source = { id: 's1', url: 'https://bzbi.org/events', label: 'BZBI', active: true, lastRunAt: lastNight, lastError: null, read: 'calendar' }
+    vi.mocked(fetchJson).mockImplementation(async (url, init) => {
+      if (init?.method === 'POST') {
+        read = true
+        return { ok: true }
+      }
+      if (String(url).includes('/api/admin/watches/events')) return { sources: [source] }
+      if (String(url).includes('/api/admin/watches/runs')) return { available: true, kinds: [view({ id: 'events', lastAt: read ? lastNight : null, tracked: [] })], off: [] }
+      throw new Error('down')
+    })
+    show('events')
+    expect(await screen.findByTestId('watching-state')).toHaveTextContent('Runs when a source is added')
+    await userEvent.click(await screen.findByRole('button', { name: /Read .*BZBI/ }))
+    await vi.waitFor(() => expect(screen.queryByTestId('watching-state')).toBeNull())
+  })
+})

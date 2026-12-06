@@ -21,7 +21,7 @@
 
 import { senderAddress } from './newsletter'
 
-export type WatchPurpose = 'eruv' | 'times' | 'hours' | 'kosher' | 'menu' | 'hospital' | 'other'
+export type WatchPurpose = 'eruv' | 'times' | 'hours' | 'kosher' | 'menu' | 'hospital' | 'events' | 'other'
 
 /** What a listing's page can be read for (listingPageWatch.ts pageReadsFor). */
 export type ListingReads = 'times' | 'hours' | null
@@ -47,6 +47,8 @@ export const WATCH_PURPOSES: readonly PurposeInfo[] = [
   { key: 'menu', label: 'Menu', addable: false, place: 'listing', source: 'page' },
   // Matched to Refuah on their own; a page is given on the Hospitals page (Oct 21).
   { key: 'hospital', label: 'Hospital contacts', addable: false, place: 'listing', source: 'page' },
+  // Sources of the community's events, the watch's own (Dec 6): not a place's.
+  { key: 'events', label: 'Events', addable: false, place: null, source: 'page' },
   { key: 'other', label: 'Anything else', addable: true, place: null, source: 'page' },
 ]
 

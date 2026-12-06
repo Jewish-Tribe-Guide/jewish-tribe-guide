@@ -47,6 +47,7 @@ export const JOB_NAME: Record<NightKindId, string> = {
   menus: 'Menus',
   other: 'Other pages',
   links: 'Links',
+  events: 'Events',
 }
 
 const norm = (s: string) => s.trim().toLowerCase()

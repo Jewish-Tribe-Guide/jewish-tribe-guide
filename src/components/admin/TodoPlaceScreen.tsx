@@ -22,6 +22,9 @@ import TodoNewPlace from './TodoNewPlace'
 import TodoReading from './TodoReading'
 import PlaceFrame, { CloseButton, PlaceButtons, PlaceCard, type PlaceButton, type PlacePosition } from './PlaceFrame'
 import type { Jobs } from './useWatchJobs'
+import type { EnrichedSubmission } from '@/types'
+import { eventOf, eventSubline } from '@/lib/eventsTodo'
+import { readHost, whenFieldOf, hostFieldsOf, whenText } from '@/lib/whenField'
 
 // A place opened from To do (the "one tap per place" boards, approved
 // Nov 2): everything waiting there behind switches at the top, opened on
@@ -105,6 +108,9 @@ export default function TodoPlaceScreen({
       const categoryId = (s.payload as Partial<ResourceSubmission>).category ?? s.current?.category
       const category = categoryId ? categoriesById.get(categoryId) : undefined
       const reviewable = s.target_type === 'listing' && s.operation !== 'delete'
+      if (s.operation === 'delete' && s.current && eventOf(s)) {
+        return <TodoEventGone key={t.id} submission={s} category={category} name={place.name} position={position} switches={switches} busy={busyId === s.id} error={error} moderate={moderate} />
+      }
       if (reviewable && s.operation === 'update' && category && s.current) {
         return (
           <TodoChange
@@ -186,6 +192,59 @@ export default function TodoPlaceScreen({
           </div>
         ))}
     </div>
+  )
+}
+
+/** A listed event that left its calendar (V6): when, where and who hosts
+ *  it, as listed; "Take it off" or "Keep it". */
+function TodoEventGone({
+  submission: s,
+  category,
+  name,
+  position,
+  switches,
+  busy,
+  error,
+  moderate,
+}: {
+  submission: EnrichedSubmission
+  category: CategoryConfig | undefined
+  name: string
+  position: PlacePosition
+  switches: ReactNode
+  busy: boolean
+  error: string | null
+  moderate: Moderate
+}) {
+  const community = useCommunitySlug()
+  const details = (s.current?.details ?? {}) as Record<string, unknown>
+  const whenKey = category ? whenFieldOf(category) : null
+  const host = category ? hostFieldsOf(category).map((k) => readHost(details[k])).find(Boolean) : null
+  const where = s.current?.address
+  const buttons: PlaceButton[] = [
+    { label: 'Take it off', busy: busy && 'Saving…', disabled: busy, onClick: () => void moderate(s.id, 'approved') },
+    { label: 'Keep it', disabled: busy, onClick: () => void moderate(s.id, 'rejected', 'Still on the guide') },
+  ]
+  return (
+    <PlaceFrame name={name} subline={eventSubline(s, category)} position={position} switches={switches} error={error} foot={<PlaceButtons buttons={buttons} />}>
+      {whenKey && details[whenKey] != null && (
+        <PlaceCard title="When">
+          <p className="m-0 text-[0.9375rem] text-slate-900">{whenText(details[whenKey])}</p>
+        </PlaceCard>
+      )}
+      {where && (
+        <PlaceCard title="Where">
+          <p className="m-0 text-[0.9375rem] text-slate-900">{where}</p>
+        </PlaceCard>
+      )}
+      {host && (
+        <PlaceCard title="Hosted by">
+          <Link href={`${adminBase(community)}/watches/${placePath(host.id, 'todo')}`} className="text-[0.9375rem] font-semibold text-primary">
+            {host.name}
+          </Link>
+        </PlaceCard>
+      )}
+    </PlaceFrame>
   )
 }
 

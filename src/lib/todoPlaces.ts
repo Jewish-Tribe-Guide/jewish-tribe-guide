@@ -3,6 +3,7 @@ import type { CategoryConfig } from './categories'
 import { GOOGLE_SUBMITTER_NAME } from './activity'
 import { reviewParts } from './reviewParts'
 import { submissionSource } from './submissionSource'
+import { eventThing } from './eventsTodo'
 import { changeWhat, isNewPlace, submissionName, type TodoResponse, type TodoUnmatched } from './todo'
 import type { TodoNotRead, TodoWaiting } from '@/components/admin/todoWaiting'
 
@@ -45,6 +46,8 @@ const ORDER: TodoFilter[] = ['changes', 'new', 'broken', 'feedback']
 function submissionThings(s: EnrichedSubmission, category: CategoryConfig | undefined): TodoThing[] {
   const one = (label: string, filter: TodoFilter): TodoThing[] => [{ kind: 'submission', id: s.id, label, filter, submission: s }]
   if (s.target_type === 'category') return one('New category', 'changes')
+  const event = eventThing(s, category)
+  if (event) return one(event.label, event.filter)
   if (isNewPlace(s)) return one('New place', 'new')
   if (s.operation === 'delete') {
     const source = submissionSource(s)

@@ -53,6 +53,7 @@ export const NIGHT_KINDS: readonly NightKind[] = [
   { id: 'hours', name: 'Mikvah hours', job: 'watches', about: 'Reads each mikvah’s page of hours.' },
   { id: 'sites', name: 'Phone, email and hours', job: 'watches', about: 'Reads a place’s own website when Google doesn’t have them.' },
   { id: 'menus', name: 'Menus', job: 'watches', about: 'Reads each food place’s menu when it changes, and a few never read each night.' },
+  { id: 'events', name: 'Events', job: 'watches', about: 'Reads each calendar and events page for what’s coming up.', unit: 'sources' },
   { id: 'other', name: 'Other pages', job: 'watches', about: 'Pages added by hand. What they find goes to the moderation queue.' },
   { id: 'links', name: 'Links', job: 'check-links', about: 'Opens every link a listing shows that nothing else reads, every Sunday morning.' },
 ]
@@ -72,7 +73,7 @@ export function nightKindOf(w: KindWatch, readsOf?: ReadsOf, siteGap?: SiteGap):
   if (isEruvWebsiteWatch(w)) return 'eruvs'
   if (isListingPageWatch(w) && w.resourceId && siteGap?.(w.resourceId) != null) return 'sites'
   const group = watchGroupOf(w as Watch, readsOf)
-  return group === 'kosher' ? 'kosher' : group === 'hospital' ? 'hospitals' : group === 'menu' ? 'menus' : group === 'times' ? 'times' : group === 'hours' ? 'hours' : 'other'
+  return group === 'kosher' ? 'kosher' : group === 'events' ? 'events' : group === 'hospital' ? 'hospitals' : group === 'menu' ? 'menus' : group === 'times' ? 'times' : group === 'hours' ? 'hours' : 'other'
 }
 
 function add(kinds: RunKinds, community: string, kind: NightKindId, read: boolean, validated: readonly Validated[] = []) {
@@ -270,7 +271,7 @@ function trackedWatches(kind: NightKind, watches: readonly Watch[], unread: read
   const places = new Map<string, { name: string; pages: number; best: ReturnType<typeof watchStatus>; page: string; watch?: ListSwitch }>()
   for (const w of watches) {
     // A kosher list stopped is still one of its lists, said so.
-    const list = kind.id === 'kosher' && !w.resourceId
+    const list = (kind.id === 'kosher' || kind.id === 'events') && !w.resourceId
     if ((!w.active && !list) || nightKindOf(w, listings?.readsOf, listings?.siteGap) !== kind.id) continue
     const place = w.resourceId ? neverRead.get(w.resourceId) : undefined
     const status = place ? { status: 'Menu never read', bad: true, at: 0 } : w.active ? watchStatus(w) : { status: 'Stopped', bad: false, at: 0 }

@@ -161,8 +161,8 @@ describe('last night, a line per kind', () => {
 
   it('every kind, in order, with its run’s time', () => {
     const views = nightKinds('philly', runs, [], google, NOW)
-    expect(views.map((v) => v.name)).toEqual(['Google', 'Kosher certification', 'Hospitals', 'Eruvs', 'Minyan times', 'Shul emails', 'Mikvah hours', 'Menus'])
-    expect(views.map((v) => v.when)).toEqual(['2:00 AM', '3:00 AM', '3:00 AM', '3:00 AM', '3:00 AM', null, '3:00 AM', '3:00 AM'])
+    expect(views.map((v) => v.name)).toEqual(['Google', 'Kosher certification', 'Hospitals', 'Eruvs', 'Minyan times', 'Shul emails', 'Mikvah hours', 'Menus', 'Events'])
+    expect(views.map((v) => v.when)).toEqual(['2:00 AM', '3:00 AM', '3:00 AM', '3:00 AM', '3:00 AM', null, '3:00 AM', '3:00 AM', '3:00 AM'])
   })
 
   // EruvJob6.

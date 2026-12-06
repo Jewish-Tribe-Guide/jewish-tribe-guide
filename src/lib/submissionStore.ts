@@ -253,6 +253,9 @@ export async function submitListingDelete(
   targetId: string,
   note: string | null,
   submittedBy: { name?: string; email?: string } | null,
+  /** What a watch adds to say where it came from (`source`, and its own
+   *  keys, as the events watch's `event`). */
+  extra: Record<string, unknown> = {},
 ): Promise<SubmissionRow> {
   const { data: existing } = await getAdminClient()
     .from('resource')
@@ -266,7 +269,7 @@ export async function submitListingDelete(
     operation: 'delete',
     target_type: 'listing',
     target_id: targetId,
-    payload: existing ? { name: existing.name, category: existing.category } : {},
+    payload: { ...extra, ...(existing ? { name: existing.name, category: existing.category } : {}) },
     note,
     submitted_by: submittedBy,
   })

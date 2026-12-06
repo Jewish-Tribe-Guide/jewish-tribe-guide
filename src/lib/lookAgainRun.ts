@@ -4,7 +4,6 @@ import { withinOrLate } from './lateWork'
 import { dayNumber, inTurn } from './inTurn'
 import { listCategoriesUncached } from './categoryStore'
 import { approvedIn, listResourcesForAdmin } from './resourceStore'
-import { isCategorySyncEligible } from './categories'
 import { listEruvimForAdmin } from './eruvStore'
 import { findEruvStatusPages } from './eruvFind'
 import { listMenuReadings } from './menuReadingStore'
@@ -37,7 +36,9 @@ export async function loadLookAgain(community: string, now = Date.now()): Promis
   const failed = readings.filter((r) => r.status === 'failed')
   const live = places.filter((p) => p.status === 'approved')
   const nameOf = new Map(live.map((r) => [r.id, r.name]))
-  const leftOut = approvedIn(places, categories.filter((c) => !isCategorySyncEligible(c)))
+  // Groups, not places: an event isn't checked on Google either, but it
+  // isn't one of these (Dec 6).
+  const leftOut = approvedIn(places, categories.filter((c) => c.hasAddress === false))
     .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
     .map((r) => r.name)
   const off = jobsOff(watches)

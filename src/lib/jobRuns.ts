@@ -93,7 +93,7 @@ export function nextRunAt(job: Pick<NightlyJob, 'cron'>, now: number): number {
 }
 
 /** The kinds of source the tab gives a line each (nightKinds.ts). */
-export type NightKindId = 'google' | 'kosher' | 'hospitals' | 'eruvs' | 'times' | 'newsletters' | 'hours' | 'sites' | 'menus' | 'other' | 'links'
+export type NightKindId = 'google' | 'kosher' | 'hospitals' | 'eruvs' | 'times' | 'newsletters' | 'hours' | 'sites' | 'menus' | 'other' | 'links' | 'events'
 
 /** How many of a kind's sources a run had, and how many it read.
  *  `validated`: the listings it found just as their source has them

@@ -1,0 +1,365 @@
+import { embeddedEntries, isServiceTitle, type CalendarEntry } from './calendarFeed'
+import { addDays } from './isoDay'
+import { readWhen, type When } from './whenField'
+
+// ── The events watch's reading, by code (Dec 6, boards V2–V6) ──────────────
+// An events source is a page: a calendar (an iCal feed it is or links to, or
+// an event list in its scripts, calendarFeed.ts) or an events page (the
+// schema.org Event data most event plugins put in it). Its entries are
+// read here, never by the AI, and kept only when they are community events
+// coming up: services and minyanim, anything every week (weekly classes
+// included) and members-only events are left out. Each one left becomes a
+// new event waiting in To do; a listed event that moved comes back as a
+// change to its When, and one that left the calendar as a removal.
+//
+// Pure: eventsRun.ts fetches and files.
+
+/** How far ahead an event is read. */
+export const EVENTS_AHEAD_DAYS = 60
+
+export type EventsKind = 'calendar' | 'events page'
+
+/** A source's name, from its page: the site's own name where it gives one
+ *  (og:site_name), else the longest part of its title that isn't "Events"
+ *  or "Calendar". The admin can change it (Edit). */
+export function pageTitle(html: string, url: string): string {
+  const meta = /<meta[^>]+property=["']og:site_name["'][^>]*>/i.exec(html)?.[0]
+  const site = meta && /content=["']([^"']+)["']/i.exec(meta)?.[1]
+  if (site?.trim()) return clean(site)
+  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]
+  const parts = (title ? clean(title) : '')
+    .split(/\s+[|–—-]\s+|\s*[|–—]\s*/)
+    .map((p) => p.trim())
+    .filter((p) => p && !/^(?:upcoming\s+)?(?:events?|calendar|home|welcome)$/i.test(p))
+  const best = parts.sort((a, b) => b.length - a.length)[0]
+  if (best) return best
+  // A page with no title still names its site on its feed links: "BZBI »
+  // Feed" (bzbi.org/events, Dec 6).
+  for (const link of html.match(/<link[^>]+rel=["']alternate["'][^>]*>/gi) ?? []) {
+    const named = /title=["']([^"']+?)\s*(?:&raquo;|»|[|–—-])\s*[^"']*["']/i.exec(link)?.[1]
+    if (named?.trim()) return clean(named)
+  }
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+const clean = (s: string) =>
+  s
+    .replace(/&amp;/g, '&')
+    .replace(/&#0?39;|&apos;|&#8217;|&rsquo;/g, '’')
+    .replace(/&quot;/g, '"')
+    .replace(/&#8211;|&ndash;/g, '–')
+    .replace(/&#8212;|&mdash;/g, '—')
+    .replace(/&nbsp;|&#160;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** A source's events, as schema.org Event data in its page (JSON-LD), the
+ *  way The Events Calendar and most event plugins publish them. */
+export function jsonLdEvents(html: string, timezone: string): CalendarEntry[] {
+  const out: CalendarEntry[] = []
+  for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let data: unknown
+    try {
+      data = JSON.parse(m[1].trim())
+    } catch {
+      continue
+    }
+    for (const o of flatten(data)) {
+      const type = o['@type']
+      const isEvent = (t: unknown) => typeof t === 'string' && /Event$/.test(t)
+      if (!(Array.isArray(type) ? type.some(isEvent) : isEvent(type))) continue
+      const name = typeof o.name === 'string' ? clean(o.name) : ''
+      const start = typeof o.startDate === 'string' ? at(o.startDate, timezone) : null
+      if (!name || !start) continue
+      if (typeof o.eventStatus === 'string' && /Cancelled/i.test(o.eventStatus)) continue
+      const end = typeof o.endDate === 'string' ? at(o.endDate, timezone) : null
+      const entry: CalendarEntry = { date: start.date, time: start.time, title: name }
+      if (end && end.date === start.date && end.time && end.time !== start.time) entry.end = end.time
+      if (typeof o.url === 'string' && /^https?:/i.test(o.url)) entry.url = o.url
+      out.push(entry)
+    }
+  }
+  return out
+}
+
+function flatten(v: unknown): Record<string, unknown>[] {
+  if (Array.isArray(v)) return v.flatMap(flatten)
+  if (!v || typeof v !== 'object') return []
+  const o = v as Record<string, unknown>
+  return [o, ...(o['@graph'] ? flatten(o['@graph']) : [])]
+}
+
+/** "2026-12-09T19:30:00-05:00" as the date and time where the community
+ *  is; "2026-12-09" as an all-day date. */
+function at(iso: string, timezone: string): { date: string; time: string | null } | null {
+  const day = /^(\d{4}-\d{2}-\d{2})$/.exec(iso.trim())
+  if (day) return { date: day[1], time: null }
+  // A time with no zone is the community's own.
+  const local = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(iso.trim())
+  if (local) return { date: local[1], time: clock(Number(local[2]), Number(local[3])) }
+  const ms = Date.parse(iso)
+  if (Number.isNaN(ms)) return null
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(ms))
+      .map((p) => [p.type, p.value]),
+  )
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: clock(Number(parts.hour), Number(parts.minute)) }
+}
+
+function clock(h: number, m: number): string {
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
+}
+
+/** The page's own events, without its feeds: an event list in its scripts
+ *  (a calendar) or Event data (an events page). Null for neither. */
+export function pageEvents(html: string, timezone: string): { kind: EventsKind; entries: CalendarEntry[] } | null {
+  const embedded = embeddedEntries(html, timezone)
+  if (embedded.length) return { kind: 'calendar', entries: embedded }
+  const ld = jsonLdEvents(html, timezone)
+  if (ld.length) return { kind: 'events page', entries: ld }
+  return null
+}
+
+const MEMBERS_ONLY = /\b(?:members?[\s-]+only|for (?:our )?members|board (?:of directors )?meeting|committee meeting|staff meeting)\b/i
+
+/** Whether an entry is a community event the watch keeps: not a service or
+ *  a minyan, and not for members only. */
+export function isCommunityEvent(title: string): boolean {
+  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title)
+}
+
+/** A title as compared: lower case, letters and digits. */
+export const titleKey = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** The events worth a look, from `today` for EVENTS_AHEAD_DAYS days, in
+ *  date order, each once: no services, nothing members-only, and nothing
+ *  that comes every week (the user, Dec 6: "Let's not count weekly classes
+ *  for now"): a title on two dates a week apart is a weekly thing, and
+ *  every date of it is left out. */
+export function eventsToKeep(entries: readonly CalendarEntry[], today: string, days = EVENTS_AHEAD_DAYS): CalendarEntry[] {
+  const last = addDays(today, days)
+  const seen = new Set<string>()
+  const ahead = entries.filter((e) => {
+    if (e.date < today || e.date > last || !e.title.trim()) return false
+    const key = `${titleKey(e.title)}|${e.date}|${e.time ?? ''}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  const datesOf = new Map<string, Set<string>>()
+  // Weekly is told from every date it has, the ones before today too.
+  for (const e of entries) {
+    const k = titleKey(e.title)
+    if (!datesOf.has(k)) datesOf.set(k, new Set())
+    datesOf.get(k)!.add(e.date)
+  }
+  const weekly = (k: string) => [...datesOf.get(k)!].some((d) => datesOf.get(k)!.has(addDays(d, 7)))
+  return ahead.filter((e) => isCommunityEvent(e.title) && !weekly(titleKey(e.title))).sort((a, b) => (a.date + clockKey(a.time)).localeCompare(b.date + clockKey(b.time)))
+}
+
+const clockKey = (t: string | null) => {
+  if (!t) return ''
+  const m = /^(\d{1,2}):(\d{2}) ([AP])M$/.exec(t)
+  if (!m) return t
+  return String(((Number(m[1]) % 12) + (m[3] === 'P' ? 12 : 0)) * 60 + Number(m[2])).padStart(4, '0')
+}
+
+/** An entry's When field. */
+export function entryWhen(e: Pick<CalendarEntry, 'date' | 'time' | 'end'>): When {
+  return readWhen({ date: e.date, start: e.time ?? undefined, end: e.end ?? undefined }) ?? { date: e.date }
+}
+
+/** The bare host of a web address, "bzbi.org". */
+export function siteOf(url: unknown): string | null {
+  if (typeof url !== 'string' || !url.trim()) return null
+  try {
+    return new URL(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`).hostname.replace(/^www\./, '').toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+/** The place in the guide a source's events are hosted by: the one whose
+ *  website is on the source's site. None when no place has it, or more
+ *  than one does; the admin checks it in To do either way. Its address is
+ *  a new event's, as a calendar gives none (Dec 6). */
+export function hostOf(
+  sourceUrl: string,
+  places: readonly { id: string; name: string; website: string | null; address?: string | null }[],
+): { id: string; name: string; address: string } | null {
+  const site = siteOf(sourceUrl)
+  if (!site) return null
+  const found = places.filter((p) => siteOf(p.website) === site)
+  return found.length === 1 ? { id: found[0].id, name: found[0].name, address: found[0].address ?? '' } : null
+}
+
+const STOP = new Set(['the', 'and', 'with', 'for', 'our', 'your', 'event', 'night', 'from', 'at', 'of', 'in', 'on', 'a', 'an'])
+const words = (s: string) => new Set(titleKey(s).split(' ').filter((w) => w.length > 2 && !STOP.has(w)))
+
+/** Whether two event names could be the same event: one in the other, or
+ *  a word of weight in common. Said as "may already be listed", never
+ *  decided: the admin says Same event or It's a different one. */
+export function maySameEvent(a: string, b: string): boolean {
+  const ka = titleKey(a)
+  const kb = titleKey(b)
+  if (!ka || !kb) return false
+  if (ka === kb || ka.includes(kb) || kb.includes(ka)) return true
+  const wa = words(a)
+  return [...words(b)].some((w) => wa.has(w))
+}
+
+/** What a filed event is, kept on its submission (`payload.event`): the
+ *  source it came from, and its title and When as read. How a later run
+ *  finds it again. */
+export type EventFiled = { source: string; title: string; when: When }
+
+export function readEventFiled(v: unknown): EventFiled | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null
+  const o = v as Record<string, unknown>
+  const when = readWhen(o.when)
+  if (typeof o.source !== 'string' || typeof o.title !== 'string' || !when) return null
+  return { source: o.source, title: o.title, when }
+}
+
+/** One entry as compared with what was filed: its title and day and time. */
+export const eventKey = (title: string, when: When) => `${titleKey(title)}|${when.date}|${when.start ?? ''}|${when.end ?? ''}`
+
+/** A listed event that came from this source: its listing and what it was
+ *  read as (EventFiled). */
+export type ListedEvent = { id: string; name: string; when: When; title: string }
+
+/** A listing an approved suggestion of this source's made, and the
+ *  entries now: what moved (same title, another day or time), and what has
+ *  gone (its title is on no day left). Events gone by are let be; so is one
+ *  whose title is on more than one day now, which can't be told apart. */
+export function compareListed(
+  listed: readonly ListedEvent[],
+  entries: readonly CalendarEntry[],
+  today: string,
+): { moved: { event: ListedEvent; when: When }[]; gone: ListedEvent[] } {
+  const moved: { event: ListedEvent; when: When }[] = []
+  const gone: ListedEvent[] = []
+  for (const event of listed) {
+    if (event.when.date < today) continue
+    const same = entries.filter((e) => titleKey(e.title) === titleKey(event.title))
+    if (!same.length) {
+      gone.push(event)
+      continue
+    }
+    const whens = same.map(entryWhen)
+    if (whens.some((w) => eventKey('', w) === eventKey('', event.when))) continue
+    if (whens.length === 1) moved.push({ event, when: whens[0] })
+  }
+  return { moved, gone }
+}
+
+/** "a time" or "a day": what moved, for To do's "Its time has a change". */
+export function whatMoved(before: When, after: When): 'day' | 'time' {
+  return before.date === after.date ? 'time' : 'day'
+}
+
+/** One of this source's earlier suggestions, as its run reads it back. */
+export type EarlierEvent = {
+  id: string
+  operation: 'create' | 'update' | 'delete'
+  status: string
+  targetId: string | null
+  event: EventFiled
+}
+
+/** A listing on the events page, any source's. */
+export type PageEvent = { id: string; name: string; when: When | null }
+
+/** A new event waiting in To do, from anyone. */
+export type PendingEvent = { name: string; when: When | null }
+
+/** What a run of one source files: new events (each with the listing it
+ *  may be, V3d), a waiting one of its own whose day or time changed before
+ *  anyone looked (said again, not twice), listed events that moved (V5)
+ *  and ones that left the calendar (V6). Nothing is filed twice: a
+ *  suggestion an admin left out isn't made again until the calendar
+ *  changes. A read with no events files no removals: an empty read is
+ *  more likely a page that changed shape than every event called off. */
+export type EventsPlan = {
+  create: { entry: CalendarEntry; when: When; alreadyListed: { id: string; name: string; date: string } | null }[]
+  replace: { id: string; entry: CalendarEntry; when: When }[]
+  moved: { event: ListedEvent; when: When }[]
+  gone: ListedEvent[]
+  /** Its events coming up, read now. */
+  read: number
+  /** Listed events of its that are as the calendar says. */
+  matching: number
+  differences: string[]
+}
+
+export function planEvents({
+  entries,
+  today,
+  earlier,
+  onPage,
+  pending,
+}: {
+  entries: readonly CalendarEntry[]
+  today: string
+  earlier: readonly EarlierEvent[]
+  onPage: readonly PageEvent[]
+  pending: readonly PendingEvent[]
+}): EventsPlan {
+  const kept = eventsToKeep(entries, today)
+  const filed = new Set(earlier.filter((r) => r.operation !== 'delete').map((r) => eventKey(r.event.title, r.event.when)))
+  const removed = new Set(earlier.filter((r) => r.operation === 'delete').map((r) => r.targetId))
+  const pageById = new Map(onPage.map((p) => [p.id, p]))
+
+  // Its events in the guide: approved, still on the page, as they are now.
+  const listed: ListedEvent[] = []
+  for (const r of earlier) {
+    const p = r.operation === 'create' && r.status === 'approved' && r.targetId ? pageById.get(r.targetId) : undefined
+    if (p?.when && !listed.some((l) => l.id === p.id)) listed.push({ id: p.id, name: p.name, when: p.when, title: r.event.title })
+  }
+  const compared = kept.length ? compareListed(listed, kept, today) : { moved: [], gone: [] }
+  const moved = compared.moved.filter((m) => !filed.has(eventKey(m.event.title, m.when)))
+  const gone = compared.gone.filter((g) => !removed.has(g.id))
+  const taken = new Set([
+    ...listed.map((l) => eventKey(l.title, l.when)),
+    ...compared.moved.map((m) => eventKey(m.event.title, m.when)),
+  ])
+  const keptKeys = new Set(kept.map((e) => eventKey(e.title, entryWhen(e))))
+  // Its own waiting suggestions whose event is no longer where it was read.
+  const stale = earlier.filter((r) => r.operation === 'create' && r.status === 'pending' && !keptKeys.has(eventKey(r.event.title, r.event.when)))
+
+  const create: EventsPlan['create'] = []
+  const replace: EventsPlan['replace'] = []
+  const before: string[] = []
+  for (const entry of kept) {
+    const when = entryWhen(entry)
+    const key = eventKey(entry.title, when)
+    if (taken.has(key)) continue
+    if (filed.has(key) || pending.some((p) => titleKey(p.name) === titleKey(entry.title) && p.when?.date === when.date)) {
+      before.push(entry.title)
+      continue
+    }
+    const mine = stale.findIndex((r) => titleKey(r.event.title) === titleKey(entry.title))
+    if (mine >= 0) {
+      replace.push({ id: stale[mine].id, entry, when })
+      stale.splice(mine, 1)
+      continue
+    }
+    const same = onPage.find((p) => p.when?.date === when.date && maySameEvent(p.name, entry.title))
+    create.push({ entry, when, alreadyListed: same ? { id: same.id, name: same.name, date: when.date } : null })
+  }
+
+  const matching = listed.filter((l) => l.when.date >= today && keptKeys.has(eventKey(l.title, l.when))).length
+  const differences = [
+    ...create.map((c) => `${c.entry.title}: new event${c.alreadyListed ? ', may already be listed' : ''}`),
+    ...replace.map((r) => `${r.entry.title}: new event, read again`),
+    ...moved.map((m) => `${m.event.name}: its ${whatMoved(m.event.when, m.when)} has a change`),
+    ...gone.map((g) => `${g.name}: no longer on their calendar`),
+    ...before.map((t) => `${t}: new event (filed before)`),
+  ]
+  return { create, replace, moved, gone, read: kept.length, matching, differences }
+}

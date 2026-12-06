@@ -70,6 +70,7 @@ const SOURCE_NAMES: Record<NightKindId, string> = {
   menus: 'Website',
   other: 'Website',
   links: 'Link check',
+  events: 'Calendar',
 }
 const nameOf = (id: NightKindId) => SOURCE_NAMES[id]
 
