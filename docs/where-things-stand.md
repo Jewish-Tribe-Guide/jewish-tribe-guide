@@ -1101,6 +1101,14 @@ old number can still be looked up. When an item is done, move it to
   where it's held), and the same-name warning looks only at events still
   to come. For later (the user, Dec 5): an
   Events tab on the home page, a Right now line, an events watch.
+  **The events watch, what's decided so far** (Dec 5, after a read-only
+  look at all 16 Philly shuls' sites: five publish a calendar feed,
+  about 65 one-off events in six weeks, Chanukah-heavy). Weekly classes
+  are not events, for now (the user: "Let's not count weekly classes
+  for now"). Sources won't only be shuls: the user expects to add
+  non-shul ones later (schools, organisations), so a source is any
+  listing with an events calendar, keyed off a field type, never a
+  category. Still open: newsletters; boards not drawn.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
