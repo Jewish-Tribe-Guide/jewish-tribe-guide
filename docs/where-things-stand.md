@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 4, 2026.
+Last updated: Dec 6, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -112,6 +112,35 @@ old number can still be looked up. When an item is done, move it to
     announcement recommends (Nov 24). Both run in CI.
 
 ### Building now
+
+115. **Tell us: one way in to add, fix or say anything** (the user, Dec 6:
+    "S1 and S2 are for sure better … we're good with the other things").
+    AGREED, not built. Canvas "Tell us" (claude.ai/artifact/DgnP4MteAR3c6Qh4MKq5hi).
+    Reverses Nov 27's search-first Add (96 and 99: R3b, V1b): Add no
+    longer opens on a search, and "Update a place" is no longer its own
+    way in.
+    - A labelled **Tell us** button replaces the round "+" on a phone (P1)
+      and "+ Add or update" in the computer header (D1).
+    - It opens one box (P2, D2): Photo (a word with the camera glyph, not
+      a "+") and Send, both inside the box; an example that changes every
+      few seconds, one of them about the site. Sent as written, the AI's
+      reading never shown, then "Sent. Thank you." (P3, P4).
+    - The AI sorts each message into To do (a change, a new place, a
+      removal) or Feedback, with a Feedback filter on To do (A1).
+    - Under the box, a quiet row **"Add a place yourself"** (renamed from
+      the board's "step by step"): the kind of place first, icons with a
+      line under each name, "Not sure" back to the box (S1, D3); then
+      "What's it called?", the guide's places ("In the guide" opens Edit
+      listing) and Google's, Next (S2). On a category page it starts at
+      the name. Then today's Add form, unchanged: board S3 is not to be
+      built (Dec 6).
+    - A listing keeps **Edit listing**; the Remove circle goes (closing
+      becomes a Tell us message), and there is no Tell us pill (board L1's
+      is dropped): Tell us on an open listing brings the place along (L2).
+      Check first that the button shows over the listing sheet on a phone.
+    - The footer's feedback link opens the same box (F1).
+    - Today's "+" sheet ("Add or update") and "What kind of place is it?"
+      go.
 
 113. **Friday afternoon, a shul's Shabbos read again** (the user, Dec 4,
     after Lower Merion's Shabbos was filed only on Saturday). BUILT on
