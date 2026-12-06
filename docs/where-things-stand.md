@@ -128,17 +128,25 @@ old number can still be looked up. When an item is done, move it to
     - The AI sorts each message into To do (a change, a new place, a
       removal) or Feedback, with a Feedback filter on To do (A1).
     - Under the box, a quiet row **"Add a place yourself"** (renamed from
-      the board's "step by step"): the kind of place first, icons with a
-      line under each name, "Not sure" back to the box (S1, D3); then
+      the board's "step by step"): the kind of place first, as icons,
+      "Not sure" back to the box (S1, D3); a line under each name not
+      decided (my view: drop it, less reading); then
       "What's it called?", the guide's places ("In the guide" opens Edit
       listing) and Google's, Next (S2). On a category page it starts at
       the name. Then today's Add form, unchanged: board S3 is not to be
       built (Dec 6).
-    - A listing keeps **Edit listing**; the Remove circle goes (closing
-      becomes a Tell us message), and there is no Tell us pill (board L1's
-      is dropped): Tell us on an open listing brings the place along (L2).
+    - A listing keeps **Edit listing**; the Remove circle goes, and
+      closing moves inside Edit listing (the user, Dec 6: "I'm fine
+      putting it in edit"), still filed to To do as a removal; a Tell us
+      message saying so works too. No Tell us pill (board L1's is
+      dropped): Tell us on an open listing brings the place along (L2).
       Check first that the button shows over the listing sheet on a phone.
-    - The footer's feedback link opens the same box (F1).
+    - Feedback: on a phone, the "Feedback" link at the foot of the home's
+      category list goes (the user, Dec 6: "fine without it for mobile").
+      The footer is computer-only (`SiteChrome.tsx`); whether its "Send a
+      note" stays, opening the same box, is open (the user: "could be
+      open to it"; my view: keep it as "Contact us"). Either way its "Tap
+      Edit listing on any listing, or + Add" line changes to Tell us.
     - Today's "+" sheet ("Add or update") and "What kind of place is it?"
       go.
 
