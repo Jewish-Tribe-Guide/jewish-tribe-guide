@@ -74,6 +74,12 @@ old number can still be looked up. When an item is done, move it to
       confirm it as a batch, then only real changes;
     - the nightly AI reads for 30 shuls and 50 restaurants should be a
       known, small monthly cost before anyone is invited.
+    - how many of its shuls publish a calendar feed. If most do, name
+      their entries by code instead of the AI (decided Dec 6 to wait for
+      this). On live, 7 of the 18 shul pages being watched are calendars
+      (6 shuls). Their feeds are already pulled by code, but the AI names
+      each entry and writes its note, and it doesn't give the same answer
+      twice.
 83. **About Nov 30:** Sentry's quota resets, so `sentry:check` should go
     green and real errors show again. Then two weeks of policy reports;
     if only known noise, switch the security policy to enforce (one
