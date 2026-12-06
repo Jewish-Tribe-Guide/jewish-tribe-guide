@@ -12,7 +12,7 @@ import { largestCategory, ready, settled } from './helpers'
 // scroll events, as a finger's would.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const add = (page: Page) => page.getByRole('button', { name: 'Add or update', exact: true }).filter({ visible: true })
+const add = (page: Page) => page.getByRole('button', { name: 'Tell us', exact: true }).filter({ visible: true })
 
 async function open(page: Page, path: string) {
   await page.goto(path)
@@ -25,7 +25,7 @@ async function open(page: Page, path: string) {
 const tapReaches = (page: Page, at: { x: number; y: number }) =>
   page.evaluate(({ x, y }) => {
     const el = document.elementFromPoint(x, y)
-    return el?.closest('button[aria-label="Add or update"]') ? 'add' : 'page'
+    return el?.closest('[data-testid="tell-us-button"],[data-testid="header-add"]') ? 'add' : 'page'
   }, at)
 
 async function wheel(page: Page, dy: number) {
@@ -61,7 +61,7 @@ test('a phone’s category page hides its + while scrolling down', { tag: '@mobi
   await checkPhone(page, `/philly/${category.id}`)
 })
 
-test('a computer keeps Add or update in the header while scrolling', { tag: '@desktop' }, async ({ page }) => {
+test('a computer keeps Tell us in the header while scrolling', { tag: '@desktop' }, async ({ page }) => {
   await open(page, '/philly')
   await expect(add(page)).toHaveAttribute('data-testid', 'header-add')
   await wheel(page, 400)

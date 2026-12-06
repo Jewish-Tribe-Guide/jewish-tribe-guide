@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import type { DirectoryResource } from '@/types'
-import { PHOTO_FIELD_KEY, fieldIsVisible, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { PHOTO_FIELD_KEY, fieldIsVisible, hechsherFieldOf, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { editorRows, laterWeeksIn, opensInPlace, rowChanged, rowHas, rowIsEmpty, rowSummary, type EditorRow, type EditorValues } from '@/lib/editorRows'
 import { sameFieldValue } from '@/lib/listingDiff'
 import { fmt } from '@/lib/submissionDiff'
@@ -36,7 +36,7 @@ import MinyanBoxEditor from './MinyanBoxEditor'
 import { useListingDraft, type ListingDraft } from './useListingDraft'
 import { useListingSubmit, useTurnstileActive, type SendVia } from './useListingSubmit'
 import { PlusIcon } from '@/components/icons'
-import { REMOVE_PILL, SUBMIT_PILL } from './submitPill'
+import { ASK_REMOVE_PILL, SUBMIT_PILL } from './submitPill'
 import { ChangedTag, EditorAddLine, EditorEmptyRows, EditorOpenCard, EditorRowCard, EditorSent, RowSourceFoot, editorFieldLabel, editorInputClass } from './editorParts'
 
 // ── Suggest an edit, the whole listing (agreed Oct 11, canvas page "editor") ─
@@ -51,9 +51,9 @@ import { ChangedTag, EditorAddLine, EditorEmptyRows, EditorOpenCard, EditorRowCa
 // needed marked Needed and Send waiting for it.
 //
 // One task per screen (the user, Oct 10), so nothing else on the list: no
-// email box, no "Reviewed by a moderator" line (the Sent screen says it),
-// and Request removal is its own button beside Edit listing, not at the
-// foot of the edit.
+// email box, no "Reviewed by a moderator" line (the Sent screen says it).
+// Under Send, "Ask to remove it", outlined red, opens the removal in place
+// of the list (board E6, Dec 6): it's an edit or a removal, never both.
 
 /** A step inside the editor, for the host's header: a row open on its own
  *  screen (or a minyan, a person in one) has a title; a row open where it
@@ -670,7 +670,7 @@ export default function ListingEditor({
     onRemovalOpenChange?.(open)
   }
 
-  const title = <h2 className="truncate font-semibold text-slate-900">{removalOpen ? 'Request removal' : (stepTitle ?? (creating ? '' : 'Edit listing'))}</h2>
+  const title = <h2 className="truncate font-semibold text-slate-900">{removalOpen ? `Ask to remove ${item.name}` : (stepTitle ?? (creating ? '' : 'Edit listing'))}</h2>
   const photo = String(details[PHOTO_FIELD_KEY] ?? '').trim()
 
   // ── The list ──────────────────────────────────────────────────────────
@@ -810,6 +810,15 @@ export default function ListingEditor({
                 {sendLabel}
               </button>
               {adminSave.beside}
+            </div>
+          ) : canRequestRemoval && !adminSave ? (
+            <div className="space-y-2.5">
+              <button type="button" onClick={send} disabled={nothingToSend || sender.submitting || verifying} className={SUBMIT_PILL}>
+                {sendLabel}
+              </button>
+              <button type="button" onClick={() => setRemovalOpen(true)} className={ASK_REMOVE_PILL} data-testid="ask-to-remove">
+                Ask to remove it
+              </button>
             </div>
           ) : (
             <button type="button" onClick={send} disabled={nothingToSend || sender.submitting || verifying} className={SUBMIT_PILL}>
@@ -1106,8 +1115,7 @@ export default function ListingEditor({
       {asideSlot && rowScreen && !child && !removalOpen && rowAside && row && createPortal(rowAside(row), asideSlot)}
       {!titleSlot && !creating && !onStep && <div className="text-base">{title}</div>}
       <div className={removalOpen ? 'hidden' : ''}>{boxScreen ?? rowScreen ?? listScreen}</div>
-      {/* Only while it's showing: it's opened from the edit bar's Request
-          removal now, not swapped with the edit. */}
+      {/* In place of the list, from its Ask to remove it. */}
       {canRequestRemoval && removalOpen && (
         <div>
           <RemovalRequest
@@ -1116,12 +1124,10 @@ export default function ListingEditor({
             canSubmit={!turnstileActive || !!sender.turnstileToken}
             resetTurnstile={sender.resetTurnstile}
             honeypot={sender.honeypot}
-            submitterEmail={sender.submitterEmail}
-            onSubmitterEmailChange={sender.setSubmitterEmail}
+            hechsher={!!hechsherFieldOf(category)}
             onCancel={removalControlled ? undefined : () => setRemovalOpen(false)}
             onDone={sender.markRemovalDone}
             submitSlot={sendSlot}
-            submitClassName={REMOVE_PILL}
           />
         </div>
       )}

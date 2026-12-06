@@ -100,10 +100,6 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
     setChanged(false)
     formHistory.openForm(mode)
   }
-  const openRemoval = () => {
-    setChanged(false)
-    formHistory.openRemoval()
-  }
   // A row of the editor open (or a minyan, a person in one): Back closes
   // that, not the editor.
   const [editorStep, setEditorStep] = useState<EditorStep | null>(null)
@@ -139,7 +135,6 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   const caps = resolveCapabilities(category.capabilities)
   const contributions = useContributions()
   const canEdit = contributions.edit && caps.edit
-  const canReport = contributions.report && caps.report
   const shownUpvote =
     upvote !== undefined
       ? upvote
@@ -201,12 +196,9 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
         titleAs={titleAs}
         mapTile={mapTile}
         foot={
-          // Edit listing, and Request removal beside it. Rendered only
-          // where the listing can be edited (ListingEditBar).
-          <ListingEditBar
-            onEdit={canEdit ? () => openForm('edit') : undefined}
-            onRequestRemoval={canEdit && canReport ? openRemoval : undefined}
-          />
+          // Edit listing, rendered only where the listing can be edited
+          // (ListingEditBar). Asking to remove it is under the edit's Send.
+          <ListingEditBar onEdit={canEdit ? () => openForm('edit') : undefined} />
         }
       />
     </div>

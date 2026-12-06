@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
-import { categories, categoryAddButton, defaultCommunity, needs, ready } from './helpers'
+import { categories, openAddAPlace, defaultCommunity, needs, ready } from './helpers'
 
 // Events, the second model (boards N1–N8, Dec 5): an event is its own
 // listing on a page with a When field, listed by day with the ones gone by
@@ -105,14 +105,15 @@ test('an event’s Hosted by leads to its host’s listing, and Back returns', a
   await expect(page.getByTestId('listing-host-link')).toBeVisible()
 })
 
-// Dec 5: an event isn't on Google, so the page's Add opens on its own form,
-// with no Find the place; Hosted by finds where it's held. Nothing is sent.
+// Dec 5: an event isn't on Google, so the page's Add a place yourself opens
+// on its own form, with nothing to search; Hosted by finds where it's held.
+// Nothing is sent.
 test('the events page’s Add opens on the event form', async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const ev = await eventsPage(request, community)
   await page.goto(`/${community}/${ev.page}`)
   await ready(page)
-  await categoryAddButton(page).click()
+  await openAddAPlace(page)
   const form = page.getByRole('dialog', { name: /^Add to / })
   await expect(form).toBeVisible()
   await expect(form.getByText('When', { exact: true }).first()).toBeVisible()

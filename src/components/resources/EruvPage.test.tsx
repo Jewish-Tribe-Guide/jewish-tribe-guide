@@ -223,15 +223,16 @@ describe('the Eruv page, on the shared category screen', () => {
     expect(await screen.findByTestId('listing-eruv-status')).toBeInTheDocument()
   })
 
-  // Nov 9, the user: "why can't a user add an eruv?". The page's + Add is
-  // every category page's; Fill it in yourself is the listing's form.
-  it('+ Add opens the + Add box, and Fill it in yourself sends a new eruv to the queue', async () => {
+  // Nov 9, the user: "why can't a user add an eruv?". The page's Tell us is
+  // every category page's; Add a place yourself is the listing's form.
+  it('Tell us opens the box, and Add a place yourself sends a new eruv to the queue', async () => {
     const user = userEvent.setup()
     show()
-    await user.click(screen.getByRole('button', { name: 'Add or update' }))
-    const box = await screen.findByRole('dialog', { name: 'Add or update a place' })
-    await user.click(within(box).getByRole('button', { name: 'Fill it in yourself' }))
+    await user.click(screen.getByRole('button', { name: 'Tell us' }))
+    const box = await screen.findByRole('dialog', { name: 'Tell us' })
+    await user.click(within(box).getByRole('button', { name: 'Add a place yourself' }))
     const adding = await screen.findByRole('dialog', { name: 'Add to Eruvim' })
+    // A page without addresses has nothing to search: straight to the form.
     await within(adding).findByTestId('editor-list')
     await user.click(within(adding).getByTestId('editor-row-name'))
     await user.type(within(adding).getByLabelText('Name'), 'Overbrook Eruv')

@@ -27,6 +27,15 @@ export function useTellUs() {
     setFindQuery(query)
     setTellOpen(true)
   }
+  // Tell us (tracker 115): the box as written, about nothing in particular.
+  const tellWrite = () => {
+    setFindQuery(null)
+    editYourself.current = null
+    setOpenItem(null)
+    setTellTimes(false)
+    setTellMenu(false)
+    setTellOpen(true)
+  }
   const tellAbout = (item: DirectoryResource, edit?: () => void, opts?: { times?: boolean; menu?: boolean }) => {
     setFindQuery(null)
     editYourself.current = edit ?? null
@@ -35,5 +44,5 @@ export function useTellUs() {
     setTellMenu(!!opts?.menu)
     setTellOpen(true)
   }
-  return { tellOpen, setTellOpen, tellMounted, openItem, setOpenItem, editYourself, tellTimes, tellMenu, tellAbout, findQuery, tellAdd }
+  return { tellOpen, setTellOpen, tellMounted, openItem, setOpenItem, editYourself, tellTimes, tellMenu, tellAbout, findQuery, tellAdd, tellWrite }
 }

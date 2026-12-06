@@ -183,7 +183,7 @@ export async function POST(request: Request) {
       )
     }
 
-    // The ids, for the email asked once at the end (/api/message/email).
+    // The ids, which You keeps to show where each stands.
     return Response.json({ ok: true, filed: filed.length, ids: filed.map((f) => f.id) })
   } catch (err) {
     reportServerError(`[message/send] could not file${filed.length ? `, after filing ${filed.length}` : ''}:`, err)

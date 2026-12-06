@@ -534,13 +534,14 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
   })
 })
 
-// Request removal is a button beside Edit listing (Oct 15; a ••• menu
-// before that), opening a screen of its own with no Cancel: Back (and the browser's or phone's Back, and Escape
-// on desktop) returns to the listing. Here as well as in the unit tests
-// because those mock the history; this is the real history stack, with
-// the directory's own URL syncing running alongside it. Opens nothing that
-// writes: the confirm is never pressed.
-test('Request removal, beside Edit, is its own screen, and Back returns to the listing', async ({ page, request, isMobile }) => {
+// Asking for a place to come off is "Ask to remove it" under Edit
+// listing's Send (board E6, Dec 6; a bin beside Edit from Oct 15, a •••
+// menu before that). It opens a screen of its own, one step inside the
+// editor, with no Cancel: Back (the page's, the browser's or a phone's)
+// returns to the edit, and a reload stays on it. Here as well as in the
+// unit tests because those mock the history. Opens nothing that writes:
+// Send is never pressed.
+test('Ask to remove it is a step of its own inside Edit listing: Back, the browser’s Back, and a reload', async ({ page, request, isMobile }) => {
   const community = await defaultCommunity(page)
   const { category, item } = await categoryWithHoursField(request, community)
 
@@ -549,41 +550,51 @@ test('Request removal, beside Edit, is its own screen, and Back returns to the l
   await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
   // A sheet on a phone; the list's column on desktop.
   const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
-  await expect(listing).toBeVisible()
-  const name = listing.getByRole('heading', { name: item.name, exact: true })
-  // Its content loads after the sheet opens: count its buttons after that.
-  await expect(name).toBeVisible()
+  await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
+  needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
   const editing = () => new URL(page.url()).searchParams.get('editing')
+  const editor = page.getByTestId('editor-list')
+  const removal = page.getByRole('heading', { name: `Ask to remove ${item.name}` })
+
+  await openListingEditor(page, listing)
+  await expect(editor).toBeVisible()
+  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing`)
 
   const openRemoval = async () => {
-    const removal = listing.getByRole('button', { name: 'Request removal' })
-    await removal.scrollIntoViewIfNeeded()
-    await removal.click()
-    await expect(page.getByRole('heading', { name: 'Request removal' })).toBeVisible()
-    // The screen shows at once; its history entry is written only when the
-    // router's navigation to it lands. A Back pressed before that left the
-    // listing instead (CI, Nov 21, PR 407).
-    await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~removal`)
+    const ask = page.getByRole('button', { name: 'Ask to remove it' })
+    await ask.scrollIntoViewIfNeeded()
+    await ask.click()
+    await expect(removal).toBeVisible()
+    // Its history entry is written only when the router's navigation lands.
+    await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing/removal`)
   }
-  // Offered wherever the listing can be edited (removal requests are on
-  // for every category here).
-  needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
 
   await openRemoval()
-  await expect(page.getByRole('button', { name: /^(Confirm removal request|Verifying…)$/ })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Closed for good' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Send|Verifying…)$/ })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect(name).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Request removal' })).toHaveCount(0)
-  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBeNull()
+  await expect(editor).toBeVisible()
+  await expect(removal).toHaveCount(0)
+  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing`)
 
   // The browser's own Back (a phone's back swipe is the same thing).
   await openRemoval()
   await page.goBack()
-  await expect(name).toBeVisible()
+  await expect(editor).toBeVisible()
+  await expect(removal).toHaveCount(0)
+
+  // A reload stays on it, and Back from there is the edit.
+  await openRemoval()
+  await page.reload()
+  await ready(page)
+  await expect(removal).toBeVisible()
+  await page.goBack()
+  await expect(editor).toBeVisible()
+  await expect(removal).toHaveCount(0)
 })
 
-// Nov 19: the editor and its Request removal are addresses of their own
+// Nov 19: the editor and its removal step are addresses of their own
 // (?editing=<id>~listing, useEditorInAddress), written through Next's
 // router. They were entries pushed behind it with nothing in the address:
 // a reload went back to the listing with the editor still in the history,
@@ -630,35 +641,6 @@ test('the editor is an address of its own: a reload, Back, Forward, and Back fro
   await page.goBack()
   await expect(name).toBeVisible()
   await expect(editor).toHaveCount(0)
-})
-
-test('Request removal from the bar is an address of its own: a reload, and Back to the listing', async ({ page, request, isMobile }) => {
-  const community = await defaultCommunity(page)
-  const { category, item } = await categoryWithHoursField(request, community)
-
-  await page.goto(`/${community}/${category.id}`)
-  await ready(page)
-  await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-  const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
-  const name = listing.getByRole('heading', { name: item.name, exact: true })
-  await expect(name).toBeVisible()
-  needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
-  const editing = () => new URL(page.url()).searchParams.get('editing')
-  const removal = page.getByRole('heading', { name: 'Request removal' })
-
-  const button = listing.getByRole('button', { name: 'Request removal' })
-  await button.scrollIntoViewIfNeeded()
-  await button.click()
-  await expect(removal).toBeVisible()
-  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~removal`)
-
-  await page.reload()
-  await ready(page)
-  await expect(removal).toBeVisible()
-  await page.goBack()
-  await expect(name).toBeVisible()
-  await expect(removal).toHaveCount(0)
-  expect(editing()).toBeNull()
 })
 
 // Nov 19: the sheet closed (the dimmed list tapped) with its editor open

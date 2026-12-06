@@ -9,8 +9,8 @@ import Link from 'next/link'
 import LocationControl, { type LocationControls } from '@/components/home/LocationControl'
 import CommunitySwitcher from '@/components/CommunitySwitcher'
 import HeaderNav from '@/components/HeaderNav'
-import { PlusIcon, StarOfDavid } from '@/components/icons'
-import { requestAdd } from '@/lib/addHere'
+import { MessageIcon, StarOfDavid } from '@/components/icons'
+import { requestTellUs } from '@/lib/addHere'
 import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useActiveCommunity, useContributions } from '@/lib/communityContext'
 import { type ScreenHeaderState, useHeaderCollapsed, useHeaderOverlaid, useScreenHeader, useScrollShowHide, useScrolledPastTop } from '@/lib/headerVisibility'
@@ -349,29 +349,25 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   )
 }
 
-/** "+ Add or update" on a computer (Nov 27, board D1b): in the header,
- *  beside Set location, on every screen with the header, the Map included,
- *  in place of a floating button. Solid blue, like a phone's floating +
- *  (the user, Dec 5: outlined, it was easy to miss). The header stays
- *  pinned on a computer, so it's always in reach. A phone keeps its
- *  floating + (AddButton), so this is computer-only. It opens the screen's
- *  own Add if it has one (a category page's knows its category), else the
- *  site's (src/lib/addHere.ts). Not on the full-screen Map, which paints
- *  over the header (the user, Nov 27: no Add on the Map). */
+/** "Tell us" on a computer (tracker 115, board D1): in the header, beside
+ *  Set location, on every screen with the header, the Map included, in
+ *  place of a floating button. Solid blue, like a phone's floating Tell us
+ *  (AddButton), so this is computer-only. It opens the screen's own box if
+ *  it has one (a category page's knows its category, and the listing open
+ *  on it), else the site's (src/lib/addHere.ts). Not on the full-screen
+ *  Map, which paints over the header (the user, Nov 27: no Add on the Map).
+ *  It was "+ Add or update" until Dec 6; "Tell us" is short enough to show
+ *  at every computer width. */
 function HeaderAddButton() {
   return (
     <button
       type="button"
-      onClick={requestAdd}
+      onClick={requestTellUs}
       data-testid="header-add"
-      // Just the + under 1100px: beside the nav and Set location, the words
-      // pushed a 660px window sideways and wrapped the site's name at 1024.
-      aria-label="Add or update"
-      title="Add or update"
-      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-2.5 min-[1100px]:px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md active:bg-primary-dark cursor-pointer whitespace-nowrap"
+      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md active:bg-primary-dark cursor-pointer whitespace-nowrap"
     >
-      <PlusIcon className="h-4 w-4 shrink-0" />
-      <span className="hidden min-[1100px]:inline">Add or update</span>
+      <MessageIcon className="h-4 w-4 shrink-0" />
+      Tell us
     </button>
   )
 }

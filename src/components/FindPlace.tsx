@@ -3,14 +3,12 @@
 import { useId, useRef, useState } from 'react'
 import type { DirectoryResource } from '@/types'
 import AddressInput, { SuggestionTag, type PlaceSelectResult } from '@/components/intake/AddressInput'
-import { ChevronRightIcon, PencilIcon } from '@/components/icons'
 
-// "Find the place" (agreed Oct 5), since Nov 27 Add's first screen, titled
-// "Add or update" (boards R3b, V1b): every Add opens here, and a link under
-// it, "Or tell us in your own words", opens the box (V2b). One search for adding and editing
-// alike: the guide's own listings by name, and Google's places, the ones the
+// "Add to <page>" (board S2, Dec 6): "What's it called?", once the kind
+// of place is known. One search for adding and editing alike: the guide's own listings by name, and Google's places, the ones the
 // guide already has marked "Already in the guide". A place the guide has
-// opens its edit; a new one, the add form filled in from Google.
+// opens its edit; a new one, the add form filled in from Google; Next, the
+// add form with the name typed.
 
 const nameKey = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
@@ -31,7 +29,8 @@ export default function FindPlace({
   onListing,
   onPlace,
   onBlank,
-  onPaste,
+  onTyped,
+  label = 'Name or address',
 }: {
   /** The guide's listings, to find and mark; null while they load. */
   listings: DirectoryResource[] | null
@@ -42,8 +41,11 @@ export default function FindPlace({
   onPlace: (place: PlaceSelectResult, address: string, coords: { lat: number; lng: number } | null) => void
   /** Filling it in by hand, with what was typed. */
   onBlank: (typed: string) => void
-  /** The AI box, a row under the list (board R3b): Add's first screen. */
-  onPaste?: () => void
+  /** Each change to what's typed, for a host that keeps it past this
+   *  screen (Back from the form comes back to it). */
+  onTyped?: (typed: string) => void
+  /** What the search is labelled: "What’s it called?" when adding. */
+  label?: string
 }) {
   const id = useId()
   const [typed, setTyped] = useState(initialQuery)
@@ -58,10 +60,10 @@ export default function FindPlace({
   const row = 'flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50'
 
   return (
-    <div className="space-y-3" data-testid="find-place">
-      <div>
-        <label htmlFor={id} className="mb-1 block text-[0.875rem] font-semibold text-slate-800">
-          Name or address
+    <div className="flex min-h-[320px] flex-col gap-3" data-testid="find-place">
+      <div className="flex-1">
+        <label htmlFor={id} className="block pt-2 pb-2 text-[0.9375rem] font-extrabold text-slate-900">
+          {label}
         </label>
         <AddressInput
           id={id}
@@ -70,6 +72,7 @@ export default function FindPlace({
           onChange={(v) => {
             picked.current.address = v
             setTyped(v)
+            onTyped?.(v)
           }}
           onCoords={(c) => {
             picked.current.coords = c
@@ -96,32 +99,18 @@ export default function FindPlace({
               </button>
             ))
           }
-          // Only once something is typed (the user, Nov 27): filling it in
-          // comes after the guide and Google have been searched for it, so
-          // nobody adds a place we have without seeing it first.
-          listAfter={
-            name && (
-              <button type="button" onClick={() => onBlank(name)} className={`${row} font-semibold text-primary`}>
-                <PencilIcon className="h-4 w-4 shrink-0" />
-                <span>Fill in “{name}” yourself</span>
-                <span className="text-xs font-normal text-slate-500">not on Google</span>
-              </button>
-            )
-          }
         />
       </div>
-      {/* The other way in (Nov 27, board V1b): a whole-text link, quieter
-          than the search, to say it in your own words. */}
-      {onPaste && (
-        <button
-          type="button"
-          onClick={onPaste}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1 text-[0.96875rem] font-semibold text-primary hover:underline"
-        >
-          Or tell us in your own words
-          <ChevronRightIcon className="h-4 w-4 shrink-0" />
-        </button>
-      )}
+      {/* Not in the guide or on Google, or not looked for: the form, with
+          the name typed (board S2). */}
+      <button
+        type="button"
+        disabled={!name}
+        onClick={() => onBlank(name)}
+        className="h-[52px] w-full cursor-pointer rounded-full bg-primary px-4 text-[1rem] font-bold text-white hover:bg-primary-dark disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
+      >
+        Next
+      </button>
     </div>
   )
 }

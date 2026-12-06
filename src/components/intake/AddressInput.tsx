@@ -339,5 +339,5 @@ export default function AddressInput({ value, onChange, placeholder = 'Address o
 
 /** A suggestion's tag, on its right: "In the guide". */
 export function SuggestionTag({ children }: { children: ReactNode }) {
-  return <span className="shrink-0 rounded-full bg-green-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-green-700">{children}</span>
+  return <span className="shrink-0 rounded-full bg-[#dcfce7] px-2 py-0.5 text-[0.75rem] font-extrabold text-[#166534]">{children}</span>
 }

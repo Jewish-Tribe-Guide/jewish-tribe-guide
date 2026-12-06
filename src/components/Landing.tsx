@@ -207,7 +207,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
       track('category_opened', { category: line.categoryId, source: 'search' })
     }
     if (line.href) return router.push(line.href)
-    if (line.kind === 'add') return document.dispatchEvent(new CustomEvent('jpc:open-add'))
+    if (line.kind === 'add') return openSiteAdd()
     allCards?.find((c) => c.id === line.cardId)?.go()
   }
   const submit = () => {

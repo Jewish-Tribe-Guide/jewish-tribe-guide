@@ -357,8 +357,8 @@ describe('SiteHeader — a tab’s own page', () => {
 })
 
 
-describe('SiteHeader — Add or update (D1b)', () => {
-  it('has a solid blue "Add or update" that asks the screen, then the site, to open Add', async () => {
+describe('SiteHeader — Tell us (tracker 115, D1)', () => {
+  it('has a solid blue "Tell us" that asks the screen, then the site, to open the box', async () => {
     const user = userEvent.setup()
     const opened = vi.fn()
     document.addEventListener(OPEN_ADD, opened)
@@ -369,8 +369,9 @@ describe('SiteHeader — Add or update (D1b)', () => {
         </HeaderCollapseProvider>,
       )
       const add = screen.getByTestId('header-add')
-      expect(add).toHaveTextContent('Add or update')
-      // A computer's button only: a phone has the floating +.
+      expect(add).toHaveTextContent('Tell us')
+      expect(add).not.toHaveTextContent('Add')
+      // A computer's button only: a phone has its floating Tell us.
       expect(add.className).toMatch(/\bhidden\b/)
       expect(add.className).toMatch(/desktop:inline-flex/)
       // Solid blue, like a phone's + (Dec 5), not outlined in white.

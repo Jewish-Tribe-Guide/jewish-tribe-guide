@@ -60,7 +60,7 @@ beforeEach(() => {
 describe('POST /api/message/send', () => {
   it('files a store’s change, worked out from the listing as it is, labelled with what it came from', async () => {
     const res = await post({ text: 'TJ on Arch always has kosher ground beef', photoUrls: [photo], stores: [{ listingId: ARCH, items }], email: ' Me@X.co ' })
-    // The ids: for the email asked once at the end (/api/message/email).
+    // The ids, which You keeps to show where each stands.
     expect(await res.json()).toEqual({ ok: true, filed: 1, ids: ['s1'] })
     const [community, id, payload, note, by] = m.submitListingUpdate.mock.calls[0]
     expect([community, id, by]).toEqual(['philly', ARCH, { email: 'me@x.co' }])

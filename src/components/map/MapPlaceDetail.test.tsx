@@ -228,8 +228,7 @@ describe('MapPlaceDetail', () => {
   // They used to sit behind a kebab next to the name, which people open
   // expecting Share and never expecting to author anything — plus a quiet
   // grey "Suggest a correction" link in the footer, now gone.
-  it('offers Edit listing and Request removal, with no ••• menu, no kebab and no quiet correction link', async () => {
-    const user = (await import('@testing-library/user-event')).default.setup()
+  it('offers Edit listing alone, with no ••• menu, no kebab and no quiet correction link', () => {
     renderWithProviders(
       <PinnedProvider>
         <MapPlaceDetail item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} color="#000" onBack={() => {}} />
@@ -246,9 +245,8 @@ describe('MapPlaceDetail', () => {
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save Goldi Market' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Actions for Goldi Market' })).not.toBeInTheDocument()
-    // Request removal opens its own screen, with the listing behind it.
-    await user.click(screen.getByRole('button', { name: 'Request removal' }))
-    expect(await screen.findByText('stub editor: removal')).toBeInTheDocument()
+    // Asking for it to come off is in Edit listing now (board E6, Dec 6).
+    expect(screen.queryByRole('button', { name: /removal|remove/i })).not.toBeInTheDocument()
   })
 
   // Part of the listing, not docked over it (which phase 3 did): the last
@@ -263,7 +261,6 @@ describe('MapPlaceDetail', () => {
     const view = container.querySelector('[data-testid="listing-view"]') as HTMLElement
     const last = view.lastElementChild as HTMLElement
     expect(last).toContainElement(screen.getByRole('button', { name: 'Edit listing' }))
-    expect(last).toContainElement(screen.getByRole('button', { name: 'Request removal' }))
     // Its own block now: the dated strip it used to end is gone (Oct 6).
     expect(last).toHaveAttribute('data-testid', 'listing-foot')
   })

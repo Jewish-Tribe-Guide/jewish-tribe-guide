@@ -355,7 +355,7 @@ describe('Landing', () => {
       renderLanding(undefined, { content: { categories: [makeCategory()] } }, [])
       await user.type(screen.getAllByLabelText('Search resources')[0]!, 'Bagel Factory')
       await user.click(screen.getAllByRole('button', { name: 'Add Bagel Factory' })[0]!)
-      expect(opened).toEqual([{ query: 'Bagel Factory' }])
+      expect(opened).toEqual([{ add: true, query: 'Bagel Factory' }])
     } finally {
       document.removeEventListener('jpc:open-add', take)
     }

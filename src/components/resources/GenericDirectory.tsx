@@ -184,7 +184,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const timezone = useCommunityTimezone()
   const today = clock === null ? null : dayInTimezone(timezone, clock)
   const whenKey = whenFieldOf(category)
-  const dated = whenKey !== null
   // `?host=<id>`: what one place hosts, from its listing's "Events here".
   const hostKeys = hostFieldsOf(category)
   const hostId = hostKeys.length > 0 ? (initialFilters?.host ?? null) : null
@@ -251,10 +250,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const caps = resolveCapabilities(category.capabilities)
   const contributions = useContributions()
   const canAdd = contributions.add && caps.add
-  const { tellOpen, setTellOpen, tellMounted, openItem, editYourself, tellTimes, tellMenu, tellAbout, findQuery, tellAdd } = useTellUs()
-  // The computer's header "+ Add or update" (board D1b) opens this page's
-  // own Add, which knows the category.
-  useAddHere(canAdd, () => tellAdd())
+  const { tellOpen, setTellOpen, tellMounted, openItem, editYourself, tellTimes, tellMenu, tellAbout, findQuery, tellAdd, tellWrite } = useTellUs()
   // Adding to a shul's times is an edit to the shul ("+ Add a minyan").
   const canEdit = contributions.edit && caps.edit
   const showSearch = ui.search.directory && caps.directorySearch
@@ -656,6 +652,11 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  // Tell us (tracker 115, boards P1, D1): the page's own box, which knows
+  // the category, and the listing open on it, which comes along (L2).
+  const shownItem = openDialogItemId ? (items.find((i) => i.id === openDialogItemId) ?? null) : null
+  const tellUs = () => (shownItem ? tellAbout(shownItem) : tellWrite())
+  useAddHere(canAdd, tellUs)
   // Before the page has measured the screen (isMobile starts false), a
   // listing's own link draws both its pages and CSS picks: a phone's
   // first paint was the computer's column under the list's photo and
@@ -1085,37 +1086,12 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       </div>
       </CategoryBandFrame>
 
-      {/* The category page's Add — a floating circular button,
-          Gmail-compose-style, on both mobile and desktop now (used to be
-          mobile-only, with desktop instead carrying a toolbar button up in
-          DirectoryHeader and a site-wide "Add a listing" picker in
-          SiteHeader — both removed in favor of this one control everywhere).
-          Since Nov 27 it opens the "+ Add" box on Find the place (board
-          R3b), knowing this category: a place found there is added here
-          without asking which kind it is. Home and the other screens have
-          the site-wide "+" (SiteAddButton), which asks.
-          `bottom-[calc(3.75rem+env(safe-area-inset-bottom)+1rem)]` clears
-          MobileTabBar the same way ResourceMapView's own fixed mobile
-          panels already do — 3.75rem is that bar's own height. MobileTabBar
-          itself is `desktop:hidden` (no bottom bar to clear there), so
-          desktop gets its own, simpler `bottom-6` instead of that clearance
-          math.
-          A bare icon circle is a mobile convention (Gmail compose, Google
-          Maps) that people already have a trained reflex for — desktop
-          visitors don't have the same reflex for an icon floating in a
-          corner with no label, and this had none: just an aria-label,
-          invisible unless you already knew to hover-and-guess. Desktop gets
-          the label made visible instead, widening into a pill; mobile stays
-          the plain circle, where the label would just be redundant with the
-          reflex people already bring to the shape. */}
       {filtered.length > 0 && !openDialogItemId && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
 
-      {canAdd && (!openDialogItemId || (!isMobile && columnItem)) && (
-        <AddButton
-          phoneOnly
-          onClick={() => tellAdd()}
-        />
-      )}
+      {/* Over an open listing too (board L2): a listing has no pill of
+          its own. Above the listing's sheet, so gone while the box is
+          open, which is a sheet too. */}
+      {canAdd && !(shownItem && tellOpen) && <AddButton phoneOnly overSheet={!!shownItem} onClick={tellUs} />}
       {/* Its own boundary: loading it the first time otherwise hid the page
           for a moment, the open listing under it included. */}
       <Suspense fallback={null}>
@@ -1125,12 +1101,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             onClose={() => setTellOpen(false)}
             about={openItem ? { id: openItem.id, name: openItem.name } : undefined}
             category={category}
-            // A page of areas has nothing on Google to find: its + opens on
-            // the box, whose Fill it in yourself goes straight to the form.
-            findFirst={!openItem && findQuery !== null && !areas && !dated}
-            // A page of dated things (Events) opens on its own form: an
-            // event isn't on Google, and Hosted by finds where it's held.
-            addFirst={!openItem && findQuery !== null && dated}
+            // Add opens on "Add to <page>" (board S2), or straight on the
+            // form for a page of areas or dated things (nothing on Google).
+            add={!openItem && findQuery !== null}
             query={findQuery ?? undefined}
             placeholder={tellUsPlaceholder({ times: minyanimViewOn || (!!openItem && tellTimes), menu: !!openItem && tellMenu, about: openItem ?? undefined })}
             heading={openItem && tellTimes ? `Update ${openItem.name}’s times` : undefined}
