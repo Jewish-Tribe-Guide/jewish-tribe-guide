@@ -135,12 +135,20 @@ old number can still be looked up. When an item is done, move it to
       listing) and Google's, Next (S2). On a category page it starts at
       the name. Then today's Add form, unchanged: board S3 is not to be
       built (Dec 6).
-    - A listing keeps **Edit listing**; the Remove circle goes, and
-      closing moves inside Edit listing (the user, Dec 6: "I'm fine
-      putting it in edit"), still filed to To do as a removal; a Tell us
-      message saying so works too. No Tell us pill (board L1's is
-      dropped): Tell us on an open listing brings the place along (L2).
-      Check first that the button shows over the listing sheet on a phone.
+    - A listing keeps **Edit listing**; the Remove circle goes. No Tell
+      us pill (board L1's is dropped): Tell us on an open listing brings
+      the place along (L2). Check first that the button shows over the
+      listing sheet on a phone.
+    - Removing moves into Edit listing as its own outlined red button,
+      **"Ask to remove it"**, under Send, not a row among the fields
+      (the user, Dec 6: "it's either you submit an edit or report
+      closed"). It opens "Ask to remove <place>": choices, a note box,
+      Send, filed straight to To do as a removal (E6). The choices:
+      **Closed for good**, **Lost its hechsher** (only on a page with a
+      hechsher field, E7) and **Other**, which needs a few words in the
+      note (E8); otherwise the note is optional. Moved isn't a choice: a
+      move is an address change in Edit listing. A Tell us message
+      asking to remove a place works too.
     - Feedback: on a phone, the "Feedback" link at the foot of the home's
       category list goes (the user, Dec 6: "fine without it for mobile").
       The footer is computer-only (`SiteChrome.tsx`); whether its "Send a
