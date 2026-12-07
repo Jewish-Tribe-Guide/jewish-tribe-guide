@@ -422,6 +422,28 @@ describe('MobileSheet', () => {
       expect(sheet.style.height).toBe(`${FULL_PX}px`)
     })
 
+    // Dec 7: a `fit` sheet whose content is taller than the screen opens
+    // at `half` already as tall as `full`. The first swipe over it used to
+    // try to grow it, which moved nothing, so it neither grew nor scrolled.
+    it('a fit sheet already at full height scrolls on the first swipe', () => {
+      const tall = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(2000)
+      render(
+        <MobileSheet isOpen onClose={vi.fn()} title="Add a place" draggable fit>
+          <p>kinds of place</p>
+        </MobileSheet>,
+      )
+      const sheet = document.body.querySelector('[role="dialog"]') as HTMLElement
+      const content = screen.getByText('kinds of place').parentElement!.parentElement as HTMLElement
+      let top = 0
+      Object.defineProperty(content, 'scrollTop', { configurable: true, get: () => top, set: (v: number) => (top = Math.max(0, v)) })
+      expect(sheet.style.height).toBe(`${FULL_PX}px`)
+      fireEvent.pointerDown(content, { clientY: 500 })
+      fireEvent.pointerMove(content, { clientY: 300 })
+      expect(top).toBe(200)
+      expect(sheet.style.height).toBe(`${FULL_PX}px`)
+      tall.mockRestore()
+    })
+
     // The user's note 11 (Oct 10): dragging a finger to select what was
     // pasted into the box moved the sheet. A touch in a text field, or one
     // that's selecting text, is the browser's.

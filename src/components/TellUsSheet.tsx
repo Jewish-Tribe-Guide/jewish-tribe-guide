@@ -856,7 +856,10 @@ export function TellUsBody({
   // The other path, under the box: the listing's own editor, or whatever
   // opened the box offers; otherwise "Add a place yourself" (board P2),
   // which starts at the kind of place, or at the page's own when it's known.
-  const yourself = onEditYourself
+  // The listing's own editor only while the box is still about it: with its
+  // chip taken off, the box is about nothing in particular, and so is the
+  // link (Dec 7): Add a place yourself, as the page offers it.
+  const yourself = onEditYourself && (about || !aboutProp)
     ? { label: yourselfLabel ?? 'Edit it yourself', run: onEditYourself }
     : !about && !kind && addable.length > 0
       ? {
