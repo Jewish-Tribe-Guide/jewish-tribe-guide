@@ -18,6 +18,12 @@ Supabase.
    npm run backup -- --prod
    ```
 
+   It reads with the read-only key (`PROD_SUPABASE_READ_KEY` beside
+   `PROD_SUPABASE_ANON_KEY`), and lists tables and stored files through
+   migration 135's `backup_tables()` and `backup_files()`. Files in a
+   public bucket come by their public address; a private bucket's would
+   need a key the storage service accepts, and are reported as failed.
+
    Takes a couple of minutes. It lands in `backups/prod-<project>-<time>/`,
    which git ignores. It holds private rows (submissions, admin and
    subscriber emails), so keep it on an encrypted disk and don't share it.

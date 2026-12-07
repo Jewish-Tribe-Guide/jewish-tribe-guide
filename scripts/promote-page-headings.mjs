@@ -33,6 +33,9 @@
 
 import { pathToFileURL } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
+import { useLiveReadKey } from './liveReadKey.mjs'
+
+useLiveReadKey()
 
 /** Is this a section title? Short, no sentence-ending punctuation.
  *  Deliberately conservative: a missed heading stays a paragraph, while a false

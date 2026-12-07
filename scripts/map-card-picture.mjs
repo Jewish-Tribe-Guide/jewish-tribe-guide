@@ -26,6 +26,9 @@
 import { pathToFileURL } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
+import { useLiveReadKey } from './liveReadKey.mjs'
+
+useLiveReadKey()
 
 export const CREDIT = '© OpenStreetMap contributors'
 /** The card is 1120×540 at its widest; the picture is made at twice that. */

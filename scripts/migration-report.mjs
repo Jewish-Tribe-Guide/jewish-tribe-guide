@@ -14,6 +14,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import { probes } from './migrationFootprint.mjs'
+import { useLiveReadKey } from './liveReadKey.mjs'
+
+useLiveReadKey()
 
 const prod = process.argv.includes('--prod')
 const url = prod ? process.env.PROD_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL

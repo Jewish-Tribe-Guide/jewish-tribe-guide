@@ -28,6 +28,9 @@
 
 import { pathToFileURL } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
+import { useLiveReadKey } from './liveReadKey.mjs'
+
+useLiveReadKey()
 
 export const DENOMINATIONS = ['Orthodox', 'Conservative', 'Reform', 'Reconstructionist', 'Non-Denominational', 'Other']
 export const NUSACHOT = ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot HaMizrach)', 'Other']

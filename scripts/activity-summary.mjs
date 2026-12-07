@@ -12,6 +12,9 @@
 // Same --prod flag and env pair as promote-page-headings.mjs. Never prints who
 // made a change (actor_email): only what changed.
 import { createClient } from '@supabase/supabase-js'
+import { useLiveReadKey } from './liveReadKey.mjs'
+
+useLiveReadKey()
 
 const PROD = process.argv.includes('--prod')
 const community = process.argv.find((a) => a.startsWith('--community='))?.slice(12) ?? 'philly'

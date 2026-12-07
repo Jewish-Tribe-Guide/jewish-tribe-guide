@@ -605,9 +605,16 @@ old number can still be looked up. When an item is done, move it to
       `scripts/mint-read-key.mjs` makes its key into `.env.local` as
       `PROD_SUPABASE_READ_KEY`. Sync, backups and every `--prod` dry run
       use it; only `--prod --apply` asks for the write key, given for
-      that run (`prodKeys.test.ts`). **Waiting on the user:** run 134 on
-      live, mint the key, take the write key out of `.env.local`, then
-      check a `backup.mjs --prod` (photos included).
+      that run (`prodKeys.test.ts`). 134 is on dev and live, the key is
+      minted and the write key is out of `.env.local`. Two things live
+      refused the key, found on the first runs: its gateway takes only
+      its own keys as `apikey` (so scripts send the read key beside the
+      public anon key, `scripts/liveReadKey.mjs`), and it serves the
+      table list (`/rest/v1/`) to the service key only and refused 134's
+      storage grant. Migration 135 lists tables and stored files for the
+      read key; backup downloads public files by their public address.
+      **Waiting on the user:** run 135 on dev, then live; then I check a
+      `backup.mjs --prod`, photos included.
 
 ### You decide
 

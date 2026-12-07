@@ -43,6 +43,9 @@ const { pageReadsFor, listingPageNote, changedOn } = await import('../src/lib/li
 const { filedBefore } = await import('../src/lib/suggestionKey')
 const { menuHash } = await import('../src/lib/menuWatch')
 import type { ResourceRow } from '../src/types'
+import { useLiveReadKey } from './liveReadKey.mjs'
+
+useLiveReadKey()
 
 const COMMUNITY = 'philly'
 
