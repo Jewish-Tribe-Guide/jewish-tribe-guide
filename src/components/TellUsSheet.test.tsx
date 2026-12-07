@@ -619,6 +619,16 @@ describe('Saw something? Tell us', () => {
       expect(screen.getByLabelText('Your message')).toBeInTheDocument()
     })
 
+    // Dec 7, the user: WhatsApp Groups' Add asked for a name or address.
+    // A page with no addresses isn't on Google: its Add is the form.
+    it('on a page with no addresses, goes straight to the form, with no search by address', () => {
+      const groups = makeCategory({ id: 'whatsapp', label: 'WhatsApp Group', pluralLabel: 'WhatsApp Groups', hasAddress: false })
+      yourself({ category: groups }, [grocery, groups])
+      expect(screen.getByRole('dialog', { name: 'Add to WhatsApp Groups' })).toBeInTheDocument()
+      expect(screen.queryByPlaceholderText('Search by name or address…')).not.toBeInTheDocument()
+      expect(screen.getByTestId('editor-row-name')).toBeInTheDocument()
+    })
+
     // Nov 9, the user: "why didn't you just make an add an eruv as an
     // option within the regular add button just like the other categories".
     // Tracker 110 (Nov 30): with a listing's form, its Status a field of it.
