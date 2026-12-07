@@ -74,3 +74,24 @@ export function testDatabase(env = process.env, status = localStatus) {
   env.TEST_DB_SERVICE_ROLE_KEY = db.serviceRoleKey
   return db
 }
+
+// Docker's answer when a port the database wants is still held, most likely
+// by a container another job on the same CI runner has just let go of
+// (e2e shard 3, Dec 7; once before on Nov 30).
+const PORT_TAKEN = /address already in use/i
+
+/** Starts the database, and when the one thing that failed was a port
+ *  still in use, stops what got started, waits, and starts once more.
+ *  Any other failure, and a second taken port, is thrown as it was.
+ *  @param {{ start: () => void, stop: () => void, wait: () => void, log?: (line: string) => void }} steps */
+export function startWithOneRetry({ start, stop, wait, log = console.error }) {
+  try {
+    return start()
+  } catch (err) {
+    if (!PORT_TAKEN.test(`${err?.message ?? ''}\n${err?.stderr ?? ''}`)) throw err
+    log('A port the database needs was still in use. Stopping, waiting, and starting once more.')
+    stop()
+    wait()
+    return start()
+  }
+}

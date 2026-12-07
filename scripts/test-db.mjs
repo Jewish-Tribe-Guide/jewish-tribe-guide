@@ -11,7 +11,7 @@
 // suite run after it starts from the same data CI's does.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { SUPABASE_CLI, isLocalAddress, parseStatus } from './testDatabase.mjs'
+import { SUPABASE_CLI, isLocalAddress, parseStatus, startWithOneRetry } from './testDatabase.mjs'
 
 // Only what the suites use: no Studio, Storage, Realtime, email or logs.
 const LEFT_OUT = 'realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'
@@ -19,6 +19,17 @@ const DB_CONTAINER = `supabase_db_${readFileSync('supabase/config.toml', 'utf-8'
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opts })
 const supabase = (...args) => run('npx', ['-y', SUPABASE_CLI, ...args])
+
+// Its errors are kept (and still printed) so a taken port can be told apart.
+function startOnce() {
+  try {
+    run('npx', ['-y', SUPABASE_CLI, 'start', '-x', LEFT_OUT], { stdio: ['inherit', 'inherit', 'pipe'], encoding: 'utf-8' })
+  } catch (err) {
+    if (err.stderr) process.stderr.write(err.stderr)
+    throw err
+  }
+}
+const RETRY_WAIT_MS = 5000
 
 function seed() {
   const status = parseStatus(execFileSync('npx', ['-y', SUPABASE_CLI, 'status', '-o', 'env'], { encoding: 'utf-8' }))
@@ -39,7 +50,11 @@ function seed() {
 const command = process.argv[2] ?? 'start'
 try {
   if (command === 'start') {
-    supabase('start', '-x', LEFT_OUT)
+    startWithOneRetry({
+      start: startOnce,
+      stop: () => supabase('stop', '--no-backup'),
+      wait: () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, RETRY_WAIT_MS),
+    })
     seed()
   } else if (command === 'seed') {
     seed()
