@@ -554,6 +554,14 @@ old number can still be looked up. When an item is done, move it to
       food). Run on live Dec 7 with your go-ahead, after the deploy: the
       same 7. The live write key now waits in your Keychain
       (`jtg-prod-write`): a live write is one Allow click.
+    - **Every Food place has a short description** (you, Dec 7: "give a
+      short description similar to how the others are"). 50 places had
+      none; drafts from each listing's own data, read by you in chat,
+      written on live with your go-ahead
+      (`scripts/food-short-descriptions.mjs`, fills only empty ones).
+      Not on dev. Not done: Casa Borinquena's says "Peurto", the two
+      Playa Bowls differ in Store Type, and 8 places have no Meat/Dairy/
+      Parve.
     - **The first click shows at once and starts sooner** (you, Dec 6:
       "let's do it"). Measured on the live site first, with a phone-speed
       CPU: the server answers a category in ~0.1s (1 load in 16 waited
