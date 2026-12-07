@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import { categoryTint, getCategoryColor, getCategoryTilePhoto } from '@/lib/categoryColor'
@@ -95,7 +95,9 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
  *  none, and its name under it in dark text. */
 export function CategoryTile({ card, photo, color }: { card: CardDef; photo: string | null | undefined; color: string }) {
   return (
-    <Link href={card.href} prefetch={false} className="block min-w-0">
+    // Loads on touch and shows the tap at once (IntentLink): a category
+    // page can take a moment to draw.
+    <IntentLink href={card.href} className="block min-w-0">
       <span
         aria-hidden="true"
         data-testid="tile-picture"
@@ -103,12 +105,13 @@ export function CategoryTile({ card, photo, color }: { card: CardDef; photo: str
         style={{ backgroundColor: photo ? '#e2e8f0' : categoryTint(color) }}
       >
         {photo && <TilePhoto src={photo} px={160} sizes="120px" />}
+        <LinkPending />
       </span>
       {/* In flow under the picture: a long name ("Candle Lighting &
           Zmanim") takes a second line rather than being cut off. */}
       <span data-testid="tile-name" className="mt-1.5 block text-[0.84375rem] font-bold leading-tight text-ink">
         {card.title}
       </span>
-    </Link>
+    </IntentLink>
   )
 }

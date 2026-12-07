@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import IntentLink, { LinkPending } from '@/components/IntentLink'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { DirectoryResource, ZmanimData } from '@/types'
@@ -127,7 +128,7 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
                   const n = card.count && card.id ? counts?.[card.id] : undefined
                   return (
                     <li key={card.id ?? card.title}>
-                      <Link href={card.href} prefetch={false} className="flex items-center gap-3 border-t border-slate-100 py-2.5 hover:bg-slate-50">
+                      <IntentLink href={card.href} className="relative flex items-center gap-3 border-t border-slate-100 py-2.5 hover:bg-slate-50">
                         <CategoryIcon icon={card.icon ?? ''} categoryId={card.id} color={getCategoryColor((categories ?? []) as CategoryConfig[], card.id ?? '')} className="h-9 w-9 text-base" sizePx={36} />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[1rem] font-bold text-ink">{card.title}</span>
@@ -135,7 +136,8 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
                         </span>
                         {n !== undefined && <span className="shrink-0 text-[0.84375rem] text-slate-500">{n}</span>}
                         <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
-                      </Link>
+                        <LinkPending className="" />
+                      </IntentLink>
                     </li>
                   )
                 })}

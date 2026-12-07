@@ -532,11 +532,26 @@ old number can still be looked up. When an item is done, move it to
       In"), then "Not everything here is kosher" under it
       (`listingRowNotes`); the caveat used to take the description's
       line. Other exceptions ("Not confirmed by anyone yet") still take it.
+    - **The first click shows at once and starts sooner** (you, Dec 6:
+      "let's do it"). Measured on the live site first, with a phone-speed
+      CPU: the server answers a category in ~0.1s (1 load in 16 waited
+      2.2s on a regeneration), but nothing on screen changed until the
+      page was drawn, and the first tap of a visit also loads the page's
+      code; Food (75 places) took 0.5–1s. Home tiles (phone and
+      computer) and the All categories rows are `IntentLink` now: they
+      prefetch nothing until a finger touches one, a pointer rests on it
+      or the keyboard reaches it, then prefetch it in full; and the
+      tapped one goes pale (`LinkPending`, Next's `useLinkStatus`) until
+      its page is drawn. Not `loading.tsx`: the `[community]` layout waits
+      for the server on purpose (`instant = false`, so an unknown address
+      is a real 404), and a skeleton would bring back the page jump fixed
+      Nov 24. `e2e/intent-prefetch.spec.ts` (3 of 3 red without it).
     Not doing (you, Dec 6): a gentler caveat for drinks-only places.
     Still open: new Networking and Eruv home
-    photos (production content); the first click's speed (tile prefetch
-    is off; a page not visited in a while waits on its regeneration);
-    and what the tester meant about candle lighting.
+    photos (production content); Food's drawing time (~0.5s on a phone
+    for 75 rows: drawing the first screen of rows first would halve it);
+    the rare wait on a regeneration after an admin save expires every
+    page; and what the tester meant about candle lighting.
 
 ### You decide
 
