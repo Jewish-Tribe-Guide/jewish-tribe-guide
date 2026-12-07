@@ -5,27 +5,26 @@ import { buildCsp } from "./src/lib/csp";
 
 // Security headers applied to every response. These are the "safe" set — they
 // harden against clickjacking, MIME-sniffing, and referrer leakage without
-// restricting which resources the app may load (a full Content-Security-Policy
-// that allowlists Google Maps / Supabase / Vercel is the next step, but needs
-// live testing to avoid breaking those integrations).
+// restricting which resources the app may load, and the Content-Security-Policy
+// that does (src/lib/csp.ts).
 const securityHeaders = [
   // Block the site from being embedded in an <iframe> elsewhere (clickjacking).
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
-  // The full policy, in REPORT-ONLY mode: the browser evaluates it and reports
-  // what it would block, but blocks nothing, so a wrong allowlist can't break
-  // the map or the forms. Violations go to Sentry from production. Once the
-  // reports are quiet, enforce it by renaming this header to
-  // 'Content-Security-Policy' (and dropping the frame-ancestors-only one above,
-  // which the full policy already contains). See src/lib/csp.ts for what it
-  // does and deliberately doesn't cover.
+  // The full policy, enforced since Dec 7 (item 83): its reports were quiet
+  // after the Nov 22 fixes, and the one left (Dec 2, an eval probe in the
+  // admin's polyfills) was removed the same day. A browser now blocks what
+  // it doesn't allow, and still reports it to Sentry from production. A new
+  // script or API host goes in src/lib/csp.ts, and e2e/csp.spec.ts fails on
+  // any violation. It includes frame-ancestors, so it replaces the
+  // frame-ancestors-only header that used to stand beside it.
   {
-    key: 'Content-Security-Policy-Report-Only',
+    key: 'Content-Security-Policy',
     value: buildCsp({
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST,
       sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
       reportViolations: process.env.VERCEL_ENV === 'production',
+      vercelToolbar: process.env.VERCEL_ENV === 'preview',
       dev: process.env.NODE_ENV !== 'production',
     }),
   },

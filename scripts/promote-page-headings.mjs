@@ -21,8 +21,9 @@
 //   node --env-file=.env.local scripts/promote-page-headings.mjs --prod --apply    # write, production
 //
 // Defaults to NEXT_PUBLIC_SUPABASE_URL (whatever local dev points at) and takes
-// production only when asked for explicitly, from PROD_SUPABASE_URL /
-// PROD_SUPABASE_SERVICE_ROLE_KEY — the same pair sync-dev-from-prod.mjs uses.
+// production only when asked for explicitly, from PROD_SUPABASE_URL with the
+// read-only key for the dry run and the write key, given for that one run,
+// for --apply.
 // A flag rather than "override the env vars by hand", because the hand-override
 // version is one shell-history recall away from rewriting the wrong database's
 // content. Either way it prints which project it is about to touch, and writes
@@ -102,11 +103,11 @@ async function main() {
   const PROD = process.argv.includes('--prod')
 
   const url = PROD ? process.env.PROD_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = PROD ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = PROD ? (APPLY ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.PROD_SUPABASE_READ_KEY) : process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) {
     console.error(
       PROD
-        ? 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_SERVICE_ROLE_KEY.'
+        ? (APPLY ? 'Needs PROD_SUPABASE_URL, and PROD_SUPABASE_SERVICE_ROLE_KEY given for this one run: it writes to live, so the key is not kept in .env.local (AGENTS.md).' : 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_READ_KEY (the dry run only reads).')
         : 'Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
     )
     process.exit(1)

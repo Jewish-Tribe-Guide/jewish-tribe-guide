@@ -17,9 +17,9 @@ import { probes } from './migrationFootprint.mjs'
 
 const prod = process.argv.includes('--prod')
 const url = prod ? process.env.PROD_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL
-const key = prod ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY
+const key = prod ? process.env.PROD_SUPABASE_READ_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY
 if (!url || !key) {
-  console.error(prod ? 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_SERVICE_ROLE_KEY.' : 'Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
+  console.error(prod ? 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_READ_KEY.' : 'Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
   process.exit(1)
 }
 const db = createClient(url, key, { auth: { persistSession: false } })

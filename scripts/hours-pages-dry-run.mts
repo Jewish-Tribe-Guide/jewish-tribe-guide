@@ -14,9 +14,9 @@ import { existsSync } from 'node:fs'
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 
 const url = process.env.PROD_SUPABASE_URL
-const key = process.env.PROD_SUPABASE_SERVICE_ROLE_KEY
+const key = process.env.PROD_SUPABASE_READ_KEY
 if (!url || !key || !process.env.OPENAI_API_KEY) {
-  console.error('Needs PROD_SUPABASE_URL, PROD_SUPABASE_SERVICE_ROLE_KEY and OPENAI_API_KEY.')
+  console.error('Needs PROD_SUPABASE_URL, PROD_SUPABASE_READ_KEY and OPENAI_API_KEY.')
   process.exit(1)
 }
 
