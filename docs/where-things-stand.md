@@ -115,7 +115,17 @@ old number can still be looked up. When an item is done, move it to
 
 115. **Tell us: one way in to add, fix or say anything** (the user, Dec 6:
     "S1 and S2 are for sure better … we're good with the other things").
-    AGREED, not built. Canvas "Tell us" (claude.ai/artifact/DgnP4MteAR3c6Qh4MKq5hi).
+    BUILT Dec 6 on `claude/events` (84eb5dba: pill, box, S1/S2, E6–E8;
+    063ee3f4: one path for every Add, D4b, no phone Feedback; 21cc9292:
+    A1). No migration: feedback is a sent message the reader left only as
+    "Not an update" (`sentFeedback.ts`). One change from board A1: To do
+    keeps its Show menu (All, Changes, New places, Broken checks,
+    Feedback) and its row look, with no chips or tags; a Feedback row's
+    name is the message, as A1 draws. The admin's "Button in the footer"
+    setting went (the footer's link is a fixed Tell us); its column stays,
+    unread. Next, to show the user before it ships: the computer home's
+    "Suggest a listing" card becomes a Tell us card.
+    Canvas "Tell us" (claude.ai/artifact/DgnP4MteAR3c6Qh4MKq5hi).
     Reverses Nov 27's search-first Add (96 and 99: R3b, V1b): Add no
     longer opens on a search, and "Update a place" is no longer its own
     way in.
