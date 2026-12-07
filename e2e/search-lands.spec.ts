@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { categories, categoryWithListings, defaultCommunity, minyanimCategory, ready, needs, statusPage } from './helpers'
+import { categories, categoryWithDistances, categoryWithListings, defaultCommunity, minyanimCategory, ready, needs, statusPage } from './helpers'
 import { fixedViewSlug } from '../src/lib/routes'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -231,7 +231,9 @@ test('nothing anywhere: Enter stays on home and says so, with where to ask', asy
 // back and search).
 test('a category’s box: “in Food” only where there’s room, and Add when nothing’s here', async ({ page, request, isMobile }) => {
   const community = await defaultCommunity(page)
-  const { category } = await categoryWithListings(request, community)
+  // A page with addresses: Add there starts with Find the place. On one
+  // without (the seed's first, Cemetery) it opens the form (Dec 7).
+  const { category } = await categoryWithDistances(request, community)
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
   const box = page.getByRole('searchbox', { name: `Search ${category.pluralLabel}` }).filter({ visible: true })
