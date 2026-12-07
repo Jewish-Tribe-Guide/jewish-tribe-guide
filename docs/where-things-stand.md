@@ -869,12 +869,6 @@ old number can still be looked up. When an item is done, move it to
 
 ### You do
 
-114. **Run migration 133 on live** ([`20240101000133_events_page.sql`](../supabase/migrations/20240101000133_events_page.sql),
-     the Events page every community has, hidden). On dev Dec 5. Live
-     only after `claude/events` is merged and the deploy is on the live
-     site, never before (main's code can't read When or Hosted by).
-     Then ask Claude to check each community has one hidden Events page.
-
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase regions checked (Nov 29): live is us-east-1, beside
       Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay
@@ -1237,10 +1231,9 @@ old number can still be looked up. When an item is done, move it to
   New communities get it from `addMissingSiteScreens`; existing ones from
   migration
   [`20240101000133_events_page.sql`](../supabase/migrations/20240101000133_events_page.sql),
-  **on dev (Dec 5); live still to run, only once `claude/events` is
-  merged and deployed** (main's code can't read When or Hosted by, so
-  the page would show broken in the live admin). It skips a community
-  that already has a page with a When field.
+  **on dev (Dec 5) and live (Dec 7, after PR 499 deployed; Philly's
+  Events page is there, hidden).** It skips a community that already
+  has a page with a When field. To show it, an admin turns Events on.
   Its icon is a new line icon, Calendar. **Add opens on the event form**
   (the user, Dec 5, "yeah do that"): on a page with a When field, the
   page's + skips Find the place (an event isn't on Google; Hosted by finds
