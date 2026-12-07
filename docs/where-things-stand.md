@@ -546,11 +546,18 @@ old number can still be looked up. When an item is done, move it to
       for the server on purpose (`instant = false`, so an unknown address
       is a real 404), and a skeleton would bring back the page jump fixed
       Nov 24. `e2e/intent-prefetch.spec.ts` (3 of 3 red without it).
+    - **A long category draws a screen of rows first** (you, Dec 6:
+      "Yes, do it", every category). Opened from inside the site, a
+      category page draws 16 rows, then the rest in a transition
+      (`useFirstScreenFirst`, `DirectoryList`); the server's page and its
+      hydration keep every row. Measured on a phone-speed CPU against a
+      local build: Food ~265ms to ~140ms from the tap (first tap of a
+      visit 487ms to 386ms), Shuls and Grocery unchanged. Unit test 3 of 6
+      red without it; `e2e/first-screen-first.spec.ts` also checks the
+      server HTML and Back/Forward to the last row.
     Not doing (you, Dec 6): a gentler caveat for drinks-only places.
     Still open: new Networking and Eruv home
-    photos (production content); Food's drawing time (~0.5s on a phone
-    for 75 rows: drawing the first screen of rows first would halve it);
-    the rare wait on a regeneration after an admin save expires every
+    photos (production content); the rare wait on a regeneration after an admin save expires every
     page; and what the tester meant about candle lighting.
 
 ### You decide
