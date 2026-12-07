@@ -47,6 +47,9 @@ export type CatalogCategory = {
   dishes?: boolean
   /** Whether its listings have davening times. */
   hasTimes: boolean
+  /** Whether its listings are dated, one-time things (a When field): the
+   *  events page, where a new event read from a post goes. */
+  dated?: boolean
   /** What else about its listings a message can change (fieldChanges.ts). */
   fields: { key: string; label: string; says: string }[]
 }
@@ -90,6 +93,11 @@ export type Proposal =
    *  Edit listing's "Ask to remove it" files one (tracker 115). */
   | ({ kind: 'remove'; listingId: string | null; asWritten: string; ask: AskSender | null; note: string | null } & Quoted)
   | { kind: 'not_update'; note: string | null }
+  /** A one-time community event the message announces (Dec 7), everything
+   *  as written: messageEvents.ts works out its date and files it on the
+   *  events page. `listingId` is the listing putting it on, when the
+   *  message names one. Read only when the reader is asked (`events`). */
+  | ({ kind: 'new_event'; listingId: string | null; event: { name: string; date: string; start: string | null; end: string | null; address: string | null; about: string | null } } & Quoted)
 
 export type MessageReading = { proposals: Proposal[] }
 
@@ -109,6 +117,7 @@ export function buildCatalog(listings: DirectoryResource[], categories: Category
       return !!f && itemWording(f).noun === 'dish'
     })(),
     hasTimes: c.detailFields.some((f) => f.type === 'minyanim'),
+    dated: c.detailFields.some((f) => f.type === 'when'),
     fields: changeableFields(c).map((f) => ({
       key: f.key,
       label: f.label,
@@ -155,7 +164,11 @@ function shortIds(listings: CatalogListing[]): Map<string, string> {
 
 // ── The prompt ──────────────────────────────────────────────────────────────
 
-export function messageMessages(source: MessageSource, catalog: Catalog, { about, communityName }: { about?: string; communityName: string }): unknown[] {
+/** Whether the reader proposes new events: asked for, and the guide has a
+ *  page for them. */
+const readsEvents = (catalog: Catalog, events: boolean | undefined) => !!events && catalog.categories.some((c) => c.dated)
+
+export function messageMessages(source: MessageSource, catalog: Catalog, { about, communityName, events }: { about?: string; communityName: string; events?: boolean }): unknown[] {
   const short = new Map([...shortIds(catalog.listings)].map(([s, full]) => [full, s]))
   const catLabel = new Map(catalog.categories.map((c) => [c.id, c.label]))
   const lines = catalog.listings.map((l) => {
@@ -169,6 +182,7 @@ export function messageMessages(source: MessageSource, catalog: Catalog, { about
     .join('; ')
   const fieldLines = catalog.categories.map((c) => `${c.id}: ${c.fields.map((f) => `${f.key} "${f.label}" (${f.says})`).join('; ')}`)
   const aboutListing = about ? catalog.listings.find((l) => l.id === about) : undefined
+  const withEvents = readsEvents(catalog, events)
 
   const system = `You read messages people forward to a community-kept guide for Jewish ${communityName}: WhatsApp posts, Instagram screenshots, flyers, product photos, shul emails. Turn each message into PROPOSED updates for a human admin to approve. Never invent facts: everything you propose must come from the message or its photos.
 
@@ -191,8 +205,12 @@ Rules
 - Before calling a place new, look for it under a slightly different name at a fitting address ("Spruce St Market on 16th and Spruce" is a listing named "Spruce Market" at 1523 Spruce St). If one fits, it is that listing, not a new place.
 - A store not in the guide that the message only says STOPPED carrying things (nothing it has now): propose nothing for that store. A store with nothing kosher is not worth adding.
 - If a new place is "by" or related to an existing listing, never change the existing listing.
-- A shul's newsletter or announcement: only its davening times matter. Everything else in it (events, classes, kiddush, sponsors, the eruv, the sukkah, donations, volunteers) is not an update and is never a new place.
-- Davening times for a shul in the guide (a weekly schedule, a newsletter's times, "Mincha is 6:15 this week"): one proposal of kind "times" with that shul's listing_id. Do not list the times; another reader reads them. Times for a shul not in the guide: "new_place".
+${withEvents
+    ? `- A shul's newsletter or announcement: its davening times and its one-time community events matter. Everything else in it (weekly classes, kiddush, sponsors, the eruv, the sukkah, donations, volunteers) is not an update and is never a new place.
+- A one-time community EVENT the message announces, open to the community (a lecture, a concert, a community dinner, a Chanukah party, a siyum, a melave malka, a trip): one proposal of kind "new_event", with "store": the listing in the guide putting it on (its listing_id), or listing_id null when the message names none, and "event": {"name": its title as written, "date": its day exactly as the message writes it ("Sunday, December 14", "this Motzei Shabbos", "12/14"), never a date you work out, "start" and "end": times as written or null, "address": where, as written, or null, "about": one short line the message says about it, or null}. Never propose: services or davening, a minyan, a shiur or class held every week, anything weekly or daily, members-only or board meetings, sponsorships, yahrzeits, simchas, or an event with no day given. An event is never "new_place".
+`
+    : `- A shul's newsletter or announcement: only its davening times matter. Everything else in it (events, classes, kiddush, sponsors, the eruv, the sukkah, donations, volunteers) is not an update and is never a new place.
+`}- Davening times for a shul in the guide (a weekly schedule, a newsletter's times, "Mincha is 6:15 this week"): one proposal of kind "times" with that shul's listing_id. Do not list the times; another reader reads them. Times for a shul not in the guide: "new_place".
 - Item availability: "always" (always, usually, almost always, regularly, has), "sometimes" (sometimes, occasionally, hard to find, varies, around the holidays), "seen" (a one-off find or sighting), "stopped" (no longer carries, used to).
 - Rarity is often said indirectly or as a joke: "if you're lucky", "if the planets are aligned", "tucked behind other things", "hit or miss", "when they have it", "a surprise". All of these are "sometimes", not "seen" or "always".
 - When the message says the kosher version of an item is only there some of the time ("sells challah which sometimes has a hechsher, but not always"), that item is "sometimes". The hechsher itself is still not recorded.
@@ -219,13 +237,14 @@ Rules
 - For every proposal give "quote": the exact words from the message text it rests on, copied character for character, or "photo" if it comes from a photo.${aboutListing ? `\n- The person sent this from the listing "${aboutListing.name}" (${short.get(aboutListing.id)}). A message that names no store is about that one.` : ''}
 
 Reply with JSON only:
-{"proposals":[{"kind":"items"|"fields"|"menu"|"new_place"|"times"|"ask_others"|"remove"|"not_update",
+{"proposals":[{"kind":"items"|"fields"|"menu"|"new_place"|"times"|"ask_others"|"remove"|"not_update"${withEvents ? '|"new_event"' : ''},
  "store":{"listing_id":string|null,"listing_name":string|null,"as_written":string,"scope":"branch"|"chain","ask_sender":{"question":string,"choices":[{"label":string,"listing_id":string}]}|null},
  "items":[{"name":string,"availability":"always"|"sometimes"|"seen"|"stopped"|"announced","doubt":boolean,"doubt_words":string|null}],
  "changes":[{"field":string,"value":string|boolean|number|string[]|{"name":string,"who":string|null,"phones":string[],"email":string|null,"web":string|null,"note":string|null,"from":string|null}[]|null,"days":string[]|"all"|null,"open":string|null,"close":string|null,"closed":boolean,"when":"every_week"|"one_day"|"unclear"|null}],
  "category":string|null,
  "place":{"name":string,"kind":string,"address":string|null,"phone":string|null,"website":string|null,"kosher_cert":string|null,"meat_dairy":string|null,"notes":string|null}|null,
- "question":string|null,
+ "question":string|null,${withEvents ? `
+ "event":{"name":string,"date":string,"start":string|null,"end":string|null,"address":string|null,"about":string|null}|null,` : ''}
  "menu_url":string|null,
  "quote":string,
  "note":string|null}]}`
@@ -264,7 +283,7 @@ const nameKey = (s: string) => s.toLowerCase().replace(/&/g, ' and ').replace(/[
 const str = (v: unknown, max = 300): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
 const AVAILABILITY = new Set<Availability>(['always', 'sometimes', 'seen', 'stopped', 'announced'])
 
-export function tidyMessageReading(raw: unknown, catalog: Catalog, source: MessageSource): MessageReading {
+export function tidyMessageReading(raw: unknown, catalog: Catalog, source: MessageSource, { events }: { events?: boolean } = {}): MessageReading {
   const ids = shortIds(catalog.listings)
   const byId = (v: unknown): string | null => {
     const s = str(v, 40)
@@ -330,6 +349,24 @@ export function tidyMessageReading(raw: unknown, catalog: Catalog, source: Messa
       // them into.
       if (!listing || !timesCategories.has(listing.category)) continue
       proposals.push({ kind: 'times', listingId: listing.id, ...quoted(p.quote) })
+      continue
+    }
+    if (p.kind === 'new_event') {
+      if (!readsEvents(catalog, events)) continue
+      const e = (p.event && typeof p.event === 'object' ? p.event : {}) as Record<string, unknown>
+      const name = str(e.name, 120)
+      const date = str(e.date, 120)
+      if (!name || !date) continue
+      // The host is a place in the guide, never an event on the page.
+      const hostId = listingOf(store)
+      const host = hostId ? catalog.listings.find((l) => l.id === hostId) : undefined
+      const dated = new Set(catalog.categories.filter((c) => c.dated).map((c) => c.id))
+      proposals.push({
+        kind: 'new_event',
+        listingId: host && !dated.has(host.category) ? host.id : null,
+        event: { name, date, start: str(e.start, 40), end: str(e.end, 40), address: str(e.address, 200), about: str(e.about, 300) },
+        ...quoted(p.quote),
+      })
       continue
     }
     if (p.kind === 'ask_others') {
@@ -627,7 +664,7 @@ export const DEFAULT_MESSAGE_EFFORT: string | null = 'low'
 export async function readMessage(
   source: MessageSource,
   catalog: Catalog,
-  opts: { apiKey: string; communityName: string; about?: string; model?: string; effort?: string | null; fetchImpl?: typeof fetch },
+  opts: { apiKey: string; communityName: string; about?: string; model?: string; effort?: string | null; fetchImpl?: typeof fetch; events?: boolean },
 ): Promise<MessageReadResult> {
   const { apiKey, model = DEFAULT_READER_MODEL, effort = DEFAULT_MESSAGE_EFFORT, fetchImpl = fetch } = opts
   const started = Date.now()
@@ -655,7 +692,7 @@ export async function readMessage(
     raw = null
   }
   return {
-    ...tidyMessageReading(raw, catalog, source),
+    ...tidyMessageReading(raw, catalog, source, { events: opts.events }),
     model,
     effort,
     ms: Date.now() - started,

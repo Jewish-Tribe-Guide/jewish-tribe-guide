@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareListed, entryWhen, eventsToKeep, hostOf, jsonLdEvents, maySameEvent, pageEvents, pageTitle, planEvents, readEventFiled, type EarlierEvent } from './eventsWatch'
+import { compareListed, entryWhen, eventsToKeep, hostOf, jsonLdEvents, maySameEvent, pageEvents, pageTitle, planEvents, readEventFiled, waitingFromOthers, type EarlierEvent } from './eventsWatch'
 import type { CalendarEntry } from './calendarFeed'
 
 const TZ = 'America/New_York'
@@ -164,5 +164,18 @@ describe('planEvents', () => {
   it('a second date of a listed event is a new event', () => {
     const p = plan({ entries: [party, e('2027-01-20', 'Chanukah Party', '6:00 PM')], earlier: [filedParty()], onPage: [listing] })
     expect(p.create.map((c) => c.when.date)).toEqual(['2027-01-20'])
+  })
+})
+
+describe('waitingFromOthers', () => {
+  it('counts every new event waiting but the source’s own: a person’s, another calendar’s, a newsletter’s', () => {
+    const when = { date: '2026-12-13' }
+    const waiting = [
+      { name: 'Mine', when, source: 'https://bzbi.org/events' },
+      { name: 'A person’s', when, source: null },
+      { name: 'Another calendar’s', when, source: 'https://mekor.org/calendar' },
+      { name: 'A newsletter’s', when, source: 'newsletter@mekor' },
+    ]
+    expect(waitingFromOthers(waiting, 'https://bzbi.org/events').map((e) => e.name)).toEqual(['A person’s', 'Another calendar’s', 'A newsletter’s'])
   })
 })

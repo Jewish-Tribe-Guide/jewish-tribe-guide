@@ -20,7 +20,8 @@ import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { hostFieldsOf, readWhen, whenFieldOf, type When } from '@/lib/whenField'
 import { listCheck, type WatchOutcome } from '@/lib/watches'
 import type { CategoryConfig } from '@/lib/categories'
-import type { ResourceSubmission } from '@/types'
+import type { DirectoryResource, ResourceSubmission } from '@/types'
+import type { EventsContext } from '@/lib/messageEvents'
 import {
   EVENTS_AHEAD_DAYS,
   eventsToKeep,
@@ -32,6 +33,8 @@ import {
   type EarlierEvent,
   type EventFiled,
   type EventsKind,
+  type PendingEvent,
+  waitingFromOthers,
 } from '@/lib/eventsWatch'
 
 /** Days back a calendar is read, so a weekly thing is told by its last
@@ -75,6 +78,62 @@ export async function previewEventsSource(community: string, url: string, fetchI
  *  watch runs only while there is one (the user, Dec 6). */
 export const eventsPageOf = (categories: readonly CategoryConfig[]) => categories.find((c) => c.active !== false && whenFieldOf(c)) ?? null
 
+/** The new events waiting in To do on the events page, from anyone, each
+ *  with the source that filed it (EventFiled.source), null for a person's. */
+export async function newEventsWaiting(
+  community: string,
+  pageId: string,
+  whenKey: string,
+): Promise<{ ok: true; events: (PendingEvent & { source: string | null })[] } | { ok: false; error: string }> {
+  const read = await readAll((from, to) => getAdminClient()
+    .from('submission')
+    .select('payload')
+    .eq('community_id', community)
+    .eq('status', 'pending')
+    .eq('operation', 'create')
+    .eq('target_type', 'listing')
+    .eq('payload->>category', pageId)
+    .order('id')
+    .range(from, to))
+  if (read.error) return { ok: false, error: `Couldn’t read the queue: ${read.error.message}` }
+  return {
+    ok: true,
+    events: (read.data as { payload: Record<string, unknown> }[]).map((r) => ({
+      name: String(r.payload?.name ?? ''),
+      when: readWhen((r.payload?.details as Record<string, unknown> | undefined)?.[whenKey]),
+      source: readEventFiled(r.payload?.event)?.source ?? null,
+    })),
+  }
+}
+
+/** What filing an event read from a post or a newsletter needs
+ *  (messageEvents.ts): the events page, what's on it and what's waiting,
+ *  and the day it was sent. Null when the guide has no events page. */
+export async function eventsContextFor(
+  community: { slug: string; timezone: string },
+  categories: readonly CategoryConfig[],
+  listings: readonly DirectoryResource[],
+  { sentAt, hostId, source, now = Date.now() }: { sentAt: string | number | null | undefined; hostId: string | null; source: string; now?: number },
+): Promise<EventsContext | null> {
+  const page = eventsPageOf(categories)
+  const whenKey = page && whenFieldOf(page)
+  if (!page || !whenKey) return null
+  const waiting = await newEventsWaiting(community.slug, page.id, whenKey)
+  if (!waiting.ok) throw new Error(waiting.error)
+  const today = dayInTimezone(community.timezone, now)
+  const sent = sentAt === null || sentAt === undefined ? NaN : typeof sentAt === 'number' ? sentAt : Date.parse(sentAt)
+  return {
+    page,
+    byId: new Map(listings.map((l) => [l.id, l])),
+    sentOn: Number.isFinite(sent) ? dayInTimezone(community.timezone, sent) : today,
+    today,
+    onPage: listings.filter((l) => l.category === page.id).map((l) => ({ id: l.id, name: l.name, when: readWhen(l[whenKey]) })),
+    pending: waiting.events,
+    hostId,
+    source,
+  }
+}
+
 /** How a suggestion says where it came from: "BZBI's calendar". */
 export const sourceFrom = (label: string, kind: EventsKind | null) => `${label}’s ${kind === 'events page' ? 'events page' : 'calendar'}`
 
@@ -104,7 +163,7 @@ export async function runEventsSource(
   const onPage = onPageRows.map((r) => ({ id: r.id, name: r.name, when: readWhen(r.details?.[whenKey]) }))
 
   const supabase = getAdminClient()
-  const [earlierRead, pendingRead] = await Promise.all([
+  const [earlierRead, waiting] = await Promise.all([
     readAll((from, to) => supabase
       .from('submission')
       .select('id,operation,status,target_id,payload')
@@ -112,26 +171,17 @@ export async function runEventsSource(
       .eq('payload->event->>source', url)
       .order('id')
       .range(from, to)),
-    readAll((from, to) => supabase
-      .from('submission')
-      .select('payload')
-      .eq('community_id', community)
-      .eq('status', 'pending')
-      .eq('operation', 'create')
-      .eq('target_type', 'listing')
-      .eq('payload->>category', page.id)
-      .order('id')
-      .range(from, to)),
+    newEventsWaiting(community, page.id, whenKey),
   ])
   if (earlierRead.error) return { ok: false, error: `Couldn’t read earlier suggestions: ${earlierRead.error.message}` }
-  if (pendingRead.error) return { ok: false, error: `Couldn’t read the queue: ${pendingRead.error.message}` }
+  if (!waiting.ok) return { ok: false, error: waiting.error }
   const earlier: EarlierEvent[] = (earlierRead.data as { id: string; operation: EarlierEvent['operation']; status: string; target_id: string | null; payload: Record<string, unknown> }[]).flatMap((r) => {
     const event = readEventFiled(r.payload?.event)
     return event ? [{ id: r.id, operation: r.operation, status: r.status, targetId: r.target_id, event }] : []
   })
-  const pending = (pendingRead.data as { payload: Record<string, unknown> }[])
-    .filter((r) => !readEventFiled(r.payload?.event))
-    .map((r) => ({ name: String(r.payload?.name ?? ''), when: readWhen((r.payload?.details as Record<string, unknown> | undefined)?.[whenKey]) }))
+  // This source's own are its earlier ones; the rest, from anyone (a
+  // person, another calendar, a newsletter), it doesn't file again.
+  const pending = waitingFromOthers(waiting.events, url)
 
   const plan = planEvents({ entries: read.entries, today, earlier, onPage, pending })
 

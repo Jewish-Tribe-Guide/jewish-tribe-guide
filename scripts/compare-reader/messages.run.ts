@@ -61,6 +61,8 @@ function change(p: Proposal): { place: string; detail: string } {
       return { place: `remove ${p.listingId ?? p.asWritten}`, detail: '' }
     case 'not_update':
       return { place: 'not an update', detail: '' }
+    case 'new_event':
+      return { place: `event ${p.event.name.toLowerCase()}`, detail: JSON.stringify(p.event) }
   }
 }
 const places = (r: MessageReadResult) => r.proposals.map((p) => change(p).place).sort().join(' | ')

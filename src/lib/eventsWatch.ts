@@ -278,6 +278,13 @@ export type PageEvent = { id: string; name: string; when: When | null }
 /** A new event waiting in To do, from anyone. */
 export type PendingEvent = { name: string; when: When | null }
 
+/** What a source mustn't file again: every new event waiting in To do but
+ *  its own, which are its earlier ones (planEvents). A person's, another
+ *  calendar's and a newsletter's or a post's all count (Dec 7: before,
+ *  only a person's did, so two sources filed one event twice). */
+export const waitingFromOthers = (waiting: readonly (PendingEvent & { source: string | null })[], source: string): PendingEvent[] =>
+  waiting.filter((e) => e.source !== source).map(({ name, when }) => ({ name, when }))
+
 /** What a run of one source files: new events (each with the listing it
  *  may be, V3d), a waiting one of its own whose day or time changed before
  *  anyone looked (said again, not twice), listed events that moved (V5)
