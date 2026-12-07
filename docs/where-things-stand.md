@@ -1307,6 +1307,14 @@ old number can still be looked up. When an item is done, move it to
   hold (no services, nothing weekly, nothing members-only), one already
   on the page or waiting in To do isn't filed again, and each waits in
   To do as "New event".
+  **Two events may be the same** (the user, Dec 7, "ok") when they're on
+  the same day and have the same host or a close name, unless both give
+  start times more than an hour apart (`maySameEventAs`,
+  `SAME_EVENT_WITHIN_MINUTES`). It's only a flag, never a skip: one like
+  a listed event asks "Already listed?", one like a new event waiting in
+  To do from another source asks "Waiting already?", and the admin
+  answers Same event or It's a different one. Built on
+  `claude/event-match`.
   **Comes with the site** (the user, Dec 5, "yeah exactly"): like Activity
   or You, every community has it without making it, but it's an ordinary
   page in code (`src/lib/eventsPage.ts`), edited like a category, and can

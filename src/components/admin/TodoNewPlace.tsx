@@ -11,7 +11,7 @@ import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
 import { useSayWhy } from './useSayWhy'
 import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
-import { alreadyListedLine, alreadyListedOf, eventSubline } from '@/lib/eventsTodo'
+import { alreadyListedLine, alreadyListedOf, alsoWaitingOf, eventSubline } from '@/lib/eventsTodo'
 
 // A new place on To do (board L3NewPlace): the listing as it would go in,
 // in the site's own editor, a row for each thing it has and "Not on the
@@ -108,8 +108,11 @@ export default function TodoNewPlace({
     { label: 'Leave it', busy: busy && !edit.sending && 'Saving…', disabled: sending, onClick: () => sayWhy.onNo() },
   ]
   const sayWhy = useSayWhy({ submission: s, whole: true, label: 'Leave it', busy: busy && 'Saving…', refuse: (reason) => onModerate(s.id, 'rejected', reason) })
-  // An event the events watch found on the same day as one listed (V3d).
-  const alreadyListed = alreadyListedOf(s)
+  // An event found on the same day as one listed (V3d), or as one waiting
+  // here from another source (Dec 7): the admin says which.
+  const listed = alreadyListedOf(s)
+  const waiting = listed ? null : alsoWaitingOf(s)
+  const alreadyListed = listed ?? waiting
   const [different, setDifferent] = useState(false)
 
   return (
@@ -133,10 +136,10 @@ export default function TodoNewPlace({
       {alreadyListed && !different && !inStep && (
         <div className="flex flex-col gap-2.5 rounded-[10px] border border-amber-300 bg-amber-50 px-4 py-3" data-testid="already-listed">
           <p className="m-0 text-[0.9375rem] text-slate-900">
-            <strong>Already listed?</strong> {alreadyListedLine(alreadyListed)}
+            <strong>{waiting ? 'Waiting already?' : 'Already listed?'}</strong> {alreadyListedLine(alreadyListed)}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={sending} onClick={() => onModerate(s.id, 'rejected', 'Already listed')} className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-4 text-[0.9375rem] font-semibold text-slate-900 disabled:opacity-60">
+            <button type="button" disabled={sending} onClick={() => onModerate(s.id, 'rejected', waiting ? 'Already waiting' : 'Already listed')} className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-4 text-[0.9375rem] font-semibold text-slate-900 disabled:opacity-60">
               Same event
             </button>
             <button type="button" disabled={sending} onClick={() => setDifferent(true)} className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-4 text-[0.9375rem] font-semibold text-slate-900 disabled:opacity-60">

@@ -134,6 +134,18 @@ describe('eventFiling', () => {
     expect(submission).toMatchObject({ alreadyListed: { id: 'e1', name: 'Chanukah Party', date: '2026-12-13' } })
   })
 
+  it('marks one the same host has listed that day under another name, unless the times are far apart', () => {
+    const latke = (start?: string) => ({ id: 'e1', name: 'Latke Night', when: { date: '2026-12-13', ...(start ? { start } : {}) }, hostId: MEKOR })
+    expect(filed(eventFiling(read(), ctxOf({ onPage: [latke('17:30')] }))).submission).toMatchObject({ alreadyListed: { id: 'e1', name: 'Latke Night' } })
+    expect(filed(eventFiling(read(), ctxOf({ onPage: [latke('10:00')] }))).submission).not.toHaveProperty('alreadyListed')
+  })
+
+  it('marks one that may be waiting in To do already, and still files it', () => {
+    const { submission } = filed(eventFiling(read({ name: 'Community Chanukah Party' }), ctxOf({ pending: [{ name: 'Chanukah Party', when: { date: '2026-12-13' } }] })))
+    expect(submission).toMatchObject({ alsoWaiting: { name: 'Chanukah Party', date: '2026-12-13' } })
+    expect(submission).not.toHaveProperty('alreadyListed')
+  })
+
   it('leaves every event when the community has no page with a When field', () => {
     const noWhen = { ...page, detailFields: EVENTS_PAGE_FIELDS.filter((f) => f.type !== 'when') } as CategoryConfig
     expect(eventFiling(read(), ctxOf({ page: noWhen }))).toEqual({ left: expect.stringContaining('Chanukah Party') })

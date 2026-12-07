@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EnrichedSubmission } from '@/types'
 import type { CategoryConfig } from './categories'
-import { alreadyListedOf, eventSubline, eventThing } from './eventsTodo'
+import { alreadyListedOf, alsoWaitingOf, eventSubline, eventThing } from './eventsTodo'
 import { todoPlaces } from './todoPlaces'
 
 // How To do says what the events watch filed (boards V3b–V3d, V5, V6).
@@ -31,6 +31,13 @@ describe('the events watch on To do', () => {
     const s = filed('create', { alreadyListed: { id: 'r9', name: 'Menorah lighting', date: '2026-12-08' } })
     expect(eventThing(s, events)?.label).toBe('New event · Wed Dec 9 · may already be listed')
     expect(alreadyListedOf(s)).toEqual({ id: 'r9', name: 'Menorah lighting', date: '2026-12-08' })
+  })
+
+  it('one like a new event already waiting may be one waiting', () => {
+    const s = filed('create', { alsoWaiting: { name: 'Menorah lighting', date: '2026-12-09' } })
+    expect(eventThing(s, events)?.label).toBe('New event · Wed Dec 9 · may be one waiting')
+    expect(alsoWaitingOf(s)).toEqual({ name: 'Menorah lighting', date: '2026-12-09' })
+    expect(alsoWaitingOf(filed('create'))).toBeNull()
   })
 
   it('a moved one says whether its time or its day moved', () => {
