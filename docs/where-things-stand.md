@@ -523,10 +523,10 @@ old number can still be looked up. When an item is done, move it to
       "choices first" built earlier that day): Open now, then a
       category's select fields in its fields' order, then its other
       switches, then Has; the Map's sections the same. Food's choices
-      come out in Food's field order, which is Food Type (`t`), Kosher
-      Cert, Type (`foodType`) on live; you asked for Type, Food Type,
-      Kosher Cert, which is a reorder of Food's fields (admin, or a live
-      write on your OK), not code.
+      come out in Food's field order. You asked for Type, Food Type,
+      Kosher Cert, so `foodType` was moved before `t` in Food's fields
+      (Dec 7, on your OK, live and dev; backups in `backups/*-category-
+      restaurant-fields-2026-12-07.json`). Checked on the live Filters.
     - **Open now is the size of Type**: every filter's name is one style
       (`FILTER_LABEL`), switches included.
     - **A clearer off switch**: white with a gray ring and a small gray
