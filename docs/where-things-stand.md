@@ -565,6 +565,14 @@ old number can still be looked up. When an item is done, move it to
       Hill, Joy Cafe, The Bagel Spot (Dairy), Diane's (Dairy + Parve).
       **Still blank, for someone who knows:** Roling's, Gelbstein's,
       That Sushi Spot (nothing online says Parve or Dairy).
+    - **Tell us → Add on a page with no addresses opens the form** (you,
+      Dec 7: WhatsApp Groups' Add asked for a name or address). The box
+      searched Google first on every page but areas and events; it now
+      uses the rule the page's own Add and the admin's Add already used
+      (`isCategorySyncEligible`): no addresses, no Google.
+    - **Cemetery and Funeral Home is set to no addresses on live** —
+      no Google, address or map pin when adding one. Probably wants
+      addresses on; that's a live write, waiting on your yes.
     - **The first click shows at once and starts sooner** (you, Dec 6:
       "let's do it"). Measured on the live site first, with a phone-speed
       CPU: the server answers a category in ~0.1s (1 load in 16 waited

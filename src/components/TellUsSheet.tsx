@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { addableCategories, areasPageOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { addableCategories, isCategorySyncEligible, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
@@ -241,13 +241,11 @@ export function lookalikesFor(category: CategoryConfig, listings: DirectoryResou
   if (!whenKey || !today) return mine
   return mine.filter((l) => comingUp((l as Record<string, unknown>)[whenKey], today))
 }
-// A page of areas (a Map field and no addresses: the Eruv page): what it
-// lists isn't on Google, so its own Add goes straight to the form, with no
-// Find the place.
-const ofAreas = (c: CategoryConfig | null | undefined) => !!c && areasPageOf(c)
-// A page whose places aren't on Google (an area, a dated event) is added on
-// its own form, with no search for the name.
-const straightToForm = (c: CategoryConfig | null | undefined) => !!c && (ofAreas(c) || !!whenFieldOf(c))
+// A page whose places aren't on Google (no addresses: WhatsApp groups, an
+// eruv's area; or dated: an event) is added on its own form, with no
+// search for the name: the rule the page's own Add and the admin's use
+// (the user, Dec 7: WhatsApp Groups' Add asked for a name or address).
+const straightToForm = (c: CategoryConfig | null | undefined) => !!c && !isCategorySyncEligible(c)
 
 /** A read that is one place's fields and nothing else opens that place's
  *  Edit listing with them filled in (Nov 27, board P6b): its rows marked
