@@ -58,6 +58,7 @@ import { LISTING_STEP, type ParamsOpts } from './directoryAddress'
 export type { ParamsOpts } from './directoryAddress'
 import { useDirectorySearch } from './useDirectorySearch'
 import { useMinyanimView } from './useMinyanimView'
+import { useSheetInAddress } from './useSheetInAddress'
 import { useFiltersInAddress } from './useFiltersInAddress'
 import { useControlsStuck } from './useControlsStuck'
 import { useRowScroller } from './useRowScroller'
@@ -205,7 +206,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const { sortByPopular, setSortByPopular, touchedSortRef } = useSortChoice(canSortByDistance)
   const [voteCounts, setVoteCounts] = useState<Record<string, number>>({})
   // The Filters sheet (see ListHeading and FiltersSheet).
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  // In the address (?sheet=filters), so Back closes it (useSheetInAddress).
+  const { open: filtersOpen, setOpen: setFiltersOpen } = useSheetInAddress('filters')
   const { minyanimViewOn, setMinyanimViewOn, showMinyanimView, closeMinyanimView } = useMinyanimView(openMinyanimView, onParamsChange)
   // The Minyanim view's own Filters (Oct 15): Tefillah, and How far, one at
   // a time; and how many minyanim it shows, for the sheet's Show button.

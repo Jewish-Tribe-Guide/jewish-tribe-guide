@@ -4,7 +4,7 @@ import { useIsMobile } from '@/lib/useIsMobile'
 import { orderForPicking } from '@/lib/listGroups'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import MobileSheet from '@/components/resources/MobileSheet'
-import { FilterChip, FiltersDialog, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
+import { ClearAll, FilterChip, FiltersDialog, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
 
 // ── The Map page's Filters (agreed Sep 30) ───────────────────────────────────
 // The category pages' own sheet (FiltersSheet), with a section for each
@@ -51,27 +51,22 @@ type Props = {
 export default function MapFiltersSheet(props: Props) {
   const isMobile = useIsMobile()
   const body = <Body {...props} />
+  // On the title's line, as on a category page's sheet (a tester, Dec 6).
+  const clear = props.anyOn ? <ClearAll onClick={props.onClearAll} /> : null
   return isMobile ? (
-    <MobileSheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" draggable>
+    <MobileSheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} draggable>
       {body}
     </MobileSheet>
   ) : (
-    <FiltersDialog isOpen={props.isOpen} onClose={props.onClose} wide>
+    <FiltersDialog isOpen={props.isOpen} onClose={props.onClose} action={clear} wide>
       {body}
     </FiltersDialog>
   )
 }
 
-function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onClearAll, anyOn, onClose, count, doneLabel }: Props) {
+function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onClose, count, doneLabel }: Props) {
   return (
     <div className="space-y-4" data-testid="map-filters">
-      {/* Always takes its line, as on a category page's sheet: appearing on
-          the first tap would push every switch below it down. */}
-      <div className={`-mt-1 flex justify-end ${anyOn ? '' : 'invisible'}`}>
-        <button type="button" onClick={onClearAll} className="cursor-pointer text-sm font-bold text-primary hover:underline">
-          Clear all
-        </button>
-      </div>
       {/* Headed like each category's own section below it, so it reads as
           Open now for every category rather than for the first one (the
           user, Oct 10). The eruv lines are the map's Eruv button, not a
@@ -84,8 +79,11 @@ function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onC
         </section>
       )}
       {sections.length === 0 && <p className="text-[0.9375rem] text-muted">Nothing showing has filters. Turn on a category above.</p>}
-      {sections.map((s) => (
-        <section key={s.id} aria-label={s.label} className="space-y-3 border-t border-slate-200 pt-4" data-testid={`map-filters-${s.id}`}>
+      {/* A line between sections, none above the first: with no "All
+          categories" over it, a rule under the title left a gap (a tester,
+          Dec 6). */}
+      {sections.map((s, i) => (
+        <section key={s.id} aria-label={s.label} className={`space-y-3 ${i > 0 || top.shown ? 'border-t border-slate-200 pt-4' : ''}`} data-testid={`map-filters-${s.id}`}>
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white" style={{ backgroundColor: s.color }} aria-hidden="true">
               {s.icon && <CategoryGlyph categoryId={s.id} icon={s.icon} className="h-4 w-4" />}

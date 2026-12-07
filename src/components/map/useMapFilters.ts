@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react'
 import { readMapFilters, type MapFilterState } from '@/lib/mapFilters'
 import type { useCategories } from '@/lib/useCategories'
 import type { ResourceMapViewProps } from './mapViewShared'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
 
 export function useMapFilters({
   initialFilters,
@@ -47,7 +48,8 @@ export function useMapFilters({
   const hasFilters = Object.keys(filters).length > 0
   const filtersKey = JSON.stringify(filters)
   const updateFilters = (next: (f: MapFilterState) => MapFilterState) => setOwnFilters(next(filters))
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  // In the address (?sheet=filters), so Back closes it (useSheetInAddress).
+  const { open: filtersOpen, setOpen: setFiltersOpen } = useSheetInAddress('filters')
 
   return {
     initialFiltersQuery,

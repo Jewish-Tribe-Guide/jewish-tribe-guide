@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useSheetInAddress } from './useSheetInAddress'
+
+// The Filters sheet, in the address (Dec 6). It was state alone: a tester
+// opened Filters, pressed Back (which left the page), then Forward, and the
+// page came back with Filters still up.
+
+const NEXT_STATE = { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: 'tree' }
+const router = {
+  push: vi.fn((url: string) => setTimeout(() => window.history.pushState(NEXT_STATE, '', url), 10)),
+  replace: vi.fn((url: string) => setTimeout(() => window.history.replaceState(NEXT_STATE, '', url), 10)),
+}
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
+
+const here = () => window.location.pathname + window.location.search
+
+beforeEach(() => window.history.replaceState(null, '', '/philly/food?q=pizza'))
+afterEach(() => vi.clearAllMocks())
+
+describe('useSheetInAddress', () => {
+  it('opens as an entry of its own, so Back closes it and stays on the page', async () => {
+    const { result } = renderHook(() => useSheetInAddress('filters'))
+    expect(result.current.open).toBe(false)
+
+    act(() => result.current.setOpen(true))
+    expect(result.current.open).toBe(true)
+    await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&sheet=filters'))
+    expect(router.push).toHaveBeenCalledTimes(1)
+
+    window.history.back()
+    await waitFor(() => expect(here()).toBe('/philly/food?q=pizza'))
+    expect(result.current.open).toBe(false)
+
+    // And Forward opens it again.
+    window.history.forward()
+    await waitFor(() => expect(result.current.open).toBe(true))
+  })
+
+  it('closed on the page, steps back over its entry rather than writing a new one', async () => {
+    const { result } = renderHook(() => useSheetInAddress('filters'))
+    act(() => result.current.setOpen(true))
+    await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&sheet=filters'))
+
+    act(() => result.current.setOpen(false))
+    expect(result.current.open).toBe(false)
+    await waitFor(() => expect(here()).toBe('/philly/food?q=pizza'))
+    expect(router.push).toHaveBeenCalledTimes(1)
+    // Our own Back reopens nothing.
+    await new Promise((r) => setTimeout(r, 30))
+    expect(result.current.open).toBe(false)
+  })
+
+  it('keeps a filter chosen while it was open when it closes', async () => {
+    const { result } = renderHook(() => useSheetInAddress('filters'))
+    act(() => result.current.setOpen(true))
+    await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&sheet=filters'))
+    // The filters write themselves into the address in place (replace).
+    window.history.replaceState(NEXT_STATE, '', '/philly/food?q=pizza&sheet=filters&openNow=1')
+
+    act(() => result.current.setOpen(false))
+    await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&openNow=1'))
+  })
+
+  it('opens from the address on a reload', () => {
+    window.history.replaceState(null, '', '/philly/food?sheet=filters')
+    const { result } = renderHook(() => useSheetInAddress('filters'))
+    expect(result.current.open).toBe(true)
+  })
+})

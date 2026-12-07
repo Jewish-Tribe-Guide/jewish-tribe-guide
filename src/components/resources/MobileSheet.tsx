@@ -48,6 +48,9 @@ type Props = {
    *  screen's edge, and full left a third of the screen empty under it.
    *  Dragged to full, it stays full. */
   fit?: boolean
+  /** A button at the end of the header line, across from the title (the
+   *  Filters sheet's Clear all). */
+  action?: ReactNode
 }
 
 // ── One sheet at a time (Oct 10) ────────────────────────────────────────────
@@ -170,7 +173,7 @@ const MOMENTUM_MIN_VELOCITY = 0.02
  *  instead of resizing/dismissing the sheet the way the map's list already
  *  does — see onContentPointerDown's own doc for why the fix is the same
  *  hand-driven-scroll takeover MobileNearbySheet uses, not a smaller one. */
-export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false }: Props) {
+export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, action }: Props) {
   const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'closed')
   useBodyScrollLock(phase !== 'closed')
 
@@ -658,6 +661,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
                 {back && <BackIconButton onClick={back} />}
                 <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
               </div>
+              {action}
               {!draggable && (
                 <button
                   type="button"

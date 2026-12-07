@@ -2403,15 +2403,25 @@ describe('ResourceMapView — eruv lines', () => {
       const sheet = await screen.findByTestId('map-filters')
       expect(within(sheet).queryByRole('switch', { name: 'Eruv lines' })).not.toBeInTheDocument()
       // Nothing to clear: the lines aren't Filters'.
-      expect(within(sheet).getByRole('button', { name: 'Clear all' }).parentElement).toHaveClass('invisible')
+      expect(within(screen.getByRole('dialog', { name: 'Filters' })).queryByRole('button', { name: 'Clear all' })).toBeNull()
     })
 
     it('Clear all leaves the lines', async () => {
-      renderMap(<ResourceMapView />, store, withEruvPage)
+      // A grocery that keeps hours, so there's an Open now to switch on and
+      // Clear all shows.
+      const withHours = [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores', detailFields: [HOURS] }), withEruvPage[1]]
+      renderMap(<ResourceMapView />, store, withHours)
       fireEvent.click(await eruvButton())
       fireEvent.click(screen.getByRole('button', { name: /Grocery Stores/ }))
       fireEvent.click(screen.getByTestId('map-filters-button'))
-      fireEvent.click(within(await screen.findByTestId('map-filters')).getByRole('button', { name: 'Clear all' }))
+      const sheet = await screen.findByTestId('map-filters')
+      // One category, so no "All categories" over it, and no rule above its
+      // section: it left a gap under the title (a tester, Dec 6).
+      expect(within(sheet).queryByTestId('map-filters-open-all')).toBeNull()
+      expect(within(sheet).getByTestId('map-filters-grocery')).not.toHaveClass('border-t')
+      // Something on, so there's something to clear.
+      fireEvent.click(within(sheet).getAllByRole('switch')[0])
+      fireEvent.click(within(screen.getByRole('dialog', { name: 'Filters' })).getByRole('button', { name: 'Clear all' }))
       expect(screen.getByTestId('eruv-count')).toHaveTextContent('2')
     })
   })

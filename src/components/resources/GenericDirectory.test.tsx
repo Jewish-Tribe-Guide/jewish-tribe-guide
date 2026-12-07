@@ -1438,17 +1438,25 @@ describe('GenericDirectory — the list heading', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('grill')
   })
 
-  it('keeps the line Clear all sits on before anything is on, so switching one on moves nothing', async () => {
+  // A tester (Dec 6): Clear all on the title's line, not on one of its own
+  // under it, which left an empty gap while nothing was on. In the header,
+  // its showing up moves none of the switches.
+  it('puts Clear all on the Filters title line, once something is on', async () => {
     const user = userEvent.setup()
     renderWithProviders(<GenericDirectory category={food} items={items} {...handlers} />)
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
-    const clearAll = screen.getByRole('button', { name: 'Clear all' })
-    expect(clearAll.parentElement).toHaveClass('invisible')
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).queryByRole('button', { name: 'Clear all' })).toBeNull()
+    const openNow = within(sheet).getByRole('switch', { name: 'Open now' })
 
-    await user.click(screen.getByRole('switch', { name: 'Open now' }))
-    expect(clearAll.parentElement).not.toHaveClass('invisible')
+    await user.click(openNow)
+    const clearAll = within(sheet).getByRole('button', { name: 'Clear all' })
+    const heading = within(sheet).getByRole('heading', { name: 'Filters' })
+    // The heading's own line holds it.
+    expect(clearAll.parentElement).toBe(heading.parentElement!.parentElement)
     await user.click(clearAll)
-    expect(screen.getByRole('switch', { name: 'Open now' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(sheet).getByRole('switch', { name: 'Open now' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(sheet).queryByRole('button', { name: 'Clear all' })).toBeNull()
   })
 
   it('has no Filters where the category keeps nothing to filter on', () => {

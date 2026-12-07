@@ -504,6 +504,29 @@ old number can still be looked up. When an item is done, move it to
   category page. The rule in `globals.css` now skips a marker inside a
   hidden page. `e2e/mobile.spec.ts` (red on the old CSS).
 
+116. **A tester's notes on Filters and the home (Dec 6).** BUILT Dec 6
+    on `claude/events`, the three that were plainly bugs:
+    - **Back closes Filters.** Filters on a category page and on the Map
+      is `?sheet=filters` now (`useSheetInAddress`), an entry of its
+      own: Back closes it and stays on the page, Forward opens it again.
+      It was state alone, so Back left the page and Forward came back
+      with Filters still up. Closed on the page, it steps back over its
+      entry, or writes the page's address in place once a filter chosen
+      in it has changed it. `e2e/filters-back.spec.ts` (4 of 4 red
+      without it).
+    - **Clear all is on the "Filters" title line**, shown once something
+      is on, in both sheets (it had a line of its own, kept empty).
+    - **No gap at the top of the Map's Filters** when there's no "All
+      categories" section: no rule above the first section.
+    Not built, waiting on you (my recommendations in the Dec 6 reply):
+    Food Type as Filters' first section; Open now the size of the section
+    labels; a clearer off switch (the gray one reads as broken); the type
+    line kept on a row with "Not everything here is kosher", and a
+    gentler line for drinks-only places; new Networking and Eruv home
+    photos (production content); the first click's speed (tile prefetch
+    is off; a page not visited in a while waits on its regeneration);
+    and what the tester meant about candle lighting.
+
 ### You decide
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,

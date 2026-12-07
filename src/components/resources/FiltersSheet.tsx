@@ -89,15 +89,30 @@ export default function FiltersSheet(props: Props) {
   const title = all ? all.label : 'Filters'
   const back = all ? () => setAllOf(null) : undefined
   const body = <FiltersBody {...props} all={all} onAll={setAllOf} />
+  const { openNow, booleans, selects, items = [] } = props
+  const anyOn = openNow || booleans.some((b) => b.on) || selects.some((s) => s.chosen.length > 0) || items.some((i) => i.chosen.length > 0)
+  // On the title's line, across from it, once something is on (a tester,
+  // Dec 6). On a line of its own under the title it left an empty gap
+  // there whenever nothing was on.
+  const clear = !all && anyOn ? <ClearAll onClick={props.onClearAll} /> : null
   // Drags down to close, like the phone's other sheets (Oct 6).
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} draggable>
+    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} draggable>
       {body}
     </MobileSheet>
   ) : (
-    <FiltersDialog isOpen={isOpen} onClose={onClose} title={title} onBack={back}>
+    <FiltersDialog isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear}>
       {body}
     </FiltersDialog>
+  )
+}
+
+/** Clear all, on the Filters title's line. */
+export function ClearAll({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="ml-auto shrink-0 cursor-pointer text-sm font-bold text-primary hover:underline">
+      Clear all
+    </button>
   )
 }
 
@@ -111,25 +126,15 @@ function FiltersBody({
   onSelect,
   items = [],
   onItem,
-  onClearAll,
   onClose,
   count,
   units,
   all,
   onAll,
 }: Props & { all: FilterItems | undefined; onAll: (key: string) => void }) {
-  const anyOn = openNow || booleans.some((b) => b.on) || selects.some((s) => s.chosen.length > 0) || items.some((i) => i.chosen.length > 0)
   if (all) return <AllItems key={all.key} items={all} onItem={(tag) => onItem?.(all.key, tag)} onClose={onClose} count={count} units={units} />
   return (
     <div className="space-y-4">
-      {/* Always takes its line, and only shows once something is on: a
-          line appearing on the first tap pushed every switch below it down,
-          so a second tap landed on the wrong one. */}
-      <div className={`-mt-1 flex justify-end ${anyOn ? '' : 'invisible'}`}>
-        <button type="button" onClick={onClearAll} className="cursor-pointer text-sm font-bold text-primary hover:underline">
-          Clear all
-        </button>
-      </div>
       {hasOpenNow && <SwitchRow label="Open now" on={openNow} onToggle={onOpenNow} />}
       {booleans.map((b) => (
         <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(b.key)} />
@@ -311,6 +316,7 @@ export function FiltersDialog({
   wide = false,
   title = 'Filters',
   onBack,
+  action,
 }: {
   isOpen: boolean
   onClose: () => void
@@ -318,6 +324,8 @@ export function FiltersDialog({
   wide?: boolean
   title?: string
   onBack?: () => void
+  /** Clear all, across from the title, before the ✕. */
+  action?: React.ReactNode
 }) {
   useBodyScrollLock(isOpen)
   const dialogRef = useDialogFocus(isOpen)
@@ -338,11 +346,12 @@ export function FiltersDialog({
       }}
     >
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={title} className={`dialog-in flex max-h-[76vh] w-full flex-col rounded-2xl bg-white shadow-xl ${wide ? 'max-w-xl' : 'max-w-md'}`}>
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
           <div className="flex min-w-0 items-center gap-2">
             {onBack && <BackIconButton onClick={onBack} />}
             <h2 className="truncate text-lg font-extrabold text-ink">{title}</h2>
           </div>
+          {action}
           <button
             type="button"
             onClick={onClose}

@@ -17,8 +17,11 @@
 // entries pushed behind Next's router, with nothing in the address).
 // `editing`: a listing's editor opened over the listing, on a category page,
 // a listing's own page or the Map, and its Request removal screen
-// (useEditorInAddress; Nov 19, for the same reason).
-export const STEP_PARAMS = ['found', 'over', 'edit', 'row', 'step', 'box', 'card', 'preview', 'question', 'editing'] as const
+// (useEditorInAddress; Nov 19, for the same reason). `sheet`: a sheet opened
+// over a page that is no step of anything else, the Filters on a category
+// page or the Map (useSheetInAddress; a tester, Dec 6: Back left the page
+// and Forward brought it back with Filters still up).
+export const STEP_PARAMS = ['found', 'over', 'edit', 'row', 'step', 'box', 'card', 'preview', 'question', 'editing', 'sheet'] as const
 export type StepParam = (typeof STEP_PARAMS)[number]
 
 /** `owner`: a screen sharing its parameter with others mounted beside it
