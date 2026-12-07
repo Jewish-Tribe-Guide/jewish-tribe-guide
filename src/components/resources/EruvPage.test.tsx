@@ -144,8 +144,11 @@ describe('the Eruv page, on the shared category screen', () => {
     expect(map.compareDocumentPosition(screen.getByTestId('list-heading')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Hide map' })).not.toBeInTheDocument()
     expect(within(screen.getByTestId('list-heading')).queryByRole('link', { name: /Map/ })).not.toBeInTheDocument()
-    // Full map is the Map tab with the eruv lines alone.
-    expect(map).toHaveAttribute('data-full-map', expect.stringContaining('eruv=only'))
+    // Full map is the Map tab with the eruv lines alone, and a ‹ back
+    // here, as every page's Map has (Dec 7).
+    const full = new URLSearchParams(map.getAttribute('data-full-map')!.split('?')[1])
+    expect(full.get('eruv')).toBe('only')
+    expect(full.get('from')).toBe(PAGE.id)
   })
 
   it('a page with a Map field has its map even without the Map capability', async () => {

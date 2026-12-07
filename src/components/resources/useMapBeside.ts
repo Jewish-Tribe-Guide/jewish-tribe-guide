@@ -72,8 +72,8 @@ export function useMapBeside({
   // The full Map page on the same places: this category, the search and
   // the filters.
   // A page of areas: the Map tab with their lines alone (Oct 15: under every
-  // pin they were hard to see).
-  const fullMapHref = areas ? `${routes.map(activeCommunity.slug)}${mapQueryString({ eruvim: 'only' })}` : `${routes.map(activeCommunity.slug)}${mapQueryString({
+  // pin they were hard to see), with the same ‹ back here (Dec 7).
+  const fullMapHref = areas ? `${routes.map(activeCommunity.slug)}${mapQueryString({ eruvim: 'only', from: category.id })}` : `${routes.map(activeCommunity.slug)}${mapQueryString({
     categories: [category.id],
     query: search.trim() || null,
     openNow,
