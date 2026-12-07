@@ -416,3 +416,34 @@ describe('a removal (tracker 115)', () => {
 })
 
 })
+
+// Dec 7: a message's one-time events become new listings on the events
+// page (messageEvents.ts). Only callers that file them ask for them.
+describe('new events', () => {
+  const events = { id: 'events', label: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when' }] } as unknown as CategoryConfig
+  const EVENT = '77777777-aaaa-4aaa-8aaa-000000000007'
+  const withEvents = buildCatalog([...listings, listing(EVENT, 'Chanukah Party', 'events', '')], [grocery, food, shuls, events])
+  const prompt = (c: Catalog, ev?: boolean) => JSON.stringify(messageMessages(text('x'), c, { communityName: 'Philly', events: ev }))
+  const raw = (listingId: string | null) => ({ proposals: [{ kind: 'new_event', store: { listing_id: listingId }, event: { name: 'Chanukah Party', date: 'Sunday, December 13', start: '5pm', end: null, address: null, about: 'Latkes' }, quote: 'Chanukah Party' }] })
+
+  it('asks for them only when the caller files them and the guide has a page with a When field', () => {
+    expect(prompt(withEvents, true)).toContain('new_event')
+    expect(prompt(withEvents)).not.toContain('new_event')
+    expect(prompt(catalog, true)).not.toContain('new_event')
+  })
+
+  it('drops one the caller didn’t ask for', () => {
+    expect(tidyMessageReading(raw(null), withEvents, text('Chanukah Party')).proposals).toEqual([{ kind: 'not_update', note: null }])
+  })
+
+  it('keeps the day as written, and the host only when it’s a place, never an event', () => {
+    const [p] = tidyMessageReading(raw(MEKOR.slice(0, 8)), withEvents, text('Chanukah Party'), { events: true }).proposals
+    expect(p).toMatchObject({ kind: 'new_event', listingId: MEKOR, event: { name: 'Chanukah Party', date: 'Sunday, December 13', start: '5pm', about: 'Latkes' }, checked: true })
+    expect(tidyMessageReading(raw(EVENT.slice(0, 8)), withEvents, text('x'), { events: true }).proposals).toMatchObject([{ listingId: null }])
+  })
+
+  it('needs a name and a day', () => {
+    const r = tidyMessageReading({ proposals: [{ kind: 'new_event', event: { name: 'Party' } }, { kind: 'new_event', event: { date: 'Sunday' } }] }, withEvents, text('x'), { events: true })
+    expect(r.proposals).toEqual([{ kind: 'not_update', note: null }])
+  })
+})

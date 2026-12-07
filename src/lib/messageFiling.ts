@@ -7,6 +7,8 @@ import { listApprovedResources } from './resourceStore'
 import { submitListingCreate, submitListingDelete, submitListingUpdate } from './submissionStore'
 import { sendPostLeftNotification, sendSubmissionNotification } from './email'
 import { reportServerError } from './serverError'
+import { eventFilings, type EventsContext } from './messageEvents'
+import { eventsContextFor } from './eventsRun'
 import { buildCatalog, itemsChange, messageSource, newPlaceSubmission, readMessage, type Proposal, type ReadImage } from './messageReader'
 import { fieldsEdit, readFieldChanges } from './fieldChanges'
 import { readShulUpdate } from './shulWeekReading'
@@ -66,6 +68,9 @@ type Ctx = {
   catById: Map<string, CategoryConfig>
   canAdd: boolean
   canEdit: boolean
+  /** For a new event the post announces: the events page and what's on it
+   *  and waiting (eventsContextFor). Null with no events page. */
+  events?: EventsContext | null
 }
 
 const quoted = (s: string) => `“${s.trim().slice(0, 120)}”`
@@ -127,6 +132,7 @@ export function planFiling(proposals: Proposal[], ctx: Ctx): FilingPlan {
       })
       continue
     }
+    if (p.kind === 'new_event') continue
     if (p.kind === 'times') {
       if (editable(p.listingId)) plan.times.push(p.listingId)
       continue
@@ -157,6 +163,17 @@ export function planFiling(proposals: Proposal[], ctx: Ctx): FilingPlan {
       plan.left.push(`${NOT_AN_UPDATE}${p.note ? `: ${p.note}` : '.'}`)
     }
   }
+  // Events: filed on the events page, each once (messageEvents.ts).
+  const events = proposals.flatMap((p) => (p.kind === 'new_event' ? [p] : []))
+  const canFileEvents = !!ctx.events && ctx.canAdd && resolveCapabilities(ctx.events.page.capabilities).add
+  const read = canFileEvents ? eventFilings(events.map((p) => ({ ...p.event, hostId: p.listingId })), ctx.events!) : events.map((p) => ({ left: `An event, not filed: ${quoted(p.event.name)}` }))
+  read.forEach((f, i) => {
+    if ('left' in f) plan.left.push(f.left)
+    else if ('filed' in f) {
+      const q = events[i].quote
+      plan.filings.push({ op: 'create', submission: f.filed.submission, note: [`A new event, from a post sent with “+ Add”, read by AI. ${q === 'photo' ? 'From a photo.' : quoted(q)}`, f.filed.note].join('\n\n') })
+    }
+  })
   if (plan.filings.length === 0 && plan.times.length === 0 && plan.left.length === 0) plan.left.push('Nothing to change was read from it.')
   return plan
 }
@@ -195,8 +212,18 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
       about: claimed.listingId && byId.has(claimed.listingId) ? claimed.listingId : undefined,
       effort: BACKGROUND_EFFORT,
       fetchImpl,
+      events: true,
     })
-    const plan = planFiling(reading.proposals, { byId, catById, canAdd: contributions.add, canEdit: contributions.edit })
+    // An event the post announces is put on by the place it names, else
+    // the one it was sent from.
+    const events = reading.proposals.some((p) => p.kind === 'new_event')
+      ? await eventsContextFor(community, live, listings, {
+          sentAt: claimed.createdAt,
+          hostId: claimed.listingId && byId.has(claimed.listingId) ? claimed.listingId : null,
+          source: `post:${claimed.id}`,
+        })
+      : null
+    const plan = planFiling(reading.proposals, { byId, catById, canAdd: contributions.add, canEdit: contributions.edit, events })
 
     const source = messageSource(claimed.text, claimed.photoUrls)
     const by = claimed.email ? { email: claimed.email } : null

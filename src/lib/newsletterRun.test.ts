@@ -18,6 +18,8 @@ const m = vi.hoisted(() => ({
   leaveOut: vi.fn(),
   readMessage: vi.fn(),
   submitListingUpdate: vi.fn(),
+  submitListingCreate: vi.fn(),
+  eventsContext: vi.fn(),
   upload: vi.fn(),
   notify: vi.fn(),
   reportServerError: vi.fn(),
@@ -29,7 +31,8 @@ vi.mock('@/lib/scheduleReader', async (orig) => ({ ...(await orig<typeof import(
 vi.mock('@/lib/dateZmanim', async (orig) => ({ ...(await orig<typeof import('./dateZmanim')>()), fetchDatesInfo: async () => ({ names: {}, zmanim: {} }) }))
 vi.mock('@/lib/heldElsewhere', async (orig) => ({ ...(await orig<typeof import('./heldElsewhere')>()), leaveOutHeldElsewhere: m.leaveOut }))
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
-vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate }))
+vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate, submitListingCreate: m.submitListingCreate }))
+vi.mock('@/lib/eventsRun', async (orig) => ({ ...(await orig<typeof import('./eventsRun')>()), eventsContextFor: m.eventsContext }))
 vi.mock('@/lib/email', () => ({ sendSubmissionNotification: m.notify }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError }))
 vi.mock('@/lib/supabase/admin', () => ({
@@ -134,6 +137,7 @@ beforeEach(() => {
   m.leaveOut.mockImplementation(async (times: unknown[]) => ({ times: [...times], left: [] }))
   m.readMessage.mockResolvedValue(nothing)
   m.submitListingUpdate.mockResolvedValue({ id: 'sub' })
+  m.submitListingCreate.mockResolvedValue({ id: 'new-event' })
   m.upload.mockResolvedValue({ error: null })
   m.notify.mockResolvedValue(undefined)
 })
@@ -339,11 +343,42 @@ describe('receiveNewsletter: what it changes', () => {
       ],
     })
     expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
-    expect(m.readMessage).toHaveBeenCalledWith({ text: email.text, images: [] }, expect.anything(), { apiKey: 'k', communityName: 'Philadelphia', about: SHUL })
+    expect(m.readMessage).toHaveBeenCalledWith({ text: email.text, images: [] }, expect.anything(), { apiKey: 'k', communityName: 'Philadelphia', about: SHUL, events: true })
     const [, target, payload] = m.submitListingUpdate.mock.calls[0]
     expect(target).toBe(STORE)
     expect(payload.details.website).toBe('https://new.example')
     expect(payload.source.named).toBeUndefined()
+  })
+
+  // Dec 7: an event the newsletter announces is filed as a new event,
+  // put on by the shul unless it names another place.
+  it('files a one-time event it announces as a new event the shul puts on', async () => {
+    m.readRegular.mockResolvedValue(reading([], { complete: false }))
+    const events = makeCategory({ id: 'events', label: 'Events', hasAddress: true, capabilities: { add: true, edit: true, report: true, directorySearch: true, map: true }, detailFields: [{ key: 'when', label: 'When', type: 'when' }, { key: 'host', label: 'Hosted by', type: 'host' }] })
+    m.eventsContext.mockImplementation(async (_c, _cats, listings: { id: string }[], o: { hostId: string; source: string }) => ({
+      page: events,
+      byId: new Map(listings.map((l) => [l.id, l])),
+      sentOn: '2026-10-11',
+      today: '2026-10-11',
+      onPage: [],
+      pending: [],
+      hostId: o.hostId,
+      source: o.source,
+    }))
+    m.readMessage.mockResolvedValue({
+      ...nothing,
+      proposals: [
+        { kind: 'new_event', listingId: null, event: { name: 'Sukkah Hop', date: 'Wednesday, October 14', start: '7pm', end: null, address: null, about: null }, quote: 'Sukkah Hop', checked: true },
+        { kind: 'new_event', listingId: null, event: { name: 'Shabbos Mincha', date: 'Shabbos', start: null, end: null, address: null, about: null }, quote: 'Mincha', checked: true },
+      ],
+    })
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(m.eventsContext).toHaveBeenCalledWith({ slug: 'philly', timezone: 'America/New_York' }, expect.anything(), expect.anything(), expect.objectContaining({ sentAt: email.date, hostId: SHUL, source: watch.url }))
+    const [community, submission, note] = m.submitListingCreate.mock.calls[0]
+    expect(community).toBe('philly')
+    expect(submission).toMatchObject({ category: 'events', name: 'Sukkah Hop', details: { when: { date: '2026-10-14' }, host: { id: SHUL, name: 'Mekor Habracha' } }, submittedBy: { name: NEWSLETTER_WATCH_NAME } })
+    expect(note).toContain('A new event.')
+    expect(m.submitListingCreate).toHaveBeenCalledOnce()
   })
 
   it('files nothing when a reader fails, and the watch says so: the email is sent again next time', async () => {

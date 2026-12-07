@@ -1298,9 +1298,15 @@ old number can still be looked up. When an item is done, move it to
   Admin edits events in Places, where such a page shows Coming up / Past.
   Not on the home page to start (board H3b waits).
   BUILT Dec 5 on `claude/events` (no PR yet), replacing the first model
-  (taken out in d4610ebf). Not yet: no reader proposes a new event (+ Add's
-  paste and the newsletters read changes to listings, not new events), so
-  an event comes in through Add's form or the admin's Places.
+  (taken out in d4610ebf). Since Dec 7 a newsletter and a post sent with
+  "+ Add" propose new events too (`messageEvents.ts`): the AI copies the
+  day as written, our code works out the date from when it was sent (one
+  it can't read, or whose weekday and date disagree, is left with the
+  words), the host is the place the message names, else the newsletter's
+  shul or the listing the post was sent from. The events watch's rules
+  hold (no services, nothing weekly, nothing members-only), one already
+  on the page or waiting in To do isn't filed again, and each waits in
+  To do as "New event".
   **Comes with the site** (the user, Dec 5, "yeah exactly"): like Activity
   or You, every community has it without making it, but it's an ordinary
   page in code (`src/lib/eventsPage.ts`), edited like a category, and can

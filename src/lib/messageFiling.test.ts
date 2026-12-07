@@ -201,3 +201,29 @@ describe('readAndFile', () => {
     expect(m.left).toHaveBeenCalledWith('philly', { id: 'm1', text: 'ACME has challah now', photos: 0, left: ['Not sure: Which bakery?'] })
   })
 })
+
+// Dec 7: an event a post announces goes to To do as a new event.
+describe('planFiling: new events', () => {
+  const page = { id: 'events', label: 'Events', hasAddress: true, capabilities: { add: true }, detailFields: [{ key: 'when', label: 'When', type: 'when' }, { key: 'host', label: 'Hosted by', type: 'host' }] } as unknown as CategoryConfig
+  const events = { page, byId: ctx.byId, sentOn: '2026-12-07', today: '2026-12-07', onPage: [], pending: [], hostId: ACME, source: 'post:1' }
+  const party = (name = 'Chanukah Party'): Proposal => ({ kind: 'new_event', listingId: null, event: { name, date: 'Sunday, December 13', start: null, end: null, address: null, about: null }, quote: 'Chanukah Party Sunday', checked: true })
+
+  it('files it as a new event, hosted by the place the post was sent from', () => {
+    const plan = planFiling([party()], { ...ctx, events })
+    expect(plan.left).toEqual([])
+    expect(plan.filings).toMatchObject([{ op: 'create', submission: { category: 'events', name: 'Chanukah Party', details: { when: { date: '2026-12-13' }, host: { id: ACME } } } }])
+    expect(plan.filings[0].note).toContain('A new event')
+    expect(plan.filings[0].note).toContain('“Chanukah Party Sunday”')
+  })
+
+  it('files one named twice once, beside the post’s other changes', () => {
+    const plan = planFiling([party(), items(ACME), party('Chanukah party')], { ...ctx, events })
+    expect(plan.filings.map((f) => f.op)).toEqual(['update', 'create'])
+  })
+
+  it('leaves it for the admin when the post can’t add, or there’s no events page', () => {
+    expect(planFiling([party()], { ...ctx, canAdd: false, events }).left).toEqual(['An event, not filed: “Chanukah Party”'])
+    expect(planFiling([party()], { ...ctx, events: null }).left).toEqual(['An event, not filed: “Chanukah Party”'])
+    expect(planFiling([party()], { ...ctx, events: { ...events, page: { ...page, capabilities: { add: false } } as unknown as CategoryConfig } }).filings).toEqual([])
+  })
+})

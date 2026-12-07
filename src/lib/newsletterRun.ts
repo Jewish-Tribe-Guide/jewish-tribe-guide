@@ -5,7 +5,9 @@
 
 import { createHash } from 'node:crypto'
 import { getAdminClient } from '@/lib/supabase/admin'
-import { submitListingUpdate } from '@/lib/submissionStore'
+import { submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
+import { eventsContextFor } from '@/lib/eventsRun'
+import { eventFilings } from '@/lib/messageEvents'
 import { sendSubmissionNotification } from '@/lib/email'
 import { reportServerError } from '@/lib/serverError'
 import { listCategories } from '@/lib/categoryStore'
@@ -197,6 +199,7 @@ async function readAndFile(
           apiKey,
           communityName,
           about: shul.id,
+          events: true,
         })
       : null,
   ])
@@ -292,7 +295,20 @@ async function readAndFile(
     }
   }
 
+  // A one-time event it announces: a new listing on the events page, put
+  // on by the shul unless it names another place (messageEvents.ts).
+  const events = others?.proposals.flatMap((p) => (p.kind === 'new_event' ? [{ ...p.event, hostId: p.listingId }] : [])) ?? []
+  const eventsCtx = events.length ? await eventsContextFor({ slug: community, timezone: where.timezone }, live, listings, { sentAt: email.date, hostId: shul.id, source: watch.url }) : null
+  const creates = eventsCtx ? eventFilings(events, eventsCtx).flatMap((f) => ('filed' in f ? [f.filed] : [])) : []
+
   const rows: SubmissionRow[] = []
+  for (const c of creates) {
+    rows.push(await submitListingCreate(
+      community,
+      Object.assign({}, c.submission, { source: sourceFor(''), submittedBy: { name: NEWSLETTER_WATCH_NAME } }),
+      [heading, 'A new event.', c.note].join('\n\n'),
+    ))
+  }
   for (const f of filings) {
     rows.push(await submitListingUpdate(
       community,
