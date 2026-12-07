@@ -69,8 +69,13 @@ the bearer beside live's public anon key (`PROD_SUPABASE_ANON_KEY`);
 read key can't have the API's own table list or the storage tables there,
 so `backup.mjs` lists both through migration 135's functions. The write key,
 `PROD_SUPABASE_SERVICE_ROLE_KEY`, is not kept there: a script's `--prod
---apply` refuses without it, and the owner gives it for that one approved
-run. `src/test/prodKeys.test.ts` fails if a script asks for it outside
+--apply` refuses without it. It waits in the owner's Mac Keychain
+(`jtg-prod-write`, stored with `-T ""`, so `liveWriteKey()` in
+`scripts/liveWriteKey.mjs` makes macOS ask them Allow on every read; Dec 7),
+or the owner gives it on the command line for that one approved run. Use
+the secret key (`sb_secret_…`): a pasted legacy JWT came across cut off.
+Ask before running anything that reads it, and say an Allow box is coming.
+`src/test/prodKeys.test.ts` fails if a script asks for it outside
 `--apply`. If you ever find the write key in `.env.local` anyway, nothing
 technical stops it being used.
 

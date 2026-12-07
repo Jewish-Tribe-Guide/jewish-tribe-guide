@@ -17,12 +17,19 @@ function scriptFiles(dir: string): string[] {
   })
 }
 
-const scripts = scriptFiles('scripts').map((path) => ({ path, source: readFileSync(path, 'utf8') }))
+// liveWriteKey.mjs is where the write key is fetched (the command line, or
+// the owner's Keychain, which asks them each time); a script that calls it
+// asks for the write key as surely as one that names it.
+const HELPER = join('scripts', 'liveWriteKey.mjs')
+const scripts = scriptFiles('scripts')
+  .filter((path) => path !== HELPER)
+  .map((path) => ({ path, source: readFileSync(path, 'utf8') }))
+const asksForWriteKey = (source: string) => source.includes('PROD_SUPABASE_SERVICE_ROLE_KEY') || source.includes('liveWriteKey(')
 
 describe('production keys in scripts', () => {
   it('asks for the write key only behind --apply', () => {
     const unguarded = scripts
-      .filter((s) => s.source.includes('PROD_SUPABASE_SERVICE_ROLE_KEY') && !s.source.includes("'--apply'"))
+      .filter((s) => asksForWriteKey(s.source) && !s.source.includes("'--apply'"))
       .map((s) => s.path)
     expect(unguarded).toEqual([])
   })
@@ -32,11 +39,12 @@ describe('production keys in scripts', () => {
       const source = readFileSync(path, 'utf8')
       expect(source, path).toContain('PROD_SUPABASE_READ_KEY')
       expect(source, path).not.toContain('PROD_SUPABASE_SERVICE_ROLE_KEY')
+      expect(source, path).not.toContain('liveWriteKey')
     }
   })
 
   it('gives a write script its read key for the dry run', () => {
-    const writers = scripts.filter((s) => s.source.includes('PROD_SUPABASE_SERVICE_ROLE_KEY'))
+    const writers = scripts.filter((s) => asksForWriteKey(s.source))
     expect(writers.length).toBeGreaterThan(0)
     for (const s of writers) expect(s.source, s.path).toContain('PROD_SUPABASE_READ_KEY')
   })
