@@ -12,6 +12,8 @@ import { isIOSWebKit, useNavTransitionProps } from '@/lib/navTransitions'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import dynamic from 'next/dynamic'
+import { EventLinksProvider } from '@/lib/eventLinksContext'
+import { NO_EVENT_LINKS, type EventLinks } from '@/lib/eventLinks'
 
 // A form's page shares this route with every category, so its wizard is
 // loaded only on a form's own page (it still renders on the server there).
@@ -29,6 +31,7 @@ export default function SlugScreen({
   listings,
   hospitals,
   initialItemId,
+  eventLinks = NO_EVENT_LINKS,
 }: {
   slug: string
   // 'view' is a fixed screen (hospitals/eruv/zmanim — see FIXED_VIEW_KINDS in
@@ -47,6 +50,9 @@ export default function SlugScreen({
    *  such id, and falls back to the `?item=` query param inside
    *  FindResources, same as before this existed. */
   initialItemId?: string
+  /** Which places host events, and each event's host's listing, for the
+   *  "Events here" and "Hosted by" links (eventLinks.ts). */
+  eventLinks?: EventLinks
 }) {
   const { anchor } = useLocation()
   const { goHome } = useSiteNavigation()
@@ -128,9 +134,11 @@ export default function SlugScreen({
             way the whole thing used to be — only FindResourcesConnected,
             which supplies the query-string-driven refinements (an expanded
             card, an open form, …) once the page has hydrated, is. */}
-        <Suspense fallback={<FindResources {...findResourcesProps} />}>
-          <FindResourcesConnected {...findResourcesProps} />
-        </Suspense>
+        <EventLinksProvider links={eventLinks}>
+          <Suspense fallback={<FindResources {...findResourcesProps} />}>
+            <FindResourcesConnected {...findResourcesProps} />
+          </Suspense>
+        </EventLinksProvider>
       </main>
     </ViewTransition>
   )

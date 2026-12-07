@@ -13,6 +13,7 @@ import type { SpecialSchedule } from '@/lib/schedules'
 import { addedWords } from '@/lib/addedWords'
 import { readEruvStatus, readMapLine } from '@/lib/eruvFieldTypes'
 import { senderAddress } from '@/lib/newsletter'
+import { HostInput, WhenInput } from './WhenHostInputs'
 
 const inputClass =
   'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary'
@@ -221,6 +222,14 @@ export function DetailFieldInput({
         {field.help && <p className="text-xs text-muted mt-1">{field.help}</p>}
       </div>
     )
+  }
+
+  if (field.type === 'when') {
+    return <WhenInput id={`detail-${field.key}`} label={label} labelClass={labelClass} value={value} onChange={onChange} />
+  }
+
+  if (field.type === 'host') {
+    return <HostInput id={`detail-${field.key}`} label={label} labelClass={labelClass} value={value} onChange={onChange} />
   }
 
   if (field.type === 'contacts') {

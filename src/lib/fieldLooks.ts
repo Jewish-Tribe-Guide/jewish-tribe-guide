@@ -12,6 +12,7 @@ import { formatHoursSummary, type StructuredHours } from './hours'
 import { formatMinyanimSummary, type Minyan } from './davening'
 import { itemFields } from './itemFilter'
 import { readEruvStatus, readMapLine } from './eruvFieldTypes'
+import { readHost, whenText } from './whenField'
 
 // ── A field, how it looks (boards 33c and 34, Nov 9) ─────────────────────────
 // Beside a field an admin has open: the field in the places a visitor meets
@@ -58,6 +59,10 @@ export function sampleAnswer(field: CategoryField, place = 0): unknown {
       return [{ name: 'Front desk', phones: ['2155550134'] }]
     case 'image':
       return undefined
+    case 'when':
+      return { date: ['2026-12-09', '2026-12-10', '2026-12-13'][place % 3], start: ['19:30', '20:00', '10:00'][place % 3] }
+    case 'host':
+      return { id: 'sample', name: 'Kesher Israel' }
   }
 }
 
@@ -114,6 +119,10 @@ export function answerText(field: CategoryField, value: unknown): string {
     }
     case 'mapLine':
       return readMapLine(value) ? 'The map' : ''
+    case 'when':
+      return whenText(value)
+    case 'host':
+      return readHost(value)?.name ?? ''
     default:
       return typeof value === 'object' ? '' : String(value)
   }

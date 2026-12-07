@@ -94,12 +94,12 @@ describe('Forms list', () => {
 })
 
 describe('Feedback', () => {
-  it('edits the footer button, heading and after-sending words through the Save bar, and saves only those', async () => {
+  it('edits the heading and after-sending words (no footer button: it’s Tell us) through the Save bar, and saves only those', async () => {
     const user = userEvent.setup()
     renderForms('feedback')
     const heading = await screen.findByLabelText('Heading')
     expect(screen.getByRole('heading', { name: 'Feedback' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Button in the footer')).toHaveValue(SITE_SETTINGS_DEFAULTS.feedbackButtonLabel)
+    expect(screen.queryByLabelText('Button in the footer')).toBeNull()
     await user.click(screen.getByRole('switch', { name: 'On the site' }))
     await user.type(heading, '!')
     expect(screen.getByRole('status')).toHaveTextContent('2 changes')
@@ -108,7 +108,6 @@ describe('Feedback', () => {
     const [[, init]] = sent('PATCH', '/api/admin/site-settings')
     expect(JSON.parse(String(init!.body))).toEqual({
       feedbackEnabled: false,
-      feedbackButtonLabel: SITE_SETTINGS_DEFAULTS.feedbackButtonLabel,
       feedbackHeading: `${SITE_SETTINGS_DEFAULTS.feedbackHeading}!`,
       feedbackSuccessMessage: SITE_SETTINGS_DEFAULTS.feedbackSuccessMessage,
     })

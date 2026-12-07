@@ -108,16 +108,14 @@ describe('the Browse tab', () => {
 
   // No What changed link (Nov 21): where What changed shows is the admin's
   // call, through a tab or a header link.
-  it('then Feedback, About and Privacy; Feedback only when it’s on', () => {
+  // No Feedback either (tracker 115, the user, Dec 6: "fine without it for
+  // mobile"): Tell us is the way to say anything.
+  it('then About and Privacy, and no Feedback even when it’s on', () => {
     show()
     const nav = screen.getByRole('navigation', { name: 'About the guide' })
     expect(within(nav).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Feedback', '/philly/feedback'],
       ['About', '/philly/about'],
       ['Privacy', '/philly/privacy'],
     ])
-    cleanup()
-    show(false)
-    expect(within(screen.getByRole('navigation', { name: 'About the guide' })).queryByRole('link', { name: 'Feedback' })).not.toBeInTheDocument()
   })
 })

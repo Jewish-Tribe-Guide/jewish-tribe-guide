@@ -2073,6 +2073,49 @@ describe('approveSubmission: activity log and grocery item dates', () => {
     expect(lastCallArg(resource.update).details.sectionFrom).toEqual(theirs)
   })
 
+  // Dec 6: an event approved from BZBI's calendar said "Not confirmed yet":
+  // the watch names no box. The approval dates the boxes holding what the
+  // source gave, from the page's fields.
+  describe('a source’s change, approved as it came', () => {
+    const events = { id: 'events', label: 'Events', hasAddress: true, detailFields: [{ key: 'when', label: 'When', type: 'when' }, { key: 'host', label: 'Hosted by', type: 'host' }, { key: 'd', label: 'About', type: 'textarea' }] }
+    const source = { readBy: 'automatic', from: 'BZBI’s calendar', named: 'BZBI' }
+    const when = (start: string) => ({ date: '2026-12-09', start })
+
+    it('a new event’s Contact box is dated by its calendar', async () => {
+      const sub = baseSubmission({ operation: 'create', payload: listingPayload({ category: 'events', details: { when: when('19:00') }, source } as never) as unknown as Record<string, unknown> })
+      const resource = mockFlow(sub)
+      mockGetCategoryById.mockResolvedValue(events)
+      await approveSubmission('sub-1')
+      const details = lastCallArg(resource.insert).details
+      expect((details.sectionConfirmed as Record<string, string>).contact).toBe(details.confirmedAt)
+      expect((details.sectionFrom as Record<string, unknown>).contact).toEqual({ from: 'BZBI', at: details.confirmedAt })
+    })
+
+    it('a moved time dates it too; one the admin fixed first doesn’t', async () => {
+      const existing = { id: 'res-1', category: 'events', name: 'Test Shul', anchor_id: 'community', address: '123 Main St', phone: '215-555-0100', details: { when: when('19:00'), d: 'Latkes' } }
+      const moved = (extra: Record<string, unknown> = {}) =>
+        baseSubmission({ operation: 'update', target_id: 'res-1', payload: listingPayload({ category: 'events', details: { when: when('20:00'), d: 'Latkes' }, source, ...extra } as never) as unknown as Record<string, unknown> })
+      let resource = mockFlow(moved(), existing)
+      mockGetCategoryById.mockResolvedValue(events)
+      await approveSubmission('sub-1')
+      expect((lastCallArg(resource.update).details.sectionFrom as Record<string, unknown>).contact).toMatchObject({ from: 'BZBI' })
+
+      resource = mockFlow(moved({ reviewEdit: { fields: ['when'] } }), existing)
+      mockGetCategoryById.mockResolvedValue(events)
+      await approveSubmission('sub-1')
+      expect(lastCallArg(resource.update).details.sectionFrom).toBeUndefined()
+    })
+
+    it('a change only to its About dates no box', async () => {
+      const existing = { id: 'res-1', category: 'events', name: 'Test Shul', anchor_id: 'community', address: '123 Main St', phone: '215-555-0100', details: { when: when('19:00'), d: 'Latkes' } }
+      const sub = baseSubmission({ operation: 'update', target_id: 'res-1', payload: listingPayload({ category: 'events', details: { when: when('19:00'), d: 'Latkes and donuts' }, source } as never) as unknown as Record<string, unknown> })
+      const resource = mockFlow(sub, existing)
+      mockGetCategoryById.mockResolvedValue(events)
+      await approveSubmission('sub-1')
+      expect(lastCallArg(resource.update).details.sectionFrom).toBeUndefined()
+    })
+  })
+
   it('logs nothing when the approval itself fails to save', async () => {
     const sub = baseSubmission({ operation: 'create', payload: listingPayload() as unknown as Record<string, unknown> })
     mockFlow(sub)

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Activity, forwardRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeSavedSearch } from '@/lib/savedSearches'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -15,7 +15,7 @@ import { ForcedViewport } from '@/lib/useIsMobile'
 import { ScreenHeaderProvider, useScreenHeader } from '@/lib/headerVisibility'
 import { useNextMinyan as useNextMinyanInColumn } from './nextMinyans'
 import GenericDirectory from './GenericDirectory'
-import { OPEN_ADD, requestAdd } from '@/lib/addHere'
+import { OPEN_ADD, requestTellUs } from '@/lib/addHere'
 import { styleValue } from '@/test/styleValue'
 
 vi.mock('next/navigation', () => ({
@@ -337,7 +337,7 @@ describe('GenericDirectory', () => {
     // offers the rest of the guide. That was the ✕ on "in Grocery Stores",
     // which a phone no longer shows.
     // Nov 27 (board R2): no "Search the whole guide"; Add what was
-    // searched for, opening Find the place already searching for it.
+    // searched for, opening Add to this page (S2) already searching for it.
     it('found nothing: says where it looked, asks the group, and adds what was searched for', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
@@ -348,7 +348,7 @@ describe('GenericDirectory', () => {
       expect(card.getByRole('button', { name: 'Ask in a WhatsApp group' })).toBeInTheDocument()
       expect(screen.queryByTestId('add-typed')).not.toBeInTheDocument()
       await user.click(card.getByRole('button', { name: 'Add rugelach' }))
-      expect(await screen.findByRole('dialog', { name: 'Add or update' })).toBeInTheDocument()
+      expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
       expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue('rugelach')
     })
 
@@ -362,7 +362,7 @@ describe('GenericDirectory', () => {
       const row = await screen.findByTestId('add-typed')
       expect(row).toHaveTextContent(`Add ${stores[0].name.split(' ')[0]}Not in the list? Add it to the guide`)
       await user.click(row)
-      expect(await screen.findByRole('dialog', { name: 'Add or update' })).toBeInTheDocument()
+      expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
       expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue(stores[0].name.split(' ')[0])
     })
 
@@ -386,68 +386,61 @@ describe('GenericDirectory', () => {
     expect(screen.queryByRole('button', { name: 'Clear search & filters' })).not.toBeInTheDocument()
   })
 
-  it('opens the same box as the “+” from the empty state', async () => {
+  it('opens Add to this page from the empty state', async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
-    const category = makeCategory({ label: 'Grocery Store' })
+    const category = makeCategory({ label: 'Grocery Store', pluralLabel: 'Grocery Stores' })
     renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} onAdd={onAdd} />)
 
     await user.click(screen.getByRole('button', { name: /Add grocery store/ }))
-    expect(await screen.findByRole('dialog', { name: 'Add or update' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // The floating Add button (Gmail-compose-style) — the category page's
-  // only Add control now, on every viewport. `desktop:hidden` (jsdom never
-  // applies CSS anyway, so this can't be caught by rendering behavior) used
-  // to gate it to mobile only; asserting it out of the className is the
-  // regression check for that, now that desktop shares this same button
-  // instead of DirectoryHeader's old toolbar "Add".
-  // Since Nov 27 the "+" opens Find the place (board R3b), adding to this
-  // category.
-  it('has a floating + that opens the box, adding to this category', async () => {
+  // The phone's Tell us pill (tracker 115, board P1) opens the box,
+  // knowing this page: Add a place yourself goes straight to Add to it (S2).
+  it('has a Tell us pill that opens the box, adding to this category', async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
     const category = makeCategory({
       label: 'Grocery Store',
+      pluralLabel: 'Grocery Stores',
       upvotesEnabled: true,
       detailFields: [{ key: 'isKosher', label: 'Kosher', type: 'boolean', filterable: true }],
     })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} onAdd={onAdd} />)
 
-    const floatingAdd = screen.getByRole('button', { name: 'Add or update' })
-    await user.click(floatingAdd)
-    expect(await screen.findByRole('dialog', { name: 'Add or update' })).toBeInTheDocument()
-    await user.type(screen.getByPlaceholderText('Search by name or address…'), 'Kosher Corner')
-    await user.click(screen.getByRole('button', { name: /not on Google/ }))
+    await user.click(screen.getByRole('button', { name: 'Tell us' }))
+    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     expect(screen.getByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
+    await user.type(screen.getByPlaceholderText('Search by name or address…'), 'Kosher Corner')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Kosher Corner')
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // Nov 27 (board U1c): a round blue button with a white +, on a phone
-  // only; a computer's is in the header (board D1b).
-  it('has the floating + round in the site blue, white, on a phone only', () => {
+  // Board P1: a blue pill, white, on a phone only; a computer's is in the
+  // header (board D1).
+  it('has the Tell us pill in the site blue, white, on a phone only', () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    const add = screen.getByRole('button', { name: 'Add or update' })
+    const add = screen.getByRole('button', { name: 'Tell us' })
     expect(add.className).toContain('bg-primary')
     expect(add.className).toContain('text-white')
-    expect(add.className).not.toContain('bg-add')
     expect(add.className).toMatch(/(^|\s)rounded-full(\s|$)/)
-    expect(add.className).toMatch(/(^|\s)h-14(\s|$)/)
-    expect(add.className).toMatch(/(^|\s)w-14(\s|$)/)
     expect(add.className).toContain('desktop:hidden')
   })
 
-  // The computer's header "+ Add or update" (board D1b) opens this page's
-  // own Add, which knows the category, not the site's.
+  // The computer's header Tell us (board D1) opens this page's own box,
+  // which knows the category, not the site's.
   it('takes the header’s Add, opening its own box for this category', async () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
     let siteOpened = false
     const site = () => (siteOpened = true)
     document.addEventListener(OPEN_ADD, site)
     try {
-      act(() => requestAdd())
-      expect(await screen.findByRole('dialog', { name: 'Add or update' })).toBeInTheDocument()
+      act(() => requestTellUs())
+      expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
       expect(siteOpened).toBe(false)
     } finally {
       document.removeEventListener(OPEN_ADD, site)
@@ -462,18 +455,16 @@ describe('GenericDirectory', () => {
   // floating button isn't gated on that row at all any more, so this now
   // just confirms it survives for exactly the category shape that broke it
   // before.
-  it('still shows the floating Add button for a category with no filterable fields, upvotes, or minyanim', () => {
+  it('still shows the Tell us pill for a category with no filterable fields, upvotes, or minyanim', () => {
     const category = makeCategory({ pluralLabel: 'WhatsApp Groups', hasAddress: false })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
 
-    expect(screen.getByRole('button', { name: 'Add or update' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
   })
 
-  // Agreed Oct 5: Add stays on a listing. The page's floating "+" steps
-  // aside while one is open (on a phone the listing's own row passes under
-  // it as the sheet scrolls, and it covered the listing's overflow); the
-  // listing's row has its own "+" instead, from the page (TellAboutContext).
-  it('steps the page’s Add aside over a listing open on a phone, where its own row has the “+”', async () => {
+  // Board L2 (tracker 115): the Tell us pill stays over a listing open on
+  // a phone, and opens the box about that listing.
+  it('keeps the Tell us pill over a listing open on a phone, telling about it', async () => {
     const item = makeListing({ name: 'Trader Joe’s' })
     // reopenItemId drives GenericDirectory's own cardRefs.get(id).open(),
     // which fires onExpandedChange — the same path a real click takes,
@@ -483,14 +474,19 @@ describe('GenericDirectory', () => {
         <GenericDirectory category={makeCategory()} items={[item]} {...handlers} reopenItemId={item.id} />
       </ForcedViewport>,
     )
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add or update' })).not.toBeInTheDocument())
+    // Above the listing's sheet (z-50), or it's drawn under it.
+    const pill = await screen.findByRole('button', { name: 'Tell us' })
+    expect(pill).toHaveClass('z-[60]')
+    fireEvent.click(pill)
+    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
+    expect(screen.getByTestId('tell-us-about')).toHaveTextContent('Trader Joe’s')
+    // The box is a sheet too: the pill goes while it's open.
+    expect(screen.queryByTestId('tell-us-button')).toBeNull()
   })
 
-  // Oct 6: on desktop the listing's own row is at the foot of a long
-  // listing, out of sight, and the user couldn't find Add. Nothing passes
-  // under the floating one there, so it stays, for adding anything; the
-  // listing is Edit listing's, which opens the box about it.
-  it('keeps the page’s Add over a listing open on desktop; Edit listing opens the box about the listing', async () => {
+  // On a computer, Edit listing opens the box about the listing, with
+  // Edit it yourself beside it.
+  it('opens the box about the listing from Edit listing on a computer', async () => {
     handlers.onEdit.mockClear()
     columnEdit.mockClear()
     const item = makeListing({ name: 'Trader Joe’s' })
@@ -499,22 +495,20 @@ describe('GenericDirectory', () => {
         <GenericDirectory category={makeCategory()} items={[item]} {...handlers} reopenItemId={item.id} />
       </ForcedViewport>,
     )
-    fireEvent.click(await screen.findByRole('button', { name: 'Add or update' }))
-    expect(await screen.findByRole('dialog', { name: 'Add or update' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Edit listing to Trader Joe’s' }))
-    expect(await screen.findByRole('dialog', { name: 'Update Trader Joe’s' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
+    expect(screen.getByTestId('tell-us-about')).toHaveTextContent('Trader Joe’s')
     // From a listing, editing it yourself, not adding a place: the
     // listing's own editor, in place, never the page's form.
-    expect(screen.queryByRole('button', { name: 'Find the place' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Edit it yourself' }))
     expect(columnEdit).toHaveBeenCalledWith(item.id)
     expect(handlers.onEdit).not.toHaveBeenCalled()
   })
 
-  it('shows the floating Add button when no listing is open', () => {
+  it('shows the Tell us pill when no listing is open', () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    expect(screen.getByRole('button', { name: 'Add or update' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
   })
 
   it('opens the box from Edit listing in a category that takes edits but no additions, and not in one that takes neither', () => {
@@ -537,7 +531,7 @@ describe('GenericDirectory', () => {
 
     // One Add, and it's the floating one (a computer's is in the site
     // header since Nov 27, D1b).
-    const adds = screen.getAllByRole('button', { name: /^Add( or update)?$/ })
+    const adds = screen.getAllByRole('button', { name: 'Tell us' })
     expect(adds).toHaveLength(1)
     expect(adds[0].className).toContain('fixed')
   })
@@ -1444,17 +1438,25 @@ describe('GenericDirectory — the list heading', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('grill')
   })
 
-  it('keeps the line Clear all sits on before anything is on, so switching one on moves nothing', async () => {
+  // A tester (Dec 6): Clear all on the title's line, not on one of its own
+  // under it, which left an empty gap while nothing was on. In the header,
+  // its showing up moves none of the switches.
+  it('puts Clear all on the Filters title line, once something is on', async () => {
     const user = userEvent.setup()
     renderWithProviders(<GenericDirectory category={food} items={items} {...handlers} />)
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
-    const clearAll = screen.getByRole('button', { name: 'Clear all' })
-    expect(clearAll.parentElement).toHaveClass('invisible')
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).queryByRole('button', { name: 'Clear all' })).toBeNull()
+    const openNow = within(sheet).getByRole('switch', { name: 'Open now' })
 
-    await user.click(screen.getByRole('switch', { name: 'Open now' }))
-    expect(clearAll.parentElement).not.toHaveClass('invisible')
+    await user.click(openNow)
+    const clearAll = within(sheet).getByRole('button', { name: 'Clear all' })
+    const heading = within(sheet).getByRole('heading', { name: 'Filters' })
+    // The heading's own line holds it.
+    expect(clearAll.parentElement).toBe(heading.parentElement!.parentElement)
     await user.click(clearAll)
-    expect(screen.getByRole('switch', { name: 'Open now' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(sheet).getByRole('switch', { name: 'Open now' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(sheet).queryByRole('button', { name: 'Clear all' })).toBeNull()
   })
 
   it('has no Filters where the category keeps nothing to filter on', () => {
@@ -1651,23 +1653,22 @@ describe('GenericDirectory — what the rows are told', () => {
     const items = [makeListing({ id: 'a', name: 'Goldie' }), makeListing({ id: 'b', name: 'Kosher Mart' })]
     afterEach(() => localStorage.clear())
 
-    it('starts on cards, and List turns every row into one flat list, remembered', async () => {
+    it('starts on the list, and Cards gives every row its own card, remembered', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      const cards = screen.getByRole('button', { name: 'Cards' })
-      expect(cards).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
-      expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
-
-      await user.click(screen.getByRole('button', { name: 'List' }))
       expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
-      expect(screen.getByText('Kosher Mart looks like list')).toBeInTheDocument()
       expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Cards' }))
+      expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
+      expect(screen.getByText('Kosher Mart looks like cards')).toBeInTheDocument()
+      expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
 
       cleanup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(await screen.findByText('Goldie looks like list')).toBeInTheDocument()
+      expect(await screen.findByText('Goldie looks like cards')).toBeInTheDocument()
     })
 
     it('isn’t there on an empty list', () => {
@@ -2147,7 +2148,8 @@ describe('GenericDirectory — the map beside the list', () => {
 
     await user.click(screen.getByRole('button', { name: 'pin Beta Shul' }))
     expect(reform).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('Beta Shul').closest('[class*="ring-2"]')).not.toBeNull()
+    // The list (the default look) outlines the row; cards ring it.
+    expect(screen.getByText('Beta Shul').closest('[class*="outline-2"]')).not.toBeNull()
   })
 
   it('hides when asked, remembers it, and comes back from "Show map" in the heading', async () => {
@@ -3062,5 +3064,47 @@ describe('GenericDirectory — Has', () => {
     await user.type(screen.getByRole('searchbox'), 'challah{Enter}')
     expect(screen.getByText('Acme')).toBeInTheDocument()
     expect(learnFrom).not.toHaveBeenCalled()
+  })
+})
+
+describe('GenericDirectory: a page of dated things (boards N1–N8)', () => {
+  const events = makeCategory({
+    id: 'events',
+    pluralLabel: 'Events',
+    detailFields: [
+      { key: 'when', label: 'When', type: 'when' },
+      { key: 'by', label: 'Hosted by', type: 'host' },
+    ],
+  })
+  const kesher = { id: 'kesher', name: 'Kesher Israel' }
+  const ev = (id: string, name: string, date: string, by?: typeof kesher) => makeListing({ id, name, category: 'events', when: { date, start: '19:30' }, by })
+  const list = [
+    ev('a', 'Chanukah party', '2026-12-06', kesher),
+    ev('b', 'Gone by', '2026-12-01', kesher),
+    ev('c', 'Melave malka', '2026-12-05'),
+  ]
+  afterEach(() => vi.useRealTimers())
+
+  it('lists what’s to come by day, and leaves out what’s gone by', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T11:00:00-05:00'))
+    renderWithProviders(<GenericDirectory category={events} items={list} {...handlers} />, { content: { categories: [events] } })
+    expect(await screen.findByText('Today · Dec 5')).toBeInTheDocument()
+    expect(screen.getByText('Tomorrow · Dec 6')).toBeInTheDocument()
+    expect(screen.queryByText('Gone by')).not.toBeInTheDocument()
+  })
+
+  it('narrows to one host from ?host=, with a chip that takes it off', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T11:00:00-05:00'))
+    const onParamsChange = vi.fn()
+    renderWithProviders(<GenericDirectory category={events} items={list} {...handlers} initialFilters={{ host: 'kesher' }} onParamsChange={onParamsChange} />, {
+      content: { categories: [events] },
+    })
+    expect(await screen.findByText('Chanukah party')).toBeInTheDocument()
+    expect(screen.queryByText('Melave malka')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('host-filter'))
+    expect(screen.getByTestId('host-filter')).toHaveTextContent('At Kesher Israel')
+    expect(onParamsChange).toHaveBeenCalledWith({ host: null }, { replace: true, router: true })
   })
 })

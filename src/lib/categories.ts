@@ -10,7 +10,7 @@
 import type { AskWord } from './askWords'
 import type { PlaceType } from './placesAre'
 
-export type FieldType = 'text' | 'tel' | 'textarea' | 'number' | 'boolean' | 'select' | 'tags' | 'url' | 'hours' | 'minyanim' | 'image' | 'contacts' | 'eruvStatus' | 'mapLine'
+export type FieldType = 'text' | 'tel' | 'textarea' | 'number' | 'boolean' | 'select' | 'tags' | 'url' | 'hours' | 'minyanim' | 'image' | 'contacts' | 'eruvStatus' | 'mapLine' | 'when' | 'host'
 
 /** The detail keys stored beside a field and edited with it: a tags
  *  field's items that are only sometimes there ("m_sometimes"), a minyanim
@@ -455,9 +455,11 @@ export function slugifyFieldKey(label: string): string {
  *  had to be updated by hand for every new address-less category — it
  *  missed 'young-professional' (Networking) entirely, which is what surfaced
  *  this. `hasAddress` already answers the question directly; nothing else
- *  is needed. */
-export function isCategorySyncEligible(category: { hasAddress?: boolean }): boolean {
-  return category.hasAddress !== false
+ *  is needed. A page of dated things (one with a When field: Events) isn't
+ *  either: an event happens at a place, it isn't one, so Google never finds
+ *  it and every event came up "Google not found" (Dec 6). */
+export function isCategorySyncEligible(category: { hasAddress?: boolean; detailFields?: readonly { type: string }[] }): boolean {
+  return category.hasAddress !== false && !category.detailFields?.some((f) => f.type === 'when')
 }
 
 /** A category's one picture (the user, Nov 11: "the picture can just be

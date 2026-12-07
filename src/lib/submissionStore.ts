@@ -18,6 +18,7 @@ import { normalizeRow, validateSubmission } from './resourceStore'
 import { withReviewEdits } from './reviewEdits'
 import { isCommunityEdit, statedSource, submissionSource } from './submissionSource'
 import { withSourceBoxDated } from './boxDates'
+import { boxesGiven } from './listingView'
 import { rebasePart } from './timesParts'
 import { rebaseSection } from './hoursSections'
 import { schedulesKey } from './schedules'
@@ -33,6 +34,7 @@ import type {
   SubmissionStatus,
   EnrichedSubmission,
   CategorySubmissionPayload,
+  DirectoryResource,
 } from '@/types'
 
 // ── One read of a category per approval (Nov 20) ────────────────────────────
@@ -253,6 +255,9 @@ export async function submitListingDelete(
   targetId: string,
   note: string | null,
   submittedBy: { name?: string; email?: string } | null,
+  /** What a watch adds to say where it came from (`source`, and its own
+   *  keys, as the events watch's `event`). */
+  extra: Record<string, unknown> = {},
 ): Promise<SubmissionRow> {
   const { data: existing } = await getAdminClient()
     .from('resource')
@@ -266,7 +271,7 @@ export async function submitListingDelete(
     operation: 'delete',
     target_type: 'listing',
     target_id: targetId,
-    payload: existing ? { name: existing.name, category: existing.category } : {},
+    payload: { ...extra, ...(existing ? { name: existing.name, category: existing.category } : {}) },
     note,
     submitted_by: submittedBy,
   })
@@ -1172,6 +1177,27 @@ function menuOf(payload: unknown): { url: string | null } | null {
 
 type AppliedListing = { id: string | null; newItems: { fieldKey: string; item: string }[]; changes?: ChangePart[] }
 
+/** The boxes a source's change dates when it's approved as it came
+ *  (boxesGiven, Dec 6): those holding what it gave, everything on a new
+ *  listing, what differs on an edit. A person's change, or a category
+ *  that can't be read, dates none: the approval goes on. */
+async function boxesTheSourceGave(submission: SubmissionRow, payload: ResourceSubmission, existing: ResourceRow | null): Promise<string[]> {
+  if (!submissionSource(submission).named) return []
+  try {
+    const category = await categoryOf(submission.community_id, payload.category)
+    if (!category?.detailFields) return []
+    const details = payload.details ?? {}
+    const given = existing
+      ? editedFields(normalizeRow(existing), payload, category.detailFields)
+      : [...Object.keys(details).filter((k) => details[k] != null && details[k] !== ''), ...(payload.address ? ['address'] : []), ...(payload.phone ? ['phone'] : [])]
+    const item = { id: existing?.id ?? '', category: payload.category, name: payload.name, anchorId: payload.anchorId, address: payload.address ?? '', distance: 0, phone: payload.phone ?? undefined, ...details } as DirectoryResource
+    return boxesGiven(item, category, given)
+  } catch (err) {
+    reportServerError('[submissionStore] couldn’t work out the boxes a source gave:', err)
+    return []
+  }
+}
+
 /** A listing submission made ready to go on: every read and outside call
  *  (Google, geocoding) done, nothing written. The function it returns makes
  *  the writes, once the approval has claimed the submission. */
@@ -1189,7 +1215,10 @@ async function prepareListing(submission: SubmissionRow, ownEdit = false): Promi
     payload.details = withResolvedGoogleFields(payload.details, googleFields)
     payload.details = withConfirmedNow(payload.details, now, named, community)
     const dated = await withItemDates(submission.community_id, payload.details, payload.category, null, now)
-    payload.details = dated.details
+    // Its boxes by the source too, as an edit's below (Dec 6: an approved
+    // event said "Not confirmed yet"). Not when the admin fixed it first.
+    const fixed = !!(payload as { reviewEdit?: { fields?: string[] } }).reviewEdit?.fields?.length
+    payload.details = fixed ? dated.details : withSourceBoxDated(dated.details, submissionSource(submission), now, await boxesTheSourceGave(submission, payload, null))
     const columns = await listingColumnsWithGeo(payload)
     return async () => {
       const { data: created, error } = await supabase
@@ -1255,7 +1284,7 @@ async function prepareListing(submission: SubmissionRow, ownEdit = false): Promi
     // Not when the admin fixed it first: what goes on is theirs, not the
     // source's.
     const fixed = !!(payload as { reviewEdit?: { fields?: string[] } }).reviewEdit?.fields?.length
-    payload.details = fixed ? dated.details : withSourceBoxDated(dated.details, submissionSource(submission), now)
+    payload.details = fixed ? dated.details : withSourceBoxDated(dated.details, submissionSource(submission), now, await boxesTheSourceGave(submission, payload, existingData as ResourceRow))
     const { details: nextDetails, ...columns } = await listingColumnsWithGeo(payload)
     return async () => {
       // Only the details that differ from the listing as read just now

@@ -26,10 +26,10 @@ test.describe('computer home at a narrow window', { tag: '@desktop' }, () => {
   test('at 820px each section stacks inside its own box', async ({ page }) => {
     await open(page, 820)
 
-    // Suggest a listing and Stay in the Loop: the button and the email box
+    // The Tell us card and Stay in the Loop: the button and the email box
     // go under the words, and nothing sticks out of its card.
     for (const [id, control] of [
-      ['home-suggest', page.getByTestId('home-suggest').getByRole('button', { name: 'Suggest a listing' })],
+      ['home-suggest', page.getByTestId('home-suggest').getByRole('button', { name: 'Tell us' })],
       ['home-subscribe', page.getByTestId('home-subscribe').getByRole('button', { name: 'Sign up' })],
     ] as const) {
       const card = page.getByTestId(id)
@@ -63,7 +63,7 @@ test.describe('computer home at a narrow window', { tag: '@desktop' }, () => {
     // Side by side once the card itself is 540px wide (board W7l), whatever
     // the window: an admin can put Suggest in a row of three, and then it
     // stacks even here (the test project's rows did, Nov 12 CI).
-    for (const [id, name] of [['home-suggest', 'Suggest a listing'], ['home-subscribe', 'Sign up']] as const) {
+    for (const [id, name] of [['home-suggest', 'Tell us'], ['home-subscribe', 'Sign up']] as const) {
       const card = page.getByTestId(id)
       await card.scrollIntoViewIfNeeded()
       const heading = await box(card.getByRole('heading'))

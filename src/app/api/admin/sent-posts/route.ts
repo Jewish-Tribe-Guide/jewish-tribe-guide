@@ -5,6 +5,7 @@ import { UUID } from '@/lib/itemMarkRoutes'
 import { blockSender, listLeftForAdmin, listUnread, markDone } from '@/lib/sentMessageStore'
 import { MAX_ATTEMPTS, readAndFile } from '@/lib/messageFiling'
 import { sendPostDoneEmail } from '@/lib/confirmationEmail'
+import { isFeedback } from '@/lib/sentFeedback'
 
 // GET  /api/admin/sent-posts — posts sent with the "+ Add" box that the AI's
 //      read couldn't file whole (Nov 27, docs/add-rethink.md): each as it
@@ -20,6 +21,9 @@ import { sendPostDoneEmail } from '@/lib/confirmationEmail'
 //      what that number sends isn't kept any more (Dec 3,
 //      docs/forwarding-number.md). The number itself never leaves the
 //      server.
+// A message that is only feedback (isFeedback) isn't one of these posts:
+// To do lists it with Feedback (/api/admin/responses?new=1), and its Done
+// comes here too, without the "it's on the site" email (tracker 115).
 
 // The retries run in after(), inside this function's time.
 export const maxDuration = 300
@@ -29,7 +33,7 @@ const STUCK_MS = 10 * 60 * 1000
 
 export const GET = adminRead(async (_request: Request, { community }) => {
   try {
-    const posts = await listLeftForAdmin(community.slug)
+    const posts = (await listLeftForAdmin(community.slug)).filter((p) => !isFeedback(p))
     const apiKey = process.env.OPENAI_API_KEY
     if (apiKey) {
       after(async () => {
@@ -53,7 +57,7 @@ export const POST = adminRead(async (request: Request, { community }) => {
   try {
     const post = await markDone(community.slug, body.id)
     if (body.block === true && post?.source === 'whatsapp' && post.sender) await blockSender(community.slug, post.sender)
-    if (post?.email) {
+    if (post?.email && !isFeedback(post)) {
       after(() => sendPostDoneEmail(post).catch((err) => reportServerError('[admin/sent-posts] the visitor’s email failed:', err)))
     }
     return Response.json({ ok: true, done: !!post })

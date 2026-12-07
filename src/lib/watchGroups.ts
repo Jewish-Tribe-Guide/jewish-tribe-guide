@@ -10,6 +10,7 @@ import { isIgnoredSender, isNewsletterWatch } from './newsletter'
 import { refuahHospitalId } from './refuahWatch'
 import { isKosherListWatch } from './kosherListWatch'
 import { isListingPageWatch } from './listingPageWatch'
+import { isEventsSourceWatch } from './eventsSource'
 import type { ListingReads, WatchPurpose } from './watchPurposes'
 
 export type WatchGroupKey = Exclude<WatchPurpose, 'eruv'>
@@ -20,6 +21,7 @@ export type ReadsOf = (resourceId: string) => ListingReads
 export function watchGroupOf(w: Watch, readsOf: ReadsOf = () => null): WatchGroupKey {
   if (isNewsletterWatch(w) || isIgnoredSender(w)) return 'times'
   if (isKosherListWatch(w)) return 'kosher'
+  if (isEventsSourceWatch(w)) return 'events'
   if (refuahHospitalId(w.url)) return 'hospital'
   if (w.createdBy === MENU_WATCH_CREATOR) return 'menu'
   if (isListingPageWatch(w)) {

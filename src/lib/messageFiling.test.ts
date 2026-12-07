@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
   read: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
+  remove: vi.fn(),
   notify: vi.fn(),
   left: vi.fn(),
   listings: vi.fn(),
@@ -16,7 +17,7 @@ const m = vi.hoisted(() => ({
   time: vi.fn(),
 }))
 vi.mock('./sentMessageStore', () => ({ claimRead: m.claim, finishRead: m.finish }))
-vi.mock('./submissionStore', () => ({ submitListingCreate: m.create, submitListingUpdate: m.update }))
+vi.mock('./submissionStore', () => ({ submitListingCreate: m.create, submitListingUpdate: m.update, submitListingDelete: m.remove }))
 vi.mock('./email', () => ({ sendSubmissionNotification: m.notify, sendPostLeftNotification: m.left }))
 vi.mock('./resourceStore', () => ({ listApprovedResources: m.listings }))
 vi.mock('./categoryStore', () => ({ listCategories: m.categories }))
@@ -75,7 +76,7 @@ describe('planFiling', () => {
       ctx,
     )
     expect(plan.filings[0]).toMatchObject({ op: 'create' })
-    expect(plan.filings[0].submission.name).toBe('Giant')
+    expect((plan.filings[0] as Extract<(typeof plan.filings)[0], { op: 'create' }>).submission.name).toBe('Giant')
     expect(plan.filings[0].note).toContain('It may already be in the guide as ACME Markets.')
   })
 
@@ -101,6 +102,31 @@ describe('planFiling', () => {
       'Not sure: Is the bakery still under the Keystone-K?',
       'Not an update: A question about Shabbos',
     ])
+  })
+})
+
+describe('planFiling: a removal (tracker 115)', () => {
+  const remove = (listingId: string | null, extra: Partial<Extract<Proposal, { kind: 'remove' }>> = {}): Proposal => ({ kind: 'remove', listingId, asWritten: 'ACME', ask: null, note: 'Closed for good', quote: 'ACME closed for good', checked: true, ...extra })
+
+  it('files a place the message says is gone as a removal, for an admin to approve', () => {
+    const plan = planFiling([remove(ACME)], ctx)
+    expect(plan.left).toEqual([])
+    expect(plan.filings).toEqual([{ op: 'delete', listingId: ACME, note: expect.stringContaining('Closed for good') }])
+    expect(plan.filings[0].note).toContain('“ACME closed for good”')
+  })
+
+  it('files a removal even where editing is off, as Ask to remove it does', () => {
+    expect(planFiling([remove(ACME)], { ...ctx, canEdit: false }).filings).toHaveLength(1)
+  })
+
+  it('never guesses which place: left for the admin', () => {
+    const plan = planFiling([remove(null, { ask: { question: 'Which?', choices: [{ label: 'Arch St', listingId: ACME }, { label: 'Market St', listingId: TJ }] } })], ctx)
+    expect(plan.filings).toEqual([])
+    expect(plan.left).toEqual(['Asks to remove: Which place? Arch St or Market St: “ACME”'])
+  })
+
+  it('files one removal for a place named twice', () => {
+    expect(planFiling([remove(ACME), remove(ACME)], ctx).filings).toHaveLength(1)
   })
 })
 
@@ -156,6 +182,14 @@ describe('readAndFile', () => {
     m.read.mockResolvedValue({ proposals: [items(ACME), { kind: 'ask_others', listingId: null, question: 'Which bakery?', ...q }], model: 'm', effort: 'high', ms: 1, usage: null })
     expect(await readAndFile(community, sent, { apiKey: 'k' })).toBe('left')
     expect(m.finish).toHaveBeenCalledWith('m1', ['s1'], ['Not sure: Which bakery?'])
+  })
+
+  it('files a removal with the sender and where it came from', async () => {
+    m.remove.mockResolvedValue({ id: 's3' })
+    m.read.mockResolvedValue({ proposals: [{ kind: 'remove', listingId: ACME, asWritten: 'ACME', ask: null, note: 'Closed for good', quote: 'photo', checked: false }], model: 'm', effort: 'high', ms: 1, usage: null })
+    expect(await readAndFile(community, sent, { apiKey: 'k' })).toBe('filed')
+    expect(m.remove).toHaveBeenCalledWith('philly', ACME, expect.stringContaining('Closed for good'), { email: 'me@x.co' }, { source: expect.objectContaining({ readBy: 'ai' }) })
+    expect(m.finish).toHaveBeenCalledWith('m1', ['s3'], [])
   })
 
   // Tracker 103: a post left on To do used to reach it with no email.

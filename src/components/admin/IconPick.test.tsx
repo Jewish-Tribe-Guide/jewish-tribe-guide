@@ -48,7 +48,7 @@ describe('the Icon row', () => {
     await user.click(screen.getByRole('button', { name: /^Icon/ }))
     expect(new URLSearchParams(location.search).get('icon')).toBe('1')
     expect(screen.getByRole('heading', { name: 'Icon' })).toBeTruthy()
-    expect(icons().map((b) => b.getAttribute('aria-label'))).toEqual(['Food', 'Grocery', 'Bed', 'Water', 'Star', 'Hospital', 'Pacifier', 'School', 'Rings', 'Chat', 'People', 'Headstone', 'Candle', 'Squares'])
+    expect(icons().map((b) => b.getAttribute('aria-label'))).toEqual(['Food', 'Grocery', 'Bed', 'Water', 'Star', 'Hospital', 'Pacifier', 'School', 'Rings', 'Chat', 'People', 'Headstone', 'Candle', 'Calendar', 'Squares'])
     expect(ringed()).toEqual(['Food'])
   })
 

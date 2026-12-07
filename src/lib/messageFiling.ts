@@ -4,7 +4,7 @@ import type { Community } from './communityStore'
 import { contributionsFor } from './uiConfig'
 import { listCategories } from './categoryStore'
 import { listApprovedResources } from './resourceStore'
-import { submitListingCreate, submitListingUpdate } from './submissionStore'
+import { submitListingCreate, submitListingDelete, submitListingUpdate } from './submissionStore'
 import { sendPostLeftNotification, sendSubmissionNotification } from './email'
 import { reportServerError } from './serverError'
 import { buildCatalog, itemsChange, messageSource, newPlaceSubmission, readMessage, type Proposal, type ReadImage } from './messageReader'
@@ -18,6 +18,7 @@ import { editSubmission } from './editSubmission'
 import { dayInTimezone } from './isoDay'
 import { saveMessageReadTime } from './messageReadTime'
 import { claimRead, finishRead, type SentMessage } from './sentMessageStore'
+import { NOT_AN_UPDATE } from './sentFeedback'
 
 // ── A sent post, read after Send (Nov 27, docs/add-rethink.md, S1b–S3b) ──
 // The "+ Add" box used to read a paste while the visitor waited, show them
@@ -50,6 +51,7 @@ const BEFORE = 'From a post sent with “+ Add”, read by AI.'
 export type Filing =
   | { op: 'update'; listingId: string; submission: ResourceSubmission; note: string }
   | { op: 'create'; submission: ResourceSubmission; note: string }
+  | { op: 'delete'; listingId: string; note: string }
 
 export type FilingPlan = {
   filings: Filing[]
@@ -138,8 +140,21 @@ export function planFiling(proposals: Proposal[], ctx: Ctx): FilingPlan {
       plan.left.push(`Not sure: ${p.question}`)
       continue
     }
+    if (p.kind === 'remove') {
+      const listing = p.listingId ? ctx.byId.get(p.listingId) : undefined
+      if (!listing) {
+        plan.left.push(`Asks to remove: ${which(p.ask, p.asWritten)}`)
+        continue
+      }
+      // A removal is a report, not an edit: an admin approves it, as with
+      // Edit listing's "Ask to remove it", which has no capability gate.
+      if (!plan.filings.some((f) => f.op === 'delete' && f.listingId === listing.id)) {
+        plan.filings.push({ op: 'delete', listingId: listing.id, note: [p.note ?? "Asked to remove it.", p.quote === "photo" ? BEFORE : `${BEFORE} ${quoted(p.quote)}`].join('\n\n') })
+      }
+      continue
+    }
     if (p.kind === 'not_update') {
-      plan.left.push(`Not an update${p.note ? `: ${p.note}` : '.'}`)
+      plan.left.push(`${NOT_AN_UPDATE}${p.note ? `: ${p.note}` : '.'}`)
     }
   }
   if (plan.filings.length === 0 && plan.times.length === 0 && plan.left.length === 0) plan.left.push('Nothing to change was read from it.')
@@ -186,6 +201,10 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
     const source = messageSource(claimed.text, claimed.photoUrls)
     const by = claimed.email ? { email: claimed.email } : null
     for (const f of plan.filings) {
+      if (f.op === 'delete') {
+        filed.push(await submitListingDelete(community.slug, f.listingId, f.note, by, { source }))
+        continue
+      }
       const submission = Object.assign({}, f.submission, { source })
       filed.push(
         f.op === 'update'

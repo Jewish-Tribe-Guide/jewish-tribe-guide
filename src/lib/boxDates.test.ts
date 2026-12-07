@@ -70,6 +70,12 @@ describe('an approved change from an outside source', () => {
     expect(sectionConfirmedAt(makeListing(after), 'week')).toBe(OCT(5))
   })
 
+  it('dates each box holding what it gave (Dec 6, an event from a calendar)', () => {
+    const after = withSourceBoxDated(before, { named: 'BZBI' }, OCT(5), ['contact'])
+    expect(boxDate(makeListing(after), 'contact')).toEqual({ confirmedAt: OCT(5), source: { from: 'BZBI', at: OCT(5) }, by: undefined })
+    expect(withSourceBoxDated(before, {}, OCT(5), ['contact'])).toBe(before)
+  })
+
   it('a person’s change, or one that names no box, dates no box', () => {
     expect(withSourceBoxDated(before, { section: { section: 'contact' } }, OCT(5))).toBe(before)
     expect(withSourceBoxDated(before, { named: 'Refuah' }, OCT(5))).toBe(before)

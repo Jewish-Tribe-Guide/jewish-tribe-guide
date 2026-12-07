@@ -54,7 +54,9 @@ export function SearchSuggestions<P extends SelectablePoint>({ className, rowPad
           </span>
         </button>
       ))}
-      {nothing}
+      {/* Its Ask and Add too: a press on either took the focus off the
+          box, closing the list before the tap landed. */}
+      {nothing && <div onMouseDown={(e) => e.preventDefault()}>{nothing}</div>}
     </div>
   )
 }

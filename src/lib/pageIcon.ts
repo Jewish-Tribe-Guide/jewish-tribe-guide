@@ -18,6 +18,7 @@ export const PAGE_ICONS = [
   { key: 'young-professional', name: 'People' },
   { key: 'cemetery', name: 'Headstone' },
   { key: 'zmanim', name: 'Candle' },
+  { key: 'calendar', name: 'Calendar' },
   { key: 'squares', name: 'Squares' },
 ] as const
 

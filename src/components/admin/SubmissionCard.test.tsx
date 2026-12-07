@@ -58,6 +58,8 @@ const SAMPLES: Record<FieldType, { field: Omit<CategoryField, 'label'>; before: 
   },
   eruvStatus: { field: { key: 'f', type: 'eruvStatus' }, before: { page: 'https://eruv.example/status' }, after: { email: 'alerts@eruv.example' } },
   mapLine: { field: { key: 'f', type: 'mapLine' }, before: { url: 'https://eruv.example/map.kml' }, after: { url: 'https://eruv.example/map.kml', leaveOut: ['Old line'] } },
+  when: { field: { key: 'f', type: 'when' }, before: { date: '2026-12-09', start: '19:30' }, after: { date: '2026-12-09', start: '20:00' } },
+  host: { field: { key: 'f', type: 'host' }, before: { id: 'a', name: 'Kesher Israel' }, after: { id: 'b', name: 'Mekor Habracha' } },
 }
 
 function renderDiff(field: Omit<CategoryField, 'label'>, before: unknown, after: unknown) {

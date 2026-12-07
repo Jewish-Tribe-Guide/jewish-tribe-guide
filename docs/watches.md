@@ -40,11 +40,11 @@ its field types allow.
 
 ## Each job: where it applies, what it reads, what it changes
 
-Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
+Nine jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 
 | Job | Applies to | Reads | Keeps current | Set up by |
 | --- | --- | --- | --- | --- |
-| **Basic information** (Google) | Every place matched to Google (has a Google place id) | Google Places, every morning | Name, hours, phone, website, open or closed | Matching on Add, or Find it on Google |
+| **Basic information** (Google) | Every place matched to Google (has a Google place id), on a page with an address and no **When** field: an event happens at a place and isn't one, so Google neither checks nor looks for it (`isCategorySyncEligible`, Dec 6) | Google Places, every morning | Name, hours, phone, website, open or closed | Matching on Add, or Find it on Google |
 | **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** pages with minyanim, named hours or bikur cholim fields, which have jobs of their own (`hoursJob.ts`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
 | **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
 | **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes, and listed dishes no longer on a menu read whole (text or PDF, not photos), waiting on Main dishes; nothing is taken off without an admin | Automatic once the place has a menu link |
@@ -52,6 +52,7 @@ Eight jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
 | **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
 | **Eruv status and map** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails; its map file each night | Up or down, and its Map line; turned off on Watches, or per page on the Status or Map field, none of them is read | An admin gives the page or sender |
+| **Events** | The first shown page with a **When**-type field (`eventsPageOf`); runs only while there is one | Calendars and events pages the admin adds on the job page, the watch's own, not a place's (a shul's, a school's, a city's); by code only, never AI: an iCal feed the page links or embeds, else the page's own events (`eventsRun.ts`) | Nothing on its own: a new event, one whose time moved, and one gone from its calendar each go to To do. Left out: services, minyanim, anything every week (classes too) and members-only events (`eventsWatch.ts`). The host is the one place whose website is the source's site; its address is the event's, as calendars give none | An admin, "+ Add a source" (newsletters later) |
 | **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
 
 What every job has in common:
@@ -70,6 +71,12 @@ What every job has in common:
   fields, which Google keeps.
 - **Agreement dates it.** A page that agrees with the listing stamps
   "checked <date>, from their website", so a visitor sees it's current.
+- **An approved change dates the boxes it changed, by its source** (Dec
+  6). Approving a source's suggestion as it came dates each box holding
+  a field the source gave ("Confirmed by BZBI, Dec 6"), worked out from
+  the category's fields (`boxesGiven`), so it holds for any watch and
+  any category. An admin's own edit before approving dates it as theirs.
+  About isn't dated by a source: no watch reads descriptions.
 - **A shul's times come one way, from wherever they're read.** The
   website's pages, the shul's newsletter, and what a person sends ("+ Add",
   a forwarded post, the paste box) all go through `shulTimes.ts`: a part
@@ -112,6 +119,9 @@ listing is neither watched nor counted as unwatched:
 - a grocery's kosher items (a tags field that isn't dishes),
 - a number, a text field, anything on a Plain category,
 - the address (never checked, on purpose).
+- an event's When and Hosted by, for an event no source lists (Dec 6):
+  the events watch proposes and moves only what its sources' calendars
+  have; one added through Add or Places is nobody's to check.
 
 So if a new community adds a field, the site never says "nothing keeps
 this current". That was a fair choice while every field was one we'd

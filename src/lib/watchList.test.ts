@@ -19,6 +19,7 @@ describe('the Watches jobs', () => {
       'Shuls: Minyan times',
       'Food: Menus',
       'Food: Kosher certification',
+      'Events: Events',
       'Mikvahs: Mikvah hours',
       'Hospitals: Bikkur Cholim details',
       'Eruv: Eruv status and map',

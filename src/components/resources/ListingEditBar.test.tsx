@@ -51,43 +51,16 @@ describe('ListingEditBar', () => {
     expect(edit.className).not.toMatch(/border-slate-300|bg-white/)
   })
 
-  // Oct 15: Save, Share and Set as location all have buttons of their own on
-  // an opened listing now, so the ••• fan held one unique thing — Request
-  // removal. It sits beside Edit as a button of its own instead.
-  it('puts Request removal beside Edit as a button of its own, with no ••• menu', () => {
-    const onRequestRemoval = vi.fn()
-    renderWithProviders(<ListingEditBar onEdit={vi.fn()} onRequestRemoval={onRequestRemoval} />)
-    const removal = screen.getByRole('button', { name: 'Request removal' })
-    expect(removal.parentElement).toBe(screen.getByRole('button', { name: 'Edit listing' }).parentElement)
-    fireEvent.click(removal)
-    expect(onRequestRemoval).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument()
-  })
-
-  // Oct 15, later: not a text pill — the user wanted it "the same size
-  // button as it was before and be a garbage can in red". So it's the old
-  // ••• trigger's 46px circle with a red bin in it, named for screen readers
-  // and on hover rather than by visible words.
-  it('draws Request removal as a round red bin, the old ••• button’s size, with no words', () => {
-    renderWithProviders(<ListingEditBar onEdit={vi.fn()} onRequestRemoval={vi.fn()} />)
-    const removal = screen.getByRole('button', { name: 'Request removal' })
-    expect(removal.textContent).toBe('')
-    expect(removal.querySelector('svg')).not.toBeNull()
-    expect(removal).toHaveAttribute('title', 'Request removal')
-    expect(removal.className).toMatch(/\bh-\[46px\]/)
-    expect(removal.className).toMatch(/\bw-\[46px\]/)
-    expect(removal.className).toMatch(/\brounded-full\b/)
-    expect(removal.className).toMatch(/\btext-red-600\b/)
-  })
-
-  it('leaves Request removal out where the category takes no reports', () => {
+  // Dec 6 (board E6): asking for a place to come off is "Ask to remove it"
+  // under Edit listing's Send. The red bin that sat beside Edit from Oct 15
+  // is gone, so the bar is Edit listing alone.
+  it('is Edit listing alone: no removal button beside it', () => {
     renderWithProviders(<ListingEditBar onEdit={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'Edit listing' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Request removal' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Edit listing'])
   })
 
   it('renders nothing where the listing can’t be edited', () => {
-    const { container } = renderWithProviders(<ListingEditBar onRequestRemoval={vi.fn()} />)
+    const { container } = renderWithProviders(<ListingEditBar />)
     expect(container).toBeEmptyDOMElement()
   })
 })

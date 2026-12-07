@@ -153,7 +153,7 @@ describe('CategoryPreview', () => {
     expect(calls.filter((c) => c.method !== 'GET')).toEqual([])
   })
 
-  it('the page’s “+” opens the box, which reads nothing, and filling it in yourself adds the place to the preview only', async () => {
+  it('the page’s Tell us opens the box, which reads nothing, and filling it in yourself adds the place to the preview only', async () => {
     const u = userEvent.setup()
     const calls = stubFetch()
     renderWithProviders(<CategoryPreview category={FOOD} onClose={() => {}} />)
@@ -168,9 +168,9 @@ describe('CategoryPreview', () => {
     expect(screen.getByLabelText('Your message')).toHaveValue('Sweet Box has a new phone number')
 
     // The other path: the by-hand editor, a new place.
-    await u.click(screen.getByRole('button', { name: 'Find the place' }))
+    await u.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     await u.type(screen.getByPlaceholderText('Search by name or address…'), 'Kosher Corner')
-    await u.click(screen.getByRole('button', { name: /not on Google/ }))
+    await u.click(screen.getByRole('button', { name: 'Next' }))
     // Starts with the name typed.
     expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Kosher Corner')
     await u.click(screen.getByTestId('editor-row-contact'))

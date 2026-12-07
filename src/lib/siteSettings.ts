@@ -36,9 +36,6 @@ export type SiteSettings = {
   logoUrl: string | null
   /** Whether the footer's "Send feedback" button/form is shown at all. */
   feedbackEnabled: boolean
-  /** The footer link text that opens the feedback form (an arrow is appended
-   *  in the UI, no need to include one here). */
-  feedbackButtonLabel: string
   /** The feedback modal's heading. */
   feedbackHeading: string
   /** Shown after a successful feedback submission. */
@@ -186,7 +183,6 @@ export const DEFAULT_MOBILE_TABS: MobileTabConfig[] = [
 
 export const DEFAULT_HERO_TITLE = 'What are you looking for?'
 
-export const DEFAULT_FEEDBACK_BUTTON_LABEL = 'Have general feedback about the site? Send a note'
 export const DEFAULT_FEEDBACK_HEADING = 'Feedback'
 export const DEFAULT_FEEDBACK_SUCCESS_MESSAGE = 'We read every note. If you left an email, we’ll write back.'
 
@@ -230,7 +226,6 @@ export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   mission: community.mission,
   logoUrl: null,
   feedbackEnabled: true,
-  feedbackButtonLabel: DEFAULT_FEEDBACK_BUTTON_LABEL,
   feedbackHeading: DEFAULT_FEEDBACK_HEADING,
   feedbackSuccessMessage: DEFAULT_FEEDBACK_SUCCESS_MESSAGE,
   mobileTabs: DEFAULT_MOBILE_TABS,

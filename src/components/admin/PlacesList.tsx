@@ -8,7 +8,10 @@ import { holdsListings, type CategoryConfig } from '@/lib/categories'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { ADMIN_AREA_TAPPED } from '@/lib/adminNav'
 import { stepCount, withoutSteps } from '@/lib/stepAddress'
-import { filterPlaces, isPlaceShow, nameKey, placeCounts, placeLine, sharedNames, streetOf, PLACE_SHOWS, type AdminPlace, type PlaceShow } from '@/lib/adminPlaces'
+import { filterPlaces, isPlaceShow, nameKey, placeCounts, placeLine, placeShows, sharedNames, streetOf, type AdminPlace, type DatedPage, type PlaceShow } from '@/lib/adminPlaces'
+import { hostFieldsOf, whenFieldOf } from '@/lib/whenField'
+import { dayInTimezone } from '@/lib/isoDay'
+import { useCommunityTimezone } from '@/lib/communityContext'
 import { notCheckedLine } from '@/lib/fieldCoverage'
 import { fitsPlaceWatch, isPlaceSourceChoice, isPlaceWatchChoice, listedJobs, placeWatches, placeWatchLine, sourceChoices, sourceLabel, type PlaceSourceChoice, type PlaceWatchChoice, type PlaceWatched, type WatchSourceKey } from '@/lib/watchList'
 import { websiteWatchOf } from '@/lib/eruvJob'
@@ -111,6 +114,7 @@ export default function PlacesList({ token }: { token: string }) {
   // The places first: the jobs only colour the rows and fill the coverage.
   const { jobs, reload } = useWatchJobsAndReload(token, { ready: data !== null || error !== null })
   const [now] = useState(() => Date.now())
+  const timezone = useCommunityTimezone()
   const coverage = useMemo(() => coverageOf(jobs), [jobs])
   const [show, setShow] = useState<PlaceShow>('site')
   const [category, setCategory] = useState('')
@@ -268,14 +272,21 @@ export default function PlacesList({ token }: { token: string }) {
     return { ...placeWatches(c), unchecked: c.notWatched.length > 0 }
   }
   const choice: Choice = { show, category, watch, source }
+  /** The category picked, when it's a page of dated things (board N7). */
+  const datedOf = (id: string): DatedPage | null => {
+    const page = id ? categoriesById.get(id) : undefined
+    const whenKey = page ? whenFieldOf(page) : null
+    return page && whenKey ? { whenKey, hostKeys: hostFieldsOf(page), today: dayInTimezone(timezone, now) } : null
+  }
+  const dated = datedOf(category)
   /** The places a choice leaves, `leave` a menu not counted: each menu
    *  counts what the others and the search leave it. */
   const placesFor = (c: Choice, leave?: 'category' | 'watch' | 'source') =>
-    filterPlaces(places, { show: c.show, category: leave === 'category' ? undefined : c.category || undefined, query }).filter((p) =>
+    filterPlaces(places, { show: c.show, category: leave === 'category' ? undefined : c.category || undefined, query, dated: leave === 'category' ? null : datedOf(c.category) }).filter((p) =>
       fitsPlaceWatch(watchedOf(p), leave === 'watch' ? 'any' : c.watch, leave === 'source' ? 'any' : c.source),
     )
   const menusFor = (c: Choice): (PlacesMenu & { line?: Record<string, string> })[] => {
-    const counts = placeCounts(places, c.category || undefined)
+    const counts = placeCounts(places, c.category || undefined, datedOf(c.category))
     // Category, Watch and Source: only what the other menus and the search
     // leave something in, with how many (the user, Nov 4), and the one
     // picked even once it's emptied.
@@ -287,7 +298,7 @@ export default function PlacesList({ token }: { token: string }) {
     const bySource = (key: WatchSourceKey) => besideSource.filter((w) => w?.sources.includes(key)).length
     const sources = sourceChoices([...besideSource.flatMap((w) => w?.sources ?? []), ...(c.source === 'any' ? [] : [c.source])])
     return [
-      { key: 'show', name: 'On the site', value: c.show, options: PLACE_SHOWS.map((s) => ({ value: s.show, label: s.label, count: counts[s.show] })) },
+      { key: 'show', name: 'On the site', value: c.show, options: placeShows(datedOf(c.category)).map((s) => ({ value: s.show, label: s.label, count: counts[s.show] })) },
       {
         key: 'category',
         name: 'Category',
@@ -321,7 +332,11 @@ export default function PlacesList({ token }: { token: string }) {
   function choose(key: string, v: string) {
     setAll(false)
     if (key === 'show') return pick(v as PlaceShow)
-    if (key === 'category') setCategory(v)
+    if (key === 'category') {
+      setCategory(v)
+      // Past is only a page of dated things' (board N7).
+      if (show === 'past' && !datedOf(v)) pick('site')
+    }
     if (key === 'watch') setWatch(v as PlaceWatchChoice)
     if (key === 'source') setSource(v as PlaceSourceChoice)
     setAddressParam(key, v, key === 'category' ? '' : 'any')
@@ -333,7 +348,7 @@ export default function PlacesList({ token }: { token: string }) {
     const w = watchedOf(p)
     const c = coverage?.get(p.id)
     if (watch === 'nothing' && c) return <span className="text-amber-800">{notCheckedLine(c)}</span>
-    const own = placeLine(p, shared.has(nameKey(p.name)))
+    const own = placeLine(p, shared.has(nameKey(p.name)), dated)
     const warn = p.status === 'approved' && !p.hasAddress
     const jobsLine = w?.jobs.length ? placeWatchLine(w.jobs) : ''
     if (!own && !jobsLine) return undefined

@@ -55,7 +55,7 @@ vi.mock('@/components/resources/ListingEditor', () => ({
     <div>
       <p>ListingEditor: edit</p>
       <button onClick={onClose}>stub cancel</button>
-      {/* Stands in for the edit bar's Request removal. */}
+      {/* Stands in for Edit listing's Ask to remove it. */}
       <button onClick={() => onRemovalOpenChange?.(true)}>stub open removal</button>
       {/* Stands in for opening one of the editor's rows. */}
       <button onClick={() => onStep?.({ title: 'Kosher', back: () => onStep(null) })}>stub open row</button>
@@ -177,7 +177,7 @@ describe('FindResources — a real listing category', () => {
   })
 
   // Unlike edit/report, 'create' has no listing to resolve — UpdateListingsCard's
-  // Add/Edit/Report picker (ContributePicker) links straight to
+  // Add picker (ContributePicker, gone since tracker 115) linked straight to
   // `?form=create` with no `?item=`, expecting the create form to just be
   // there on arrival, the same way a deep-linked edit/report already is.
   // Desktop: a dialog over the still-mounted directory, same as Edit/Report
@@ -255,7 +255,7 @@ describe('FindResources — a real listing category', () => {
   })
 
   // No second, smaller title nested inside the form — the sheet's OWN title
-  // becomes "Request removal of {name}" itself, reported via
+  // becomes "Ask to remove {name}" itself, reported via
   // onRemovalOpenChange, on both platforms.
   // A row of the editor open (Oct 11): its title is the sheet's, and the
   // sheet's Back closes the row, not the editor.
@@ -275,7 +275,7 @@ describe('FindResources — a real listing category', () => {
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
   })
 
-  it('the sheet/dialog title becomes "Request removal of {name}" once the editor reports the removal screen is open', async () => {
+  it('the sheet/dialog title becomes "Ask to remove {name}" once the editor reports the removal screen is open', async () => {
     const user = userEvent.setup()
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
@@ -288,13 +288,13 @@ describe('FindResources — a real listing category', () => {
 
     await user.click(screen.getByRole('button', { name: 'stub open removal' }))
 
-    expect(screen.getByRole('dialog', { name: 'Request removal of Kosher Mart' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Ask to remove Kosher Mart' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Edit listing' })).not.toBeInTheDocument()
   })
 
   // Report was folded into the edit form (RemovalRequest). A link shared before
   // that still says ?form=report, and should land on the edit form.
-  it('on mobile, a ?form=report link opens straight onto Request removal, over the still-mounted directory', () => {
+  it('on mobile, a ?form=report link opens straight onto Ask to remove it, over the still-mounted directory', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
       <ForcedViewport isMobile>
@@ -304,7 +304,7 @@ describe('FindResources — a real listing category', () => {
     )
 
     expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Request removal of Acme Grocery' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Ask to remove Acme Grocery' })).toBeInTheDocument()
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Report a problem' })).not.toBeInTheDocument()
   })
@@ -338,7 +338,7 @@ describe('FindResources — a real listing category', () => {
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
   })
 
-  it('on desktop, a ?form=report link opens straight onto Request removal, over the still-mounted directory', () => {
+  it('on desktop, a ?form=report link opens straight onto Ask to remove it, over the still-mounted directory', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
       <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="report" searchItem="l1" />,
@@ -346,7 +346,7 @@ describe('FindResources — a real listing category', () => {
     )
 
     expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Request removal of Acme Grocery' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Ask to remove Acme Grocery' })).toBeInTheDocument()
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Report a problem' })).not.toBeInTheDocument()
   })

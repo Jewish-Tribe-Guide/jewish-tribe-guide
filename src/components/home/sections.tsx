@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import IntentLink, { LinkPending } from '@/components/IntentLink'
 import Image from 'next/image'
 import { isOptimizableImage, photoProps, storageThumbnailUrl } from '@/lib/imageHosts'
 import { CategoryGlyph, hasCategoryIcon, useGlyphKey } from '@/lib/categoryIcons'
@@ -320,24 +321,24 @@ export function CategoryTileRow({
             ) : (
               <TileGlyph id={card.id} title={card.title} />
             )}
+            <LinkPending />
           </span>
         )
         return (
-          <Link
+          // Nothing prefetched until a pointer rests on it (IntentLink):
+          // this row renders every category at once.
+          <IntentLink
             key={card.id ?? card.title}
             href={card.href}
             className="group block min-w-0 rounded-xl"
             onClick={onCardClick ? () => onCardClick(card) : undefined}
-            // Same reasoning as Card's own prefetch={false} in this file:
-            // this row renders every category at once.
-            prefetch={false}
           >
             {/* Not named for a <ViewTransition>: growing the tile into the
                 category page's photo read as the picture flying in (the
                 user, Nov 11). The page just appears, as every other one. */}
             {box}
             <span className={`${tileName} group-hover:text-primary`}>{card.title}</span>
-          </Link>
+          </IntentLink>
         )
       })}
       {hasMore && (

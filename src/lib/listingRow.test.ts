@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from './categories'
-import { candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, rowItems } from './listingRow'
+import { candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, listingRowNotes, rowItems } from './listingRow'
 import type { ZmanimData } from '@/types'
 import { placeTime } from '@/test/placeTime'
 
@@ -325,6 +325,25 @@ describe('listingRowNote: a third line only for an exception', () => {
   })
 })
 
+describe('listingRowNotes: the short description stays beside the kosher caveat', () => {
+  const partial: CategoryField = { key: 'partial', label: 'Everything here is kosher', type: 'boolean', renderAs: 'hidden' }
+  const tagline: CategoryField = { key: 's', label: 'Short description', type: 'text', showInHeader: true }
+  const confirmed = { confirmedAt: '2026-09-01T00:00:00Z' }
+
+  it('puts the caveat first and the description under it', () => {
+    const category = makeCategory({ detailFields: [cert, partial, tagline] })
+    const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, s: 'Coffee bar' })
+    expect(listingRowNotes(item, category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Not everything here is kosher', 'Coffee bar'])
+  })
+
+  it('is the caveat alone with no description, and one line for any other exception', () => {
+    const category = makeCategory({ detailFields: [cert, partial, tagline] })
+    expect(listingRowNotes(makeListing({ ...confirmed, cert: 'IKC', partial: true }), category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Not everything here is kosher'])
+    expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not confirmed by anyone yet'])
+    expect(listingRowNotes(makeListing({ ...confirmed }), category, FRIDAY_2PM)).toEqual([])
+  })
+})
+
 describe('candlesToday', () => {
   const zmanim = (over: Partial<ZmanimData>): ZmanimData =>
     ({ shabbos: { candleLighting: null, havdalah: null }, holidayPeriod: null, ...over }) as unknown as ZmanimData
@@ -383,5 +402,24 @@ describe('initialsOf', () => {
 
   it('never comes back empty', () => {
     expect(initialsOf('—')).toBe('?')
+  })
+})
+
+describe('listingRowFacts: an event (board N6)', () => {
+  const fields: CategoryField[] = [
+    { key: 'when', label: 'When', type: 'when', renderAs: 'row' },
+    { key: 'host', label: 'Hosted by', type: 'host', renderAs: 'row' },
+  ]
+  it('leads with its time, then its host; the day is the heading’s', () => {
+    const cat = makeCategory({ detailFields: fields })
+    const item = makeListing({ when: { date: '2026-12-09', start: '19:30', end: '21:00' }, host: { id: 'h1', name: 'Lower Merion Synagogue' } })
+    const texts = listingRowFacts(item, cat, null).map((f) => f.text)
+    expect(texts.slice(0, 2)).toEqual(['7:30 PM–9 PM', 'Lower Merion Synagogue'])
+  })
+  it('says nothing of a time or host it wasn’t given', () => {
+    const cat = makeCategory({ detailFields: fields })
+    const texts = listingRowFacts(makeListing({ when: { date: '2026-12-09' } }), cat, null).map((f) => f.text)
+    expect(texts).not.toContain('')
+    expect(texts.some((t) => /PM|AM|Synagogue/.test(t))).toBe(false)
   })
 })

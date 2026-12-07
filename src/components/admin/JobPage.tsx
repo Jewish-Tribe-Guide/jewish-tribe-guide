@@ -9,6 +9,7 @@ import { jobPlaceRows, type JobPlaceRow } from '@/lib/jobPlaceRows'
 import { shortDay, watchJobOf, watchSources, watchState, type WatchJob } from '@/lib/watchList'
 import { AdminBack, AdminBox, AdminGroup, AdminSwitch, adminInputClass } from './AdminUI'
 import KosherLists from './KosherLists'
+import EventSources from './EventSources'
 import { useAdminApi } from './useAdminApi'
 import { noteJobSwitched, useWatchJobsAndReload } from './useWatchJobs'
 
@@ -17,7 +18,7 @@ import { noteJobSwitched, useWatchJobsAndReload } from './useWatchJobs'
 // what it reads, each opening Places showing what that source keeps.
 // Which places it covers, and which have nothing to read, are Places'
 // Watch filter now, not lists here. Kosher certification adds its lists
-// here; Other pages keeps its pages, each with Stop or Read again.
+// here, Events its sources (board V2d); Other pages keeps its pages, each with Stop or Read again.
 
 export type NightlyRunsLoaded = { available: boolean; kinds: NightKindView[]; off?: NightKindId[] }
 
@@ -138,6 +139,8 @@ export default function JobPage({ token, id }: { token: string; id: string }) {
   const from =
     watch.id === 'kosher' ? (
       <KosherLists views={views} token={token} onChanged={reload} />
+    ) : watch.id === 'events' ? (
+      <EventSources token={token} onChanged={reload} />
     ) : (
       sources.length > 0 && (
         <AdminGroup title="From">

@@ -6,6 +6,7 @@ import { pointerHover } from '@/lib/pointerHover'
 import { NextMinyans } from './nextMinyans'
 import { ListingOnwardContext, type ListingOnwardSource } from './listingOnward'
 import { GenericListingCard } from './GenericListingCard'
+import { firstScreenSections, useFirstScreenFirst } from './useFirstScreenFirst'
 import type { createHighlight } from './CategoryMap'
 import type { useRowScroller } from './useRowScroller'
 import type { useListingCards } from './useListingCards'
@@ -73,6 +74,9 @@ export default function DirectoryList({
   questionSpot: { section: string; id: string } | 'end' | null
   questionCard: ReactNode
 }) {
+  // About a screen of rows first, the rest just after (useFirstScreenFirst).
+  const drawn = useFirstScreenFirst()
+  const shown = firstScreenSections<DirectoryResource, (typeof sections)[number]>(sections, drawn)
   return (
         // One column on a phone. From sm up, a grid of 420px-minimum
         // columns: one on a narrow window, two on a laptop, never three.
@@ -92,7 +96,7 @@ export default function DirectoryList({
         <ListingOnwardContext.Provider value={onwardSource}>
         <SwipeRowGroup>
         <div className={closed ? 'space-y-2' : undefined}>
-        {sections.map((section) => (
+        {shown.map(({ section, waits, items: rows }) => !waits && (
           <div key={section.key}>
           {section.above}
           <div id={section.rowsId} hidden={section.hidden} className={closed ? 'pt-2 pb-2' : undefined}>
@@ -106,7 +110,7 @@ export default function DirectoryList({
               : 'space-y-2 sm:space-y-0 sm:grid sm:gap-3 sm:grid-cols-[repeat(auto-fill,minmax(420px,1fr))]'
           }
         >
-          {section.items.map((item) => (
+          {rows.map((item) => (
             <Fragment key={item.id}>
             <div
               ref={setItemRowRef(item.id)}
@@ -166,7 +170,7 @@ export default function DirectoryList({
           </div>
           </div>
         ))}
-        {questionSpot === 'end' && <div className="pt-2">{questionCard}</div>}
+        {questionSpot === 'end' && drawn === Infinity && <div className="pt-2">{questionCard}</div>}
         </div>
         </SwipeRowGroup>
         </ListingOnwardContext.Provider>

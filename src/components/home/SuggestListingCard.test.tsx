@@ -7,6 +7,7 @@ import { makeCategory } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
 import SuggestListingCard from './SuggestListingCard'
 import { LIFT_ON_HOVER } from './AnswerCard'
+import { OPEN_ADD } from '@/lib/addHere'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -20,48 +21,47 @@ afterEach(() => {
 })
 
 // Board G5b (Nov 11): on its own after the map, a heading, one line and one
-// button that opens the same ContributePicker as "+ Add". No photo.
+// button that opens Tell us (tracker 115). No photo.
 describe('SuggestListingCard', () => {
-  it('asks for a missing place, in words and no photo', () => {
+  // Board D5 A (the user, Dec 6): a Tell us card, and its line names all
+  // three things Tell us takes: adding, fixing and what you think of the
+  // site, so it reads as "tell us anything".
+  it('is a Tell us card: adding, fixing or what you think, in words and no photo', () => {
     renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
 
-    expect(screen.getByRole('heading', { name: 'Know a place we’re missing?' })).toBeInTheDocument()
-    expect(screen.getByText('Add it, or fix one that’s out of date. A person checks every change.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Know something we don’t?' })).toBeInTheDocument()
+    expect(screen.getByText('Add a place, fix one that’s wrong, or tell us what you think of the site. A person reads every one.')).toBeInTheDocument()
     expect(screen.getByTestId('home-suggest').querySelector('img')).toBeNull()
   })
 
   // The computer home's trust band already says "Kept up by the community";
   // the card said it again. Its label is now its job, as Stay in the Loop's
   // beside it is "Email updates" (the user, Nov 16).
-  it('is labelled “Add or fix a place”, not “Kept up by the community”', () => {
+  it('is labelled “Tell us”, not “Kept up by the community”', () => {
     renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
-    expect(screen.getByText('Add or fix a place')).toBeInTheDocument()
+    expect(screen.getByText('Tell us', { selector: 'p' })).toBeInTheDocument()
     expect(screen.queryByText('Kept up by the community')).not.toBeInTheDocument()
   })
 
-  it('opens ContributePicker on "Suggest a listing"', async () => {
+  // Tracker 115: Tell us is the one way in, so the card opens it (the
+  // screen's own box, else the site's), once, from the button or anywhere
+  // on the card. ContributePicker, its own kind list, is gone.
+  it('opens Tell us, once, from the button or anywhere on the card', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
+    const opened = vi.fn()
+    document.addEventListener(OPEN_ADD, opened)
+    try {
+      renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
+      expect(screen.getByTestId('home-suggest')).toHaveClass(...LIFT_ON_HOVER.split(' '))
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Suggest a listing' }))
-
-    expect(screen.getByRole('dialog', { name: 'Add a listing' })).toBeInTheDocument()
-  })
-
-  // Nov 14: the whole card lifts like the other computer-home cards and
-  // opens the picker from anywhere on it; the picker can still close.
-  it('lifts on hover and opens the picker from anywhere on the card', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
-    const box = screen.getByTestId('home-suggest')
-    expect(box).toHaveClass(...LIFT_ON_HOVER.split(' '))
-
-    await user.click(screen.getByRole('heading', { name: 'Know a place we’re missing?' }))
-    expect(screen.getByRole('dialog', { name: 'Add a listing' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Tell us' }))
+      expect(opened).toHaveBeenCalledTimes(1)
+      await user.click(screen.getByRole('heading', { name: 'Know something we don’t?' }))
+      expect(opened).toHaveBeenCalledTimes(2)
+      expect(screen.queryByRole('dialog', { name: 'Add a listing' })).not.toBeInTheDocument()
+    } finally {
+      document.removeEventListener(OPEN_ADD, opened)
+    }
   })
 
   // Board W7l (Nov 15): the page's quiet sign-off, so the map above stays
@@ -74,7 +74,7 @@ describe('SuggestListingCard', () => {
     expect(box).toHaveClass('flex-col', '@[540px]:flex-row')
     expect(box).not.toHaveClass('@[920px]:min-h-[240px]')
     expect(box.parentElement).toHaveClass('@container')
-    expect(screen.getByRole('heading', { name: 'Know a place we’re missing?' })).toHaveClass('text-[1.3125rem]')
-    expect(screen.getByRole('button', { name: 'Suggest a listing' })).toHaveClass('h-10')
+    expect(screen.getByRole('heading', { name: 'Know something we don’t?' })).toHaveClass('text-[1.3125rem]')
+    expect(screen.getByRole('button', { name: 'Tell us' })).toHaveClass('h-10')
   })
 })

@@ -83,6 +83,8 @@ const KIND_WORDS: Record<FieldType, string> = {
   image: 'a photo',
   eruvStatus: 'an eruv status',
   mapLine: 'an eruv boundary',
+  when: 'a date and time',
+  host: 'a host',
 }
 
 /** What a field holds, after the pages on its line. */

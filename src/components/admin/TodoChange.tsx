@@ -14,6 +14,7 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { useEditWeek } from '@/lib/useEditWeek'
 import ListingEditor, { type EditorControl } from '@/components/resources/ListingEditor'
 import { itemLists } from '@/components/resources/ItemsEditor'
+import { eventSubline } from '@/lib/eventsTodo'
 import PlaceFrame, { PlaceButtons, SourceCard, placeSubline, type PlaceButton, type PlacePosition } from './PlaceFrame'
 import { TheOriginal, fieldKeyFor } from './SubmissionReview'
 import { changeEdit } from './changeEdit'
@@ -140,7 +141,7 @@ export default function TodoChange({
   return (
     <PlaceFrame
       name={name}
-      subline={placeSubline(s.categoryLabel ?? category.label, routes.listing(community, category.id, listingSlug(normalizeRow(current))))}
+      subline={placeSubline(eventSubline(s, category) ?? s.categoryLabel ?? category.label, routes.listing(community, category.id, listingSlug(normalizeRow(current))))}
       position={position}
       onBack={inStep ? step!.back : undefined}
       switches={inStep ? null : switches}

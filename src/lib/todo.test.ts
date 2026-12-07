@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EnrichedSubmission } from '@/types'
 import type { ClassifiedMiss } from './missedSearches'
 import { makeCategory } from '@/test/providerFixtures'
-import { changeWhat, isNewPlace, openSearches, readWhen, responseSummary, splitSubmissions, submissionLine, teachable, unmatchedPlaces, type TodoReading } from './todo'
+import { changeWhat, isNewPlace, openSearches, readWhen, responseSummary, sentFeedbackSummary, splitSubmissions, submissionLine, teachable, unmatchedPlaces, type TodoReading } from './todo'
 
 function sub(overrides: Partial<EnrichedSubmission> = {}): EnrichedSubmission {
   return {
@@ -153,5 +153,20 @@ describe('places to find on Google', () => {
   // undated on To do. Every row is dated (J1Dates).
   it('dates one Google has never answered for by when it went on the site', () => {
     expect(unmatchedPlaces([{ ...p('a', false, null), readAt: null, addedAt: '2026-08-20T12:00:00Z' }])[0].at).toBe('2026-08-20T12:00:00Z')
+  })
+})
+
+// Tracker 115, board A1: a Tell us message read as feedback is a Feedback
+// row named by its own words.
+describe('sentFeedbackSummary', () => {
+  const m = { id: 'm1', text: 'Love the site, thank you', photoUrls: [], email: null, createdAt: '2026-12-06T12:00:00Z' }
+  it('is named by what it says, marked as sent with Tell us', () => {
+    expect(sentFeedbackSummary(m)).toEqual({ id: 'm1', title: 'Love the site, thank you', line: '', createdAt: m.createdAt, text: ['Love the site, thank you'], sent: true })
+  })
+  it('cuts a long one, keeps the email and photos, and names a photo alone', () => {
+    const long = sentFeedbackSummary({ ...m, text: 'x'.repeat(200), email: 'a@b.co', photoUrls: ['u'] })
+    expect(long.title).toHaveLength(80)
+    expect(long).toMatchObject({ email: 'a@b.co', photoUrls: ['u'] })
+    expect(sentFeedbackSummary({ ...m, text: '', photoUrls: ['u'] })).toMatchObject({ title: 'A photo', text: [] })
   })
 })

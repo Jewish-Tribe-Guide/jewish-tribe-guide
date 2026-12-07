@@ -7,6 +7,7 @@ import { parseTimeToMinutes } from './davening'
 import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
+import { readHost, readWhen, whenTimeText } from './whenField'
 
 /** A restaurant's dishes, not a store's items: the noun itemWording reads
  *  from countLabel (not imported from itemMarks, which imports this file
@@ -78,6 +79,20 @@ export function listingRowFacts(
   const facts: RowFact[] = []
   const fields = category.detailFields
   const hoursKeys = fields.filter((f) => f.type === 'hours').map((f) => f.key)
+
+  // An event (a When field, board N6): its time first, the day being the
+  // group's heading, then who's putting it on.
+  for (const f of fields) {
+    if (f.type !== 'when') continue
+    const w = readWhen(item[f.key])
+    const text = w ? whenTimeText(w) : ''
+    if (text) facts.push({ text, tone: 'plain' })
+  }
+  for (const f of fields) {
+    if (f.type !== 'host') continue
+    const host = readHost(item[f.key])
+    if (host) facts.push({ text: host.name, tone: 'plain' })
+  }
 
   const { isOpen, closing, closure } = getOpenStatus(item, hoursKeys, now)
   if (closure) {
@@ -236,14 +251,30 @@ export function listingRowNote(
   // confirm". An exception: it changes whether to go.
   if (opts.shulNote) return { text: opts.shulNote, tone: 'quiet', kind: 'exception' }
 
+  return adminRowNote(item, fields)
+}
+
+/** The short note an admin put on the row, if any. */
+function adminRowNote(item: DirectoryResource, fields: CategoryField[]): RowNote | null {
   const noteField = thirdLineFields(fields).find((f) => String(item[f.key] ?? '').trim())
-  if (noteField) {
-    const text = String(item[noteField.key]).trim()
-    // A longer note is someone's report of the place, and quoted as one; a
-    // short tagline ("Vegan pizzeria") is just said.
-    return noteField.type === 'textarea' ? { text: `“${text}”`, tone: 'quote', kind: 'note' } : { text, tone: 'quiet', kind: 'note' }
-  }
-  return null
+  if (!noteField) return null
+  const text = String(item[noteField.key]).trim()
+  // A longer note is someone's report of the place, and quoted as one; a
+  // short tagline ("Vegan pizzeria") is just said.
+  return noteField.type === 'textarea' ? { text: `“${text}”`, tone: 'quote', kind: 'note' } : { text, tone: 'quiet', kind: 'note' }
+}
+
+/** A row's notes, one line each: listingRowNote's, except that "Not
+ *  everything here is kosher" no longer hides the place's short
+ *  description (a tester, Dec 6: the type line went missing on those rows).
+ *  The caveat comes first and the description under it: it changes whether
+ *  to go, so it is read first (the user, Dec 6). */
+export function listingRowNotes(...args: Parameters<typeof listingRowNote>): RowNote[] {
+  const first = listingRowNote(...args)
+  if (!first) return []
+  if (first.tone !== 'caution') return [first]
+  const description = adminRowNote(args[0], args[1].detailFields)
+  return description ? [first, description] : [first]
 }
 
 /** Tonight's candle lighting in minutes since midnight, when it's tonight:

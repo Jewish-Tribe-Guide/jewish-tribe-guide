@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import IntentLink, { LinkPending } from '@/components/IntentLink'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { DirectoryResource, ZmanimData } from '@/types'
@@ -127,7 +128,7 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
                   const n = card.count && card.id ? counts?.[card.id] : undefined
                   return (
                     <li key={card.id ?? card.title}>
-                      <Link href={card.href} prefetch={false} className="flex items-center gap-3 border-t border-slate-100 py-2.5 hover:bg-slate-50">
+                      <IntentLink href={card.href} className="relative flex items-center gap-3 border-t border-slate-100 py-2.5 hover:bg-slate-50">
                         <CategoryIcon icon={card.icon ?? ''} categoryId={card.id} color={getCategoryColor((categories ?? []) as CategoryConfig[], card.id ?? '')} className="h-9 w-9 text-base" sizePx={36} />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[1rem] font-bold text-ink">{card.title}</span>
@@ -135,7 +136,8 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
                         </span>
                         {n !== undefined && <span className="shrink-0 text-[0.84375rem] text-slate-500">{n}</span>}
                         <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
-                      </Link>
+                        <LinkPending className="" />
+                      </IntentLink>
                     </li>
                   )
                 })}
@@ -149,8 +151,8 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
   )
 }
 
-/** The guide's own pages, under the categories: What changed, Feedback,
- *  About and Privacy, which a phone has nowhere else.
+/** The guide's own pages, under the categories: About and Privacy, which a
+ *  phone has nowhere else. No Feedback (tracker 115): Tell us takes it.
  *
  *  Each link a full finger's height (44px), padded beside its words so the
  *  gaps between them are tappable too (the user, Oct 15: "not much room to
@@ -159,11 +161,9 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
  *  doesn't crowd them once scrolled to the end; not so much that they float
  *  (the user, Oct 15: 64px was "way too far"). */
 export function BrowseFoot({ communitySlug }: { communitySlug: string }) {
-  const settings = useSiteSettings()
   return (
     <nav aria-label="About the guide" className="mt-8 border-t border-slate-200 pt-1 pb-2 text-[0.9375rem] font-bold text-primary">
       <div className="-mx-3 flex flex-wrap">
-        {settings.feedbackEnabled && <Link href={routes.feedback(communitySlug)} className={FOOT_LINK}>Feedback</Link>}
         <Link href={routes.about(communitySlug)} className={FOOT_LINK}>About</Link>
         <Link href={routes.privacy(communitySlug)} className={FOOT_LINK}>Privacy</Link>
       </div>

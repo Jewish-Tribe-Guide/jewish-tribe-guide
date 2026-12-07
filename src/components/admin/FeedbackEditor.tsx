@@ -9,11 +9,13 @@ import { AdminBack, AdminBox, AdminField, AdminSwitch, adminInputClass } from '.
 import SaveBar, { useLeaveGuard } from './SaveBar'
 
 // Feedback, the first row of Site's Forms tab (the admin redesign's board
-// "Feedback form"): the footer button, the form's heading and what it says
-// after sending, with the form beside them. These are site settings, so
-// they save through /api/admin/site-settings, only these four keys.
+// "Feedback form"): the form's heading and what it says after sending,
+// with the form beside them. These are site settings, so they save through
+// /api/admin/site-settings, only these three keys. The footer's link is one
+// fixed "Tell us" now (tracker 115, D4b), so its words aren't a setting;
+// the feedback_button_label column stays in the database, unread.
 
-const KEYS = ['feedbackEnabled', 'feedbackButtonLabel', 'feedbackHeading', 'feedbackSuccessMessage'] as const
+const KEYS = ['feedbackEnabled', 'feedbackHeading', 'feedbackSuccessMessage'] as const
 type Feedback = Pick<SiteSettings, (typeof KEYS)[number]>
 
 function pick(s: SiteSettings): Feedback {
@@ -81,9 +83,6 @@ export default function FeedbackEditor({ token, onBack }: { token: string; onBac
           </div>
           <AdminBox>
             <div className="flex flex-col gap-4 p-4">
-              <AdminField label="Button in the footer">
-                <input value={draft.feedbackButtonLabel} onChange={(e) => set('feedbackButtonLabel', e.target.value)} className={adminInputClass} />
-              </AdminField>
               <AdminField label="Heading">
                 <input value={draft.feedbackHeading} onChange={(e) => set('feedbackHeading', e.target.value)} className={adminInputClass} />
               </AdminField>

@@ -588,3 +588,32 @@ describe('Places, the way back from a place', () => {
     expect(await screen.findByRole('region', { name: 'Places' })).toBeInTheDocument()
   })
 })
+
+describe('Places: a page of dated things (board N7)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T17:00:00Z'))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('Events’ Show menu is Coming up and Past, soonest first, each with its day', async () => {
+    const events = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when', renderAs: 'row' }, { key: 'by', label: 'Hosted by', type: 'host', renderAs: 'row' }] })
+    categories.push(events)
+    const ev = (name: string, date: string) =>
+      place(name, { category: 'events', listing: { id: name, category: 'events', name, anchorId: 'all', distance: 0, address: 'Rittenhouse Square, Philadelphia', when: { date }, by: { id: 'c', name: 'Chabad' } } })
+    try {
+      window.history.replaceState(null, '', '/philly/admin/places?category=events')
+      renderPlaces([...places, ev('Carnival', '2026-12-13'), ev('Menorah', '2026-12-06'), ev('Gone', '2026-12-01')])
+      const list = await screen.findByRole('region', { name: 'Places' })
+      expect(within(list).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Open Menorah', 'Open Carnival'])
+      expect(within(list).getByText(/Sun, Dec 6 · Rittenhouse Square · Hosted by Chabad/)).toBeInTheDocument()
+      await choose(/Coming up/, /^Past/)
+      expect(within(screen.getByRole('region', { name: 'Places' })).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Open Gone'])
+      // Past is Events' own: another category is on the site again.
+      await choose(/Events/, /All categories/)
+      expect(screen.getByRole('button', { name: 'Open Goldie' })).toBeInTheDocument()
+    } finally {
+      categories.pop()
+    }
+  })
+})

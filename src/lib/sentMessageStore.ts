@@ -159,24 +159,6 @@ export async function getSentMessages(community: string, ids: string[]): Promise
   return (data as Row[]).map(fromRow)
 }
 
-/** The email for "email me when it's on the site", given on the thank-you
- *  screen after Send: kept for the read to file with, and returned so
- *  what's already filed gets it too. Only within the hour, and only once. */
-export async function attachMessageEmail(community: string, ids: string[], email: string): Promise<SentMessage[]> {
-  if (ids.length === 0) return []
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
-  const { data, error } = await getAdminClient()
-    .from(TABLE)
-    .update({ email })
-    .eq('community_id', community)
-    .in('id', ids)
-    .is('email', null)
-    .gte('created_at', since)
-    .select('*')
-  if (error) throw new Error(`Failed to add the email: ${error.message}`)
-  return (data as Row[]).map(fromRow)
-}
-
 /** For the admin: what a read left for them, oldest first. */
 export async function listLeftForAdmin(community: string): Promise<SentMessage[]> {
   const { data, error } = await getAdminClient().from(TABLE).select('*').eq('community_id', community).eq('status', 'left').order('created_at', { ascending: true }).limit(100)

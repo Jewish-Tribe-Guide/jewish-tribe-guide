@@ -2,13 +2,14 @@
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { placeTypeOf } from '@/lib/placesAre'
 import { addableCategories, areasPageOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
 import { useCategories } from '@/lib/useCategories'
-import { useCommunitySlug } from '@/lib/communityContext'
+import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
+import { comingUp, whenFieldOf } from '@/lib/whenField'
+import { dayInTimezone } from '@/lib/isoDay'
 import { withCommunity } from '@/lib/useCommunityData'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { routes } from '@/lib/routes'
@@ -16,7 +17,8 @@ import { regularMinyanim } from '@/lib/schedules'
 import type { TimesUpdate } from '@/lib/scheduleUpdate'
 import type { PlaceRead, ReadItem } from '@/lib/messageReader'
 import TurnstileWidget from '@/components/TurnstileWidget'
-import { tellUsPlaceholder } from '@/lib/tellUs'
+import { TELL_US_EXAMPLES } from '@/lib/tellUs'
+import { CategoryGlyph } from '@/lib/categoryIcons'
 import { postName, recordUpdates } from '@/lib/yourUpdates'
 import ActionDialog from '@/components/resources/ActionDialog'
 import MobileSheet from '@/components/resources/MobileSheet'
@@ -34,7 +36,7 @@ import FindPlace from '@/components/FindPlace'
 import TellUsItems, { changingItems, type CurrentItems } from '@/components/TellUsItems'
 import type { PlaceSelectResult } from '@/components/intake/AddressInput'
 import { useTurnstileActive } from '@/components/resources/useListingSubmit'
-import { CameraIcon } from '@/components/icons'
+import { CameraIcon, ChevronRightIcon, CloseIcon, PinIcon } from '@/components/icons'
 import { track } from '@vercel/analytics'
 import { countAddOpened, countAddSent, countAddWay, type AddWay } from '@/lib/addCounting'
 import { askMessage } from '@/lib/shareAnswer'
@@ -116,12 +118,12 @@ export default function TellUsSheet({
   onClose,
   about,
   category,
-  placeholder = tellUsPlaceholder(),
+  placeholder,
   onEditYourself,
   yourselfLabel,
   heading,
   kind,
-  findFirst = false,
+  add = false,
   query,
 }: {
   isOpen: boolean
@@ -131,7 +133,9 @@ export default function TellUsSheet({
   /** The category page it was opened from, if any: what a place found with
    *  "Find the place" is added as, without asking. */
   category?: CategoryConfig
-  /** What to do in the box, and what's done with it (tellUsPlaceholder). */
+  /** What to do in the box, for a menu or a shul's times
+   *  (tellUsPlaceholder); otherwise an example, changing every few
+   *  seconds. */
   placeholder?: string
   /** From a listing: "Edit it yourself", the listing's own editor. */
   onEditYourself?: () => void
@@ -143,11 +147,11 @@ export default function TellUsSheet({
   heading?: string
   /** Opened for one thing: a shul's times, or "Add their menu". */
   kind?: TellKind
-  /** Add's one way in (Nov 27, board R3b): opens on Find the place, the AI
-   *  box a row on it. */
-  findFirst?: boolean
-  /** Already searched for on Find the place: what was typed in a search
-   *  that found nothing (boards R1, R2). */
+  /** Add (tracker 115, boards S1, S2): opens on "Add a place", the kinds,
+   *  or on a category page on its "Add to <plural>", or the page's own
+   *  form when its places aren't on Google (an Events page, an eruv). */
+  add?: boolean
+  /** What was searched for, the name to start with (boards R1, R2). */
   query?: string
 }) {
   // Null until the screen is measured: drawn before that, a phone got the
@@ -185,7 +189,10 @@ export default function TellUsSheet({
     if (steps() > 0) void moveBackTo(router, steps, () => withoutSteps(window.location.pathname, window.location.search, ['box']))
   }, [isOpen, router])
   // Named for what it does (Oct 10): "Tell us about…" read like feedback.
-  const title = stepTitle ?? heading ?? (findFirst ? FIND_TITLE : null) ?? (about ? (kind === 'menu' ? 'Add their menu' : `Update ${about.name}`) : 'Add or update a place')
+  const title =
+    stepTitle ??
+    heading ??
+    (add ? (category ? addTitle(category) : KIND_TITLE) : about && kind === 'menu' ? 'Add their menu' : about && kind === 'times' ? `Update ${about.name}` : WRITE_TITLE)
   const onBack = hasBack ? () => back.current() : undefined
   const body = (
     <TellUsBody
@@ -197,7 +204,7 @@ export default function TellUsSheet({
       onEditYourself={onEditYourself}
       yourselfLabel={yourselfLabel}
       kind={kind}
-      findFirst={findFirst}
+      add={add}
       query={query}
       onClose={onClose}
       onTitle={setStepTitle}
@@ -225,10 +232,22 @@ export { addableCategories }
 // read badly, and "Add to Food", "Add to Synagogues", "Add to WhatsApp
 // Groups" read well for every category, a place or not.
 const addTitle = (c: CategoryConfig) => `Add to ${c.pluralLabel || c.label}`
+// What a new listing on this page might already be: the page's listings,
+// and on a page of dated things only those still to come, so last year's
+// "Chanukah party" isn't taken for this year's (Dec 5).
+export function lookalikesFor(category: CategoryConfig, listings: DirectoryResource[], today: string | null): DirectoryResource[] {
+  const mine = listings.filter((l) => l.category === category.id)
+  const whenKey = whenFieldOf(category)
+  if (!whenKey || !today) return mine
+  return mine.filter((l) => comingUp((l as Record<string, unknown>)[whenKey], today))
+}
 // A page of areas (a Map field and no addresses: the Eruv page): what it
 // lists isn't on Google, so its own Add goes straight to the form, with no
 // Find the place.
 const ofAreas = (c: CategoryConfig | null | undefined) => !!c && areasPageOf(c)
+// A page whose places aren't on Google (an area, a dated event) is added on
+// its own form, with no search for the name.
+const straightToForm = (c: CategoryConfig | null | undefined) => !!c && (ofAreas(c) || !!whenFieldOf(c))
 
 /** A read that is one place's fields and nothing else opens that place's
  *  Edit listing with them filled in (Nov 27, board P6b): its rows marked
@@ -262,10 +281,10 @@ const NOTHING_READ = {
   act: { label: 'Change what you sent', does: 'write' as const },
 }
 
-type WhyAct = { label: string; does: 'photo' | 'write' | 'retry' | 'share' } | { label: string; does: 'new_place'; card: number; query: string }
+type WhyAct = { label: string; does: 'photo' | 'write' | 'retry' | 'share' }
 /** Why the box can't use a reading, in a line and a sentence, and the one
  *  thing that works instead (Oct 10, canvas page "AI box"). */
-export function whyOf(p: Proposal, i: number): { head: string; line: string; act: WhyAct } | null {
+export function whyOf(p: Proposal): { head: string; line: string; act: WhyAct } | null {
   if (!whyCode(p)) return null
   if (p.kind === 'menu') {
     const by: Record<string, [string, string, WhyAct]> = {
@@ -285,7 +304,7 @@ export function whyOf(p: Proposal, i: number): { head: string; line: string; act
     const name = p.asWritten || 'that store'
     return p.chain
       ? { head: `This is about every ${name}, not one store.`, line: 'Say which one you saw it at.', act: { label: 'Say which store', does: 'write' } }
-      : { head: `We couldn’t find “${name}” in the guide.`, line: 'If it’s new to the guide, add it.', act: { label: 'Add it as a new place', does: 'new_place', card: i, query: p.asWritten } }
+      : { head: `We couldn’t find “${name}” in the guide.`, line: 'Say which place it is, with its name as the guide has it.', act: { label: 'Say which place', does: 'write' } }
   }
   if (p.kind === 'ask_others') {
     return {
@@ -303,7 +322,7 @@ export function whyOf(p: Proposal, i: number): { head: string; line: string; act
 
 export function TellUsBody({
   open = true,
-  about,
+  about: aboutProp,
   pageCategory,
   placeholder,
   onEditYourself,
@@ -313,12 +332,12 @@ export function TellUsBody({
   onTitle,
   onBack,
   backFromStart,
-  findFirst = false,
+  add = false,
   query,
 }: {
   about?: { id: string; name: string }
   pageCategory?: CategoryConfig
-  placeholder: string
+  placeholder?: string
   onEditYourself?: () => void
   yourselfLabel?: string
   kind?: TellKind
@@ -331,20 +350,25 @@ export function TellUsBody({
   backFromStart?: () => void
   /** Whether the box is open: closed, its steps leave the address. */
   open?: boolean
-  /** Opens on Find the place, the AI box one row on it (board R3b). */
-  findFirst?: boolean
-  /** What Find the place starts searching for. */
+  /** Opens on Add (TellUsSheet's add). */
+  add?: boolean
+  /** What the name search starts with. */
   query?: string
 }) {
   const community = useCommunitySlug()
   const categories = useCategories()
-  const root: Step = findFirst ? 'find' : 'write'
+  // The listing it's about (board L2): its chip can be taken off, and then
+  // it's about nothing in particular.
+  const [about, setAbout] = useState(aboutProp)
+  const root: Step = add ? (pageCategory ? (straightToForm(pageCategory) ? 'add' : 'find') : 'kind') : 'write'
   const [step, setStepOnly] = useState<Step>(root)
   // Filling it in yourself: the listing found, or the place to add, and
   // where Back goes from there.
   const [listings, setListings] = useState<DirectoryResource[] | null>(null)
   const [editing, setEditing] = useState<DirectoryResource | null>(null)
-  const [adding, setAdding] = useState<{ category: CategoryConfig; place?: PlaceSelectResult; address?: string; coords?: { lat: number; lng: number } | null; name?: string; guessed?: boolean } | null>(null)
+  const [adding, setAdding] = useState<{ category: CategoryConfig; place?: PlaceSelectResult; address?: string; coords?: { lat: number; lng: number } | null; name?: string } | null>(
+    root === 'add' && pageCategory ? { category: pageCategory, name: query || undefined } : null,
+  )
   const [findFrom, setFindFrom] = useState<Step>(root)
   const setStep = (next: Step, title: string | null = null) => {
     setStepOnly(next)
@@ -354,48 +378,86 @@ export function TellUsBody({
   // Counting Add (lib/addCounting.ts): once per open, then each way taken,
   // and the send. Only the Add box (opened on Find the place).
   const way = useRef<AddWay | null>(null)
+  const counting = add
   const takeWay = (next: AddWay) => {
-    if (!findFirst || way.current === next) return
+    if (!counting || way.current === next) return
     way.current = next
     countAddWay(next)
   }
   const counted = useRef(false)
   const countOpen = useEffectEvent(() => countAddOpened(pageCategory ? 'category' : 'site', !!query))
   useEffect(() => {
-    if (!findFirst || !open || counted.current) return
+    if (!counting || !open || counted.current) return
     counted.current = true
     countOpen()
-  }, [findFirst, open])
+    // Opened on the form, it's filled in by hand.
+    if (root === 'add') {
+      way.current = 'by_hand'
+      countAddWay('by_hand')
+    }
+  }, [counting, open, root])
   const sentByWay = () => {
-    if (findFirst && way.current) countAddSent(way.current)
+    if (counting && way.current) countAddSent(way.current)
   }
   // `back`: returning to the search from what was found, keeping where the
   // search itself goes back to.
   // What a place found is added as: the page's category, or the one the
   // reader put a new place in.
   const [findCategory, setFindCategory] = useState<CategoryConfig | undefined>(pageCategory)
-  const openFind = (back = false, category = pageCategory) => {
+  const openFind = (back = false, category = findCategory) => {
     if (!back) {
       setFindFrom(step)
       setFindCategory(category)
     }
-    setStep('find', findFirst ? FIND_TITLE : 'Find the place')
+    setStep('find', category ? addTitle(category) : 'Find the place')
     void loadListings()
   }
-  const loadListings = async (): Promise<DirectoryResource[]> => {
-    if (listings) return listings
-    const all = await fetch(withCommunity('/api/resources', community))
+  // Add a place (board S1): the kinds, a kind picked goes to its name (S2),
+  // or straight to its form when its places aren't on Google.
+  const [kindQuery, setKindQuery] = useState('')
+  const openKind = () => {
+    setKindQuery('')
+    setStep('kind', KIND_TITLE)
+    void loadListings()
+  }
+  const pickKind = (c: CategoryConfig) => {
+    setFindCategory(c)
+    if (straightToForm(c)) {
+      setAdding({ category: c, name: query || undefined })
+      setStep('add', addTitle(c))
+    } else {
+      setFindFrom('kind')
+      setStep('find', addTitle(c))
+    }
+    void loadListings()
+  }
+  // The day the listings were loaded, in the community's own timezone: an
+  // event gone by isn't one being added again.
+  const timezone = useCommunityTimezone()
+  const [today, setToday] = useState<string | null>(null)
+  // One fetch however many steps ask before it lands (Add a place, then a
+  // kind picked straight away). Held in state, not a ref: the steps that
+  // ask are built during render, and the compiler can't see they only run
+  // on a tap.
+  const [loading] = useState<{ current: Promise<DirectoryResource[]> | null }>(() => ({ current: null }))
+  const loadListings = (): Promise<DirectoryResource[]> => {
+    if (listings) return Promise.resolve(listings)
+    loading.current ??= fetch(withCommunity('/api/resources', community))
       .then((r) => r.json())
       .then((j: { resources?: DirectoryResource[] }) => j.resources ?? [])
-      .catch(() => [])
-    setListings(all)
-    return all
+      .catch(() => [] as DirectoryResource[])
+      .then((all) => {
+        setToday(todayIn(timezone))
+        setListings(all)
+        return all
+      })
+    return loading.current
   }
   // Find the place marks the guide's own places as soon as it opens.
   const loadOnOpen = useEffectEvent(() => void loadListings())
   useEffect(() => {
-    if (findFirst) loadOnOpen()
-  }, [findFirst])
+    if (root !== 'write') loadOnOpen()
+  }, [root])
   // "Change something else about Trader Joe's": the listing's own editor.
   const openEdit = async (id: string) => {
     const l = (await loadListings()).find((x) => x.id === id)
@@ -404,19 +466,13 @@ export function TellUsBody({
     setEditFrom('result')
     setStep('edit', l.name)
   }
+  // The kind is picked first (board S1), so a place found always has one;
+  // without one (the reader's new place), the kinds come first.
   const startAdding = (start: Omit<NonNullable<typeof adding>, 'category'>, category = findCategory) => {
     if (category) {
       setAdding({ ...start, category })
       setStep('add', addTitle(category))
-    } else {
-      // Google's type says what it likely is (tracker 101): the page whose
-      // places are that comes first and filled (tracker 111), and the
-      // person still picks.
-      const type = placeTypeOf(start.place?.types)
-      const guess = type ? addable.find((c) => c.placesAre?.includes(type)) : undefined
-      setAdding({ ...start, category: guess ?? addable[0], guessed: !!guess })
-      setStep('kind', 'What kind of place?')
-    }
+    } else openKind()
   }
   const fetchOrPreview = useFetchOrPreview()
   const turnstileActive = useTurnstileActive()
@@ -430,6 +486,9 @@ export function TellUsBody({
   // A new place the reader found, being found on Google and filled in, and
   // the ones already sent that way.
   const [aiPlace, setAiPlace] = useState<{ card: number; query: string; values: Partial<DirectoryResource> } | null>(null)
+  // What's it called? keeps what was typed, so Back from the form finds
+  // it there again rather than an empty search.
+  const [findTyped, setFindTyped] = useState<string | null>(null)
   const [sentCards, setSentCards] = useState<Set<number>>(new Set())
   // A fields card's own fixes, and its answer to "from now on, or just once?"
   const [fixes, setFixes] = useState<Record<number, Record<string, unknown>>>({})
@@ -454,26 +513,32 @@ export function TellUsBody({
   // browser's Back goes back a step, as the header's does, instead of
   // closing the box and losing what was typed (the user, Nov 10). The path
   // is where the header's Back goes from each step, read the other way.
-  // Opened on Find the place, the search is the first step and the box
-  // under it (?box=write).
-  const writePath: string[] = findFirst ? ['write'] : []
+  // Opened on Add, its first step is the kinds (or a page's name, or its
+  // form), and the box is "Not sure" under it (?box=kind/write); opened as
+  // Tell us, "Add a place yourself" is under the box (?box=kind).
+  const writePath: string[] = root === 'write' ? [] : ['write']
+  const kindPath: string[] = root === 'kind' ? [] : ['kind']
   const resultPath = [...writePath, 'result']
-  const findPath = (): string[] => (findFrom === 'result' ? [...resultPath, 'find'] : findFirst ? [] : ['find'])
+  const findPath = (): string[] =>
+    findFrom === 'result' ? [...resultPath, 'find'] : root === 'find' ? [] : findFrom === 'write' ? [...writePath, 'find'] : [...kindPath, 'find']
   const pathOf = (s: Step): string[] | null => {
     if (s === 'write') return writePath
     if (s === 'result') return reading ? resultPath : null
     if (s === 'sent') return ['sent']
-    if (s === 'find') return findPath()
-    if (!adding && (s === 'kind' || s === 'add')) return null
-    if (s === 'kind') return [...findPath(), 'kind']
-    if (s === 'add') return ofAreas(adding?.category) && ofAreas(pageCategory) ? ['add'] : [...findPath(), 'add']
+    if (s === 'kind') return root === 'kind' ? [] : root === 'write' ? ['kind'] : null
+    if (s === 'find') return root === 'add' ? null : findPath()
+    if (s === 'add') {
+      if (!adding) return null
+      if (root === 'add') return []
+      return straightToForm(adding.category) ? [...(pageCategory ? writePath : kindPath), 'add'] : [...findPath(), 'add']
+    }
     if (!editing) return null
     return editFrom === 'result' ? [...resultPath, 'edit'] : editFrom === 'read' ? [...writePath, 'edit'] : [...findPath(), 'edit']
   }
   const inEditor = step === 'add' || step === 'edit'
   const boxPath = open ? [...(pathOf(step) ?? []), ...(inEditor ? (editorStep?.path ?? []) : [])] : []
   const titleOf = (s: Step): string | null =>
-    s === 'write' && findFirst ? WRITE_TITLE : s === 'find' ? (findFirst ? FIND_TITLE : 'Find the place') : s === 'kind' ? 'What kind of place?' : s === 'add' && adding ? addTitle(adding.category) : s === 'edit' && editing ? editing.name : null
+    s === 'write' ? WRITE_TITLE : s === 'find' ? (findCategory ? addTitle(findCategory) : 'Find the place') : s === 'kind' ? KIND_TITLE : s === 'add' && adding ? addTitle(adding.category) : s === 'edit' && editing ? editing.name : null
   useStepsInAddress('box', boxPath, (to) => {
     for (const s of STEPS) {
       const at = pathOf(s)
@@ -491,13 +556,11 @@ export function TellUsBody({
     else if (step === 'add' && adding) onTitle(title ?? addTitle(adding.category))
   })
   useLayoutEffect(() => titleFromEditor(editorTitle), [editorTitle])
-  const [email, setEmail] = useState('')
   // One place at a time (agreed Oct 5): which one is showing, among those
   // not sent yet; and what's been sent, for the thank-you and its email.
   const [at, setAt] = useState(0)
   const [sentList, setSentList] = useState<{ name: string; what: string }[]>([])
-  const [sentIds, setSentIds] = useState<string[]>([])
-  // A post sent as it is (board S1b): its id, for the email and You.
+    // A post sent as it is (board S1b): its id, for the email and You.
   const [sentPost, setSentPost] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -510,7 +573,14 @@ export function TellUsBody({
   // for the box itself.
   const [dragging, setDragging] = useState(0)
   const textId = useId()
-  const emailId = useId()
+  // The example in the empty box changes every few seconds (board P2).
+  const [example, setExample] = useState(0)
+  const empty = text.length === 0 && step === 'write'
+  useEffect(() => {
+    if (!empty) return
+    const t = setInterval(() => setExample((n) => (n + 1) % TELL_US_EXAMPLES.length), 3500)
+    return () => clearInterval(t)
+  }, [empty])
   const pending = useRef<(token: string) => void>(() => {})
 
   // Each preview is freed when its photo is removed, and the rest when the
@@ -696,10 +766,9 @@ export function TellUsBody({
     const parts = g.map(payloadOf).filter((x) => x !== null)
     return parts.length ? { stores: parts.flatMap((x) => x.stores), edits: parts.flatMap((x) => x.edits) } : null
   }
-  const markSent = (g: number[], ids: string[]) => {
+  const markSent = (g: number[]) => {
     setSentCards((s) => new Set([...s, ...g]))
     setSentList((l) => [...l, describeAll(g)])
-    setSentIds((x) => [...x, ...ids])
     setToast(`Sent: ${describeAll(g).name}`)
     if (queue.every((q) => q === g)) setStep('sent')
   }
@@ -721,7 +790,7 @@ export function TellUsBody({
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; ids?: string[] }
       if (!res.ok || !json.ok) throw new Error(json.error ?? 'failed')
       recordUpdates(community, 'submission', json.ids ?? [], describeAll(g).name, 'Changes')
-      markSent(g, json.ids ?? [])
+      markSent(g)
     } catch (e) {
       setError(e instanceof Error && e.message !== 'failed' ? e.message : 'That didn’t send. Please try again.')
     } finally {
@@ -739,23 +808,6 @@ export function TellUsBody({
 
   const canRead = text.trim().length >= 3 || photos.length > 0
 
-  // The email, asked once (agreed Oct 5): added to everything just sent.
-  const done = async () => {
-    if (email.trim() && (sentIds.length || sentPost)) {
-      setBusy('send')
-      setError(null)
-      const res = await fetchOrPreview(withCommunity('/api/message/email', community), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: sentIds, ...(sentPost ? { messageIds: [sentPost] } : {}), email }),
-      }).catch(() => null)
-      const json = ((await res?.json().catch(() => null)) ?? {}) as { ok?: boolean; error?: string }
-      setBusy(null)
-      if (!res?.ok || !json.ok) return setError(json.error ?? 'That didn’t save. Please try again.')
-    }
-    onClose()
-  }
-
   // Back from each step: what was read goes back to what was written, the
   // search to wherever it was opened from, a listing's editor to what was
   // read or to the search, and the form to the search. A layout effect, so
@@ -764,12 +816,20 @@ export function TellUsBody({
   // step before (the test caught it, about one run in three).
   useLayoutEffect(() => {
     const go: Record<Step, (() => void) | null> = {
-      write: findFirst ? () => openFind(true) : (backFromStart ?? null),
+      write: root === 'write' ? (backFromStart ?? null) : root === 'kind' ? () => openKind() : null,
       sent: null,
       result: () => setStep('write', titleOf('write')),
-      find: findFrom === root ? (findFirst ? (backFromStart ?? null) : () => setStep(root)) : () => setStep(findFrom, titleOf(findFrom)),
-      kind: () => openFind(true),
-      add: editorStep ? editorStep.back : ofAreas(adding?.category) && ofAreas(pageCategory) ? () => setStep('write') : () => openFind(true),
+      kind: root === 'kind' ? (backFromStart ?? null) : () => setStep('write', WRITE_TITLE),
+      find: findFrom === 'result' ? () => setStep('result') : root === 'find' ? (backFromStart ?? null) : findFrom === 'kind' ? () => openKind() : () => setStep('write', WRITE_TITLE),
+      add: editorStep
+        ? editorStep.back
+        : root === 'add'
+          ? (backFromStart ?? null)
+          : adding && straightToForm(adding.category)
+            ? pageCategory
+              ? () => setStep('write', WRITE_TITLE)
+              : () => openKind()
+            : () => openFind(true),
       edit: editorStep ? editorStep.back : () => (editFrom === 'result' ? setStep('result') : editFrom === 'read' ? setStep('write', titleOf('write')) : openFind(true)),
     }
     onBack(go[step])
@@ -791,65 +851,78 @@ export function TellUsBody({
     else if (act.does === 'share') {
       track('asked_group')
       void share()
-    } else if (act.does === 'new_place') {
-      setAiPlace({ card: act.card, query: act.query, values: { name: act.query } })
-      openFind()
     }
   }
-  // The other path, on every screen: do it yourself (Oct 10). The listing's
-  // own editor, or whatever opened the box offers; from a page or the site's
-  // "+", the place found and filled in by hand.
+  // The other path, under the box: the listing's own editor, or whatever
+  // opened the box offers; otherwise "Add a place yourself" (board P2),
+  // which starts at the kind of place, or at the page's own when it's known.
   const yourself = onEditYourself
     ? { label: yourselfLabel ?? 'Edit it yourself', run: onEditYourself }
-    : !about && addable.length > 0 && !findFirst
+    : !about && !kind && addable.length > 0
       ? {
-          // Named for what it opens (the user, Nov 10): "Fill it in
-          // yourself" here and again on the search meant two things. A
-          // page of areas' goes straight to the form, so it keeps that name.
-          label: ofAreas(pageCategory) ? 'Fill it in yourself' : 'Find the place',
+          label: 'Add a place yourself',
           run: () => {
             setAiPlace(null)
-            // An area isn't on Google: straight to the page's form.
-            if (pageCategory && ofAreas(pageCategory)) startAdding({}, pageCategory)
-            else openFind()
+            if (pageCategory && straightToForm(pageCategory)) startAdding({}, pageCategory)
+            else if (pageCategory) openFind(false, pageCategory)
+            else openKind()
           },
         }
       : null
-  const yourselfLink = yourself && (
-    <button type="button" onClick={yourself.run} className="flex min-h-11 w-full cursor-pointer items-center justify-center text-[0.96875rem] font-bold text-primary hover:underline">
-      {yourself.label}
+  const yourselfLink = yourself ? (
+    <button
+      type="button"
+      onClick={() => yourself.run()}
+      className="mx-4 mt-1 flex min-h-11 w-[calc(100%-2rem)] cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-1 py-3.5 text-left text-[1rem] font-bold text-slate-700 hover:text-primary"
+      data-testid="tell-us-yourself"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M4 6h10M4 12h16M4 18h7" />
+      </svg>
+      <span className="flex-1">{yourself.label}</span>
+      <ChevronRightIcon className="h-[18px] w-[18px] text-slate-400" />
     </button>
-  )
+  ) : null
   // What the result shows now: one place's readings, or (with no place)
   // the rest. When none of it can be used, its first fix is the button.
   const shown = cur === undefined ? proposals.map((_, i) => i).filter((i) => !PLACES.has(proposals[i].kind)) : cur
-  const whys = shown.map((i) => whyOf(proposals[i], i))
+  const whys = shown.map((i) => whyOf(proposals[i]))
   // Nothing read at all: a screen of its own, not a blank one.
   const nothingRead = proposals.length === 0
   const firstWhy = whys.find((w) => w !== null) ?? (nothingRead ? NOTHING_READ : null)
   const allWhy = (shown.length > 0 && whys.every((w) => w !== null)) || nothingRead
   const primary = 'h-12 w-full cursor-pointer rounded-full bg-primary px-4 text-[1rem] font-bold text-white hover:bg-primary-dark disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500'
 
-  // A post sent as it is (board S2): nothing's read yet, so no list.
+  // Sent (board P4): a check, a thank-you, Done; no email asked.
   if (step === 'sent' && sentPost && sentList.length === 0) {
     return (
-      <div className="space-y-3 p-1" data-testid="tell-us-sent">
-        <p className="text-[1.0625rem] font-extrabold text-slate-900">Sent</p>
-        <p className="text-[0.90625rem] leading-snug text-slate-700">An admin checks it before it’s on the site.</p>
-        <div>
-          <label htmlFor={emailId} className="block text-[0.8125rem] font-semibold text-slate-700">
-            Email me when it’s on the site <span className="font-normal text-slate-500">(optional)</span>
-          </label>
-          <input id={emailId} type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} mt-1`} autoComplete="email" />
+      <div className="flex min-h-[340px] flex-col p-1" data-testid="tell-us-sent">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#dcfce7]">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12l5 5 9-10" />
+            </svg>
+          </span>
+          <p className="text-[1.375rem] font-extrabold text-slate-900">Sent. Thank you.</p>
+          <p className="text-[1rem] leading-snug text-slate-600">Someone who keeps the guide will check it.</p>
         </div>
-        {error && (
-          <p role="alert" className="text-[0.84375rem] text-red-700">
-            {error}
-          </p>
-        )}
-        <button type="button" disabled={busy === 'send'} onClick={() => void done()} className="w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-[0.9375rem] font-bold text-white disabled:opacity-60">
-          Done
-        </button>
+        <div className="space-y-2.5">
+          <button type="button" onClick={onClose} className={primary}>
+            Done
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setText('')
+              setPhotos([])
+              setSentPost(null)
+              setStep('write', WRITE_TITLE)
+            }}
+            className="h-12 w-full cursor-pointer rounded-full border border-slate-300 bg-white px-4 text-[1rem] font-bold text-primary hover:bg-blue-50"
+          >
+            Tell us something else
+          </button>
+        </div>
       </div>
     )
   }
@@ -869,20 +942,7 @@ export function TellUsBody({
             </li>
           ))}
         </ul>
-        {sentIds.length > 0 && (
-          <div>
-            <label htmlFor={emailId} className="block text-[0.8125rem] font-semibold text-slate-700">
-              Email me when {sentList.length === 1 ? 'it’s' : 'they’re'} on the guide <span className="font-normal text-slate-500">(optional)</span>
-            </label>
-            <input id={emailId} type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} mt-1`} autoComplete="email" />
-          </div>
-        )}
-        {error && (
-          <p role="alert" className="text-[0.84375rem] text-red-700">
-            {error}
-          </p>
-        )}
-        <button type="button" disabled={busy === 'send'} onClick={() => void done()} className="w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-[0.9375rem] font-bold text-white disabled:opacity-60">
+        <button type="button" onClick={onClose} className={primary}>
           Done
         </button>
       </div>
@@ -956,9 +1016,19 @@ export function TellUsBody({
               You check it before it’s sent.
             </p>
           )}
-          <div className="rounded-xl border-[1.5px] border-slate-300 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            {/* The line inside says what to write, by place, and that it'll
-                be read for them to check (Oct 16); this names it. */}
+          {/* The box (board P2): its bar holds Photo and Send. */}
+          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-[#1d4ed8] bg-white p-4" data-testid="tell-us-box">
+            {/* What it's about, from a listing (board L2), with a way to
+                take it off. */}
+            {sendsAsIs && about && (
+              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-[#eff6ff] py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-[#1e3a8a]" data-testid="tell-us-about">
+                <PinIcon className="h-[15px] w-[15px]" />
+                <span className="truncate">{about.name}</span>
+                <button type="button" aria-label="Take it off" onClick={() => setAbout(undefined)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-blue-100">
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            )}
             <label htmlFor={textId} className="sr-only">
               Your message
             </label>
@@ -967,12 +1037,12 @@ export function TellUsBody({
               id={textId}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              rows={5}
-              placeholder={placeholder}
-              className="block w-full resize-none rounded-t-xl border-0 bg-transparent px-3.5 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              rows={4}
+              placeholder={placeholder ?? (about ? 'Closed for good, moved, new hours' : `e.g. ${TELL_US_EXAMPLES[example]}`)}
+              className="block w-full flex-1 resize-none border-0 bg-transparent p-0 text-[1.125rem] leading-snug text-[#13243a] placeholder:text-[#64748b] focus:outline-none"
             />
             {photos.length > 0 && (
-              <div className="flex flex-wrap gap-2 px-3 pb-2">
+              <div className="flex flex-wrap gap-2">
                 {photos.map((p, i) => (
                   <div key={p.preview} className="relative">
                     {p.file.type === 'application/pdf' ? (
@@ -1000,38 +1070,37 @@ export function TellUsBody({
                 ))}
               </div>
             )}
-            {/* The photo is the box's own, in its bar (Oct 10): with the box
-                and do-it-yourself, two paths, not three. Paste and drop
-                still work, without a line saying so. */}
-            <div className="flex items-center justify-between border-t border-slate-200 px-1.5 py-1">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={photos.length >= MAX_PHOTOS}
                 onClick={() => fileInput.current?.click()}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[0.90625rem] font-bold text-primary hover:bg-primary/5 disabled:cursor-default disabled:text-slate-400"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#f1f5f9] px-3.5 text-[0.9375rem] font-bold text-[#334155] hover:bg-slate-200 disabled:cursor-default disabled:text-slate-400"
               >
                 <CameraIcon className="h-[18px] w-[18px]" />
-                {kind === 'menu' ? 'Photos or PDF of the menu' : kind === 'times' ? 'Photo or PDF of the schedule' : 'Add a photo'}
+                {kind === 'menu' ? 'Photos or PDF' : 'Photo'}
               </button>
-              {photos.length > 0 && <span className="pr-2 text-[0.78125rem] text-slate-500">{`${photos.length} of ${MAX_PHOTOS}`}</span>}
-            </div>
-          </div>
-          <div className="pt-2">
-            {sendsAsIs ? (
-              <>
-                <button type="button" disabled={!canRead || busy === 'send'} onClick={() => start('send', (token) => void sendPost(token))} className={primary}>
+              {photos.length > 0 && <span className="text-[0.78125rem] text-slate-500">{`${photos.length} of ${MAX_PHOTOS}`}</span>}
+              {sendsAsIs && (
+                <button
+                  type="button"
+                  disabled={!canRead || busy === 'send'}
+                  onClick={() => start('send', (token) => void sendPost(token))}
+                  className="ml-auto h-11 cursor-pointer rounded-full bg-[#1d4ed8] px-[22px] text-[1rem] font-extrabold text-white hover:bg-blue-800 disabled:cursor-default disabled:bg-[#cbd5e1]"
+                >
                   {busy === 'send' ? 'Sending…' : 'Send'}
                 </button>
-                {/* Said once, where they send (board V2b). */}
-                <p className="mt-2 text-center text-[0.8125rem] text-slate-500">An admin checks it before it’s on the site</p>
-              </>
-            ) : (
+              )}
+            </div>
+          </div>
+          {!sendsAsIs && (
+            <div className="pt-2">
               <button type="button" disabled={!canRead || busy === 'read'} onClick={() => start('read', (token) => void read(token))} className={primary}>
                 {busy === 'read' ? 'Reading…' : kind === 'menu' ? 'Read the menu' : 'Read the times'}
               </button>
-            )}
-            {yourselfLink}
-          </div>
+            </div>
+          )}
+          {yourselfLink}
         </>
       )}
 
@@ -1080,7 +1149,7 @@ export function TellUsBody({
                   setAiPlace({ card: i, query: [p.place.name, p.place.address].filter(Boolean).join(', '), values: p.seed ?? { name: p.place.name } })
                   openFind(false, categories?.find((c) => c.id === p.category))
                 }}
-                onTimesSent={() => markSent([i], [])}
+                onTimesSent={() => markSent([i])}
                 items={itemEdits[i] ?? (p.kind === 'items' ? p.items : [])}
                 onItems={(next) => setItemEdits((x) => ({ ...x, [i]: next }))}
                 onEditListing={(id) => void openEdit(id)}
@@ -1129,16 +1198,9 @@ export function TellUsBody({
         <FindPlace
           key={aiPlace?.card ?? 'own'}
           listings={listings}
-          initialQuery={aiPlace?.query ?? query}
-          onPaste={
-            findFirst && !aiPlace
-              ? () => {
-                  takeWay('post')
-                  setStep('write', WRITE_TITLE)
-                  requestAnimationFrame(() => textArea.current?.focus())
-                }
-              : undefined
-          }
+          initialQuery={aiPlace?.query ?? findTyped ?? query}
+          onTyped={aiPlace ? undefined : setFindTyped}
+          label="What’s it called?"
           onListing={(l) => {
             if (!aiPlace) takeWay('place_we_have')
             setEditing(l)
@@ -1150,34 +1212,62 @@ export function TellUsBody({
             if (!aiPlace) takeWay('google')
             startAdding({ place, address, coords })
           }}
-          // "Fill in ‘Bagel’ yourself": the form starts with that name.
+          // Next: the form starts with the name typed.
           onBlank={(name) => {
             if (!aiPlace) takeWay('by_hand')
             startAdding({ name })
           }}
         />
       )}
-      {step === 'kind' && adding && (
-        <div className="space-y-2" data-testid="pick-kind">
-          <p className="text-[0.90625rem] text-slate-700">{(adding.place?.name ?? adding.name) ? `What kind of place is ${adding.place?.name ?? adding.name}?` : 'What kind of place is it?'}</p>
-          <div className="flex flex-wrap gap-2">
-            {(adding.guessed ? [adding.category, ...addable.filter((c) => c.id !== adding.category.id)] : addable).map((c) => (
+      {/* Add a place (board S1): which kind, by a search or the list, and
+          "Not sure", which is the box. */}
+      {step === 'kind' && (
+        <div data-testid="pick-kind">
+          <label className="sr-only" htmlFor={`${textId}-kind`}>
+            What kind of place
+          </label>
+          <input
+            id={`${textId}-kind`}
+            type="search"
+            value={kindQuery}
+            onChange={(e) => setKindQuery(e.target.value)}
+            placeholder="Bakery, shul, hotel…"
+            className={`${inputClass} mb-2 h-12 text-[1rem]`}
+          />
+          <ul className="sm:grid sm:grid-cols-2 sm:gap-x-4">
+            {addable
+              .filter((c) => {
+                const q = kindQuery.trim().toLowerCase()
+                return !q || c.label.toLowerCase().includes(q) || (c.pluralLabel ?? '').toLowerCase().includes(q)
+              })
+              .map((c) => (
+                <li key={c.id}>
+                  <button type="button" onClick={() => pickKind(c)} className="flex w-full cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-4 py-[13px] text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-primary">
+                      <CategoryGlyph categoryId={c.id} icon={c.icon} className="h-5 w-5" />
+                    </span>
+                    <span className="flex-1">{c.label}</span>
+                    <ChevronRightIcon className="h-[18px] w-[18px] text-slate-400" />
+                  </button>
+                </li>
+              ))}
+            <li>
               <button
-                key={c.id}
                 type="button"
-                data-guessed={adding.guessed && c.id === adding.category.id ? '' : undefined}
                 onClick={() => {
-                  setAdding({ ...adding, category: c })
-                  setStep('add', addTitle(c))
+                  takeWay('post')
+                  setStep('write', WRITE_TITLE)
                 }}
-                className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[0.875rem] font-semibold ${
-                  adding.guessed && c.id === adding.category.id ? 'border-primary bg-primary text-white hover:bg-primary-dark' : 'border-slate-300 text-slate-800 hover:bg-slate-50'
-                }`}
-              >
-                {c.label}
+                className="flex w-full cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-4 py-[13px] text-left hover:bg-slate-50">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1f5f9] text-[1.125rem] font-extrabold text-[#475569]">?</span>
+                <span className="flex-1">
+                  <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
+                  <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
+                </span>
+                <ChevronRightIcon className="h-[18px] w-[18px] text-slate-400" />
               </button>
-            ))}
-          </div>
+            </li>
+          </ul>
         </div>
       )}
       {step === 'add' && adding && (
@@ -1188,7 +1278,7 @@ export function TellUsBody({
           address={adding.address}
           coords={adding.coords}
           values={aiPlace?.values ?? (adding.name ? { name: adding.name } : undefined)}
-          existing={(listings ?? []).filter((l) => l.category === adding.category.id)}
+          existing={lookalikesFor(adding.category, listings ?? [], today)}
           onClose={onClose}
           onStep={setEditorStep}
           reopen={editorAsk}
@@ -1198,11 +1288,10 @@ export function TellUsBody({
           onSubmitted={sentByWay}
           onSent={
             aiPlace
-              ? (answer) => {
-                  const ids = (answer as { ids?: string[] } | null)?.ids ?? []
+              ? () => {
                   setAiPlace(null)
                   setStep('result')
-                  markSent([aiPlace.card], ids)
+                  markSent([aiPlace.card])
                 }
               : undefined
           }
@@ -1228,10 +1317,8 @@ export function TellUsBody({
             onSubmitted={sentByWay}
             onSent={
               editFrom === 'read' && editRead
-                ? (answer) => {
-                    const ids = (answer as { ids?: string[] } | null)?.ids ?? []
+                ? () => {
                     setSentList((l) => [...l, { name: editing.name, what: 'Changes' }])
-                    setSentIds((x) => [...x, ...ids])
                     setStep('sent')
                   }
                 : undefined
@@ -1592,7 +1679,9 @@ function ResultCard({
 // Add's one way in (Nov 27, board V1b): what the sheet is for, as the
 // button that opens it is named. A step inside it (the AI's new place)
 // keeps "Find the place".
-const FIND_TITLE = 'Add or update'
+/** Today in a timezone, read when listings load (an event, never a render). */
+const todayIn = (timezone: string) => dayInTimezone(timezone, Date.now())
+const KIND_TITLE = 'Add a place'
 // Its other way, in your own words (board V2b): one box for words and
 // photos, sent as it is.
 const WRITE_TITLE = 'Tell us'

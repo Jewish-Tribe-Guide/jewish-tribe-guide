@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 4, 2026.
+Last updated: Dec 6, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -74,6 +74,12 @@ old number can still be looked up. When an item is done, move it to
       confirm it as a batch, then only real changes;
     - the nightly AI reads for 30 shuls and 50 restaurants should be a
       known, small monthly cost before anyone is invited.
+    - how many of its shuls publish a calendar feed. If most do, name
+      their entries by code instead of the AI (decided Dec 6 to wait for
+      this). On live, 7 of the 18 shul pages being watched are calendars
+      (6 shuls). Their feeds are already pulled by code, but the AI names
+      each entry and writes its note, and it doesn't give the same answer
+      twice.
 83. **About Nov 30:** Sentry's quota resets, so `sentry:check` should go
     green and real errors show again. Then two weeks of policy reports;
     if only known noise, switch the security policy to enforce (one
@@ -106,6 +112,80 @@ old number can still be looked up. When an item is done, move it to
     announcement recommends (Nov 24). Both run in CI.
 
 ### Building now
+
+115. **Tell us: one way in to add, fix or say anything** (the user, Dec 6:
+    "S1 and S2 are for sure better … we're good with the other things").
+    BUILT Dec 6 on `claude/events` (84eb5dba: pill, box, S1/S2, E6–E8;
+    063ee3f4: one path for every Add, D4b, no phone Feedback; 21cc9292:
+    A1). No migration: feedback is a sent message the reader left only as
+    "Not an update" (`sentFeedback.ts`). One change from board A1: To do
+    keeps its Show menu (All, Changes, New places, Broken checks,
+    Feedback) and its row look, with no chips or tags; a Feedback row's
+    name is the message, as A1 draws. The admin's "Button in the footer"
+    setting went (the footer's link is a fixed Tell us); its column stays,
+    unread. The computer home's and What changed's "Suggest a listing"
+    card is a Tell us card (board D5 A, the user's line, Dec 6): "Tell
+    us / Know something we don't? / Add a place, fix one that's wrong,
+    or tell us what you think of the site. A person reads every one." and
+    a Tell us button with the header's icon. The heading stays the
+    footer's (the user, Dec 6, after weighing "Share your thoughts").
+    Canvas "Tell us" (claude.ai/artifact/DgnP4MteAR3c6Qh4MKq5hi).
+    Reverses Nov 27's search-first Add (96 and 99: R3b, V1b): Add no
+    longer opens on a search, and "Update a place" is no longer its own
+    way in.
+    - A labelled **Tell us** button replaces the round "+" on a phone (P1)
+      and "+ Add or update" in the computer header (D1).
+    - It opens one box (P2, D2): Photo (a word with the camera glyph, not
+      a "+") and Send, both inside the box; an example that changes every
+      few seconds, one of them about the site. Sent as written, the AI's
+      reading never shown, then "Sent. Thank you." (P3, P4).
+    - The AI sorts each message into To do (a change, a new place, a
+      removal) or Feedback, with a Feedback filter on To do (A1).
+    - Under the box, a quiet row **"Add a place yourself"** (renamed from
+      the board's "step by step"): the kind of place first, as icons,
+      "Not sure" back to the box (S1, D3); a line under each name not
+      decided (my view: drop it, less reading); then
+      "What's it called?", the guide's places ("In the guide" opens Edit
+      listing) and Google's, Next (S2). On a category page it starts at
+      the name. Then today's Add form, unchanged: board S3 is not to be
+      built (Dec 6).
+    - A listing keeps **Edit listing**; the Remove circle goes. No Tell
+      us pill (board L1's is dropped): Tell us on an open listing brings
+      the place along (L2). Check first that the button shows over the
+      listing sheet on a phone.
+    - Removing moves into Edit listing as its own outlined red button,
+      **"Ask to remove it"**, under Send, not a row among the fields
+      (the user, Dec 6: "it's either you submit an edit or report
+      closed"). It opens "Ask to remove <place>": choices, a note box,
+      Send, filed straight to To do as a removal (E6). The choices:
+      **Closed for good**, **Lost its hechsher** (only on a page with a
+      hechsher field, E7) and **Other**, which needs a few words in the
+      note (E8); otherwise the note is optional. Moved isn't a choice: a
+      move is an address change in Edit listing. A Tell us message
+      asking to remove a place works too.
+    - Feedback: on a phone, the "Feedback" link at the foot of the home's
+      category list goes (the user, Dec 6: "fine without it for mobile").
+      The footer is computer-only (`SiteChrome.tsx`). Under "Know
+      something we don't?" it has one link, **Tell us →**, opening the
+      same box (board D4b, the user, Dec 6). The "Tap Edit listing on any
+      listing, or + Add" line goes (it named ways the footer didn't
+      give), and so does the bottom-right "Send a note" (FeedbackButton).
+    - Today's "+" sheet ("Add or update") and "What kind of place is it?"
+      go.
+    - **One path for every Add** (the user, Dec 6: "the same path, not
+      duplicating and not missing one"). Each starts at S1, or at S2
+      where the page already says the kind, with what was typed filled
+      into "What's it called?":
+      - the home search's "Add it to the guide", when nothing is found;
+      - a category page's search: its nothing-found card and the "Add
+        <typed>" row under its results;
+      - the home and What changed "Add or fix a place" card
+        (`SuggestListingCard`), which today opens its own kind list
+        (`ContributePicker`, to go): it opens the Tell us box instead;
+      - the Map's search, which today has no Add when nothing is found:
+        it gets the same one.
+      The box's "Add it as a new place" card (a store it couldn't find)
+      goes with the AI's reading.
 
 113. **Friday afternoon, a shul's Shabbos read again** (the user, Dec 4,
     after Lower Merion's Shabbos was filed only on Saturday). BUILT on
@@ -424,6 +504,67 @@ old number can still be looked up. When an item is done, move it to
   category page. The rule in `globals.css` now skips a marker inside a
   hidden page. `e2e/mobile.spec.ts` (red on the old CSS).
 
+116. **A tester's notes on Filters and the home (Dec 6).** BUILT Dec 6
+    on `claude/events`. First the three that were plainly bugs:
+    - **Back closes Filters.** Filters on a category page and on the Map
+      is `?sheet=filters` now (`useSheetInAddress`), an entry of its
+      own: Back closes it and stays on the page, Forward opens it again.
+      It was state alone, so Back left the page and Forward came back
+      with Filters still up. Closed on the page, it steps back over its
+      entry, or writes the page's address in place once a filter chosen
+      in it has changed it. `e2e/filters-back.spec.ts` (4 of 4 red
+      without it).
+    - **Clear all is on the "Filters" title line**, shown once something
+      is on, in both sheets (it had a line of its own, kept empty).
+    - **No gap at the top of the Map's Filters** when there's no "All
+      categories" section: no rule above the first section.
+    Then three more, on your OK (Dec 6):
+    - **Open now first, then the choices** (you, Dec 6, changing the
+      "choices first" built earlier that day): Open now, then a
+      category's select fields in its fields' order, then its other
+      switches, then Has; the Map's sections the same. Food's choices
+      come out in Food's field order. You asked for Type, Food Type,
+      Kosher Cert, so `foodType` was moved before `t` in Food's fields
+      (Dec 7, on your OK, live and dev; backups in `backups/*-category-
+      restaurant-fields-2026-12-07.json`). Checked on the live Filters.
+    - **Open now is the size of Type**: every filter's name is one style
+      (`FILTER_LABEL`), switches included.
+    - **A clearer off switch**: white with a gray ring and a small gray
+      knob (the flat gray read as broken). The admin's `AdminSwitch`
+      still has the old look.
+    - **The short description stays beside the kosher caveat** (you,
+      Dec 6): a category page's row says "Not everything here is kosher",
+      then what the place is ("Vegan Dine In") under it (you, Dec 6:
+      the caveat goes above) (`listingRowNotes`); the caveat used to
+      take the description's line. Other exceptions ("Not confirmed by anyone yet") still take it.
+    - **The first click shows at once and starts sooner** (you, Dec 6:
+      "let's do it"). Measured on the live site first, with a phone-speed
+      CPU: the server answers a category in ~0.1s (1 load in 16 waited
+      2.2s on a regeneration), but nothing on screen changed until the
+      page was drawn, and the first tap of a visit also loads the page's
+      code; Food (75 places) took 0.5–1s. Home tiles (phone and
+      computer) and the All categories rows are `IntentLink` now: they
+      prefetch nothing until a finger touches one, a pointer rests on it
+      or the keyboard reaches it, then prefetch it in full; and the
+      tapped one goes pale (`LinkPending`, Next's `useLinkStatus`) until
+      its page is drawn. Not `loading.tsx`: the `[community]` layout waits
+      for the server on purpose (`instant = false`, so an unknown address
+      is a real 404), and a skeleton would bring back the page jump fixed
+      Nov 24. `e2e/intent-prefetch.spec.ts` (3 of 3 red without it).
+    - **A long category draws a screen of rows first** (you, Dec 6:
+      "Yes, do it", every category). Opened from inside the site, a
+      category page draws 16 rows, then the rest in a transition
+      (`useFirstScreenFirst`, `DirectoryList`); the server's page and its
+      hydration keep every row. Measured on a phone-speed CPU against a
+      local build: Food ~265ms to ~140ms from the tap (first tap of a
+      visit 487ms to 386ms), Shuls and Grocery unchanged. Unit test 3 of 6
+      red without it; `e2e/first-screen-first.spec.ts` also checks the
+      server HTML and Back/Forward to the last row.
+    Not doing (you, Dec 6): a gentler caveat for drinks-only places.
+    Still open: new Networking and Eruv home
+    photos (production content); the rare wait on a regeneration after an admin save expires every
+    page; and what the tester meant about candle lighting.
+
 ### You decide
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
@@ -722,6 +863,12 @@ old number can still be looked up. When an item is done, move it to
       option, not taken.
 
 ### You do
+
+114. **Run migration 133 on live** ([`20240101000133_events_page.sql`](../supabase/migrations/20240101000133_events_page.sql),
+     the Events page every community has, hidden). On dev Dec 5. Live
+     only after `claude/events` is merged and the deploy is on the live
+     site, never before (main's code can't read When or Hosted by).
+     Then ask Claude to check each community has one hidden Events page.
 
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase regions checked (Nov 29): live is us-east-1, beside
@@ -1061,6 +1208,64 @@ old number can still be looked up. When an item is done, move it to
 
 ## Decided, so not to reopen
 
+- **An event is its own listing, on an Events page every community has** (the
+  user, Dec 5: "an event is fundamentally its own thing", replacing the
+  morning's "events hang off places"; canvas WW3cjAPRRGvNPHS5YoWHHE, boards
+  N1–N8, approved "Yes, rebuild it"). Events is a category, hidden until an
+  admin shows it; each event has its own address and pin. Two field types
+  make a page's listings dated things: **When** (a day, start, end) and
+  **Hosted by** (optional, a place in the guide). A page with a When field
+  lists what's to come by day ("Today", "Tomorrow", the weekday, then the
+  date), leaving out what's gone by. An event's Hosted by links to the
+  host's listing; the host's listing says "Events here · N coming up",
+  which opens the Events page narrowed to it (`?host=`, a chip with ×).
+  Admin edits events in Places, where such a page shows Coming up / Past.
+  Not on the home page to start (board H3b waits).
+  BUILT Dec 5 on `claude/events` (no PR yet), replacing the first model
+  (taken out in d4610ebf). Not yet: no reader proposes a new event (+ Add's
+  paste and the newsletters read changes to listings, not new events), so
+  an event comes in through Add's form or the admin's Places.
+  **Comes with the site** (the user, Dec 5, "yeah exactly"): like Activity
+  or You, every community has it without making it, but it's an ordinary
+  page in code (`src/lib/eventsPage.ts`), edited like a category, and can
+  be a bottom tab like any page. It starts hidden; the admin turns it on.
+  New communities get it from `addMissingSiteScreens`; existing ones from
+  migration
+  [`20240101000133_events_page.sql`](../supabase/migrations/20240101000133_events_page.sql),
+  **on dev (Dec 5); live still to run, only once `claude/events` is
+  merged and deployed** (main's code can't read When or Hosted by, so
+  the page would show broken in the live admin). It skips a community
+  that already has a page with a When field.
+  Its icon is a new line icon, Calendar. **Add opens on the event form**
+  (the user, Dec 5, "yeah do that"): on a page with a When field, the
+  page's + skips Find the place (an event isn't on Google; Hosted by finds
+  where it's held), and the same-name warning looks only at events still
+  to come. For later (the user, Dec 5): an
+  Events tab on the home page, a Right now line, an events watch.
+  **The events watch, what's decided so far** (Dec 5, after a read-only
+  look at all 16 Philly shuls' sites: five publish a calendar feed,
+  about 65 one-off events in six weeks, Chanukah-heavy). Weekly classes
+  are not events, for now (the user: "Let's not count weekly classes
+  for now"). Sources won't only be shuls: the user expects to add
+  non-shul ones later (schools, organisations), so a source is any
+  listing with an events calendar, keyed off a field type, never a
+  category. **BUILT Dec 6** on `claude/events` (no PR yet), as boards
+  V2d–V6 (canvas WW3cjAPRRGvNPHS5YoWHHE): the Events job's page lists
+  its sources (the watch's own, named by their page, Edit renames), "+ Add
+  a source" asks for the address and says how many events are coming up;
+  To do files a new event, one that may already be listed (Same event /
+  It's a different one), a time that moved (the shared change screen,
+  not V5's own buttons) and one gone from its calendar. Read by code
+  only; runs only while the Events page is on; host found by website,
+  and its address is the event's. Google skips pages with a When field.
+  An approved event's box says "Confirmed by <its calendar>, <date>":
+  any source's approved change dates the boxes holding what it gave
+  (`boxesGiven`), and an event's day and host box is dated like any
+  other (Dec 6). Still open: newsletters.
+- **A category page's rows are one flat list** (the user, Dec 5: one
+  list reads calmer than a stack of cards). The live site shows only the
+  list; previews and local dev keep the Cards/List switch (RowLookSwitch),
+  starting on List. BUILT Dec 5.
 - **What arrives on its own is emailed as it arrives** (the user, Dec 3).
   A person's suggestion, a forwarded post and a newsletter's findings
   email the admins right away; only what the scheduled checks find

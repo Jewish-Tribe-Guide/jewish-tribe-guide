@@ -63,9 +63,6 @@ export const PATCH = adminWrite(async (request: Request, { community }) => {
   if (body.heroTitle !== undefined && !body.heroTitle.trim()) {
     return Response.json({ ok: false, errors: ['Home screen heading cannot be empty.'] }, { status: 400 })
   }
-  if (body.feedbackButtonLabel !== undefined && !body.feedbackButtonLabel.trim()) {
-    return Response.json({ ok: false, errors: ['Feedback button label cannot be empty.'] }, { status: 400 })
-  }
   if (body.feedbackHeading !== undefined && !body.feedbackHeading.trim()) {
     return Response.json({ ok: false, errors: ['Feedback heading cannot be empty.'] }, { status: 400 })
   }

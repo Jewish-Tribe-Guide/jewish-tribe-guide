@@ -22,6 +22,9 @@ import TodoNewPlace from './TodoNewPlace'
 import TodoReading from './TodoReading'
 import PlaceFrame, { CloseButton, PlaceButtons, PlaceCard, type PlaceButton, type PlacePosition } from './PlaceFrame'
 import type { Jobs } from './useWatchJobs'
+import type { EnrichedSubmission } from '@/types'
+import { eventOf, eventSubline } from '@/lib/eventsTodo'
+import { readHost, whenFieldOf, hostFieldsOf, whenText } from '@/lib/whenField'
 
 // A place opened from To do (the "one tap per place" boards, approved
 // Nov 2): everything waiting there behind switches at the top, opened on
@@ -105,6 +108,9 @@ export default function TodoPlaceScreen({
       const categoryId = (s.payload as Partial<ResourceSubmission>).category ?? s.current?.category
       const category = categoryId ? categoriesById.get(categoryId) : undefined
       const reviewable = s.target_type === 'listing' && s.operation !== 'delete'
+      if (s.operation === 'delete' && s.current && eventOf(s)) {
+        return <TodoEventGone key={t.id} submission={s} category={category} name={place.name} position={position} switches={switches} busy={busyId === s.id} error={error} moderate={moderate} />
+      }
       if (reviewable && s.operation === 'update' && category && s.current) {
         return (
           <TodoChange
@@ -189,6 +195,59 @@ export default function TodoPlaceScreen({
   )
 }
 
+/** A listed event that left its calendar (V6): when, where and who hosts
+ *  it, as listed; "Take it off" or "Keep it". */
+function TodoEventGone({
+  submission: s,
+  category,
+  name,
+  position,
+  switches,
+  busy,
+  error,
+  moderate,
+}: {
+  submission: EnrichedSubmission
+  category: CategoryConfig | undefined
+  name: string
+  position: PlacePosition
+  switches: ReactNode
+  busy: boolean
+  error: string | null
+  moderate: Moderate
+}) {
+  const community = useCommunitySlug()
+  const details = (s.current?.details ?? {}) as Record<string, unknown>
+  const whenKey = category ? whenFieldOf(category) : null
+  const host = category ? hostFieldsOf(category).map((k) => readHost(details[k])).find(Boolean) : null
+  const where = s.current?.address
+  const buttons: PlaceButton[] = [
+    { label: 'Take it off', busy: busy && 'Saving…', disabled: busy, onClick: () => void moderate(s.id, 'approved') },
+    { label: 'Keep it', disabled: busy, onClick: () => void moderate(s.id, 'rejected', 'Still on the guide') },
+  ]
+  return (
+    <PlaceFrame name={name} subline={eventSubline(s, category)} position={position} switches={switches} error={error} foot={<PlaceButtons buttons={buttons} />}>
+      {whenKey && details[whenKey] != null && (
+        <PlaceCard title="When">
+          <p className="m-0 text-[0.9375rem] text-slate-900">{whenText(details[whenKey])}</p>
+        </PlaceCard>
+      )}
+      {where && (
+        <PlaceCard title="Where">
+          <p className="m-0 text-[0.9375rem] text-slate-900">{where}</p>
+        </PlaceCard>
+      )}
+      {host && (
+        <PlaceCard title="Hosted by">
+          <Link href={`${adminBase(community)}/watches/${placePath(host.id, 'todo')}`} className="text-[0.9375rem] font-semibold text-primary">
+            {host.name}
+          </Link>
+        </PlaceCard>
+      )}
+    </PlaceFrame>
+  )
+}
+
 function Header({ place, position }: { place: TodoPlace; position: PlacePosition }) {
   return (
     <AdminBack
@@ -239,28 +298,35 @@ function Feedback({
     setBusy(true)
     setError(null)
     try {
-      await api.send('PATCH', `/api/admin/responses/${r.id}`, { status: 'handled' }, 'Could not mark it done.')
+      // Sent with Tell us (tracker 115): a kept message, done as a post is.
+      if (r.sent) await api.send('POST', '/api/admin/sent-posts', { id: r.id }, 'Could not mark it done.')
+      else await api.send('PATCH', `/api/admin/responses/${r.id}`, { status: 'handled' }, 'Could not mark it done.')
       updateTodo((d) => ({ ...d, responses: d.responses.filter((x) => x.id !== r.id) }))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not mark it done.')
       setBusy(false)
     }
   }
-  const [first, ...more] = r.text?.length ? r.text : [r.line]
+  const [first, ...more] = r.text?.length ? r.text : r.line ? [r.line] : []
   const buttons: PlaceButton[] = [
     { label: 'Done', busy: busy && 'Marking it done…', onClick: () => void done() },
-    ...(r.email ? [{ label: 'Reply', href: `mailto:${r.email}?subject=${encodeURIComponent(`Re: your ${r.title.toLowerCase()}`)}` }] : []),
+    ...(r.email ? [{ label: 'Reply', href: `mailto:${r.email}?subject=${encodeURIComponent(r.sent ? 'Re: your message' : `Re: your ${r.title.toLowerCase()}`)}` }] : []),
   ]
   return (
     <PlaceFrame name={name} subline={shortDay(r.createdAt)} position={position} switches={switches} error={error} foot={<PlaceButtons buttons={buttons} />}>
       <PlaceCard>
-        <p className="m-0 whitespace-pre-wrap break-words text-[1.0625rem] font-bold text-slate-900">“{first}”</p>
+        {first && <p className="m-0 whitespace-pre-wrap break-words text-[1.0625rem] font-bold text-slate-900">“{first}”</p>}
         {more.map((p, i) => (
           <p key={i} className="m-0 whitespace-pre-wrap break-words text-[0.9375rem] text-slate-900">
             {p}
           </p>
         ))}
-        <p className="m-0 text-[0.84375rem] text-slate-500">{[r.name ?? 'No name given', r.email, sentAt.format(new Date(r.createdAt))].filter(Boolean).join(' · ')}</p>
+        {r.photoUrls?.map((url, i) => (
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block text-[0.9375rem] font-semibold text-primary">
+            {r.photoUrls!.length > 1 ? `Photo ${i + 1}` : 'The photo'}
+          </a>
+        ))}
+        <p className="m-0 text-[0.84375rem] text-slate-500">{[r.name ?? (r.sent ? 'From a visitor' : 'No name given'), r.email, sentAt.format(new Date(r.createdAt))].filter(Boolean).join(' · ')}</p>
       </PlaceCard>
     </PlaceFrame>
   )

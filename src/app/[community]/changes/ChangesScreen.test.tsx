@@ -115,13 +115,13 @@ describe('the What changed page', () => {
 
   // Board W11 (the user, Nov 15): the count is of the 30 days the page lists,
   // not the last 7, on the photo on a computer and under the title on a
-  // phone; no paragraph explaining it; Suggest a listing beside the days.
-  it('counts the 30 days it lists, on the photo and under the phone’s title, with Suggest a listing beside', () => {
+  // phone; no paragraph explaining it; the Tell us card beside the days.
+  it('counts the 30 days it lists, on the photo and under the phone’s title, with the Tell us card beside', () => {
     show([row('2026-10-01T22:00:00Z'), row('2026-09-15T16:00:00Z'), row('2026-09-10T16:00:00Z')])
     expect(screen.getByTestId('category-hero-count')).toHaveTextContent('3 changes in the last 30 days')
     expect(screen.getByTestId('changes-count')).toHaveTextContent('3 changes in the last 30 days')
     expect(screen.queryByText(/places added, edited or taken out/)).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('changes-suggest')).getByRole('button', { name: 'Suggest a listing' })).toBeInTheDocument()
+    expect(within(screen.getByTestId('changes-suggest')).getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
     expect(screen.getByTestId('changes-box').querySelectorAll('[data-testid=changes-day]')).toHaveLength(3)
   })
 

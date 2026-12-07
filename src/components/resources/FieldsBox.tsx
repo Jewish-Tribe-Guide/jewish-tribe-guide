@@ -6,6 +6,7 @@ import { formatHoursSummary, hasAnyHours } from '@/lib/hours'
 import { contactSections, hasSections, readContacts, webLink, type ContactEntry } from '@/lib/contacts'
 import { GlobeIcon, MailIcon, PhoneIcon } from '@/components/icons'
 import { Card, InBoxProvider } from './listingParts'
+import { readHost, whenText } from '@/lib/whenField'
 
 // Kept light (no data hooks), so the "+ Add" box can show a list as the
 // listing will, without the listing's own cards coming with it.
@@ -18,6 +19,8 @@ export function fieldText(f: CategoryField, v: unknown): string {
   if (f.type === 'tel') return String(v ?? '').trim() ? formatPhone(String(v)) : ''
   if (f.type === 'tags') return selectValues(v).join(', ')
   if (f.type === 'hours') return hasAnyHours(v) || (typeof v === 'string' && v.trim()) ? formatHoursSummary(v) : ''
+  if (f.type === 'when') return whenText(v)
+  if (f.type === 'host') return readHost(v)?.name ?? ''
   if (v !== null && typeof v === 'object') return ''
   return String(v ?? '').trim()
 }

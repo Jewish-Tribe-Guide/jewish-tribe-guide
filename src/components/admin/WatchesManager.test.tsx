@@ -153,6 +153,7 @@ describe('WatchesManager', () => {
       'Every place: Basic information',
       'Shuls: Minyan times',
       'Food: Menus, Kosher certification',
+      'Events: EventsRuns when a source is added',
       'Mikvahs: Mikvah hours',
       'Hospitals: Bikkur Cholim details',
       'Eruv: Eruv status and map',

@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, renderHook } from '@testing-library/react'
-import { ADD_HERE, OPEN_ADD, requestAdd, useAddHere } from './addHere'
+import { ADD_HERE, OPEN_ADD, requestTellUs, useAddHere } from './addHere'
 
 afterEach(() => cleanup())
 
-// The computer's header "+ Add or update" (board D1b): the screen's own Add
+// The computer's header "Tell us" (board D1): the screen's own box
 // first, the site's only when the screen has none.
-describe('requestAdd', () => {
+describe('requestTellUs', () => {
   it('opens the site’s box when no screen takes it', () => {
     const site = vi.fn()
     document.addEventListener(OPEN_ADD, site)
-    requestAdd()
+    requestTellUs()
     document.removeEventListener(OPEN_ADD, site)
     expect(site).toHaveBeenCalledTimes(1)
   })
@@ -21,7 +21,7 @@ describe('requestAdd', () => {
     const own = vi.fn()
     document.addEventListener(OPEN_ADD, site)
     renderHook(() => useAddHere(true, own))
-    requestAdd()
+    requestTellUs()
     document.removeEventListener(OPEN_ADD, site)
     expect(own).toHaveBeenCalledTimes(1)
     expect(site).not.toHaveBeenCalled()
@@ -32,7 +32,7 @@ describe('requestAdd', () => {
     const own = vi.fn()
     document.addEventListener(OPEN_ADD, site)
     renderHook(() => useAddHere(false, own))
-    requestAdd()
+    requestTellUs()
     document.removeEventListener(OPEN_ADD, site)
     expect(own).not.toHaveBeenCalled()
     expect(site).toHaveBeenCalledTimes(1)

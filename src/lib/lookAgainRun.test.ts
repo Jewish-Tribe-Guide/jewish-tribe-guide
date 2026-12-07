@@ -8,13 +8,19 @@ vi.mock('./menuReadingStore', () => ({ listMenuReadings: vi.fn() }))
 vi.mock('./menuPlaceRead', () => ({ readMenuAgain: vi.fn() }))
 vi.mock('./googleJobRun', () => ({ findOnGoogle: vi.fn(), loadGoogleJob: vi.fn() }))
 vi.mock('./watchStore', () => ({ listWatches: vi.fn() }))
+vi.mock('./resourceStore', async (real) => ({ ...(await real<object>()), listResourcesForAdmin: vi.fn() }))
 vi.mock('./lookAgainStore', () => ({ listLookRows: vi.fn(), getNotThese: vi.fn(async () => []), saveTry: vi.fn(async () => {}) }))
 
 import { listEruvimForAdmin } from './eruvStore'
 import { findEruvStatusPages } from './eruvFind'
 import { listLookRows, saveTry } from './lookAgainStore'
 import { getAdminClient } from './supabase/admin'
-import { lookAgainNight, tryLook } from './lookAgainRun'
+import { listCategoriesUncached } from './categoryStore'
+import { listMenuReadings } from './menuReadingStore'
+import { loadGoogleJob } from './googleJobRun'
+import { listWatches } from './watchStore'
+import { listResourcesForAdmin } from './resourceStore'
+import { loadLookAgain, lookAgainNight, tryLook } from './lookAgainRun'
 
 afterEach(() => vi.clearAllMocks())
 
@@ -73,5 +79,26 @@ describe('lookAgainNight', () => {
     const first = [await firstOn('2026-11-17T09:00:00Z'), await firstOn('2026-11-18T09:00:00Z')]
     vi.useRealTimers()
     expect(new Set(first)).toEqual(new Set(['philly', 'ues']))
+  })
+})
+
+// Dec 6: events aren't checked on Google either (they happen at a place),
+// but they aren't "groups, not places", which is what Left out says.
+describe('loadLookAgain, left out', () => {
+  it('names the listings of pages with no address, and no event', async () => {
+    vi.mocked(listLookRows).mockResolvedValue({ rows: [], available: true } as never)
+    vi.mocked(listEruvimForAdmin).mockResolvedValue({ eruvim: [] } as never)
+    vi.mocked(listMenuReadings).mockResolvedValue({ readings: [] } as never)
+    vi.mocked(loadGoogleJob).mockResolvedValue([] as never)
+    vi.mocked(listWatches).mockResolvedValue({ watches: [], available: true } as never)
+    vi.mocked(listCategoriesUncached).mockResolvedValue([
+      { id: 'groups', hasAddress: false, detailFields: [] },
+      { id: 'events', detailFields: [{ key: 'when', type: 'when' }] },
+    ] as never)
+    vi.mocked(listResourcesForAdmin).mockResolvedValue([
+      { id: '1', name: 'Young Professionals', category: 'groups', status: 'approved' },
+      { id: '2', name: 'Menorah lighting', category: 'events', status: 'approved' },
+    ] as never)
+    expect((await loadLookAgain('philly')).leftOut).toEqual(['Young Professionals'])
   })
 })

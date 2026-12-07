@@ -85,6 +85,10 @@ export type Proposal =
   /** A food place's menu, as a link or in the photos: its main dishes are
    *  read from it by the menu reader (menuReader.ts), not here. */
   | ({ kind: 'menu'; listingId: string | null; asWritten: string; ask: AskSender | null; url: string | null } & Quoted)
+  /** A place the message says should come off the guide (closed for good,
+   *  lost its hechsher): filed as a removal for an admin to approve, as
+   *  Edit listing's "Ask to remove it" files one (tracker 115). */
+  | ({ kind: 'remove'; listingId: string | null; asWritten: string; ask: AskSender | null; note: string | null } & Quoted)
   | { kind: 'not_update'; note: string | null }
 
 export type MessageReading = { proposals: Proposal[] }
@@ -209,12 +213,13 @@ Rules
   A hospital's page or a list of its help (liaisons, a pantry, food packages, places to stay, rides, gemachs): one "fields" proposal for that hospital, each section into the "list of contacts" field whose label fits it.
   Values: text, phone, link, long text: the new value as written. List of contacts: a list of entries, only those the message gives (they are added to the list, or update the entry of the same name), each {"name": the organisation, person or place as written ("Bikur Cholim of Philadelphia", "1st floor, Pavilion Building"), "who": a named person or the organisation running a place, or null, "phones": every phone given for it, "email", "web": or null, "note": a short line the message says about it ("Call to arrange.") or null, "from": for a list saying where from, the town as written ("Monsey"), else null}. A pantry, a room or any other place: "name" is where it is ("1st floor, Pavilion Building, near the cafeteria"), "who" the organisation running it. Never repeat in "note" what another part already says (the town it serves, the organisation, the website). "one of" / "any of": one of the listed choices exactly (a list for "any of"); a value that is none of them goes in "note" instead. yes/no: true or false. number: a number.
   Weekly hours: "days" (a list of sun, mon, tue, wed, thu, fri, sat, or "all" when no day is named), "open" and "close" as 24-hour "HH:MM" (null when not said), "closed": true when it's closed those days, and "when": "every_week" (from now on, "now", "new hours", "every Wednesday", "on Wednesdays"), "one_day" (one date: "this Wednesday", "tomorrow", "on the 12th", a holiday) or "unclear" (a day named with nothing saying which, like "closes at 3pm on Wednesday").
+- A place in the guide the message says should come off it (closed for good, gone, lost its hechsher, not kosher any more): one proposal of kind "remove" for that listing, with why in "note" ("Closed for good"). A move is a change to its address, never "remove". Closed for a day, a holiday or renovations is a change to its hours, never "remove". The same store rules apply (which branch; ask the sender when unsure).
 - Something that is not an update (a question, a greeting, chat, a suggestion about the website): one proposal of kind "not_update", with what it is in "note".
 - With every listing_id give "listing_name": that listing's name exactly as in the list, so a mistyped id is caught.
 - For every proposal give "quote": the exact words from the message text it rests on, copied character for character, or "photo" if it comes from a photo.${aboutListing ? `\n- The person sent this from the listing "${aboutListing.name}" (${short.get(aboutListing.id)}). A message that names no store is about that one.` : ''}
 
 Reply with JSON only:
-{"proposals":[{"kind":"items"|"fields"|"menu"|"new_place"|"times"|"ask_others"|"not_update",
+{"proposals":[{"kind":"items"|"fields"|"menu"|"new_place"|"times"|"ask_others"|"remove"|"not_update",
  "store":{"listing_id":string|null,"listing_name":string|null,"as_written":string,"scope":"branch"|"chain","ask_sender":{"question":string,"choices":[{"label":string,"listing_id":string}]}|null},
  "items":[{"name":string,"availability":"always"|"sometimes"|"seen"|"stopped"|"announced","doubt":boolean,"doubt_words":string|null}],
  "changes":[{"field":string,"value":string|boolean|number|string[]|{"name":string,"who":string|null,"phones":string[],"email":string|null,"web":string|null,"note":string|null,"from":string|null}[]|null,"days":string[]|"all"|null,"open":string|null,"close":string|null,"closed":boolean,"when":"every_week"|"one_day"|"unclear"|null}],
@@ -369,6 +374,11 @@ export function tidyMessageReading(raw: unknown, catalog: Catalog, source: Messa
         })
       : []
     const askOf = (listingId: string | null): AskSender | null => (!listingId && choices.length > 1 ? { question: str(askRaw?.question, 200) ?? 'Which one?', choices } : null)
+    if (p.kind === 'remove') {
+      const listingId = listingOf(store)
+      proposals.push({ kind: 'remove', listingId, asWritten: str(store.as_written, 120) ?? '', ask: askOf(listingId), note, ...quoted(p.quote) })
+      continue
+    }
     if (p.kind === 'menu') {
       const listingId = listingOf(store)
       const ask = askOf(listingId)

@@ -66,6 +66,8 @@ import {
   PinIcon,
   PlusIcon,
   ShareIcon,
+  CalendarIcon,
+  HomeIcon,
 } from '@/components/icons'
 import Chip from './Chip'
 import ListingMapTile from './ListingMapTile'
@@ -91,6 +93,11 @@ import { TappedMinyanBox } from './TappedMinyan'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { dialable } from '@/lib/eruv'
+import { readHost, readWhen, whenDayText, whenTimeText, type Host } from '@/lib/whenField'
+import Link from 'next/link'
+import { routes } from '@/lib/routes'
+import { dayInTimezone } from '@/lib/isoDay'
+import { useEventLinks } from '@/lib/eventLinksContext'
 
 // ── An opened listing: the seven parts (see lib/listingView.ts) ─────────────
 // The phone's sheet, the map's panel, the desktop column and a listing's own
@@ -674,21 +681,45 @@ export default function ListingView({ item, category, color, place = null, upvot
     ...(quietBadges.length > 0 || (caveat?.title && !caveatFirst) ? ['facts'] : []),
     ...otherTags.map((f) => `field:${f.key}`),
   ])
+  // An event's day and its host, first in the box (board N3): what it is
+  // is when it is.
+  const whenFields = category.detailFields.filter((f) => f.type === 'when' && f.renderAs !== 'hidden' && readWhen(item[f.key]))
+  const hostFields = category.detailFields.filter((f) => f.type === 'host' && f.renderAs !== 'hidden' && readHost(item[f.key]))
   // Its foot: Google's date when the sync keeps it; otherwise, where it
   // shows a way to reach the place (an address, phone, website, email or
   // its hours), the box's own "Confirmed Sep 29 · Edit", "Still right?"
   // once old (the user, Oct 15: what someone typed is dated the way every
   // other box is), under the box's own key (migration 082).
-  const contactDated = !googleLead && (showAddress || showPhone || !!websiteName || contactExtra.length > 0 || otherHours.length > 0)
+  // An event's day and host are dated there too (Dec 6): what a calendar
+  // gave, once approved, says whose it was.
+  const contactDated = !googleLead && (showAddress || showPhone || !!websiteName || contactExtra.length > 0 || otherHours.length > 0 || whenFields.length > 0 || hostFields.length > 0)
   const detailsFoot = googleLead ? (
     <span data-testid="listing-google">{googleLead}.</span>
   ) : contactDated ? (
     <FreshnessFooter resourceId={item.id} {...boxDate(item, CONTACT_SECTION)} section={CONTACT_SECTION} onEdit={editDetails} />
   ) : undefined
-  const details = ((caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
+  // A place that hosts events: "Events here", to the events page narrowed
+  // to it (eventLinks.ts).
+  const hosting = useEventLinks().hosting[item.id] ?? null
+  const details = (whenFields.length > 0 || hostFields.length > 0 || hosting !== null || (caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
     <Card testId="listing-details" footer={detailsFoot} onEdit={contactDated ? undefined : editDetails}>
     {showMapTile && <ListingMapTile item={item} category={category} community={community.slug} />}
     <div className="divide-y divide-slate-100">
+      {whenFields.map((f) => {
+        const w = readWhen(item[f.key])!
+        return (
+          <Row key={f.key} icon={<CalendarIcon className="h-[17px] w-[17px]" />}>
+            <span data-testid="listing-when">
+              <b className="font-bold text-slate-900">{whenDayText(w.date)}</b>
+              {whenTimeText(w) && <span className="text-slate-600"> · {whenTimeText(w)}</span>}
+            </span>
+          </Row>
+        )
+      })}
+      {hostFields.map((f) => (
+        <HostRow key={f.key} host={readHost(item[f.key])!} community={community.slug} />
+      ))}
+      {hosting && <EventsHereRow hostId={item.id} page={hosting.page} dates={hosting.dates} community={community.slug} />}
       {caveat?.title && !caveatFirst && (
         <Row>
           <span className="block text-[0.8125rem] font-semibold text-caution">{caveatTitle(category.detailFields)}</span>
@@ -1160,6 +1191,46 @@ function ShareButton({ path, name, pill = false }: { path: string; name: string;
 /** A phone field as written when it spells something ("215-EIRUV-11", an
  *  eruv's hotline): formatted, it lost its letters. */
 const phoneAsWritten = (v: string) => (/[a-z]/i.test(v) ? v.trim() : formatPhone(v))
+
+/** "Hosted by Kesher Israel" (board N3), the name a link to its listing
+ *  where the guide still has it (eventLinks). */
+function HostRow({ host, community }: { host: Host; community: string }) {
+  const at = useEventLinks().hosts[host.id]
+  const name = <b className="font-bold text-slate-900">{host.name}</b>
+  return (
+    <Row icon={<HomeIcon className="h-[17px] w-[17px]" />}>
+      <span data-testid="listing-host">
+        <span className="text-slate-600">Hosted by </span>
+        {at ? (
+          <Link href={routes.listing(community, at.page, at.listing)} className="tap-44 inline-block hover:underline" data-testid="listing-host-link">
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
+      </span>
+    </Row>
+  )
+}
+
+/** "Events here · 2 coming up" (board N4), on a place that hosts events:
+ *  the events page narrowed to it. Counted by the community's day once the
+ *  page knows it; gone when none is to come. */
+function EventsHereRow({ hostId, page, dates, community }: { hostId: string; page: string; dates: string[]; community: string }) {
+  const clock = useNow()
+  const timezone = useCommunityTimezone()
+  const today = clock === null ? null : dayInTimezone(timezone, clock)
+  const coming = today === null ? null : dates.filter((d) => d >= today).length
+  if (coming === 0) return null
+  return (
+    <Row icon={<CalendarIcon className="h-[17px] w-[17px]" />}>
+      <Link href={`${routes.slug(community, page)}?host=${encodeURIComponent(hostId)}`} className="tap-44 inline-block hover:underline" data-testid="listing-events">
+        <b className="font-bold text-slate-900">Events here</b>
+        {coming !== null && <span className="text-slate-600"> · {coming} coming up</span>}
+      </Link>
+    </Row>
+  )
+}
 
 function Row({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (

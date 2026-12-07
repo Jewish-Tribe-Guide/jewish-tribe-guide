@@ -44,7 +44,6 @@ const rawRow = {
   mission: 'Mission',
   logo_url: 'https://example.com/logo.png',
   feedback_enabled: true,
-  feedback_button_label: 'Feedback',
   feedback_heading: 'Tell us',
   feedback_success_message: 'Thanks!',
   mobile_tabs: [{ id: 'home', label: 'Home', target: '/' }],

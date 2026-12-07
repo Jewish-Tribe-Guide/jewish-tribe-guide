@@ -5,6 +5,7 @@ import {
   audienceGroups,
   audienceStatus,
   boxKeysHolding,
+  boxesGiven,
   compactWeek,
   confirmedByFor,
   confirmPlace,
@@ -473,6 +474,58 @@ describe('boxKeysHolding', () => {
     expect(boxKeysHolding(item, hospital, ['packages'])).toEqual(['pantry'])
     expect(boxKeysHolding(item, hospital, ['liaisons', 'transportation'])).toEqual(['liaisons', 'transportation'])
     expect(boxKeysHolding(item, hospital, [])).toEqual([])
+  })
+})
+
+// Dec 6: an approved event from BZBI's calendar said "Not confirmed yet".
+// An approval dates the boxes holding what the source gave, worked out from
+// the page's fields, so no watch has to name its box.
+describe('boxesGiven', () => {
+  const events = makeCategory({
+    id: 'events',
+    hasAddress: true,
+    detailFields: [
+      { key: 'when', label: 'When', type: 'when' },
+      { key: 'host', label: 'Hosted by', type: 'host' },
+      { key: 'd', label: 'About', type: 'textarea' },
+    ],
+  })
+  const event = makeListing({ category: 'events', address: '1 Main St' })
+
+  it('an event’s day, host and address are in its Contact box', () => {
+    expect(boxesGiven(event, events, ['when', 'host', 'address'])).toEqual(['contact'])
+    expect(boxesGiven(event, events, ['when'])).toEqual(['contact'])
+  })
+
+  it('its About is in no dated box', () => {
+    expect(boxesGiven(event, events, ['d'])).toEqual([])
+  })
+
+  it('a field for one audience dates that audience’s section', () => {
+    const mikvah = makeCategory({
+      id: 'mikvah',
+      detailFields: [
+        { key: 'women', label: 'Women', type: 'boolean' },
+        { key: 'womenHours', label: 'Hours', type: 'hours', audienceKey: 'women' },
+        { key: 'phoneLine', label: 'Line', type: 'tel' },
+      ],
+    })
+    expect(boxesGiven(makeListing({ category: 'mikvah', women: true }), mikvah, ['womenHours', 'phoneLine'])).toEqual(['women', 'contact'])
+  })
+
+  it('a field in an admin’s box dates that box, and nothing else', () => {
+    const hospital = makeCategory({
+      id: 'hospital',
+      detailFields: [{ key: 'pantry', label: 'Pantry', type: 'contacts' }, { key: 'note', label: 'Note', type: 'text' }],
+      listingParts: { boxes: [{ title: 'Kosher food', fields: ['pantry', 'note'] }] },
+    })
+    const item = makeListing({ category: 'hospital', pantry: [{ name: 'x', phones: ['+1 215-555-0100'] }], note: 'y' })
+    expect(boxesGiven(item, hospital, ['note'])).toEqual(['pantry'])
+  })
+
+  it('a shul’s times are left to the watch that names its part', () => {
+    const shul = makeCategory({ id: 'shul', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
+    expect(boxesGiven(makeListing({ category: 'shul' }), shul, ['minyanim'])).toEqual([])
   })
 })
 

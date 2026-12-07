@@ -14,6 +14,7 @@ import { MENU_LINK_KEY, MENU_LINK_LABEL } from './menuLink'
 import { readSchedules, schedulesKey } from './schedules'
 import { editWeek, isNoMinyan, weekDates, weekDiffers, weekPostFor, weekRowsFor, type EditWeek } from './thisWeekEdit'
 import { readEruvStatus, readMapLine } from './eruvFieldTypes'
+import { readHost, readWhen, whenText } from './whenField'
 
 // ── The whole-listing editor's rows (agreed Oct 11, canvas page "editor") ───
 // "Suggest an edit" is the listing's own boxes, in the listing's order, one
@@ -76,6 +77,8 @@ const IS_A_LIST: Record<FieldType, boolean> = {
   contacts: true,
   eruvStatus: false,
   mapLine: false,
+  when: false,
+  host: false,
 }
 
 /** A row opens where it is, inside its own card, unless it holds a list
@@ -323,6 +326,8 @@ function blank(f: CategoryField, v: unknown): boolean {
   if (f.type === 'contacts') return readContacts(v).length === 0
   if (f.type === 'hours') return !hasAnyHours(v) && !(typeof v === 'string' && v.trim())
   if (f.type === 'minyanim') return !isMinyanim(v) || v.length === 0
+  if (f.type === 'when') return !readWhen(v)
+  if (f.type === 'host') return !readHost(v)
   return String(v ?? '').trim() === ''
 }
 
@@ -401,6 +406,8 @@ export function rowSummary(row: EditorRow, values: EditorValues, timeText: (m: M
     else if (f.type === 'hours') parts.push(typeof v === 'string' ? v : formatHoursSummary(v).replace(/:00/g, ''))
     else if (f.type === 'contacts') parts.push(readContacts(v).map((c) => c.name).join(', '))
     else if (f.type === 'tags') parts.push(selectValues(v).join(', '))
+    else if (f.type === 'when') parts.push(whenText(v))
+    else if (f.type === 'host') parts.push(readHost(v)!.name)
     // Where an eruv's status and map are read from, by site.
     else if (f.type === 'eruvStatus') {
       const st = readEruvStatus(v)

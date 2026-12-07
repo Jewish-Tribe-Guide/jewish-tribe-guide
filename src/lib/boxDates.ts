@@ -96,15 +96,21 @@ export const hasAnyDate = (item: DirectoryResource): boolean => confirmedAnywher
  *  off its website dated only the whole listing, and a date a source gave
  *  the whole listing is no box's (personConfirmedAt), so its Contact box
  *  still said "Not confirmed yet". A mikvah's section or the contact box
- *  (`section`), a shul's part of its times (`part`). */
+ *  (`section`), a shul's part of its times (`part`), and every box holding
+ *  what it gave (`boxes`, boxesGiven: an event's Contact box, Dec 6). */
 export function withSourceBoxDated(
   details: Record<string, unknown>,
   source: { named?: string; part?: { part: string }; section?: { section: string } },
   now: string,
+  boxes: readonly string[] = [],
 ): Record<string, unknown> {
-  const key = source.section?.section ?? source.part?.part
-  if (!source.named || !key) return details
-  const dates = (details.sectionConfirmed as Record<string, string> | undefined) ?? {}
-  const from = (details.sectionFrom as Record<string, ConfirmedFrom> | undefined) ?? {}
-  return { ...details, sectionConfirmed: { ...dates, [key]: now }, sectionFrom: { ...from, [key]: { from: source.named, at: now } } }
+  const keys = [...new Set([source.section?.section ?? source.part?.part, ...boxes].filter((k): k is string => !!k))]
+  if (!source.named || keys.length === 0) return details
+  const dates = { ...((details.sectionConfirmed as Record<string, string> | undefined) ?? {}) }
+  const from = { ...((details.sectionFrom as Record<string, ConfirmedFrom> | undefined) ?? {}) }
+  for (const key of keys) {
+    dates[key] = now
+    from[key] = { from: source.named, at: now }
+  }
+  return { ...details, sectionConfirmed: dates, sectionFrom: from }
 }

@@ -2,6 +2,7 @@ import type { DirectoryResource } from '@/types'
 import { selectValues, type CategoryConfig } from './categories'
 import { businessClosure, hoursOpenNow } from './hours'
 import { milesText } from './geo'
+import { dayHeading, readWhen, whenFieldOf } from './whenField'
 
 // ── A category page's list, in groups ────────────────────────────────────────
 // Each category can split its list one way, chosen in the admin's category
@@ -103,7 +104,28 @@ export function groupListings<T extends DirectoryResource>(
   items: readonly T[],
   category: CategoryConfig,
   now: Date | null,
+  /** The community's day ("2026-12-05"), once the page knows it. */
+  today: string | null = null,
 ): Grouping<T> | null {
+  // A page of dated things (a When field) goes by day, soonest first:
+  // "Today · Dec 5", "Tomorrow · Dec 6"… Its own grouping, whatever the
+  // admin chose, and only once the day is known, as Open now waits.
+  const whenKey = whenFieldOf(category)
+  if (whenKey) {
+    if (!today) return null
+    const days = new Map<string, T[]>()
+    const undated: T[] = []
+    for (const item of items) {
+      const w = readWhen(item[whenKey])
+      if (!w) undated.push(item)
+      else days.set(w.date, [...(days.get(w.date) ?? []), item])
+    }
+    const groups: ListGroup<T>[] = [...days.keys()]
+      .sort()
+      .map((d) => ({ id: `d:${d}`, label: dayHeading(d, today), items: days.get(d)! }))
+    groups.push({ id: 'no-date', label: 'No date yet', items: undated })
+    return { closed: false, groups: nonEmpty(groups) }
+  }
   const groupBy = parseGroupBy(category.groupBy)
   if (!groupBy) return null
 

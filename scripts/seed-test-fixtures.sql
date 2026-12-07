@@ -26,3 +26,36 @@ select
   'philly',
   jsonb_build_object('philly', jsonb_build_object('google', jsonb_build_object('of', count(*), 'read', count(*), 'validated', jsonb_agg(id))))
 from (select id from resource where community_id = 'philly' and status = 'approved' order by id limit 3) r;
+
+-- An Events page (boards N1–N8): a When and a Hosted by field, so its
+-- listings are dated things, listed by day. The page every community has
+-- (src/lib/eventsPage.ts, migration 133), shown here so e2e can open it; on
+-- a real community it starts hidden. Two to come and one gone by, from
+-- today, two hosted by a shul in the seed: events.spec.ts's "Events here"
+-- and "Hosted by" links, and the page narrowed to one host.
+insert into category (id, community_id, label, plural_label, icon, description, fields, sort_order, kind, has_address, has_phone, active, capabilities)
+values (
+  'events', 'philly', 'Event', 'Events', 'calendar', '',
+  '[{"key":"when","type":"when","label":"When","renderAs":"row","required":true,"filterable":false,"showInHeader":true},
+    {"key":"host","type":"host","label":"Hosted by","renderAs":"row","filterable":false},
+    {"key":"d","type":"textarea","label":"About","renderAs":"row","filterable":false}]'::jsonb,
+  95, 'listing', true, false, true,
+  '{"add": true, "map": true, "edit": true, "report": true, "directorySearch": true}'::jsonb
+)
+on conflict (community_id, id) do update set active = true, icon = excluded.icon, fields = excluded.fields;
+
+insert into resource (community_id, category, name, anchor_id, address, status, details, state)
+select 'philly', 'events', v.name, 'all', v.address, 'approved',
+  jsonb_build_object(
+    'when', jsonb_build_object('date', to_char((now() at time zone 'America/New_York')::date + v.days, 'YYYY-MM-DD'), 'start', '19:30'),
+    'host', case when v.hosted then jsonb_build_object('id', h.id, 'name', h.name) end,
+    'd', 'A test event.'
+  ),
+  '{}'::jsonb
+from (values
+  ('Test Chanukah shiur', 2, true, '123 Old Lancaster Rd, Bala Cynwyd, PA 19004, USA'),
+  ('Test menorah lighting', 9, true, 'Rittenhouse Square, Philadelphia, PA 19103, USA'),
+  ('Test past lecture', -3, true, '123 Old Lancaster Rd, Bala Cynwyd, PA 19004, USA'),
+  ('Test community carnival', 5, false, 'Rittenhouse Square, Philadelphia, PA 19103, USA')
+) as v(name, days, hosted, address)
+cross join (select id, name from resource where community_id = 'philly' and name = 'Lower Merion Synagogue' and status = 'approved') h;

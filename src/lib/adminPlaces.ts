@@ -1,5 +1,6 @@
 import type { DirectoryResource } from '@/types'
 import { shortDay } from './todo'
+import { byWhen, comingUp, readHost, readWhen, whenDayText } from './whenField'
 
 // Places, the admin's every listing in one list (the admin redesign's step
 // 3, board 5): find one by name, narrow it by category, or by what's
@@ -18,7 +19,7 @@ export type AdminPlace = {
 }
 
 /** The Show menu: on the site, on the site with no address, archived. */
-export type PlaceShow = 'site' | 'no-address' | 'archived'
+export type PlaceShow = 'site' | 'past' | 'no-address' | 'archived'
 
 export const PLACE_SHOWS: { show: PlaceShow; label: string }[] = [
   { show: 'site', label: 'On the site' },
@@ -26,38 +27,69 @@ export const PLACE_SHOWS: { show: PlaceShow; label: string }[] = [
   { show: 'archived', label: 'Archived' },
 ]
 
+/** A page of dated things picked in the Category menu (a When field,
+ *  boards N1–N8): its When and Hosted by fields' keys, and the community's
+ *  day. Its Show menu is Coming up, Past, No address, Archived (board N7). */
+export type DatedPage = { whenKey: string; hostKeys: string[]; today: string }
+
+const DATED_SHOWS: { show: PlaceShow; label: string }[] = [
+  { show: 'site', label: 'Coming up' },
+  { show: 'past', label: 'Past' },
+  { show: 'no-address', label: 'No address' },
+  { show: 'archived', label: 'Archived' },
+]
+
+/** The Show menu, for a page of dated things or not. */
+export const placeShows = (dated: DatedPage | null) => (dated ? DATED_SHOWS : PLACE_SHOWS)
+
 export function isPlaceShow(v: unknown): v is PlaceShow {
-  return PLACE_SHOWS.some((s) => s.show === v)
+  return DATED_SHOWS.some((s) => s.show === v)
 }
 
-function shows(p: AdminPlace, show: PlaceShow): boolean {
+function shows(p: AdminPlace, show: PlaceShow, dated: DatedPage | null): boolean {
   if (show === 'archived') return p.status === 'archived'
   if (p.status === 'archived') return false
-  return show === 'site' || !p.hasAddress
+  if (show === 'no-address') return !p.hasAddress
+  // On the site is what's still to come on a page of dated things, and
+  // Past the rest; elsewhere there is no Past.
+  if (!dated) return show === 'site'
+  return comingUp(p.listing[dated.whenKey], dated.today) === (show === 'site')
 }
 
-export function placeCounts(places: AdminPlace[], category?: string): Record<PlaceShow, number> {
+export function placeCounts(places: AdminPlace[], category?: string, dated: DatedPage | null = null): Record<PlaceShow, number> {
   const inCategory = category ? places.filter((p) => p.category === category) : places
-  return {
-    site: inCategory.filter((p) => shows(p, 'site')).length,
-    'no-address': inCategory.filter((p) => shows(p, 'no-address')).length,
-    archived: inCategory.filter((p) => shows(p, 'archived')).length,
-  }
+  const count = (show: PlaceShow) => inCategory.filter((p) => shows(p, show, dated)).length
+  return { site: count('site'), past: count('past'), 'no-address': count('no-address'), archived: count('archived') }
 }
 
 /** The places a pill, a category and the name box leave, by name. The name
  *  box matches any part of the name, ignoring case and accents. */
-export function filterPlaces(places: AdminPlace[], { show, category, query }: { show: PlaceShow; category?: string; query?: string }): AdminPlace[] {
+export function filterPlaces(
+  places: AdminPlace[],
+  { show, category, query, dated = null }: { show: PlaceShow; category?: string; query?: string; dated?: DatedPage | null },
+): AdminPlace[] {
   const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const q = fold(query?.trim() ?? '')
-  return places
-    .filter((p) => shows(p, show) && (!category || p.category === category) && (!q || fold(p.name).includes(q)))
+  const out = places
+    .filter((p) => shows(p, show, dated) && (!category || p.category === category) && (!q || fold(p.name).includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name))
+  // Dated things by day: soonest first, and Past latest first.
+  if (dated) out.sort((a, b) => byWhen(a.listing[dated.whenKey], b.listing[dated.whenKey]) * (show === 'past' ? -1 : 1))
+  return out
 }
 
 /** The line under a place's name, only when there's something to say:
  *  "No address", "Archived Oct 3". */
-export function placeLine(p: AdminPlace, sameName = false): string {
+export function placeLine(p: AdminPlace, sameName = false, dated: DatedPage | null = null): string {
+  // A dated thing says its day, where, and who's putting it on (board
+  // N7): "Sun, Dec 6 · Rittenhouse Square · Hosted by Chabad".
+  if (dated && p.status !== 'archived') {
+    const when = readWhen(p.listing[dated.whenKey])
+    const host = dated.hostKeys.map((k) => readHost(p.listing[k])).find(Boolean)
+    return [when ? whenDayText(when.date) : 'No date', p.hasAddress ? streetOf(p.listing.address) : 'No address', host ? `Hosted by ${host.name}` : '']
+      .filter(Boolean)
+      .join(' · ')
+  }
   // A place another has the name of says its street, so the two aren't
   // the same row twice (ACME ×2, GIANT ×3; Nov 18 review).
   const street = sameName && p.hasAddress ? streetOf(p.listing.address) : ''

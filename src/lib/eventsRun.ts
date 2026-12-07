@@ -1,0 +1,193 @@
+// One run of an events source (eventsWatch.ts has the rules): read its
+// calendar or events page, and file what's new, what moved and what left it
+// to To do. Changes no listing: a person approves every event. Server-only.
+//
+// Run nightly by /api/cron/watches with the other watches, on demand by the
+// Events job page's Read now, and read once without filing by its Add a
+// source (previewEventsSource).
+
+import { getAdminClient } from '@/lib/supabase/admin'
+import { listCategoriesUncached } from '@/lib/categoryStore'
+import { resolveCommunity } from '@/lib/communityStore'
+import { listResourcesForAdmin } from '@/lib/resourceStore'
+import { readAll } from '@/lib/readAll'
+import { replacePendingSuggestion, submitListingCreate, submitListingDelete, submitListingUpdate } from '@/lib/submissionStore'
+import { contactKeysOf } from '@/lib/eruvFieldTypes'
+import { fetchPublic } from '@/lib/menuReader'
+import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
+import { MAX_FEED_BYTES, calendarFeeds, icsEntries, isIcs, type CalendarEntry } from '@/lib/calendarFeed'
+import { addDays, dayInTimezone } from '@/lib/isoDay'
+import { hostFieldsOf, readWhen, whenFieldOf, type When } from '@/lib/whenField'
+import { listCheck, type WatchOutcome } from '@/lib/watches'
+import type { CategoryConfig } from '@/lib/categories'
+import type { ResourceSubmission } from '@/types'
+import {
+  EVENTS_AHEAD_DAYS,
+  eventsToKeep,
+  hostOf,
+  pageEvents,
+  pageTitle,
+  planEvents,
+  readEventFiled,
+  type EarlierEvent,
+  type EventFiled,
+  type EventsKind,
+} from '@/lib/eventsWatch'
+
+/** Days back a calendar is read, so a weekly thing is told by its last
+ *  week too. */
+const READ_BACK_DAYS = 14
+
+export type SourceRead = { ok: true; title: string; kind: EventsKind | null; entries: CalendarEntry[] } | { ok: false; error: string }
+
+/** A source's page and its events, read by code. */
+export async function readEventsSource(url: string, { timezone, today, fetchImpl }: { timezone: string; today: string; fetchImpl?: typeof fetch }): Promise<SourceRead> {
+  const page = await fetchPublic(url, { fetchImpl, headers: WATCH_FETCH_HEADERS, maxBytes: MAX_FEED_BYTES })
+  if (!page) return { ok: false, error: 'Couldn’t open this page' }
+  if (page.type !== 'html') return { ok: false, error: 'This is a file, not a page of events' }
+  const [from, to] = [addDays(today, -READ_BACK_DAYS), addDays(today, EVENTS_AHEAD_DAYS)]
+  // The address may be the feed itself.
+  if (isIcs(page.body)) {
+    const name = /^X-WR-CALNAME:(.+)$/m.exec(page.body)?.[1]?.trim()
+    return { ok: true, title: name || pageTitle('', page.url), kind: 'calendar', entries: icsEntries(page.body, timezone, from, to) }
+  }
+  const title = pageTitle(page.body, page.url)
+  // A feed the page links to or embeds, ahead of what's in its scripts.
+  for (const feed of calendarFeeds(page.body, page.url).slice(0, 2)) {
+    const got = await fetchPublic(feed, { fetchImpl, headers: WATCH_FETCH_HEADERS, maxBytes: MAX_FEED_BYTES })
+    if (got?.type === 'html' && isIcs(got.body)) return { ok: true, title, kind: 'calendar', entries: icsEntries(got.body, timezone, from, to) }
+  }
+  const own = pageEvents(page.body, timezone)
+  return { ok: true, title, kind: own?.kind ?? null, entries: own?.entries ?? [] }
+}
+
+/** Add a source's look at a page before it's added (V2e, V2f): its name,
+ *  what kind of page it is, and how many events it would send to To do. */
+export async function previewEventsSource(community: string, url: string, fetchImpl?: typeof fetch, now = Date.now()) {
+  const { timezone } = await resolveCommunity(community)
+  const today = dayInTimezone(timezone, now)
+  const read = await readEventsSource(url, { timezone, today, fetchImpl })
+  if (!read.ok) return read
+  return { ok: true as const, title: read.title, kind: read.kind, found: eventsToKeep(read.entries, today).length }
+}
+
+/** The page events go on: the first one on the site with a When field. The
+ *  watch runs only while there is one (the user, Dec 6). */
+export const eventsPageOf = (categories: readonly CategoryConfig[]) => categories.find((c) => c.active !== false && whenFieldOf(c)) ?? null
+
+/** How a suggestion says where it came from: "BZBI's calendar". */
+export const sourceFrom = (label: string, kind: EventsKind | null) => `${label}’s ${kind === 'events page' ? 'events page' : 'calendar'}`
+
+export async function runEventsSource(
+  community: string,
+  { url, label }: { url: string; label: string },
+  { now = Date.now(), fetchImpl }: { now?: number; fetchImpl?: typeof fetch } = {},
+): Promise<WatchOutcome> {
+  const categories = await listCategoriesUncached(community)
+  const page = eventsPageOf(categories)
+  if (!page) return { ok: false, error: 'The Events page is off' }
+  const whenKey = whenFieldOf(page)!
+  const hostKey = hostFieldsOf(page)[0] ?? null
+
+  const { timezone } = await resolveCommunity(community)
+  const today = dayInTimezone(timezone, now)
+  const read = await readEventsSource(url, { timezone, today, fetchImpl })
+  if (!read.ok) return { ok: false, error: read.error }
+
+  const resources = await listResourcesForAdmin(community)
+  const websiteKey = new Map(categories.map((c) => [c.id, contactKeysOf(c.detailFields).website]))
+  const places = resources
+    .filter((r) => r.status === 'approved' && r.category !== page.id && websiteKey.get(r.category))
+    .map((r) => ({ id: r.id, name: r.name, address: r.address, website: (r.details?.[websiteKey.get(r.category)!] as string | undefined) ?? null }))
+  const host = hostOf(url, places)
+  const onPageRows = resources.filter((r) => r.category === page.id && r.status === 'approved')
+  const onPage = onPageRows.map((r) => ({ id: r.id, name: r.name, when: readWhen(r.details?.[whenKey]) }))
+
+  const supabase = getAdminClient()
+  const [earlierRead, pendingRead] = await Promise.all([
+    readAll((from, to) => supabase
+      .from('submission')
+      .select('id,operation,status,target_id,payload')
+      .eq('community_id', community)
+      .eq('payload->event->>source', url)
+      .order('id')
+      .range(from, to)),
+    readAll((from, to) => supabase
+      .from('submission')
+      .select('payload')
+      .eq('community_id', community)
+      .eq('status', 'pending')
+      .eq('operation', 'create')
+      .eq('target_type', 'listing')
+      .eq('payload->>category', page.id)
+      .order('id')
+      .range(from, to)),
+  ])
+  if (earlierRead.error) return { ok: false, error: `Couldn’t read earlier suggestions: ${earlierRead.error.message}` }
+  if (pendingRead.error) return { ok: false, error: `Couldn’t read the queue: ${pendingRead.error.message}` }
+  const earlier: EarlierEvent[] = (earlierRead.data as { id: string; operation: EarlierEvent['operation']; status: string; target_id: string | null; payload: Record<string, unknown> }[]).flatMap((r) => {
+    const event = readEventFiled(r.payload?.event)
+    return event ? [{ id: r.id, operation: r.operation, status: r.status, targetId: r.target_id, event }] : []
+  })
+  const pending = (pendingRead.data as { payload: Record<string, unknown> }[])
+    .filter((r) => !readEventFiled(r.payload?.event))
+    .map((r) => ({ name: String(r.payload?.name ?? ''), when: readWhen((r.payload?.details as Record<string, unknown> | undefined)?.[whenKey]) }))
+
+  const plan = planEvents({ entries: read.entries, today, earlier, onPage, pending })
+
+  const by = { name: label }
+  const source = { readBy: 'automatic', from: sourceFrom(label, read.kind), named: label, note: `From their ${read.kind === 'events page' ? 'events page' : 'calendar'}: ${url}` }
+  const filedAs = (entry: CalendarEntry, when: When): EventFiled => ({ source: url, title: entry.title, when })
+  const detailsOf = (when: When) => ({ [whenKey]: when, ...(host && hostKey ? { [hostKey]: { id: host.id, name: host.name } } : {}) })
+  const newEvent = (entry: CalendarEntry, when: When, alreadyListed: { id: string; name: string; date: string } | null) =>
+    ({
+      category: page.id,
+      name: entry.title,
+      anchorId: 'community',
+      distance: null,
+      // A calendar gives no address; its host's is the likeliest (Dec 6).
+      address: host?.address ?? '',
+      phone: '',
+      details: detailsOf(when),
+      submittedBy: by,
+      source,
+      event: filedAs(entry, when),
+      ...(alreadyListed ? { alreadyListed } : {}),
+    }) as ResourceSubmission
+
+  let filed = 0
+  for (const c of plan.create) {
+    await submitListingCreate(community, newEvent(c.entry, c.when, c.alreadyListed), source.note)
+    filed++
+  }
+  for (const r of plan.replace) {
+    if (await replacePendingSuggestion(community, r.id, newEvent(r.entry, r.when, null), source.note)) filed++
+  }
+  for (const m of plan.moved) {
+    const row = onPageRows.find((r) => r.id === m.event.id)!
+    await submitListingUpdate(
+      community,
+      row.id,
+      {
+        category: row.category,
+        name: row.name,
+        anchorId: row.anchor_id,
+        distance: row.distance,
+        address: row.address ?? '',
+        phone: row.phone ?? '',
+        details: { ...row.details, [whenKey]: m.when },
+        source,
+        event: { source: url, title: m.event.title, when: m.when },
+      } as ResourceSubmission,
+      source.note,
+      by,
+    )
+    filed++
+  }
+  for (const g of plan.gone) {
+    await submitListingDelete(community, g.id, 'No longer on their calendar', by, { source, event: { source: url, title: g.title, when: g.when } })
+    filed++
+  }
+
+  return { ok: true, filed, check: { ...listCheck({ entries: plan.read, matching: plan.matching, findings: plan.differences.length, filed, differences: plan.differences }), from: read.kind === 'calendar' ? 'calendar' : 'page' } }
+}

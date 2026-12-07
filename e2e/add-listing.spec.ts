@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { categoryAddButton, categoryWithDistances, defaultCommunity, ready } from './helpers'
+import { openAddAPlace, categoryWithDistances, defaultCommunity, ready } from './helpers'
 
-// Adding a place yourself (agreed Oct 5): "+" opens "Find the place"
-// (board R3b, Nov 27), then the listing's boxes as rows (Oct 11), in the box, with Back at each
-// step. The Google search itself can't run here (it needs a real Maps key
-// and bills per search), so this types a name and takes "Fill in ‘…’
-// yourself · not on Google", which reaches the same form (only once
-// something is typed, Nov 27). Sends nothing.
+// Adding a place yourself (tracker 115, S2): Tell us, then the box's Add a
+// place yourself, opens this page's "What's it called?", then the
+// listing's boxes as rows (Oct 11), with Back at each step. The Google
+// search itself can't run here (it needs a real Maps key and bills per
+// search), so this types a name and takes Next, which reaches the same
+// form. Sends nothing.
 test('Adding finds the place first, then asks the category’s questions, with Back', async ({ page, request }) => {
   const community = await defaultCommunity(page)
   // Has an address, so it starts with the search.
@@ -14,17 +14,15 @@ test('Adding finds the place first, then asks the category’s questions, with B
 
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
-  await categoryAddButton(page).click()
-
-  const find = page.getByRole('dialog', { name: 'Add or update' })
-  const search = find.getByPlaceholder('Search by name or address…')
-  await expect(search).toBeVisible()
-  await expect(find.getByRole('button', { name: /not on Google/ })).toHaveCount(0)
-  await search.fill('Kosher Corner')
-  await find.getByRole('button', { name: /^Fill in “Kosher Corner” yourself/ }).click()
+  await openAddAPlace(page)
 
   // Opened from this category's page, it's added there without asking.
   const add = page.getByRole('dialog', { name: `Add to ${category.pluralLabel}` })
+  const search = add.getByPlaceholder('Search by name or address…')
+  await expect(search).toBeVisible()
+  await search.fill('Kosher Corner')
+  await add.getByRole('button', { name: 'Next', exact: true }).click()
+
   // The listing's boxes as rows (Oct 11), starting with the name typed.
   await expect(add.getByTestId('editor-row-name')).toContainText('Kosher Corner')
   // The name opens where it is (Oct 11, "editorlook"); the header keeps
@@ -36,9 +34,11 @@ test('Adding finds the place first, then asks the category’s questions, with B
   await expect(add.getByTestId('editor-open-name')).toHaveCount(0)
   await expect(add.getByTestId('editor-list')).toBeVisible()
 
-  // Back is the header's chevron, before the title.
+  // Back is the header's chevron, before the title: to the search, then
+  // the box, which has nothing before it.
   await add.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Add or update' })).toBeVisible()
-  // Add's first screen: nothing before it to go back to.
+  await expect(search).toHaveValue('Kosher Corner')
+  await add.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Tell us' })).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true })).toHaveCount(0)
 })

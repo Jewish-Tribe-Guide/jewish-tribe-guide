@@ -32,6 +32,7 @@ import PhotoHeader from '@/components/PhotoHeader'
 import { useSetTabHeader } from '@/lib/headerVisibility'
 import { useTabLabel } from '@/lib/useTabLabel'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
+import { openSiteAdd } from '@/lib/addHere'
 import { useYourUpdates } from '@/lib/useYourUpdates'
 import type { UpdateStatus, YourUpdate } from '@/lib/yourUpdates'
 
@@ -111,7 +112,7 @@ export default function YouScreen() {
   const lines = asked ? home.linesFor(q, asked.result, asked.answer) : []
   const goTo = (line: SearchLine) => {
     if (line.href) router.push(line.href)
-    else if (line.kind === 'add') document.dispatchEvent(new CustomEvent('jpc:open-add'))
+    else if (line.kind === 'add') openSiteAdd()
   }
   const hasSaves = !!places && (places.length > 0 || searches.length > 0)
   // A tap or click away, or Escape, closes the results with the words left

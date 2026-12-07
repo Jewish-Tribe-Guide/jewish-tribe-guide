@@ -11,6 +11,7 @@ import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
 import { useSayWhy } from './useSayWhy'
 import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
+import { alreadyListedLine, alreadyListedOf, eventSubline } from '@/lib/eventsTodo'
 
 // A new place on To do (board L3NewPlace): the listing as it would go in,
 // in the site's own editor, a row for each thing it has and "Not on the
@@ -107,11 +108,14 @@ export default function TodoNewPlace({
     { label: 'Leave it', busy: busy && !edit.sending && 'Saving…', disabled: sending, onClick: () => sayWhy.onNo() },
   ]
   const sayWhy = useSayWhy({ submission: s, whole: true, label: 'Leave it', busy: busy && 'Saving…', refuse: (reason) => onModerate(s.id, 'rejected', reason) })
+  // An event the events watch found on the same day as one listed (V3d).
+  const alreadyListed = alreadyListedOf(s)
+  const [different, setDifferent] = useState(false)
 
   return (
     <PlaceFrame
       name={name}
-      subline={placeSubline(`New place · ${s.categoryLabel ?? category.label}`, null)}
+      subline={placeSubline(eventSubline(s, category) ?? `New place · ${s.categoryLabel ?? category.label}`, null)}
       position={position}
       onBack={inStep ? step!.back : undefined}
       switches={inStep ? null : switches}
@@ -126,6 +130,21 @@ export default function TodoNewPlace({
       error={error}
       foot={!inStep && (sayWhy.foot ?? <PlaceButtons buttons={buttons} />)}
     >
+      {alreadyListed && !different && !inStep && (
+        <div className="flex flex-col gap-2.5 rounded-[10px] border border-amber-300 bg-amber-50 px-4 py-3" data-testid="already-listed">
+          <p className="m-0 text-[0.9375rem] text-slate-900">
+            <strong>Already listed?</strong> {alreadyListedLine(alreadyListed)}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={sending} onClick={() => onModerate(s.id, 'rejected', 'Already listed')} className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-4 text-[0.9375rem] font-semibold text-slate-900 disabled:opacity-60">
+              Same event
+            </button>
+            <button type="button" disabled={sending} onClick={() => setDifferent(true)} className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-4 text-[0.9375rem] font-semibold text-slate-900 disabled:opacity-60">
+              It’s a different one
+            </button>
+          </div>
+        </div>
+      )}
       <ListingEditor
         key={s.id}
         category={category}

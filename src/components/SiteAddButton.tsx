@@ -4,21 +4,22 @@ import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { AddButton } from '@/components/AddButton'
-import { OPEN_ADD } from '@/lib/addHere'
+import { OPEN_ADD, type OpenAddDetail } from '@/lib/addHere'
 import { useCategories } from '@/lib/useCategories'
 import { useOptionalCommunitySlug, useContributions } from '@/lib/communityContext'
 
-// A phone's "+" on every screen but the Map (decided Oct 5, reversing the
-// earlier "no general Add"). Opens Add or update (Nov 27, boards R3b, V1b).
-// A category page has its own "+", opening the same; a listing has Edit
-// listing. On a computer the "+" is the header's (HeaderAddButton, board
-// D1b), on every screen with the header, the Map included: it opens this
-// box wherever the screen has no Add of its own (src/lib/addHere.ts).
+// A phone's "Tell us" on every screen but the Map (tracker 115, board P1).
+// Opens the Tell us box. A category page has its own, opening the same
+// box with its category known. On a computer it's the header's
+// (HeaderAddButton, board D1), on every screen with the header, the Map
+// included: it opens this box wherever the screen has no box of its own
+// (src/lib/addHere.ts). Every Add on the site opens this box on "Add a
+// place" instead (openSiteAdd).
 
 // Loaded on the first tap: nobody browsing pays for the box.
 const TellUsSheet = dynamic(() => import('@/components/TellUsSheet'), { loading: () => null })
 
-/** Screens without this "+": the Map, a category page or a listing (their
+/** Screens without this Tell us: the Map, a category page or a listing (their
  *  own, an eruv page's too), and the site's own pages (Feedback, About,
  *  Privacy). */
 export function showsSiteAdd(pathname: string, community: string, categoryIds: readonly string[]): boolean {
@@ -36,19 +37,23 @@ export default function SiteAddButton() {
   const community = useOptionalCommunitySlug()
   const categories = useCategories()
   const [open, setOpen] = useState(false)
-  // What it opens already searching for: a search that found nothing.
+  // Opened on "Add a place" (an Add), and what's already typed in
+  // "What's it called?": a search that found nothing.
+  const [add, setAdd] = useState(false)
   const [query, setQuery] = useState<string | undefined>(undefined)
   // Kept on the page once opened, so it slides and fades away when closed,
   // as a listing does, instead of vanishing in one frame (the user, Oct 27).
   const [mounted, setMounted] = useState(false)
   if (open && !mounted) setMounted(true)
-  // "How do I add a listing?" in the home search opens this same box
-  // (searchLands.ts), as tapping "+" would, and so does the computer's
-  // header button where the screen has no Add of its own, and the home
-  // search's nothing-found card, already searching (openSiteAdd).
+  // The computer's header button opens it on Tell us where the screen has
+  // no box of its own; "How do I add a listing?" in the home search
+  // (searchLands.ts) and its nothing-found card open it on "Add a place"
+  // (openSiteAdd).
   useEffect(() => {
     const onOpen = (e: Event) => {
-      setQuery((e as CustomEvent<{ query?: string } | undefined>).detail?.query)
+      const detail = (e as CustomEvent<OpenAddDetail>).detail
+      setAdd(!!detail?.add)
+      setQuery(detail?.query)
       setOpen(true)
     }
     document.addEventListener(OPEN_ADD, onOpen)
@@ -63,12 +68,13 @@ export default function SiteAddButton() {
         <AddButton
           phoneOnly
           onClick={() => {
+            setAdd(false)
             setQuery(undefined)
             setOpen(true)
           }}
         />
       )}
-      {mounted && <TellUsSheet isOpen={open} onClose={() => setOpen(false)} findFirst query={query} />}
+      {mounted && <TellUsSheet isOpen={open} onClose={() => setOpen(false)} add={add} query={query} />}
     </>
   )
 }

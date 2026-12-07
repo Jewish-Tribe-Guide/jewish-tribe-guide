@@ -106,11 +106,13 @@ test('a community made with the starter pack off starts hidden, with only the sc
   const publicRes = await request.get(`/${slug}`)
   expect(publicRes.status()).toBe(200)
 
-  // Nothing but Candle Lighting, on from the start: the map is the site's
-  // own screen, and an Eruv page is made as any page is (tracker 110, Nov 30).
-  const { data: categories } = await supabase.from('category').select('kind, active').eq('community_id', slug)
+  // Candle Lighting, on from the start, and the Events page every
+  // community has, hidden (eventsPage.ts, Dec 5): the map is the site's own
+  // screen, and an Eruv page is made as any page is (tracker 110, Nov 30).
+  const { data: categories } = await supabase.from('category').select('id, kind, active').eq('community_id', slug)
   expect((categories ?? []).filter((c) => c.active).map((c) => c.kind).sort()).toEqual(['zmanim'])
-  expect(categories).toHaveLength(1)
+  expect((categories ?? []).filter((c) => !c.active).map((c) => c.id)).toEqual(['events'])
+  expect(categories).toHaveLength(2)
 })
 
 test('the starter pack copies the default’s pack pages, home and tabs, with no places, photos or hechshers', async ({ page }) => {
@@ -120,8 +122,10 @@ test('the starter pack copies the default’s pack pages, home and tabs, with no
   await createThroughUI(page, { name: `E2E Pack ${slug}`, slug, starterPack: true })
 
   const supabase = getAdminClient()
-  const { data: categories } = await supabase.from('category').select('id, kind, card_image_url, fields').eq('community_id', slug)
-  expect((categories ?? []).map((c) => c.id).sort()).toEqual(['eruv-information', 'grocery', 'mikvah', 'restaurant', 'synagogue', 'zmanim'])
+  const { data: categories } = await supabase.from('category').select('id, kind, active, card_image_url, fields').eq('community_id', slug)
+  // The pack's pages, and the Events page every community has, hidden.
+  expect((categories ?? []).map((c) => c.id).sort()).toEqual(['eruv-information', 'events', 'grocery', 'mikvah', 'restaurant', 'synagogue', 'zmanim'])
+  expect((categories ?? []).find((c) => c.id === 'events')!.active).toBe(false)
   expect((categories ?? []).every((c) => c.card_image_url === null)).toBe(true)
   const food = (categories ?? []).find((c) => c.id === 'restaurant')!
   const hechsher = (food.fields as { key: string; options?: unknown[] }[]).find((f) => f.key === 'kosherCert')

@@ -121,15 +121,14 @@ test.describe('accessibility', () => {
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
 
-    // Add's first screen, Find the place, and the AI box one row on it
-    // (boards R3b and R4, Nov 27).
+    // The box (board P2), then this page's What's it called? (S2).
     await categoryAddButton(page).click()
-    const find = page.getByRole('dialog', { name: 'Add or update' })
-    await expect(find.getByRole('button', { name: /^Or tell us in your own words/ })).toBeVisible()
+    const box = page.getByRole('dialog', { name: 'Tell us' })
+    await expect(box.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
     await expectNoViolations(page)
 
-    await find.getByRole('button', { name: /^Or tell us in your own words/ }).click()
-    await expect(page.getByRole('dialog').getByRole('button', { name: 'Send', exact: true })).toBeVisible()
+    await box.getByRole('button', { name: 'Add a place yourself' }).click()
+    await expect(page.getByRole('dialog', { name: `Add to ${category.pluralLabel}` })).toBeVisible()
     await expectNoViolations(page)
   })
 

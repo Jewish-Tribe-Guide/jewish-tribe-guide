@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { PlusIcon } from '@/components/icons'
+import { MessageIcon } from '@/components/icons'
 import { useScrollShowHide } from '@/lib/headerVisibility'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
 
@@ -29,40 +29,38 @@ function useAtPageEnd(enabled: boolean): boolean {
   return atEnd
 }
 
-/** The floating "+", bottom right, on a phone: the site's own one and each
- *  category page's (Nov 27, board U1c). A round button in the community's
- *  blue with a white +, the colour of every Send, so it reads as the main
- *  thing you can do (Gmail's Compose, Google Maps' +); the words are the
- *  sheet's title, "Add or update", and the button's name. It was apricot,
- *  the one "you can add here" colour, from Oct 26 (boards N and O).
+/** The floating "Tell us", bottom right, on a phone: the site's own and
+ *  each category page's (tracker 115, board P1). A blue pill with a speech
+ *  bubble and its words, the colour of every Send, so it reads as the main
+ *  thing you can do. It opens the Tell us box: one box for a change, a new
+ *  place or anything else, and "Add a place yourself" under it. It was a
+ *  round "+" that opened "Add or update" until Dec 6.
  *
- *  A computer has no floating button: "+ Add or update" is in the header
- *  (HeaderAddButton, board D1b), so `phoneOnly` hides this one there. Admin's
- *  Places keeps it on a computer too, as a pill with its word, since the
- *  admin console has no site header.
+ *  A computer has no floating button: "Tell us" is in the header
+ *  (HeaderAddButton, board D1), so `phoneOnly` hides this one there.
  *
  *  On a phone it goes while you scroll down and comes back as you scroll
  *  up, with the header (useScrollShowHide), and at the end of the page,
  *  where nothing is under it. It sat over half a tile in the home's
  *  right-hand column, and a tap there opened Add (the user, Nov 24: "Hide
  *  while scrolling"). */
-export function AddButton({ onClick, label = 'Add or update', phoneOnly = false }: { onClick: () => void; label?: string; phoneOnly?: boolean }) {
+export function AddButton({ onClick, phoneOnly = false, overSheet = false }: { onClick: () => void; phoneOnly?: boolean; overSheet?: boolean }) {
   const phone = useMeasuredIsMobile() === true
   const shown = useScrollShowHide(phone)
   const atEnd = useAtPageEnd(phone)
-  const hidden = phone && !shown && !atEnd
+  // Over an open listing's sheet (board L2) it sits above the sheet, and
+  // stays put: the page under the sheet doesn't scroll.
+  const hidden = phone && !overSheet && !shown && !atEnd
   return (
     <button
       type="button"
       onClick={onClick}
-      // aria-label wins for the accessible name: the phone's button is the
-      // + alone. Admin's Places says what it adds.
-      aria-label={label}
+      data-testid="tell-us-button"
       data-hidden={hidden || undefined}
-      className={`fixed right-4 bottom-[calc(3.75rem+env(safe-area-inset-bottom)+1rem)] desktop:bottom-6 z-40 ${phoneOnly ? 'flex desktop:hidden' : 'flex'} h-14 w-14 desktop:w-auto items-center justify-center desktop:gap-2 rounded-full bg-primary desktop:pl-[1.125rem] desktop:pr-[1.375rem] text-white desktop:text-[1.0625rem] font-semibold shadow-[0_4px_12px_rgba(29,78,216,0.35)] hover:bg-primary-dark cursor-pointer active:scale-95 transition-[translate,scale,opacity,visibility] duration-200 motion-reduce:transition-none ${hidden ? 'invisible translate-y-4 opacity-0' : ''}`}
+      className={`fixed right-4 bottom-[calc(3.75rem+env(safe-area-inset-bottom)+1rem)] desktop:bottom-6 ${overSheet ? 'z-[60]' : 'z-40'} ${phoneOnly ? 'flex desktop:hidden' : 'flex'} h-[52px] items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_6px_16px_rgba(29,78,216,0.35)] hover:bg-primary-dark cursor-pointer active:scale-95 transition-[translate,scale,opacity,visibility] duration-200 motion-reduce:transition-none ${hidden ? 'invisible translate-y-4 opacity-0' : ''}`}
     >
-      <PlusIcon className="h-[26px] w-[26px] desktop:h-[22px] desktop:w-[22px] shrink-0" />
-      <span className="hidden whitespace-nowrap desktop:inline">Add</span>
+      <MessageIcon className="h-[22px] w-[22px] shrink-0" />
+      Tell us
     </button>
   )
 }

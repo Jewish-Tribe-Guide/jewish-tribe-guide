@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterPlaces, placeCounts, placeLine, sharedNames, streetOf, type AdminPlace } from './adminPlaces'
+import { filterPlaces, placeCounts, placeLine, placeShows, sharedNames, streetOf, type AdminPlace, type DatedPage } from './adminPlaces'
 
 const place = (over: Partial<AdminPlace> = {}): AdminPlace => ({
   id: over.name ?? 'p',
@@ -21,10 +21,10 @@ const places = [
 
 describe('placeCounts', () => {
   it('counts on the site, missing an address, and archived', () => {
-    expect(placeCounts(places)).toEqual({ site: 3, 'no-address': 1, archived: 1 })
+    expect(placeCounts(places)).toEqual({ site: 3, past: 0, 'no-address': 1, archived: 1 })
   })
   it('counts within a category', () => {
-    expect(placeCounts(places, 'food')).toEqual({ site: 2, 'no-address': 0, archived: 1 })
+    expect(placeCounts(places, 'food')).toEqual({ site: 2, past: 0, 'no-address': 0, archived: 1 })
   })
 })
 
@@ -73,5 +73,37 @@ describe('streetOf', () => {
     expect(streetOf('1 Main St, Philadelphia, PA 19103')).toBe('1 Main St')
     expect(streetOf('')).toBe('')
     expect(streetOf(undefined)).toBe('')
+  })
+})
+
+describe('a page of dated things in Places (board N7)', () => {
+  const dated: DatedPage = { whenKey: 'when', hostKeys: ['by'], today: '2026-12-05' }
+  const ev = (name: string, date: string | null, over: Partial<AdminPlace> = {}) =>
+    place({
+      name,
+      category: 'events',
+      listing: { id: name, category: 'events', name, anchorId: 'all', distance: 0, address: 'Rittenhouse Square, Philadelphia', when: date ? { date } : null, by: { id: 'c', name: 'Chabad' } },
+      ...over,
+    })
+  const evs = [ev('Carnival', '2026-12-13'), ev('Menorah', '2026-12-06'), ev('Today', '2026-12-05'), ev('Gone', '2026-12-01'), ev('Older', '2026-11-20'), ev('Undated', null)]
+
+  it('the Show menu is Coming up, Past, No address, Archived', () => {
+    expect(placeShows(dated).map((s) => s.label)).toEqual(['Coming up', 'Past', 'No address', 'Archived'])
+    expect(placeShows(null).map((s) => s.label)).toEqual(['On the site', 'No address', 'Archived'])
+  })
+
+  it('Coming up is soonest first, today’s included, the undated last; Past is latest first', () => {
+    expect(filterPlaces(evs, { show: 'site', category: 'events', dated }).map((p) => p.name)).toEqual(['Today', 'Menorah', 'Carnival', 'Undated'])
+    expect(filterPlaces(evs, { show: 'past', category: 'events', dated }).map((p) => p.name)).toEqual(['Gone', 'Older'])
+    expect(placeCounts(evs, 'events', dated)).toMatchObject({ site: 4, past: 2 })
+  })
+
+  it('there is no Past on another page', () => {
+    expect(filterPlaces(evs, { show: 'past' })).toEqual([])
+  })
+
+  it('a row says its day, where, and who’s putting it on', () => {
+    expect(placeLine(ev('Menorah', '2026-12-06'), false, dated)).toBe('Sun, Dec 6 · Rittenhouse Square · Hosted by Chabad')
+    expect(placeLine(ev('Undated', null, { hasAddress: false }), false, dated)).toBe('No date · No address · Hosted by Chabad')
   })
 })

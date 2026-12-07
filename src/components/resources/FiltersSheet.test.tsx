@@ -101,3 +101,44 @@ describe('“All N items” takes the header', () => {
     expect(screen.queryByTestId('all-items')).not.toBeInTheDocument()
   })
 })
+
+// The user, Dec 6: Open now first, then the choices (Food's Type), then the
+// other switches; and Open now is the size of Type over its chips (it was
+// larger, Type small and gray).
+describe('Open now first, then the choices, every filter named the same size', () => {
+  const type = { key: 'type', label: 'Food Type', values: ['Meat', 'Dairy'], chosen: [] }
+  const follows = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('on a category page', () => {
+    render(
+      <FiltersSheet isOpen onClose={() => {}} hasOpenNow openNow={false} onOpenNow={() => {}} booleans={[{ key: 'delivery', label: 'Delivers', on: false }]} onBoolean={() => {}} selects={[type]} onSelect={() => {}} onClearAll={() => {}} count={3} />,
+    )
+    const legend = screen.getByText('Food Type')
+    const openNow = screen.getByText('Open now', { selector: 'span' })
+    expect(follows(openNow, legend)).toBe(true)
+    expect(follows(legend, screen.getByText('Delivers', { selector: 'span' }))).toBe(true)
+    expect(openNow.className).toBe(legend.className.replace('mb-2 ', ''))
+  })
+
+  it('on the Map', () => {
+    render(
+      <MapFiltersSheet
+        isOpen
+        onClose={() => {}}
+        top={{ shown: false, on: false, note: null }}
+        onTopOpenNow={() => {}}
+        sections={[{ id: 'food', label: 'Food', color: '#000', note: 'all 3', openNow: false, booleans: [], selects: [type] }]}
+        onOpenNow={() => {}}
+        onBoolean={() => {}}
+        onSelect={() => {}}
+        onClearAll={() => {}}
+        anyOn={false}
+        count={3}
+      />,
+    )
+    const legend = screen.getByText('Food Type')
+    const openNow = screen.getByText('Open now', { selector: 'span' })
+    expect(follows(openNow, legend)).toBe(true)
+    expect(openNow.className).toBe(legend.className.replace('mb-2 ', ''))
+  })
+})

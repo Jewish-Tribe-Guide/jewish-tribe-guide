@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test'
+import { categoryWithHoursField, defaultCommunity, ready } from './helpers'
+
+// Filters is an entry in the browser's history (Dec 6). It was state alone:
+// a tester opened Filters, pressed Back, which left the page, then Forward,
+// which brought the page back with Filters still up. Now Back closes the
+// sheet and stays on the page; Forward opens it again. In a real browser
+// because Next's router, its kept pages and popstate's order are all real
+// here and none of them are in jsdom (AGENTS.md).
+
+for (const where of ['category page', 'Map'] as const) {
+  test(`Back closes Filters on the ${where} and stays there; Forward opens it again`, async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const { category } = await categoryWithHoursField(request, community)
+    const path = where === 'Map' ? `/${community}/map` : `/${community}/${category.id}`
+    const query = where === 'Map' ? `?cat=${category.id}` : ''
+
+    await page.goto(`/${community}`)
+    await ready(page)
+    await page.goto(path + query)
+    await ready(page)
+
+    const button = where === 'Map' ? page.getByTestId('map-filters-button') : page.getByRole('button', { name: /^Filters/ })
+    const dialog = page.getByRole('dialog', { name: 'Filters' })
+    await button.filter({ visible: true }).first().click()
+    await expect(dialog).toBeVisible()
+    await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toBe('filters')
+
+    await page.goBack()
+    await expect(dialog).toHaveCount(0)
+    expect(new URL(page.url()).pathname).toBe(path)
+
+    await page.goForward()
+    await expect(dialog).toBeVisible()
+
+    // Closed on the page, a filter chosen in it stays in the link, and the
+    // sheet is gone from it.
+    await dialog.getByRole('switch', { name: 'Open now' }).first().click()
+    await expect.poll(() => new URL(page.url()).search).toMatch(/open/i)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toBeNull()
+    expect(new URL(page.url()).pathname).toBe(path)
+    await expect(page).toHaveURL(/open/i)
+  })
+}

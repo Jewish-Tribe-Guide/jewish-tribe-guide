@@ -373,15 +373,37 @@ describe('ListingEditor — sending', () => {
     slot.remove()
   })
 
-  it('Request removal, opened by the host, is its own screen with nothing of the edit beside it', () => {
+  it('Ask to remove it, opened by the host, is its own screen with nothing of the edit beside it', () => {
     const slot = document.createElement('div')
     document.body.appendChild(slot)
     renderEditor({ removalOpen: true, onRemovalOpenChange: () => {}, sendSlot: slot })
     expect(screen.getByTestId('editor-list').parentElement).toHaveClass('hidden')
     expect(within(slot).queryByRole('button', { name: 'No changes yet' })).not.toBeInTheDocument()
-    expect(within(slot).getByRole('button', { name: /^(Confirm removal request|Verifying…)$/ })).toBeInTheDocument()
+    expect(within(slot).getByRole('button', { name: /^(Send|Verifying…)$/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
     slot.remove()
+  })
+
+  // Board E6 (Dec 6): an outlined red "Ask to remove it" under the edit's
+  // Send opens "Ask to remove <place>", with the choices (E7).
+  it('puts Ask to remove it under Send, and it opens the removal screen with its choices', async () => {
+    const u = user()
+    renderEditor()
+    const ask = screen.getByRole('button', { name: 'Ask to remove it' })
+    expect(sendButton().compareDocumentPosition(ask) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(ask.className).toContain('border-red-300')
+    await u.click(ask)
+    expect(screen.getByTestId('removal-request')).toBeInTheDocument()
+    expect(screen.getByTestId('editor-list').parentElement).toHaveClass('hidden')
+    expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['Closed for good', 'Lost its hechsher', 'Other'])
+  })
+
+  it('has no Ask to remove it when adding a place, or for an admin', () => {
+    const { unmount } = renderEditor({ adminSave: { label: 'Save', via: 'admin' as never, onSaved: vi.fn() } })
+    expect(screen.queryByRole('button', { name: 'Ask to remove it' })).not.toBeInTheDocument()
+    unmount()
+    renderWithProviders(<ListingEditor category={FOOD} onClose={() => {}} />)
+    expect(screen.queryByRole('button', { name: 'Ask to remove it' })).not.toBeInTheDocument()
   })
 })
 
