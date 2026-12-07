@@ -162,12 +162,12 @@ describe('the sentence at the top', () => {
 
 describe('the subject', () => {
   it('names the guide, and counts what waits', () => {
-    expect(nightSubject(BUSY)).toBe('Philly Jewish Guide · Nightly watches: 5 to check')
-    expect(nightSubject({ ...BUSY, waiting: [], stopped: [] })).toBe('Philly Jewish Guide · Nightly watches: nothing to check')
+    expect(nightSubject(BUSY)).toBe('Nightly watches: 5 to check')
+    expect(nightSubject({ ...BUSY, waiting: [], stopped: [] })).toBe('Nightly watches: nothing to check')
   })
 
   it('nothing to check but something broke: says that', () => {
-    expect(nightSubject({ ...BUSY, waiting: [] })).toBe('Philly Jewish Guide · Nightly watches: 1 stopped working')
+    expect(nightSubject({ ...BUSY, waiting: [] })).toBe('Nightly watches: 1 stopped working')
   })
 })
 
@@ -199,7 +199,7 @@ describe('the email', () => {
 
   it('a quiet night with only Google still goes', () => {
     const quiet = buildNightlyEmail({ ...BUSY, waiting: [], stopped: [], people: 0 })!
-    expect(quiet.subject).toBe('Philly Jewish Guide · Nightly watches: nothing to check')
+    expect(quiet.subject).toBe('Nightly watches: nothing to check')
     expect(quiet.html).not.toContain('Waiting for you')
     expect(quiet.html).not.toContain('Open To do')
     expect(quiet.html).toContain('Changed on its own · 1')
