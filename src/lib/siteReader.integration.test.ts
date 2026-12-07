@@ -51,4 +51,32 @@ describe('the read-only key', () => {
     const read = await forged.from('community').select('slug')
     expect(read.error).not.toBeNull()
   })
+
+  // Hosted Supabase serves the API's description (GET /rest/v1/) to the
+  // service key only, and refuses the read key the storage tables, so
+  // backup.mjs lists both through migration 135's functions (Dec 7).
+  it('lists every table, with its key, as the API describes them', async () => {
+    const spec = await fetch(`${db.url}/rest/v1/`, { headers: { apikey: db.serviceRoleKey, authorization: `Bearer ${db.serviceRoleKey}` } })
+    const openapi = await spec.json()
+    const { data, error } = await reader.rpc('backup_tables')
+    expect(error).toBeNull()
+    const listed = new Map((data as { name: string; keys: string[] }[]).map((t) => [t.name, t.keys]))
+    expect(listed.get('community')).toEqual(['slug'])
+    for (const name of listed.keys()) expect(Object.keys(openapi.definitions), name).toContain(name)
+    for (const [name, def] of Object.entries(openapi.definitions as Record<string, { properties: Record<string, { description?: string }> }>)) {
+      const keys = Object.entries(def.properties).filter(([, p]) => /<pk\/>/.test(p.description ?? '')).map(([c]) => c)
+      if (listed.has(name)) expect([...listed.get(name)!].sort(), name).toEqual(keys.sort())
+    }
+  })
+
+  it('lists the stored files', async () => {
+    const { data, error } = await reader.rpc('backup_files')
+    expect(error).toBeNull()
+    expect(Array.isArray(data)).toBe(true)
+  })
+
+  it('keeps both lists from the public', async () => {
+    expect((await anon.rpc('backup_tables')).error).not.toBeNull()
+    expect((await anon.rpc('backup_files')).error).not.toBeNull()
+  })
 })

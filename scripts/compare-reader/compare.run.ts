@@ -20,6 +20,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
+import { readLiveWithReadKey } from '../liveReadKey.mjs'
 import { expect, test } from 'vitest'
 import type { CategoryConfig } from '@/lib/categories'
 import { searchAsk } from '@/lib/askSearch'
@@ -39,6 +40,7 @@ const env = Object.fromEntries(
     .filter((l) => /^[A-Z_]+=/.test(l))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replace(/^"|"$/g, '')]),
 )
+readLiveWithReadKey(env)
 
 // Tuesday Oct 6 2026, 12:30 PM in Philadelphia, standing in Rittenhouse Square.
 const NOW = new Date('2026-10-06T12:30:00-04:00')

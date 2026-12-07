@@ -25,11 +25,17 @@ import { createClient } from '@supabase/supabase-js'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
+
+readLiveWithReadKey()
 
 export const PAGE = 1000
 
 /** The tables (and views) the database serves, with each one's key
- *  columns, from its own description of itself (PostgREST's OpenAPI). */
+ *  columns, from its own description of itself (PostgREST's OpenAPI).
+ *  Hosted Supabase serves that to the service key only, so backup.mjs asks
+ *  backup_tables() instead (migration 135); restore.mjs, which has the new
+ *  project's service key, still reads it here. */
 export function tablesFrom(openapi) {
   return Object.entries(openapi?.definitions ?? {})
     .map(([name, def]) => ({
@@ -52,19 +58,11 @@ export async function allRows(fetchPage) {
   }
 }
 
-/** Every file path under `prefix` in a bucket, folders opened. */
-export async function allFiles(list, prefix = '') {
-  const out = []
-  for (let offset = 0; ; offset += PAGE) {
-    const entries = await list(prefix, offset)
-    for (const e of entries) {
-      const path = prefix ? `${prefix}/${e.name}` : e.name
-      // A folder has no id in Storage's listing.
-      if (e.id == null) out.push(...(await allFiles(list, path)))
-      else out.push(path)
-    }
-    if (entries.length < PAGE) return out
-  }
+/** A public bucket's file, by its public address: each part of the path
+ *  encoded, the slashes between them kept. */
+export function publicFileUrl(url, bucket, path) {
+  const parts = [bucket, ...path.split('/')].map(encodeURIComponent)
+  return `${new URL(url).origin}/storage/v1/object/public/${parts.join('/')}`
 }
 
 async function main() {
@@ -81,9 +79,13 @@ async function main() {
   const dir = join('backups', `${prod ? 'prod' : 'dev'}-${ref}-${stamp}`)
   const db = createClient(url, key, { auth: { persistSession: false } })
 
-  const spec = await fetch(`${url}/rest/v1/`, { headers: { apikey: key, authorization: `Bearer ${key}` } })
-  if (!spec.ok) throw new Error(`couldn't list the tables: HTTP ${spec.status}`)
-  const tables = tablesFrom(await spec.json())
+  // The read key can't have the API's own description of itself, or the
+  // storage tables: migration 135 lists both for it (Dec 7).
+  const tables = await allRows(async (from, to) => {
+    const { data, error } = await db.rpc('backup_tables').range(from, to)
+    if (error) throw new Error(`couldn't list the tables: ${error.message}${/backup_tables/.test(error.message) ? ' (run migration 135 on this project)' : ''}`)
+    return data
+  })
   console.log(`Copying ${tables.length} tables from ${prod ? 'PRODUCTION' : 'dev'} (${ref}) into ${dir}/`)
 
   const manifest = { from: url, prod, at: new Date().toISOString(), tables: {}, files: {} }
@@ -102,29 +104,31 @@ async function main() {
   }
 
   if (files) {
-    const { data: buckets, error } = await db.storage.listBuckets()
-    if (error) throw new Error(`buckets: ${error.message}`)
-    for (const b of buckets) {
-      const store = db.storage.from(b.name)
-      const paths = await allFiles(async (prefix, offset) => {
-        const { data, error: e } = await store.list(prefix, { limit: PAGE, offset, sortBy: { column: 'name', order: 'asc' } })
-        if (e) throw new Error(`${b.name}/${prefix}: ${e.message}`)
-        return data
-      })
+    const stored = await allRows(async (from, to) => {
+      const { data, error } = await db.rpc('backup_files').range(from, to)
+      if (error) throw new Error(`couldn't list the stored files: ${error.message}`)
+      return data
+    })
+    const buckets = Map.groupBy(stored, (f) => f.bucket)
+    for (const [bucket, list] of buckets) {
       let failed = 0
-      for (const path of paths) {
-        const { data, error: e } = await store.download(path)
-        if (e || !data) {
+      for (const { name: path, public: open } of list) {
+        // A public bucket's files are the site's own photos, there for
+        // anyone; a private one needs a key the storage service accepts.
+        const body = open
+          ? await fetch(publicFileUrl(url, bucket, path)).then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : { message: `HTTP ${r.status}` }))
+          : await db.storage.from(bucket).download(path).then(async ({ data, error: e }) => (data ? Buffer.from(await data.arrayBuffer()) : e ?? { message: 'empty' }))
+        if (!Buffer.isBuffer(body)) {
           failed++
-          console.error(`  ✗ ${b.name}/${path}: ${e?.message ?? 'empty'}`)
+          console.error(`  ✗ ${bucket}/${path}: ${body.message}`)
           continue
         }
-        const out = join(dir, 'storage', b.name, path)
+        const out = join(dir, 'storage', bucket, path)
         await mkdir(dirname(out), { recursive: true })
-        await writeFile(out, Buffer.from(await data.arrayBuffer()))
+        await writeFile(out, body)
       }
-      manifest.files[b.name] = { files: paths.length - failed, failed }
-      console.log(`  storage ${b.name.padEnd(20)} ${paths.length - failed} file(s)${failed ? `, ${failed} FAILED` : ''}`)
+      manifest.files[bucket] = { files: list.length - failed, failed }
+      console.log(`  storage ${bucket.padEnd(20)} ${list.length - failed} file(s)${failed ? `, ${failed} FAILED` : ''}`)
     }
   }
 

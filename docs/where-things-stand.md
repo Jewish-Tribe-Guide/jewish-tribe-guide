@@ -600,14 +600,22 @@ old number can still be looked up. When an item is done, move it to
       polyfill already removed), so `Content-Security-Policy` replaced
       the report-only header; previews also let Vercel's toolbar in.
       `e2e/csp.spec.ts` checks the header (red 2/2 on report-only).
-    - **Built Dec 7: a read-only key for the live database.** Migration
+    - **Done Dec 7: a read-only key for the live database.** Migration
       134 makes a `site_reader` role (reads every table, writes none);
       `scripts/mint-read-key.mjs` makes its key into `.env.local` as
       `PROD_SUPABASE_READ_KEY`. Sync, backups and every `--prod` dry run
       use it; only `--prod --apply` asks for the write key, given for
-      that run (`prodKeys.test.ts`). **Waiting on the user:** run 134 on
-      live, mint the key, take the write key out of `.env.local`, then
-      check a `backup.mjs --prod` (photos included).
+      that run (`prodKeys.test.ts`). 134 is on dev and live, the key is
+      minted and the write key is out of `.env.local`. Two things live
+      refused the key, found on the first runs: its gateway takes only
+      its own keys as `apikey` (so scripts send the read key beside the
+      public anon key, `scripts/liveReadKey.mjs`), and it serves the
+      table list (`/rest/v1/`) to the service key only and refused 134's
+      storage grant. Migration 135 lists tables and stored files for the
+      read key; backup downloads public files by their public address.
+      **Done Dec 7:** 135 on dev and live; `backup.mjs --prod` with the
+      read key copied all 32 tables (1,436 submissions included) and 186
+      stored files.
 
 ### You decide
 

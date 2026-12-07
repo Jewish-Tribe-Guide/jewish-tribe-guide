@@ -47,6 +47,9 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { withOwnFiles } from './storedFileCopy.mjs'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
+
+readLiveWithReadKey()
 
 const sourceUrl = process.env.PROD_SUPABASE_URL
 const sourceKey = process.env.PROD_SUPABASE_READ_KEY

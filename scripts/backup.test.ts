@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allFiles, allRows, PAGE, tablesFrom } from './backup.mjs'
+import { allRows, PAGE, publicFileUrl, tablesFrom } from './backup.mjs'
 
 describe('tablesFrom', () => {
   it('lists every table the database describes, with its key columns', () => {
@@ -36,19 +36,10 @@ describe('allRows', () => {
   })
 })
 
-describe('allFiles', () => {
-  it('opens folders and keeps files', async () => {
-    const tree: Record<string, { name: string; id: string | null }[]> = {
-      '': [
-        { name: 'logos', id: null },
-        { name: 'top.png', id: '1' },
-      ],
-      logos: [
-        { name: 'philly.png', id: '2' },
-        { name: 'old', id: null },
-      ],
-      'logos/old': [{ name: 'a.png', id: '3' }],
-    }
-    expect(await allFiles(async (prefix: string) => tree[prefix] ?? [])).toEqual(['logos/philly.png', 'logos/old/a.png', 'top.png'])
+describe('publicFileUrl', () => {
+  it('encodes each part of the path and keeps its folders', () => {
+    expect(publicFileUrl('https://abc.supabase.co', 'site-assets', 'logos/Philly shul #1.png')).toBe(
+      'https://abc.supabase.co/storage/v1/object/public/site-assets/logos/Philly%20shul%20%231.png',
+    )
   })
 })

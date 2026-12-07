@@ -45,6 +45,9 @@ const { readSchedules, schedulesKey } = await import('../src/lib/schedules')
 import type { SourceRead } from '../src/lib/shulTimes'
 import type { PageParts } from '../src/lib/timesParts'
 import type { ResourceRow } from '../src/types'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
+
+readLiveWithReadKey()
 
 const COMMUNITY = 'philly'
 const TODAY = process.argv[2] ?? new Date().toISOString().slice(0, 10)

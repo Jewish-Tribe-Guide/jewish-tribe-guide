@@ -22,6 +22,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
+import { readLiveWithReadKey } from '../liveReadKey.mjs'
 import { expect, test } from 'vitest'
 import type { CategoryConfig } from '@/lib/categories'
 import { buildCatalog, readMessage, type MessageReadResult, type MessageSource, type Proposal } from '@/lib/messageReader'
@@ -35,6 +36,7 @@ const env = Object.fromEntries(
     .filter((l) => /^[A-Z_]+=/.test(l))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replace(/^"|"$/g, '')]),
 )
+readLiveWithReadKey(env)
 
 const LEVELS = (process.env.LEVELS || 'default,default,low,none').split(',').map((l) => l.trim())
 const effortOf = (level: string) => (level === 'default' ? null : level)

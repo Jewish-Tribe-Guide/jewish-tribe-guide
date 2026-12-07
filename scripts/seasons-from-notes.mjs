@@ -23,6 +23,9 @@
 
 import { pathToFileURL } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
+
+readLiveWithReadKey()
 
 /** Deliberately identical to SEASON_NOTE in src/lib/scheduleUpdate.ts: a
  *  .mjs script can't import a .ts module, so seasonsFromNotes.test.ts holds
