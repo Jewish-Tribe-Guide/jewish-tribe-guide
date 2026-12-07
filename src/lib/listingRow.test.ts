@@ -330,10 +330,10 @@ describe('listingRowNotes: the short description stays beside the kosher caveat'
   const tagline: CategoryField = { key: 's', label: 'Short description', type: 'text', showInHeader: true }
   const confirmed = { confirmedAt: '2026-09-01T00:00:00Z' }
 
-  it('puts the description first and the caveat under it', () => {
+  it('puts the caveat first and the description under it', () => {
     const category = makeCategory({ detailFields: [cert, partial, tagline] })
     const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, s: 'Coffee bar' })
-    expect(listingRowNotes(item, category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Coffee bar', 'Not everything here is kosher'])
+    expect(listingRowNotes(item, category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Not everything here is kosher', 'Coffee bar'])
   })
 
   it('is the caveat alone with no description, and one line for any other exception', () => {

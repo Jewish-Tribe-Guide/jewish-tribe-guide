@@ -91,6 +91,8 @@ function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onC
             <h3 className="text-[1.0625rem] font-extrabold text-ink">{s.label}</h3>
             <span className="ml-auto text-[0.8125rem] text-muted">{s.note}</span>
           </div>
+          {/* Open now first, as on a category page (the user, Dec 6). */}
+          {s.openNow !== null && <SwitchRow label="Open now" on={s.openNow} onToggle={() => onOpenNow(s.id)} />}
           {s.selects.map((sel) => (
             <fieldset key={sel.key} className="space-y-2">
               <legend className={`mb-2 ${FILTER_LABEL}`}>{sel.label}</legend>
@@ -101,7 +103,6 @@ function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onC
               </div>
             </fieldset>
           ))}
-          {s.openNow !== null && <SwitchRow label="Open now" on={s.openNow} onToggle={() => onOpenNow(s.id)} />}
           {s.booleans.map((b) => (
             <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(s.id, b.key)} />
           ))}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { largestCategory, ready, settled } from './helpers'
+import { addButton, largestCategory, ready, settled } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The floating "+ Add" on a phone goes while you scroll down and comes back
@@ -12,7 +12,7 @@ import { largestCategory, ready, settled } from './helpers'
 // scroll events, as a finger's would.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const add = (page: Page) => page.getByRole('button', { name: 'Tell us', exact: true }).filter({ visible: true })
+const add = addButton
 
 async function open(page: Page, path: string) {
   await page.goto(path)

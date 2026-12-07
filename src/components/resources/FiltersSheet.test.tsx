@@ -102,10 +102,10 @@ describe('“All N items” takes the header', () => {
   })
 })
 
-// A tester, Dec 6: Food's Type is what it's narrowed by most, so the
-// choices come first, then Open now and the other switches; and Open now is
-// the size of Type over its chips (it was larger, Type small and gray).
-describe('choices first, every filter named the same size', () => {
+// The user, Dec 6: Open now first, then the choices (Food's Type), then the
+// other switches; and Open now is the size of Type over its chips (it was
+// larger, Type small and gray).
+describe('Open now first, then the choices, every filter named the same size', () => {
   const type = { key: 'type', label: 'Food Type', values: ['Meat', 'Dairy'], chosen: [] }
   const follows = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
@@ -115,7 +115,7 @@ describe('choices first, every filter named the same size', () => {
     )
     const legend = screen.getByText('Food Type')
     const openNow = screen.getByText('Open now', { selector: 'span' })
-    expect(follows(legend, openNow)).toBe(true)
+    expect(follows(openNow, legend)).toBe(true)
     expect(follows(legend, screen.getByText('Delivers', { selector: 'span' }))).toBe(true)
     expect(openNow.className).toBe(legend.className.replace('mb-2 ', ''))
   })
@@ -138,7 +138,7 @@ describe('choices first, every filter named the same size', () => {
     )
     const legend = screen.getByText('Food Type')
     const openNow = screen.getByText('Open now', { selector: 'span' })
-    expect(follows(legend, openNow)).toBe(true)
+    expect(follows(openNow, legend)).toBe(true)
     expect(openNow.className).toBe(legend.className.replace('mb-2 ', ''))
   })
 })

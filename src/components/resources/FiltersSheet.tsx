@@ -134,9 +134,11 @@ function FiltersBody({
 }: Props & { all: FilterItems | undefined; onAll: (key: string) => void }) {
   if (all) return <AllItems key={all.key} items={all} onItem={(tag) => onItem?.(all.key, tag)} onClose={onClose} count={count} units={units} />
   return (
-    // The choices first (Food's Type), then the switches (a tester, Dec 6:
-    // Type is what Food is narrowed by most).
+    // Open now first, then the category's choices in its fields' order, then
+    // its other switches and what it has (the user, Dec 6: "open now as
+    // number one").
     <div className="space-y-4">
+      {hasOpenNow && <SwitchRow label="Open now" on={openNow} onToggle={onOpenNow} />}
       {selects.map((s) => (
         <fieldset key={s.key} className="space-y-2">
           <legend className={`mb-2 ${FILTER_LABEL}`}>{s.label}</legend>
@@ -147,7 +149,6 @@ function FiltersBody({
           </div>
         </fieldset>
       ))}
-      {hasOpenNow && <SwitchRow label="Open now" on={openNow} onToggle={onOpenNow} />}
       {booleans.map((b) => (
         <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(b.key)} />
       ))}

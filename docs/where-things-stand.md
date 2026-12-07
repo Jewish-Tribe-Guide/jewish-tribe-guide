@@ -519,19 +519,24 @@ old number can still be looked up. When an item is done, move it to
     - **No gap at the top of the Map's Filters** when there's no "All
       categories" section: no rule above the first section.
     Then three more, on your OK (Dec 6):
-    - **Choices first.** A category's select fields (Food's Type, Kosher
-      Cert) lead Filters, then Open now and the switches, then Has; the
-      Map's sections the same.
+    - **Open now first, then the choices** (you, Dec 6, changing the
+      "choices first" built earlier that day): Open now, then a
+      category's select fields in its fields' order, then its other
+      switches, then Has; the Map's sections the same. Food's choices
+      come out in Food's field order, which is Food Type (`t`), Kosher
+      Cert, Type (`foodType`) on live; you asked for Type, Food Type,
+      Kosher Cert, which is a reorder of Food's fields (admin, or a live
+      write on your OK), not code.
     - **Open now is the size of Type**: every filter's name is one style
       (`FILTER_LABEL`), switches included.
     - **A clearer off switch**: white with a gray ring and a small gray
       knob (the flat gray read as broken). The admin's `AdminSwitch`
       still has the old look.
     - **The short description stays beside the kosher caveat** (you,
-      Dec 6): a category page's row says what the place is ("Vegan Dine
-      In"), then "Not everything here is kosher" under it
-      (`listingRowNotes`); the caveat used to take the description's
-      line. Other exceptions ("Not confirmed by anyone yet") still take it.
+      Dec 6): a category page's row says "Not everything here is kosher",
+      then what the place is ("Vegan Dine In") under it (you, Dec 6:
+      the caveat goes above) (`listingRowNotes`); the caveat used to
+      take the description's line. Other exceptions ("Not confirmed by anyone yet") still take it.
     - **The first click shows at once and starts sooner** (you, Dec 6:
       "let's do it"). Measured on the live site first, with a phone-speed
       CPU: the server answers a category in ~0.1s (1 load in 16 waited
