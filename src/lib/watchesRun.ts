@@ -46,7 +46,7 @@ import { countWatchKinds } from '@/lib/nightKinds'
 import { validatedDuring, type Validated } from '@/lib/validatedDuring'
 import { loadListings } from '@/lib/listingReads'
 import { jobsOffByCommunity } from '@/lib/jobOff'
-import { isNewsletterWatch } from '@/lib/newsletter'
+import { isEventsOnlyNewsletter, isNewsletterWatch } from '@/lib/newsletter'
 import { nightKindOf } from '@/lib/nightKinds'
 
 /** No watch starts after this much of the run: one AI read can take half
@@ -124,7 +124,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
   const wanted = watches.filter((w) => {
     const kinds = off.get(w.communityId)
     if (!kinds) return true
-    const kind = isNewsletterWatch(w) ? 'newsletters' : nightKindOf(w, listings?.readsOf, listings?.siteGap)
+    const kind = isEventsOnlyNewsletter(w) ? 'events' : isNewsletterWatch(w) ? 'newsletters' : nightKindOf(w, listings?.readsOf, listings?.siteGap)
     return !kind || !kinds.has(kind)
   })
   const queue = orderForRun(wanted, started)

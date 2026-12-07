@@ -11,6 +11,7 @@
 // (/api/cron/watches) runs them.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { SenderEmail } from './newsletter'
 import { KEYSTONE_LIST_URL } from './keystoneWatch'
 import type { PartGiven } from './timesParts'
 import type { SourceRead } from './shulTimes'
@@ -112,6 +113,9 @@ export type WatchCheck = {
   /** A shul's page: what it read, as sources (shulTimes.ts), for the
    *  shul's other pages to weigh beside theirs (shulPageRead.ts). */
   shulReads?: SourceRead[]
+  /** A newsletter sender waiting to be told whose it is: its latest email,
+   *  for its To do card (newsletter.ts, board N1). */
+  email?: SenderEmail
 }
 
 export type ListRead = { updated: string | null; entries: unknown[] }
