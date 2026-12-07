@@ -15,7 +15,9 @@ import { execFileSync } from 'node:child_process'
 export const KEYCHAIN_SERVICE = 'jtg-prod-write'
 
 /** The key from the command line, else from the Keychain (asking the owner),
- *  else undefined. Call it only on --prod --apply. */
+ *  else undefined. Call it only on --prod --apply.
+ *  @param {Record<string, string | undefined>} [env]
+ *  @param {(service: string) => string | undefined} [read] */
 export function liveWriteKey(env = process.env, read = readKeychain) {
   if (env.PROD_SUPABASE_SERVICE_ROLE_KEY) return env.PROD_SUPABASE_SERVICE_ROLE_KEY
   if (process.platform !== 'darwin' && read === readKeychain) return undefined
