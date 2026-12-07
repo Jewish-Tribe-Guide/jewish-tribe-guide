@@ -554,6 +554,17 @@ old number can still be looked up. When an item is done, move it to
       food). Run on live Dec 7 with your go-ahead, after the deploy: the
       same 7. The live write key now waits in your Keychain
       (`jtg-prod-write`): a live write is one Allow click.
+    - **Every Food place has a short description** (you, Dec 7: "give a
+      short description similar to how the others are"). 50 places had
+      none; drafts from each listing's own data, read by you in chat,
+      written on live with your go-ahead
+      (`scripts/food-short-descriptions.mjs`, fills only empty ones).
+      Not on dev. Then, with your go-ahead, on live: "Puerto" spelled
+      right at Casa Borinquena, Playa Bowls (Walnut St) Bakery →
+      Restaurant, and Meat/Dairy/Parve for Shlomo's (Meat), Rita's Cherry
+      Hill, Joy Cafe, The Bagel Spot (Dairy), Diane's (Dairy + Parve).
+      **Still blank, for someone who knows:** Roling's, Gelbstein's,
+      That Sushi Spot (nothing online says Parve or Dairy).
     - **The first click shows at once and starts sooner** (you, Dec 6:
       "let's do it"). Measured on the live site first, with a phone-speed
       CPU: the server answers a category in ~0.1s (1 load in 16 waited
