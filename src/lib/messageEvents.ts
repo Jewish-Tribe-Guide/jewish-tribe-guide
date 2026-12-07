@@ -1,7 +1,7 @@
 import type { DirectoryResource, ResourceSubmission } from '@/types'
 import type { CategoryConfig } from './categories'
 import { addDays } from './isoDay'
-import { EVENTS_AHEAD_DAYS, isCommunityEvent, maySameEvent, titleKey, type EventFiled, type PageEvent, type PendingEvent } from './eventsWatch'
+import { EVENTS_AHEAD_DAYS, isCommunityEvent, maySameEventAs, titleKey, type EventFiled, type PageEvent, type PendingEvent } from './eventsWatch'
 import { hostFieldsOf, readWhen, whenFieldOf, type When } from './whenField'
 
 // ── A new event, read from a post or a newsletter (Dec 7) ───────────────────
@@ -150,7 +150,9 @@ export function eventFiling(e: EventRead, ctx: EventsContext): EventFiling {
   const details: Record<string, unknown> = { [whenKey]: when }
   if (hostKey && hostListing) details[hostKey] = { id: hostListing.id, name: hostListing.name }
   if (aboutKey && e.about) details[aboutKey] = e.about
-  const same = ctx.onPage.find((p) => p.when?.date === when.date && maySameEvent(p.name, e.name))
+  const it = { name: e.name, when, hostId: hostListing?.id ?? null }
+  const same = ctx.onPage.find((p) => maySameEventAs(p, it))
+  const waiting = same ? undefined : ctx.pending.find((p) => maySameEventAs(p, it))
   const event: EventFiled = { source: ctx.source, title: e.name, when }
   const submission = {
     category: ctx.page.id,
@@ -166,6 +168,7 @@ export function eventFiling(e: EventRead, ctx: EventsContext): EventFiling {
     geo: null,
     event,
     ...(same ? { alreadyListed: { id: same.id, name: same.name, date: when.date } } : {}),
+    ...(waiting ? { alsoWaiting: { name: waiting.name, date: when.date } } : {}),
   } as ResourceSubmission
   const note = [
     `Read as: ${quoted(e.date)}${e.start ? `, ${e.start}` : ''}${e.end ? ` to ${e.end}` : ''}.`,
@@ -183,7 +186,7 @@ export function eventFilings(reads: readonly EventRead[], ctx: EventsContext): E
   let pending = ctx.pending
   return reads.map((e) => {
     const f = eventFiling(e, { ...ctx, pending })
-    if ('filed' in f) pending = [...pending, { name: e.name, when: f.filed.submission.details?.[whenFieldOf(ctx.page)!] as When }]
+    if ('filed' in f) pending = [...pending, { name: e.name, when: f.filed.submission.details?.[whenFieldOf(ctx.page)!] as When, hostId: (f.filed.submission.details?.[hostFieldsOf(ctx.page)[0] ?? ''] as { id?: string } | undefined)?.id ?? null }]
     return f
   })
 }

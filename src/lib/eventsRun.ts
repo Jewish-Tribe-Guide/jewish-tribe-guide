@@ -17,7 +17,7 @@ import { fetchPublic } from '@/lib/menuReader'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import { MAX_FEED_BYTES, calendarFeeds, icsEntries, isIcs, type CalendarEntry } from '@/lib/calendarFeed'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
-import { hostFieldsOf, readWhen, whenFieldOf, type When } from '@/lib/whenField'
+import { hostFieldsOf, readHost, readWhen, whenFieldOf, type When } from '@/lib/whenField'
 import { listCheck, type WatchOutcome } from '@/lib/watches'
 import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource, ResourceSubmission } from '@/types'
@@ -35,6 +35,7 @@ import {
   type EventsKind,
   type PendingEvent,
   waitingFromOthers,
+  type AlsoWaiting,
 } from '@/lib/eventsWatch'
 
 /** Days back a calendar is read, so a weekly thing is told by its last
@@ -84,6 +85,7 @@ export async function newEventsWaiting(
   community: string,
   pageId: string,
   whenKey: string,
+  hostKey: string | null = null,
 ): Promise<{ ok: true; events: (PendingEvent & { source: string | null })[] } | { ok: false; error: string }> {
   const read = await readAll((from, to) => getAdminClient()
     .from('submission')
@@ -101,6 +103,7 @@ export async function newEventsWaiting(
     events: (read.data as { payload: Record<string, unknown> }[]).map((r) => ({
       name: String(r.payload?.name ?? ''),
       when: readWhen((r.payload?.details as Record<string, unknown> | undefined)?.[whenKey]),
+      hostId: hostKey ? (readHost((r.payload?.details as Record<string, unknown> | undefined)?.[hostKey])?.id ?? null) : null,
       source: readEventFiled(r.payload?.event)?.source ?? null,
     })),
   }
@@ -118,7 +121,8 @@ export async function eventsContextFor(
   const page = eventsPageOf(categories)
   const whenKey = page && whenFieldOf(page)
   if (!page || !whenKey) return null
-  const waiting = await newEventsWaiting(community.slug, page.id, whenKey)
+  const hostKey = hostFieldsOf(page)[0] ?? null
+  const waiting = await newEventsWaiting(community.slug, page.id, whenKey, hostKey)
   if (!waiting.ok) throw new Error(waiting.error)
   const today = dayInTimezone(community.timezone, now)
   const sent = sentAt === null || sentAt === undefined ? NaN : typeof sentAt === 'number' ? sentAt : Date.parse(sentAt)
@@ -127,7 +131,7 @@ export async function eventsContextFor(
     byId: new Map(listings.map((l) => [l.id, l])),
     sentOn: Number.isFinite(sent) ? dayInTimezone(community.timezone, sent) : today,
     today,
-    onPage: listings.filter((l) => l.category === page.id).map((l) => ({ id: l.id, name: l.name, when: readWhen(l[whenKey]) })),
+    onPage: listings.filter((l) => l.category === page.id).map((l) => ({ id: l.id, name: l.name, when: readWhen(l[whenKey]), hostId: hostKey ? (readHost(l[hostKey])?.id ?? null) : null })),
     pending: waiting.events,
     hostId,
     source,
@@ -160,7 +164,7 @@ export async function runEventsSource(
     .map((r) => ({ id: r.id, name: r.name, address: r.address, website: (r.details?.[websiteKey.get(r.category)!] as string | undefined) ?? null }))
   const host = hostOf(url, places)
   const onPageRows = resources.filter((r) => r.category === page.id && r.status === 'approved')
-  const onPage = onPageRows.map((r) => ({ id: r.id, name: r.name, when: readWhen(r.details?.[whenKey]) }))
+  const onPage = onPageRows.map((r) => ({ id: r.id, name: r.name, when: readWhen(r.details?.[whenKey]), hostId: hostKey ? (readHost(r.details?.[hostKey])?.id ?? null) : null }))
 
   const supabase = getAdminClient()
   const [earlierRead, waiting] = await Promise.all([
@@ -171,7 +175,7 @@ export async function runEventsSource(
       .eq('payload->event->>source', url)
       .order('id')
       .range(from, to)),
-    newEventsWaiting(community, page.id, whenKey),
+    newEventsWaiting(community, page.id, whenKey, hostKey),
   ])
   if (earlierRead.error) return { ok: false, error: `Couldn’t read earlier suggestions: ${earlierRead.error.message}` }
   if (!waiting.ok) return { ok: false, error: waiting.error }
@@ -183,13 +187,13 @@ export async function runEventsSource(
   // person, another calendar, a newsletter), it doesn't file again.
   const pending = waitingFromOthers(waiting.events, url)
 
-  const plan = planEvents({ entries: read.entries, today, earlier, onPage, pending })
+  const plan = planEvents({ entries: read.entries, today, earlier, onPage, pending, hostId: host?.id ?? null })
 
   const by = { name: label }
   const source = { readBy: 'automatic', from: sourceFrom(label, read.kind), named: label, note: `From their ${read.kind === 'events page' ? 'events page' : 'calendar'}: ${url}` }
   const filedAs = (entry: CalendarEntry, when: When): EventFiled => ({ source: url, title: entry.title, when })
   const detailsOf = (when: When) => ({ [whenKey]: when, ...(host && hostKey ? { [hostKey]: { id: host.id, name: host.name } } : {}) })
-  const newEvent = (entry: CalendarEntry, when: When, alreadyListed: { id: string; name: string; date: string } | null) =>
+  const newEvent = (entry: CalendarEntry, when: When, alreadyListed: { id: string; name: string; date: string } | null, alsoWaiting: AlsoWaiting | null = null) =>
     ({
       category: page.id,
       name: entry.title,
@@ -203,11 +207,12 @@ export async function runEventsSource(
       source,
       event: filedAs(entry, when),
       ...(alreadyListed ? { alreadyListed } : {}),
+      ...(alsoWaiting ? { alsoWaiting } : {}),
     }) as ResourceSubmission
 
   let filed = 0
   for (const c of plan.create) {
-    await submitListingCreate(community, newEvent(c.entry, c.when, c.alreadyListed), source.note)
+    await submitListingCreate(community, newEvent(c.entry, c.when, c.alreadyListed, c.alsoWaiting), source.note)
     filed++
   }
   for (const r of plan.replace) {

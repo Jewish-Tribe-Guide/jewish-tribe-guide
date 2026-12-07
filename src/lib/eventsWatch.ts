@@ -213,6 +213,31 @@ export function maySameEvent(a: string, b: string): boolean {
   return [...words(b)].some((w) => wa.has(w))
 }
 
+/** An event as two are compared: its name, its When, and the listing
+ *  hosting it when there's one. */
+export type ComparedEvent = { name: string; when: When | null; hostId?: string | null }
+
+/** Start times further apart than this are two events. */
+export const SAME_EVENT_WITHIN_MINUTES = 60
+const minutesOf = (t: string | undefined) => {
+  const m = t ? /^(\d{1,2}):(\d{2})/.exec(t) : null
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null
+}
+
+/** Whether two events could be one (the user, Dec 7: "based on time and
+ *  location instead of name?"): the same day, and the same host or a name
+ *  like it, unless both give a start time more than an hour apart. A
+ *  host is a listing in the guide, so it matches exactly where an
+ *  address as written ("412 Lombard", "Kesher's social hall") wouldn't.
+ *  Said as "may be the same", never decided: a person says. */
+export function maySameEventAs(a: ComparedEvent, b: ComparedEvent): boolean {
+  if (!a.when || !b.when || a.when.date !== b.when.date) return false
+  const sa = minutesOf(a.when.start)
+  const sb = minutesOf(b.when.start)
+  if (sa !== null && sb !== null && Math.abs(sa - sb) > SAME_EVENT_WITHIN_MINUTES) return false
+  return (!!a.hostId && a.hostId === b.hostId) || maySameEvent(a.name, b.name)
+}
+
 /** What a filed event is, kept on its submission (`payload.event`): the
  *  source it came from, and its title and When as read. How a later run
  *  finds it again. */
@@ -273,17 +298,21 @@ export type EarlierEvent = {
 }
 
 /** A listing on the events page, any source's. */
-export type PageEvent = { id: string; name: string; when: When | null }
+export type PageEvent = { id: string; name: string; when: When | null; hostId?: string | null }
 
 /** A new event waiting in To do, from anyone. */
-export type PendingEvent = { name: string; when: When | null }
+export type PendingEvent = { name: string; when: When | null; hostId?: string | null }
 
 /** What a source mustn't file again: every new event waiting in To do but
  *  its own, which are its earlier ones (planEvents). A person's, another
  *  calendar's and a newsletter's or a post's all count (Dec 7: before,
  *  only a person's did, so two sources filed one event twice). */
 export const waitingFromOthers = (waiting: readonly (PendingEvent & { source: string | null })[], source: string): PendingEvent[] =>
-  waiting.filter((e) => e.source !== source).map(({ name, when }) => ({ name, when }))
+  waiting.filter((e) => e.source !== source).map(({ name, when, hostId }) => ({ name, when, hostId: hostId ?? null }))
+
+/** One waiting in To do that a new event may be (Dec 7): flagged on the
+ *  new one, so the admin sees the two together, never skipped. */
+export type AlsoWaiting = { name: string; date: string }
 
 /** What a run of one source files: new events (each with the listing it
  *  may be, V3d), a waiting one of its own whose day or time changed before
@@ -293,7 +322,7 @@ export const waitingFromOthers = (waiting: readonly (PendingEvent & { source: st
  *  changes. A read with no events files no removals: an empty read is
  *  more likely a page that changed shape than every event called off. */
 export type EventsPlan = {
-  create: { entry: CalendarEntry; when: When; alreadyListed: { id: string; name: string; date: string } | null }[]
+  create: { entry: CalendarEntry; when: When; alreadyListed: { id: string; name: string; date: string } | null; alsoWaiting: AlsoWaiting | null }[]
   replace: { id: string; entry: CalendarEntry; when: When }[]
   moved: { event: ListedEvent; when: When }[]
   gone: ListedEvent[]
@@ -310,12 +339,15 @@ export function planEvents({
   earlier,
   onPage,
   pending,
+  hostId = null,
 }: {
   entries: readonly CalendarEntry[]
   today: string
   earlier: readonly EarlierEvent[]
   onPage: readonly PageEvent[]
   pending: readonly PendingEvent[]
+  /** The listing whose calendar it is. */
+  hostId?: string | null
 }): EventsPlan {
   const kept = eventsToKeep(entries, today)
   const filed = new Set(earlier.filter((r) => r.operation !== 'delete').map((r) => eventKey(r.event.title, r.event.when)))
@@ -356,13 +388,15 @@ export function planEvents({
       stale.splice(mine, 1)
       continue
     }
-    const same = onPage.find((p) => p.when?.date === when.date && maySameEvent(p.name, entry.title))
-    create.push({ entry, when, alreadyListed: same ? { id: same.id, name: same.name, date: when.date } : null })
+    const it = { name: entry.title, when, hostId }
+    const same = onPage.find((p) => maySameEventAs(p, it))
+    const waiting = same ? undefined : pending.find((p) => maySameEventAs(p, it))
+    create.push({ entry, when, alreadyListed: same ? { id: same.id, name: same.name, date: when.date } : null, alsoWaiting: waiting ? { name: waiting.name, date: when.date } : null })
   }
 
   const matching = listed.filter((l) => l.when.date >= today && keptKeys.has(eventKey(l.title, l.when))).length
   const differences = [
-    ...create.map((c) => `${c.entry.title}: new event${c.alreadyListed ? ', may already be listed' : ''}`),
+    ...create.map((c) => `${c.entry.title}: new event${c.alreadyListed ? ', may already be listed' : c.alsoWaiting ? ', may be one waiting' : ''}`),
     ...replace.map((r) => `${r.entry.title}: new event, read again`),
     ...moved.map((m) => `${m.event.name}: its ${whatMoved(m.event.when, m.when)} has a change`),
     ...gone.map((g) => `${g.name}: no longer on their calendar`),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareListed, entryWhen, eventsToKeep, hostOf, jsonLdEvents, maySameEvent, pageEvents, pageTitle, planEvents, readEventFiled, waitingFromOthers, type EarlierEvent } from './eventsWatch'
+import { compareListed, entryWhen, eventsToKeep, hostOf, jsonLdEvents, maySameEvent, maySameEventAs, pageEvents, pageTitle, planEvents, readEventFiled, waitingFromOthers, type EarlierEvent } from './eventsWatch'
 import type { CalendarEntry } from './calendarFeed'
 
 const TZ = 'America/New_York'
@@ -93,6 +93,27 @@ describe('maySameEvent', () => {
   })
 })
 
+describe('maySameEventAs', () => {
+  const at = (name: string, start?: string, hostId: string | null = null, date = '2026-12-09') => ({ name, when: { date, ...(start ? { start } : {}) }, hostId })
+  it('the same host on the same day, whatever it is called', () => {
+    expect(maySameEventAs(at('Latke Night', '18:00', 'h1'), at('Chanukah Party', '18:30', 'h1'))).toBe(true)
+  })
+  it('a close name on the same day, whoever hosts it', () => {
+    expect(maySameEventAs(at('Chanukah Party', '18:00', 'h1'), at('Community Chanukah Celebration', '18:00', 'h2'))).toBe(true)
+  })
+  it('not when both starts are more than an hour apart', () => {
+    expect(maySameEventAs(at('Chanukah Party', '10:00', 'h1'), at('Chanukah Party', '19:00', 'h1'))).toBe(false)
+    expect(maySameEventAs(at('Chanukah Party', '18:00'), at('Chanukah Party', '19:00'))).toBe(true)
+  })
+  it('a missing time rules nothing out', () => {
+    expect(maySameEventAs(at('Latke Night', undefined, 'h1'), at('Chanukah Party', '18:00', 'h1'))).toBe(true)
+  })
+  it('never on another day, and no host is not the same host', () => {
+    expect(maySameEventAs(at('Chanukah Party', '18:00', 'h1'), at('Chanukah Party', '18:00', 'h1', '2026-12-10'))).toBe(false)
+    expect(maySameEventAs(at('Latke Night'), at('Book Talk'))).toBe(false)
+  })
+})
+
 describe('compareListed', () => {
   const today = '2026-12-06'
   const listed = { id: 'r1', name: 'Chanukah Party', title: 'Chanukah Party', when: { date: '2026-12-09', start: '18:00' } }
@@ -136,6 +157,17 @@ describe('planEvents', () => {
   it('says a listing on that day with a name like it may be the same', () => {
     const p = plan({ entries: [party], onPage: [{ id: 'x', name: 'Community Chanukah Celebration', when: { date: '2026-12-09' } }] })
     expect(p.create[0].alreadyListed).toEqual({ id: 'x', name: 'Community Chanukah Celebration', date: '2026-12-09' })
+  })
+  it('a listing on that day by the calendar’s own host may be the same, under another name', () => {
+    const p = plan({ entries: [party], hostId: 'bzbi', onPage: [{ id: 'x', name: 'Latke Night', when: { date: '2026-12-09' }, hostId: 'bzbi' }] })
+    expect(p.create[0].alreadyListed).toEqual({ id: 'x', name: 'Latke Night', date: '2026-12-09' })
+    const later = plan({ entries: [party], hostId: 'bzbi', onPage: [{ id: 'x', name: 'Latke Night', when: { date: '2026-12-09', start: '10:00' }, hostId: 'bzbi' }] })
+    expect(later.create[0].alreadyListed).toBeNull()
+  })
+  it('says one waiting in To do with a name like it may be the same, and still files it', () => {
+    const p = plan({ entries: [party], pending: [{ name: 'Community Chanukah Celebration', when: { date: '2026-12-09' } }] })
+    expect(p.create[0].alsoWaiting).toEqual({ name: 'Community Chanukah Celebration', date: '2026-12-09' })
+    expect(p.differences.join('\n')).toContain('may be one waiting')
   })
   it('a listed event as the calendar has it is matching, and not new', () => {
     const p = plan({ entries: [party], earlier: [filedParty()], onPage: [listing] })

@@ -21,6 +21,14 @@ export function alreadyListedOf(s: Pick<EnrichedSubmission, 'payload'>): Already
   return a && typeof a.id === 'string' && typeof a.name === 'string' && typeof a.date === 'string' ? { id: a.id, name: a.name, date: a.date } : null
 }
 
+export type AlsoWaiting = { name: string; date: string }
+
+/** One waiting in To do from another source that it may be (Dec 7). */
+export function alsoWaitingOf(s: Pick<EnrichedSubmission, 'payload'>): AlsoWaiting | null {
+  const a = (s.payload as Record<string, unknown>)?.alsoWaiting as Partial<AlsoWaiting> | undefined
+  return a && typeof a.name === 'string' && typeof a.date === 'string' ? { name: a.name, date: a.date } : null
+}
+
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 /** "Wed Dec 9", as a row says it. */
 const rowDay = (date: string) => whenDayText(date).replace(',', '')
@@ -43,7 +51,8 @@ export function eventThing(s: EnrichedSubmission, category: CategoryConfig | und
   const from = submissionSource(s).from
   if (s.operation === 'create') {
     const day = rowDay(event.when.date)
-    return { label: alreadyListedOf(s) ? `New event · ${day} · may already be listed` : `New event · ${day} · from ${from}`, filter: 'new' }
+    const label = alreadyListedOf(s) ? 'may already be listed' : alsoWaitingOf(s) ? 'may be one waiting' : `from ${from}`
+    return { label: `New event · ${day} · ${label}`, filter: 'new' }
   }
   if (s.operation === 'delete') return { label: `No longer on ${theirs(from)}`, filter: 'changes' }
   return { label: `Its ${moved(s, category, event)} has a change`, filter: 'changes' }
@@ -61,4 +70,4 @@ export function eventSubline(s: EnrichedSubmission, category: CategoryConfig | u
 }
 
 /** "Already listed? Menorah lighting · Tue Dec 8" (V3d). */
-export const alreadyListedLine = (a: AlreadyListed) => `${a.name} · ${rowDay(a.date)}`
+export const alreadyListedLine = (a: AlreadyListed | AlsoWaiting) => `${a.name} · ${rowDay(a.date)}`
