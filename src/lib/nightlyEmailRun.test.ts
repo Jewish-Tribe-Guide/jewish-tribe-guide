@@ -90,7 +90,7 @@ describe('what waits on To do', () => {
     m.pending = [suggestion()]
     await sendNightlyEmails(NOW)
     expect(m.sent).toHaveLength(1)
-    expect(m.sent[0].subject).toBe('Philly Jewish Guide · Nightly watches: 1 to check')
+    expect(m.sent[0].subject).toBe('Nightly watches: 1 to check')
     expect(m.sent[0].html).toContain('Kosher certificate')
     expect(m.sent[0].html).toContain('From Keystone-K’s list')
     expect(m.sent[0].html).toContain('href="https://guide.example/philly/admin/watches/place/r1?from=todo"')
@@ -118,7 +118,7 @@ describe('what stopped working', () => {
   it('a watch that broke last night, linked to its place in Watches', async () => {
     m.watches = [watch(), watch({ id: 'old', failingSince: LAST_WEEK }), watch({ id: 'paused', active: false })]
     await sendNightlyEmails(NOW)
-    expect(m.sent[0].subject).toBe('Philly Jewish Guide · Nightly watches: 1 stopped working')
+    expect(m.sent[0].subject).toBe('Nightly watches: 1 stopped working')
     expect(m.sent[0].html).toContain('South Philadelphia Shtiebel’s website')
     expect(m.sent[0].html).toContain('href="https://guide.example/philly/admin/watches/place/r2"')
     expect(m.sent[0].html.match(/Stopped working · (\d)/)?.[1]).toBe('1')
@@ -190,7 +190,7 @@ describe('Google, on its own', () => {
   it('a quiet night with a Google change still sends', async () => {
     m.google = [{ name: 'Hakol', category: 'restaurant', from: 'OPERATIONAL', to: 'CLOSED_TEMPORARILY', communitySlug: 'philly' }]
     await sendNightlyEmails(NOW)
-    expect(m.sent[0].subject).toBe('Philly Jewish Guide · Nightly watches: nothing to check')
+    expect(m.sent[0].subject).toBe('Nightly watches: nothing to check')
     expect(m.sent[0].html).toContain('Google: Hakol is now temporarily closed. Already on the site.')
   })
 })
