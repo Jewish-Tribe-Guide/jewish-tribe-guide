@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { Watch } from '@/lib/watches'
-import { NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_WATCH_CREATOR } from '@/lib/newsletter'
+import { NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR, NEWSLETTER_WATCH_CREATOR } from '@/lib/newsletter'
 
 const m = vi.hoisted(() => ({
   getAdminUserForCommunity: vi.fn(),
@@ -15,7 +15,9 @@ const m = vi.hoisted(() => ({
   removeWatch: vi.fn(),
   runAndRecord: vi.fn(),
   enforceRateLimit: vi.fn(),
+  readSenderEmail: vi.fn(),
 }))
+vi.mock('@/lib/senderEmailRead', () => ({ readSenderEmail: m.readSenderEmail }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: m.enforceRateLimit }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({
@@ -51,6 +53,7 @@ beforeEach(() => {
   m.addWatch.mockResolvedValue(added)
   m.runAndRecord.mockImplementation(async (w: Watch) => ({ watch: { ...w, lastRunAt: 'now' } }))
   m.enforceRateLimit.mockResolvedValue(null)
+  m.readSenderEmail.mockResolvedValue({ status: 'read', filed: 2 })
 })
 
 describe('/api/admin/watches', () => {
@@ -291,6 +294,61 @@ describe('/api/admin/watches', () => {
       m.getWatch.mockResolvedValue(added)
       expect((await POST(req('POST', { action: 'link', id: WATCH, resourceId: SHUL }))).status).toBe(400)
       expect((await POST(req('POST', { action: 'ignore', id: WATCH }))).status).toBe(400)
+      expect(m.updateWatch).not.toHaveBeenCalled()
+    })
+
+    // A new newsletter's To do card (boards N1–N2b, Dec 7).
+    it('reads the sender’s email at once when its card links it', async () => {
+      m.getWatch.mockResolvedValue(sender)
+      const res = await POST(req('POST', { action: 'link', id: WATCH, resourceId: SHUL, read: true }))
+      expect(await res.json()).toMatchObject({ ok: true, read: { status: 'read', filed: 2 } })
+      expect(m.readSenderEmail).toHaveBeenCalledWith(expect.objectContaining({ slug: 'philly' }), expect.objectContaining({ resourceId: SHUL, active: true }))
+      expect(m.enforceRateLimit).toHaveBeenCalled()
+      // Linking from a place's own page reads nothing.
+      m.readSenderEmail.mockClear()
+      await POST(req('POST', { action: 'link', id: WATCH, resourceId: SHUL }))
+      expect(m.readSenderEmail).not.toHaveBeenCalled()
+    })
+
+    it('watches a sender for events alone, and reads its email', async () => {
+      m.getWatch.mockResolvedValue(sender)
+      const res = await POST(req('POST', { action: 'events-only', id: WATCH }))
+      expect((await res.json()).read).toEqual({ status: 'read', filed: 2 })
+      expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, { createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR, resourceId: null, active: true })
+      // Only a waiting sender: never a shul's newsletter or a page.
+      m.updateWatch.mockClear()
+      m.getWatch.mockResolvedValue({ ...sender, resourceId: SHUL, active: true })
+      expect((await POST(req('POST', { action: 'events-only', id: WATCH }))).status).toBe(400)
+      m.getWatch.mockResolvedValue(added)
+      expect((await POST(req('POST', { action: 'events-only', id: WATCH }))).status).toBe(400)
+      expect(m.updateWatch).not.toHaveBeenCalled()
+    })
+
+    it('an events-only newsletter linked to a shul reads for the shul too', async () => {
+      m.getWatch.mockResolvedValue({ ...sender, createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR, active: true })
+      await POST(req('POST', { action: 'link', id: WATCH, resourceId: SHUL }))
+      expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, { resourceId: SHUL, active: true, createdBy: NEWSLETTER_WATCH_CREATOR })
+    })
+
+    it('turns a shul’s newsletter’s events off and on, keeping its shul', async () => {
+      m.getWatch.mockResolvedValue({ ...sender, resourceId: SHUL, active: true })
+      await POST(req('POST', { action: 'events-off', id: WATCH }))
+      expect(m.updateWatch).toHaveBeenLastCalledWith('philly', WATCH, { createdBy: NEWSLETTER_NO_EVENTS_CREATOR })
+      await POST(req('POST', { action: 'events-on', id: WATCH }))
+      expect(m.updateWatch).toHaveBeenLastCalledWith('philly', WATCH, { createdBy: NEWSLETTER_WATCH_CREATOR })
+      m.updateWatch.mockClear()
+      m.getWatch.mockResolvedValue(sender)
+      expect((await POST(req('POST', { action: 'events-off', id: WATCH }))).status).toBe(400)
+      expect(m.updateWatch).not.toHaveBeenCalled()
+    })
+
+    it('puts an ignored sender back in To do', async () => {
+      m.getWatch.mockResolvedValue({ ...sender, createdBy: NEWSLETTER_IGNORED_CREATOR })
+      await POST(req('POST', { action: 'unignore', id: WATCH }))
+      expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false })
+      m.updateWatch.mockClear()
+      m.getWatch.mockResolvedValue(sender)
+      expect((await POST(req('POST', { action: 'unignore', id: WATCH }))).status).toBe(400)
       expect(m.updateWatch).not.toHaveBeenCalled()
     })
   })

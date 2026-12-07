@@ -20,6 +20,23 @@ const timesChange = sub({
 })
 
 describe('todoPlaces', () => {
+  it('a new newsletter is a row of its own under its sender, dated by its latest email, in New', () => {
+    const email = { subject: 'This week', from: 'Office <office@mekor.org>', at: '2026-12-07T10:00:00Z', receivedId: 'r1', count: 2, since: '2026-12-03T10:00:00Z' }
+    const sender = { watchId: 'w1', label: 'Office', address: 'office@mekor.org', email, guess: null }
+    const places = todoPlaces({ submissions: [], responses: [], unmatched: [], senders: [sender], senderPlaces: [{ id: 'm', name: 'Mekor', category: 'Shuls' }] }, cats)
+    expect(places).toEqual([
+      {
+        key: 'sender:w1',
+        placeId: null,
+        name: 'Office',
+        category: null,
+        at: '2026-12-07T10:00:00Z',
+        things: [{ kind: 'sender', id: 'sender:w1', label: 'New newsletter', filter: 'new', sender, places: [{ id: 'm', name: 'Mekor', category: 'Shuls' }] }],
+      },
+    ])
+    expect(todoPlaceCount({ submissions: [], responses: [], unmatched: [], senders: [sender] })).toBe(1)
+  })
+
   it('one row per place: its changes and broken checks together, changes first, dated by the oldest', () => {
     const places = todoPlaces(
       {

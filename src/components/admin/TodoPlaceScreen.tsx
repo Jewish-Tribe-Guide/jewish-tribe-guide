@@ -20,6 +20,7 @@ import TodoBroken from './TodoBroken'
 import TodoChange from './TodoChange'
 import TodoNewPlace from './TodoNewPlace'
 import TodoReading from './TodoReading'
+import TodoSender from './TodoSender'
 import PlaceFrame, { CloseButton, PlaceButtons, PlaceCard, type PlaceButton, type PlacePosition } from './PlaceFrame'
 import type { Jobs } from './useWatchJobs'
 import type { EnrichedSubmission } from '@/types'
@@ -159,6 +160,7 @@ export default function TodoPlaceScreen({
         ),
       )
     }
+    if (t.kind === 'sender') return <TodoSender key={t.id} thing={t} position={position} switches={switches} token={token} />
     if (t.kind === 'feedback') return <Feedback key={t.id} thing={t} name={place.name} position={position} switches={switches} token={token} />
     // A broken check, fixed right here (R3Site, R2Menu, R2Google).
     if (t.kind === 'broken' && jobs && place.placeId) {

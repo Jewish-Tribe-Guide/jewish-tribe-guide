@@ -6,6 +6,7 @@ import { submissionSource } from './submissionSource'
 import { eventThing } from './eventsTodo'
 import { changeWhat, isNewPlace, submissionName, type TodoResponse, type TodoUnmatched } from './todo'
 import type { TodoNotRead, TodoWaiting } from '@/components/admin/todoWaiting'
+import type { SenderCard, SenderPlace } from './newsletterSenders'
 
 // To do as one row per place (the "one tap per place" boards, approved
 // Nov 2): everything waiting at a place under its name, the oldest of it
@@ -25,6 +26,9 @@ export type TodoThing =
   /** A check that has stopped working. */
   | { kind: 'broken'; id: string; label: string; filter: 'broken'; unmatched?: boolean; since?: string | null }
   | { kind: 'feedback'; id: string; label: string; filter: 'feedback'; response: TodoResponse }
+  /** A newsletter from a sender the guide neither watches nor ignores
+   *  (boards N1–N3), with the places its picker offers. */
+  | { kind: 'sender'; id: string; label: string; filter: 'new'; sender: SenderCard; places: SenderPlace[] }
 
 export type TodoPlace = {
   /** The place's id, or the suggestion's or the response's for a row of its own. */
@@ -79,6 +83,8 @@ export function todoPlaces(
     unmatched: TodoUnmatched[]
     waiting?: TodoWaiting[]
     notRead?: TodoNotRead[]
+    senders?: SenderCard[]
+    senderPlaces?: SenderPlace[]
     /** The guide's places and eruvs, for the category of what a job found. */
     jobs?: { places?: readonly { id: string; category: string }[] | null; eruvim?: { eruvim?: readonly { id: string; category: string }[] } | null }
   },
@@ -134,6 +140,12 @@ export function todoPlaces(
     const p = at(`response:${r.id}`, r.title, null)
     p.things.push({ kind: 'feedback', id: `response:${r.id}`, label: r.line || 'Feedback', filter: 'feedback', response: r })
     dated(p, r.createdAt)
+  }
+  // A row of its own, under the sender's name, dated by its latest email.
+  for (const sender of data.senders ?? []) {
+    const p = at(`sender:${sender.watchId}`, sender.label, null)
+    p.things.push({ kind: 'sender', id: `sender:${sender.watchId}`, label: 'New newsletter', filter: 'new', sender, places: data.senderPlaces ?? [] })
+    dated(p, sender.email.at)
   }
   // Changes come before broken checks.
   for (const p of places.values()) p.things.sort((a, b) => ORDER.indexOf(a.filter) - ORDER.indexOf(b.filter))
