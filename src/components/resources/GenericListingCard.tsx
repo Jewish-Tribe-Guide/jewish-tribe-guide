@@ -501,7 +501,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 same element would override, so the clamp sits one level in. */}
             {/* On a category page's row, the note is the third line above:
                 not when there's an exception to say instead, except the
-                kosher caveat, which goes above it (listingRowNotes). */}
+                kosher caveat, which goes under it (listingRowNotes). */}
             {!pageRow && headerTextFields.map(({ f, text }) => (
               <p
                 key={f.key}

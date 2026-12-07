@@ -267,14 +267,14 @@ function adminRowNote(item: DirectoryResource, fields: CategoryField[]): RowNote
 /** A row's notes, one line each: listingRowNote's, except that "Not
  *  everything here is kosher" no longer hides the place's short
  *  description (a tester, Dec 6: the type line went missing on those rows).
- *  The caveat comes first and the description under it: it changes whether
- *  to go, so it is read first (the user, Dec 6). */
+ *  The description comes first and the caveat at the bottom, under it (the
+ *  user, Dec 7, undoing Dec 6's caveat-first). */
 export function listingRowNotes(...args: Parameters<typeof listingRowNote>): RowNote[] {
   const first = listingRowNote(...args)
   if (!first) return []
   if (first.tone !== 'caution') return [first]
   const description = adminRowNote(args[0], args[1].detailFields)
-  return description ? [first, description] : [first]
+  return description ? [description, first] : [first]
 }
 
 /** Tonight's candle lighting in minutes since midnight, when it's tonight:
