@@ -8,6 +8,7 @@ import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
 import { readHost, readWhen, whenTimeText } from './whenField'
+import { caveatLine } from './kosherQuestions'
 
 /** A restaurant's dishes, not a store's items: the noun itemWording reads
  *  from countLabel (not imported from itemMarks, which imports this file
@@ -21,7 +22,7 @@ const isDishes = (field: CategoryField) => (field.countLabel ?? '').trim().toLow
 //
 //   Goldie · Rittenhouse
 //   Open until 8 PM · 0.4 mi · Parve · IKC · Restaurant
-//   ⚠ Not everything here is kosher
+//   ⚠ Some drinks not certified
 //
 //   Fitz on 4th · Queen Village
 //   Opens 4 PM · 1.2 mi · Parve · IKC
@@ -236,7 +237,11 @@ export function listingRowNote(
     // ("Everything here is kosher?"). What isn't kosher, when someone wrote
     // it, on hover and in the opened listing.
     const note = String(item[f.caveat.noteField] ?? '').trim()
-    return { text: 'Not everything here is kosher', tone: 'caution', kind: 'exception', title: note || undefined }
+    // Drinks or food, as a person picked it (the user, Dec 7).
+    const kindField = f.caveat.kindField ? fields.find((k) => k.key === f.caveat!.kindField) : undefined
+    const picked = kindField ? selectValues(item[kindField.key])[0] : undefined
+    const kind = picked ? (kindField!.options?.find((o) => o.value === picked)?.label ?? picked) : undefined
+    return { text: caveatLine(kind), tone: 'caution', kind: 'exception', title: note || undefined }
   }
 
   // Minyan times come from the community, never from Google, so a shul's

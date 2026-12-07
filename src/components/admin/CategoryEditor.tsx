@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { caveatKeys } from '@/lib/kosherQuestions'
 import type { DirectoryResource } from '@/types'
 import Link from 'next/link'
 import { DEFAULT_CATEGORY_ICON, bandImageFor, type CategoryConfig } from '@/lib/categories'
@@ -508,7 +509,7 @@ function CategoryEditorScreen({
   // A hechsher's caveat is set on the hechsher's own screen.
   const fieldIndex = (key: string) => {
     const i = pageFields.findIndex((f) => f.key === key)
-    return i >= 0 ? i : draft.fields.findIndex((f) => f.caveat && (f.caveat.flagField === key || f.caveat.noteField === key))
+    return i >= 0 ? i : draft.fields.findIndex((f) => f.caveat && caveatKeys(f.caveat).includes(key))
   }
 
   const cardPage: CardPage = { fields: pageFields, hasAddress: draft.hasAddress, upvotes: draft.upvotesEnabled }
@@ -778,7 +779,7 @@ function CategoryEditorScreen({
               set('listingParts', listingPartsKey(removeBox(parts, id)))
               if (kept.length !== draft.fields.length) set('fields', kept)
               // A hechsher's "what isn't kosher" is its switch on the hechsher.
-              const owner = kept.findIndex((f) => f.caveat && (gone.has(f.caveat.flagField) || gone.has(f.caveat.noteField)))
+              const owner = kept.findIndex((f) => f.caveat && caveatKeys(f.caveat).some((k) => gone.has(k)))
               if (owner >= 0) toggleFieldCaveat(owner, false)
               if (box.basics?.includes('address')) {
                 set('hasAddress', false)

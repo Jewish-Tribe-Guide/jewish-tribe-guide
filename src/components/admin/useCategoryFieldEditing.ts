@@ -10,7 +10,7 @@ import {
 import { addToBox, madeField, removeFieldKey, renameKey } from '@/lib/fieldBoxes'
 import { fieldRules } from '@/lib/fieldAbout'
 import { partnerOf, partnerRule } from '@/lib/fieldPartners'
-import { KOSHER_CAVEAT, kosherQuestions } from '@/lib/kosherQuestions'
+import { caveatKeys, KOSHER_CAVEAT, kosherQuestions } from '@/lib/kosherQuestions'
 import { listingPartsFromKey, listingPartsKey } from '@/lib/listingParts'
 import { slugify } from '@/lib/routes'
 import { photoInsertIndex, singularize, toDraft, type Draft } from './categoryEditorLogic'
@@ -90,7 +90,7 @@ export function useCategoryFieldEditing(initial: CategoryConfig | null, seed: Ca
     const renamed = new Map<string, string>()
     // A hechsher's questions come with it when they're on, and not when a
     // page turned them off before adding it.
-    const asks = !field.caveat ? [] : companions.length ? companions : kosherQuestions(field.caveat.flagField, field.caveat.noteField)
+    const asks = !field.caveat ? [] : companions.length ? companions : kosherQuestions(field.caveat.flagField, field.caveat.noteField, field.caveat.kindField)
     const extra = asks.map((c) => {
       const k = nextFieldKey(used, [], c.key)
       used.push({ key: k } as CategoryField)
@@ -100,7 +100,14 @@ export function useCategoryFieldEditing(initial: CategoryConfig | null, seed: Ca
     const added: CategoryField = {
       ...field,
       key,
-      ...(field.caveat && { caveat: { ...field.caveat, flagField: renamed.get(field.caveat.flagField) ?? field.caveat.flagField, noteField: renamed.get(field.caveat.noteField) ?? field.caveat.noteField } }),
+      ...(field.caveat && {
+        caveat: {
+          ...field.caveat,
+          flagField: renamed.get(field.caveat.flagField) ?? field.caveat.flagField,
+          noteField: renamed.get(field.caveat.noteField) ?? field.caveat.noteField,
+          ...(field.caveat.kindField && { kindField: renamed.get(field.caveat.kindField) ?? field.caveat.kindField }),
+        },
+      }),
     }
     const hidden = extra.map((c) => (c.showIf && renamed.has(c.showIf.field) ? { ...c, showIf: { ...c.showIf, field: renamed.get(c.showIf.field)! } } : c))
     const withIt = partner ? [placedPartner(partner, added, used)] : []
@@ -314,20 +321,21 @@ export function useCategoryFieldEditing(initial: CategoryConfig | null, seed: Ca
       if (!field) return d
       if (!on) {
         if (!field.caveat) return d
-        const { flagField, noteField } = field.caveat
+        const asks = new Set(caveatKeys(field.caveat))
         return {
           ...d,
           fields: d.fields.map((f, idx) => (idx === i ? { ...f, caveat: undefined } : f)),
-          hiddenFields: d.hiddenFields.filter((f) => f.key !== flagField && f.key !== noteField),
+          hiddenFields: d.hiddenFields.filter((f) => !asks.has(f.key)),
         }
       }
       if (field.caveat) return d
       // Turned back on: the questions the page had saved, as they were (the
       // user, Nov 10: "undoing something still says a change happened").
       const was = savedDraft.fields.find((f) => f.key === field.key)?.caveat
-      const wasQuestions = was && savedDraft.hiddenFields.filter((f) => f.key === was.flagField || f.key === was.noteField)
+      const wasKeys = was ? caveatKeys(was) : []
+      const wasQuestions = was && savedDraft.hiddenFields.filter((f) => wasKeys.includes(f.key))
       const taken = new Set([...d.fields, ...d.hiddenFields].map((f) => f.key))
-      if (was && wasQuestions?.length === 2 && !taken.has(was.flagField) && !taken.has(was.noteField)) {
+      if (was && wasQuestions?.length === wasKeys.length && !wasKeys.some((k) => taken.has(k))) {
         return {
           ...d,
           fields: d.fields.map((f, idx) => (idx === i ? { ...f, caveat: was } : f)),
@@ -338,10 +346,11 @@ export function useCategoryFieldEditing(initial: CategoryConfig | null, seed: Ca
       if (fieldRules(field).asksEverythingKosher) {
         const flagField = nextFieldKey(d.fields, d.hiddenFields, KOSHER_CAVEAT.flagField)
         const noteField = nextFieldKey(d.fields, [...d.hiddenFields, { key: flagField } as CategoryField], KOSHER_CAVEAT.noteField)
+        const kindField = nextFieldKey(d.fields, [...d.hiddenFields, { key: flagField } as CategoryField, { key: noteField } as CategoryField], KOSHER_CAVEAT.kindField)
         return {
           ...d,
-          fields: d.fields.map((f, idx) => (idx === i ? { ...f, caveat: { flagField, noteField } } : f)),
-          hiddenFields: [...d.hiddenFields, ...kosherQuestions(flagField, noteField)],
+          fields: d.fields.map((f, idx) => (idx === i ? { ...f, caveat: { flagField, noteField, kindField } } : f)),
+          hiddenFields: [...d.hiddenFields, ...kosherQuestions(flagField, noteField, kindField)],
         }
       }
       const flagField = nextFieldKey(d.fields, d.hiddenFields, `${field.key}Partial`)

@@ -1,4 +1,5 @@
 import { glyphKeyOf } from './pageIcon'
+import { caveatKeys } from './kosherQuestions'
 import { PHOTO_FIELD_KEY, holdsListings, type CategoryConfig, type CategoryField, type FieldType } from './categories'
 import { comesWithParent, partnerOf } from './fieldPartners'
 
@@ -183,7 +184,7 @@ function readyMadeFrom(pages: PageEverywhere[], page: PageHas, onPage?: string):
         if (!seen.pages.includes(c.pluralLabel)) seen.pages.push(c.pluralLabel)
         continue
       }
-      const companions = f.caveat ? c.detailFields.filter((h) => h.key === f.caveat!.flagField || h.key === f.caveat!.noteField) : undefined
+      const companions = f.caveat ? c.detailFields.filter((h) => caveatKeys(f.caveat!).includes(h.key)) : undefined
       const partner = partnerOf(c.detailFields, f)
       found.set(id, { id, label: f.label, line: '', pages: [c.pluralLabel], field: readyCopy(f), ...(companions?.length && { companions }), ...(partner && { partner: readyCopy(partner) }) })
     }

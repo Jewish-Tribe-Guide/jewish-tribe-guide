@@ -49,7 +49,7 @@ describe('the lines’ rows', () => {
   it('say what each line shows, in its order (board 20)', () => {
     expect(lineSummary(page, 'first')).toBe('Photo, Name · where it is, upvotes')
     expect(lineSummary(page, 'second')).toBe('Open or opens at, Distance, Food Type, Kosher Certification')
-    expect(lineSummary(page, 'third')).toBe('Not everything here is kosher, Not confirmed by anyone yet, Short Description')
+    expect(lineSummary(page, 'third')).toBe('Some drinks not certified, Not confirmed by anyone yet, Short Description')
   })
 
   it('leave off what the page doesn’t have', () => {

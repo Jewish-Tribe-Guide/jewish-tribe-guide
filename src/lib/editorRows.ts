@@ -1,4 +1,5 @@
 import type { DirectoryResource } from '@/types'
+import { caveatKeys } from './kosherQuestions'
 import { PHOTO_FIELD_KEY, fieldIsVisible, selectValues, type CategoryConfig, type CategoryField, type FieldType } from './categories'
 import { readContacts, sameContacts } from './contacts'
 import { fridayIsShabbos, isMinyanim, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from './davening'
@@ -123,7 +124,7 @@ export function editorRows(category: CategoryConfig, details: Record<string, unk
   }
   // Contact or About, where the admin put a field in one by name.
   const fixedPlace = fixedPlaceOf(category)
-  const caveatParts = new Set(fields.flatMap((f) => (f.caveat ? [f.caveat.flagField, f.caveat.noteField] : [])))
+  const caveatParts = new Set(fields.flatMap((f) => (f.caveat ? caveatKeys(f.caveat) : [])))
   const audienceFlags = new Set(fields.map((f) => f.audienceKey).filter((k): k is string => !!k))
   // Hidden fields stay out, but for a hechsher's caveat (its yes/no and
   // note), which the listing says in its own box.

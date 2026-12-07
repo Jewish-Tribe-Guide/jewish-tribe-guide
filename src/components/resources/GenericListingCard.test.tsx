@@ -765,7 +765,7 @@ describe('GenericListingCard — the row', () => {
     // A phone can't hover, so a caveat carried only by a colour and a title
     // was never seen there.
     const note = screen.getByTestId('row-note')
-    expect(note).toHaveTextContent('Not everything here is kosher')
+    expect(note).toHaveTextContent('Some items not certified')
     expect(note).toHaveClass('text-caution')
     expect(note).toHaveAttribute('title', 'Only the bakery case')
     expect(within(screen.getByTestId('row-facts')).getByText('IKC')).not.toHaveClass('text-caution')
@@ -824,7 +824,7 @@ describe('GenericListingCard — the row', () => {
         <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, s: 'Coffee bar', confirmedAt: '2026-09-01T00:00:00Z' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
       )
       const lines = screen.getAllByTestId('row-note')
-      expect(lines.map((l) => l.textContent)).toEqual(['Coffee bar', 'Not everything here is kosher'])
+      expect(lines.map((l) => l.textContent)).toEqual(['Coffee bar', 'Some items not certified'])
       expect(lines[1]).toHaveClass('text-caution')
     })
 

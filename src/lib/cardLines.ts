@@ -70,7 +70,7 @@ export function automaticLines(page: CardPage): Record<'first' | 'second' | 'thi
     first: ['Name', ...(page.hasAddress ? ['Where it is'] : []), ...(page.upvotes ? ['Upvotes'] : [])],
     second: [...(has('when') ? ['Its time'] : []), ...(has('host') ? ['Hosted by'] : []), ...(has('hours') ? ['Open or opens at'] : []), ...(page.hasAddress ? ['Distance'] : [])],
     third: [
-      ...(page.fields.some((f) => f.caveat) ? ['Not everything here is kosher'] : []),
+      ...(page.fields.some((f) => f.caveat) ? ['Some drinks not certified'] : []),
       ...(has('minyanim') ? ['Times not confirmed by anyone yet'] : []),
       'Not confirmed by anyone yet',
     ],

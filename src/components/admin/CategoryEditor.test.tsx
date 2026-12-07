@@ -1504,7 +1504,8 @@ describe('CategoryEditor — renaming the listing’s own boxes', () => {
 // kosher, so a hechsher's "Everything here is kosher?" can be turned off.
 describe('CategoryEditor — a hechsher’s kosher questions', () => {
   const cert: CategoryField = { key: 'kosherCert', label: 'Kosher Certification', type: 'select', renderAs: 'badge', multiSelect: true, caveat: { flagField: 'kosherPartial', noteField: 'kosherNote' }, options: [{ value: 'OU', label: 'OU' }] }
-  const [flag, note] = kosherQuestions()
+  // Live's Food, from before drinks-or-food: its yes/no and its note.
+  const [flag, kind, note] = kosherQuestions()
   const food = baseCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [cert, flag, note] })
   // Without the photo every page is saved with.
   const saved = () => (JSON.parse((vi.mocked(fetchJson).mock.calls.at(-1)![1] as { body: string }).body).fields as CategoryField[]).filter((f) => f.type !== 'image')
@@ -1526,7 +1527,7 @@ describe('CategoryEditor — a hechsher’s kosher questions', () => {
     expect(saved()[0].caveat).toBeUndefined()
   })
 
-  it('turned on where it was off, adds both questions', async () => {
+  it('turned on where it was off, adds its questions, drinks or food among them', async () => {
     const onSaved = vi.fn()
     const user = userEvent.setup()
     const without = { ...food, detailFields: [{ ...cert, caveat: undefined }] }
@@ -1535,7 +1536,8 @@ describe('CategoryEditor — a hechsher’s kosher questions', () => {
     await user.click(screen.getByRole('switch', { name: 'Everything here is kosher?' }))
     await saveNow(user)
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
-    expect(saved()).toEqual([{ ...cert, caveat: { flagField: 'kosherPartial', noteField: 'kosherNote' } }, flag, note].map((f) => expect.objectContaining(f)))
+    // Drinks or food too (the user, Dec 7).
+    expect(saved()).toEqual([{ ...cert, caveat: { flagField: 'kosherPartial', noteField: 'kosherNote', kindField: 'kosherPartialKind' } }, flag, kind, note].map((f) => expect.objectContaining(f)))
   })
 
   it('turned off before adding, comes without them', async () => {

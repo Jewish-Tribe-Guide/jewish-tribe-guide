@@ -98,7 +98,7 @@ describe('ListingView — who and whether', () => {
 
   it('says a hechsher’s caveat under the facts, on its own; what isn’t kosher, in full, in the details', () => {
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised' } })
-    expect(screen.getByTestId('listing-caveat')).toHaveTextContent(/^Not everything here is kosher$/)
+    expect(screen.getByTestId('listing-caveat')).toHaveTextContent(/^Some items not certified$/)
     expect(within(screen.getByTestId('listing-details')).getByTestId('listing-caveat-note')).toHaveTextContent('The bar is not supervised')
   })
 
@@ -156,7 +156,7 @@ describe('ListingView — who and whether', () => {
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The deli is not supervised', m: ['Challah'] }, category: makeCategory({ ...food, detailFields: [...food.detailFields, m] }) })
     expect(screen.queryByTestId('listing-caveat-box')).not.toBeInTheDocument()
-    expect(screen.getByTestId('listing-caveat')).toHaveTextContent('Not everything here is kosher')
+    expect(screen.getByTestId('listing-caveat')).toHaveTextContent('Some items not certified')
     expect(screen.getByTestId('listing-caveat-note')).toHaveTextContent('The deli is not supervised')
   })
 
