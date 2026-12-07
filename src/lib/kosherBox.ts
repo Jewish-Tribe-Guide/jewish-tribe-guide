@@ -71,7 +71,8 @@ function same(f: CategoryField, a: unknown, b: unknown): boolean {
  *  a row neither says anything for is left out. */
 export function kosherRows(category: CategoryConfig, now: Record<string, unknown>, next: Record<string, unknown> = now): KosherRow[] {
   const fields = kosherBoxFields(category)
-  const flags = new Set(fields.flatMap((f) => (f.caveat ? [f.caveat.flagField] : [])))
+  // The yes/no and drinks-or-food ride with What isn't kosher?; no list says them.
+  const flags = new Set(fields.flatMap((f) => (f.caveat ? [f.caveat.flagField, ...(f.caveat.kindField ? [f.caveat.kindField] : [])] : [])))
   const notes = new Map(fields.flatMap((f) => (f.caveat ? [[f.caveat.noteField, f.caveat.flagField] as const] : [])))
   const rows: KosherRow[] = []
   // The hechsher heads the box, as drawn.

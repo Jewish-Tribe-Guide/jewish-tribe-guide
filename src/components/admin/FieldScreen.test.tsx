@@ -223,7 +223,7 @@ describe('FieldScreen — a ready-made field', () => {
     expect(box('What this is')).not.toHaveTextContent('It comes with')
     expect(box('What this is')).not.toHaveTextContent('whether everything there is kosher')
     await user.click(ask)
-    expect(saved().caveat).toEqual({ flagField: 'kosherPartial', noteField: 'kosherNote' })
+    expect(saved().caveat).toEqual({ flagField: 'kosherPartial', noteField: 'kosherNote', kindField: 'kosherPartialKind' })
     // Only a hechsher asks it.
     cleanup()
     render(<Screen field={foodType} />)

@@ -465,7 +465,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const caveatBox = caveatFirst && (
     <section className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3" data-testid="listing-caveat-box">
       <h2 className="text-base font-extrabold text-caution">{caveatTitle(category.detailFields)}</h2>
-      <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-800">{caveat!.title ?? 'Not everything here is kosher.'}</p>
+      <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-800">{caveat!.title ?? `${caveat!.text}.`}</p>
     </section>
   )
 

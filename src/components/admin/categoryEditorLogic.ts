@@ -1,3 +1,4 @@
+import { caveatKeys } from '@/lib/kosherQuestions'
 import {
   PHOTO_FIELD_KEY,
   TYPE_IS_FILTERABLE,
@@ -203,7 +204,7 @@ export function mergeFieldsWithHidden(fields: CategoryField[], hiddenFields: Cat
   for (const f of fields) {
     merged.push(f)
     if (!f.caveat) continue
-    for (const key of [f.caveat.flagField, f.caveat.noteField]) {
+    for (const key of caveatKeys(f.caveat)) {
       const hidden = hiddenFields.find((h) => h.key === key)
       if (hidden) {
         merged.push(hidden)

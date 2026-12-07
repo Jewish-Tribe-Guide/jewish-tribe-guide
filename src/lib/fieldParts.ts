@@ -1,4 +1,5 @@
 import type { CategoryField } from './categories'
+import { caveatKeys } from './kosherQuestions'
 
 // ── A field with parts (the user, Nov 10, boards E1b-E3b) ──────────────────
 // Some fields always go together, so they are one field: a hechsher, with
@@ -13,7 +14,7 @@ import type { CategoryField } from './categories'
 export function partsOf(f: CategoryField, fields: readonly CategoryField[]): CategoryField[] {
   const byKey = (k: string) => fields.find((o) => o.key === k)
   if (f.caveat) {
-    return [...fields.filter(isCertificateLink), byKey(f.caveat.flagField), byKey(f.caveat.noteField)].filter((o): o is CategoryField => !!o && o !== f)
+    return [...fields.filter(isCertificateLink), ...caveatKeys(f.caveat).map(byKey)].filter((o): o is CategoryField => !!o && o !== f)
   }
   return fields.filter((o) => o.type === 'url' && o.leadBox?.text === f.key)
 }

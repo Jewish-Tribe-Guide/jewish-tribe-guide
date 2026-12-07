@@ -538,10 +538,20 @@ old number can still be looked up. When an item is done, move it to
       knob (the flat gray read as broken). The admin's `AdminSwitch`
       still has the old look.
     - **The short description stays beside the kosher caveat** (you,
-      Dec 6): a category page's row says "Not everything here is kosher",
-      then what the place is ("Vegan Dine In") under it (you, Dec 6:
-      the caveat goes above) (`listingRowNotes`); the caveat used to
-      take the description's line. Other exceptions ("Not confirmed by anyone yet") still take it.
+      Dec 6): a category page's row says what the place is ("Vegan Dine
+      In"), then the kosher caveat at the bottom, under it
+      (`listingRowNotes`; you, Dec 7, undoing Dec 6's caveat-above); the
+      caveat used to take the description's line. Other exceptions ("Not confirmed by anyone yet") still take it.
+    - **The caveat says drinks or food, and "not certified"** (you, Dec
+      7: people read "Not everything here is kosher" as "not kosher").
+      The hechsher's caveat asks "Which isn’t certified?", Drinks or
+      Food (`caveat.kindField`, `kindQuestion`), and the row says "⚠ Some
+      drinks not certified" or "Some food not certified"; "Some items not
+      certified" until someone picks. The note stays on hover and in the
+      opened listing. `scripts/caveat-drinks-or-food.mjs` adds the
+      question to pages that have the caveat and picks for each marked
+      place from its note: run on dev (7 places: 6 drinks, Tasty Twisters
+      food). **Live: dry run, then your go-ahead**, after the deploy.
     - **The first click shows at once and starts sooner** (you, Dec 6:
       "let's do it"). Measured on the live site first, with a phone-speed
       CPU: the server answers a category in ~0.1s (1 load in 16 waited
@@ -565,7 +575,6 @@ old number can still be looked up. When an item is done, move it to
       visit 487ms to 386ms), Shuls and Grocery unchanged. Unit test 3 of 6
       red without it; `e2e/first-screen-first.spec.ts` also checks the
       server HTML and Back/Forward to the last row.
-    Not doing (you, Dec 6): a gentler caveat for drinks-only places.
     Still open: new Networking and Eruv home
     photos (production content); the rare wait on a regeneration after an admin save expires every
     page; and what the tester meant about candle lighting.

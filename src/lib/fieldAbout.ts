@@ -237,7 +237,7 @@ export function fieldAbout(f: CategoryField, { partnerOn = false }: { partnerOn?
   const partner = partnerOn ? partnerRule(f)?.name : undefined
   // A hechsher comes with whether everything there is kosher, and if not,
   // what isn't: two questions the listing shows under the hechsher.
-  const caveat = f.type === 'select' && f.caveat ? ['Everything here is kosher?', f.caveat.title?.trim() || 'What isn’t kosher'] : []
+  const caveat = f.type === 'select' && f.caveat ? ['Everything here is kosher?', ...(f.caveat.kindField ? ['Drinks or food'] : []), f.caveat.title?.trim() || 'What isn’t kosher'] : []
   const parts = f.type === 'minyanim' ? ['Usual weekday times', 'Usual Shabbos times', 'This week’s schedule'] : []
   const comesWith = [...parts, ...caveat, ...(partner ? [partner] : [])]
   return {

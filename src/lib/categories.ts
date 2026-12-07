@@ -198,6 +198,12 @@ export type CategoryField = {
   caveat?: {
     flagField: string
     noteField: string
+    /** Which of a few kinds isn't covered: a select whose options read
+     *  "Drinks" / "Food", so a row says "Some drinks not certified" rather
+     *  than "Not everything here is kosher", which visitors read as "not
+     *  kosher" (the user, Dec 7). A person picks it, it's not guessed from
+     *  the note. Optional: a caveat from before it has none. */
+    kindField?: string
     /** The listing's box for it, when the admin renamed it ("What isn’t
      *  kosher" otherwise). */
     title?: string

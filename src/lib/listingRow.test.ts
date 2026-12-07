@@ -251,7 +251,7 @@ describe('listingRowNote: a third line only for an exception', () => {
     const category = makeCategory({ detailFields: [cert, partial] })
     const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, partialNote: 'Only the bakery case' })
     expect(listingRowNote(item, category, FRIDAY_2PM)).toEqual({
-      text: 'Not everything here is kosher',
+      text: 'Some items not certified',
       tone: 'caution',
       kind: 'exception',
       title: 'Only the bakery case',
@@ -259,10 +259,28 @@ describe('listingRowNote: a third line only for an exception', () => {
     expect(listingRowNote(makeListing({ ...confirmed, cert: 'IKC' }), category, FRIDAY_2PM)).toBeNull()
   })
 
+  // The user, Dec 7: "Not everything here is kosher" read as "not kosher",
+  // when at most places it's only the drinks. A person picks which; the
+  // line says it, and says "not certified", since the places say "not
+  // under supervision", which isn't "not kosher".
+  it('says which isn’t certified, drinks or food, as a person picked it', () => {
+    const kind: CategoryField = { key: 'kind', label: 'Which isn’t certified?', type: 'select', renderAs: 'hidden', options: [{ value: 'drinks', label: 'Drinks' }, { value: 'food', label: 'Food' }] }
+    const category = makeCategory({ detailFields: [{ ...cert, caveat: { flagField: 'partial', noteField: 'partialNote', kindField: 'kind' } }, partial, kind] })
+    const at = (extra: object) => listingRowNote(makeListing({ ...confirmed, cert: 'IKC', partial: true, ...extra }), category, FRIDAY_2PM)
+    expect(at({ kind: 'drinks', partialNote: 'Alcohol not under supervision' })).toEqual({
+      text: 'Some drinks not certified',
+      tone: 'caution',
+      kind: 'exception',
+      title: 'Alcohol not under supervision',
+    })
+    expect(at({ kind: 'food' })?.text).toBe('Some food not certified')
+    expect(at({})?.text).toBe('Some items not certified')
+  })
+
   it('says so even when the hechsher is off the second line', () => {
     const category = makeCategory({ detailFields: [{ ...cert, onCard: false }, partial] })
     const item = makeListing({ ...confirmed, cert: 'IKC', partial: true })
-    expect(listingRowNote(item, category, FRIDAY_2PM)?.text).toBe('Not everything here is kosher')
+    expect(listingRowNote(item, category, FRIDAY_2PM)?.text).toBe('Some items not certified')
   })
 
   it('says nobody has confirmed a listing, only where the category flags it', () => {
@@ -321,7 +339,7 @@ describe('listingRowNote: a third line only for an exception', () => {
   it('puts the exception before the note: one line at most', () => {
     const category = makeCategory({ detailFields: [cert, partial, notes] })
     const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, notes: 'Lovely' })
-    expect(listingRowNote(item, category, FRIDAY_2PM)?.text).toBe('Not everything here is kosher')
+    expect(listingRowNote(item, category, FRIDAY_2PM)?.text).toBe('Some items not certified')
   })
 })
 
@@ -330,15 +348,15 @@ describe('listingRowNotes: the short description stays beside the kosher caveat'
   const tagline: CategoryField = { key: 's', label: 'Short description', type: 'text', showInHeader: true }
   const confirmed = { confirmedAt: '2026-09-01T00:00:00Z' }
 
-  it('puts the caveat first and the description under it', () => {
+  it('puts the description first and the caveat at the bottom, under it', () => {
     const category = makeCategory({ detailFields: [cert, partial, tagline] })
     const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, s: 'Coffee bar' })
-    expect(listingRowNotes(item, category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Not everything here is kosher', 'Coffee bar'])
+    expect(listingRowNotes(item, category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Coffee bar', 'Some items not certified'])
   })
 
   it('is the caveat alone with no description, and one line for any other exception', () => {
     const category = makeCategory({ detailFields: [cert, partial, tagline] })
-    expect(listingRowNotes(makeListing({ ...confirmed, cert: 'IKC', partial: true }), category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Not everything here is kosher'])
+    expect(listingRowNotes(makeListing({ ...confirmed, cert: 'IKC', partial: true }), category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Some items not certified'])
     expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not confirmed by anyone yet'])
     expect(listingRowNotes(makeListing({ ...confirmed }), category, FRIDAY_2PM)).toEqual([])
   })
