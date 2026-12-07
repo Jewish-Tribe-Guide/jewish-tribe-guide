@@ -28,6 +28,8 @@ const NOT_COLOURS = new Set([
   'balance', 'base', 'center', 'left', 'right', 'lg', 'sm', 'xl', 'xs', 'align',
   'color', 'color-escalation', 'filter', 'glyph', 'shadow', 'string', 'to-border',
   'by-near-zero', 'based', 'linecap', 'linejoin', 'only', 'width', 'do',
+  // ring-inset: the ring drawn inside the box (FiltersSheet's off switch).
+  'inset',
   // Inline CSS properties in the email templates (lib/email.ts,
   // lib/nightlyEmail.ts).
   'decoration', 'collapse', 'bottom', 'top', 'transform',

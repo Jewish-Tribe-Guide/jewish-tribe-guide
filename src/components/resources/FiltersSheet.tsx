@@ -134,20 +134,22 @@ function FiltersBody({
 }: Props & { all: FilterItems | undefined; onAll: (key: string) => void }) {
   if (all) return <AllItems key={all.key} items={all} onItem={(tag) => onItem?.(all.key, tag)} onClose={onClose} count={count} units={units} />
   return (
+    // The choices first (Food's Type), then the switches (a tester, Dec 6:
+    // Type is what Food is narrowed by most).
     <div className="space-y-4">
-      {hasOpenNow && <SwitchRow label="Open now" on={openNow} onToggle={onOpenNow} />}
-      {booleans.map((b) => (
-        <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(b.key)} />
-      ))}
       {selects.map((s) => (
         <fieldset key={s.key} className="space-y-2">
-          <legend className="mb-2 text-[0.8125rem] font-bold text-slate-500">{s.label}</legend>
+          <legend className={`mb-2 ${FILTER_LABEL}`}>{s.label}</legend>
           <div className="flex flex-wrap gap-2">
             {(s.ordered ? s.values : orderForPicking(s.values)).map((v) => (
               <FilterChip key={v} label={v} on={s.chosen.includes(v)} onToggle={() => onSelect(s.key, v)} />
             ))}
           </div>
         </fieldset>
+      ))}
+      {hasOpenNow && <SwitchRow label="Open now" on={openNow} onToggle={onOpenNow} />}
+      {booleans.map((b) => (
+        <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(b.key)} />
       ))}
       {items.map((it) => {
         // The most common, and anything ticked further down the list, so
@@ -156,7 +158,7 @@ function FiltersBody({
         const shown = [...top, ...it.counts.filter((c) => it.chosen.includes(c.tag) && !top.includes(c))]
         return (
           <fieldset key={it.key} className="space-y-2">
-            <legend className="mb-2 text-[0.8125rem] font-bold text-slate-500">{it.label}</legend>
+            <legend className={`mb-2 ${FILTER_LABEL}`}>{it.label}</legend>
             <div className="flex flex-wrap gap-2">
               {shown.map((c) => (
                 <FilterChip key={c.tag} label={c.tag} count={c.count} on={it.chosen.includes(c.tag)} onToggle={() => onItem?.(it.key, c.tag)} />
@@ -242,21 +244,27 @@ function AllItems({ items, onItem, onClose, count, units }: { items: FilterItems
   )
 }
 
+/** A filter's name, a switch's and a set of choices' alike, so Open now is
+ *  the size of Type over its chips (a tester, Dec 6). */
+export const FILTER_LABEL = 'text-[0.9375rem] font-bold text-ink'
+
 export function SwitchRow({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1">
-      <span className="text-[0.9375rem] font-semibold text-ink">{label}</span>
+      <span className={FILTER_LABEL}>{label}</span>
       <button
         type="button"
         role="switch"
         aria-checked={on}
         aria-label={label}
         onClick={onToggle}
-        className={`relative h-[26px] w-11 shrink-0 cursor-pointer rounded-full transition-colors ${on ? 'bg-primary' : 'bg-slate-300'}`}
+        className={`relative h-[26px] w-11 shrink-0 cursor-pointer rounded-full transition-colors ${on ? 'bg-primary' : 'bg-white ring-2 ring-inset ring-slate-400'}`}
       >
+        {/* Off is an outline with a gray knob, not a gray pill: the flat
+            gray read as a switch that doesn't work (a tester, Dec 6). */}
         <span
           aria-hidden="true"
-          className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-[left] ${on ? 'left-[21px]' : 'left-[3px]'}`}
+          className={`absolute top-[3px] h-5 w-5 rounded-full transition-[left] ${on ? 'left-[21px] bg-white shadow' : 'left-[3px] scale-75 bg-slate-500'}`}
         />
       </button>
     </div>

@@ -505,7 +505,7 @@ old number can still be looked up. When an item is done, move it to
   hidden page. `e2e/mobile.spec.ts` (red on the old CSS).
 
 116. **A tester's notes on Filters and the home (Dec 6).** BUILT Dec 6
-    on `claude/events`, the three that were plainly bugs:
+    on `claude/events`. First the three that were plainly bugs:
     - **Back closes Filters.** Filters on a category page and on the Map
       is `?sheet=filters` now (`useSheetInAddress`), an entry of its
       own: Back closes it and stays on the page, Forward opens it again.
@@ -518,11 +518,19 @@ old number can still be looked up. When an item is done, move it to
       is on, in both sheets (it had a line of its own, kept empty).
     - **No gap at the top of the Map's Filters** when there's no "All
       categories" section: no rule above the first section.
-    Not built, waiting on you (my recommendations in the Dec 6 reply):
-    Food Type as Filters' first section; Open now the size of the section
-    labels; a clearer off switch (the gray one reads as broken); the type
-    line kept on a row with "Not everything here is kosher", and a
-    gentler line for drinks-only places; new Networking and Eruv home
+    Then three more, on your OK (Dec 6):
+    - **Choices first.** A category's select fields (Food's Type, Kosher
+      Cert) lead Filters, then Open now and the switches, then Has; the
+      Map's sections the same.
+    - **Open now is the size of Type**: every filter's name is one style
+      (`FILTER_LABEL`), switches included.
+    - **A clearer off switch**: white with a gray ring and a small gray
+      knob (the flat gray read as broken). The admin's `AdminSwitch`
+      still has the old look.
+    Not doing (you, Dec 6): the kosher caveat changes (type line beside
+    "Not everything here is kosher", a gentler line for drinks-only
+    places).
+    Still open: new Networking and Eruv home
     photos (production content); the first click's speed (tile prefetch
     is off; a page not visited in a while waits on its regeneration);
     and what the tester meant about candle lighting.

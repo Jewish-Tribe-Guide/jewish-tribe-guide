@@ -4,7 +4,7 @@ import { useIsMobile } from '@/lib/useIsMobile'
 import { orderForPicking } from '@/lib/listGroups'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import MobileSheet from '@/components/resources/MobileSheet'
-import { ClearAll, FilterChip, FiltersDialog, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
+import { FILTER_LABEL, ClearAll, FilterChip, FiltersDialog, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
 
 // ── The Map page's Filters (agreed Sep 30) ───────────────────────────────────
 // The category pages' own sheet (FiltersSheet), with a section for each
@@ -91,19 +91,19 @@ function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onC
             <h3 className="text-[1.0625rem] font-extrabold text-ink">{s.label}</h3>
             <span className="ml-auto text-[0.8125rem] text-muted">{s.note}</span>
           </div>
-          {s.openNow !== null && <SwitchRow label="Open now" on={s.openNow} onToggle={() => onOpenNow(s.id)} />}
-          {s.booleans.map((b) => (
-            <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(s.id, b.key)} />
-          ))}
           {s.selects.map((sel) => (
             <fieldset key={sel.key} className="space-y-2">
-              <legend className="mb-2 text-[0.8125rem] font-bold text-slate-500">{sel.label}</legend>
+              <legend className={`mb-2 ${FILTER_LABEL}`}>{sel.label}</legend>
               <div className="flex flex-wrap gap-2">
                 {orderForPicking(sel.values).map((v) => (
                   <FilterChip key={v} label={v} on={sel.chosen.includes(v)} onToggle={() => onSelect(s.id, sel.key, v)} />
                 ))}
               </div>
             </fieldset>
+          ))}
+          {s.openNow !== null && <SwitchRow label="Open now" on={s.openNow} onToggle={() => onOpenNow(s.id)} />}
+          {s.booleans.map((b) => (
+            <SwitchRow key={b.key} label={b.label} on={b.on} onToggle={() => onBoolean(s.id, b.key)} />
           ))}
         </section>
       ))}
