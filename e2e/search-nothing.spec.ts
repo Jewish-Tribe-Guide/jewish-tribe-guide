@@ -52,7 +52,10 @@ test('the map says it found nothing as it is typed, and in the list once searche
 test('the map’s nothing-found card adds the place, through Add a place', async ({ page }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/map`)
-  await page.locator('main').first().waitFor({ state: 'visible' })
+  // React must own the page before the click: Add is a document event the
+  // site's Tell us button listens for, and a click before it hydrates is
+  // lost (CI, PR 499, desktop: no dialog).
+  await ready(page)
   const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
   await box.click()
   await box.fill(NOTHING)
