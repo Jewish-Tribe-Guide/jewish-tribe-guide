@@ -26,6 +26,9 @@ vi.mock('@/lib/messageFiling', () => ({ readAndFile: m.readAndFile }))
 
 const { POST } = await import('./route')
 
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d]
+const png = (name = 'a.png', type = 'image/png') => new File([new Uint8Array(PNG)], name, { type })
+
 const send = (fields: Record<string, string>, files: File[] = []) => {
   const body = new FormData()
   for (const [k, v] of Object.entries(fields)) body.set(k, v)
@@ -46,7 +49,7 @@ beforeEach(() => {
 
 describe('POST /api/message/queue', () => {
   it('keeps the post with its photo and email, answers with its id, and reads it only afterwards', async () => {
-    const res = await send({ text: ' ACME has challah ', email: ' Me@X.co ', turnstileToken: 't' }, [new File(['x'], 'a.png', { type: 'image/png' })])
+    const res = await send({ text: ' ACME has challah ', email: ' Me@X.co ', turnstileToken: 't' }, [png()])
     expect(await res.json()).toEqual({ ok: true, id: 'm1' })
     expect(m.create).toHaveBeenCalledWith('philly', { text: 'ACME has challah', photoUrls: [expect.stringMatching(/site-assets\/message-source\/.+\.png$/)], email: 'me@x.co', listingId: null })
     expect(m.readAndFile).not.toHaveBeenCalled()
@@ -72,9 +75,22 @@ describe('POST /api/message/queue', () => {
     expect(m.create).not.toHaveBeenCalled()
   })
 
+  // The security review, Dec 7: the type was the browser's word, so a page
+  // of HTML sent as image/png was kept, and served from the site's own
+  // storage as whatever it claimed. Its bytes decide now.
+  it('refuses a file whose bytes aren’t the photo or PDF it says, and stores one as what its bytes say', async () => {
+    const page = new File(['<html><script>alert(1)</script></html>'], 'a.png', { type: 'image/png' })
+    expect((await send({ text: 'ACME has challah', turnstileToken: 't' }, [page])).status).toBe(400)
+    expect(m.upload).not.toHaveBeenCalled()
+    expect(m.create).not.toHaveBeenCalled()
+
+    await send({ text: 'ACME has challah', turnstileToken: 't' }, [png('a.jpg', 'image/jpeg')])
+    expect(m.upload).toHaveBeenCalledWith(expect.stringMatching(/\.png$/), expect.anything(), { contentType: 'image/png', upsert: false })
+  })
+
   it('keeps nothing when a photo can’t be kept', async () => {
     m.upload.mockResolvedValue({ error: { message: 'full' } })
-    expect((await send({ text: 'ACME has challah', turnstileToken: 't' }, [new File(['x'], 'a.png', { type: 'image/png' })])).status).toBe(502)
+    expect((await send({ text: 'ACME has challah', turnstileToken: 't' }, [png()])).status).toBe(502)
     expect(m.create).not.toHaveBeenCalled()
   })
 })

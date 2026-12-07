@@ -570,6 +570,34 @@ old number can still be looked up. When an item is done, move it to
     photos (production content); the rare wait on a regeneration after an admin save expires every
     page; and what the tester meant about candle lighting.
 
+117. **Security review, second pass** (the user, Dec 7: "I'm pretty
+    worried about security vulnerabilities"). Everything added since the
+    Aug 19 review: admin and site-owner routes (every per-id read and
+    write checks the community), public writes (rate limit, Turnstile,
+    honeypot), cron and the email and WhatsApp hooks (signatures), the AI
+    readers (they only ever file proposals), outbound fetches (every
+    watch's address checked against private networks, redirects
+    included), rich text (sanitised on save) and sign-in links (only the
+    site's own hosts). Two found and fixed, each with a test red first:
+    - **An eruv's status could be set by a forged email.** The match
+      took To and Cc, which a sender writes, and the check of who sent it
+      is by domain, so anyone posting through a groups.io list of their
+      own could Cc the Northeast Eruv's list. Now only From and the
+      list's own List-Post/List-Id (`eruvEmailRun.ts`). The Dec 2 JCOR
+      post that needed To is read from the original's headers since
+      Dec 3. Newsletters still match on To; they only file suggestions.
+    - **A "+ Add" or WhatsApp file was stored as the type it claimed**,
+      so a page of HTML labelled image/png was kept on the site's own
+      storage. Its bytes decide now (`messageFiles.ts`).
+    Left as is, minor: subscribers/manage has no rate limit (its token
+    is 24 random bytes); public photos are on a public bucket before
+    review; the Mekor and KCL list addresses are fetched unchecked (only
+    a site owner sets them). For you, not code: two-step sign-in or
+    passkeys on GitHub, Vercel, Supabase, Namecheap, Resend, Upstash and
+    the admin Gmail accounts; a read-only database role for
+    `sync-dev-from-prod` so the Mac stops holding production's write key;
+    item 83 (enforce the security policy) once its reports are quiet.
+
 ### You decide
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,

@@ -92,7 +92,9 @@ async function take(msg: Forwarded, slug: string | undefined, token: string): Pr
       answer(TOO_BIG)
       return said('dropped: too large')
     }
-    if (file && MESSAGE_FILE_TYPES.has(file.mime)) photoUrls.push(await keepMessageFile(file.bytes, file.mime))
+    // Kept as what its bytes say it is, or not at all (keepMessageFile).
+    const kept = file && MESSAGE_FILE_TYPES.has(file.mime) ? await keepMessageFile(file.bytes) : null
+    if (kept) photoUrls.push(kept)
     else if (!msg.text) {
       answer(UNREADABLE)
       return said(file ? `dropped: ${file.mime}` : `dropped: ${msg.media.mime || 'a file'} not read`)
