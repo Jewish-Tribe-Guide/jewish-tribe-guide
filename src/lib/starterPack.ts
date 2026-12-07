@@ -36,7 +36,6 @@ export const RETIRED_HOME_KINDS = ['zmanim', 'shabbat', 'featured', 'listings'] 
 const SETTINGS_COPIED = [
   'hero_title',
   'feedback_enabled',
-  'feedback_button_label',
   'feedback_heading',
   'feedback_success_message',
   'mobile_tabs',

@@ -55,6 +55,8 @@ function change(p: Proposal): { place: string; detail: string } {
       return { place: `ask ${p.listingId}`, detail: '' }
     case 'menu':
       return { place: `menu ${p.listingId ?? p.asWritten}`, detail: p.url ?? '' }
+    case 'remove':
+      return { place: `remove ${p.listingId ?? p.asWritten}`, detail: '' }
     case 'not_update':
       return { place: 'not an update', detail: '' }
   }

@@ -298,28 +298,35 @@ function Feedback({
     setBusy(true)
     setError(null)
     try {
-      await api.send('PATCH', `/api/admin/responses/${r.id}`, { status: 'handled' }, 'Could not mark it done.')
+      // Sent with Tell us (tracker 115): a kept message, done as a post is.
+      if (r.sent) await api.send('POST', '/api/admin/sent-posts', { id: r.id }, 'Could not mark it done.')
+      else await api.send('PATCH', `/api/admin/responses/${r.id}`, { status: 'handled' }, 'Could not mark it done.')
       updateTodo((d) => ({ ...d, responses: d.responses.filter((x) => x.id !== r.id) }))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not mark it done.')
       setBusy(false)
     }
   }
-  const [first, ...more] = r.text?.length ? r.text : [r.line]
+  const [first, ...more] = r.text?.length ? r.text : r.line ? [r.line] : []
   const buttons: PlaceButton[] = [
     { label: 'Done', busy: busy && 'Marking it done…', onClick: () => void done() },
-    ...(r.email ? [{ label: 'Reply', href: `mailto:${r.email}?subject=${encodeURIComponent(`Re: your ${r.title.toLowerCase()}`)}` }] : []),
+    ...(r.email ? [{ label: 'Reply', href: `mailto:${r.email}?subject=${encodeURIComponent(r.sent ? 'Re: your message' : `Re: your ${r.title.toLowerCase()}`)}` }] : []),
   ]
   return (
     <PlaceFrame name={name} subline={shortDay(r.createdAt)} position={position} switches={switches} error={error} foot={<PlaceButtons buttons={buttons} />}>
       <PlaceCard>
-        <p className="m-0 whitespace-pre-wrap break-words text-[1.0625rem] font-bold text-slate-900">“{first}”</p>
+        {first && <p className="m-0 whitespace-pre-wrap break-words text-[1.0625rem] font-bold text-slate-900">“{first}”</p>}
         {more.map((p, i) => (
           <p key={i} className="m-0 whitespace-pre-wrap break-words text-[0.9375rem] text-slate-900">
             {p}
           </p>
         ))}
-        <p className="m-0 text-[0.84375rem] text-slate-500">{[r.name ?? 'No name given', r.email, sentAt.format(new Date(r.createdAt))].filter(Boolean).join(' · ')}</p>
+        {r.photoUrls?.map((url, i) => (
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block text-[0.9375rem] font-semibold text-primary">
+            {r.photoUrls!.length > 1 ? `Photo ${i + 1}` : 'The photo'}
+          </a>
+        ))}
+        <p className="m-0 text-[0.84375rem] text-slate-500">{[r.name ?? (r.sent ? 'From a visitor' : 'No name given'), r.email, sentAt.format(new Date(r.createdAt))].filter(Boolean).join(' · ')}</p>
       </PlaceCard>
     </PlaceFrame>
   )

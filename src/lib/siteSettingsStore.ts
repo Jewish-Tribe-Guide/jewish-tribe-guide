@@ -26,7 +26,6 @@ type Row = {
   mission: string
   logo_url: string | null
   feedback_enabled: boolean
-  feedback_button_label: string
   feedback_heading: string
   feedback_success_message: string
   mobile_tabs: unknown
@@ -148,7 +147,6 @@ function toSettings(row: Row | null, fallback: SiteSettings = SITE_SETTINGS_DEFA
     mission,
     logoUrl: row.logo_url,
     feedbackEnabled: row.feedback_enabled,
-    feedbackButtonLabel: row.feedback_button_label,
     feedbackHeading: row.feedback_heading,
     feedbackSuccessMessage: row.feedback_success_message,
     mobileTabs: toMobileTabs(row.mobile_tabs),
@@ -269,7 +267,6 @@ export async function updateSiteSettings(
         mission: merged.mission,
         logo_url: merged.logoUrl,
         feedback_enabled: merged.feedbackEnabled,
-        feedback_button_label: merged.feedbackButtonLabel,
         feedback_heading: merged.feedbackHeading,
         feedback_success_message: merged.feedbackSuccessMessage,
         mobile_tabs: merged.mobileTabs,

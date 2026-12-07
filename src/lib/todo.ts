@@ -19,7 +19,36 @@ export type TodoSearch = ClassifiedMiss & { words: TodoWord[]; readingKey?: stri
 
 /** A response nobody has handled yet: the form it came in on, its first
  *  words, and when; all it says, and who to reply to. */
-export type TodoResponse = { id: string; title: string; line: string; createdAt: string; text?: string[]; email?: string; name?: string }
+export type TodoResponse = {
+  id: string
+  title: string
+  line: string
+  createdAt: string
+  text?: string[]
+  email?: string
+  name?: string
+  /** Sent with Tell us and read as feedback (tracker 115): Done goes to
+   *  /api/admin/sent-posts, not the form responses' route. */
+  sent?: true
+  photoUrls?: string[]
+}
+
+/** A message sent with Tell us that the AI read as feedback, as To do
+ *  lists a response: its first words are its name, as board A1 draws. */
+export function sentFeedbackSummary(m: { id: string; text: string; photoUrls: string[]; email: string | null; createdAt: string }): TodoResponse {
+  const words = m.text.trim()
+  const title = !words ? (m.photoUrls.length > 1 ? 'Photos' : 'A photo') : words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words
+  return {
+    id: m.id,
+    title,
+    line: '',
+    createdAt: m.createdAt,
+    text: words ? [words] : [],
+    ...(m.email ? { email: m.email } : {}),
+    sent: true,
+    ...(m.photoUrls.length ? { photoUrls: m.photoUrls } : {}),
+  }
+}
 
 /** A new listing, as opposed to a change to one, a removal or a new
  *  category. */

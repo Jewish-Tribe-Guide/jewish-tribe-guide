@@ -401,4 +401,18 @@ describe('readMessage', () => {
     const fetchImpl = vi.fn(async () => Response.json({ error: { message: 'bad key' } }, { status: 401 })) as unknown as typeof fetch
     await expect(readMessage(text('x'), catalog, { apiKey: 'k', communityName: 'P', fetchImpl })).rejects.toThrow('Message reader: 401 bad key')
   })
+
+describe('a removal (tracker 115)', () => {
+  it('reads a place the message says should come off as a removal', () => {
+    const r = tidyMessageReading({ proposals: [{ kind: 'remove', store: { listing_id: '33333333', listing_name: 'ACME Markets', as_written: 'Acme' }, note: 'Closed for good', quote: 'Acme closed' }] }, catalog, text('Acme closed'))
+    expect(r.proposals).toEqual([{ kind: 'remove', listingId: ACME, asWritten: 'Acme', ask: null, note: 'Closed for good', quote: 'Acme closed', checked: true }])
+  })
+
+  it('asks for it in the prompt, and says a move or a day closed is not one', () => {
+    const system = (messageMessages(text('x'), catalog, { communityName: 'Philadelphia' })[0] as { content: string }).content
+    expect(system).toContain('of kind "remove"')
+    expect(system).toContain('A move is a change to its address, never "remove"')
+  })
+})
+
 })
