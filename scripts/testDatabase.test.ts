@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { isLocalAddress, parseStatus, testDatabase } from './testDatabase.mjs'
+import { isLocalAddress, parseStatus, startWithOneRetry, testDatabase } from './testDatabase.mjs'
 
 const LOCAL = { API_URL: 'http://127.0.0.1:54321', ANON_KEY: 'anon', SERVICE_ROLE_KEY: 'service' }
 const noStatus = () => {
@@ -65,4 +65,51 @@ describe('every write suite asks for its database', () => {
       expect(source, `${file} reads the hosted project's settings`).not.toMatch(/TEST_SUPABASE_|SHARED_DEV_TEST_PROJECT/)
     })
   }
+})
+
+describe('starting the database', () => {
+  // What Docker said on e2e shard 3 (Dec 7), as execFileSync throws it.
+  const portTaken = Object.assign(new Error('Command failed: npx -y supabase@3.1.0 start'), {
+    stderr: 'failed to start docker container: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint supabase_db: failed to bind host port 0.0.0.0:54322/tcp: address already in use',
+  })
+
+  function steps(failures: Error[]) {
+    const calls: string[] = []
+    return {
+      calls,
+      start: () => {
+        calls.push('start')
+        const err = failures.shift()
+        if (err) throw err
+      },
+      stop: () => calls.push('stop'),
+      wait: () => calls.push('wait'),
+      log: () => {},
+    }
+  }
+
+  it('stops, waits and starts once more when a port is still in use', () => {
+    const s = steps([portTaken])
+    startWithOneRetry(s)
+    expect(s.calls).toEqual(['start', 'stop', 'wait', 'start'])
+  })
+
+  it('starts once when nothing goes wrong', () => {
+    const s = steps([])
+    startWithOneRetry(s)
+    expect(s.calls).toEqual(['start'])
+  })
+
+  it('does not retry any other failure', () => {
+    const other = Object.assign(new Error('Command failed'), { stderr: 'Cannot connect to the Docker daemon' })
+    const s = steps([other])
+    expect(() => startWithOneRetry(s)).toThrow(other)
+    expect(s.calls).toEqual(['start'])
+  })
+
+  it('retries only once', () => {
+    const s = steps([portTaken, portTaken])
+    expect(() => startWithOneRetry(s)).toThrow(portTaken)
+    expect(s.calls).toEqual(['start', 'stop', 'wait', 'start'])
+  })
 })
