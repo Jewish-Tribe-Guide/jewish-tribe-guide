@@ -38,9 +38,9 @@
 //
 //   node --env-file=.env.local scripts/sync-dev-from-prod.mjs
 //
-// Requires PROD_SUPABASE_URL + PROD_SUPABASE_SERVICE_ROLE_KEY in .env.local
-// (the real project's own values — kept there as an inert reference precisely
-// for this script; nothing else in the app reads them). Refuses to run unless
+// Requires PROD_SUPABASE_URL + PROD_SUPABASE_READ_KEY in .env.local
+// (live's address and its read-only key, migration 134: it can read every
+// table and write none). Refuses to run unless
 // the destination (NEXT_PUBLIC_SUPABASE_URL) is genuinely the same project
 // TEST_SUPABASE_URL names — the one thing standing between this script and
 // ever overwriting prod with itself.
@@ -49,15 +49,14 @@ import { createClient } from '@supabase/supabase-js'
 import { withOwnFiles } from './storedFileCopy.mjs'
 
 const sourceUrl = process.env.PROD_SUPABASE_URL
-const sourceKey = process.env.PROD_SUPABASE_SERVICE_ROLE_KEY
+const sourceKey = process.env.PROD_SUPABASE_READ_KEY
 const destUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const destKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 const testUrl = process.env.TEST_SUPABASE_URL
 
 if (!sourceUrl || !sourceKey) {
-  console.error('❌ Missing PROD_SUPABASE_URL / PROD_SUPABASE_SERVICE_ROLE_KEY.')
-  console.error('   These should be the real project\'s own URL + service-role key — see the')
-  console.error('   comment left in .env.local from when local dev was pointed at the test project.')
+  console.error('❌ Missing PROD_SUPABASE_URL / PROD_SUPABASE_READ_KEY.')
+  console.error('   Live\'s URL and its read-only key: pbpaste | node scripts/mint-read-key.mjs')
   process.exit(1)
 }
 if (!destUrl || !destKey) {

@@ -141,7 +141,7 @@ function score(got: string[], want: string[], ordered: boolean): 'right' | 'part
 
 test('today’s search against the question reader', { timeout: 600_000 }, async () => {
   expect(env.OPENAI_API_KEY, 'OPENAI_API_KEY in .env.local').toBeTruthy()
-  const sb = createClient(env.PROD_SUPABASE_URL, env.PROD_SUPABASE_SERVICE_ROLE_KEY)
+  const sb = createClient(env.PROD_SUPABASE_URL, env.PROD_SUPABASE_READ_KEY)
   const [{ data: catRows }, { data: rows }] = await Promise.all([
     sb.from('category').select('*').eq('community_id', 'philly'),
     sb.from('resource').select('*').eq('status', 'approved').eq('community_id', 'philly'),

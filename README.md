@@ -215,8 +215,9 @@ way in — the rest of a listing is public business info already shown on the
 live site, but that one field is a real person's contact info with no reason
 to leave prod. It still never touches `submission`, `form_response`, or
 `vote` — genuinely private, not public content, and stays out of a shared
-project on purpose. Needs `PROD_SUPABASE_URL`/`PROD_SUPABASE_SERVICE_ROLE_KEY`
-in `.env.local` (the real project's own values — nothing else reads them),
+project on purpose. Needs `PROD_SUPABASE_URL`/`PROD_SUPABASE_READ_KEY`
+in `.env.local` (live's address and its read-only key, which can't write;
+`scripts/mint-read-key.mjs` makes it),
 and refuses to run unless the destination genuinely matches
 `TEST_SUPABASE_URL`, so it can never write into prod by mistake. Upsert-only,
 never deletes — a category or listing removed in prod will still need

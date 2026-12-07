@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -58,9 +58,15 @@ happening in other contexts").
 
 # Never write to production without being told to, every time
 
-`.env.local` carries `PROD_SUPABASE_URL` and `PROD_SUPABASE_SERVICE_ROLE_KEY`
-so `sync-dev-from-prod` can READ production. They also grant full write access
-to the live database, and nothing technical stops that being used.
+`.env.local` carries `PROD_SUPABASE_URL` and `PROD_SUPABASE_READ_KEY`, a
+read-only key (role `site_reader`, migration 134, made by
+`scripts/mint-read-key.mjs`), so `sync-dev-from-prod`, backups and every
+`--prod` dry run can READ production and nothing else. The write key,
+`PROD_SUPABASE_SERVICE_ROLE_KEY`, is not kept there: a script's `--prod
+--apply` refuses without it, and the owner gives it for that one approved
+run. `src/test/prodKeys.test.ts` fails if a script asks for it outside
+`--apply`. If you ever find the write key in `.env.local` anyway, nothing
+technical stops it being used.
 
 So the rule is behavioural, and it is absolute: **do not write to production
 without an explicit go-ahead in the same exchange.** That covers running a

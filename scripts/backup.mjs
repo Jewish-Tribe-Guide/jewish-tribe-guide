@@ -71,9 +71,9 @@ async function main() {
   const prod = process.argv.includes('--prod')
   const files = !process.argv.includes('--no-files')
   const url = prod ? process.env.PROD_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = prod ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = prod ? process.env.PROD_SUPABASE_READ_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) {
-    console.error(`❌ Missing ${prod ? 'PROD_SUPABASE_URL / PROD_SUPABASE_SERVICE_ROLE_KEY' : 'NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY'} (run with --env-file=.env.local).`)
+    console.error(`❌ Missing ${prod ? 'PROD_SUPABASE_URL / PROD_SUPABASE_READ_KEY' : 'NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY'} (run with --env-file=.env.local).`)
     process.exit(1)
   }
   const ref = new URL(url).hostname.split('.')[0]

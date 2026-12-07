@@ -92,9 +92,9 @@ async function main() {
   const APPLY = process.argv.includes('--apply')
   const PROD = process.argv.includes('--prod')
   const url = PROD ? process.env.PROD_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = PROD ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = PROD ? (APPLY ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.PROD_SUPABASE_READ_KEY) : process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) {
-    console.error(PROD ? 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_SERVICE_ROLE_KEY.' : 'Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
+    console.error(PROD ? (APPLY ? 'Needs PROD_SUPABASE_URL, and PROD_SUPABASE_SERVICE_ROLE_KEY given for this one run: it writes to live, so the key is not kept in .env.local (AGENTS.md).' : 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_READ_KEY (the dry run only reads).') : 'Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
     process.exit(1)
   }
   const db = createClient(url, key)

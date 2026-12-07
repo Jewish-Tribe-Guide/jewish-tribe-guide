@@ -16,12 +16,14 @@ import { existsSync } from 'node:fs'
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 
 const url = process.env.PROD_SUPABASE_URL
-const key = process.env.PROD_SUPABASE_SERVICE_ROLE_KEY
+const apply = process.argv.includes('--apply')
+// The dry run only reads, so it takes the read-only key; --apply needs the
+// write key, given for that one run.
+const key = apply ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.PROD_SUPABASE_READ_KEY
 if (!url || !key) {
-  console.error('Needs PROD_SUPABASE_URL and PROD_SUPABASE_SERVICE_ROLE_KEY.')
+  console.error(apply ? 'Needs PROD_SUPABASE_URL, and PROD_SUPABASE_SERVICE_ROLE_KEY given for this one run: it writes to live, so the key is not kept in .env.local (AGENTS.md).' : 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_READ_KEY (the dry run only reads).')
   process.exit(1)
 }
-const apply = process.argv.includes('--apply')
 
 // Without --apply, anything but a read sent to the live database throws
 // before it leaves this process.

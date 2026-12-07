@@ -6,12 +6,13 @@
 // page — an unescaped admin-edited string, a compromised dependency — it can't
 // freely pull in more code or send what it finds somewhere else.
 //
-// It ships as Content-Security-Policy-REPORT-ONLY first: the browser evaluates
-// the policy and reports what it WOULD have blocked, but blocks nothing. This
-// site loads Google Maps, Supabase, Cloudflare Turnstile, PostHog, Sentry and
-// Vercel's scripts, and getting the allowlist wrong in enforcing mode breaks the
-// map or the forms for everyone. Watch the reports (Sentry, in production),
-// fix the list, then switch the header name to enforce — see next.config.ts.
+// It shipped report-only from Aug to Dec 7 (the browser reported what it
+// would block and blocked nothing), and is enforced now (next.config.ts):
+// the reports went quiet once the Nov 22 fixes were in. This site loads
+// Google Maps, Supabase, Cloudflare Turnstile, PostHog and Sentry, so a
+// wrong allowlist breaks the map or the forms for everyone. A new script or
+// API host goes in this list, and e2e/csp.spec.ts fails on any violation;
+// production's are still reported to Sentry (`npm run sentry:check`).
 //
 // What this does NOT do yet, and why:
 //
@@ -35,9 +36,12 @@ export type CspEnv = {
    *  and preview deployment would file reports into the production project. */
   reportViolations?: boolean
   /** `next dev`: React's dev build uses eval() and the dev server a websocket for
-   *  hot reload, so a report-only policy without these would flood the
-   *  developer's console with warnings on every page. Never true in production. */
+   *  hot reload, so without these nothing would run. Never true in production. */
   dev?: boolean
+  /** A Vercel preview deployment: Vercel adds its toolbar (comments, the
+   *  deploy's status) from vercel.live, which the owner uses to look at a
+   *  change on their phone. Never on the live site. */
+  vercelToolbar?: boolean
 }
 
 function originOf(value: string | undefined): string | null {
@@ -70,6 +74,7 @@ export function buildCsp(env: CspEnv = {}): string {
   // of its API host, so allow the whole product domain rather than one origin.
   const posthogDomain = posthog && new URL(posthog).hostname.endsWith('posthog.com') ? 'https://*.posthog.com' : null
   const sentryIngest = originOf(env.sentryDsn)
+  const toolbar = env.vercelToolbar ? 'https://vercel.live' : null
 
   const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))]
 
@@ -79,18 +84,24 @@ export function buildCsp(env: CspEnv = {}): string {
       "'self'",
       "'unsafe-inline'", // see the note above
       env.dev ? "'unsafe-eval'" : null,
+      // Vercel Analytics and Speed Insights load their debug builds from here
+      // under `next dev`; on Vercel they come from the site's own /_vercel/.
+      env.dev ? 'https://va.vercel-scripts.com' : null,
       // Google Maps compiles WebAssembly. This allows that and not JS eval().
       "'wasm-unsafe-eval'",
       'https://maps.googleapis.com',
       'https://challenges.cloudflare.com',
       posthog,
       posthogDomain,
+      toolbar,
     ]),
     // Tailwind and next/font emit inline styles.
     // Google Maps adds its own stylesheet and fonts to the page.
-    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-    'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
+    'style-src': uniq(["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', toolbar]),
+    // Any https: image (see above), and the database's own stored files,
+    // which on a local database are plain http.
+    'img-src': uniq(["'self'", 'data:', 'blob:', 'https:', supabase]),
+    'font-src': uniq(["'self'", 'data:', 'https://fonts.gstatic.com', toolbar, toolbar && 'https://assets.vercel.com']),
     'connect-src': uniq([
       "'self'",
       supabase,
@@ -107,19 +118,20 @@ export function buildCsp(env: CspEnv = {}): string {
       posthog,
       posthogDomain,
       sentryIngest,
+      toolbar,
+      toolbar && 'wss://ws-us3.pusher.com',
     ]),
     // The site itself: the admin's Home page shows the page as it will
     // look in a frame (`?preview=1`), and each opening of it was reported
     // as a violation (Nov 22). Then Cloudflare's Turnstile challenge.
-    'frame-src': ["'self'", 'https://challenges.cloudflare.com'],
+    'frame-src': uniq(["'self'", 'https://challenges.cloudflare.com', toolbar]),
     // posthog-js and Sentry run recorders/compression in blob: workers.
     'worker-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
-    // Already enforced by its own header (next.config.ts); repeated here so a
-    // report-only evaluation is of the full policy.
+    // Only this site may show it in a frame (the admin's Home preview).
     'frame-ancestors': ["'self'"],
   }
 

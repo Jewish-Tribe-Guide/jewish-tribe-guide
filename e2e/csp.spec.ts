@@ -2,18 +2,17 @@ import { expect, test, type Page } from '@playwright/test'
 import { openAddForm, categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The Content-Security-Policy ships in report-only mode (src/lib/csp.ts). That
-// is only safe to turn into an enforcing policy if it is QUIET on the real
-// site: every violation it reports here is something that would have broken in
-// enforcing mode — the map, a form, the analytics — for real visitors.
+// The Content-Security-Policy is enforced (src/lib/csp.ts, since Dec 7), so
+// every violation reported here is something blocked for real visitors: the
+// map, a form, the analytics.
 //
 // So this loads the pages and opens the interactive states that pull in third
 // parties, and fails on any violation the browser reports. It is also what
 // stops a later change (a new script, a new API host) from quietly making the
 // policy wrong: add the origin to src/lib/csp.ts, not an exception here.
 //
-// The browser fires `securitypolicyviolation` for report-only policies too, with
-// disposition "report"; that event is what is collected.
+// The browser fires `securitypolicyviolation` for each thing it blocks; that
+// event is what is collected.
 // ─────────────────────────────────────────────────────────────────────────────
 
 type Violation = { directive: string; blocked: string; source: string; disposition: string }
@@ -56,16 +55,16 @@ async function quiet(page: Page, idleMs = 2_000, maxMs = 6_000) {
 const describeViolations = (vs: Violation[]) =>
   vs.map((v) => `${v.directive} <- ${v.blocked || '(inline)'}  [${v.source}]`).join('\n')
 
-test.describe('content security policy (report-only)', () => {
-  test('is actually being evaluated, so silence below means something', async ({ page, request }) => {
+test.describe('content security policy', () => {
+  test('is enforced, so silence below means something', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const res = await request.get(`/${community}`)
-    const policy = res.headers()['content-security-policy-report-only']
+    const policy = res.headers()['content-security-policy']
 
-    expect(policy, 'the report-only header').toBeTruthy()
+    expect(policy, 'the enforcing header').toBeTruthy()
     expect(policy).toContain("default-src 'self'")
-    // ...and the one that was already enforced is still there.
-    expect(res.headers()['content-security-policy']).toContain("frame-ancestors 'self'")
+    expect(policy).toContain("frame-ancestors 'self'")
+    expect(res.headers()['content-security-policy-report-only'], 'no report-only copy beside it').toBeUndefined()
   })
 
   for (const [name, path] of [

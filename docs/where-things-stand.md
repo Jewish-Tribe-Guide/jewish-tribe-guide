@@ -594,9 +594,20 @@ old number can still be looked up. When an item is done, move it to
     review; the Mekor and KCL list addresses are fetched unchecked (only
     a site owner sets them). For you, not code: two-step sign-in or
     passkeys on GitHub, Vercel, Supabase, Namecheap, Resend, Upstash and
-    the admin Gmail accounts; a read-only database role for
-    `sync-dev-from-prod` so the Mac stops holding production's write key;
-    item 83 (enforce the security policy) once its reports are quiet.
+    the admin Gmail accounts (the user has it on, Dec 7).
+    - **Done Dec 7: the security policy is enforced.** Its Sentry
+      reports were quiet (the last, Dec 1-2's eval in /admin, was a
+      polyfill already removed), so `Content-Security-Policy` replaced
+      the report-only header; previews also let Vercel's toolbar in.
+      `e2e/csp.spec.ts` checks the header (red 2/2 on report-only).
+    - **Built Dec 7: a read-only key for the live database.** Migration
+      134 makes a `site_reader` role (reads every table, writes none);
+      `scripts/mint-read-key.mjs` makes its key into `.env.local` as
+      `PROD_SUPABASE_READ_KEY`. Sync, backups and every `--prod` dry run
+      use it; only `--prod --apply` asks for the write key, given for
+      that run (`prodKeys.test.ts`). **Waiting on the user:** run 134 on
+      live, mint the key, take the write key out of `.env.local`, then
+      check a `backup.mjs --prod` (photos included).
 
 ### You decide
 

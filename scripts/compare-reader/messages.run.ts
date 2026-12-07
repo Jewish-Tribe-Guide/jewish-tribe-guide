@@ -77,7 +77,7 @@ function agree(a: MessageReadResult, b: MessageReadResult): 'same' | 'same place
 
 test('the box’s reader at each thinking level, on real posts', { timeout: 3_600_000 }, async () => {
   expect(env.OPENAI_API_KEY, 'OPENAI_API_KEY in .env.local').toBeTruthy()
-  const live = createClient(env.PROD_SUPABASE_URL, env.PROD_SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+  const live = createClient(env.PROD_SUPABASE_URL, env.PROD_SUPABASE_READ_KEY, { auth: { persistSession: false } })
   const dev = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
 
   // The posts: what the box was given, each once.

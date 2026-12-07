@@ -80,6 +80,8 @@ describe('buildCsp', () => {
     const dev = buildCsp({ ...ENV, dev: true })
     expect(directive(dev, 'script-src')).toContain("'unsafe-eval'")
     expect(directive(dev, 'connect-src')).toContain('ws://localhost:*')
+    expect(directive(dev, 'script-src')).toContain('https://va.vercel-scripts.com')
+    expect(csp).not.toContain('vercel-scripts')
   })
 
   it('does not report unless asked to', () => {
@@ -100,6 +102,20 @@ describe('buildCsp', () => {
   it('only opens up the PostHog domain when the host is really posthog.com', () => {
     expect(directive(buildCsp({ posthogHost: 'https://ph.internal.example' }), 'script-src')).not.toContain('https://*.posthog.com')
     expect(directive(buildCsp({ posthogHost: 'https://eu.posthog.com' }), 'script-src')).toContain('https://*.posthog.com')
+  })
+
+  it("lets Vercel's toolbar in on a preview only", () => {
+    const live = buildCsp(ENV)
+    expect(live).not.toContain('vercel')
+    expect(live).not.toContain('pusher')
+    const preview = buildCsp({ ...ENV, vercelToolbar: true })
+    for (const name of ['script-src', 'connect-src', 'frame-src', 'style-src', 'font-src']) {
+      expect(directive(preview, name), name).toContain('https://vercel.live')
+    }
+  })
+
+  it("shows the database's stored photos, a local one's plain http included", () => {
+    expect(directive(buildCsp({ supabaseUrl: 'http://127.0.0.1:54321' }), 'img-src')).toContain('http://127.0.0.1:54321')
   })
 
   it('lists no origin twice', () => {
