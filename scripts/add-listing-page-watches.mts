@@ -19,9 +19,9 @@ const url = process.env.PROD_SUPABASE_URL
 const apply = process.argv.includes('--apply')
 // The dry run only reads, so it takes the read-only key; --apply needs the
 // write key, given for that one run.
-const key = apply ? process.env.PROD_SUPABASE_SERVICE_ROLE_KEY : process.env.PROD_SUPABASE_READ_KEY
+const key = apply ? liveWriteKey() : process.env.PROD_SUPABASE_READ_KEY
 if (!url || !key) {
-  console.error(apply ? 'Needs PROD_SUPABASE_URL, and PROD_SUPABASE_SERVICE_ROLE_KEY given for this one run: it writes to live, so the key is not kept in .env.local (AGENTS.md).' : 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_READ_KEY (the dry run only reads).')
+  console.error(apply ? 'Needs PROD_SUPABASE_URL, and the write key from the Keychain (jtg-prod-write, the owner clicks Allow) or PROD_SUPABASE_SERVICE_ROLE_KEY given for this one run: it writes to live, so the key is not kept in .env.local (AGENTS.md).' : 'Needs PROD_SUPABASE_URL and PROD_SUPABASE_READ_KEY (the dry run only reads).')
   process.exit(1)
 }
 
@@ -49,6 +49,7 @@ const { kindForUrl, normalizeWatchUrl } = await import('../src/lib/watches')
 const { LISTING_PAGE_WATCH_CREATOR, listingPageLabel, pageReadsFor } = await import('../src/lib/listingPageWatch')
 import type { ResourceRow } from '../src/types'
 import { readLiveWithReadKey } from './liveReadKey.mjs'
+import { liveWriteKey } from './liveWriteKey.mjs'
 
 readLiveWithReadKey()
 

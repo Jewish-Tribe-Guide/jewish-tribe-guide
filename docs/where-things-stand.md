@@ -551,7 +551,9 @@ old number can still be looked up. When an item is done, move it to
       opened listing. `scripts/caveat-drinks-or-food.mjs` adds the
       question to pages that have the caveat and picks for each marked
       place from its note: run on dev (7 places: 6 drinks, Tasty Twisters
-      food). **Live: dry run, then your go-ahead**, after the deploy.
+      food). Run on live Dec 7 with your go-ahead, after the deploy: the
+      same 7. The live write key now waits in your Keychain
+      (`jtg-prod-write`): a live write is one Allow click.
     - **The first click shows at once and starts sooner** (you, Dec 6:
       "let's do it"). Measured on the live site first, with a phone-speed
       CPU: the server answers a category in ~0.1s (1 load in 16 waited
