@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 6, 2026.
+Last updated: Dec 7, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -148,7 +148,12 @@ old number can still be looked up. When an item is done, move it to
       "What's it called?", the guide's places ("In the guide" opens Edit
       listing) and Google's, Next (S2). On a category page it starts at
       the name. Then today's Add form, unchanged: board S3 is not to be
-      built (Dec 6).
+      built (Dec 6). Two fixes, Dec 7: with an open listing's chip
+      taken off, the row is "Add a place yourself" (the page's own Add),
+      not "Edit it yourself" (the user, Dec 7); and the first swipe on
+      its list of kinds scrolls on a phone (a `fit` sheet taller than
+      the screen opens full height, and `MobileSheet` used to spend that
+      swipe growing it by nothing).
     - A listing keeps **Edit listing**; the Remove circle goes. No Tell
       us pill (board L1's is dropped): Tell us on an open listing brings
       the place along (L2). Check first that the button shows over the

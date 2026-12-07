@@ -484,7 +484,11 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     // on every touchdown would win the pointer before a field's own native
     // behavior (tapping to place a caret, long-pressing to select text) gets
     // a chance to happen at all.
-    contentDragRef.current = { ...startDrag(e.clientY, performance.now()), active: snap !== 'full' }
+    // Resizes only while the sheet can still grow: a `fit` sheet whose
+    // content is taller than the screen opens at `half` already full
+    // height, and there the first swipe used to grow it by nothing and
+    // scroll nothing (Dec 7, Add a place's list of kinds).
+    contentDragRef.current = { ...startDrag(e.clientY, performance.now()), active: heights[snap] < heights.full }
   }
 
   function onContentPointerMove(e: React.PointerEvent) {

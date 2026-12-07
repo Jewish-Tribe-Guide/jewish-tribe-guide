@@ -843,6 +843,19 @@ describe('Saw something? Tell us', () => {
       expect(screen.queryByTestId('tell-us-about')).not.toBeInTheDocument()
     })
 
+    // Dec 7: with the chip off, the box is about nothing in particular, so
+    // its link is the page's own Add, not the listing's editor.
+    it('with the listing taken off, offers Add a place yourself, on the page’s own Add', () => {
+      const edit = vi.fn()
+      const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Groceries', detailFields: [{ key: 'm', label: 'Kosher items', type: 'tags' }] })
+      open({ about: { id: 'arch', name: 'Trader Joe’s' }, category: grocery, onEditYourself: edit })
+      fireEvent.click(screen.getByRole('button', { name: 'Take it off' }))
+      expect(screen.queryByRole('button', { name: 'Edit it yourself' })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Add a place yourself' }))
+      expect(edit).not.toHaveBeenCalled()
+      expect(screen.getByRole('dialog', { name: 'Add to Groceries' })).toBeInTheDocument()
+    })
+
     it('from anywhere else, is Tell us, an example to start from, and Add a place yourself', () => {
       open()
       expect(screen.getByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
