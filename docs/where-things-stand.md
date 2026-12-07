@@ -527,9 +527,12 @@ old number can still be looked up. When an item is done, move it to
     - **A clearer off switch**: white with a gray ring and a small gray
       knob (the flat gray read as broken). The admin's `AdminSwitch`
       still has the old look.
-    Not doing (you, Dec 6): the kosher caveat changes (type line beside
-    "Not everything here is kosher", a gentler line for drinks-only
-    places).
+    - **The short description stays beside the kosher caveat** (you,
+      Dec 6): a category page's row says what the place is ("Vegan Dine
+      In"), then "Not everything here is kosher" under it
+      (`listingRowNotes`); the caveat used to take the description's
+      line. Other exceptions ("Not confirmed by anyone yet") still take it.
+    Not doing (you, Dec 6): a gentler caveat for drinks-only places.
     Still open: new Networking and Eruv home
     photos (production content); the first click's speed (tile prefetch
     is off; a page not visited in a while waits on its regeneration);

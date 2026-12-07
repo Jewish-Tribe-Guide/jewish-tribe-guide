@@ -23,7 +23,7 @@ import type { SearchFound } from '@/lib/askSearch'
 import { useListingActions, type ListingAction } from './useListingActions'
 import SwipeRow, { type SwipeAction } from '@/components/SwipeRow'
 import Chip from './Chip'
-import { initialsOf, listingRowFacts, listingRowNote, type RowNote } from '@/lib/listingRow'
+import { initialsOf, listingRowFacts, listingRowNotes, type RowNote } from '@/lib/listingRow'
 import { StatusRowLines } from './EruvStatus'
 import { photoOnCard, thirdLineFields } from '@/lib/cardLines'
 import { FACT_TONE } from './rowFactTone'
@@ -234,8 +234,8 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // A page with a Status field (the Eruv page): the row's answer is the
   // status, and its last line when it was checked (board P3), so no note.
   const hasStatus = !!statusFieldOf(category)
-  const rowNote = hasStatus ? null : listingRowNote(item, category, now, { flagUnconfirmed })
-  const note = rowNote && (pageRow || rowNote.kind === 'exception') ? rowNote : null
+  // Other lists show the admin's note their own way (headerTextFields).
+  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed })).filter((n) => pageRow || n.kind === 'exception')
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.
@@ -474,14 +474,14 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               </p>
             )}
             {!pageRow && subtitle && <p className="truncate text-[0.8125rem] text-muted">{subtitle}</p>}
-            {note && (
+            {notes.map((note) => (
               // The place's own description ("Vegan Fast Food") stands out a
               // little from the lines around it: the opened listing's dark
               // ink, a touch bigger and heavier, not the grey of where it is.
               // It says what the place is (the user, Oct 16: "sticks out but
               // not too much"). A grey note is the quiet kind ("Times not
               // confirmed by anyone yet").
-              <p className={`truncate ${note.kind === 'note' ? 'text-[0.875rem] font-medium text-slate-800' : `text-[0.8125rem] ${NOTE_TONE[note.tone]}`}`} title={note.title} data-testid="row-note">
+              <p key={note.kind} className={`truncate ${note.kind === 'note' ? 'text-[0.875rem] font-medium text-slate-800' : `text-[0.8125rem] ${NOTE_TONE[note.tone]}`}`} title={note.title} data-testid="row-note">
                 {note.tone === 'caution' && (
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 -translate-y-px">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
@@ -491,7 +491,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 )}
                 {note.text}
               </p>
-            )}
+            ))}
             {/* A short note an admin opted into the row ("Sit-down glatt
                 kosher steakhouse"). Two lines at most. Left off phones for a
                 no-address category (WhatsApp groups, Networking), where it
@@ -499,8 +499,9 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 name, and one tall card buried the list. line-clamp needs
                 display:-webkit-box, which a `hidden desktop:block` on the
                 same element would override, so the clamp sits one level in. */}
-            {/* On a category page's row, the note is the third line above,
-                and only when there's no exception to say instead. */}
+            {/* On a category page's row, the note is the third line above:
+                not when there's an exception to say instead, except the
+                kosher caveat, which goes under it (listingRowNotes). */}
             {!pageRow && headerTextFields.map(({ f, text }) => (
               <p
                 key={f.key}

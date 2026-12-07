@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from './categories'
-import { candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, rowItems } from './listingRow'
+import { candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, listingRowNotes, rowItems } from './listingRow'
 import type { ZmanimData } from '@/types'
 import { placeTime } from '@/test/placeTime'
 
@@ -322,6 +322,25 @@ describe('listingRowNote: a third line only for an exception', () => {
     const category = makeCategory({ detailFields: [cert, partial, notes] })
     const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, notes: 'Lovely' })
     expect(listingRowNote(item, category, FRIDAY_2PM)?.text).toBe('Not everything here is kosher')
+  })
+})
+
+describe('listingRowNotes: the short description stays beside the kosher caveat', () => {
+  const partial: CategoryField = { key: 'partial', label: 'Everything here is kosher', type: 'boolean', renderAs: 'hidden' }
+  const tagline: CategoryField = { key: 's', label: 'Short description', type: 'text', showInHeader: true }
+  const confirmed = { confirmedAt: '2026-09-01T00:00:00Z' }
+
+  it('puts the description first and the caveat under it', () => {
+    const category = makeCategory({ detailFields: [cert, partial, tagline] })
+    const item = makeListing({ ...confirmed, cert: 'IKC', partial: true, s: 'Coffee bar' })
+    expect(listingRowNotes(item, category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Coffee bar', 'Not everything here is kosher'])
+  })
+
+  it('is the caveat alone with no description, and one line for any other exception', () => {
+    const category = makeCategory({ detailFields: [cert, partial, tagline] })
+    expect(listingRowNotes(makeListing({ ...confirmed, cert: 'IKC', partial: true }), category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Not everything here is kosher'])
+    expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not confirmed by anyone yet'])
+    expect(listingRowNotes(makeListing({ ...confirmed }), category, FRIDAY_2PM)).toEqual([])
   })
 })
 

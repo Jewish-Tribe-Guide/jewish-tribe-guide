@@ -810,6 +810,24 @@ describe('GenericListingCard — the row', () => {
       expect(screen.getByText(/219 S Broad St/)).toBeInTheDocument()
     })
 
+    // A tester, Dec 6: on a row that said "Not everything here is kosher",
+    // the line saying what the place is had gone.
+    it('keeps the short description with the kosher caveat under it', () => {
+      const food = makeCategory({
+        detailFields: [
+          { key: 'cert', label: 'Hechsher', type: 'select', renderAs: 'badge', caveat: { flagField: 'partial', noteField: 'note' } },
+          { key: 'partial', label: 'Not everything here is kosher', type: 'boolean', renderAs: 'hidden' },
+          { key: 's', label: 'Short description', type: 'text', showInHeader: true },
+        ],
+      })
+      renderWithProviders(
+        <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, s: 'Coffee bar', confirmedAt: '2026-09-01T00:00:00Z' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
+      )
+      const lines = screen.getAllByTestId('row-note')
+      expect(lines.map((l) => l.textContent)).toEqual(['Coffee bar', 'Not everything here is kosher'])
+      expect(lines[1]).toHaveClass('text-caution')
+    })
+
     it('shows likes beside the name only when given, and never zero', () => {
       const { unmount } = renderWithProviders(
         <GenericListingCard item={item} category={category} upvotes count={3} {...requiredHandlers} place={null} likes={3} />,

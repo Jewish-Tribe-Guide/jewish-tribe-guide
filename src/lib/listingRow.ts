@@ -251,14 +251,30 @@ export function listingRowNote(
   // confirm". An exception: it changes whether to go.
   if (opts.shulNote) return { text: opts.shulNote, tone: 'quiet', kind: 'exception' }
 
+  return adminRowNote(item, fields)
+}
+
+/** The short note an admin put on the row, if any. */
+function adminRowNote(item: DirectoryResource, fields: CategoryField[]): RowNote | null {
   const noteField = thirdLineFields(fields).find((f) => String(item[f.key] ?? '').trim())
-  if (noteField) {
-    const text = String(item[noteField.key]).trim()
-    // A longer note is someone's report of the place, and quoted as one; a
-    // short tagline ("Vegan pizzeria") is just said.
-    return noteField.type === 'textarea' ? { text: `“${text}”`, tone: 'quote', kind: 'note' } : { text, tone: 'quiet', kind: 'note' }
-  }
-  return null
+  if (!noteField) return null
+  const text = String(item[noteField.key]).trim()
+  // A longer note is someone's report of the place, and quoted as one; a
+  // short tagline ("Vegan pizzeria") is just said.
+  return noteField.type === 'textarea' ? { text: `“${text}”`, tone: 'quote', kind: 'note' } : { text, tone: 'quiet', kind: 'note' }
+}
+
+/** A row's notes, one line each: listingRowNote's, except that "Not
+ *  everything here is kosher" no longer hides the place's short
+ *  description. The description comes first and the caveat under it: what
+ *  the place is ("Coffee bar") is what makes the caveat make sense (a
+ *  tester, Dec 6: the type line went missing on those rows). */
+export function listingRowNotes(...args: Parameters<typeof listingRowNote>): RowNote[] {
+  const first = listingRowNote(...args)
+  if (!first) return []
+  if (first.tone !== 'caution') return [first]
+  const description = adminRowNote(args[0], args[1].detailFields)
+  return description ? [description, first] : [first]
 }
 
 /** Tonight's candle lighting in minutes since midnight, when it's tonight:
