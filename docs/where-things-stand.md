@@ -123,8 +123,12 @@ old number can still be looked up. When an item is done, move it to
     Feedback) and its row look, with no chips or tags; a Feedback row's
     name is the message, as A1 draws. The admin's "Button in the footer"
     setting went (the footer's link is a fixed Tell us); its column stays,
-    unread. Next, to show the user before it ships: the computer home's
-    "Suggest a listing" card becomes a Tell us card.
+    unread. The computer home's and What changed's "Suggest a listing"
+    card is a Tell us card (board D5 A, the user's line, Dec 6): "Tell
+    us / Know something we don't? / Add a place, fix one that's wrong,
+    or tell us what you think of the site. A person reads every one." and
+    a Tell us button with the header's icon. The heading stays the
+    footer's (the user, Dec 6, after weighing "Share your thoughts").
     Canvas "Tell us" (claude.ai/artifact/DgnP4MteAR3c6Qh4MKq5hi).
     Reverses Nov 27's search-first Add (96 and 99: R3b, V1b): Add no
     longer opens on a search, and "Update a place" is no longer its own

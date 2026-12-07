@@ -23,20 +23,23 @@ afterEach(() => {
 // Board G5b (Nov 11): on its own after the map, a heading, one line and one
 // button that opens Tell us (tracker 115). No photo.
 describe('SuggestListingCard', () => {
-  it('asks for a missing place, in words and no photo', () => {
+  // Board D5 A (the user, Dec 6): a Tell us card, and its line names all
+  // three things Tell us takes: adding, fixing and what you think of the
+  // site, so it reads as "tell us anything".
+  it('is a Tell us card: adding, fixing or what you think, in words and no photo', () => {
     renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
 
-    expect(screen.getByRole('heading', { name: 'Know a place we’re missing?' })).toBeInTheDocument()
-    expect(screen.getByText('Add it, or fix one that’s out of date. A person checks every change.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Know something we don’t?' })).toBeInTheDocument()
+    expect(screen.getByText('Add a place, fix one that’s wrong, or tell us what you think of the site. A person reads every one.')).toBeInTheDocument()
     expect(screen.getByTestId('home-suggest').querySelector('img')).toBeNull()
   })
 
   // The computer home's trust band already says "Kept up by the community";
   // the card said it again. Its label is now its job, as Stay in the Loop's
   // beside it is "Email updates" (the user, Nov 16).
-  it('is labelled “Add or fix a place”, not “Kept up by the community”', () => {
+  it('is labelled “Tell us”, not “Kept up by the community”', () => {
     renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
-    expect(screen.getByText('Add or fix a place')).toBeInTheDocument()
+    expect(screen.getByText('Tell us', { selector: 'p' })).toBeInTheDocument()
     expect(screen.queryByText('Kept up by the community')).not.toBeInTheDocument()
   })
 
@@ -51,9 +54,9 @@ describe('SuggestListingCard', () => {
       renderWithProviders(<SuggestListingCard />, { content: { categories: [makeCategory()] } })
       expect(screen.getByTestId('home-suggest')).toHaveClass(...LIFT_ON_HOVER.split(' '))
 
-      await user.click(screen.getByRole('button', { name: 'Suggest a listing' }))
+      await user.click(screen.getByRole('button', { name: 'Tell us' }))
       expect(opened).toHaveBeenCalledTimes(1)
-      await user.click(screen.getByRole('heading', { name: 'Know a place we’re missing?' }))
+      await user.click(screen.getByRole('heading', { name: 'Know something we don’t?' }))
       expect(opened).toHaveBeenCalledTimes(2)
       expect(screen.queryByRole('dialog', { name: 'Add a listing' })).not.toBeInTheDocument()
     } finally {
@@ -71,7 +74,7 @@ describe('SuggestListingCard', () => {
     expect(box).toHaveClass('flex-col', '@[540px]:flex-row')
     expect(box).not.toHaveClass('@[920px]:min-h-[240px]')
     expect(box.parentElement).toHaveClass('@container')
-    expect(screen.getByRole('heading', { name: 'Know a place we’re missing?' })).toHaveClass('text-[1.3125rem]')
-    expect(screen.getByRole('button', { name: 'Suggest a listing' })).toHaveClass('h-10')
+    expect(screen.getByRole('heading', { name: 'Know something we don’t?' })).toHaveClass('text-[1.3125rem]')
+    expect(screen.getByRole('button', { name: 'Tell us' })).toHaveClass('h-10')
   })
 })
