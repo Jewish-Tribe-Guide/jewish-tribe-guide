@@ -9,7 +9,7 @@ import { normalizeEmail } from '@/lib/activity'
 import { UUID } from '@/lib/itemMarkRoutes'
 import { createSentMessage } from '@/lib/sentMessageStore'
 import { readAndFile } from '@/lib/messageFiling'
-import { keepMessageFile, MESSAGE_FILE_MAX_BYTES as MAX_BYTES, MESSAGE_FILE_TYPES as FILE_TYPES } from '@/lib/messageFiles'
+import { keepMessageFile, messageFileTypeOf, MESSAGE_FILE_MAX_BYTES as MAX_BYTES, MESSAGE_FILE_TYPES as FILE_TYPES } from '@/lib/messageFiles'
 
 // POST /api/message/queue   multipart: text, file (up to 3), listingId?, email?, turnstileToken, company
 // The "+ Add" box's Send for a post or a photo (Nov 27, board S1b): kept
@@ -45,9 +45,13 @@ export async function POST(request: Request) {
   const text = field('text').trim().slice(0, 8000)
   const files = form.getAll('file').filter((f): f is File => f instanceof File && f.size > 0)
   if (files.length > MAX_FILES) return Response.json({ ok: false, error: `Please add up to ${MAX_FILES} photos.` }, { status: 400 })
+  const fileBytes: ArrayBuffer[] = []
   for (const f of files) {
-    if (!FILE_TYPES.has(f.type)) return Response.json({ ok: false, error: 'Please add photos (PNG, JPG or WebP) or a PDF.' }, { status: 400 })
     if (f.size > MAX_BYTES) return Response.json({ ok: false, error: 'That photo is too large. Please keep each under 5MB.' }, { status: 400 })
+    const bytes = await f.arrayBuffer()
+    // What the bytes say, not the type the browser put on it (keepMessageFile).
+    if (!FILE_TYPES.has(f.type) || !messageFileTypeOf(bytes)) return Response.json({ ok: false, error: 'Please add photos (PNG, JPG or WebP) or a PDF.' }, { status: 400 })
+    fileBytes.push(bytes)
   }
   if (text.length < 3 && files.length === 0) return Response.json({ ok: false, error: 'Write or paste what you saw, or add a photo.' }, { status: 400 })
   if (!(await verifyTurnstile(field('turnstileToken') || undefined, clientIp(request)))) {
@@ -59,7 +63,10 @@ export async function POST(request: Request) {
   try {
     // Kept, so the read has them and the admin sees them beside the change.
     const photoUrls: string[] = []
-    for (const f of files) photoUrls.push(await keepMessageFile(await f.arrayBuffer(), f.type))
+    for (const bytes of fileBytes) {
+      const url = await keepMessageFile(bytes)
+      if (url) photoUrls.push(url)
+    }
     const sent = await createSentMessage(community.slug, { text, photoUrls, email: normalizeEmail(field('email')), listingId: UUID.test(field('listingId')) ? field('listingId') : null })
     after(() => readAndFile(community, sent, { apiKey }))
     return Response.json({ ok: true, id: sent.id })

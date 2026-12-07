@@ -99,8 +99,19 @@ describe('POST /api/inbound/whatsapp', () => {
     m.download.mockResolvedValue({ bytes: new ArrayBuffer(10), mime: 'image/jpeg' })
     await post(hook({ id: 'wamid.2', from: '12155550100', type: 'image', image: { id: 'media1', mime_type: 'image/jpeg', caption: 'New hours' } }))
     expect(m.download).toHaveBeenCalledWith('media1', 'tok')
-    expect(m.keepFile).toHaveBeenCalledWith(expect.any(ArrayBuffer), 'image/jpeg')
+    expect(m.keepFile).toHaveBeenCalledWith(expect.any(ArrayBuffer))
     expect(m.keep).toHaveBeenCalledWith('philly', expect.objectContaining({ text: 'New hours', photoUrls: [expect.stringContaining('message-source/')] }))
+  })
+
+  // The security review, Dec 7: a file is kept as what its bytes say, so
+  // one that says it's a photo and isn't is not kept (keepMessageFile).
+  it('keeps nothing from a file whose bytes aren’t a photo or PDF', async () => {
+    m.download.mockResolvedValue({ bytes: new ArrayBuffer(10), mime: 'image/jpeg' })
+    m.keepFile.mockResolvedValue(null)
+    await post(hook({ id: 'wamid.20', from: '12155550100', type: 'image', image: { id: 'media2', mime_type: 'image/jpeg' } }))
+    await runAfter()
+    expect(m.keep).not.toHaveBeenCalled()
+    expect(m.reply.mock.calls.map((c) => c[2])).toEqual([expect.stringMatching(/text, photos and PDFs/)])
   })
 
   it('keeps nothing from a blocked number, and doesn’t answer it', async () => {

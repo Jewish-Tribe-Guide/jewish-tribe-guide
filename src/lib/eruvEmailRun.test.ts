@@ -68,12 +68,18 @@ describe('receiveEruvEmail', () => {
     expect(await receiveEruvEmail('philly', { ...posted, list: null }, { timezone: TZ })).toBeNull()
   })
 
-  // Dec 2: JCOR's Chanukah post (From dsimons1=yahoo.com@groups.io) came
-  // with no List-Post the site could read, so it was forwarded to the
-  // admins. Sent To the list, it's the list's.
-  it('knows its list by who the email was sent to, when no header says', async () => {
-    const posted = email({ from: 'dsimons1=yahoo.com@groups.io', list: null, recipients: ['jcor-ne-philadelphia@groups.io'] })
-    expect(await receiveEruvEmail('philly', posted, { timezone: TZ })).toEqual({ status: 'eruv', eruv: 'northeast', read: 'up' })
+  // Dec 7, the security review: To and Cc are written by whoever sends
+  // the email, and the check of who sent it is by domain only (emailAuth),
+  // so anyone posting through a groups.io list of their own, signed by
+  // groups.io, could Cc the eruv's list and set its status. Only From and
+  // the list's own headers, which groups.io writes, say whose it is. (The
+  // Dec 2 JCOR post without them is read from the original's headers
+  // since Dec 3: withOriginalHeaders.)
+  it('isn’t taken for the eruv’s by who it was sent to', async () => {
+    const forged = email({ from: 'Someone <someone@groups.io>', list: 'someones-own-group@groups.io', recipients: ['jcor-ne-philadelphia@groups.io'], text: 'The Eruv is DOWN.' })
+    expect(await receiveEruvEmail('philly', forged, { timezone: TZ })).toBeNull()
+    expect(await receiveEruvEmail('philly', { ...forged, list: null }, { timezone: TZ })).toBeNull()
+    expect(m.saveEmailRead).not.toHaveBeenCalled()
   })
 
   // Its From and List-Post are only words in the email (the health sweep,
