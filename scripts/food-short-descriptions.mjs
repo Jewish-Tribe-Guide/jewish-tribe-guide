@@ -71,7 +71,9 @@ export const DRAFTS = {
 
 /** The writes: each place with no description that has a draft, and the
  *  drafts that matched no such place (a renamed listing, or one that has
- *  gained a description since). */
+ *  gained a description since).
+ *  @param {{ id: unknown, name: string, details?: Record<string, unknown> }[]} places
+ *  @param {Record<string, string>} [drafts] */
 export function plan(places, drafts = DRAFTS) {
   const used = new Set()
   const writes = []
