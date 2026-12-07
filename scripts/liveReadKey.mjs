@@ -31,7 +31,7 @@ export function readKeyFetch(base, keys) {
 
 /** Every request this process makes with the read key goes out as above.
  *  @param {Record<string, string | undefined>} [env] */
-export function useLiveReadKey(env = process.env) {
+export function readLiveWithReadKey(env = process.env) {
   if (globalThis.fetch.liveReadKey) return
   const wrapped = readKeyFetch(globalThis.fetch, () => ({ readKey: env.PROD_SUPABASE_READ_KEY, anonKey: env.PROD_SUPABASE_ANON_KEY }))
   wrapped.liveReadKey = true

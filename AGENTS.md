@@ -63,7 +63,7 @@ read-only key (role `site_reader`, migration 134, made by
 `scripts/mint-read-key.mjs`), so `sync-dev-from-prod`, backups and every
 `--prod` dry run can READ production and nothing else. Live's gateway
 refuses a key it didn't issue as `apikey`, so a script calls
-`useLiveReadKey()` (`scripts/liveReadKey.mjs`), which sends the read key as
+`readLiveWithReadKey()` (`scripts/liveReadKey.mjs`), which sends the read key as
 the bearer beside live's public anon key (`PROD_SUPABASE_ANON_KEY`);
 `liveReadKey.test.ts` fails on a script that reads live without it. The
 read key can't have the API's own table list or the storage tables there,

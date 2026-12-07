@@ -42,9 +42,9 @@ const { readListingPage, readPageFor } = await import('../src/lib/listingPageRun
 const { pageReadsFor } = await import('../src/lib/listingPageWatch')
 const { hoursPages } = await import('../src/lib/hoursPages')
 import type { ResourceRow } from '../src/types'
-import { useLiveReadKey } from './liveReadKey.mjs'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
 
-useLiveReadKey()
+readLiveWithReadKey()
 
 const LOOKS_LIKE_HOURS = /\b\d{1,2}(:\d\d)?\s*(am|pm|a\.m\.|p\.m\.)|\b(hours|open|closed|candle|sunset|appointment only|by appointment)\b/i
 

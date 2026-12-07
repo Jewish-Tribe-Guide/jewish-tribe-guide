@@ -34,7 +34,7 @@ describe('readKeyFetch', () => {
 })
 
 describe('scripts that read live', () => {
-  it('each sends its read key through useLiveReadKey', async () => {
+  it('each sends its read key through readLiveWithReadKey', async () => {
     const { readdirSync, statSync } = await import('node:fs')
     const { join } = await import('node:path')
     const walk = (dir: string): string[] =>
@@ -46,7 +46,7 @@ describe('scripts that read live', () => {
       .filter((p) => !p.endsWith('mint-read-key.mjs') && !p.endsWith('liveReadKey.mjs'))
       .filter((p) => {
         const s = readFileSync(p, 'utf8')
-        return s.includes('PROD_SUPABASE_READ_KEY') && !/useLiveReadKey\((env)?\)/.test(s)
+        return s.includes('PROD_SUPABASE_READ_KEY') && !/readLiveWithReadKey\((env)?\)/.test(s)
       })
     expect(missing).toEqual([])
   })

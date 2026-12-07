@@ -45,9 +45,9 @@ const { listWatches } = await import('../src/lib/watchStore')
 const { samePage } = await import('../src/lib/hoursJob')
 const { timesPages } = await import('../src/lib/hoursPages')
 import type { ResourceRow } from '../src/types'
-import { useLiveReadKey } from './liveReadKey.mjs'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
 
-useLiveReadKey()
+readLiveWithReadKey()
 
 const CLOCK = /\b\d{1,2}(:\d\d)?\s*(am|pm|a\.m\.|p\.m\.)/i
 const BARE = /\b\d{1,2}:\d\d\b/

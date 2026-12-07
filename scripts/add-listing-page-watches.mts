@@ -48,9 +48,9 @@ const { runAndRecord } = await import('../src/lib/watchRunner')
 const { kindForUrl, normalizeWatchUrl } = await import('../src/lib/watches')
 const { LISTING_PAGE_WATCH_CREATOR, listingPageLabel, pageReadsFor } = await import('../src/lib/listingPageWatch')
 import type { ResourceRow } from '../src/types'
-import { useLiveReadKey } from './liveReadKey.mjs'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
 
-useLiveReadKey()
+readLiveWithReadKey()
 
 const COMMUNITY = 'philly'
 

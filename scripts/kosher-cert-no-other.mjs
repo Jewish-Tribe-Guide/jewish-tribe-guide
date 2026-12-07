@@ -14,9 +14,9 @@
 
 import { pathToFileURL } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
-import { useLiveReadKey } from './liveReadKey.mjs'
+import { readLiveWithReadKey } from './liveReadKey.mjs'
 
-useLiveReadKey()
+readLiveWithReadKey()
 
 const isCert = (f) => f.type === 'select' && f.allowOther && /^kosher certification$/i.test((f.label ?? '').trim())
 const isOther = (o) => /^other\b/i.test((o.label ?? '').trim())
