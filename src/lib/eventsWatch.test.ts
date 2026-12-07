@@ -23,6 +23,10 @@ describe('pageTitle', () => {
 
 describe('jsonLdEvents', () => {
   const page = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`
+  it('decodes a name’s HTML codes, as WordPress writes them (Kesher Israel, Dec 7)', () => {
+    const html = page({ '@type': 'Event', name: '&#8220;Physicians and the Miracles&#8221; &#x26; more', startDate: '2026-12-09T19:00:00-05:00' })
+    expect(jsonLdEvents(html, TZ)[0].title).toBe('“Physicians and the Miracles” & more')
+  })
   it('reads Event data as the community’s date and time', () => {
     const html = page([
       { '@type': 'Event', name: 'Chanukah Party', startDate: '2026-12-09T19:00:00-05:00', endDate: '2026-12-09T21:00:00-05:00', url: 'https://bzbi.org/e/1' },

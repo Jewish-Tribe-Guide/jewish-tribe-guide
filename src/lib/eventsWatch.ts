@@ -54,6 +54,11 @@ const clean = (s: string) =>
     .replace(/&#8211;|&ndash;/g, '–')
     .replace(/&#8212;|&mdash;/g, '—')
     .replace(/&nbsp;|&#160;/g, ' ')
+    // Any other numeric code (“ is &#8220;), as WordPress writes names.
+    .replace(/&#(x?)([0-9a-f]+);/gi, (whole, hex: string, n: string) => {
+      const code = parseInt(n, hex ? 16 : 10)
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole
+    })
     .replace(/\s+/g, ' ')
     .trim()
 
