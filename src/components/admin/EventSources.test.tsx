@@ -77,3 +77,14 @@ describe('the Events watch’s newsletters (N6d)', () => {
     await waitFor(() => expect(sent).toEqual([{ action: 'add-email', address: 'news@kesher.org' }]))
   })
 })
+
+describe('loading the sources', () => {
+  it('asks for them once, not again on every render (Dec 7: it asked about once a second)', async () => {
+    serve()
+    renderWithProviders(<EventSources token="tok" />)
+    expect(await screen.findByText('BZBI')).toBeInTheDocument()
+    await new Promise((r) => setTimeout(r, 200))
+    const gets = vi.mocked(fetch).mock.calls.filter(([, init]) => !init?.method || init.method === 'GET')
+    expect(gets).toHaveLength(1)
+  })
+})

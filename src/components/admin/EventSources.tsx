@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlusIcon } from '@/components/icons'
 import { shortDay } from '@/lib/watchList'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
@@ -196,7 +196,9 @@ export default function EventSources({ token, onChanged }: { token: string; onCh
   const [newsletters, setNewsletters] = useState<EventsNewsletterLine[]>([])
   const [stopped, setStopped] = useState<EventsNewsletterLine[]>([])
 
-  async function load() {
+  // Kept the same between renders: useLoadOnMount loads again whenever the
+  // function it's given changes, so a new one each render loaded forever.
+  const load = useCallback(async () => {
     try {
       const r = await api.get<{ sources: EventsSourceLine[]; newsletters?: EventsNewsletterLine[] }>(EVENTS_PATH, 'Couldn’t load the sources.')
       setSources(r.sources)
@@ -204,8 +206,8 @@ export default function EventSources({ token, onChanged }: { token: string; onCh
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Couldn’t load the sources.')
     }
-  }
-  useLoadOnMount(() => void load())
+  }, [api])
+  useLoadOnMount(load)
 
   async function run(id: string, what: () => Promise<void>, failed: string) {
     setBusy(id)
