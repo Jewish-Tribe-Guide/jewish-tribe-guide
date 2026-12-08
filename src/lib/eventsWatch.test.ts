@@ -12,6 +12,9 @@ describe('pageTitle', () => {
   it('else the longest part of the title that isn’t Events or Calendar', () => {
     expect(pageTitle('<title>Events | Lower Merion Synagogue</title>', 'https://lms.org/events')).toBe('Lower Merion Synagogue')
     expect(pageTitle('<title>Calendar - Kehillat Bet Moshe</title>', 'https://kbm.org/cal')).toBe('Kehillat Bet Moshe')
+    // Rodeph Shalom's (Dec 8): the longer part is the page's, not the place's.
+    expect(pageTitle('<title>Events for December 2026 &#8211; Rodeph Shalom</title>', 'https://www.rodephshalom.org/events/')).toBe('Rodeph Shalom')
+    expect(pageTitle('<title>Shabbat &amp; Holiday Calendar | Beth Am</title>', 'https://ba.org/cal')).toBe('Beth Am')
   })
   it('else the name on its feed links, for a page with no title (bzbi.org, Dec 6)', () => {
     expect(pageTitle('<link rel="alternate" type="application/rss+xml" title="BZBI &raquo; Feed" href="https://bzbi.org/feed/" />', 'https://bzbi.org/events/')).toBe('BZBI')

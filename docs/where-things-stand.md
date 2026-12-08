@@ -1401,6 +1401,13 @@ old number can still be looked up. When an item is done, move it to
   source still dates only its own boxes (Nov 5). Places approved before
   this (three Dec 6 events on dev) keep "Not confirmed yet" until their
   next approval. BUILT Dec 8 on `claude/newsletter-senders`.
+- **An events source is named for its place, not its page** (Dec 8).
+  Rodeph Shalom's title, "Events for December 2026 – Rodeph Shalom",
+  named it by the longer part, and each event it filed credited "Events
+  for December 2026". A title's part about events or a calendar is now
+  the name only when nothing else is (`pageTitle`). Dev's 11 waiting
+  events and the one approved were renamed by hand; the source isn't on
+  live.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),

@@ -22,8 +22,8 @@ export const EVENTS_AHEAD_DAYS = 60
 export type EventsKind = 'calendar' | 'events page'
 
 /** A source's name, from its page: the site's own name where it gives one
- *  (og:site_name), else the longest part of its title that isn't "Events"
- *  or "Calendar". The admin can change it (Edit). */
+ *  (og:site_name), else the longest part of its title that doesn't speak
+ *  of events or a calendar. The admin can change it (Edit). */
 export function pageTitle(html: string, url: string): string {
   const meta = /<meta[^>]+property=["']og:site_name["'][^>]*>/i.exec(html)?.[0]
   const site = meta && /content=["']([^"']+)["']/i.exec(meta)?.[1]
@@ -33,7 +33,11 @@ export function pageTitle(html: string, url: string): string {
     .split(/\s+[|–—-]\s+|\s*[|–—]\s*/)
     .map((p) => p.trim())
     .filter((p) => p && !/^(?:upcoming\s+)?(?:events?|calendar|home|welcome)$/i.test(p))
-  const best = parts.sort((a, b) => b.length - a.length)[0]
+  // A part about the page rather than the place ("Events for December
+  // 2026 – Rodeph Shalom", Dec 8) is the name only when nothing else is:
+  // each event it files is credited by this name.
+  const named = parts.filter((p) => !/\b(?:events?|calendar|schedule)\b/i.test(p))
+  const best = (named.length ? named : parts).sort((a, b) => b.length - a.length)[0]
   if (best) return best
   // A page with no title still names its site on its feed links: "BZBI »
   // Feed" (bzbi.org/events, Dec 6).
