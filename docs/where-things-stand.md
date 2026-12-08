@@ -1368,11 +1368,11 @@ old number can still be looked up. When an item is done, move it to
   calendar page itself), keyed on the page's one link-type field, never
   the category: a new event's To do card says "Event page goes to …",
   and a listed event whose page is new or changed waits as "Its event
-  page has a change". BUILT Dec 8 on `claude/newsletter-senders`. New
+  page has a change". BUILT Dec 8 (PR 514). New
   communities get the field from `EVENTS_PAGE`; existing ones from
   migration
   [`20240101000136_event_page_link.sql`](../supabase/migrations/20240101000136_event_page_link.sql),
-  **on dev (Dec 8); live waits for the user's OK, after this deploys.**
+  **on dev and live (Dec 8; the owner ran it on live).**
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
