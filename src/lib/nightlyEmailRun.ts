@@ -2,7 +2,7 @@ import { reportServerError } from './serverError'
 import { dayInTimezone } from './isoDay'
 import type { ResourceRow, SubmissionRow } from '@/types'
 import { getAdminClient } from './supabase/admin'
-import { listCommunities } from './communityStore'
+import { readCommunities } from './communityStore'
 import { listCategoriesUncached } from './categoryStore'
 import { listWatches } from './watchStore'
 import { isNewsletterWatch } from './newsletter'
@@ -179,7 +179,7 @@ export async function sendSpeedReport(now: Date, deps = { read: readWeekSpeedFro
 
 /** Every community's email for last night; one failing doesn't stop the rest. */
 export async function sendNightlyEmails(now: Date = new Date()): Promise<NightlyEmailRun> {
-  const communities = await listCommunities()
+  const communities = await readCommunities()
   const out: NightlyEmailRun['communities'] = []
   for (const c of communities) {
     try {

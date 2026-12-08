@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // walkRouteRun.test.ts.
 
 const m = vi.hoisted(() => ({
-  listCommunities: vi.fn(),
+  readCommunities: vi.fn(),
   listCategoriesUncached: vi.fn(),
   approvedListingsNow: vi.fn(),
   walkRoutesOf: vi.fn(),
   saveWalkRoutes: vi.fn(),
   workOutWalks: vi.fn(),
 }))
-vi.mock('./communityStore', () => ({ listCommunities: m.listCommunities }))
+vi.mock('./communityStore', () => ({ readCommunities: m.readCommunities }))
 vi.mock('./categoryStore', () => ({ listCategoriesUncached: m.listCategoriesUncached }))
 vi.mock('./walkRouteStore', () => ({ walkRoutesOf: m.walkRoutesOf, saveWalkRoutes: m.saveWalkRoutes, approvedListingsNow: m.approvedListingsNow }))
 vi.mock('./walkRouteRun', async (orig) => ({ ...(await orig<typeof import('./walkRouteRun')>()), workOutWalks: m.workOutWalks, askOpenRouteService: vi.fn() }))
@@ -21,7 +21,7 @@ const { runWalkRoutes, runWalkRoutesAfterChange } = await import('./walkRouteJob
 
 beforeEach(() => {
   vi.stubEnv('OPENROUTESERVICE_API_KEY', 'key')
-  m.listCommunities.mockResolvedValue([{ slug: 'philly' }, { slug: 'ues' }])
+  m.readCommunities.mockResolvedValue([{ slug: 'philly' }, { slug: 'ues' }])
   m.listCategoriesUncached.mockResolvedValue([])
   m.walkRoutesOf.mockResolvedValue({ routes: new Map(), available: true })
   m.workOutWalks.mockResolvedValue({ listings: 3, asked: 3, walks: 30, failed: 0, leftForTomorrow: 0 })
@@ -58,7 +58,7 @@ describe('runWalkRoutes', () => {
     const deps = m.workOutWalks.mock.calls[0][0]
     await deps.listings('hotel')
     expect(m.approvedListingsNow).toHaveBeenCalledWith('philly', 'hotel')
-    expect(m.listCommunities).not.toHaveBeenCalled()
+    expect(m.readCommunities).not.toHaveBeenCalled()
   })
 
   it('does nothing without its key, and says why', async () => {

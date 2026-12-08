@@ -105,6 +105,16 @@ once (`shabbosRereadRun.ts`): Shabbos is hours off
 (`nightlyEmail.ts`), which still lists newsletter findings under what's
 waiting. An admin's own Read now emails no one.
 
+## The previews' watches run outside Next
+
+The dev project's watches run from `scripts/run-test-watches.mts`
+(`.github/workflows/test-watches.yml`), not inside Next, so a `'use
+cache'` read throws there ("cacheTag() is only available…"). Code the
+runner reaches reads communities with `readCommunity`/`readCommunities`.
+From Dec 6 to Dec 7 the website watches and the events watch on dev all
+failed that way; `src/test/watchRunnerUncached.test.ts` now fails on a
+cached community read anywhere the runner reaches.
+
 ## What nothing watches, and nothing says so
 
 This is the biggest gap, and it's quiet.

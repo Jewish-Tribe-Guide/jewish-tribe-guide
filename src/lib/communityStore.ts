@@ -175,6 +175,16 @@ export async function resolveCommunity(slug: string | null | undefined): Promise
   return all.find((c) => c.isDefault) ?? all[0]
 }
 
+/** resolveCommunity, read now rather than from the cache, for the watch
+ *  runs: the previews' watches run outside Next (scripts/run-test-watches.mts),
+ *  where a 'use cache' read throws "cacheTag() is only available with the
+ *  cacheComponents config", and from Dec 6 every website and events watch
+ *  there failed on it (Dec 7). One small query per run. */
+export async function readCommunity(slug: string | null | undefined): Promise<Community> {
+  const all = await readCommunities()
+  return (slug && all.find((c) => c.slug === slug)) || all.find((c) => c.isDefault) || all[0]
+}
+
 /** The admin email configured for one community, or null if it hasn't been
  *  set yet. Server-only, and deliberately NOT part of the `Community` type /
  *  `listCommunities()`'s output — that object is serialized straight to any

@@ -22,7 +22,7 @@ vi.mock('./communityStore', () => ({
   getCommunityAdminEmails: mockGetCommunityAdminEmails,
   getReviewActionRecipients: mockGetReviewActionRecipients,
   listCommunities: mockListCommunities,
-  resolveCommunity: mockResolveCommunity,
+  readCommunity: mockResolveCommunity,
 }))
 
 // The site's name in Site settings; null as if the settings couldn't be read.

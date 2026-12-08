@@ -27,7 +27,7 @@ vi.mock('./supabase/admin', () => ({
 
 const mockResolveCommunity = vi.hoisted(() => vi.fn())
 vi.mock('./communityStore', () => ({
-  resolveCommunity: mockResolveCommunity,
+  readCommunity: mockResolveCommunity,
 }))
 
 const { getSiteSettingsUncached, updateSiteSettings } = await import('./siteSettingsStore')

@@ -18,14 +18,14 @@ const m = vi.hoisted(() => ({
   submitListingUpdate: vi.fn(),
   replacePendingSuggestion: vi.fn(),
   confirmFromSource: vi.fn(),
-  resolveCommunity: vi.fn(),
+  readCommunity: vi.fn(),
   pending: [] as unknown[],
   earlier: [] as unknown[],
   writes: [] as string[],
 }))
 // The watch's own community: its timezone and map centre are where its
 // days are counted (not the static config's).
-vi.mock('@/lib/communityStore', () => ({ resolveCommunity: m.resolveCommunity }))
+vi.mock('@/lib/communityStore', () => ({ readCommunity: m.readCommunity }))
 vi.mock('@/lib/categoryStore', () => ({ listCategoriesUncached: m.listCategoriesUncached }))
 vi.mock('@/lib/resourceStore', () => ({
   getResourceRowById: m.getResourceRowById,
@@ -190,7 +190,7 @@ beforeEach(() => {
   m.getResourceRowById.mockResolvedValue(shul)
   m.fetchPublic.mockResolvedValue(page)
   m.readShulWeek.mockResolvedValue({ update: moved, model: 'cheap' })
-  m.resolveCommunity.mockResolvedValue(PHILLY)
+  m.readCommunity.mockResolvedValue(PHILLY)
   m.fetchDatesInfo.mockResolvedValue({ zmanim: {}, names: {} })
   m.otherShulReads.mockResolvedValue([])
   m.otherShulPages.mockResolvedValue([])
@@ -330,9 +330,9 @@ describe('runListingPageWatch: a shul’s page of times', () => {
   // Nov 18 review: every community's page was read on Philly's clock and
   // centre (community.config), whatever community the watch was in.
   it('reads a page in its own community’s timezone, and gives the reader that community’s centre', async () => {
-    m.resolveCommunity.mockResolvedValue({ ...PHILLY, slug: 'hnl', name: 'Honolulu', timezone: 'Pacific/Honolulu', mapCenter: { lat: 21.3, lng: -157.86 } })
+    m.readCommunity.mockResolvedValue({ ...PHILLY, slug: 'hnl', name: 'Honolulu', timezone: 'Pacific/Honolulu', mapCenter: { lat: 21.3, lng: -157.86 } })
     await runListingPageWatch({ ...changed, communityId: 'hnl' }, undefined, { apiKey: 'k', now: NOW })
-    expect(m.resolveCommunity).toHaveBeenCalledWith('hnl')
+    expect(m.readCommunity).toHaveBeenCalledWith('hnl')
     expect(m.fetchDatesInfo.mock.calls[0][0]).toEqual({ latitude: 21.3, longitude: -157.86, timezone: 'Pacific/Honolulu' })
   })
 

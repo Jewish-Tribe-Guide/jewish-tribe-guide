@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { communityPagesTag, TAGS } from './cacheTags'
 import { getAdminClient } from './supabase/admin'
-import { resolveCommunity } from './communityStore'
+import { readCommunity } from './communityStore'
 import {
   DEFAULT_DESKTOP_NAV_ITEMS,
   DEFAULT_MOBILE_TABS,
@@ -205,7 +205,7 @@ async function readRow(community: string): Promise<Row | null> {
 async function settingsFrom(row: Row | null, community: string): Promise<SiteSettings> {
   if (row) return toSettings(row)
 
-  const c = await resolveCommunity(community)
+  const c = await readCommunity(community)
   const heroSplit = defaultHeroSplit(c.mission)
   return {
     ...SITE_SETTINGS_DEFAULTS,

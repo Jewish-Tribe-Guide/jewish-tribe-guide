@@ -8,7 +8,7 @@
 
 import { getAdminClient } from '@/lib/supabase/admin'
 import { listCategoriesUncached } from '@/lib/categoryStore'
-import { resolveCommunity } from '@/lib/communityStore'
+import { readCommunity } from '@/lib/communityStore'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { readAll } from '@/lib/readAll'
 import { replacePendingSuggestion, submitListingCreate, submitListingDelete, submitListingUpdate } from '@/lib/submissionStore'
@@ -68,7 +68,7 @@ export async function readEventsSource(url: string, { timezone, today, fetchImpl
 /** Add a source's look at a page before it's added (V2e, V2f): its name,
  *  what kind of page it is, and how many events it would send to To do. */
 export async function previewEventsSource(community: string, url: string, fetchImpl?: typeof fetch, now = Date.now()) {
-  const { timezone } = await resolveCommunity(community)
+  const { timezone } = await readCommunity(community)
   const today = dayInTimezone(timezone, now)
   const read = await readEventsSource(url, { timezone, today, fetchImpl })
   if (!read.ok) return read
@@ -152,7 +152,7 @@ export async function runEventsSource(
   const whenKey = whenFieldOf(page)!
   const hostKey = hostFieldsOf(page)[0] ?? null
 
-  const { timezone } = await resolveCommunity(community)
+  const { timezone } = await readCommunity(community)
   const today = dayInTimezone(timezone, now)
   const read = await readEventsSource(url, { timezone, today, fetchImpl })
   if (!read.ok) return { ok: false, error: read.error }

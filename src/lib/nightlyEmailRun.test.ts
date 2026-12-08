@@ -33,7 +33,7 @@ vi.mock('./supabase/admin', () => ({
   }),
 }))
 vi.mock('./communityStore', () => ({
-  listCommunities: async () => [{ slug: 'philly', name: 'Philadelphia Jewish Community', shortName: 'Philly', timezone: 'America/New_York' }],
+  readCommunities: async () => [{ slug: 'philly', name: 'Philadelphia Jewish Community', shortName: 'Philly', timezone: 'America/New_York' }],
 }))
 // Dec 3: the subject said the community record's name; it's the site's,
 // as its admins see it on the site.

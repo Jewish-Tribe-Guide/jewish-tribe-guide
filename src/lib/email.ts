@@ -13,7 +13,7 @@ import {
 } from './submissionDiff'
 import { MENU_LINK_PROPOSED, SHOWN_WHEN_PROPOSED } from './syncFields'
 import { MENU_LINK_LABEL } from './menuLink'
-import { getCommunityAdminEmails, getCommunityNotifyRecipients, getReviewActionRecipients, resolveCommunity } from './communityStore'
+import { getCommunityAdminEmails, getCommunityNotifyRecipients, getReviewActionRecipients, readCommunity } from './communityStore'
 import { communityInboundAddress } from './inboundEmail'
 import { getSiteSettingsUncached } from './siteSettingsStore'
 import { adminBase } from './adminNav'
@@ -196,7 +196,7 @@ export function namedSender(address: string, name: string | null | undefined): s
 async function sender(community: string | null | undefined): Promise<string> {
   const fallback = process.env.RESEND_FROM || 'onboarding@resend.dev'
   try {
-    const found = await resolveCommunity(community)
+    const found = await readCommunity(community)
     const own = community ? communityInboundAddress(found.slug) : null
     const site = await getSiteSettingsUncached(found.slug).catch(() => null)
     return namedSender(own ?? fallback, site?.name?.trim() || found.name)
