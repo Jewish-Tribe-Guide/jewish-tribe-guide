@@ -17,7 +17,7 @@ import { fetchPublic } from '@/lib/menuReader'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import { MAX_FEED_BYTES, calendarFeeds, icsEntries, isIcs, type CalendarEntry } from '@/lib/calendarFeed'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
-import { hostFieldsOf, readHost, readWhen, whenFieldOf, type When } from '@/lib/whenField'
+import { eventLinkFieldOf, hostFieldsOf, readHost, readWhen, whenFieldOf, type When } from '@/lib/whenField'
 import { listCheck, type WatchOutcome } from '@/lib/watches'
 import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource, ResourceSubmission } from '@/types'
@@ -29,6 +29,7 @@ import {
   pageEvents,
   pageTitle,
   planEvents,
+  ownLink,
   readEventFiled,
   type EarlierEvent,
   type EventFiled,
@@ -151,11 +152,16 @@ export async function runEventsSource(
   if (!page) return { ok: false, error: 'The Events page is off' }
   const whenKey = whenFieldOf(page)!
   const hostKey = hostFieldsOf(page)[0] ?? null
+  const linkKey = eventLinkFieldOf(page)
 
   const { timezone } = await readCommunity(community)
   const today = dayInTimezone(timezone, now)
   const read = await readEventsSource(url, { timezone, today, fetchImpl })
   if (!read.ok) return { ok: false, error: read.error }
+  const entries = read.entries.map(({ url: link, ...e }) => {
+    const own = ownLink(link, url)
+    return own ? { ...e, url: own } : e
+  })
 
   const resources = await listResourcesForAdmin(community)
   const websiteKey = new Map(categories.map((c) => [c.id, contactKeysOf(c.detailFields).website]))
@@ -164,7 +170,7 @@ export async function runEventsSource(
     .map((r) => ({ id: r.id, name: r.name, address: r.address, website: (r.details?.[websiteKey.get(r.category)!] as string | undefined) ?? null }))
   const host = hostOf(url, places)
   const onPageRows = resources.filter((r) => r.category === page.id && r.status === 'approved')
-  const onPage = onPageRows.map((r) => ({ id: r.id, name: r.name, when: readWhen(r.details?.[whenKey]), hostId: hostKey ? (readHost(r.details?.[hostKey])?.id ?? null) : null }))
+  const onPage = onPageRows.map((r) => ({ id: r.id, name: r.name, when: readWhen(r.details?.[whenKey]), hostId: hostKey ? (readHost(r.details?.[hostKey])?.id ?? null) : null, link: linkKey ? ((r.details?.[linkKey] as string | undefined) ?? null) : null }))
 
   const supabase = getAdminClient()
   const [earlierRead, waiting] = await Promise.all([
@@ -187,12 +193,17 @@ export async function runEventsSource(
   // person, another calendar, a newsletter), it doesn't file again.
   const pending = waitingFromOthers(waiting.events, url)
 
-  const plan = planEvents({ entries: read.entries, today, earlier, onPage, pending, hostId: host?.id ?? null })
+  const plan = planEvents({ entries, today, earlier, onPage, pending, hostId: host?.id ?? null, links: !!linkKey })
 
   const by = { name: label }
   const source = { readBy: 'automatic', from: sourceFrom(label, read.kind), named: label, note: `From their ${read.kind === 'events page' ? 'events page' : 'calendar'}: ${url}` }
-  const filedAs = (entry: CalendarEntry, when: When): EventFiled => ({ source: url, title: entry.title, when })
-  const detailsOf = (when: When) => ({ [whenKey]: when, ...(host && hostKey ? { [hostKey]: { id: host.id, name: host.name } } : {}) })
+  const linked = (link: string | null | undefined) => (link && linkKey ? { link } : {})
+  const filedAs = (entry: CalendarEntry, when: When): EventFiled => ({ source: url, title: entry.title, when, ...linked(entry.url) })
+  const detailsOf = (entry: CalendarEntry, when: When) => ({
+    [whenKey]: when,
+    ...(host && hostKey ? { [hostKey]: { id: host.id, name: host.name } } : {}),
+    ...(linkKey && entry.url ? { [linkKey]: entry.url } : {}),
+  })
   const newEvent = (entry: CalendarEntry, when: When, alreadyListed: { id: string; name: string; date: string } | null, alsoWaiting: AlsoWaiting | null = null) =>
     ({
       category: page.id,
@@ -202,7 +213,7 @@ export async function runEventsSource(
       // A calendar gives no address; its host's is the likeliest (Dec 6).
       address: host?.address ?? '',
       phone: '',
-      details: detailsOf(when),
+      details: detailsOf(entry, when),
       submittedBy: by,
       source,
       event: filedAs(entry, when),
@@ -218,8 +229,9 @@ export async function runEventsSource(
   for (const r of plan.replace) {
     if (await replacePendingSuggestion(community, r.id, newEvent(r.entry, r.when, null), source.note)) filed++
   }
-  for (const m of plan.moved) {
-    const row = onPageRows.find((r) => r.id === m.event.id)!
+  // A change to a listed event: its day or time (V5), or its own page (E1).
+  const update = async (id: string, change: Record<string, unknown>, event: EventFiled) => {
+    const row = onPageRows.find((r) => r.id === id)!
     await submitListingUpdate(
       community,
       row.id,
@@ -230,14 +242,21 @@ export async function runEventsSource(
         distance: row.distance,
         address: row.address ?? '',
         phone: row.phone ?? '',
-        details: { ...row.details, [whenKey]: m.when },
+        details: { ...row.details, ...change },
         source,
-        event: { source: url, title: m.event.title, when: m.when },
+        event,
       } as ResourceSubmission,
       source.note,
       by,
     )
     filed++
+  }
+  for (const m of plan.moved) {
+    const link = linkKey && m.link ? m.link : null
+    await update(m.event.id, { [whenKey]: m.when, ...(link ? { [linkKey!]: link } : {}) }, { source: url, title: m.event.title, when: m.when, ...linked(link) })
+  }
+  for (const r of plan.relinked) {
+    await update(r.event.id, { [linkKey!]: r.link }, { source: url, title: r.event.title, when: r.event.when, link: r.link })
   }
   for (const g of plan.gone) {
     await submitListingDelete(community, g.id, 'No longer on their calendar', by, { source, event: { source: url, title: g.title, when: g.when } })

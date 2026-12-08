@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareListed, entryWhen, eventsToKeep, hostOf, jsonLdEvents, maySameEvent, maySameEventAs, pageEvents, pageTitle, planEvents, readEventFiled, waitingFromOthers, type EarlierEvent } from './eventsWatch'
+import { compareListed, entryWhen, eventsToKeep, hostOf, jsonLdEvents, maySameEvent, maySameEventAs, ownLink, pageEvents, pageTitle, planEvents, readEventFiled, waitingFromOthers, type EarlierEvent } from './eventsWatch'
 import type { CalendarEntry } from './calendarFeed'
 
 const TZ = 'America/New_York'
@@ -122,7 +122,11 @@ describe('compareListed', () => {
   const today = '2026-12-06'
   const listed = { id: 'r1', name: 'Chanukah Party', title: 'Chanukah Party', when: { date: '2026-12-09', start: '18:00' } }
   it('a listed event at another time has moved', () => {
-    expect(compareListed([listed], [e('2026-12-09', 'Chanukah Party', '7:00 PM')], today).moved).toEqual([{ event: listed, when: { date: '2026-12-09', start: '19:00' } }])
+    expect(compareListed([listed], [e('2026-12-09', 'Chanukah Party', '7:00 PM')], today).moved).toEqual([{ event: listed, when: { date: '2026-12-09', start: '19:00' }, link: null }])
+  })
+  it('a moved one carries its own page, if the calendar gives one (E1)', () => {
+    const later = { ...e('2026-12-09', 'Chanukah Party', '7:00 PM'), url: 'https://bzbi.org/event/chanukah-party/' }
+    expect(compareListed([listed], [later], today).moved[0].link).toBe('https://bzbi.org/event/chanukah-party/')
   })
   it('as it was, nothing', () => {
     expect(compareListed([listed], [e('2026-12-09', 'Chanukah Party', '6:00 PM')], today)).toEqual({ moved: [], gone: [] })
@@ -138,6 +142,14 @@ it('entryWhen and readEventFiled', () => {
   expect(entryWhen(e('2026-12-09', 'x', null))).toEqual({ date: '2026-12-09' })
   expect(readEventFiled({ source: 'u', title: 't', when: { date: '2026-12-09' } })).toEqual({ source: 'u', title: 't', when: { date: '2026-12-09' } })
   expect(readEventFiled({ source: 'u', title: 't' })).toBeNull()
+  expect(readEventFiled({ source: 'u', title: 't', when: { date: '2026-12-09' }, link: 'https://x.org/e' })?.link).toBe('https://x.org/e')
+})
+
+it('ownLink: an entry’s own page, never the page read (E1)', () => {
+  expect(ownLink('https://bzbi.org/event/party/', 'https://bzbi.org/events/')).toBe('https://bzbi.org/event/party/')
+  expect(ownLink('https://www.bzbi.org/events', 'https://bzbi.org/events/')).toBeNull()
+  expect(ownLink('http://bzbi.org/events/#dec', 'https://bzbi.org/events')).toBeNull()
+  expect(ownLink(undefined, 'https://bzbi.org/events')).toBeNull()
 })
 
 describe('planEvents', () => {
@@ -180,7 +192,7 @@ describe('planEvents', () => {
   it('one that moved comes back as a change, once', () => {
     const later = e('2026-12-09', 'Chanukah Party', '7:00 PM')
     const p = plan({ entries: [later], earlier: [filedParty()], onPage: [listing] })
-    expect(p.moved).toEqual([{ event: { ...listing, title: 'Chanukah Party' }, when: { date: '2026-12-09', start: '19:00' } }])
+    expect(p.moved).toEqual([{ event: { ...listing, title: 'Chanukah Party' }, when: { date: '2026-12-09', start: '19:00' }, link: null }])
     expect(p.create).toEqual([])
     expect(p.differences).toContain('Chanukah Party: its time has a change')
     const again = plan({ entries: [later], earlier: [filedParty(), filedParty({ id: 's2', operation: 'update', status: 'rejected', event: { source: 'u', title: 'Chanukah Party', when: { date: '2026-12-09', start: '19:00' } } })], onPage: [listing] })
@@ -196,6 +208,21 @@ describe('planEvents', () => {
     const p = plan({ entries: [e('2026-12-10', 'Chanukah Party', '6:00 PM')], earlier: [filedParty({ status: 'pending', targetId: null })] })
     expect(p.create).toEqual([])
     expect(p.replace).toEqual([{ id: 's1', entry: e('2026-12-10', 'Chanukah Party', '6:00 PM'), when: { date: '2026-12-10', start: '18:00' } }])
+  })
+  it('a listed event whose own page is new or another comes back as a change, once (E1)', () => {
+    const page = 'https://bzbi.org/event/chanukah-party/'
+    const linked = { ...party, url: page }
+    const p = plan({ entries: [linked], earlier: [filedParty()], onPage: [listing], links: true })
+    expect(p.relinked).toEqual([{ event: { ...listing, title: 'Chanukah Party' }, link: page }])
+    expect(p.differences).toEqual(['Chanukah Party: its event page has a change'])
+    expect(p.matching).toBe(1)
+    // Only while the page has a link field; not when it's the one listed;
+    // not when the calendar gives none; not again once an admin left it out.
+    expect(plan({ entries: [linked], earlier: [filedParty()], onPage: [listing] }).relinked).toEqual([])
+    expect(plan({ entries: [linked], earlier: [filedParty()], onPage: [{ ...listing, link: page }], links: true }).relinked).toEqual([])
+    expect(plan({ entries: [party], earlier: [filedParty()], onPage: [listing], links: true }).relinked).toEqual([])
+    const left = filedParty({ id: 's2', operation: 'update', status: 'rejected', event: { source: 'u', title: 'Chanukah Party', when: listing.when, link: page } })
+    expect(plan({ entries: [linked], earlier: [filedParty(), left], onPage: [listing], links: true }).relinked).toEqual([])
   })
   it('a second date of a listed event is a new event', () => {
     const p = plan({ entries: [party, e('2027-01-20', 'Chanukah Party', '6:00 PM')], earlier: [filedParty()], onPage: [listing] })

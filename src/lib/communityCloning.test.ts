@@ -32,7 +32,7 @@ describe('addMissingSiteScreens', () => {
       ['baltimore', undefined, 'events', false],
     ])
     const events = mockCreate.mock.calls[1][1]
-    expect(events.fields.map((f: { type: string }) => f.type)).toEqual(['when', 'host', 'textarea'])
+    expect(events.fields.map((f: { type: string }) => f.type)).toEqual(['when', 'host', 'textarea', 'url'])
     expect(events.icon).toBe('calendar')
   })
 

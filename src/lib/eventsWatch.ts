@@ -244,16 +244,24 @@ export function maySameEventAs(a: ComparedEvent, b: ComparedEvent): boolean {
 }
 
 /** What a filed event is, kept on its submission (`payload.event`): the
- *  source it came from, and its title and When as read. How a later run
- *  finds it again. */
-export type EventFiled = { source: string; title: string; when: When }
+ *  source it came from, and its title and When as read, and its own page
+ *  when the source gave one (E1). How a later run finds it again. */
+export type EventFiled = { source: string; title: string; when: When; link?: string }
 
 export function readEventFiled(v: unknown): EventFiled | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null
   const o = v as Record<string, unknown>
   const when = readWhen(o.when)
   if (typeof o.source !== 'string' || typeof o.title !== 'string' || !when) return null
-  return { source: o.source, title: o.title, when }
+  return { source: o.source, title: o.title, when, ...(typeof o.link === 'string' && o.link ? { link: o.link } : {}) }
+}
+
+/** An entry's own page, unless it's only the page read (E1: never the
+ *  calendar's own page in its place). */
+export function ownLink(link: string | undefined, source: string): string | null {
+  if (!link) return null
+  const bare = (u: string) => u.trim().replace(/#.*$/, '').replace(/\/+$/, '').replace(/^https?:\/\/(www\.)?/i, '').toLowerCase()
+  return bare(link) === bare(source) ? null : link
 }
 
 /** One entry as compared with what was filed: its title and day and time. */
@@ -271,8 +279,8 @@ export function compareListed(
   listed: readonly ListedEvent[],
   entries: readonly CalendarEntry[],
   today: string,
-): { moved: { event: ListedEvent; when: When }[]; gone: ListedEvent[] } {
-  const moved: { event: ListedEvent; when: When }[] = []
+): { moved: { event: ListedEvent; when: When; link: string | null }[]; gone: ListedEvent[] } {
+  const moved: { event: ListedEvent; when: When; link: string | null }[] = []
   const gone: ListedEvent[] = []
   for (const event of listed) {
     if (event.when.date < today) continue
@@ -283,7 +291,7 @@ export function compareListed(
     }
     const whens = same.map(entryWhen)
     if (whens.some((w) => eventKey('', w) === eventKey('', event.when))) continue
-    if (whens.length === 1) moved.push({ event, when: whens[0] })
+    if (whens.length === 1) moved.push({ event, when: whens[0], link: same[0].url ?? null })
   }
   return { moved, gone }
 }
@@ -303,7 +311,7 @@ export type EarlierEvent = {
 }
 
 /** A listing on the events page, any source's. */
-export type PageEvent = { id: string; name: string; when: When | null; hostId?: string | null }
+export type PageEvent = { id: string; name: string; when: When | null; hostId?: string | null; link?: string | null }
 
 /** A new event waiting in To do, from anyone. */
 export type PendingEvent = { name: string; when: When | null; hostId?: string | null }
@@ -329,7 +337,10 @@ export type AlsoWaiting = { name: string; date: string }
 export type EventsPlan = {
   create: { entry: CalendarEntry; when: When; alreadyListed: { id: string; name: string; date: string } | null; alsoWaiting: AlsoWaiting | null }[]
   replace: { id: string; entry: CalendarEntry; when: When }[]
-  moved: { event: ListedEvent; when: When }[]
+  moved: { event: ListedEvent; when: When; link: string | null }[]
+  /** Listed events as the calendar says, whose own page is new or another
+   *  now (E1): only while the page has a link field (`links`). */
+  relinked: { event: ListedEvent; link: string }[]
   gone: ListedEvent[]
   /** Its events coming up, read now. */
   read: number
@@ -345,6 +356,7 @@ export function planEvents({
   onPage,
   pending,
   hostId = null,
+  links = false,
 }: {
   entries: readonly CalendarEntry[]
   today: string
@@ -353,6 +365,8 @@ export function planEvents({
   pending: readonly PendingEvent[]
   /** The listing whose calendar it is. */
   hostId?: string | null
+  /** Whether the events page has a link field for an event's own page. */
+  links?: boolean
 }): EventsPlan {
   const kept = eventsToKeep(entries, today)
   const filed = new Set(earlier.filter((r) => r.operation !== 'delete').map((r) => eventKey(r.event.title, r.event.when)))
@@ -399,13 +413,28 @@ export function planEvents({
     create.push({ entry, when, alreadyListed: same ? { id: same.id, name: same.name, date: when.date } : null, alsoWaiting: waiting ? { name: waiting.name, date: when.date } : null })
   }
 
+  // An event as the calendar says, whose page there isn't the one listed.
+  // One an admin left out isn't suggested again until it changes again.
+  const relinked: EventsPlan['relinked'] = []
+  if (links) {
+    for (const l of listed) {
+      if (l.when.date < today) continue
+      const entry = kept.find((e) => eventKey(e.title, entryWhen(e)) === eventKey(l.title, l.when))
+      const link = entry?.url
+      if (!link || link === pageById.get(l.id)?.link) continue
+      if (earlier.some((r) => r.operation === 'update' && r.targetId === l.id && r.event.link === link)) continue
+      relinked.push({ event: l, link })
+    }
+  }
+
   const matching = listed.filter((l) => l.when.date >= today && keptKeys.has(eventKey(l.title, l.when))).length
   const differences = [
     ...create.map((c) => `${c.entry.title}: new event${c.alreadyListed ? ', may already be listed' : c.alsoWaiting ? ', may be one waiting' : ''}`),
     ...replace.map((r) => `${r.entry.title}: new event, read again`),
     ...moved.map((m) => `${m.event.name}: its ${whatMoved(m.event.when, m.when)} has a change`),
+    ...relinked.map((r) => `${r.event.name}: its event page has a change`),
     ...gone.map((g) => `${g.name}: no longer on their calendar`),
     ...before.map((t) => `${t}: new event (filed before)`),
   ]
-  return { create, replace, moved, gone, read: kept.length, matching, differences }
+  return { create, replace, moved, relinked, gone, read: kept.length, matching, differences }
 }
