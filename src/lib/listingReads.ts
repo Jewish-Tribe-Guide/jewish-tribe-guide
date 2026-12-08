@@ -33,7 +33,7 @@ export async function loadListings(communities: Iterable<string>): Promise<Listi
   const eruvs: { id: string; website: string | null }[] = []
   await Promise.all(
     [...new Set(communities)].map(async (community) => {
-      const [listings, categories, eruvim] = await Promise.all([listApprovedResources(community), listCategories(community), listEruvimForAdmin(community)])
+      const [listings, categories, eruvim] = await Promise.all([listApprovedResources(community, { withHidden: true }), listCategories(community), listEruvimForAdmin(community)])
       eruvs.push(...eruvim.eruvim)
       const categoryOf = new Map(categories.map((c) => [c.id, c]))
       const own = new Set(ownSiteCategories(categories).map((c) => c.id))

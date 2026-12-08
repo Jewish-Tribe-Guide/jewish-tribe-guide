@@ -22,7 +22,7 @@ export const GET = adminRead(async (_request: Request, { community }) => {
     const [{ watches }, info, listings, categories] = await Promise.all([
       listWatches(community.slug),
       loadListings([community.slug]),
-      listApprovedResources(community.slug),
+      listApprovedResources(community.slug, { withHidden: true }),
       listCategories(community.slug),
     ])
     const labelOf = new Map(categories.map((c) => [c.id, c.label]))

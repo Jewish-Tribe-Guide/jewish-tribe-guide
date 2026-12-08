@@ -13,6 +13,8 @@ export type AdminPlace = {
   name: string
   category: string
   status: 'approved' | 'archived'
+  /** Switched off the site by an admin, not archived (hiddenPlaces.ts). */
+  hidden?: boolean
   hasAddress: boolean
   /** When it last changed: approved, edited, archived or brought back. */
   changedAt: string
@@ -21,12 +23,14 @@ export type AdminPlace = {
   newsletters?: PlaceNewsletter[]
 }
 
-/** The Show menu: on the site, on the site with no address, archived. */
-export type PlaceShow = 'site' | 'past' | 'no-address' | 'archived'
+/** The Show menu: on the site, on the site with no address, hidden (off
+ *  the site, not archived: board S3), archived. */
+export type PlaceShow = 'site' | 'past' | 'no-address' | 'hidden' | 'archived'
 
 export const PLACE_SHOWS: { show: PlaceShow; label: string }[] = [
   { show: 'site', label: 'On the site' },
   { show: 'no-address', label: 'No address' },
+  { show: 'hidden', label: 'Hidden' },
   { show: 'archived', label: 'Archived' },
 ]
 
@@ -39,6 +43,7 @@ const DATED_SHOWS: { show: PlaceShow; label: string }[] = [
   { show: 'site', label: 'Coming up' },
   { show: 'past', label: 'Past' },
   { show: 'no-address', label: 'No address' },
+  { show: 'hidden', label: 'Hidden' },
   { show: 'archived', label: 'Archived' },
 ]
 
@@ -52,6 +57,10 @@ export function isPlaceShow(v: unknown): v is PlaceShow {
 function shows(p: AdminPlace, show: PlaceShow, dated: DatedPage | null): boolean {
   if (show === 'archived') return p.status === 'archived'
   if (p.status === 'archived') return false
+  // Hidden is its own: a hidden place isn't on the site, with an address
+  // or without one.
+  if (show === 'hidden') return !!p.hidden
+  if (p.hidden) return false
   if (show === 'no-address') return !p.hasAddress
   // On the site is what's still to come on a page of dated things, and
   // Past the rest; elsewhere there is no Past.
@@ -62,7 +71,7 @@ function shows(p: AdminPlace, show: PlaceShow, dated: DatedPage | null): boolean
 export function placeCounts(places: AdminPlace[], category?: string, dated: DatedPage | null = null): Record<PlaceShow, number> {
   const inCategory = category ? places.filter((p) => p.category === category) : places
   const count = (show: PlaceShow) => inCategory.filter((p) => shows(p, show, dated)).length
-  return { site: count('site'), past: count('past'), 'no-address': count('no-address'), archived: count('archived') }
+  return { site: count('site'), past: count('past'), 'no-address': count('no-address'), hidden: count('hidden'), archived: count('archived') }
 }
 
 /** The places a pill, a category and the name box leave, by name. The name

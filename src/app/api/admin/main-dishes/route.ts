@@ -212,7 +212,7 @@ export const GET = adminRead(async (request: Request, { community }) => {
     const categoriesRead = listCategories(community.slug)
     const [categories, listings, { readings, available }, { watches }, night, { findings }] = await Promise.all([
       categoriesRead,
-      listApprovedResources(community.slug),
+      listApprovedResources(community.slug, { withHidden: true }),
       listMenuReadings(community.slug),
       listWatches(community.slug),
       listJobRuns(community.slug, ['watches'])

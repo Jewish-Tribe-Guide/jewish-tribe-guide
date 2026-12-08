@@ -142,6 +142,19 @@ describe('listApprovedResources', () => {
     expect(await loading).toEqual([])
   })
 
+  // A place an admin switched off the site (hiddenPlaces.ts) is off every
+  // public page; the watches and the admin pages ask for it.
+  it('leaves out a hidden place unless asked withHidden', async () => {
+    const rows = [
+      { id: 'on', category: 'food', name: 'On', anchor_id: 'c', distance: null, address: null, phone: null, details: {}, hidden_at: null },
+      { id: 'off', category: 'food', name: 'Off', anchor_id: 'c', distance: null, address: null, phone: null, details: {}, hidden_at: '2026-12-08T12:00:00Z' },
+    ]
+    mockFrom.mockImplementation(() => chainable({ data: rows, error: null }))
+    mockGetVoteCounts.mockResolvedValue(new Map())
+    expect((await listApprovedResources('philly')).map((r) => r.id)).toEqual(['on'])
+    expect((await listApprovedResources('philly', { withHidden: true })).map((r) => r.id)).toEqual(['on', 'off'])
+  })
+
   it('further scopes by category when provided', async () => {
     const builder = chainable({ data: [], error: null })
     mockFrom.mockReturnValue(builder)

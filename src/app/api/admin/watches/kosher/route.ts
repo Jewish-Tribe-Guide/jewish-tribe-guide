@@ -88,7 +88,7 @@ export const GET = adminRead(async (request: Request, { community }) => {
     const itemId = new URL(request.url).searchParams.get('item')
     if (itemId !== null) {
       if (!UUID.test(itemId)) return Response.json({ ok: false, errors: ['Invalid request.'] }, { status: 400 })
-      const item = (await listApprovedResources(slug)).find((l) => l.id === itemId && CATEGORIES.includes(l.category))
+      const item = (await listApprovedResources(slug, { withHidden: true })).find((l) => l.id === itemId && CATEGORIES.includes(l.category))
       const category = item && (await listCategories(slug)).find((c) => c.id === item.category)
       if (!item || !category) return Response.json({ ok: false, errors: ['That place isn’t in this guide.'] }, { status: 404 })
       return Response.json({ ok: true, item, category })

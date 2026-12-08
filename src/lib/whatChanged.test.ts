@@ -22,6 +22,16 @@ function row(over: Partial<ChangeLogRow> & { hoursAgo: number }): ChangeLogRow {
 }
 
 describe('what changed', () => {
+  // Hiding and showing say nothing; while a place is hidden, nothing about
+  // it shows (hiddenPlaces.ts).
+  it('says nothing about a place while it’s hidden', () => {
+    const changes = whatChanged(
+      [row({ hoursAgo: 1, kind: 'listing_edited', listing: { ...place('Gelbstein’s'), hidden_at: '2026-10-02T12:00:00Z' } }), row({ hoursAgo: 2, kind: 'listing_edited' })],
+      NY,
+    )
+    expect(changes.map((c) => c.listing.name)).toEqual(['ALDI'])
+  })
+
   it('only additions, edits and removals: no Still right, seen or gone taps', () => {
     const changes = whatChanged(
       [

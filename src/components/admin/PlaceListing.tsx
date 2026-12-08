@@ -14,7 +14,7 @@ import { shortDay } from '@/lib/todo'
 import { TrashIcon } from '@/components/icons'
 import { SUBMIT_PILL } from '@/components/resources/submitPill'
 import type { DirectoryResource } from '@/types'
-import { AdminBack, AdminBox, AdminEmpty } from './AdminUI'
+import { AdminBack, AdminBox, AdminEmpty, AdminOnTheSite } from './AdminUI'
 import { ChangeOnItsOwn } from './TodoChange'
 import ListingEditorScreen from './ListingEditorScreen'
 import { listingSources, rowFinding, type GiveSource, type ReadNow, type RowSource, type SourceLine } from './listingSource'
@@ -306,6 +306,12 @@ export default function PlaceListing({
   const [confirming, setConfirming] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [archiveError, setArchiveError] = useState<string | null>(null)
+  // Off the site without archiving (board S1): it saves as it's switched,
+  // since a place's page has no Save of its own for it.
+  // What it was just switched to, until the place comes back saying so.
+  const [switchedTo, setSwitchedTo] = useState<boolean | null>(null)
+  const hidden = switchedTo ?? !!place.hidden
+  const [hiddenError, setHiddenError] = useState<string | null>(null)
   // Read now (SavedRead15, ReadChange16, Nov 1): the read under way, those done
   // here, one that failed; what it found opens over the listing, which stays
   // mounted underneath with whatever's been typed in it.
@@ -661,6 +667,24 @@ export default function PlaceListing({
       <ListingEditorScreen
         key={`${place.id}-${editorRound}`}
         heading={place.name}
+        headingAside={
+          <AdminOnTheSite
+            checked={!hidden}
+            onChange={async (on) => {
+              setSwitchedTo(!on)
+              setHiddenError(null)
+              try {
+                await api.send('PUT', `/api/admin/listings/${place.id}/hidden`, { hidden: !on }, 'Could not switch it.')
+                await reload()
+              } catch (e) {
+                setHiddenError(e instanceof Error ? e.message : 'Could not switch it.')
+              } finally {
+                setSwitchedTo(null)
+              }
+            }}
+          />
+        }
+        top={hiddenError ? <p className="m-0 rounded-md border border-red-200 bg-red-50 p-2.5 text-sm text-red-700">{hiddenError}</p> : undefined}
         backLabel={backLabel}
         item={item}
         category={category}

@@ -35,7 +35,7 @@ export type ChangeLogRow = {
   hidden: boolean
   /** What it changed, as visitors read it (migration 069; null before). */
   changes?: ChangePart[] | null
-  listing: { id: string; name: string; category: string; status: string; photo?: string | null } | null
+  listing: { id: string; name: string; category: string; status: string; photo?: string | null; hidden_at?: string | null } | null
 }
 
 export type ChangeKind = 'added' | 'edited' | 'removed' | 'items' | 'google'
@@ -60,13 +60,16 @@ export type Change = {
 
 /** The log rows as changes, newest first. One approval (an edit and the items
  *  it added share a submission) reads as one line. A change to a place no
- *  longer in the guide isn't shown, except its removal. Hidden ones only for
+ *  longer in the guide isn't shown, except its removal, nor one to a place
+ *  an admin switched off the site. Hidden ones only for
  *  the admin. Google's updates are capped per day in the community's time. */
 export function whatChanged(rows: readonly ChangeLogRow[], timezone: string, opts: { includeHidden?: boolean } = {}): Change[] {
   const groups = new Map<string, ChangeLogRow[]>()
   for (const row of rows) {
     if (!CHANGE_KINDS.includes(row.kind) || !row.listing) continue
     if (row.listing.status !== 'approved' && row.kind !== 'listing_removed') continue
+    // A place switched off the site says nothing while it's off (hiddenPlaces.ts).
+    if (row.listing.hidden_at) continue
     const key = row.submissionId ? `s:${row.submissionId}` : `r:${row.id}`
     groups.set(key, [...(groups.get(key) ?? []), row])
   }

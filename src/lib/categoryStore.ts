@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache'
+import { readOnSite } from './hiddenPlaces'
 import { TAGS } from './cacheTags'
 import { getAdminClient } from './supabase/admin'
 import { inOneStep } from './supabase/inOneStep'
@@ -181,14 +182,15 @@ export async function listCategories(community: string): Promise<CategoryConfig[
  *  as they are: search then finds a page by its name alone. Only the
  *  public list has it; the admin's editor never saves it back. */
 export async function withPlacesAre(community: string, categories: CategoryConfig[]): Promise<CategoryConfig[]> {
-  const { data, error } = await readAll<{ category: string; googleTypes: unknown }>((from, to) =>
-    getAdminClient()
-      .from('resource')
-      .select('category, googleTypes:details->googleTypes')
-      .eq('community_id', community)
-      .eq('status', 'approved')
-      .order('id')
-      .range(from, to),
+  const { data, error } = await readOnSite((onSite) =>
+    readAll<{ category: string; googleTypes: unknown }>((from, to) => {
+      const q = getAdminClient()
+        .from('resource')
+        .select('category, googleTypes:details->googleTypes')
+        .eq('community_id', community)
+        .eq('status', 'approved')
+      return (onSite ? q.is('hidden_at', null) : q).order('id').range(from, to)
+    }),
   )
   if (error) {
     console.error('[places-are]', error.message)

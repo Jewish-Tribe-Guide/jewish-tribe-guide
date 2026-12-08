@@ -70,7 +70,7 @@ export const GET = adminRead(async (request: Request, { community }) => {
     }
     const [{ watches, available }, listings, categories] = await Promise.all([
       listWatches(community.slug),
-      listApprovedResources(community.slug),
+      listApprovedResources(community.slug, { withHidden: true }),
       listCategories(community.slug),
     ])
     const categoryOf = new Map(categories.map((c) => [c.id, c]))
@@ -114,7 +114,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
     }
 
     const listingIn = async (resourceId: unknown) =>
-      typeof resourceId === 'string' && UUID.test(resourceId) && (await listApprovedResources(community.slug)).some((l) => l.id === resourceId)
+      typeof resourceId === 'string' && UUID.test(resourceId) && (await listApprovedResources(community.slug, { withHidden: true })).some((l) => l.id === resourceId)
 
     // What the admin said it's for: the source has to suit it.
     const purpose = action === 'add' && isWatchPurpose(body?.purpose) ? body.purpose : null
@@ -147,7 +147,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
         if (!resourceId) return Response.json({ ok: false, errors: ['Pick the hospital in the guide this Refuah page is for.'] }, { status: 400 })
       }
       if (resourceId) {
-        const listings = await listApprovedResources(community.slug)
+        const listings = await listApprovedResources(community.slug, { withHidden: true })
         if (!UUID.test(resourceId) || !listings.some((l) => l.id === resourceId)) {
           return Response.json({ ok: false, errors: ['That listing isn’t in this guide.'] }, { status: 400 })
         }
@@ -158,7 +158,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       let label = typeof body?.label === 'string' && body.label.trim() ? body.label.trim().slice(0, 120) : null
       let createdBy = admin.email
       if (body?.forListing === true || purpose === 'times' || purpose === 'hours') {
-        const listing = resourceId ? (await listApprovedResources(community.slug)).find((l) => l.id === resourceId) : undefined
+        const listing = resourceId ? (await listApprovedResources(community.slug, { withHidden: true })).find((l) => l.id === resourceId) : undefined
         if (!listing) return Response.json({ ok: false, errors: ['Pick the shul or mikvah this page is for.'] }, { status: 400 })
         const category = (await listCategories(community.slug)).find((c) => c.id === listing.category)
         const reads = category && pageReadsFor(category)

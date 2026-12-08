@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { saySchemaMissing } from './supabase/schemaMissing'
+import { addedSince, readOnSite } from './hiddenPlaces'
 import { TAGS } from './cacheTags'
 import { getAdminClient } from './supabase/admin'
 import { CHANGE_KINDS, type ChangeLogRow } from './whatChanged'
@@ -52,10 +53,14 @@ export async function listChangeLogUncached(community: string): Promise<ChangeLo
   const supabase = getAdminClient()
 
   const listings = new Map<string, Listing>()
+  // hidden_at only once migration 137 has run (readOnSite's fallback).
+  const listingColumns = (withHidden: boolean) => `id, name, category, status, photo:details->>photo${withHidden ? ', hidden_at' : ''}`
   for (let from = 0; ; from += 1000) {
-    const { data: found, error: listingError } = await supabase.from('resource').select('id, name, category, status, photo:details->>photo').eq('community_id', community).order('id').range(from, from + 999)
+    const { data: found, error: listingError } = await readOnSite((withHidden) =>
+      supabase.from('resource').select(listingColumns(withHidden)).eq('community_id', community).order('id').range(from, from + 999),
+    )
     if (listingError) throw new Error(`Could not read the changed listings: ${listingError.message}`)
-    for (const l of (found ?? []) as Listing[]) listings.set(l.id, l)
+    for (const l of (found ?? []) as unknown as Listing[]) listings.set(l.id, l)
     if ((found ?? []).length < 1000) break
   }
   const ids = [...listings.keys()]
@@ -114,6 +119,20 @@ export async function listChangeLog(community: string): Promise<ChangeLogRow[]> 
   cacheTag(TAGS.changes(community))
   cacheLife('days')
   return listChangeLogUncached(community)
+}
+
+/** A place hidden right after it was added, switched on: its "new place"
+ *  line moves to now (hiddenPlaces.ts, NEVER_ON_THE_SITE_MS). An add
+ *  from before that, on a place visitors already saw, stays where it is. */
+export async function arrivesNow(community: string, resourceId: string, hiddenAt: string): Promise<void> {
+  const { error } = await getAdminClient()
+    .from('activity')
+    .update({ created_at: new Date().toISOString() })
+    .eq('community_id', community)
+    .eq('resource_id', resourceId)
+    .eq('kind', 'listing_added')
+    .gte('created_at', addedSince(hiddenAt))
+  if (error) throw new Error(`Could not date the new place: ${error.message}`)
 }
 
 /** Hides one change (all the log rows it's made of), or shows it again. */

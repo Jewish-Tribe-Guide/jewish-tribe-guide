@@ -11,6 +11,7 @@ import { normalizeRow } from './resourceShape'
 import { publicEruvStatus } from './eruvFieldTypes'
 import type { AdminPlace } from './adminPlaces'
 import { readAll } from '@/lib/readAll'
+import { isHidden, readOnSite } from './hiddenPlaces'
 import { patchListing } from './listingPatch'
 
 export { normalizeRow } from './resourceShape'
@@ -22,7 +23,7 @@ export { normalizeRow } from './resourceShape'
 // is computed on the client from the listing's geocoded coordinates.
 export async function listApprovedResources(
   community: string,
-  opts: { category?: string } = {},
+  opts: { category?: string; withHidden?: boolean } = {},
 ): Promise<DirectoryResource[]> {
   'use cache'
   // Tagged per community rather than per category: approving a listing, an
@@ -49,7 +50,10 @@ export async function listApprovedResources(
   const [{ data, error }, counts] = await Promise.all([readAll(page), getVoteCounts(community)])
   if (error) throw new Error(`Failed to load resources: ${error.message}`)
 
-  const rows = (data as ResourceRow[]).map(normalizeRow)
+  // A hidden place is left out of everything the public sees; a watch or an
+  // admin tool asks for it (hiddenPlaces.ts). Filtered here rather than in
+  // the query, so a database before migration 137 reads as nothing hidden.
+  const rows = (data as ResourceRow[]).filter((r) => opts.withHidden || !isHidden(r)).map(normalizeRow)
   return rows.map((r) => withoutPrivateDetails({ ...r, upvotes: counts.get(r.id) ?? 0 }))
 }
 
@@ -160,6 +164,27 @@ export async function hardDeleteArchivedResource(id: string, community: string):
   return !!data
 }
 
+/** Switches a place off the site, or on again (the On the site switch on
+ *  its admin page). Only a place that's on the site or hidden: an archived
+ *  one comes back through the bin. Returns the row, or null when there was
+ *  no such place. Writes nothing to the activity log: What changed says
+ *  nothing either way (api/admin/listings/[id]/hidden). */
+export async function setResourceHidden(id: string, community: string, hidden: boolean): Promise<ResourceRow | null> {
+  const { data, error } = await getAdminClient()
+    .from('resource')
+    .update({ hidden_at: hidden ? new Date().toISOString() : null })
+    .eq('id', id)
+    .eq('community_id', community)
+    .eq('status', 'approved')
+    .select('*')
+    .maybeSingle()
+  if (error) {
+    if (/hidden_at/.test(error.message)) throw new Error('Hiding a place needs migration 137 (hidden_places) first.')
+    throw new Error(`Failed to switch the place: ${error.message}`)
+  }
+  return data as ResourceRow | null
+}
+
 // Every listing an admin looks after, on the site or archived, for Places
 // (the admin redesign's step 3). Uncached: an admin's own edit shows at once.
 export async function listResourcesForAdmin(community: string): Promise<ResourceRow[]> {
@@ -187,13 +212,16 @@ export function approvedIn(rows: readonly ResourceRow[], categories: readonly Pi
 }
 
 /** How many places each category has on the site, for Category pages' rows
- *  ("71 places"). Uncached, like Places. */
+ *  ("71 places"): hidden ones aren't. Uncached, like Places. */
 export async function countApprovedByCategory(community: string): Promise<Record<string, number>> {
-  const { data, error } = await readAll((from, to) => getAdminClient()
-    .from('resource')
-    .select('category')
-    .eq('community_id', community)
-    .eq('status', 'approved').order('id').range(from, to))
+  const { data, error } = await readOnSite((onSite) => readAll((from, to) => {
+    const q = getAdminClient()
+      .from('resource')
+      .select('category')
+      .eq('community_id', community)
+      .eq('status', 'approved')
+    return (onSite ? q.is('hidden_at', null) : q).order('id').range(from, to)
+  }))
 
   if (error) throw new Error(`Failed to count listings: ${error.message}`)
   const counts: Record<string, number> = {}
@@ -209,6 +237,7 @@ export function toAdminPlace(row: ResourceRow, takesAddress: boolean): AdminPlac
     name: row.name,
     category: row.category,
     status: row.status === 'archived' ? 'archived' : 'approved',
+    hidden: isHidden(row),
     hasAddress: !takesAddress || !!row.address?.trim(),
     changedAt: row.reviewed_at ?? row.created_at,
     listing: normalizeRow(row),
