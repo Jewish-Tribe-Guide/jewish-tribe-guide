@@ -282,8 +282,8 @@ const tileName = 'mt-2.5 block text-base font-bold leading-tight text-ink'
  *  mixed photos with tinted icons and put a listing count under each, which
  *  read as an icon pack on a wide screen.
  *
- *  Each tile's photo is getCategoryTilePhoto's: the category's one picture
- *  (its banner); a category with neither shows its line glyph on
+ *  Each tile's photo is getCategoryTilePhoto's: the category's whole
+ *  photo, else its banner; a category with neither shows its line glyph on
  *  plain grey, never a tinted circle. Collapsed shows the first
  *  COLLAPSED_TILE_COUNT cards (in the caller's order, most listings first)
  *  and an "All categories" tile; expanded shows every card. The caller owns

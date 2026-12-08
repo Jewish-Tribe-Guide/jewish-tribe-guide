@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { categoryColorUsage, categoryTint, getCategoryColor, getCategoryTilePhoto, isValidPinColor, PIN_COLORS, categoryRing } from './categoryColor'
+import { categoryColorUsage, categoryTint, getCategoryColor, getCategoryTilePhoto, getCategoryBannerPhoto, isValidPinColor, PIN_COLORS, categoryRing } from './categoryColor'
 import type { CategoryConfig } from './categories'
 
 // The colour is assigned by position rather than stored, so the map pin and the
@@ -309,11 +309,18 @@ describe('getCategoryTilePhoto', () => {
     { id: 'hotel' },
     { id: 'eruv-information', kind: 'listing', cardImageUrl: 'https://x/eruv.jpg' },
   ] as unknown as CategoryConfig[]
-  it('its banner first, else its older card photo, else null', () => {
-    expect(getCategoryTilePhoto(cats, 'restaurant')).toBe('https://x/food.jpeg')
+  it('its whole photo first, else its banner, else null', () => {
+    expect(getCategoryTilePhoto(cats, 'restaurant')).toBe('https://x/wide.jpg')
     expect(getCategoryTilePhoto(cats, 'grocery')).toBe('https://x/grocery.jpg')
     expect(getCategoryTilePhoto(cats, 'hotel')).toBeNull()
     expect(getCategoryTilePhoto(cats, undefined)).toBeNull()
+  })
+  // Dec 8: Networking's banner is a 5:1 crop of its photo, so a 4:3 tile
+  // cut from the banner showed one person's face. The banner keeps it.
+  it('a wide thing (the page banner) takes the banner crop first', () => {
+    expect(getCategoryBannerPhoto(cats, 'restaurant')).toBe('https://x/food.jpeg')
+    expect(getCategoryBannerPhoto(cats, 'grocery')).toBe('https://x/grocery.jpg')
+    expect(getCategoryBannerPhoto(cats, 'hotel')).toBeNull()
   })
   // Since Nov 30 the Eruv card is its page's own id, as any card's: no
   // fixed "eruv" card stands for it.

@@ -1373,6 +1373,7 @@ old number can still be looked up. When an item is done, move it to
   migration
   [`20240101000136_event_page_link.sql`](../supabase/migrations/20240101000136_event_page_link.sql),
   **on dev and live (Dec 8; the owner ran it on live).**
+- **A home tile shows a category's whole photo; the page keeps the banner crop** (the user, Dec 8: Networking's tile was "one person's face"). The 4:3 tile was cut from the 5:1 banner strip. Tiles now prefer the pasted photo (`tileImageFor`), and the category page, Right now and Before candles keep the banner first (`bandImageFor`). Drawn alternatives (photo on the right, blurred fill) were turned down: "I like the way it is now." BUILT Dec 8.
 - **An admin can hide a place without archiving it** (the user, Dec 8,
   board KmSwti9ZcKwj4p4JLQcWJe, "Build it"). An On the site switch on a
   place's title line (category and form pages moved theirs there too);

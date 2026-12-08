@@ -5,7 +5,7 @@ import type { DirectoryResource, ZmanimData } from '@/types'
 import { statusPages, type CategoryConfig } from '@/lib/categories'
 import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { LatLng } from '@/lib/geo'
-import { getCategoryTilePhoto } from '@/lib/categoryColor'
+import { getCategoryBannerPhoto } from '@/lib/categoryColor'
 import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
 import { eruvSummary, openNowRow, rightNowChosen, rightNowDay } from '@/lib/phoneHome'
@@ -229,7 +229,7 @@ function PhotoRow({ category, categories, href, big, small, button, wide }: { ca
       </li>
     )
   }
-  const photo = getCategoryTilePhoto(categories as CategoryConfig[], category.id)
+  const photo = getCategoryBannerPhoto(categories as CategoryConfig[], category.id)
   return (
     <li>
       <Link

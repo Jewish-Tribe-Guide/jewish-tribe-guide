@@ -1,4 +1,4 @@
-import { bandImageFor, holdsListings, type CategoryConfig } from '@/lib/categories'
+import { bandImageFor, tileImageFor, holdsListings, type CategoryConfig } from '@/lib/categories'
 
 // A category's colour is stored on the category (CategoryConfig.pinColor,
 // editable in the category editor). Shared by the map (pins, NearbyList) and
@@ -182,10 +182,18 @@ export function categoryColorUsage(
 }
 
 
-/** The photo for a category's tile on the computer home's Explore by
- *  Category, and its page's photo: the category's one picture
- *  (bandImageFor), or null for the plain glyph on grey. */
+/** The photo for a category's tile on the home's Explore by Category
+ *  (tileImageFor: the whole photo before the wide banner crop), or null
+ *  for the plain glyph on grey. */
 export function getCategoryTilePhoto(categories: readonly CategoryConfig[] | null | undefined, categoryId: string | undefined): string | null {
+  const c = cardCategory(categories, categoryId)
+  return c ? tileImageFor(c) : null
+}
+
+/** The photo for anything wide: the category page's banner, and the
+ *  home's Right now and Before candles rows (bandImageFor: the banner crop
+ *  first), or null for its colour. */
+export function getCategoryBannerPhoto(categories: readonly CategoryConfig[] | null | undefined, categoryId: string | undefined): string | null {
   const c = cardCategory(categories, categoryId)
   return c ? bandImageFor(c) : null
 }

@@ -48,7 +48,7 @@ import RowLookSwitch from './RowLookSwitch'
 import { routes } from '@/lib/routes'
 import { ui } from '@/lib/uiConfig'
 import { useCategories } from '@/lib/useCategories'
-import { getCategoryColor, getCategoryTilePhoto } from '@/lib/categoryColor'
+import { getCategoryColor, getCategoryBannerPhoto } from '@/lib/categoryColor'
 import dynamic from 'next/dynamic'
 import { tellUsPlaceholder } from '@/lib/tellUs'
 import { TappedMinyanContext, type TappedMinyan } from './TappedMinyan'
@@ -572,10 +572,11 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const bandColor = getCategoryColor(categories, category.id)
 
   // Board H4/H5 (Nov 11): the page opens on the same picture as its tile
-  // on the home, so the two read as one place. Null for a category with no
+  // on the home, so the two read as one place (the banner's wide crop of it
+  // when the admin made one). Null for a category with no
   // picture of its own: the computer's band is then its colour, and a
   // phone shows none.
-  const tilePhoto = getCategoryTilePhoto(categories, category.id)
+  const tilePhoto = getCategoryBannerPhoto(categories, category.id)
 
   // What the list is drawn as: one section per group, each with what goes
   // above its rows (a closed group's line, a later open group's heading)

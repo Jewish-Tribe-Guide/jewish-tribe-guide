@@ -36,11 +36,11 @@ function pictureIn(container: HTMLElement, href: string): string | null {
 }
 
 describe('a category’s one picture on the home', () => {
-  it('computer home: the Explore by Category tile shows its banner over an older card photo, and a category without one keeps its glyph', () => {
+  it('computer home: the Explore by Category tile shows its whole photo over the banner’s wide crop of it (Dec 8: a 4:3 tile cut from Networking’s 5:1 banner was one face), and a category without one keeps its glyph', () => {
     const { container } = render(
       <CategoryTileRow cards={[card('restaurant', 'Food'), card('grocery', 'Grocery')]} categories={[food, grocery]} expanded onExpand={() => {}} />,
     )
-    expect(pictureIn(container, '/philly/restaurant')).toContain('category-band/food-pic')
+    expect(pictureIn(container, '/philly/restaurant')).toContain('photo-older')
     expect(pictureIn(container, '/philly/grocery')).toBeNull()
   })
 
@@ -93,7 +93,7 @@ describe('a category’s one picture on the home', () => {
     )
     const foodTile = container.querySelector('a[href="/philly/restaurant"]')!
     const groceryTile = container.querySelector('a[href="/philly/grocery"]')!
-    expect(pictureIn(container, '/philly/restaurant')).toContain('category-band/food-pic')
+    expect(pictureIn(container, '/philly/restaurant')).toContain('photo-older')
     expect(foodTile.querySelector('[data-testid="tile-name"]')).toHaveTextContent('Food')
     for (const tile of [foodTile, groceryTile]) {
       expect(tile.querySelector('[data-testid="tile-picture"] [data-testid="tile-name"]')).toBeNull()
