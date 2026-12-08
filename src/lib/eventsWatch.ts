@@ -132,7 +132,9 @@ export function pageEvents(html: string, timezone: string): { kind: EventsKind; 
   return null
 }
 
-const MEMBERS_ONLY = /\b(?:members?[\s-]+only|for (?:our )?members|board (?:of directors )?meeting|committee meeting|staff meeting)\b/i
+// A board's or committee's meeting, with up to two words between ("Board
+// of Trustees Meeting", "Reparations Committee General Meeting", Dec 8).
+const MEMBERS_ONLY = /\b(?:members?[\s-]+only|for (?:our )?members|(?:board|committee)(?:\s+[\w'’]+){0,2}\s+meeting|staff meeting)\b/i
 
 /** A day the place is shut, as a calendar notes it ("Building Closed -
  *  Christmas", Society Hill, Dec 8): not an event. */
