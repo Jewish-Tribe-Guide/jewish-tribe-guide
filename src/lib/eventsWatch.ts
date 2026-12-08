@@ -6,11 +6,13 @@ import { readWhen, type When } from './whenField'
 // An events source is a page: a calendar (an iCal feed it is or links to, or
 // an event list in its scripts, calendarFeed.ts) or an events page (the
 // schema.org Event data most event plugins put in it). Its entries are
-// read here, never by the AI, and kept only when they are community events
+// read here by code (a page of words only is read by the AI,
+// eventsPageReader.ts), and kept only when they are community events
 // coming up: services and minyanim, anything every week (weekly classes
-// included) and members-only events are left out. Each one left becomes a
-// new event waiting in To do; a listed event that moved comes back as a
-// change to its When, and one that left the calendar as a removal.
+// included), members-only events and days the place is closed are left
+// out. Each one left becomes a new event waiting in To do; a listed event
+// that moved comes back as a change to its When, and one that left the
+// calendar as a removal.
 //
 // Pure: eventsRun.ts fetches and files.
 
@@ -132,10 +134,14 @@ export function pageEvents(html: string, timezone: string): { kind: EventsKind; 
 
 const MEMBERS_ONLY = /\b(?:members?[\s-]+only|for (?:our )?members|board (?:of directors )?meeting|committee meeting|staff meeting)\b/i
 
+/** A day the place is shut, as a calendar notes it ("Building Closed -
+ *  Christmas", Society Hill, Dec 8): not an event. */
+const CLOSED_DAY = /\b(?:building|office|offices|synagogue|shul|temple)\s+(?:is\s+|are\s+)?closed\b|^\s*closed\s*(?:$|[:\-–—(])/i
+
 /** Whether an entry is a community event the watch keeps: not a service or
- *  a minyan, and not for members only. */
+ *  a minyan, not for members only, and not a day the place is closed. */
 export function isCommunityEvent(title: string): boolean {
-  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title)
+  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title) && !CLOSED_DAY.test(title)
 }
 
 /** A title as compared: lower case, letters and digits. */

@@ -57,6 +57,11 @@ describe('eventsToKeep', () => {
     const kept = eventsToKeep([e('2026-12-09', 'Shacharit'), e('2026-12-09', 'Kabbalat Shabbat Service'), e('2026-12-09', 'Members Only Dinner'), e('2026-12-10', 'Board Meeting'), e('2026-12-11', 'Book Talk')], today)
     expect(kept.map((x) => x.title)).toEqual(['Book Talk'])
   })
+  it('leaves out a day the building or office is closed (Society Hill, Dec 8)', () => {
+    const titles = ['Building Closed  -  Christmas', 'Building Closed', 'Office Closed for Thanksgiving', 'Synagogue closed - New Year’s Day', 'Closed: MLK Day', 'Offices are closed']
+    const kept = eventsToKeep([...titles.map((t) => e('2026-12-24', t)), e('2026-12-24', 'Closed Captioned Film Night'), e('2026-12-24', 'Closing Party')], today)
+    expect(kept.map((x) => x.title)).toEqual(['Closed Captioned Film Night', 'Closing Party'])
+  })
   it('leaves out anything every week, a weekly class included', () => {
     const kept = eventsToKeep([e('2026-12-08', 'Talmud Class'), e('2026-12-15', 'Talmud Class'), e('2026-12-09', 'Chanukah Party')], today)
     expect(kept.map((x) => x.title)).toEqual(['Chanukah Party'])
