@@ -116,6 +116,33 @@ export function whatChanged(rows: readonly ChangeLogRow[], timezone: string, opt
   })
 }
 
+/** One day's new events, as What changed shows them: one row a day, at the
+ *  latest approval (the user, Dec 8: "start with daily row"), rather than a
+ *  row each, since a calendar can bring twenty at once. */
+export type NewEventsDay = { day: string; at: string; changes: Change[] }
+
+/** Takes the new events (a place added on a page with a When field) out of
+ *  the changes, and rolls them up a day each in the community's time,
+ *  newest day first. An event's edit or removal stays a row of its own. */
+export function newEventDays(changes: readonly Change[], isEventPage: (category: string) => boolean, timezone: string): { changes: Change[]; days: NewEventsDay[] } {
+  const rest: Change[] = []
+  const byDay = new Map<string, Change[]>()
+  for (const c of changes) {
+    if (c.kind !== 'added' || !isEventPage(c.listing.category)) {
+      rest.push(c)
+      continue
+    }
+    const day = dayInTimezone(timezone, c.at)
+    byDay.set(day, [...(byDay.get(day) ?? []), c])
+  }
+  const days = [...byDay].map(([day, list]) => {
+    const sorted = [...list].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+    return { day, at: sorted[0].at, changes: sorted }
+  })
+  days.sort((a, b) => (a.day < b.day ? 1 : -1))
+  return { changes: rest, days }
+}
+
 /** The changes in the last `days` days before `now`. */
 export function changesWithin(changes: readonly Change[], now: number, days: number): Change[] {
   const since = now - days * 24 * 60 * 60 * 1000
@@ -184,6 +211,13 @@ export function changeDay(at: string, now: number, timezone: string): string {
   const [y, m, d] = dayOf(now).split('-').map(Number)
   if (day === new Date(Date.UTC(y, m - 1, d - 1, 12)).toISOString().slice(0, 10)) return 'Yesterday'
   return new Date(Date.parse(at)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: timezone })
+}
+
+/** A day of new events' page title: "New events today", "New events
+ *  yesterday", else "New events Wednesday, Sep 30". */
+export function newEventsTitle(at: string, now: number, timezone: string): string {
+  const day = changeDay(at, now, timezone)
+  return `New events ${day === 'Today' || day === 'Yesterday' ? day.toLowerCase() : day}`
 }
 
 /** "6 PM", "12:30 PM", in the community's time. */

@@ -1384,7 +1384,15 @@ old number can still be looked up. When an item is done, move it to
   now goes to its museum page and B'nai Abraham lists no dated events,
   so neither has anything to read. The four readable sources (Society
   Hill, Kol Tzedek, Rodeph Shalom, South Philly Shtiebel) and the
-  Weitzman aren't sources on dev yet.
+  Weitzman are sources on dev (Dec 8), not on live. Left out as well:
+  days the place is closed, and a committee's or board's meeting.
+- **A day's new events are one row in What changed** (the user, Dec 8:
+  "let's actually start with daily row and we can change if people don't
+  like it"). Added events on a page with a When field roll up into one
+  row per day ("4 new events · 9:05 AM", at the day's latest approval),
+  which opens that day's list at `/[community]/changes/events/<day>`.
+  An event's edit or removal is still a row of its own; no New tag on
+  the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),

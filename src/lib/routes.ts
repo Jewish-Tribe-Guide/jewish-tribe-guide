@@ -187,6 +187,9 @@ export const routes = {
   changes: (community: string) => `/${community}/changes`,
   /** What one night validated (validatedNights.ts); `night` is its date. */
   validatedNight: (community: string, night: string) => `/${community}/changes/validated/${night}`,
+  /** The events added on one day (whatChanged.ts, newEventDays); `day` is
+   *  its date in the community's time. */
+  newEvents: (community: string, day: string) => `/${community}/changes/events/${day}`,
   /** Community-agnostic content (one shared `page` row — see pagesStore.ts),
    *  but community-scoped chrome: living under `/[community]` is what gives
    *  these two the visiting community's own header/footer, rather than
