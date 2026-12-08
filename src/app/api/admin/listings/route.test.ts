@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   getResourceRowById: vi.fn(),
   runWalkRoutesAfterChange: vi.fn(),
   listResourcesForAdmin: vi.fn(),
+  listWatches: vi.fn(),
   afterCallbacks: [] as Array<() => unknown>,
 }))
 vi.mock('@/lib/revalidateContent', () => ({ revalidatePublicContent: m.revalidatePublicContent }))
@@ -26,6 +27,7 @@ vi.mock('@/lib/categoryStore', () => ({
 }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingCreate: m.submitListingCreate, approveOwn: (filed: { id: string }, c: string, r: string) => m.approveSubmission(filed.id, c, r) }))
 vi.mock('@/lib/communityStore', () => ({ resolveCommunity: async () => ({ slug: 'philly' }), communitySlugFromRequest: () => 'philly' }))
+vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches }))
 vi.mock('@/lib/walkRouteJob', () => ({ runWalkRoutesAfterChange: m.runWalkRoutesAfterChange }))
 
 const { GET, POST } = await import('./route')
@@ -40,6 +42,7 @@ beforeEach(() => {
   m.approveSubmission.mockResolvedValue({ target_id: 'res1' })
   m.getResourceRowById.mockResolvedValue({ id: 'res1' })
   m.revalidatePublicContent.mockResolvedValue(undefined)
+  m.listWatches.mockResolvedValue({ watches: [], available: true })
 })
 
 describe('POST /api/admin/listings', () => {
@@ -72,6 +75,36 @@ describe('GET /api/admin/listings', () => {
       categories: [{ id: 'hotel' }, { id: 'whatsapp', hasAddress: false }],
     })
     expect(m.listResourcesForAdmin).toHaveBeenCalledWith('philly')
+  })
+
+  // Board Rows2 (Dec 7): a place's newsletter is a source on its rows, so
+  // Places carries each place's own. Not one waiting, ignored or events-only.
+  it('gives each place its newsletters', async () => {
+    m.listResourcesForAdmin.mockResolvedValue([{ id: 'a', category: 'hotel' }, { id: 'b', category: 'hotel' }])
+    const w = (id: string, createdBy: string, resourceId: string | null) => ({ id, url: `mailto:${id}@x.org`, createdBy, resourceId, active: true, pageChangedAt: '2026-12-04T00:00:00Z', kind: 'website' })
+    m.listWatches.mockResolvedValue({
+      available: true,
+      watches: [
+        w('news', 'shul newsletters', 'a'),
+        w('quiet', 'shul newsletters: no events', 'a'),
+        w('waiting', 'shul newsletters', null),
+        w('ignored', 'shul newsletters: not a shul', 'b'),
+        w('events', 'shul newsletters: events only', null),
+        { ...w('page', 'hours job', 'b'), url: 'https://b.org' },
+      ],
+    })
+    const { places } = await (await list()).json()
+    expect(places).toEqual([
+      {
+        id: 'a',
+        takesAddress: true,
+        newsletters: [
+          { id: 'news', url: 'mailto:news@x.org', active: true, pageChangedAt: '2026-12-04T00:00:00Z' },
+          { id: 'quiet', url: 'mailto:quiet@x.org', active: true, pageChangedAt: '2026-12-04T00:00:00Z' },
+        ],
+      },
+      { id: 'b', takesAddress: true },
+    ])
   })
 
   it('is for admins only', async () => {

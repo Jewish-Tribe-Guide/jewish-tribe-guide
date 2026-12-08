@@ -7,6 +7,8 @@ import { runWalkRoutesAfterChange } from '@/lib/walkRouteJob'
 import { after } from 'next/server'
 import { adminRead, adminWrite } from '@/lib/adminRoute'
 import type { ResourceSubmission } from '@/types'
+import { listWatches } from '@/lib/watchStore'
+import { placeNewsletters } from '@/lib/newsletter'
 
 type Body = {
   payload?: ResourceSubmission
@@ -76,10 +78,17 @@ export const POST = adminWrite(async (request: Request, { community, admin }) =>
 // too, so each one opens in its own editor.
 export const GET = adminRead(async (request: Request, { community }) => {
   try {
-    const [rows, categories] = await Promise.all([listResourcesForAdmin(community.slug), listCategoriesUncached(community.slug)])
+    const [rows, categories, { watches }] = await Promise.all([listResourcesForAdmin(community.slug), listCategoriesUncached(community.slug), listWatches(community.slug)])
     // A category that takes no address (a WhatsApp group) never lacks one.
     const takesAddress = new Map(categories.map((c) => [c.id, c.hasAddress !== false]))
-    return Response.json({ ok: true, places: rows.map((r) => toAdminPlace(r, takesAddress.get(r.category) ?? true)), categories })
+    // Each place's newsletters, a source on its rows (board Rows2, Dec 7).
+    const emails = placeNewsletters(watches)
+    const places = rows.map((r) => {
+      const place = toAdminPlace(r, takesAddress.get(r.category) ?? true)
+      const newsletters = emails.get(r.id)
+      return newsletters ? { ...place, newsletters } : place
+    })
+    return Response.json({ ok: true, places, categories })
   } catch (err) {
     reportServerError('[admin/listings] GET failed:', err)
     return Response.json({ ok: false, errors: ['Could not load the places.'] }, { status: 502 })

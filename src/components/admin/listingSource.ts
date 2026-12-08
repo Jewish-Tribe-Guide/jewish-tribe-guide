@@ -1,6 +1,6 @@
 import { isEruv } from '@/lib/eruv'
 import { isBikurCholimField, type CategoryConfig } from '@/lib/categories'
-import type { EditorRow } from '@/lib/editorRows'
+import { type EditorRow } from '@/lib/editorRows'
 import { contactFields } from '@/lib/contactRead'
 import type { CheckedField } from '@/lib/googleJob'
 import { websiteKeyOf } from '@/lib/googleJob'
@@ -9,6 +9,8 @@ import type { NightKindId } from '@/lib/jobRuns'
 import { isKosherJobCategory } from '@/lib/kosherJob'
 import { jobPageReads } from '@/lib/listingPageWatch'
 import { keepsMenuLink } from '@/lib/menuLink'
+import { isChangeableType } from '@/lib/fieldChanges'
+import { rowHas } from '@/lib/editorRows'
 import type { AddSource, Again, Change, Foot, Opened, ReadStep, Stop } from './openedPlaceBoxes'
 import { openedPlace } from './openedPlaceBoxes'
 import { websiteWatchOf } from '@/lib/eruvJob'
@@ -325,8 +327,35 @@ export function listingSources(id: string, jobs: Jobs, now: number, category: Ca
     return link ? { job: nameOf('links'), amber: false, line: { text: 'Link check', when: link.checkedAt ? day(link.checkedAt) : null } } : nothing()
   }
 
+  /** Its newsletter (board Rows2, Dec 7): a shul's, or any place's. One
+   *  more source on every row its emails can change but the minyanim (the
+   *  usual times are the website's; a week has its own lines, above) and
+   *  the address, which nothing checks. */
+  const news = off('newsletters')
+    ? undefined
+    : [...(jobs.times?.places.find((p) => p.id === id)?.newsletters ?? []), ...(jobs.places?.find((p) => p.id === id)?.newsletters ?? [])].find((w) => w.active)
+  const emailLine = (w: NonNullable<typeof news>): SourceLine => ({
+    text: 'Its email',
+    mail: true,
+    when: w.pageChangedAt ? day(w.pageChangedAt) : null,
+    change: { label: WHERE.newsletter, value: w.url.replace(/^mailto:/, ''), act: { kind: 'newsletter', replaces: w.id }, stop: stopEmail(w.id) },
+  })
+  function emailKeeps(row: EditorRow): boolean {
+    if (row.kind === 'minyans') return false
+    if (row.kind === 'name' || row.kind === 'items') return true
+    if (row.kind === 'contact') return rowHas(row, 'phone') && category.hasPhone !== false
+    return row.fields.some((f) => isChangeableType(f.type)) && !eruvRow(row)
+  }
+  /** The email beside what keeps a row: the row's source when nothing else
+   *  is (it's checked weekly, then), its second line when something is. */
+  function withEmail(row: EditorRow, source: RowSource | null): RowSource | null {
+    if (!news || !emailKeeps(row) || source?.also) return source
+    if (!source || source.amber || source.unchecked) return { job: nameOf('newsletters'), amber: false, line: emailLine(news), ...(source && (source.job !== 'Nothing' || source.line.findOnGoogle) ? { also: source.line } : {}) }
+    return { ...source, also: emailLine(news) }
+  }
+
   return (row) => {
-    const source = rowOf(row)
+    const source = withEmail(row, rowOf(row))
     if (!source) return null
     const line = { ...source.line, read: readFor(row, source, source.line) }
     return { ...source, line, ...(source.also ? { also: { ...source.also, read: readFor(row, source, source.also) } } : {}) }

@@ -91,6 +91,22 @@ export function isWaitingSender(w: Pick<Watch, 'createdBy' | 'url' | 'resourceId
   return w.createdBy === NEWSLETTER_WATCH_CREATOR && w.url.startsWith('mailto:') && !w.resourceId
 }
 
+/** A place's newsletter, as its listing's rows name it (board Rows2,
+ *  Dec 7): one more source on every row its emails can change. */
+export type PlaceNewsletter = Pick<Watch, 'id' | 'url' | 'active' | 'pageChangedAt'>
+
+/** Each place's newsletters, by its id: linked to it, and not ignored or
+ *  read for events alone. */
+export function placeNewsletters(watches: readonly Watch[]): Map<string, PlaceNewsletter[]> {
+  const out = new Map<string, PlaceNewsletter[]>()
+  for (const w of watches) {
+    if (!w.resourceId || !isNewsletterWatch(w) || isIgnoredSender(w) || isEventsOnlyNewsletter(w)) continue
+    const { id, url, active, pageChangedAt } = w
+    out.set(w.resourceId, [...(out.get(w.resourceId) ?? []), { id, url, active, pageChangedAt }])
+  }
+  return out
+}
+
 /** Whether its emails' events go to the Events watch. */
 export function readsEvents(w: Pick<Watch, 'createdBy'>): boolean {
   return w.createdBy !== NEWSLETTER_NO_EVENTS_CREATOR

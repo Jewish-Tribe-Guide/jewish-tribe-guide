@@ -20,6 +20,9 @@ export const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const CHANGEABLE = new Set<FieldType>(['text', 'tel', 'textarea', 'url', 'number', 'boolean', 'select', 'hours', 'contacts'])
 const MAX_TEXT = 1000
 
+/** A field a message can change (and so a newsletter keeps, board Rows2). */
+export const isChangeableType = (t: FieldType) => CHANGEABLE.has(t)
+
 /** A field the box can change: the listing's own name, address and phone, or
  *  one of its category's fields. */
 export type ChangeableField = {
