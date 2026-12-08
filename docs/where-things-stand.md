@@ -1350,7 +1350,17 @@ old number can still be looked up. When an item is done, move it to
   An approved event's box says "Confirmed by <its calendar>, <date>":
   any source's approved change dates the boxes holding what it gave
   (`boxesGiven`), and an event's day and host box is dated like any
-  other (Dec 6). Still open: newsletters.
+  other (Dec 6). **Newsletters, BUILT Dec 7** on `claude/newsletter-senders`
+  (canvas UNUV4PAnK43J5bPY78539y, boards N1–N3, N2b, Rows2, N6d): a
+  newsletter we don't watch waits in To do as "A new newsletter" (its
+  latest email, the place guessed from its address, Watch it / Ignore
+  this sender, or "No place, events only"); a linked one is a source line
+  on each of its place's rows but the usual times, and a row only it
+  keeps reads "Checked weekly"; on the Events watch each newsletter that
+  is read for events is a source by name ("Email · read Dec 7") with only
+  ✕, which turns off its events (a shul's keeps its times) or removes an
+  events-only one; "+ Add a source" takes an email address. Stopping a
+  shul's newsletter altogether stays on the shul in Places.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
