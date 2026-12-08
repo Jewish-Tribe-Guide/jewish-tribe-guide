@@ -370,8 +370,8 @@ export type CategoryConfig = {
    *  Map/Add — e.g. "Other Mikvahs" pointing at a broader directory the site
    *  doesn't curate itself. Not tied to any listing. */
   externalLink?: { label: string; url: string } | null
-  /** A pasted photo URL. The home's photo tile that showed it is gone; it is
-   *  now only the desktop banner's fallback (see `bandImageFor`). */
+  /** A pasted photo URL. The home's tile shows it first, whole
+   *  (`tileImageFor`); the banner falls back to it (`bandImageFor`). */
   cardImageUrl?: string | null
   /** A second photo, specifically for the desktop directory header's wide,
    *  short banner (CategoryBandFrame) — as distinct from `cardImageUrl`,
@@ -470,11 +470,21 @@ export function isCategorySyncEligible(category: { hasAddress?: boolean; detailF
 
 /** A category's one picture (the user, Nov 11: "the picture can just be
  *  the banner"): the admin's banner photo if one's set, else the photo an
- *  older setup pasted, else null for its colour. It is the computer home's
- *  tile, the category page's photo and a phone's picture under the header.
+ *  older setup pasted, else null for its colour. It is the category page's photo, a
+ *  phone's picture under the header and the home's wide rows; the home's
+ *  4:3 tiles use tileImageFor.
  *  The icon spot draws the site's line glyph; there's no picture for it. */
 export function bandImageFor(category: { cardBandImageUrl?: string | null; cardImageUrl?: string | null }): string | null {
   return category.cardBandImageUrl?.trim() || category.cardImageUrl?.trim() || null
+}
+
+/** A category's picture for a roughly 4:3 tile (the home's Explore by
+ *  Category): the whole photo an older setup pasted when there is one,
+ *  else the banner. The banner is a wide crop, often of that same photo,
+ *  and a tile cut from a 5:1 strip shows a sliver of it (Dec 8:
+ *  Networking's tile was one person's face). */
+export function tileImageFor(category: { cardBandImageUrl?: string | null; cardImageUrl?: string | null }): string | null {
+  return category.cardImageUrl?.trim() || category.cardBandImageUrl?.trim() || null
 }
 
 // Evaluates a field's `showIf` against the current detail values.

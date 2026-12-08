@@ -5,7 +5,7 @@ import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import type { LatLng } from '@/lib/geo'
 import { milesText } from '@/lib/geo'
-import { getCategoryTilePhoto } from '@/lib/categoryColor'
+import { getCategoryBannerPhoto } from '@/lib/categoryColor'
 import { beforeCandles, candleItemHref } from '@/lib/todayHome'
 import { TilePhoto } from './sections'
 
@@ -31,7 +31,7 @@ export default function ShabbosShopping({ listings, categories, items, now, from
   if (items.length === 0) return null
   const { rows, stores, closest } = beforeCandles(listings, categories, items, new Date(now), from)
   if (rows.length === 0) return null
-  const photo = getCategoryTilePhoto(categories as CategoryConfig[], rows[0]!.category.id)
+  const photo = getCategoryBannerPhoto(categories as CategoryConfig[], rows[0]!.category.id)
   return (
     <section data-testid="shabbos-shopping" className="relative flex flex-col overflow-hidden rounded-2xl bg-slate-700 px-4 py-3.5 text-white desktop:px-6 desktop:py-5">
       {photo && (
