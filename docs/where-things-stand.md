@@ -1393,6 +1393,14 @@ old number can still be looked up. When an item is done, move it to
   which opens that day's list at `/[community]/changes/events/<day>`.
   An event's edit or removal is still a row of its own; no New tag on
   the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
+- **An admin approving a new place confirms all of it** (the user, Dec 8:
+  "an admin adding means it was confirmed"). A new place a source found
+  is dated by the approval as a person's, so every box says "Confirmed",
+  even ones the source didn't give or the admin fixed first; the boxes
+  the source gave still say "Confirmed by" it. An approved change from a
+  source still dates only its own boxes (Nov 5). Places approved before
+  this (three Dec 6 events on dev) keep "Not confirmed yet" until their
+  next approval. BUILT Dec 8 on `claude/newsletter-senders`.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
