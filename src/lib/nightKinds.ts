@@ -1,6 +1,6 @@
 import { jobHealth, nextRunAt, NIGHTLY_JOBS, type JobId, type NightlyJob, type JobRun, type KindCount, type NightKindId, type RunKinds } from './jobRuns'
 import { watchGroupOf, type ReadsOf } from './watchGroups'
-import { isIgnoredSender, isNewsletterWatch } from './newsletter'
+import { isEventsOnlyNewsletter, isIgnoredSender, isNewsletterWatch } from './newsletter'
 import type { ListingInfo, SiteGap } from './listingReads'
 import { isListingPageWatch } from './listingPageWatch'
 import { isEruvWebsiteWatch } from './eruvWebsite'
@@ -312,7 +312,8 @@ export type NewsletterLine = { watchId: string; email: string; shul: string | nu
  *  that couldn't be read needs a look. */
 export function newsletterLines(watches: readonly Watch[], listings?: ListingInfo): NewsletterLine[] {
   // A sender not linked yet waits inactive until it is (newsletter.ts).
-  const own = watches.filter((w) => (w.active || !w.resourceId) && isNewsletterWatch(w) && !isIgnoredSender(w))
+  // One read for events only is the Events watch's, not a shul's.
+  const own = watches.filter((w) => (w.active || !w.resourceId) && isNewsletterWatch(w) && !isIgnoredSender(w) && !isEventsOnlyNewsletter(w))
   const day = (iso: string) => dayName(Date.parse(iso))
   return own
     .map((w) => {

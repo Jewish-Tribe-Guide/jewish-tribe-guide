@@ -1,6 +1,6 @@
 import { getAdminClient } from '@/lib/supabase/admin'
 import { dayInTimezone } from '@/lib/isoDay'
-import { resolveCommunity } from '@/lib/communityStore'
+import { readCommunity } from '@/lib/communityStore'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { getResourceRowById, listApprovedResources, normalizeRow } from '@/lib/resourceStore'
 import { fetchPublic, htmlToText, troubleClause, type MenuSource, type Render, type Trouble } from '@/lib/menuReader'
@@ -398,7 +398,7 @@ export async function runListingPageWatch(
   const reads: PageReads | null | undefined = category && (pageReadsFor(category) ?? (contactFields(category, listing).length ? { kind: 'hours', keys: [], notes: [] } : null))
   if (!category || !reads) return { ok: false, error: 'The listing this page belongs to has no davening times or hours to keep current' }
   // Its own community's day and centre, not the static config's.
-  const community = await resolveCommunity(watch.communityId)
+  const community = await readCommunity(watch.communityId)
   const where: CommunityPlace = { timezone: community.timezone, mapCenter: community.mapCenter }
 
   // Why it couldn't, when the site said (the user, Oct 23: Shivtei

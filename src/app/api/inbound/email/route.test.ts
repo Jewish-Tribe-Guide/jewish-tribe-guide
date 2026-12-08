@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   listCommunities: vi.fn(),
   receiveEruvEmail: vi.fn(),
   receiveNewsletter: vi.fn(),
+  keepNewSender: vi.fn(),
   sendForwardedEmail: vi.fn(),
   reportServerError: vi.fn(),
 }))
@@ -25,7 +26,7 @@ vi.mock('resend', () => ({
 }))
 vi.mock('@/lib/communityStore', () => ({ listCommunities: m.listCommunities }))
 vi.mock('@/lib/eruvEmailRun', () => ({ receiveEruvEmail: m.receiveEruvEmail }))
-vi.mock('@/lib/newsletterRun', () => ({ receiveNewsletter: m.receiveNewsletter }))
+vi.mock('@/lib/newsletterRun', () => ({ receiveNewsletter: m.receiveNewsletter, keepNewSender: m.keepNewSender }))
 vi.mock('@/lib/email', () => ({ sendForwardedEmail: m.sendForwardedEmail }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError }))
 
@@ -68,6 +69,7 @@ beforeEach(() => {
   m.listCommunities.mockResolvedValue([{ slug: 'philly', name: 'Philadelphia', timezone: 'America/New_York' }])
   m.receiveEruvEmail.mockResolvedValue(null)
   m.receiveNewsletter.mockResolvedValue({ status: 'unknown' })
+  m.keepNewSender.mockResolvedValue({ status: 'waiting', watchId: 'w-new' })
   m.sendForwardedEmail.mockResolvedValue(undefined)
 })
 afterEach(() => vi.unstubAllEnvs())
@@ -163,12 +165,20 @@ describe('POST /api/inbound/email', () => {
   })
 
   // Dec 2: the address is for watches and To do; a list no watch reads
-  // isn't an admin's mail.
-  it('forwards no newsletter the guide doesn’t watch', async () => {
+  // isn't an admin's mail. Dec 7 (board N1): nor is it dropped: its sender
+  // waits in To do, with this email to open.
+  it('keeps a newsletter the guide doesn’t have for To do, and forwards it to no one', async () => {
     m.get.mockResolvedValue({ data: received({ from: 'news@shop.example', headers: { From: 'Shop <news@shop.example>', 'List-Id': '<news.shop.example>', 'List-Unsubscribe': '<https://shop.example/u>' } }), error: null })
-    expect(await (await POST(req())).json()).toMatchObject({ status: 'newsletter' })
+    expect(await (await POST(req())).json()).toMatchObject({ status: 'waiting', watchId: 'w-new' })
     expect(m.receiveNewsletter).toHaveBeenCalled()
+    expect(m.keepNewSender).toHaveBeenCalledWith('philly', expect.objectContaining({ from: 'Shop <news@shop.example>', receivedId: 'em_1' }))
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
+  })
+
+  it('keeps no person’s email as a newsletter', async () => {
+    await POST(req())
+    expect(m.keepNewSender).not.toHaveBeenCalled()
+    expect(m.sendForwardedEmail).toHaveBeenCalled()
   })
 
   // Dec 3: two JCOR posts were forwarded. groups.io kept each poster's own
@@ -200,7 +210,7 @@ describe('POST /api/inbound/email', () => {
       expect(await (await POST(req())).json()).toMatchObject({ status: 'eruv', read: 'no_status' })
       // No eruv watches the list: it's a list's post, still not forwarded.
       m.receiveEruvEmail.mockResolvedValue(null)
-      expect(await (await POST(req())).json()).toMatchObject({ status: 'newsletter' })
+      expect(await (await POST(req())).json()).toMatchObject({ status: 'waiting' })
       expect(m.receiveNewsletter).toHaveBeenCalledWith('philly', expect.objectContaining({ list: 'jcor-ne-philadelphia@groups.io', recipients: expect.arrayContaining(['jcor-ne-philadelphia@groups.io']) }), expect.anything())
       expect(m.sendForwardedEmail).not.toHaveBeenCalled()
     } finally {

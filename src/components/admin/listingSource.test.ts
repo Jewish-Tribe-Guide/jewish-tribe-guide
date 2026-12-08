@@ -4,6 +4,7 @@ import type { EditorRow } from '@/lib/editorRows'
 import { eruvSources, listingSources } from './listingSource'
 import type { Jobs } from './useWatchJobs'
 import { day } from './watchText'
+import { stickerOf } from './rowSticker'
 
 const at = new Date(2026, 9, 20, 12).toISOString()
 const now = new Date(2026, 10, 1, 12).getTime()
@@ -134,6 +135,66 @@ describe('a listing row’s job (Listing6, States6, GoogleListing7)', () => {
     const dishes = [{ id: 'a', dishes: [], menuUrl: 'https://a.example/menu', reading: null }]
     const items = row({ id: 'items', kind: 'items', fields: [{ key: 'd', label: 'd', type: 'tags', countLabel: 'dish' }] as never })
     expect(sourceOf(jobs({ dishes: dishes as never, runs: { kinds: [], off: ['menus'] } as never }), items)?.job).toBe('Nothing')
+  })
+})
+
+// Board Rows2 (Dec 7): a place's newsletter is one more source on every
+// row its emails can change, for every category. A row only the email
+// keeps goes from Not checked to Checked weekly; the usual times and the
+// address get nothing from it.
+describe('its newsletter on its rows (Rows2)', () => {
+  const news = { id: 'n', url: 'mailto:office@a.example', active: true, pageChangedAt: at }
+  const placed = (over: Partial<Jobs> = {}) => jobs({ places: [{ id: 'a', newsletters: [news] }] as never, ...over })
+  const rabbi = fieldRow('rabbi', 'text')
+  const sticker = (j: Jobs, r: EditorRow) => stickerOf(sourceOf(j, r)!)?.text
+
+  it('a row nothing else keeps: its email, checked weekly', () => {
+    expect(sourceOf(jobs({}), rabbi)).toBeNull()
+    const got = sourceOf(placed(), rabbi)
+    expect(got).toMatchObject({ job: 'Email', amber: false, line: { text: 'Its email', mail: true, when: day(at), change: { value: 'office@a.example', act: { kind: 'newsletter', replaces: 'n' } } } })
+    expect(got?.also).toBeUndefined()
+    expect(sticker(placed(), rabbi)).toBe('Checked weekly')
+  })
+
+  it('a text field no job reads (Denomination) is its email’s too', () => {
+    const denomination = fieldRow('denomination', 'select')
+    expect(sourceOf(placed(), denomination)?.job).toBe('Email')
+  })
+
+  it('a row Google keeps keeps its sticker, the email its second line', () => {
+    const got = sourceOf(placed({ google: google([fieldBy('phone', 'google')]) as never }), phone)
+    expect(got).toMatchObject({ job: 'Google', line: { text: 'Google' }, also: { text: 'Its email', mail: true } })
+    expect(stickerOf(got!)?.text).toBe('Checked nightly')
+  })
+
+  it('a website that won’t open: the email keeps it, the website its second line', () => {
+    const down = { ...page, lastOkAt: null, lastError: 'won’t open', failingSince: at }
+    const got = sourceOf(placed({ sites: [{ id: 'a', pages: [{ watch: down }] }] as never }), email)
+    expect(got).toMatchObject({ job: 'Email', line: { text: 'Its email' }, also: { text: 'Its website' } })
+    expect(got?.unchecked).toBeUndefined()
+  })
+
+  it('a name not found on Google keeps Find it on Google beside the email', () => {
+    const got = sourceOf(placed({ google: google([], false) as never }), row({ id: 'name', kind: 'name' }))
+    expect(got).toMatchObject({ job: 'Email', also: { findOnGoogle: true } })
+  })
+
+  it('not the usual times, the address, a photo or an eruv’s status', () => {
+    const shul = jobs({ times: { places: [{ id: 'a', pages: [{ watch: page }], newsletters: [news], stopped: [] }] } as never })
+    expect(sourceOf(shul, row({ id: 'minyans:weekday', kind: 'minyans', box: 'weekday' }))?.also).toBeUndefined()
+    expect(sourceOf(placed(), row({ id: 'contact:address', kind: 'contact', part: 'address' }))).toBeNull()
+    expect(sourceOf(placed(), fieldRow('photo', 'image'))).toBeNull()
+  })
+
+  it('a shul’s email, from the times job, counts the same', () => {
+    const shul = jobs({ times: { places: [{ id: 'a', pages: [], newsletters: [news], stopped: [] }] } as never })
+    expect(sourceOf(shul, rabbi)?.job).toBe('Email')
+  })
+
+  it('none while stopped, or the newsletters job is off', () => {
+    expect(sourceOf(jobs({ places: [{ id: 'a', newsletters: [{ ...news, active: false }] }] as never }), rabbi)).toBeNull()
+    expect(sourceOf(placed({ runs: { kinds: [], off: ['newsletters'] } as never }), rabbi)).toBeNull()
+    expect(sourceOf(placed({ runs: { kinds: [], off: ['newsletters'] } as never }), email)?.job).toBe('Nothing')
   })
 })
 

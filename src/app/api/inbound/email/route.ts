@@ -2,7 +2,7 @@ import { Resend } from 'resend'
 import { reportServerError } from '@/lib/serverError'
 import { listCommunities } from '@/lib/communityStore'
 import { receiveEruvEmail } from '@/lib/eruvEmailRun'
-import { receiveNewsletter } from '@/lib/newsletterRun'
+import { keepNewSender, receiveNewsletter } from '@/lib/newsletterRun'
 import { sendForwardedEmail } from '@/lib/email'
 import { communityOfRecipients, inboundDomain, isAutomatic, isNewsletterMail, listsOf, toNewsletterEmail } from '@/lib/inboundEmail'
 import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
@@ -13,6 +13,8 @@ import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
 // (inboundEmail.ts has the rules):
 // - an eruv's sender: read for up or down, live at once;
 // - a watched shul newsletter: read and filed for an admin;
+// - a newsletter from a sender the guide doesn't have: kept, waiting in
+//   To do for an admin to say whose it is (board N1, Dec 7);
 // - anything else from a person: forwarded to the community's admins,
 //   Reply-To the sender. Automatic mail (out-of-office, bounces) and a
 //   sender an admin chose to ignore are dropped; a confirmation or receipt
@@ -93,7 +95,7 @@ export async function POST(request: Request) {
       return Response.json({ ok: true, ...eruv })
     }
 
-    const email = toNewsletterEmail(received, await attachmentOf(resend, data.email_id, received.attachments))
+    const email = { ...toNewsletterEmail(received, await attachmentOf(resend, data.email_id, received.attachments)), receivedId: data.email_id }
     const newsletter = await receiveNewsletter(community.slug, email, {
       apiKey: process.env.OPENAI_API_KEY ?? '',
       communityName: community.name,
@@ -106,8 +108,12 @@ export async function POST(request: Request) {
     }
 
     if (isAutomatic(received.headers, received.from)) return Response.json({ ok: true, status: said('automatic') })
-    // A newsletter or list the guide doesn't watch: no admin's business.
-    if (isNewsletterMail(received.headers)) return Response.json({ ok: true, status: said('newsletter') })
+    // A newsletter or list the guide doesn't have yet: its sender waits in
+    // To do, once, however many it sends (until Dec 7 it was dropped).
+    if (isNewsletterMail(received.headers)) {
+      const kept = await keepNewSender(community.slug, email)
+      return Response.json({ ok: true, ...kept, status: said(kept.status) })
+    }
     await sendForwardedEmail(community.slug, {
       emailId: data.email_id,
       from: email.from,

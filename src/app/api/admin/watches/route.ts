@@ -9,7 +9,8 @@ import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
 import { UUID } from '@/lib/itemMarkRoutes'
 import { refuahHospitalId } from '@/lib/refuahWatch'
 import { LISTING_PAGE_WATCH_CREATOR, listingPageLabel, pageReadsFor } from '@/lib/listingPageWatch'
-import { isIgnoredSender, isNewsletterWatch, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_WATCH_CREATOR, newsletterUrl, senderAddress } from '@/lib/newsletter'
+import { isEventsOnlyNewsletter, isIgnoredSender, isNewsletterWatch, isWaitingSender, NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR, NEWSLETTER_WATCH_CREATOR, newsletterUrl, senderAddress } from '@/lib/newsletter'
+import { readSenderEmail } from '@/lib/senderEmailRead'
 import { isWatchPurpose, purposeInfo, sourceProblem } from '@/lib/watchPurposes'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { jobPageFor } from '@/lib/watchFindings'
@@ -39,11 +40,20 @@ import { NIGHT_KINDS } from '@/lib/nightKinds'
 //      is filed as the daily run would, and the watch keeps what it read
 //      (`lastCheck`). Adding a watch checks it the same way. Both are
 //      rate-limited: each can cost an AI read.
-// POST /api/admin/watches  body: { action: 'link', id, resourceId }
+// POST /api/admin/watches  body: { action: 'link', id, resourceId, read? }
 //      Ties a newsletter sender to its shul and turns it on: its next email
 //      is read as it arrives, and Read now on the place reads the one waiting.
-// POST /api/admin/watches  body: { action: 'ignore', id }
-//      A sender that isn't a shul: its emails are skipped. Remove undoes it.
+//      `read` (a sender's To do card, board N1) reads its latest email now.
+// POST /api/admin/watches  body: { action: 'events-only', id }
+//      A waiting sender that is no place's: read for the Events watch only,
+//      starting with its latest email (board N2b).
+// POST /api/admin/watches  body: { action: 'events-off' | 'events-on', id }
+//      A newsletter stops or starts being read for events (board N6d's ✕,
+//      and "+ Add a source" with its address). A shul's keeps its shul; an
+//      events-only one is removed with 'remove'.
+// POST /api/admin/watches  body: { action: 'ignore' | 'unignore', id }
+//      A sender that isn't a shul: its emails are skipped. 'unignore' puts
+//      it back in To do (the card's Undo); remove forgets it altogether.
 // POST /api/admin/watches  body: { action: 'job-off' | 'job-on', kind }
 //      Turns a whole job off or on for this community (jobOff.ts).
 
@@ -87,7 +97,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
   const action = body?.action
   // A check can have the AI read a page: a ceiling on how often.
-  if (action === 'check' || action === 'add') {
+  if (action === 'check' || action === 'add' || action === 'events-only' || (action === 'link' && body?.read === true)) {
     const limited = await enforceRateLimit(request, 'admin-watch-check', CHECK_LIMIT)
     if (limited) return limited
   }
@@ -166,7 +176,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
     }
 
     const id = typeof body?.id === 'string' ? body.id : ''
-    if (!UUID.test(id) || !['check', 'pause', 'resume', 'remove', 'link', 'ignore'].includes(String(action))) {
+    if (!UUID.test(id) || !['check', 'pause', 'resume', 'remove', 'link', 'ignore', 'unignore', 'events-only', 'events-off', 'events-on'].includes(String(action))) {
       return Response.json({ ok: false, errors: ['Invalid request.'] }, { status: 400 })
     }
     const existing = await getWatch(community.slug, id)
@@ -175,7 +185,29 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
     if (action === 'link') {
       if (!isNewsletterWatch(existing)) return Response.json({ ok: false, errors: ['Only a newsletter is linked to a shul here.'] }, { status: 400 })
       if (!(await listingIn(body?.resourceId))) return Response.json({ ok: false, errors: ['Pick the shul this newsletter is from.'] }, { status: 400 })
-      const patch = { resourceId: body!.resourceId as string, active: true }
+      // An events-only newsletter that turns out to be a shul's reads both.
+      const patch = { resourceId: body!.resourceId as string, active: true, ...(isEventsOnlyNewsletter(existing) ? { createdBy: NEWSLETTER_WATCH_CREATOR } : {}) }
+      await updateWatch(community.slug, id, patch)
+      const watch = { ...existing, ...patch }
+      const read = body?.read === true ? await readSenderEmail(community, watch) : null
+      return Response.json({ ok: true, watch, read })
+    }
+    if (action === 'events-only') {
+      if (!isWaitingSender(existing)) return Response.json({ ok: false, errors: ['Only a new newsletter is watched for events alone.'] }, { status: 400 })
+      const patch = { createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR, resourceId: null, active: true }
+      await updateWatch(community.slug, id, patch)
+      const watch = { ...existing, ...patch }
+      return Response.json({ ok: true, watch, read: await readSenderEmail(community, watch) })
+    }
+    if (action === 'events-off' || action === 'events-on') {
+      if (!isNewsletterWatch(existing) || !existing.resourceId) return Response.json({ ok: false, errors: ['Only a place’s newsletter is read for events or not.'] }, { status: 400 })
+      const patch = { createdBy: action === 'events-off' ? NEWSLETTER_NO_EVENTS_CREATOR : NEWSLETTER_WATCH_CREATOR }
+      await updateWatch(community.slug, id, patch)
+      return Response.json({ ok: true, watch: { ...existing, ...patch } })
+    }
+    if (action === 'unignore') {
+      if (!isIgnoredSender(existing)) return Response.json({ ok: false, errors: ['That sender isn’t ignored.'] }, { status: 400 })
+      const patch = { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false }
       await updateWatch(community.slug, id, patch)
       return Response.json({ ok: true, watch: { ...existing, ...patch } })
     }

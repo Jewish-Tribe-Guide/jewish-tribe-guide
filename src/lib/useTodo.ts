@@ -7,6 +7,7 @@ import { adminApi, onAdminWrite, type AdminApi } from './adminApi'
 import { unmatchedPlaces, type TodoResponse, type TodoUnmatched } from './todo'
 import { todoPlaceCount } from './todoPlaces'
 import { setupLeft, type SetupState } from './setup'
+import type { SenderCard, SenderPlace } from './newsletterSenders'
 import { loadDishes, loadJobs, MENU_READING_POLL_MS, type Jobs } from '@/components/admin/useWatchJobs'
 import { menusReading, READING_GIVES_UP_MS } from './watchJobs'
 import { notBeingRead, waitingNotQueued, type TodoNotRead, type TodoWaiting } from '@/components/admin/todoWaiting'
@@ -29,6 +30,10 @@ export type TodoData = {
   /** Every job's reading, for a place's screen: its sources and their
    *  fixes. Loaded with `waiting`. */
   jobs?: Jobs
+  /** New newsletters waiting to be said whose they are (boards N1–N3),
+   *  and the places a card's picker offers. */
+  senders?: SenderCard[]
+  senderPlaces?: SenderPlace[]
   /** What the setup checklist ticks off; null if it couldn't be read, so
    *  no checklist shows rather than a wrong one. */
   setup: SetupState | null
@@ -60,11 +65,12 @@ class Unauthorized extends Error {}
 
 async function load(key: string, token: string, community: string, email: string | undefined) {
   const api = adminApi(token, community)
-  const [subs, responses, setup, google] = await Promise.allSettled([
+  const [subs, responses, setup, google, newsletters] = await Promise.allSettled([
     get<{ submissions: EnrichedSubmission[] }>(api, '/api/admin/submissions', 'Failed to load.'),
     get<{ responses: TodoResponse[] }>(api, '/api/admin/responses?new=1', 'Failed to load the responses.'),
     get<{ setup: SetupState }>(api, '/api/admin/setup', 'Failed to load the setup.'),
     get<{ places: Parameters<typeof unmatchedPlaces>[0] }>(api, '/api/admin/watches/google', 'Failed to load Google’s places.'),
+    get<{ senders?: SenderCard[]; places?: SenderPlace[] }>(api, '/api/admin/watches/newsletters', 'Failed to load the newsletters.'),
   ])
   if (state.key !== key) return
   if (subs.status === 'rejected') {
@@ -85,6 +91,8 @@ async function load(key: string, token: string, community: string, email: string
       responses: (responses.status === 'fulfilled' && responses.value.responses) || [],
       unmatched: google.status === 'fulfilled' && google.value.places ? unmatchedPlaces(google.value.places) : [],
       setup: setup.status === 'fulfilled' ? setup.value.setup : null,
+      senders: newsletters.status === 'fulfilled' ? (newsletters.value.senders ?? []) : state.data?.senders,
+      senderPlaces: newsletters.status === 'fulfilled' ? (newsletters.value.places ?? []) : state.data?.senderPlaces,
       // Kept until the jobs answer again, so the count doesn't dip meanwhile.
       waiting: state.data?.waiting,
       notRead: state.data?.notRead,

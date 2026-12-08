@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  guessPlace,
+  isEventsOnlyNewsletter,
   isIgnoredSender,
   isNewsletterWatch,
+  isWaitingSender,
+  NEWSLETTER_EVENTS_ONLY_CREATOR,
   NEWSLETTER_IGNORED_CREATOR,
+  NEWSLETTER_NO_EVENTS_CREATOR,
   NEWSLETTER_WATCH_CREATOR,
+  nextSenderEmail,
+  readsEvents,
   newsletterText,
   newsletterUrl,
   quietError,
@@ -35,6 +42,80 @@ describe('a sender', () => {
     // An admin's own page watch is never one, whoever added it.
     expect(isNewsletterWatch({ createdBy: NEWSLETTER_WATCH_CREATOR, url: 'https://yioc.org/' })).toBe(false)
     expect(isNewsletterWatch({ createdBy: 'me@x.co', url })).toBe(false)
+  })
+})
+
+// Dec 7, boards N1-N2b and N6d: a newsletter is a place's, waiting for
+// one, read for events only, or a place's with its events turned off.
+describe('kinds of newsletter', () => {
+  const url = 'mailto:office@yioc.org'
+  it('reads a place’s, an events-only one and one with events off; not an ignored one', () => {
+    for (const createdBy of [NEWSLETTER_WATCH_CREATOR, NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR]) expect(isNewsletterWatch({ createdBy, url })).toBe(true)
+    expect(isEventsOnlyNewsletter({ createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR, url })).toBe(true)
+    expect(isEventsOnlyNewsletter({ createdBy: NEWSLETTER_WATCH_CREATOR, url })).toBe(false)
+  })
+
+  it('waits for its place when it has none and isn’t events only', () => {
+    expect(isWaitingSender({ createdBy: NEWSLETTER_WATCH_CREATOR, url, resourceId: null })).toBe(true)
+    expect(isWaitingSender({ createdBy: NEWSLETTER_WATCH_CREATOR, url, resourceId: 'shul' })).toBe(false)
+    expect(isWaitingSender({ createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR, url, resourceId: null })).toBe(false)
+    expect(isWaitingSender({ createdBy: NEWSLETTER_IGNORED_CREATOR, url, resourceId: null })).toBe(false)
+  })
+
+  it('feeds the Events watch unless its events were turned off', () => {
+    expect(readsEvents({ createdBy: NEWSLETTER_WATCH_CREATOR })).toBe(true)
+    expect(readsEvents({ createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR })).toBe(true)
+    expect(readsEvents({ createdBy: NEWSLETTER_NO_EVENTS_CREATOR })).toBe(false)
+  })
+})
+
+// A waiting sender is one To do card, however many emails it sends.
+describe('nextSenderEmail', () => {
+  const NOW = '2026-12-07T12:00:00Z'
+  const first = { subject: 'Shabbos Vayeshev', from: 'Shul Office <shuloffice@gmail.com>', date: '2026-12-03T10:00:00Z', receivedId: 'a' }
+  it('keeps the first email, counted once', () => {
+    expect(nextSenderEmail(null, first, NOW)).toEqual({ subject: 'Shabbos Vayeshev', from: first.from, at: first.date, receivedId: 'a', count: 1, since: first.date })
+  })
+
+  it('shows the newer of two, counts both, and says since the first', () => {
+    const one = nextSenderEmail(null, first, NOW)
+    const two = nextSenderEmail(one, { ...first, subject: 'Chanukah', date: '2026-12-07T09:00:00Z', receivedId: 'b' }, NOW)
+    expect(two).toMatchObject({ subject: 'Chanukah', receivedId: 'b', count: 2, since: first.date })
+    // One that arrives late, older than the one shown, is only counted.
+    const three = nextSenderEmail(two, { ...first, subject: 'Old', date: '2026-12-01T09:00:00Z', receivedId: 'c' }, NOW)
+    expect(three).toMatchObject({ subject: 'Chanukah', count: 3, since: '2026-12-01T09:00:00Z' })
+  })
+
+  it('doesn’t count the same email sent again', () => {
+    const one = nextSenderEmail(null, first, NOW)
+    expect(nextSenderEmail(one, first, NOW)).toBe(one)
+  })
+
+  it('dates an undated email when it came', () => {
+    expect(nextSenderEmail(null, { ...first, date: null }, NOW).at).toBe(NOW)
+  })
+})
+
+describe('guessPlace', () => {
+  const places = [
+    { id: 'mekor', website: 'https://www.mekorhabracha.org/about' },
+    { id: 'kesher', website: 'kesher.shulcloud.com' },
+    { id: 'none', website: null },
+  ]
+  it('is the place whose website is on the sender’s domain', () => {
+    expect(guessPlace(['info@mekorhabracha.org'], places)?.id).toBe('mekor')
+    expect(guessPlace(['news@mail.mekorhabracha.org'], places)?.id).toBe('mekor')
+  })
+
+  it('guesses nothing from a mail service’s address, or a host’s own mail', () => {
+    expect(guessPlace(['shuloffice@gmail.com'], places)).toBeNull()
+    expect(guessPlace(['us1@list-manage.com'], places)).toBeNull()
+    expect(guessPlace(['support@shulcloud.com'], places)).toBeNull()
+    expect(guessPlace([], places)).toBeNull()
+  })
+
+  it('guesses nothing when two places share the domain', () => {
+    expect(guessPlace(['info@mekorhabracha.org'], [...places, { id: 'twin', website: 'mekorhabracha.org' }])).toBeNull()
   })
 })
 

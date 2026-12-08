@@ -448,6 +448,8 @@ describe('Newsletters', () => {
       news('f', { active: false }),
       // Not a shul: its emails are skipped, nothing is tracked.
       news('e', { createdBy: 'shul newsletters: not a shul', resourceId: null }),
+      // Read for events only (Dec 7, board N2b): the Events watch's.
+      news('g', { createdBy: 'shul newsletters: events only', resourceId: null }),
     ])
     expect(v).toMatchObject({ when: null, count: '4 newsletters · last in Oct 24', trouble: '1 to link · 1 quiet for a month · 1 couldn’t be read' })
     expect(v.tracked).toEqual([

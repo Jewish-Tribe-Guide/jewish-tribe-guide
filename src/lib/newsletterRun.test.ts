@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
-import { NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_WATCH_CREATOR, NEWSLETTER_WATCH_NAME } from './newsletter'
+import { NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR, NEWSLETTER_WATCH_CREATOR, NEWSLETTER_WATCH_NAME } from './newsletter'
 import type { Watch } from './watches'
 
 // A shul's newsletter, received: who it's from, what it changes, and what
@@ -43,7 +43,7 @@ import { JOB_OFF_CREATOR, jobOffUrl } from './jobOff'
 import { readSchedules, resolveDay, weekdayOfDate } from './schedules'
 import type { Minyan } from './davening'
 
-const { receiveNewsletter, emailHash } = await import('./newsletterRun')
+const { receiveNewsletter, keepNewSender, emailHash } = await import('./newsletterRun')
 
 const SHUL = '0b6c4c1e-2f55-4a8e-9d57-3b7f0d6f4a21'
 const STORE = '5a1f0c2e-7b3d-4e8a-9c6f-1d2e3f4a5b6c'
@@ -388,6 +388,91 @@ describe('receiveNewsletter: what it changes', () => {
     const patch = m.updateWatch.mock.calls[0][2]
     expect(patch).toMatchObject({ failingSince: opts.now, lastError: expect.stringContaining('This Shabbos at Mekor') })
     expect(patch.pageHash).toBeUndefined()
+  })
+})
+
+// Dec 7, boards N1-N2b: a newsletter from a sender the guide doesn't have
+// waits in To do, one card per sender, showing its latest email.
+describe('a sender waiting for its place', () => {
+  const stranger = { ...email, receivedId: 'em_1', from: 'Shul Office <ShulOffice@gmail.com>', subject: 'Shabbos Vayeshev' }
+
+  it('is kept as one, with its email, and nothing is read', async () => {
+    m.addWatch.mockImplementation(async (_c: string, w: Partial<Watch>) => ({ ...watch, ...w, id: 'new' }))
+    expect(await keepNewSender('philly', stranger, NOW)).toEqual({ status: 'waiting', watchId: 'new' })
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: 'mailto:shuloffice@gmail.com', resourceId: null, label: 'Shul Office', createdBy: NEWSLETTER_WATCH_CREATOR, active: false }))
+    expect(m.updateWatch.mock.calls[0][2].lastCheck.email).toEqual({ subject: 'Shabbos Vayeshev', from: stranger.from, at: email.date, receivedId: 'em_1', count: 1, since: email.date })
+    expect(m.readRegular).not.toHaveBeenCalled()
+    expect(m.readMessage).not.toHaveBeenCalled()
+  })
+
+  it('is kept by the list a post came through', async () => {
+    await keepNewSender('philly', { ...stranger, list: 'mekor@groups.io' }, NOW)
+    expect(m.addWatch.mock.calls[0][1].url).toBe('mailto:mekor@groups.io')
+  })
+
+  it('counts a second email on the same card when two arrive at once', async () => {
+    const first = { subject: 'Earlier', from: stranger.from, at: '2026-10-10T13:00:00.000Z', receivedId: 'em_0', count: 1, since: '2026-10-10T13:00:00.000Z' }
+    m.addWatch.mockResolvedValue(null)
+    m.getWatchByUrl.mockResolvedValue({ ...watch, id: 'there', resourceId: null, active: false, lastCheck: { email: first } })
+    expect(await keepNewSender('philly', stranger, NOW)).toEqual({ status: 'waiting', watchId: 'there' })
+    expect(m.updateWatch.mock.calls[0][2].lastCheck.email).toMatchObject({ subject: 'Shabbos Vayeshev', count: 2, since: first.since })
+  })
+
+  it('shows the next email on its card, still unread', async () => {
+    const first = { subject: 'Earlier', from: stranger.from, at: '2026-10-10T13:00:00.000Z', receivedId: 'em_0', count: 1, since: '2026-10-10T13:00:00.000Z' }
+    m.getWatchByUrl.mockResolvedValue({ ...watch, resourceId: null, active: false, lastCheck: { email: first } })
+    expect(await receiveNewsletter('philly', stranger, opts)).toEqual({ status: 'unlinked', watchId: 'w1' })
+    expect(m.updateWatch).toHaveBeenCalledWith('philly', 'w1', expect.objectContaining({ lastCheck: expect.objectContaining({ email: expect.objectContaining({ subject: 'Shabbos Vayeshev', count: 2 }) }) }))
+    expect(m.readMessage).not.toHaveBeenCalled()
+  })
+})
+
+// Board N2b: "No place, events only". Board N6d: the Events watch's ✕ on a
+// shul's newsletter stops its events and nothing else.
+describe('a newsletter read for events', () => {
+  const eventsPage = makeCategory({ id: 'events', label: 'Events', hasAddress: true, capabilities: { add: true, edit: true, report: true, directorySearch: true, map: true }, detailFields: [{ key: 'when', label: 'When', type: 'when' }, { key: 'host', label: 'Hosted by', type: 'host' }] })
+  const sukkahHop = { kind: 'new_event', listingId: null, event: { name: 'Sukkah Hop', date: 'Wednesday, October 14', start: '7pm', end: null, address: null, about: null }, quote: 'Sukkah Hop', checked: true }
+  beforeEach(() => {
+    m.eventsContext.mockImplementation(async (_c, _cats, listings: { id: string }[], o: { hostId: string | null; source: string }) => ({
+      page: eventsPage,
+      byId: new Map(listings.map((l) => [l.id, l])),
+      sentOn: '2026-10-11',
+      today: '2026-10-11',
+      onPage: [],
+      pending: [],
+      hostId: o.hostId,
+      source: o.source,
+    }))
+    m.readMessage.mockResolvedValue({ ...nothing, proposals: [sukkahHop] })
+  })
+
+  it('files only its events when it has no place, and reads no times', async () => {
+    const eventsOnly = { ...watch, resourceId: null, label: 'Tribe 12', url: 'mailto:hello@tribe12.org', createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR }
+    m.getWatchByUrl.mockResolvedValue(eventsOnly)
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(m.readRegular).not.toHaveBeenCalled()
+    expect(m.readMessage).toHaveBeenCalledWith(expect.anything(), expect.anything(), { apiKey: 'k', communityName: 'Philadelphia', events: true })
+    expect(m.eventsContext).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.anything(), expect.objectContaining({ hostId: null }))
+    expect(m.submitListingCreate.mock.calls[0][1]).toMatchObject({ name: 'Sukkah Hop' })
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
+  })
+
+  it('goes by the Events switch, not Minyan times', async () => {
+    const eventsOnly = { ...watch, resourceId: null, createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR }
+    m.getWatchByUrl.mockResolvedValue(eventsOnly)
+    const off = (job: 'events' | 'newsletters') => ({ ...watch, id: job, createdBy: JOB_OFF_CREATOR, url: jobOffUrl(job), active: false })
+    m.listWatches.mockResolvedValue({ available: true, watches: [off('newsletters')] })
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    m.listWatches.mockResolvedValue({ available: true, watches: [off('events')] })
+    expect(await receiveNewsletter('philly', { ...email, messageId: 'other' }, opts)).toEqual({ status: 'paused' })
+  })
+
+  it('still keeps its shul current with its events turned off, and files no event', async () => {
+    m.getWatchByUrl.mockResolvedValue({ ...watch, createdBy: NEWSLETTER_NO_EVENTS_CREATOR })
+    expect(await receiveNewsletter('philly', email, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(m.submitListingUpdate.mock.calls[0][1]).toBe(SHUL)
+    expect(m.readMessage).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ about: SHUL, events: false }))
+    expect(m.submitListingCreate).not.toHaveBeenCalled()
   })
 })
 

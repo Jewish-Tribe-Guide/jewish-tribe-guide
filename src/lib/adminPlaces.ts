@@ -1,4 +1,5 @@
 import type { DirectoryResource } from '@/types'
+import type { PlaceNewsletter } from './newsletter'
 import { shortDay } from './todo'
 import { byWhen, comingUp, readHost, readWhen, whenDayText } from './whenField'
 
@@ -16,6 +17,8 @@ export type AdminPlace = {
   /** When it last changed: approved, edited, archived or brought back. */
   changedAt: string
   listing: DirectoryResource
+  /** Its newsletters (placeNewsletters): a source on its rows. */
+  newsletters?: PlaceNewsletter[]
 }
 
 /** The Show menu: on the site, on the site with no address, archived. */

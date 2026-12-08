@@ -26,21 +26,30 @@ import type { ScheduleSource } from '@/lib/scheduleReader'
 import type { SubmissionSource } from '@/lib/submissionSource'
 import { jobsOff } from '@/lib/jobOff'
 import { listsOf } from '@/lib/inboundEmail'
-import { getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
-import { afterRun, type Watch } from '@/lib/watches'
+import { addWatch, getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
+import { afterRun, type Watch, type WatchCheck } from '@/lib/watches'
 import type { ResourceSubmission, SubmissionRow } from '@/types'
 import {
+  isEventsOnlyNewsletter,
   isIgnoredSender,
   isNewsletterWatch,
+  NEWSLETTER_WATCH_CREATOR,
   NEWSLETTER_WATCH_NAME,
   newsletterText,
   newsletterUrl,
+  nextSenderEmail,
+  readsEvents,
   senderAddress,
+  senderName,
+  type SenderEmail,
 } from '@/lib/newsletter'
 
 export type NewsletterEmail = {
   /** Gmail's id for the message: the same email sent twice is read once. */
   messageId: string
+  /** The receiving service's id for it (Resend's email_id), so a sender's
+   *  To do card can open it (board N1). */
+  receivedId?: string | null
   from: string
   /** The mailing list it came through (its List-Post address, lower case),
    *  if any: a list sends each email from whoever posted it. */
@@ -70,6 +79,7 @@ export type NewsletterResult =
   | { status: 'not_newsletter' }
   | { status: 'unknown' }
   | { status: 'unlinked'; watchId: string | null }
+  | { status: 'waiting'; watchId: string }
   | { status: 'paused' }
   | { status: 'ignored' }
   | { status: 'already' }
@@ -134,11 +144,18 @@ export async function receiveNewsletter(
   if (!watch) return { status: 'unknown' }
   if (isIgnoredSender(watch)) return { status: 'ignored' }
   if (!isNewsletterWatch(watch)) return { status: 'not_newsletter' }
-  if (!watch.resourceId) return { status: 'unlinked', watchId: watch.id }
+  const eventsOnly = isEventsOnlyNewsletter(watch)
+  if (!watch.resourceId && !eventsOnly) {
+    // Waiting for an admin to say whose it is: its To do card shows this
+    // one (board N1).
+    await updateWatch(community, watch.id, { lastCheck: senderCheck(nextSenderEmail(watch.lastCheck?.email, email, now)), pageChangedAt: email.date ?? now })
+    return { status: 'unlinked', watchId: watch.id }
+  }
   if (!watch.active) return { status: 'paused' }
   // Minyan times turned off here (jobOff.ts): its emails are taken in and
-  // read for nothing, as the nightly run reads nothing.
-  if (jobsOff((await listWatches(community)).watches).includes('newsletters')) return { status: 'paused' }
+  // read for nothing, as the nightly run reads nothing. One read for events
+  // alone goes by the Events job's switch instead.
+  if (jobsOff((await listWatches(community)).watches).includes(eventsOnly ? 'events' : 'newsletters')) return { status: 'paused' }
   const hash = emailHash(email.messageId)
   if (watch.pageHash === hash) return { status: 'already' }
 
@@ -165,6 +182,35 @@ export async function receiveNewsletter(
   }
 }
 
+/** What a waiting sender's watch keeps: its latest email, for the card. */
+function senderCheck(email: SenderEmail): WatchCheck {
+  return { at: email.at, what: 'times', from: null, result: 'nothing', read: [], differences: [], queue: null, email }
+}
+
+/**
+ * A newsletter from a sender the guide has never had (board N1, Dec 7):
+ * kept as a sender waiting for an admin to say whose it is, with this
+ * email, so To do shows it once per sender. Keyed by the list it came
+ * through, when it says, since a list sends each post from whoever wrote
+ * it. Nothing is read until then.
+ */
+export async function keepNewSender(community: string, email: NewsletterEmail, now = new Date().toISOString()): Promise<NewsletterResult> {
+  const address = email.list ?? senderAddress(email.from)
+  if (!address) return { status: 'not_newsletter' }
+  const url = newsletterUrl(address)
+  const check = senderCheck(nextSenderEmail(null, email, now))
+  const added = await addWatch(community, { kind: 'website', url, resourceId: null, label: senderName(email.from) ?? address, createdBy: NEWSLETTER_WATCH_CREATOR, active: false })
+  // Two at once (Resend sends a list's post to each address it has): the
+  // other made it, so this one is counted on it.
+  const watch = added ?? (await getWatchByUrl(community, url))
+  if (!watch) return { status: 'not_newsletter' }
+  await updateWatch(community, watch.id, {
+    lastCheck: added ? check : senderCheck(nextSenderEmail(watch.lastCheck?.email, email, now)),
+    pageChangedAt: email.date ?? now,
+  })
+  return { status: 'waiting', watchId: watch.id }
+}
+
 /** Reads the email for its shul, files what it changes, and returns the
  *  suggestions it filed. */
 async function readAndFile(
@@ -177,34 +223,37 @@ async function readAndFile(
   const live = categories.filter((c) => c.active !== false)
   const byId = new Map(listings.map((l) => [l.id, l]))
   const catById = new Map(live.map((c) => [c.id, c]))
-  const shul = byId.get(watch.resourceId!)
+  // One read for events alone has no place (board N2b): only its events
+  // are filed, put on by whoever it names.
+  const eventsOnly = isEventsOnlyNewsletter(watch)
+  const shul = eventsOnly ? undefined : byId.get(watch.resourceId ?? '')
   const shulCategory = shul && catById.get(shul.category)
-  if (!shul || !shulCategory) throw new Error('The shul this newsletter is linked to isn’t in the guide any more')
+  if (!eventsOnly && (!shul || !shulCategory)) throw new Error('The shul this newsletter is linked to isn’t in the guide any more')
 
   const text = newsletterText(email.text)
   // Read from the day it was sent: the first run reads two weeks back.
   const sentAt = email.date ? Date.parse(email.date) : undefined
   const fileSource = attachmentSource(email.attachment)
-  const key = shulCategory.detailFields.find((f) => f.type === 'minyanim')?.key
+  const key = shul && shulCategory?.detailFields.find((f) => f.type === 'minyanim')?.key
   // All at once: three model calls one after another wouldn't fit the
   // minute a request has.
   // A minyan it says is at another shul the guide already has (Mekor's
   // "Mincha at … Mikveh Israel") is that shul's, not this one's.
   const guide = async () => listings
   const [fromText, fromFile, others] = await Promise.all([
-    key && text.length >= 10 ? readShulText(shul, key, { text }, apiKey, { where, sentAt, others: guide }) : null,
-    key && fileSource ? readShulText(shul, key, fileSource, apiKey, { where, sentAt, others: guide }) : null,
-    text.length >= 10
+    shul && key && text.length >= 10 ? readShulText(shul, key, { text }, apiKey, { where, sentAt, others: guide }) : null,
+    shul && key && fileSource ? readShulText(shul, key, fileSource, apiKey, { where, sentAt, others: guide }) : null,
+    text.length >= 10 && (shul || readsEvents(watch))
       ? readMessage({ text, images: [] }, buildCatalog(listings, live), {
           apiKey,
           communityName,
-          about: shul.id,
-          events: true,
+          ...(shul ? { about: shul.id } : {}),
+          events: readsEvents(watch),
         })
       : null,
   ])
 
-  const from = `${shul.name}’s newsletter`
+  const from = `${shul?.name ?? (watch.label || senderAddress(email.from) || 'This sender')}’s newsletter`
   const when = email.date ? ` (${new Date(email.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })})` : ''
   const heading = `From ${from}: “${email.subject.slice(0, 200)}”${when}.`
   const sourceFor = (listingId: string, photoUrl?: string | null): SubmissionSource => ({
@@ -214,7 +263,7 @@ async function readAndFile(
     ...(photoUrl ? { photoUrl } : {}),
     note: email.subject.slice(0, 200),
     // The shul is the authority on itself, not on a store it mentions.
-    ...(listingId === shul.id ? { named: shul.name } : {}),
+    ...(shul && listingId === shul.id ? { named: shul.name } : {}),
   })
   const filings: {
     listingId: string
@@ -231,7 +280,7 @@ async function readAndFile(
   // them: classes, simchas, a kiddush) files nothing.
   const gave = (r: typeof fromText) => !!r && (r.reading.times.length > 0 || (r.reading.cancelled?.length ?? 0) > 0)
   const got = gave(fromText) ? { r: fromText!, file: false } : gave(fromFile) ? { r: fromFile!, file: true } : null
-  if (key && got) {
+  if (shul && shulCategory && key && got) {
     const sk = schedulesKey(key)
     const { reading, week, today, zmanim, elsewhere } = got.r
     // By the rule (shulTimes.ts), as the website's weeks are: each part it
@@ -269,7 +318,7 @@ async function readAndFile(
 
   // Anything else it says about a place in the guide. Only what the reader
   // could place without asking: there's no one here to answer.
-  for (const p of others?.proposals ?? []) {
+  for (const p of shul ? (others?.proposals ?? []) : []) {
     if ((p.kind !== 'items' && p.kind !== 'fields') || !p.listingId || p.ask) continue
     const listing = byId.get(p.listingId)
     const category = listing && catById.get(listing.category)
@@ -297,8 +346,9 @@ async function readAndFile(
 
   // A one-time event it announces: a new listing on the events page, put
   // on by the shul unless it names another place (messageEvents.ts).
-  const events = others?.proposals.flatMap((p) => (p.kind === 'new_event' ? [{ ...p.event, hostId: p.listingId }] : [])) ?? []
-  const eventsCtx = events.length ? await eventsContextFor({ slug: community, timezone: where.timezone }, live, listings, { sentAt: email.date, hostId: shul.id, source: watch.url }) : null
+  // Not when the Events watch was told to leave this one's out (board N6d).
+  const events = readsEvents(watch) ? (others?.proposals.flatMap((p) => (p.kind === 'new_event' ? [{ ...p.event, hostId: p.listingId }] : [])) ?? []) : []
+  const eventsCtx = events.length ? await eventsContextFor({ slug: community, timezone: where.timezone }, live, listings, { sentAt: email.date, hostId: shul?.id ?? null, source: watch.url }) : null
   const creates = eventsCtx ? eventFilings(events, eventsCtx).flatMap((f) => ('filed' in f ? [f.filed] : [])) : []
 
   const rows: SubmissionRow[] = []

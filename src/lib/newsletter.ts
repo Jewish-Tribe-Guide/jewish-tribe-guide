@@ -64,8 +64,95 @@ export function newsletterUrl(address: string): string {
   return `mailto:${address.toLowerCase()}`
 }
 
+/** A newsletter that isn't a place's, read for the Events watch only
+ *  (board N2b, Dec 7): "No place, events only" on its To do card. */
+export const NEWSLETTER_EVENTS_ONLY_CREATOR = 'shul newsletters: events only'
+
+/** A place's newsletter whose events the Events watch no longer takes
+ *  (its ✕ there, board N6d): it still keeps the place current. */
+export const NEWSLETTER_NO_EVENTS_CREATOR = 'shul newsletters: no events'
+
+const NEWSLETTER_CREATORS = new Set([NEWSLETTER_WATCH_CREATOR, NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR])
+
+/** Any newsletter the guide reads or holds: a place's, one waiting for its
+ *  place, or one read for events only. */
 export function isNewsletterWatch(w: Pick<Watch, 'createdBy' | 'url'>): boolean {
-  return w.createdBy === NEWSLETTER_WATCH_CREATOR && w.url.startsWith('mailto:')
+  return NEWSLETTER_CREATORS.has(w.createdBy ?? '') && w.url.startsWith('mailto:')
+}
+
+/** One read for the Events watch alone, with no place. */
+export function isEventsOnlyNewsletter(w: Pick<Watch, 'createdBy' | 'url'>): boolean {
+  return w.createdBy === NEWSLETTER_EVENTS_ONLY_CREATOR && w.url.startsWith('mailto:')
+}
+
+/** A sender whose newsletters came in before anyone said whose they are:
+ *  its To do card (board N1) waits on it. */
+export function isWaitingSender(w: Pick<Watch, 'createdBy' | 'url' | 'resourceId'>): boolean {
+  return w.createdBy === NEWSLETTER_WATCH_CREATOR && w.url.startsWith('mailto:') && !w.resourceId
+}
+
+/** A place's newsletter, as its listing's rows name it (board Rows2,
+ *  Dec 7): one more source on every row its emails can change. */
+export type PlaceNewsletter = Pick<Watch, 'id' | 'url' | 'active' | 'pageChangedAt'>
+
+/** Each place's newsletters, by its id: linked to it, and not ignored or
+ *  read for events alone. */
+export function placeNewsletters(watches: readonly Watch[]): Map<string, PlaceNewsletter[]> {
+  const out = new Map<string, PlaceNewsletter[]>()
+  for (const w of watches) {
+    if (!w.resourceId || !isNewsletterWatch(w) || isIgnoredSender(w) || isEventsOnlyNewsletter(w)) continue
+    const { id, url, active, pageChangedAt } = w
+    out.set(w.resourceId, [...(out.get(w.resourceId) ?? []), { id, url, active, pageChangedAt }])
+  }
+  return out
+}
+
+/** Whether its emails' events go to the Events watch. */
+export function readsEvents(w: Pick<Watch, 'createdBy'>): boolean {
+  return w.createdBy !== NEWSLETTER_NO_EVENTS_CREATOR
+}
+
+/** A waiting sender's latest email, kept on its watch (`lastCheck.email`)
+ *  for its To do card: what it was, and how many have come since the
+ *  first. `receivedId` is the receiving service's id, to open it by. */
+export type SenderEmail = { subject: string; from: string; at: string; receivedId: string | null; count: number; since: string }
+
+/** The card's email after one more comes in: the newer is shown, and
+ *  counted. The same email again (Resend retries) isn't counted twice. */
+export function nextSenderEmail(
+  before: SenderEmail | null | undefined,
+  email: { subject: string; from: string; date: string | null; receivedId?: string | null },
+  now: string,
+): SenderEmail {
+  const at = email.date ?? now
+  if (before && before.receivedId && before.receivedId === email.receivedId) return before
+  const latest = { subject: email.subject.slice(0, 200), from: email.from.slice(0, 200), at, receivedId: email.receivedId ?? null }
+  if (!before) return { ...latest, count: 1, since: at }
+  const newer = Date.parse(at) >= Date.parse(before.at)
+  return { ...(newer ? latest : before), count: before.count + 1, since: at < before.since ? at : before.since }
+}
+
+/** The place whose website is on the sender's own domain (board N1:
+ *  "same address as its website"), when exactly one is. A mail service's
+ *  address (Gmail's, Mailchimp's) is no place's website, so it guesses
+ *  nothing; a website on a host's subdomain (kesher.shulcloud.com) isn't
+ *  matched by the host's own mail (shulcloud.com). */
+export function guessPlace<T extends { id: string; website?: string | null }>(addresses: readonly string[], places: readonly T[]): T | null {
+  const domains = addresses.map((a) => a.split('@')[1]?.toLowerCase()).filter((d): d is string => !!d)
+  if (!domains.length) return null
+  const hostOf = (url: string) => {
+    try {
+      return new URL(/^https?:/i.test(url) ? url : `https://${url}`).hostname.toLowerCase().replace(/^www\./, '')
+    } catch {
+      return null
+    }
+  }
+  const same = (domain: string, host: string) => domain === host || domain.endsWith(`.${host}`)
+  const found = places.filter((p) => {
+    const host = p.website ? hostOf(p.website) : null
+    return !!host && domains.some((d) => same(d, host))
+  })
+  return found.length === 1 ? found[0] : null
 }
 
 export function isIgnoredSender(w: Pick<Watch, 'createdBy' | 'url'>): boolean {

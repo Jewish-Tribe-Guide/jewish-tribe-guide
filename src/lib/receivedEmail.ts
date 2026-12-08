@@ -148,3 +148,17 @@ async function isFromList(resend: Resend, id: string, list: string): Promise<boo
   if (!data) return false
   return listsOf(toNewsletterEmail(await withOriginalHeaders(data), null)).includes(list)
 }
+
+/** One received email by its id (a sender's To do card keeps it, board
+ *  N1), as the readers take it; null when Resend no longer has it (it
+ *  keeps 30 days) or didn't answer. */
+export async function receivedEmailById(resend: Resend, id: string): Promise<NewsletterEmail | null> {
+  try {
+    const { data, error } = await resend.emails.receiving.get(id)
+    if (error || !data) return null
+    return toNewsletterEmail(await withOriginalHeaders(data), await attachmentOf(resend, id, data.attachments))
+  } catch (err) {
+    reportServerError('[receivedEmail] couldn’t open a received email:', err)
+    return null
+  }
+}

@@ -724,7 +724,7 @@ old number can still be looked up. When an item is done, move it to
     down; a watched newsletter is read and filed, as the script's are;
     anything else from a person is forwarded to the community's admins
     with Reply-To the sender, so the admin's Reply answers them.
-    Auto-replies and bounces are never forwarded; other machine mail (a list's "confirm your address", a receipt) is, since an admin may need it (Nov 28). A newsletter or list the guide doesn't watch (it has List- headers) is never forwarded either (Dec 2: the address is for watches and To do). A watched sender's email was never forwarded, even one its watch finds nothing in (a JCOR email that isn't about the eruv). A list's post is known by its List-Post, a groups.io List-Id, or the list it was sent To: JCOR's Chanukah post came with no List-Post the site could read and was forwarded (Dec 2), so all three are asked now (`listsOf`). Two more JCOR posts were forwarded Dec 3: each came with the poster's own From, and Resend's copy carried neither the list's headers nor its To. So when Resend's copy has no List- header, the route reads the original email's header block (`withOriginalHeaders`, `receivedEmail.ts`) and fills in what's missing, and Read now does the same. Each email's outcome is logged (`[inbound/email] <id> <status>: from …; lists …; headers …`), so a wrong forward can be traced in Vercel's logs; an admin sees a list only as what a watched one files on To do, and adds it on Watches to have it read. A list's "confirm your address" usually comes without List- headers, so it still gets through; if one doesn't, that's the exception to add (`isNewsletterMail`). Once set,
+    Auto-replies and bounces are never forwarded; other machine mail (a list's "confirm your address", a receipt) is, since an admin may need it (Nov 28). A newsletter or list the guide doesn't watch (it has List- headers) is never forwarded either (Dec 2: the address is for watches and To do). Since Dec 7 it isn't dropped: it's kept as a sender waiting for its place, one per sender (by its list, when it came through one), with its latest email and how many have come (`keepNewSender`, board N1), and nothing is read until an admin says whose it is. A watched sender's email was never forwarded, even one its watch finds nothing in (a JCOR email that isn't about the eruv). A list's post is known by its List-Post, a groups.io List-Id, or the list it was sent To: JCOR's Chanukah post came with no List-Post the site could read and was forwarded (Dec 2), so all three are asked now (`listsOf`). Two more JCOR posts were forwarded Dec 3: each came with the poster's own From, and Resend's copy carried neither the list's headers nor its To. So when Resend's copy has no List- header, the route reads the original email's header block (`withOriginalHeaders`, `receivedEmail.ts`) and fills in what's missing, and Read now does the same. Each email's outcome is logged (`[inbound/email] <id> <status>: from …; lists …; headers …`), so a wrong forward can be traced in Vercel's logs; an admin sees a list only as what a watched one files on To do, and adds it on Watches to have it read. A list's "confirm your address" usually comes without List- headers, so it still gets through; if one doesn't, that's the exception to add (`isNewsletterMail`). Once set,
     `getCommunityEmail` gives this address when Settings has none
     saved, so it becomes the reply-to on every email the site sends
     visitors, and the site sends from it too (one address a visitor
@@ -1350,7 +1350,17 @@ old number can still be looked up. When an item is done, move it to
   An approved event's box says "Confirmed by <its calendar>, <date>":
   any source's approved change dates the boxes holding what it gave
   (`boxesGiven`), and an event's day and host box is dated like any
-  other (Dec 6). Still open: newsletters.
+  other (Dec 6). **Newsletters, BUILT Dec 7** on `claude/newsletter-senders`
+  (canvas UNUV4PAnK43J5bPY78539y, boards N1–N3, N2b, Rows2, N6d): a
+  newsletter we don't watch waits in To do as "A new newsletter" (its
+  latest email, the place guessed from its address, Watch it / Ignore
+  this sender, or "No place, events only"); a linked one is a source line
+  on each of its place's rows but the usual times, and a row only it
+  keeps reads "Checked weekly"; on the Events watch each newsletter that
+  is read for events is a source by name ("Email · read Dec 7") with only
+  ✕, which turns off its events (a shul's keeps its times) or removes an
+  events-only one; "+ Add a source" takes an email address. Stopping a
+  shul's newsletter altogether stays on the shul in Places.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
