@@ -68,9 +68,10 @@ export async function runWatch(
     if (refuahHospitalId(watch.url)) return await runRefuahWatch(watch.communityId, watch.url, watch.resourceId ?? null, watch.lastCheck)
     // An eruv's website, for its hotline and email alerts (eruvWebsite.ts).
     if (isEruvWebsiteWatch({ createdBy: watch.createdBy ?? null })) return await runEruvWebsiteWatch(watch.communityId, watch.url)
-    // An events source: its calendar or events page, read by code, and
+    // An events source: its calendar or events page, read by code, or a
+    // page of words read by the AI when they changed (eventsPageReader.ts);
     // each new event filed to To do (eventsWatch.ts).
-    if (isEventsSourceWatch({ createdBy: watch.createdBy ?? null })) return await runEventsSource(watch.communityId, { url: watch.url, label: watch.label ?? watch.url })
+    if (isEventsSourceWatch({ createdBy: watch.createdBy ?? null })) return await runEventsSource(watch.communityId, { url: watch.url, label: watch.label ?? watch.url }, { pageHash: watch.pageHash ?? null, budget, full })
     // A food place's menu, read by the AI only when it changed (menuWatch.ts).
     if (watch.createdBy === MENU_WATCH_CREATOR) {
       return await runMenuWatch({ communityId: watch.communityId, url: watch.url, resourceId: watch.resourceId ?? null, pageHash: watch.pageHash ?? null }, budget, { full })

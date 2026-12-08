@@ -7,13 +7,15 @@ import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext
 import { useChangeLog } from '@/lib/changesContext'
 import { useCategories } from '@/lib/useCategories'
 import { useNow } from '@/lib/useNow'
-import { CHANGES_PAGE_DAYS, changeDay, changeTime, changesWithin, whatChanged, type Change } from '@/lib/whatChanged'
+import { CHANGES_PAGE_DAYS, changeDay, changeTime, changesWithin, newEventDays, whatChanged, type Change, type NewEventsDay } from '@/lib/whatChanged'
+import { whenFieldOf } from '@/lib/whenField'
+import NewEventsRow from '@/components/changes/NewEventsRow'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import PhotoHeader from '@/components/PhotoHeader'
 import ValidatedRow from '@/components/changes/ValidatedRow'
 import type { NightRow } from '@/lib/validatedNights'
 
-type Item = { at: string; change: Change } | { at: string; night: NightRow }
+type Item = { at: string; change: Change } | { at: string; night: NightRow } | { at: string; events: NewEventsDay }
 import SuggestListingCard from '@/components/home/SuggestListingCard'
 
 /** The What changed page's client half: the changes by day, in the
@@ -33,8 +35,12 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
   // among the changes (the user, Nov 17: "part of the activity things just
   // at the time that it happened").
   const since = now === null ? 0 : now - CHANGES_PAGE_DAYS * 86_400_000
+  // A day's new events are one row, at its latest approval (the user, Dec 8).
+  const eventPages = categories.filter((c) => whenFieldOf(c))
+  const { changes: shown, days: eventDays } = newEventDays(changes ?? [], (id) => eventPages.some((c) => c.id === id), timezone)
   const items: Item[] = changes === null ? [] : [
-    ...changes.map((change) => ({ at: change.at, change })),
+    ...shown.map((change) => ({ at: change.at, change })),
+    ...eventDays.map((events) => ({ at: events.at, events })),
     ...nights.filter((n) => Date.parse(n.at) >= since && Date.parse(n.at) <= now!).map((night) => ({ at: night.at, night })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
   const days: { day: string; items: Item[] }[] = []
@@ -90,6 +96,15 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
                       {onDay.map((item) =>
                         'night' in item ? (
                           <ValidatedRow key={`night-${item.night.key}`} night={item.night} communitySlug={community.slug} when={changeTime(item.at, timezone)} />
+                        ) : 'events' in item ? (
+                          <NewEventsRow
+                            key={`events-${item.events.day}`}
+                            day={item.events.day}
+                            count={item.events.changes.length}
+                            page={eventPages.find((c) => c.id === item.events.changes[0].listing.category) ?? null}
+                            communitySlug={community.slug}
+                            when={changeTime(item.at, timezone)}
+                          />
                         ) : (
                           <ChangeRow key={item.change.id} change={item.change} categories={categories} communitySlug={community.slug} when={changeTime(item.at, timezone)} />
                         ),

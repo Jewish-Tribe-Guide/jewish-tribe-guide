@@ -1368,11 +1368,46 @@ old number can still be looked up. When an item is done, move it to
   calendar page itself), keyed on the page's one link-type field, never
   the category: a new event's To do card says "Event page goes to …",
   and a listed event whose page is new or changed waits as "Its event
-  page has a change". BUILT Dec 8 on `claude/newsletter-senders`. New
+  page has a change". BUILT Dec 8 (PR 514). New
   communities get the field from `EVENTS_PAGE`; existing ones from
   migration
   [`20240101000136_event_page_link.sql`](../supabase/migrations/20240101000136_event_page_link.sql),
-  **on dev (Dec 8); live waits for the user's OK, after this deploys.**
+  **on dev and live (Dec 8; the owner ran it on live).**
+- **A calendar page of words is read by the AI** (the user, Dec 8, "no
+  let's do ai"). A source with no feed and no event data in its page
+  (the Weitzman's calendar, Mekor's events) is drawn in a browser and
+  its words read by the AI, only when they change; the AI copies each
+  event's name and day as written and our code works out the date
+  (`eventsPageReader.ts`). Nothing read this way is filed as gone.
+  BUILT Dec 8 on `claude/newsletter-senders`. Read-only probes: the
+  Weitzman 5 events to come, Mekor 1. Mikveh Israel's events address
+  now goes to its museum page and B'nai Abraham lists no dated events,
+  so neither has anything to read. The four readable sources (Society
+  Hill, Kol Tzedek, Rodeph Shalom, South Philly Shtiebel) and the
+  Weitzman are sources on dev (Dec 8), not on live. Left out as well:
+  days the place is closed, and a committee's or board's meeting.
+- **A day's new events are one row in What changed** (the user, Dec 8:
+  "let's actually start with daily row and we can change if people don't
+  like it"). Added events on a page with a When field roll up into one
+  row per day ("4 new events · 9:05 AM", at the day's latest approval),
+  which opens that day's list at `/[community]/changes/events/<day>`.
+  An event's edit or removal is still a row of its own; no New tag on
+  the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
+- **An admin approving a new place confirms all of it** (the user, Dec 8:
+  "an admin adding means it was confirmed"). A new place a source found
+  is dated by the approval as a person's, so every box says "Confirmed",
+  even ones the source didn't give or the admin fixed first; the boxes
+  the source gave still say "Confirmed by" it. An approved change from a
+  source still dates only its own boxes (Nov 5). Places approved before
+  this (three Dec 6 events on dev) keep "Not confirmed yet" until their
+  next approval. BUILT Dec 8 on `claude/newsletter-senders`.
+- **An events source is named for its place, not its page** (Dec 8).
+  Rodeph Shalom's title, "Events for December 2026 – Rodeph Shalom",
+  named it by the longer part, and each event it filed credited "Events
+  for December 2026". A title's part about events or a calendar is now
+  the name only when nothing else is (`pageTitle`). Dev's 11 waiting
+  events and the one approved were renamed by hand; the source isn't on
+  live.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),

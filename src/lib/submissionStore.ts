@@ -1084,16 +1084,23 @@ function withResolvedGoogleFields(
  * Applied to a create and an edit only: an approved removal archives the
  * listing and says nothing about its details being current.
  */
-function withConfirmedNow(details: Record<string, unknown>, now: string, named?: string, community?: boolean): Record<string, unknown> {
+function withConfirmedNow(details: Record<string, unknown>, now: string, named?: string, community?: boolean, create = false): Record<string, unknown> {
   // An outside source by name (submissionSource's `named`) dates it
   // "Confirmed by Keystone-K, Oct 12" ("Checked with Google"); a person's
   // edit, "Confirmed by community, Oct 12" (isCommunityEdit). Always set or
   // cleared here, so an older source or person never outlives the date
   // they gave.
+  //
+  // Except a new place (the user, Dec 8: "an admin adding means it was
+  // confirmed"). The admin looked over all of it, so its date is a
+  // person's and stands for every box (personConfirmedAt): an event a
+  // watch found said "Not confirmed yet" on each box the calendar didn't
+  // give, or on all of them when the admin fixed it first. The boxes the
+  // source gave still say "Confirmed by" it (withSourceBoxDated).
   const next: Record<string, unknown> = { ...details, confirmedAt: now }
   delete next.confirmedFrom
   delete next.confirmedBy
-  if (named) next.confirmedFrom = { from: named, at: now }
+  if (named && !create) next.confirmedFrom = { from: named, at: now }
   else if (community) next.confirmedBy = { by: 'edit', at: now }
   return next
 }
@@ -1213,7 +1220,7 @@ async function prepareListing(submission: SubmissionRow, ownEdit = false): Promi
     payload.details = withResolvedPlaceId(payload.details, payload)
     const googleFields = await resolveGoogleFields(submission.community_id, payload, null)
     payload.details = withResolvedGoogleFields(payload.details, googleFields)
-    payload.details = withConfirmedNow(payload.details, now, named, community)
+    payload.details = withConfirmedNow(payload.details, now, named, community, true)
     const dated = await withItemDates(submission.community_id, payload.details, payload.category, null, now)
     // Its boxes by the source too, as an edit's below (Dec 6: an approved
     // event said "Not confirmed yet"). Not when the admin fixed it first.

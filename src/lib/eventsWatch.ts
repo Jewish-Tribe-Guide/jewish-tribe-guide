@@ -6,11 +6,13 @@ import { readWhen, type When } from './whenField'
 // An events source is a page: a calendar (an iCal feed it is or links to, or
 // an event list in its scripts, calendarFeed.ts) or an events page (the
 // schema.org Event data most event plugins put in it). Its entries are
-// read here, never by the AI, and kept only when they are community events
+// read here by code (a page of words only is read by the AI,
+// eventsPageReader.ts), and kept only when they are community events
 // coming up: services and minyanim, anything every week (weekly classes
-// included) and members-only events are left out. Each one left becomes a
-// new event waiting in To do; a listed event that moved comes back as a
-// change to its When, and one that left the calendar as a removal.
+// included), members-only events and days the place is closed are left
+// out. Each one left becomes a new event waiting in To do; a listed event
+// that moved comes back as a change to its When, and one that left the
+// calendar as a removal.
 //
 // Pure: eventsRun.ts fetches and files.
 
@@ -20,8 +22,8 @@ export const EVENTS_AHEAD_DAYS = 60
 export type EventsKind = 'calendar' | 'events page'
 
 /** A source's name, from its page: the site's own name where it gives one
- *  (og:site_name), else the longest part of its title that isn't "Events"
- *  or "Calendar". The admin can change it (Edit). */
+ *  (og:site_name), else the longest part of its title that doesn't speak
+ *  of events or a calendar. The admin can change it (Edit). */
 export function pageTitle(html: string, url: string): string {
   const meta = /<meta[^>]+property=["']og:site_name["'][^>]*>/i.exec(html)?.[0]
   const site = meta && /content=["']([^"']+)["']/i.exec(meta)?.[1]
@@ -31,7 +33,11 @@ export function pageTitle(html: string, url: string): string {
     .split(/\s+[|–—-]\s+|\s*[|–—]\s*/)
     .map((p) => p.trim())
     .filter((p) => p && !/^(?:upcoming\s+)?(?:events?|calendar|home|welcome)$/i.test(p))
-  const best = parts.sort((a, b) => b.length - a.length)[0]
+  // A part about the page rather than the place ("Events for December
+  // 2026 – Rodeph Shalom", Dec 8) is the name only when nothing else is:
+  // each event it files is credited by this name.
+  const named = parts.filter((p) => !/\b(?:events?|calendar|schedule)\b/i.test(p))
+  const best = (named.length ? named : parts).sort((a, b) => b.length - a.length)[0]
   if (best) return best
   // A page with no title still names its site on its feed links: "BZBI »
   // Feed" (bzbi.org/events, Dec 6).
@@ -130,12 +136,18 @@ export function pageEvents(html: string, timezone: string): { kind: EventsKind; 
   return null
 }
 
-const MEMBERS_ONLY = /\b(?:members?[\s-]+only|for (?:our )?members|board (?:of directors )?meeting|committee meeting|staff meeting)\b/i
+// A board's or committee's meeting, with up to two words between ("Board
+// of Trustees Meeting", "Reparations Committee General Meeting", Dec 8).
+const MEMBERS_ONLY = /\b(?:members?[\s-]+only|for (?:our )?members|(?:board|committee)(?:\s+[\w'’]+){0,2}\s+meeting|staff meeting)\b/i
+
+/** A day the place is shut, as a calendar notes it ("Building Closed -
+ *  Christmas", Society Hill, Dec 8): not an event. */
+const CLOSED_DAY = /\b(?:building|office|offices|synagogue|shul|temple)\s+(?:is\s+|are\s+)?closed\b|^\s*closed\s*(?:$|[:\-–—(])/i
 
 /** Whether an entry is a community event the watch keeps: not a service or
- *  a minyan, and not for members only. */
+ *  a minyan, not for members only, and not a day the place is closed. */
 export function isCommunityEvent(title: string): boolean {
-  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title)
+  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title) && !CLOSED_DAY.test(title)
 }
 
 /** A title as compared: lower case, letters and digits. */

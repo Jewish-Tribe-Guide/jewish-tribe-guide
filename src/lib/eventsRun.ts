@@ -13,7 +13,11 @@ import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { readAll } from '@/lib/readAll'
 import { replacePendingSuggestion, submitListingCreate, submitListingDelete, submitListingUpdate } from '@/lib/submissionStore'
 import { contactKeysOf } from '@/lib/eruvFieldTypes'
-import { fetchPublic } from '@/lib/menuReader'
+import { fetchPublic, htmlToText, type Render } from '@/lib/menuReader'
+import { pageRenderer } from '@/lib/renderPage'
+import { drawnInTurn } from '@/lib/nightDraw'
+import type { MenuReadBudget } from '@/lib/menuWatchRun'
+import { hasWrittenDate, pageTextEntries, pageTextHash, readEventsPage } from '@/lib/eventsPageReader'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import { MAX_FEED_BYTES, calendarFeeds, icsEntries, isIcs, type CalendarEntry } from '@/lib/calendarFeed'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
@@ -43,11 +47,28 @@ import {
  *  week too. */
 const READ_BACK_DAYS = 14
 
-export type SourceRead = { ok: true; title: string; kind: EventsKind | null; entries: CalendarEntry[] } | { ok: false; error: string }
+export type SourceRead =
+  | {
+      ok: true
+      title: string
+      kind: EventsKind | null
+      entries: CalendarEntry[]
+      /** A page with no feed and no event data: its words, for the AI
+       *  (eventsPageReader.ts), when they give a date at all. */
+      text?: string
+    }
+  | { ok: false; error: string }
 
-/** A source's page and its events, read by code. */
-export async function readEventsSource(url: string, { timezone, today, fetchImpl }: { timezone: string; today: string; fetchImpl?: typeof fetch }): Promise<SourceRead> {
-  const page = await fetchPublic(url, { fetchImpl, headers: WATCH_FETCH_HEADERS, maxBytes: MAX_FEED_BYTES })
+/** A source's page and its events, read by code. A page that turns the
+ *  reader away, or has no feed and no event data, is drawn in a browser
+ *  when `render` is given. */
+export async function readEventsSource(
+  url: string,
+  { timezone, today, fetchImpl, render }: { timezone: string; today: string; fetchImpl?: typeof fetch; render?: Render | null },
+): Promise<SourceRead> {
+  const fetched = await fetchPublic(url, { fetchImpl, headers: WATCH_FETCH_HEADERS, maxBytes: MAX_FEED_BYTES })
+  const drawn = !fetched && render ? await render(url) : null
+  const page = fetched ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
   if (!page) return { ok: false, error: 'Couldn’t open this page' }
   if (page.type !== 'html') return { ok: false, error: 'This is a file, not a page of events' }
   const [from, to] = [addDays(today, -READ_BACK_DAYS), addDays(today, EVENTS_AHEAD_DAYS)]
@@ -63,16 +84,44 @@ export async function readEventsSource(url: string, { timezone, today, fetchImpl
     if (got?.type === 'html' && isIcs(got.body)) return { ok: true, title, kind: 'calendar', entries: icsEntries(got.body, timezone, from, to) }
   }
   const own = pageEvents(page.body, timezone)
-  return { ok: true, title, kind: own?.kind ?? null, entries: own?.entries ?? [] }
+  if (own) return { ok: true, title, kind: own.kind, entries: own.entries }
+  // Its events may load after the page does (the Weitzman's, Mikveh
+  // Israel's): drawn in a browser, and read as drawn when it can be.
+  let text = htmlToText(page.body)
+  const again = !drawn && render ? await render(url) : null
+  if (again) {
+    const own = pageEvents(again.body, timezone)
+    if (own) return { ok: true, title, kind: own.kind, entries: own.entries }
+    const drawnText = htmlToText(again.body)
+    if (hasWrittenDate(drawnText)) text = drawnText
+  }
+  return { ok: true, title, kind: null, entries: [], ...(hasWrittenDate(text) ? { text } : {}) }
 }
 
 /** Add a source's look at a page before it's added (V2e, V2f): its name,
- *  what kind of page it is, and how many events it would send to To do. */
-export async function previewEventsSource(community: string, url: string, fetchImpl?: typeof fetch, now = Date.now()) {
+ *  what kind of page it is, and how many events it would send to To do.
+ *  A page of words is read by the AI once here, as Check now reads it. */
+export async function previewEventsSource(
+  community: string,
+  url: string,
+  fetchImpl?: typeof fetch,
+  now = Date.now(),
+  { apiKey = process.env.OPENAI_API_KEY, renderer }: { apiKey?: string; renderer?: ReturnType<typeof pageRenderer> | null } = {},
+) {
   const { timezone } = await readCommunity(community)
   const today = dayInTimezone(timezone, now)
-  const read = await readEventsSource(url, { timezone, today, fetchImpl })
+  const drawer = renderer === undefined ? pageRenderer() : renderer
+  let read: SourceRead
+  try {
+    read = await readEventsSource(url, { timezone, today, fetchImpl, render: drawer?.render ?? null })
+  } finally {
+    await drawer?.close()
+  }
   if (!read.ok) return read
+  if (read.text && apiKey) {
+    const entries = pageTextEntries(await readEventsPage(read.text, { title: read.title, apiKey, fetchImpl }), today)
+    return { ok: true as const, title: read.title, kind: 'events page' as const, found: eventsToKeep(entries, today).length }
+  }
   return { ok: true as const, title: read.title, kind: read.kind, found: eventsToKeep(read.entries, today).length }
 }
 
@@ -145,7 +194,25 @@ export const sourceFrom = (label: string, kind: EventsKind | null) => `${label}�
 export async function runEventsSource(
   community: string,
   { url, label }: { url: string; label: string },
-  { now = Date.now(), fetchImpl }: { now?: number; fetchImpl?: typeof fetch } = {},
+  {
+    now = Date.now(),
+    fetchImpl,
+    pageHash: lastHash = null,
+    budget,
+    full = false,
+    apiKey = process.env.OPENAI_API_KEY,
+    renderer,
+  }: {
+    now?: number
+    fetchImpl?: typeof fetch
+    /** The words of a page the AI read last, as pageTextHash has them. */
+    pageHash?: string | null
+    budget?: MenuReadBudget
+    /** Check now: read by the AI whether or not the page changed. */
+    full?: boolean
+    apiKey?: string
+    renderer?: ReturnType<typeof pageRenderer> | null
+  } = {},
 ): Promise<WatchOutcome> {
   const categories = await listCategoriesUncached(community)
   const page = eventsPageOf(categories)
@@ -156,9 +223,38 @@ export async function runEventsSource(
 
   const { timezone } = await readCommunity(community)
   const today = dayInTimezone(timezone, now)
-  const read = await readEventsSource(url, { timezone, today, fetchImpl })
+  // Drawn in a browser always for Check now, by the nightly run's rules
+  // for the run (nightDraw.ts).
+  const drawer = renderer === undefined ? pageRenderer() : renderer
+  const drawing = drawer?.render ? drawnInTurn(drawer.render, budget && !full ? budget : null) : null
+  let read: SourceRead
+  try {
+    read = await readEventsSource(url, { timezone, today, fetchImpl, render: drawing?.render ?? null })
+  } finally {
+    await drawer?.close()
+    drawing?.done()
+  }
+  // Not drawn for want of time or the browser: not the page's failure.
+  if (!read.ok && drawing?.state.undrawn) return { ok: true, filed: 0, skipped: true }
   if (!read.ok) return { ok: false, error: read.error }
-  const entries = read.entries.map(({ url: link, ...e }) => {
+
+  // A page of words (eventsPageReader.ts): read by the AI when they
+  // changed, as a shul's page or a menu is.
+  let found = read.entries
+  let kind = read.kind
+  let pageHash: string | undefined
+  if (read.text) {
+    pageHash = pageTextHash(read.text)
+    if (!full && lastHash === pageHash) return { ok: true, filed: 0, pageHash }
+    if (!apiKey) return { ok: false, error: 'The AI isn’t set up to read this page' }
+    if (budget && !full) {
+      if (budget.aiReads <= 0) return { ok: true, filed: 0, skipped: true }
+      budget.aiReads--
+    }
+    found = pageTextEntries(await readEventsPage(read.text, { title: read.title, apiKey, fetchImpl }), today)
+    kind = 'events page'
+  }
+  const entries = found.map(({ url: link, ...e }) => {
     const own = ownLink(link, url)
     return own ? { ...e, url: own } : e
   })
@@ -196,7 +292,7 @@ export async function runEventsSource(
   const plan = planEvents({ entries, today, earlier, onPage, pending, hostId: host?.id ?? null, links: !!linkKey })
 
   const by = { name: label }
-  const source = { readBy: 'automatic', from: sourceFrom(label, read.kind), named: label, note: `From their ${read.kind === 'events page' ? 'events page' : 'calendar'}: ${url}` }
+  const source = { readBy: 'automatic', from: sourceFrom(label, kind), named: label, note: `From their ${kind === 'events page' ? 'events page' : 'calendar'}: ${url}` }
   const linked = (link: string | null | undefined) => (link && linkKey ? { link } : {})
   const filedAs = (entry: CalendarEntry, when: When): EventFiled => ({ source: url, title: entry.title, when, ...linked(entry.url) })
   const detailsOf = (entry: CalendarEntry, when: When) => ({
@@ -258,10 +354,12 @@ export async function runEventsSource(
   for (const r of plan.relinked) {
     await update(r.event.id, { [linkKey!]: r.link }, { source: url, title: r.event.title, when: r.event.when, link: r.link })
   }
-  for (const g of plan.gone) {
+  // An event the AI didn't list isn't taken as gone: a reading that
+  // missed one would ask to remove it (the user: never confidently wrong).
+  for (const g of read.text ? [] : plan.gone) {
     await submitListingDelete(community, g.id, 'No longer on their calendar', by, { source, event: { source: url, title: g.title, when: g.when } })
     filed++
   }
 
-  return { ok: true, filed, check: { ...listCheck({ entries: plan.read, matching: plan.matching, findings: plan.differences.length, filed, differences: plan.differences }), from: read.kind === 'calendar' ? 'calendar' : 'page' } }
+  return { ok: true, filed, check: { ...listCheck({ entries: plan.read, matching: plan.matching, findings: plan.differences.length, filed, differences: plan.differences }), from: kind === 'calendar' ? 'calendar' : 'page' }, ...(pageHash ? { pageHash } : {}) }
 }

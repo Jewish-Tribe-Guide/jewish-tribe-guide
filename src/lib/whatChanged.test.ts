@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeDay, changeSentence, changeTime, changesWithin, fitParts, FIT_CHARS, whatChanged, type ChangeLogRow } from './whatChanged'
+import { changeDay, changeSentence, changeTime, changesWithin, fitParts, FIT_CHARS, newEventDays, newEventsTitle, whatChanged, type ChangeLogRow } from './whatChanged'
 
 const NY = 'America/New_York'
 let nextId = 1
@@ -182,5 +182,39 @@ describe('when, in the community’s time', () => {
   it('the time, without :00', () => {
     expect(changeTime('2026-10-01T22:00:00Z', NY)).toBe('6 PM')
     expect(changeTime('2026-10-01T16:30:00Z', NY)).toBe('12:30 PM')
+  })
+})
+
+// The user, Dec 8: a day's new events are one row in What changed ("start
+// with daily row and we can change if people don't like it").
+describe('a day of new events', () => {
+  const event = (name: string, hoursAgo: number, kind: ChangeLogRow['kind'] = 'listing_added') =>
+    row({ hoursAgo, kind, listing: { id: `id-${name}`, name, category: 'events', status: 'approved' } })
+  const isEvents = (category: string) => category === 'events'
+
+  it('rolls up each day’s added events, at its latest, and leaves the rest', () => {
+    const changes = whatChanged(
+      [
+        event('Lecture', 1),
+        event('Concert', 3),
+        row({ hoursAgo: 2, kind: 'listing_added' }), // ALDI, a grocery
+        event('Kiddush', 4, 'listing_edited'), // an event's edit stays its own row
+        event('Purim party', 20), // Thursday 5:30 PM
+      ],
+      NY,
+    )
+    const { changes: rest, days } = newEventDays(changes, isEvents, NY)
+    expect(rest.map((c) => c.listing.name)).toEqual(['ALDI', 'Kiddush'])
+    expect(days.map((d) => [d.day, d.changes.map((c) => c.listing.name)])).toEqual([
+      ['2026-10-02', ['Lecture', 'Concert']],
+      ['2026-10-01', ['Purim party']],
+    ])
+    expect(days[0].at).toBe(new Date(NOW - 3600_000).toISOString())
+  })
+
+  it('titles the day as the page’s headings do', () => {
+    expect(newEventsTitle(new Date(NOW - 3600_000).toISOString(), NOW, NY)).toBe('New events today')
+    expect(newEventsTitle(new Date(NOW - 20 * 3600_000).toISOString(), NOW, NY)).toBe('New events yesterday')
+    expect(newEventsTitle(new Date(NOW - 50 * 3600_000).toISOString(), NOW, NY)).toBe('New events Wednesday, Sep 30')
   })
 })

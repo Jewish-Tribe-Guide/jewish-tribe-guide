@@ -23,6 +23,7 @@ const categories = [
   makeCategory({ id: 'grocery', label: 'Grocery', detailFields: [{ key: 'hours', label: 'Hours', type: 'hours' }] }),
   makeCategory({ id: 'restaurant', label: 'Food' }),
   makeCategory({ id: 'synagogue', label: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Davening Times (Minyanim)', type: 'minyanim' }] }),
+  makeCategory({ id: 'events', label: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when' }] }),
 ]
 let id = 1
 const row = (createdAt: string, over: Partial<ChangeLogRow> = {}): ChangeLogRow => ({
@@ -180,6 +181,31 @@ describe('the What changed page', () => {
     show(null)
     expect(screen.getByText(/couldn’t be loaded/)).toBeInTheDocument()
     expect(screen.queryByText(/Nothing’s changed/)).not.toBeInTheDocument()
+  })
+})
+
+// The user, Dec 8: a day's new events are one row ("start with daily row and
+// we can change if people don't like it"), at its latest approval, opening
+// that day's list. An event's edit is a row of its own, as any edit is.
+describe('the What changed page — new events', () => {
+  const event = (createdAt: string, name: string, kind: ChangeLogRow['kind'] = 'listing_added') =>
+    row(createdAt, { kind, listing: { id: `id-${name}`, name, category: 'events', status: 'approved' } })
+
+  it('a day’s added events are one row, at the latest, opening the day', () => {
+    show([
+      event('2026-10-02T16:00:00Z', 'Lecture'),
+      event('2026-10-02T14:00:00Z', 'Concert'),
+      row('2026-10-02T15:00:00Z'),
+      event('2026-10-02T13:00:00Z', 'Kiddush', 'listing_edited'),
+    ])
+    const [today] = screen.getAllByTestId('changes-day')
+    expect(within(today).getAllByRole('listitem').map((li) => li.getAttribute('data-testid'))).toEqual(['new-events-day', 'change', 'change'])
+    const events = within(today).getByTestId('new-events-day')
+    expect(events).toHaveTextContent('2 new events · 12 PM')
+    expect(within(events).getByRole('link')).toHaveAttribute('href', '/test-community/changes/events/2026-10-02')
+    expect(screen.queryByText('Lecture')).not.toBeInTheDocument()
+    expect(screen.queryByText('Concert')).not.toBeInTheDocument()
+    expect(screen.getByText('Kiddush')).toBeInTheDocument()
   })
 })
 

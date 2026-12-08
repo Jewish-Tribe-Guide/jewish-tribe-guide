@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ResourceSubmission } from '@/types'
+import type { DirectoryResource, ResourceSubmission } from '@/types'
+import { personConfirmedAt, sectionConfirmedAt } from './boxDates'
 import { GOOGLE_SUBMITTER_NAME } from './activity'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -518,6 +519,35 @@ describe('submissionStore (integration)', () => {
     const { data: afterGoogle } = await getAdminClient().from('resource').select('details').eq('id', created!.id).single()
     expect(afterGoogle!.details.confirmedFrom).toEqual({ from: 'Google', at: afterGoogle!.details.confirmedAt })
     expect(afterGoogle!.details.confirmedBy).toBeUndefined()
+  })
+
+  // Dec 8 (the user: "an admin adding means it was confirmed"): a new place
+  // an outside source found is the admin's say-so on all of it. Its date is
+  // a person's, standing for every box; the boxes the source gave still
+  // name it. Before, the date was the source's, so every box it didn't give
+  // said "Not confirmed yet", and all of them when the admin fixed it first.
+  it('approving a new place from a named source confirms every box, crediting the source on its own', async () => {
+    const category = await makeTestCategory()
+    const name = `Integration Listing ${randomUUID()}`
+    const fromCalendar = { ...listingPayload(category.id, name), phone: '555-0110', source: { readBy: 'ai', from: 'their calendar', named: 'The Shtiebel' } }
+    const sub = await submitListingCreate('philly', fromCalendar as ResourceSubmission)
+    pendingSubmissionIds.push(sub.id)
+    await approveSubmission(sub.id)
+    const { data: created } = await getAdminClient().from('resource').select('details').eq('name', name).single()
+    const item = created!.details as DirectoryResource
+    expect(item.confirmedFrom).toBeUndefined()
+    expect(personConfirmedAt(item)).toBe(item.confirmedAt)
+    expect(sectionConfirmedAt(item, 'description')).toBe(item.confirmedAt)
+
+    // Fixed by the admin first: theirs, every box.
+    const fixedName = `Integration Listing ${randomUUID()}`
+    const fixedSub = await submitListingCreate('philly', { ...fromCalendar, name: fixedName } as ResourceSubmission)
+    pendingSubmissionIds.push(fixedSub.id)
+    await approveSubmission(fixedSub.id, 'philly', 'admin@example.org', { ...listingPayload(category.id, fixedName), phone: '555-0111' })
+    const { data: fixed } = await getAdminClient().from('resource').select('details').eq('name', fixedName).single()
+    const fixedItem = fixed!.details as DirectoryResource
+    expect(personConfirmedAt(fixedItem)).toBe(fixedItem.confirmedAt)
+    expect(sectionConfirmedAt(fixedItem, 'contact')).toBe(fixedItem.confirmedAt)
   })
 
   it('archiving a listing (approved removal) does not stamp it confirmed', async () => {
