@@ -123,6 +123,9 @@ export type ResourceRow = {
   submitted_by: { name?: string; email?: string } | null
   created_at: string
   reviewed_at: string | null
+  /** When an admin switched it off the site (migration 137); null or
+   *  missing is on. Still 'approved': hiddenPlaces.ts. */
+  hidden_at?: string | null
 }
 
 /**

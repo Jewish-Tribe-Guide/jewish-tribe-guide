@@ -1,4 +1,5 @@
 import { getAdminClient } from './supabase/admin'
+import { isHidden } from './hiddenPlaces'
 import { listingSlug } from './listingSlug'
 import { routes } from './routes'
 
@@ -29,17 +30,17 @@ export function parseBareListingLink(pathname: string): BareListingLink | null {
   return { community, category, id }
 }
 
-/** The listing's friendly path, when that id is an approved listing in that
+/** The listing's friendly path, when that id is an approved listing, not hidden, in that
  *  community and category; null otherwise (the page then 404s as before). */
 export async function friendlyListingPath(link: BareListingLink): Promise<string | null> {
   const { data, error } = await getAdminClient()
     .from('resource')
-    .select('id, name')
+    .select('*')
     .eq('id', link.id)
     .eq('community_id', link.community)
     .eq('category', link.category)
     .eq('status', 'approved')
     .maybeSingle()
-  if (error || !data) return null
+  if (error || !data || isHidden(data as { hidden_at?: string | null })) return null
   return routes.listing(link.community, link.category, listingSlug(data as { id: string; name: string }))
 }

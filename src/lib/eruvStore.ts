@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { isHidden } from './hiddenPlaces'
 import { getAdminClient } from './supabase/admin'
 import type { CategoryField } from './categories'
 import { postedInLaterWeek, type Eruv, type EruvStatus } from './eruv'
@@ -38,7 +39,7 @@ import { SITE_STATE_KEYS } from './syncFields'
 // table on Nov 30; migration 124 dropped the table.
 
 type Details = Record<string, unknown>
-type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null }
+type ListingRow = { id: string; community_id: string; category: string; name: string; status: string; details: Details | null; created_at?: string | null; reviewed_at?: string | null; hidden_at?: string | null }
 type Page = { community_id: string; id: string; fields: CategoryField[] }
 
 /** What the watches last read of a status field. */
@@ -160,8 +161,11 @@ type Found = { row: ListingRow; keys: Keys }
  *  every shul an eruv, only the ones it's filled in for, and the Eruv page
  *  is no different (tracker 110: no page is told apart by its kind or its
  *  addresses). */
-async function eruvListings(community: string | undefined, approvedOnly: boolean): Promise<Found[]> {
-  const statuses = approvedOnly ? ['approved'] : ['approved', 'archived']
+/** `site`: what visitors see (on the site, not hidden). `watched`: what
+ *  the watches read (on the site, hidden too: hiddenPlaces.ts). `all`:
+ *  the admin's, archived too. */
+async function eruvListings(community: string | undefined, which: 'site' | 'watched' | 'all'): Promise<Found[]> {
+  const statuses = which === 'all' ? ['approved', 'archived'] : ['approved']
   // One community's: out of the read Places and every Watches job make,
   // started beside the pages, so inside shareReads it is the same read
   // (watchJobPlaces.test.ts).
@@ -170,7 +174,7 @@ async function eruvListings(community: string | undefined, approvedOnly: boolean
     : await eruvPages().then(async (pages) => [pages, pages.length ? await everyCommunitysListings(pages) : []] as const)
   if (pages.length === 0) return []
   return rows
-    .filter((row) => statuses.includes(row.status))
+    .filter((row) => statuses.includes(row.status) && (which !== 'site' || !isHidden(row)))
     .flatMap((row) => {
       const page = pages.find((p) => p.community_id === row.community_id && p.id === row.category)
       if (!page) return []
@@ -264,20 +268,21 @@ function fromAdminListing(f: Found): AdminEruv {
 /** A community's eruvim on the site, by name. `available` is false when
  *  it has no page with a status or map field. */
 export async function listEruvim(community: string): Promise<{ eruvim: Eruv[]; available: boolean }> {
-  const found = await eruvListings(community, true)
+  const found = await eruvListings(community, 'site')
   return { eruvim: found.map(fromListing), available: found.length > 0 || (await eruvPages(community)).length > 0 }
 }
 
 /** Every eruv of a community, hidden ones too, for its admin tab. */
 export async function listEruvimForAdmin(community: string): Promise<{ eruvim: AdminEruv[]; available: boolean }> {
-  const found = await eruvListings(community, false)
+  const found = await eruvListings(community, 'all')
   return { eruvim: found.map(fromAdminListing), available: found.length > 0 || (await eruvPages(community)).length > 0 }
 }
 
-/** The eruvim on the site that publish a map: one community's, for its map,
- *  or every community's, for the daily check. */
+/** The eruvim on the site that publish a map: one community's, for its map
+ *  (hidden ones left out),
+ *  or every community's, hidden too, for the daily check. */
 export async function listEruvMapSources(community?: string): Promise<EruvMapSource[]> {
-  return (await eruvListings(community, true)).flatMap((f) => {
+  return (await eruvListings(community, community ? 'site' : 'watched')).flatMap((f) => {
     const e = fromAdminListing(f)
     return e.lineUrl
       ? [
@@ -308,7 +313,7 @@ export async function listEruvMapSources(community?: string): Promise<EruvMapSou
  *  Null when it can't be read; the maps are then asked for as before. */
 export async function eruvMapsVersion(community: string): Promise<string | null> {
   try {
-    const found = await eruvListings(community, false)
+    const found = await eruvListings(community, 'all')
     const chosen = found
       .map((f) => ({ id: f.row.id, active: f.row.status === 'approved', map: readings(f).map }))
       .sort((a, b) => a.id.localeCompare(b.id))
@@ -320,7 +325,7 @@ export async function eruvMapsVersion(community: string): Promise<string | null>
 
 /** One eruv listing by its id, or the id it had in the table. */
 async function eruvById(community: string, id: string): Promise<Found | null> {
-  const found = await eruvListings(community, false)
+  const found = await eruvListings(community, 'all')
   return found.find((f) => f.row.id === id) ?? found.find((f) => str(f.row.details?.legacyId) === id) ?? null
 }
 
@@ -376,7 +381,7 @@ export async function saveStatusRead(community: string, id: string, read: Status
  *  comes from: to find the eruv an email is from. An eruv with a status
  *  page is read from its page, never its emails. */
 export async function listEmailedEruvim(community: string): Promise<AdminEruv[]> {
-  return (await eruvListings(community, true)).map(fromAdminListing).filter((e) => e.statusEmail && !e.statusUrl)
+  return (await eruvListings(community, 'watched')).map(fromAdminListing).filter((e) => e.statusEmail && !e.statusUrl)
 }
 
 /** Records one email from an eruv: its status, or why it couldn't be read

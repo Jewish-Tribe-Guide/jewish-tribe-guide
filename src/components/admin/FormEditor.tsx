@@ -10,7 +10,7 @@ import FormPreview, { resolvePreviewSteps } from './FormPreview'
 import { stableJson } from '@/lib/stableJson'
 import { useAdminApi } from './useAdminApi'
 import { useIsDesktop } from '@/lib/useIsMobile'
-import { AdminBack, AdminBox, AdminField, AdminPreviewButton, AdminRow, AdminSwitch, MoreToggle, adminInputClass } from './AdminUI'
+import { AdminBack, AdminBox, AdminField, AdminPreviewButton, AdminOnTheSite, AdminRow, MoreToggle, adminInputClass } from './AdminUI'
 import { PreviewBeside } from './SitePreview'
 import { AddListButton } from './DragList'
 import SaveBar, { LEAVE_QUESTION, changesLabel, useLeaveGuard } from './SaveBar'
@@ -319,27 +319,12 @@ export default function FormEditor({
     const more = draft.steps.length - QUESTIONS_SHOWN
     screen = (
       <>
-        <AdminBack back={{ label: 'Forms', onClick: leave }} title={name} />
+        <AdminBack back={{ label: 'Forms', onClick: leave }} title={name} wrapTitle titleAside={isNew ? undefined : <AdminOnTheSite checked={active} onChange={toggleActive} />} />
         {!wide && <AdminPreviewButton onClick={openPreview} />}
-        {(responsesHref || !isNew) && (
-          <div className="flex items-center gap-4 bg-white border border-slate-200 rounded-[10px] px-4 py-2.5 min-h-[52px] md:-mt-3 md:bg-transparent md:border-0 md:p-0 md:min-h-0">
-            {/* As a category's page (board 21b): on a phone, "On the site"
-                on the left, the switch on the right. */}
-            <span className="flex-1 min-w-0 flex flex-col gap-px">
-              {!isNew && <span aria-hidden="true" className="md:hidden text-[0.9375rem] font-semibold text-slate-900">On the site</span>}
-              {responsesHref && (
-                <Link href={responsesHref} className="self-start text-sm font-semibold text-primary">
-                  Responses
-                </Link>
-              )}
-            </span>
-            {!isNew && (
-              <span className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-slate-900">
-                <span aria-hidden="true" className="max-md:hidden md:order-last">On the site</span>
-                <AdminSwitch checked={active} onChange={toggleActive} label="On the site" />
-              </span>
-            )}
-          </div>
+        {responsesHref && (
+          <Link href={responsesHref} className="self-start text-sm font-semibold text-primary md:-mt-3">
+            Responses
+          </Link>
         )}
 
         <AdminBox title="Questions">

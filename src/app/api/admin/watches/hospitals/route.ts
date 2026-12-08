@@ -110,7 +110,7 @@ function lineFor(h: DirectoryResource, watch: Watch | null, record: RefuahListed
 /** The community's hospitals: its places on a page with a bikur cholim
  *  section, whatever that page's address or kind (item 68; tracker 111). */
 async function hospitalsIn(community: string): Promise<DirectoryResource[]> {
-  const [categories, listings] = await Promise.all([listCategories(community), listApprovedResources(community)])
+  const [categories, listings] = await Promise.all([listCategories(community), listApprovedResources(community, { withHidden: true })])
   const ids = new Set(categories.filter(hasBikurCholim).map((c) => c.id))
   return listings.filter((l) => ids.has(l.category))
 }

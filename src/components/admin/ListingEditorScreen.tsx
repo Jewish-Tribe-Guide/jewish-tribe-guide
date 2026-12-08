@@ -24,9 +24,13 @@ export default function ListingEditorScreen({
   backLabel = 'Back',
   history = true,
   top,
+  headingAside,
   ...editor
 }: {
   heading: string
+  /** Beside the heading, while no row or screen is open: a place's On the
+   *  site switch (board S1). */
+  headingAside?: ReactNode
   /** Under the title, while no row or screen is open: a place's Read from. */
   top?: ReactNode
   overlay?: { title: string; back: () => void; node: ReactNode } | null
@@ -50,7 +54,7 @@ export default function ListingEditorScreen({
   const [asideSlot, setAsideSlot] = useState<HTMLElement | null>(null)
   return (
     <div className="flex flex-col gap-4">
-      <AdminBack back={{ label: step || overlay ? 'Back' : backLabel, onClick: back }} title={title} titleAside={<span ref={setAsideSlot} className="contents" data-testid="screen-aside" />} />
+      <AdminBack back={{ label: step || overlay ? 'Back' : backLabel, onClick: back }} title={title} wrapTitle={!!headingAside} titleAside={<>{!step && !overlay && headingAside}<span ref={setAsideSlot} className="contents" data-testid="screen-aside" /></>} />
       {!step && !overlay && top}
       {overlay?.node}
       <div className={overlay ? 'hidden' : ''}>

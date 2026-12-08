@@ -28,7 +28,7 @@ import { CleanupConfirm, RenameConfirm } from './CategorySaveConfirmations'
 import { draftMeaning, mergeFieldsWithHidden, normalizeField, toDraft, type Draft } from './categoryEditorLogic'
 import { useCategoryFieldEditing } from './useCategoryFieldEditing'
 import { useCategorySaveWorkflow } from './useCategorySaveWorkflow'
-import { AdminBack, AdminBox, AdminField, AdminPreviewButton, AdminSwitch, AdminYesNo, Chevron, adminInputClass } from './AdminUI'
+import { AdminBack, AdminBox, AdminField, AdminOnTheSite, AdminPreviewButton, AdminYesNo, Chevron, adminInputClass } from './AdminUI'
 import { AddListButton } from './DragList'
 import DeletePage from './DeletePage'
 import RemoveField, { type Removing } from './RemoveField'
@@ -647,32 +647,20 @@ function CategoryEditorScreen({
   } else {
     screen = (
       <>
-        <AdminBack back={{ label: backLabel, onClick: leave }} title={name} />
+        <AdminBack back={{ label: backLabel, onClick: leave }} title={name} wrapTitle titleAside={<AdminOnTheSite checked={draft.active} onChange={(on) => set('active', on)} />} />
         {/* On a phone the page beside has no room: Preview opens it full
             size (board 21b). */}
         {!wide && (
           <AdminPreviewButton onClick={openPreview} />
         )}
-        <div className="flex items-center gap-4 bg-white border border-slate-200 rounded-[10px] px-4 py-2.5 min-h-[52px] md:-mt-3 md:bg-transparent md:border-0 md:p-0 md:min-h-0">
-          {/* A phone: "On the site" over the count, the switch on the right
-              (board 21b). A computer: the count, then the switch and its
-              words. */}
-          <span className="flex-1 min-w-0 flex flex-col gap-px">
-            <span aria-hidden="true" className="md:hidden text-[0.9375rem] font-semibold text-slate-900">On the site</span>
-            {!isNew && placeCount !== null && (
-              <Link
-                href={`${adminBase(community)}/places?category=${encodeURIComponent(initial!.id)}`}
-                className="self-start text-[0.8125rem] text-slate-600 md:text-sm md:font-semibold md:text-primary hover:underline"
-              >
-                {placeCount} {placeCount === 1 ? 'place' : 'places'}
-              </Link>
-            )}
-          </span>
-          <span className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-slate-900">
-            <span aria-hidden="true" className="max-md:hidden md:order-last">On the site</span>
-            <AdminSwitch checked={draft.active} onChange={(on) => set('active', on)} label="On the site" />
-          </span>
-        </div>
+        {!isNew && placeCount !== null && (
+          <Link
+            href={`${adminBase(community)}/places?category=${encodeURIComponent(initial!.id)}`}
+            className="self-start text-sm font-semibold text-primary hover:underline md:-mt-3"
+          >
+            {placeCount} {placeCount === 1 ? 'place' : 'places'}
+          </Link>
+        )}
 
 
         <AdminBox title="Basics" foldOnPhone summary={`${draft.pluralLabel || 'No name'} · ${bandImageFor(previewCategory) ? 'Banner photo' : 'No banner photo'}`}>

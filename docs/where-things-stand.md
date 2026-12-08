@@ -946,6 +946,21 @@ old number can still be looked up. When an item is done, move it to
 
 ### You do
 
+118. **Hide a place: built Dec 8, needs migration 137 on dev, then
+    live** (`supabase/migrations/20240101000137_hidden_places.sql`,
+    adds `resource.hidden_at`). Board KmSwti9ZcKwj4p4JLQcWJe as
+    approved: an On the site switch on a place's title line (category
+    and form pages moved theirs there too), Places' Show menu has
+    Hidden with a grey pill on each row. A hidden place stays approved
+    and is off every public read (`listApprovedResources` leaves it
+    out unless `withHidden`, which only the watches and admin reads in
+    `hiddenPlaces.test.ts`'s list may ask for); watches keep reading
+    it. What changed says nothing about hiding or showing, except a
+    place hidden within 10 minutes of being added counts as never on
+    the site, so switching it on is a new place then. Until 137 runs,
+    every read works as before and the switch can't save ("Could not
+    switch the place."). Proved by `e2e-admin-write/hide-place.spec.ts`.
+
 87. Settings, a few minutes each (the user will do them, Nov 24):
     - Supabase regions checked (Nov 29): live is us-east-1, beside
       Vercel's `iad1`. Dev is us-west-2, so previews and local runs pay

@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache'
+import { readOnSite } from './hiddenPlaces'
 import { NeedsAnAdminError } from './needsAnAdmin'
 import { schemaMissing } from './supabase/schemaMissing'
 import { CONFIG_COMMUNITY_SLUG } from './configCommunity'
@@ -476,14 +477,17 @@ export async function listCommunityPreviewTokens(): Promise<Record<string, strin
   return out
 }
 
-/** How many places each community shows (approved listings), for the
+/** How many places each community shows (approved, not hidden), for the
  *  Communities list's "0 places" (board 3, Nov 25). One count per
  *  community: a handful of them, and no rows read. */
 export async function listCommunityPlaceCounts(slugs: string[]): Promise<Record<string, number>> {
   const supabase = getAdminClient()
   const counts = await Promise.all(
     slugs.map(async (slug) => {
-      const { count, error } = await supabase.from('resource').select('id', { count: 'exact', head: true }).eq('community_id', slug).eq('status', 'approved')
+      const { count, error } = await readOnSite((onSite) => {
+        const q = supabase.from('resource').select('id', { count: 'exact', head: true }).eq('community_id', slug).eq('status', 'approved')
+        return onSite ? q.is('hidden_at', null) : q
+      })
       if (error) throw new Error(`Failed to count ${slug}'s places: ${error.message}`)
       return [slug, count ?? 0] as const
     }),

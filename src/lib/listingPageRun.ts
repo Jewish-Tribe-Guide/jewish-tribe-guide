@@ -578,7 +578,7 @@ async function readAndFileOnce(
     })
     const shul = reads.kind === 'times' && !!listing.id
     const [otherReads, otherPages] = shul ? await Promise.all([otherShulReads(watch.communityId, listing.id, watch.url), otherShulPages(watch.communityId, listing.id, watch.url)]) : [[], []]
-    const others = () => listApprovedResources(watch.communityId)
+    const others = () => listApprovedResources(watch.communityId, { withHidden: true })
     reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, otherPages, watchUrl: watch.url, waiting, memo })
   } catch (err) {
     return { ok: false, error: `${changed ? 'The page changed, and the AI' : 'The AI'} couldn’t read it (${err instanceof Error ? err.message : String(err)})` }

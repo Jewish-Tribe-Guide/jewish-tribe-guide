@@ -17,6 +17,7 @@ function chainable(result: unknown) {
     select: vi.fn(self),
     eq: vi.fn(self),
     order: vi.fn(self),
+    is: vi.fn(self),
     range: vi.fn(self),
     in: vi.fn(self),
     insert: vi.fn(self),

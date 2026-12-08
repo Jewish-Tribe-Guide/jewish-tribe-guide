@@ -131,6 +131,7 @@ export function AdminHead({
   right,
   titleAside,
   phoneOnly = false,
+  wrapTitle = false,
 }: {
   back: { label: string; href?: string; onClick?: () => void }
   title: React.ReactNode
@@ -139,6 +140,9 @@ export function AdminHead({
    *  own screen (the user, Nov 26), level with the title, not with Back. */
   titleAside?: React.ReactNode
   phoneOnly?: boolean
+  /** A long title wraps rather than cutting off (a place's name beside its
+   *  On the site switch, board S1: "long names can wrap if they need"). */
+  wrapTitle?: boolean
 }) {
   const linkClass = `inline-flex items-center justify-center w-11 h-11 shrink-0 text-primary cursor-pointer md:mr-auto md:justify-start md:w-auto md:h-auto md:min-h-11 md:-mt-3 md:text-sm md:font-semibold ${
     phoneOnly ? 'md:hidden' : ''
@@ -163,7 +167,7 @@ export function AdminHead({
       {/* Under the way back on a computer, or beside what's `right` of it
           when the way back is the phone's alone (board 1). */}
       <div className={`flex flex-1 min-w-0 items-center gap-3 ${phoneOnly ? '' : 'md:order-last md:basis-full'}`}>
-        <h1 className="flex-1 min-w-0 m-0 truncate text-lg font-bold text-slate-900 md:whitespace-normal md:text-[1.625rem]">{title}</h1>
+        <h1 className={`flex-1 min-w-0 m-0 ${wrapTitle ? '[overflow-wrap:anywhere] py-2 md:py-0' : 'truncate'} text-lg font-bold text-slate-900 md:whitespace-normal md:text-[1.625rem]`}>{title}</h1>
         {titleAside}
       </div>
       {right}
@@ -339,6 +343,17 @@ export function AdminSwitch({ checked, onChange, label }: { checked: boolean; on
     >
       <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
+  )
+}
+
+/** On the site, on a page's title line at its right: a place, a category,
+ *  a form (boards S1, S2). The switch, then its words. */
+export function AdminOnTheSite({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2.5 text-[0.9375rem] font-semibold text-slate-900">
+      <AdminSwitch checked={checked} onChange={onChange} label="On the site" />
+      <span aria-hidden="true">On the site</span>
+    </span>
   )
 }
 

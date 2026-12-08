@@ -219,7 +219,7 @@ async function readAndFile(
   email: NewsletterEmail,
   { apiKey, communityName, where }: { apiKey: string; communityName: string; where: CommunityPlace },
 ): Promise<SubmissionRow[]> {
-  const [listings, categories] = await Promise.all([listApprovedResources(community), listCategories(community)])
+  const [listings, categories] = await Promise.all([listApprovedResources(community, { withHidden: true }), listCategories(community)])
   const live = categories.filter((c) => c.active !== false)
   const byId = new Map(listings.map((l) => [l.id, l]))
   const catById = new Map(live.map((c) => [c.id, c]))

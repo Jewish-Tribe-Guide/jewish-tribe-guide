@@ -17,14 +17,15 @@ const places = [
   place({ name: 'Base Philadelphia', category: 'networking', hasAddress: false }),
   place({ name: 'Café Olé', category: 'food' }),
   place({ name: 'Old Deli', status: 'archived' }),
+  place({ name: 'Gelbstein’s', hidden: true }),
 ]
 
 describe('placeCounts', () => {
   it('counts on the site, missing an address, and archived', () => {
-    expect(placeCounts(places)).toEqual({ site: 3, past: 0, 'no-address': 1, archived: 1 })
+    expect(placeCounts(places)).toEqual({ site: 3, past: 0, 'no-address': 1, hidden: 1, archived: 1 })
   })
   it('counts within a category', () => {
-    expect(placeCounts(places, 'food')).toEqual({ site: 2, past: 0, 'no-address': 0, archived: 1 })
+    expect(placeCounts(places, 'food')).toEqual({ site: 2, past: 0, 'no-address': 0, hidden: 1, archived: 1 })
   })
 })
 
@@ -37,6 +38,15 @@ describe('filterPlaces', () => {
     expect(names(filterPlaces(places, { show: 'archived' }))).toEqual(['Old Deli'])
     expect(names(filterPlaces(places, { show: 'no-address' }))).toEqual(['Base Philadelphia'])
   })
+  // Hidden (board S3): off the site, not archived. It is in neither On the
+  // site nor No address, whatever its address.
+  it('Hidden lists the places switched off the site, and only there', () => {
+    expect(names(filterPlaces(places, { show: 'hidden' }))).toEqual(['Gelbstein’s'])
+    const noAddress = [...places, place({ name: 'Hidden, no address', hidden: true, hasAddress: false })]
+    expect(names(filterPlaces(noAddress, { show: 'no-address' }))).toEqual(['Base Philadelphia'])
+    expect(names(filterPlaces(noAddress, { show: 'hidden' }))).toEqual(['Gelbstein’s', 'Hidden, no address'])
+  })
+
   it('finds by any part of the name, ignoring case and accents, within a category', () => {
     expect(names(filterPlaces(places, { show: 'site', query: 'cafe ole' }))).toEqual(['Café Olé'])
     expect(names(filterPlaces(places, { show: 'site', category: 'networking' }))).toEqual(['Base Philadelphia'])
@@ -87,9 +97,9 @@ describe('a page of dated things in Places (board N7)', () => {
     })
   const evs = [ev('Carnival', '2026-12-13'), ev('Menorah', '2026-12-06'), ev('Today', '2026-12-05'), ev('Gone', '2026-12-01'), ev('Older', '2026-11-20'), ev('Undated', null)]
 
-  it('the Show menu is Coming up, Past, No address, Archived', () => {
-    expect(placeShows(dated).map((s) => s.label)).toEqual(['Coming up', 'Past', 'No address', 'Archived'])
-    expect(placeShows(null).map((s) => s.label)).toEqual(['On the site', 'No address', 'Archived'])
+  it('the Show menu is Coming up, Past, No address, Hidden, Archived', () => {
+    expect(placeShows(dated).map((s) => s.label)).toEqual(['Coming up', 'Past', 'No address', 'Hidden', 'Archived'])
+    expect(placeShows(null).map((s) => s.label)).toEqual(['On the site', 'No address', 'Hidden', 'Archived'])
   })
 
   it('Coming up is soonest first, today’s included, the undated last; Past is latest first', () => {

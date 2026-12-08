@@ -360,6 +360,13 @@ export default function PlacesList({ token }: { token: string }) {
       </>
     )
   }
+  // A hidden place's pill takes the category's spot at the right, and the
+  // category goes under the name (board S4).
+  const hiddenLine = (p: AdminPlace) => {
+    const line = lineOf(p)
+    const cat = categoriesById.get(p.category)?.label
+    return cat && line ? <>{cat} · {line}</> : (cat ?? line)
+  }
   const labelOf = (p: AdminPlace) => {
     const street = shared.has(nameKey(p.name)) && p.hasAddress ? streetOf(p.listing.address) : ''
     return street ? `Open ${p.name}, ${street}` : `Open ${p.name}`
@@ -448,8 +455,8 @@ export default function PlacesList({ token }: { token: string }) {
               onClick={() => openPlace(p.id)}
               label={labelOf(p)}
               name={p.name}
-              line={lineOf(p)}
-              aside={categoriesById.get(p.category)?.label}
+              line={p.hidden ? hiddenLine(p) : lineOf(p)}
+              aside={p.hidden ? <HiddenPill /> : categoriesById.get(p.category)?.label}
             />
           ))}
           <div className="flex items-center gap-3 px-4 py-3 text-[0.84375rem] text-slate-600">
@@ -466,4 +473,8 @@ export default function PlacesList({ token }: { token: string }) {
       )}
     </div>
   )
+}
+
+function HiddenPill() {
+  return <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Hidden</span>
 }
