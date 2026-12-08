@@ -1373,6 +1373,18 @@ old number can still be looked up. When an item is done, move it to
   migration
   [`20240101000136_event_page_link.sql`](../supabase/migrations/20240101000136_event_page_link.sql),
   **on dev and live (Dec 8; the owner ran it on live).**
+- **A calendar page of words is read by the AI** (the user, Dec 8, "no
+  let's do ai"). A source with no feed and no event data in its page
+  (the Weitzman's calendar, Mekor's events) is drawn in a browser and
+  its words read by the AI, only when they change; the AI copies each
+  event's name and day as written and our code works out the date
+  (`eventsPageReader.ts`). Nothing read this way is filed as gone.
+  BUILT Dec 8 on `claude/newsletter-senders`. Read-only probes: the
+  Weitzman 5 events to come, Mekor 1. Mikveh Israel's events address
+  now goes to its museum page and B'nai Abraham lists no dated events,
+  so neither has anything to read. The four readable sources (Society
+  Hill, Kol Tzedek, Rodeph Shalom, South Philly Shtiebel) and the
+  Weitzman aren't sources on dev yet.
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
