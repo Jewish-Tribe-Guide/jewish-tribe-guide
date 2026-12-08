@@ -2,7 +2,7 @@ import type { EnrichedSubmission } from '@/types'
 import type { CategoryConfig } from './categories'
 import { readEventFiled, whatMoved, type EventFiled } from './eventsWatch'
 import { submissionSource } from './submissionSource'
-import { readWhen, whenDayText, whenFieldOf } from './whenField'
+import { eventLinkFieldOf, readWhen, sameWhen, whenDayText, whenFieldOf } from './whenField'
 
 // How To do says what the events watch filed (boards V3b–V3d, V5, V6,
 // Dec 6): a new event, one that may already be listed, one whose time
@@ -35,11 +35,32 @@ const rowDay = (date: string) => whenDayText(date).replace(',', '')
 /** "their calendar", from "BZBI’s calendar". */
 const theirs = (from: string) => from.replace(/^.*[’']s /, 'their ')
 
-/** "a time" or "a day" that moved, from the listing as it is. */
-function moved(s: EnrichedSubmission, category: CategoryConfig | undefined, event: EventFiled): 'time' | 'day' {
+/** "a time" or "a day" that moved, from the listing as it is, or "event
+ *  page" when only its own page is new or another (E1). */
+function moved(s: EnrichedSubmission, category: CategoryConfig | undefined, event: EventFiled): 'time' | 'day' | 'event page' {
   const key = category && whenFieldOf(category)
   const before = key ? readWhen(s.current?.details?.[key]) : null
+  const linkKey = category && eventLinkFieldOf(category)
+  if (event.link && linkKey && (!before || sameWhen(before, event.when)) && s.current?.details?.[linkKey] !== event.link) return 'event page'
   return before ? whatMoved(before, event.when) : 'time'
+}
+
+/** An address as a line says it: no "https://www.", cut short. */
+export function shortLink(url: string, max = 40): string {
+  const bare = url.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
+  return bare.length > max ? `${bare.slice(0, max - 1)}…` : bare
+}
+
+/** "Event page goes to bzbi.org/event/…" on a new event the watch filed
+ *  with its own page (board E2). */
+export function eventPageLine(s: EnrichedSubmission, category: CategoryConfig | undefined): string | null {
+  const event = eventOf(s)
+  const key = category && eventLinkFieldOf(category)
+  if (!event || s.operation !== 'create' || !key) return null
+  const link = ((s.payload as Record<string, unknown>)?.details as Record<string, unknown> | undefined)?.[key]
+  if (typeof link !== 'string' || !link) return null
+  const label = category.detailFields.find((f) => f.key === key)?.label ?? 'Event page'
+  return `${label} goes to ${shortLink(link)}`
 }
 
 /** A To do row's line, and which filter it's under (V3b): "New event · Wed

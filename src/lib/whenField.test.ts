@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { byWhen, comingUp, dayHeading, readHost, readWhen, sameHost, sameWhen, whenText } from './whenField'
+import { byWhen, comingUp, dayHeading, eventLinkFieldOf, readHost, readWhen, sameHost, sameWhen, whenText } from './whenField'
 import { fmt } from './submissionDiff'
 import { listingSearchText } from './searchListing'
 import { makeCategory } from '@/test/providerFixtures'
@@ -112,4 +112,11 @@ describe('the editor, the diff and a submission read them', () => {
     prepareSubmission(payload, events, { operation: 'create' })
     expect(payload.details).toMatchObject({ when: { date: '2026-12-09', start: '19:30' }, host: null })
   })
+})
+
+it('eventLinkFieldOf: the page’s one link field, none with none or two (E1)', () => {
+  const f = (...types: string[]) => ({ detailFields: types.map((type, i) => ({ key: `k${i}`, type })) })
+  expect(eventLinkFieldOf(f('when', 'url'))).toBe('k1')
+  expect(eventLinkFieldOf(f('when', 'host'))).toBeNull()
+  expect(eventLinkFieldOf(f('url', 'when', 'url'))).toBeNull()
 })

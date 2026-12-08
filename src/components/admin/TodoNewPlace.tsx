@@ -11,7 +11,7 @@ import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
 import { useSayWhy } from './useSayWhy'
 import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
-import { alreadyListedLine, alreadyListedOf, alsoWaitingOf, eventSubline } from '@/lib/eventsTodo'
+import { alreadyListedLine, alreadyListedOf, alsoWaitingOf, eventPageLine, eventSubline } from '@/lib/eventsTodo'
 
 // A new place on To do (board L3NewPlace): the listing as it would go in,
 // in the site's own editor, a row for each thing it has and "Not on the
@@ -114,6 +114,7 @@ export default function TodoNewPlace({
   const waiting = listed ? null : alsoWaitingOf(s)
   const alreadyListed = listed ?? waiting
   const [different, setDifferent] = useState(false)
+  const pageLine = eventPageLine(s, category)
 
   return (
     <PlaceFrame
@@ -171,6 +172,11 @@ export default function TodoNewPlace({
           onSaved: () => onUpdated(s.id),
         }}
       />
+      {pageLine && !inStep && (
+        <p className="m-0 text-[0.9375rem] text-slate-600" data-testid="event-page-line">
+          {pageLine}
+        </p>
+      )}
     </PlaceFrame>
   )
 }

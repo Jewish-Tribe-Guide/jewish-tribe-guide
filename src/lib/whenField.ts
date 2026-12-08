@@ -113,6 +113,14 @@ type Fields = { detailFields: { key: string; type: string }[] }
  *  things, listed by day. */
 export const whenFieldOf = (category: Fields): string | null => category.detailFields.find((f) => f.type === 'when')?.key ?? null
 
+/** The page's one link field, which an event's own page goes in (board E1,
+ *  Dec 8). None when it has no link field, or two: which one the event's
+ *  page belongs in can't be told, so nothing is filled. */
+export function eventLinkFieldOf(category: Fields): string | null {
+  const links = category.detailFields.filter((f) => f.type === 'url')
+  return links.length === 1 ? links[0].key : null
+}
+
 /** Its Hosted by fields' keys. */
 export const hostFieldsOf = (category: Fields): string[] => category.detailFields.filter((f) => f.type === 'host').map((f) => f.key)
 

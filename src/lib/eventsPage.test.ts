@@ -5,11 +5,12 @@ import { EVENTS_PAGE, hasEventsPage } from './eventsPage'
 import { isPageIcon } from './pageIcon'
 
 const MIGRATION = readFileSync(join(process.cwd(), 'supabase/migrations/20240101000133_events_page.sql'), 'utf8')
+const LINK_MIGRATION = readFileSync(join(process.cwd(), 'supabase/migrations/20240101000136_event_page_link.sql'), 'utf8')
 
 describe('the Events page every community has', () => {
-  it('starts hidden, with a When and a Hosted by, and a line icon', () => {
+  it('starts hidden, with a When, a Hosted by and an Event page, and a line icon', () => {
     expect(EVENTS_PAGE.active).toBe(false)
-    expect(EVENTS_PAGE.fields.map((f) => f.type)).toEqual(['when', 'host', 'textarea'])
+    expect(EVENTS_PAGE.fields.map((f) => f.type)).toEqual(['when', 'host', 'textarea', 'url'])
     expect(isPageIcon(EVENTS_PAGE.icon)).toBe(true)
   })
 
@@ -17,7 +18,8 @@ describe('the Events page every community has', () => {
   // the two must make the same page.
   it('is the page the migration makes for existing communities', () => {
     const fields = JSON.parse(/'(\[[\s\S]*?\])'::jsonb/.exec(MIGRATION)![1])
-    expect(fields).toEqual(EVENTS_PAGE.fields)
+    const link = JSON.parse(/'(\[[\s\S]*?\])'::jsonb/.exec(LINK_MIGRATION)![1])
+    expect([...fields, ...link]).toEqual(EVENTS_PAGE.fields)
     const caps = JSON.parse(/'(\{[^']*\})'::jsonb/.exec(MIGRATION)![1])
     expect(caps).toEqual(EVENTS_PAGE.capabilities)
     expect(MIGRATION).toContain(`'${EVENTS_PAGE.id}', c.slug, '${EVENTS_PAGE.label}', '${EVENTS_PAGE.pluralLabel}', '${EVENTS_PAGE.icon}'`)

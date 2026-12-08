@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EnrichedSubmission } from '@/types'
 import type { CategoryConfig } from './categories'
-import { alreadyListedOf, alsoWaitingOf, eventSubline, eventThing } from './eventsTodo'
+import { alreadyListedOf, alsoWaitingOf, eventPageLine, eventSubline, eventThing, shortLink } from './eventsTodo'
 import { todoPlaces } from './todoPlaces'
 
 // How To do says what the events watch filed (boards V3b–V3d, V5, V6).
@@ -44,6 +44,26 @@ describe('the events watch on To do', () => {
     expect(eventThing(filed('update', {}, { when: { date: '2026-12-09', start: '19:00' } }), events)?.label).toBe('Its time has a change')
     expect(eventThing(filed('update', {}, { when: { date: '2026-12-10', start: '18:00' } }), events)?.label).toBe('Its day has a change')
     expect(eventSubline(filed('update', {}, { when: { date: '2026-12-09', start: '19:00' } }), events)).toBe('Its time has a change · from their calendar, Dec 6')
+  })
+
+  it('one whose own page is new or another says its event page has a change (E1)', () => {
+    const linked = { ...events, detailFields: [...events.detailFields, { key: 'link', type: 'url', label: 'Event page' }] } as unknown as CategoryConfig
+    const page = 'https://bzbi.org/event/chanukah-party/'
+    const s = filed('update', { event: { source: 'https://bzbi.org/events', title: 'Chanukah party', when, link: page } }, { when })
+    expect(eventThing(s, linked)?.label).toBe('Its event page has a change')
+    expect(eventSubline(s, linked)).toBe('Its event page has a change · from their calendar, Dec 6')
+    // A moved one that also carries its page still says what moved.
+    const movedToo = filed('update', { event: { source: 'https://bzbi.org/events', title: 'Chanukah party', when, link: page } }, { when: { date: '2026-12-09', start: '19:00' } })
+    expect(eventThing(movedToo, linked)?.label).toBe('Its time has a change')
+  })
+
+  it('a new event with its own page says where Event page goes (E2)', () => {
+    const linked = { ...events, detailFields: [...events.detailFields, { key: 'link', type: 'url', label: 'Event page' }] } as unknown as CategoryConfig
+    const s = filed('create', { details: { when, link: 'https://www.bzbi.org/event/pajamukkah-hanukkah-party-and-dinner/' } })
+    expect(eventPageLine(s, linked)).toBe('Event page goes to bzbi.org/event/pajamukkah-hanukkah-part…')
+    expect(eventPageLine(filed('create'), linked)).toBeNull()
+    expect(eventPageLine(s, events)).toBeNull()
+    expect(shortLink('https://bzbi.org/e/')).toBe('bzbi.org/e')
   })
 
   it('a gone one is no longer on their calendar', () => {

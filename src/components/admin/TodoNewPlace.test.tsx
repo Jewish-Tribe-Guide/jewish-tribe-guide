@@ -67,3 +67,14 @@ describe('a new event that may be a duplicate', () => {
     expect(screen.queryByTestId('already-listed')).toBeNull()
   })
 })
+
+describe('a new event with its own page (E2)', () => {
+  it('says where Event page goes', () => {
+    show(filed({ details: { when, link: 'https://bzbi.org/event/chanukah-party/' } }))
+    expect(screen.getByTestId('event-page-line').textContent).toBe('Event page goes to bzbi.org/event/chanukah-party')
+  })
+  it('says nothing when the calendar gave none', () => {
+    show(filed({}))
+    expect(screen.queryByTestId('event-page-line')).toBeNull()
+  })
+})

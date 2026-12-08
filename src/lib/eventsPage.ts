@@ -9,7 +9,8 @@ import type { CategoryCapabilities, CategoryField } from './categories'
 // rename, change or hide.
 //
 // New communities get it from addMissingSiteScreens; existing ones from
-// migration 20240101000133_events_page.sql, which writes these same fields
+// migration 20240101000133_events_page.sql and the Event page field from
+// 20240101000136_event_page_link.sql, which write these same fields
 // (eventsPage.test.ts checks they agree).
 
 export const EVENTS_PAGE_ID = 'events'
@@ -18,6 +19,8 @@ export const EVENTS_PAGE_FIELDS: CategoryField[] = [
   { key: 'when', type: 'when', label: 'When', renderAs: 'row', required: true, filterable: false, showInHeader: true },
   { key: 'host', type: 'host', label: 'Hosted by', renderAs: 'row', filterable: false },
   { key: 'd', type: 'textarea', label: 'About', renderAs: 'row', filterable: false },
+  // Its own page, filled by the events watch (E1, migration 136).
+  { key: 'link', type: 'url', label: 'Event page', renderAs: 'row', filterable: false },
 ]
 
 export const EVENTS_PAGE_CAPABILITIES: Partial<CategoryCapabilities> = {
