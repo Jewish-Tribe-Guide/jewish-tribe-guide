@@ -1449,7 +1449,12 @@ old number can still be looked up. When an item is done, move it to
   and iMessage screenshots at real size. Every size matches; the boards
   drew a 47pt status bar, so every take sits 7pt high (fixed on that board;
   a build uses the phone's own). WhatsApp has a filled colour button (its
-  green +), as B does. Waiting on the user. Not built.
+  green +), as B does. DECIDED Dec 11: B (Tell us a blue circle in the
+  header), and the name stays on the left beside the logo, not centred
+  (Claude: a centred title has about 154pt beside the buttons, just the
+  name's width, and WhatsApp puts a picture and name on the left too).
+  Still open: the logo, bare (take 7) or in a circle (take 5); bare needs
+  a see-through upload. Not built until the user OKs the build.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
