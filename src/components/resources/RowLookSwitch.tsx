@@ -6,12 +6,14 @@ import type { RowLook } from './GenericListingCard'
 // ── Cards or a flat list ────────────────────────────────────────────────────
 // A category page's rows are one flat list: search, buttons, then the
 // listings read as one thing rather than a stack of separate cards (the
-// user, Dec 5: "calmer and simpler"). The live site has only the list;
-// previews and local dev keep this switch, so cards can still be tried.
-// There it starts on Cards (the user, Dec 11: "can we default to have
-// card view instead of list?"); choosing List is what's remembered.
+// user, Dec 5: "calmer and simpler"). Cards came back on Dec 11 (the
+// user: "can we default to have card view instead of list?"), and the
+// live site shows Cards since this branch went live (the user, Dec 11:
+// "can we now do cards for prod?"). Previews and local dev keep this
+// switch, starting on Cards, so the list can still be tried; choosing
+// List is what's remembered.
 
-/** The live site never shows the switch, and so always has the list. */
+/** The live site never shows the switch, and so always has Cards. */
 export const ROW_LOOK_SWITCH = process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production'
 
 const KEY = 'jpc:row-look'
@@ -22,7 +24,7 @@ const parseLook = (raw: string | null): RowLook => (raw === 'list' ? 'list' : 'c
  *  same on every category page. */
 export function useRowLook(): [RowLook, (look: RowLook) => void] {
   const [look, store] = useSharedPreference(KEY, parseLook)
-  return [ROW_LOOK_SWITCH ? look : 'list', (value) => store(value === 'list' ? 'list' : null)]
+  return [ROW_LOOK_SWITCH ? look : 'cards', (value) => store(value === 'list' ? 'list' : null)]
 }
 
 export default function RowLookSwitch({ look, onChange }: { look: RowLook; onChange: (look: RowLook) => void }) {
@@ -43,7 +45,7 @@ export default function RowLookSwitch({ look, onChange }: { look: RowLook; onCha
     <div
       role="group"
       aria-label="Row look, preview only"
-      title="Preview only: the live site shows the list"
+      title="Preview only: the live site shows Cards"
       className="fixed left-4 bottom-[calc(var(--tab-bar-top)+1.5rem)] desktop:bottom-7 z-40 flex items-center gap-0.5 rounded-full bg-slate-800/90 p-1 shadow-lg"
     >
       {option('cards', 'Cards')}
