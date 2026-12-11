@@ -1413,7 +1413,12 @@ old number can still be looked up. When an item is done, move it to
   (and `.png`): the header opens tall with the name large on its own line
   and Set location beside the logo, and shrinks to 48px with the pin alone
   once scrolled; the bottom bar floats, rounded and set in, with 28px icons
-  and a tinted pill on the current tab. Waiting on the user. Not built.
+  and a tinted pill on the current tab. Take 2 the same day, after the
+  user ("I don't want philly jewish guide to get its own line"; the
+  location button "as big as the icon on the left"):
+  `docs/boards/phone-layout-2.html` keeps the name beside the logo and
+  doesn't shrink on scroll; the logo, the back button and Set location
+  are all 40px, the header 60px. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
