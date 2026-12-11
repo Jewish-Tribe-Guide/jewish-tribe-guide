@@ -4,7 +4,8 @@ import { addButton, largestCategory, ready, settled } from './helpers'
 // ─────────────────────────────────────────────────────────────────────────────
 // Tell us sits in the site header, on a phone (a 44pt blue circle beside
 // Set location's pin, board phone-layout-7, Dec 11) as on a computer (D1b,
-// Nov 27). A phone's floated at the bottom right until then, over half a
+// Nov 27). It is at the edge, the pin inside it (the user, Dec 11: "let's
+// swap tell us and location"), as WhatsApp keeps its filled +. A phone's floated at the bottom right until then, over half a
 // tile in the home's right-hand column, so a tap there opened Tell us
 // instead of the tile (the user, Nov 24). It floats now only over an open
 // listing's sheet, which covers the header (tell-us.spec.ts).
@@ -38,7 +39,7 @@ async function checkPhone(page: Page, path: string) {
   expect(box.y, 'in the header').toBeLessThan(header.y + header.height)
   const pin = (await page.getByRole('banner').getByRole('button', { name: /location|Live/i }).boundingBox())!
   expect(Math.round(pin.width), 'beside Set location, the same size').toBe(44)
-  expect(Math.round(pin.x - (box.x + box.width)), '12 apart').toBe(12)
+  expect(Math.round(box.x - (pin.x + pin.width)), 'Tell us at the edge, 12 right of the pin').toBe(12)
 
   // Nothing floats over the page while it scrolls.
   await wheel(page, 300)
