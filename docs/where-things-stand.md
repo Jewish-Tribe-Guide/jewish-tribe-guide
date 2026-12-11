@@ -1566,6 +1566,16 @@ old number can still be looked up. When an item is done, move it to
   Maps does; the keyboard's report only trims the bottom under it.
   Checked in a browser with a stand-in keyboard; not yet on a real
   iPhone (the simulator needs Xcode's first-launch setup).
+  TAKEN BACK Dec 11, both steps (the user: "still janky", then "can you
+  do an analysis and see what's best practice?… I trust you"). A web page
+  can't move with an iPhone's keyboard: Safari tells it only once the
+  keyboard is up, and pans the page itself meanwhile, so anything the
+  page does lands late or on top of Safari's own move. The location box,
+  the one this was for, drops from the top again, so the sheets are back
+  to what live has: Safari slides the page up with the keyboard, one
+  smooth system move. If one sheet's Send ends up under the keyboard,
+  fix that sheet's layout (its field and Send near the top), not the
+  sheet's motion.
 - **The Map's location arrow** (the user, Dec 11: "looks a bit different.
   smaller maybe"). BUILT Dec 11: 24px and full blue like the eruv button,
   an outline until a location is set, filled once set (was 20px at 40%).
