@@ -1547,6 +1547,11 @@ old number can still be looked up. When an item is done, move it to
   the board's handle, since it doesn't drag), suggestions listed inside it;
   the Map's pin opens the same sheet. A computer keeps the box, and the tap
   that closes it is swallowed, so the bug is fixed there too.
+  TAKEN BACK Dec 11 (the user: "still janky. Can we just put it back to
+  how it was before where it came from up top?"): a phone gets the box
+  from the top again, across the screen under the header (the pin is no
+  longer at the header's edge, so a box hung from it ran off the left);
+  its closing tap is swallowed as a computer's is.
 - **A phone sheet above the iPhone keyboard** (the user, Dec 11: "the
   location that comes from the bottom gets covered by the keyboard on
   iphone"; "Yes, fix the sheet"). An iPhone's keyboard covers the page

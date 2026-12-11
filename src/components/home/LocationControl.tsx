@@ -10,7 +10,6 @@ import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { useIsMobile } from '@/lib/useIsMobile'
-import MobileSheet from '@/components/resources/MobileSheet'
 
 export type LocationControls = {
   address: string
@@ -62,13 +61,12 @@ export default function LocationControl({ controls }: Props) {
   // still works while the page behind it is locked — its own content can be
   // scrolled and the address field used as normal.
   const popoverRef = useRef<HTMLDivElement>(null)
-  // A phone gets a sheet from the bottom, like Filters (board
-  // location-sheet, Dec 11: "go ahead, build all three"). Typing is the
-  // hard part: on an iPhone the sheet stands on the keyboard's top edge
-  // (MobileSheet's useVisibleArea), so the field stays in sight; its
-  // dimmed backdrop also swallows the tap that closes it. MobileSheet
-  // locks the page and closes on a backdrop tap itself, so the scroll lock
-  // and outside-tap handler below are for a computer's box only.
+  // A phone gets the same box from the top as a computer. A sheet from
+  // the bottom was tried (board location-sheet) and taken back (the user,
+  // Dec 11: "still janky… put it back to how it was before where it came
+  // from up top"): an iPhone's keyboard came up over it. Across the
+  // screen, under the header: the pin isn't at the header's edge (Tell us
+  // is), so a box hanging from it ran off the left.
   const mobile = useIsMobile()
 
   // The popover is anchored (absolute/fixed), not part of normal page flow,
@@ -76,7 +74,7 @@ export default function LocationControl({ controls }: Props) {
   // it's open — it would drift out from under an address the visitor is
   // mid-type into. Locked for as long as it's open, on every screen this
   // renders on, not just the collapsed map case.
-  useScrollLock(open && !mobile, popoverRef)
+  useScrollLock(open, popoverRef)
 
   // Close when tapping/clicking anywhere outside the popover. Listens during
   // the CAPTURE phase, not bubble — the Google Map (mobile's Map tab) runs its
@@ -103,7 +101,7 @@ export default function LocationControl({ controls }: Props) {
   // listing to close the box also opened the listing). Its click is
   // swallowed; one that never comes (a drag) frees the next click.
   useEffect(() => {
-    if (!open || mobile) return
+    if (!open) return
     function onDown(e: PointerEvent) {
       const target = e.target as Node
       if (ref.current?.contains(target)) return
@@ -123,7 +121,7 @@ export default function LocationControl({ controls }: Props) {
     }
     document.addEventListener('pointerdown', onDown, true)
     return () => document.removeEventListener('pointerdown', onDown, true)
-  }, [open, mapAnchor, mobile])
+  }, [open, mapAnchor])
 
   // Allow any component (e.g. DistanceNote) to open the picker without prop drilling.
   useEffect(() => {
@@ -228,15 +226,11 @@ export default function LocationControl({ controls }: Props) {
 
   // Shared between both popover placements below (normal vs. collapsed) —
   // same content either way, only the wrapping div's position differs.
-  // A phone's sheet asks the question in its heading, so its body drops
-  // the line (board location-sheet).
-  const body = (question: boolean) => (
+  const popoverBody = (
     <>
-      {question && (
-        <p className="mb-3 text-sm font-semibold text-slate-900">
-          Where should distances be measured from?
-        </p>
-      )}
+      <p className="mb-3 text-sm font-semibold text-slate-900">
+        Where should distances be measured from?
+      </p>
 
       {controls.tracking ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
@@ -304,9 +298,6 @@ export default function LocationControl({ controls }: Props) {
             ariaLabel="Your address"
             preferPlaceName
             selectOnFocus
-            // In a phone's sheet the suggestions are rows of it, so it
-            // grows to fit them; a dropdown spilled off its bottom edge.
-            inlineSuggestions={!question}
           />
         </>
       )}
@@ -334,11 +325,7 @@ export default function LocationControl({ controls }: Props) {
         <span className="hidden truncate desktop:block">{label}</span>
       </LocationPinButton>
 
-      {mobile ? (
-        <MobileSheet isOpen={open} onClose={() => setOpen(false)} title="Measure distances from">
-          <div className="pb-2">{body(false)}</div>
-        </MobileSheet>
-      ) : open && (
+      {open && (
         // Two different anchors, not one shared position tweaked by a class:
         // the normal case is `absolute`, hanging off the trigger pill inside
         // this component's own `relative` wrapper, which is the right anchor
@@ -355,7 +342,7 @@ export default function LocationControl({ controls }: Props) {
         // a plain centered-under-the-header-strip position if this ever
         // opens collapsed without an anchor (there's currently no such path,
         // but nothing should render off-screen if one appears later).
-        collapsed ? (
+        collapsed || mobile ? (
           // Portal straight to `document.body`, not just a `fixed` div left
           // in place — the map behind it (ResourceMapView's own fullscreen
           // wrapper) runs Google's own heavy internal compositing, and
@@ -372,11 +359,15 @@ export default function LocationControl({ controls }: Props) {
           // for `visibility` to inherit from in the first place.
           createPortal(
             <div
-              ref={popoverRef}
+              ref={(el) => {
+                popoverRef.current = el
+                // A phone's header: just under its row, measured as it opens.
+                if (el && !collapsed) el.style.top = `${(ref.current?.getBoundingClientRect().bottom ?? 56) + 8}px`
+              }}
               className="animate-[menuIn_140ms_ease-out] fixed inset-x-3 z-50 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
-              style={{ top: (mapAnchor?.getBoundingClientRect().bottom ?? 64) + 8, transformOrigin: 'top center' }}
+              style={collapsed ? { top: (mapAnchor?.getBoundingClientRect().bottom ?? 64) + 8, transformOrigin: 'top center' } : { transformOrigin: 'top right' }}
             >
-              {body(true)}
+              {popoverBody}
             </div>,
             document.body,
           )
@@ -386,7 +377,7 @@ export default function LocationControl({ controls }: Props) {
             style={{ transformOrigin: 'top right' }}
             className="animate-[menuIn_140ms_ease-out] visible absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-80 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
           >
-            {body(true)}
+            {popoverBody}
           </div>
         )
       )}

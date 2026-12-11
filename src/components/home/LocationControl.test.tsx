@@ -207,10 +207,11 @@ describe('LocationControl — the tap that closes it', () => {
   })
 })
 
-// Board location-sheet (Dec 11, "go ahead, build all three"): on a phone
-// the box is a sheet from the bottom, like Filters, its heading asking the
-// question; its dimmed backdrop takes the closing tap.
-describe('LocationControl — a sheet on a phone', () => {
+// A sheet from the bottom was tried on a phone and taken back (the user,
+// Dec 11: "still janky… put it back to how it was before where it came
+// from up top"): a phone gets the box from the top, like a computer, and
+// its closing tap doesn't reach what's under it either.
+describe('LocationControl — on a phone, the box from the top', () => {
   const desktopMatchMedia = window.matchMedia
   afterEach(() => { window.matchMedia = desktopMatchMedia })
   function asPhone() {
@@ -221,35 +222,40 @@ describe('LocationControl — a sheet on a phone', () => {
     })) as typeof window.matchMedia
   }
 
-  it('opens a sheet headed "Measure distances from", without the question line', async () => {
+  it('opens the box with its question, not a sheet', async () => {
     asPhone()
     const user = userEvent.setup()
     renderControl(controls())
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    const sheet = screen.getByRole('dialog', { name: 'Measure distances from' })
-    expect(sheet).toHaveTextContent('Share my live location')
-    expect(sheet.querySelector('input[aria-label="Your address"]')).not.toBeNull()
-    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Your address' })).toBeInTheDocument()
   })
 
-  it('the Map’s pin button opens the same sheet', () => {
+  it('spans the screen under the header, not hung from the pin', async () => {
     asPhone()
+    const user = userEvent.setup()
+    const { container } = renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const box = screen.getByText('Where should distances be measured from?').parentElement!
+    expect(container.contains(box)).toBe(false)
+    expect(box.className.split(' ')).toEqual(expect.arrayContaining(['fixed', 'inset-x-3']))
+    expect(box.style.top).toMatch(/px$/)
+  })
+
+  it('the tap that closes it does not reach what was under it', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    const behind = vi.fn()
     render(
       <HeaderCollapseProvider>
-        <Collapser />
         <LocationControl controls={controls()} />
+        <button type="button" onClick={behind}>A listing</button>
       </HeaderCollapseProvider>,
     )
-    act(() => { document.dispatchEvent(new CustomEvent('jpc:toggle-location', { detail: {} })) })
-    expect(screen.getByRole('dialog', { name: 'Measure distances from' })).toBeInTheDocument()
-  })
-
-  it('a tap in the sheet’s address box keeps it open', async () => {
-    asPhone()
-    const user = userEvent.setup()
-    renderControl(controls())
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    await user.click(screen.getByRole('textbox', { name: 'Your address' }))
-    expect(screen.getByRole('dialog', { name: 'Measure distances from' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'A listing' }))
+    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
+    expect(behind).not.toHaveBeenCalled()
   })
 })
