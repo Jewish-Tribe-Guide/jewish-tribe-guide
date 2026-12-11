@@ -42,7 +42,6 @@ export default function DirectoryList({
   byPopular,
   liveCount,
   rowLook,
-  candlesAt,
   reopenItemId,
   foundOn,
   onRowExpanded,
@@ -72,7 +71,6 @@ export default function DirectoryList({
   byPopular: boolean
   liveCount: (item: DirectoryResource) => number
   rowLook: CardProps['look']
-  candlesAt: CardProps['candlesAt']
   reopenItemId: string | null | undefined
   foundOn: (item: DirectoryResource) => CardProps['found']
   onRowExpanded: (item: DirectoryResource, expanded: boolean) => void
@@ -148,7 +146,6 @@ export default function DirectoryList({
               flagUnconfirmed={flagUnconfirmed}
               likes={upvotes && byPopular ? liveCount(item) : undefined}
               look={rowLook}
-              candlesAt={candlesAt}
               upvotes={upvotes}
               count={liveCount(item)}
               defaultExpanded={item.id === reopenItemId}

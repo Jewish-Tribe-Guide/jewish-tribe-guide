@@ -125,9 +125,6 @@ type Props = {
   /** Whether this category's rows say "Not confirmed by anyone yet" — see
    *  listingRowNote. */
   flagUnconfirmed?: boolean
-  /** Tonight's candle lighting, on a Friday or erev Yom Tov — see
-   *  listingRowFacts. */
-  candlesAt?: number | null
   /** Likes to show beside the name, when the list is sorted by them: the
    *  order then needs its reason. Unset when sorted any other way, where a
    *  column of counts says nothing. */
@@ -160,7 +157,6 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   badgeOrder = null,
   flagUnconfirmed = false,
   likes,
-  candlesAt = null,
   look = 'cards',
   inColumn = false,
 }, ref) {
@@ -224,7 +220,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // many items. See lib/listingRow.ts. No davening line on a shul's row
   // (the user, Oct 15): shuls list like everything else, and the times are
   // the Minyanim view's and the opened listing's.
-  const allFacts = listingRowFacts(item, category, now, { omitKey, candlesAt, badgeOrder })
+  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder })
   const facts = allFacts.filter((f) => !f.ownLine)
   // A restaurant's dishes, on their own line; not beside what a search
   // matched here, which names the dish asked for.

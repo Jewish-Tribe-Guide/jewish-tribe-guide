@@ -59,17 +59,13 @@ describe('listingRowFacts', () => {
     expect(soon).toEqual([{ text: 'Closes soon · 2:45 PM', tone: 'caution' }])
   })
 
-  it('says a place shuts before candles on a Friday, in the caution colour', () => {
+  // The user, Dec 11: no "before candles" on a Friday; every place shuts
+  // before them, and amber made a normal Friday look like a warning.
+  it('says a Friday closing time as any day’s, in green', () => {
     const category = makeCategory({ detailFields: [hours] })
-    const candles = 18 * 60 + 10
-    const at = (close: string) => listingRowFacts(makeListing({ hours: openFriday('09:00', close) }), category, FRIDAY_2PM, { candlesAt: candles })
-    expect(at('16:00')).toEqual([{ text: 'Until 4 PM, before candles', tone: 'caution' }])
-    // After candles: an ordinary afternoon.
-    expect(at('22:00')).toEqual([{ text: 'Open until 10 PM', tone: 'open' }])
-    // Within the hour, closing soon says more.
+    const at = (close: string) => listingRowFacts(makeListing({ hours: openFriday('09:00', close) }), category, FRIDAY_2PM)
+    expect(at('16:00')).toEqual([{ text: 'Open until 4 PM', tone: 'open' }])
     expect(texts(at('14:45'))).toEqual(['Closes soon · 2:45 PM'])
-    // Any other day there's no candle time to go by.
-    expect(texts(listingRowFacts(makeListing({ hours: openFriday('09:00', '16:00') }), category, FRIDAY_2PM))).toEqual(['Open until 4 PM'])
   })
 
   it('says just "Open" for a place open till midnight, not "until 11:59 PM"', () => {

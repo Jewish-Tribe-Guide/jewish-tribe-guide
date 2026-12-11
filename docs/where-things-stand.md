@@ -1542,6 +1542,10 @@ old number can still be looked up. When an item is done, move it to
   The tab bar's blue pill covers the icon and its word together, as
   WhatsApp's does, each pill its tab's width (was the icon alone; the
   user: "Yes, build it", Dec 11). The admin's bar matches. BUILT Dec 11.
+  A Friday's closing time reads "Open until 4 PM" in green, as any day's;
+  "Until 4 PM, before candles" in amber is gone (the user: "Yes, drop
+  it", Dec 11). Closes soon stays. Category pages no longer fetch candle
+  lighting for it. BUILT Dec 11.
   Home's big title is still drawn only, and matters less with the name
   at 20. Not run: `e2e/mobile.spec.ts`'s updated distance test (the dev
   server held port 3000).

@@ -1648,18 +1648,13 @@ describe('GenericDirectory — what the rows are told', () => {
     })
   })
 
-  // For "Until 4 PM, before candles" (see listingRowFacts): only where the
-  // category keeps hours, so a page of WhatsApp groups fetches nothing.
-  it('asks for tonight’s candle lighting only where the category keeps hours', () => {
-    zmanimMock.mockClear()
-    const { unmount } = renderWithProviders(<GenericDirectory category={makeCategory({ detailFields: [] })} items={[makeListing()]} {...handlers} />)
-    expect(zmanimMock.mock.calls.every(([coords]) => coords === null)).toBe(true)
-    unmount()
-
+  // It asked for it only to say "Until 4 PM, before candles", which the
+  // user dropped (Dec 11): a list of places with hours fetches nothing.
+  it('asks for no candle lighting, even where the category keeps hours', () => {
     zmanimMock.mockClear()
     const food = makeCategory({ detailFields: [{ key: 'hours', label: 'Hours', type: 'hours', filterable: true }] })
     renderWithProviders(<GenericDirectory category={food} items={[makeListing()]} {...handlers} />)
-    expect(zmanimMock.mock.calls.some(([coords]) => coords && typeof coords === 'object' && 'lat' in coords)).toBe(true)
+    expect(zmanimMock.mock.calls.every(([coords]) => coords === null)).toBe(true)
   })
 
   it('lets rows say "not confirmed" only where most of the list is vouched for', () => {

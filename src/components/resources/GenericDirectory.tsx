@@ -15,8 +15,7 @@ import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
 import ListHeading, { ClosedGroupLine, GroupHeading } from './ListHeading'
 import { groupListings, parseGroupBy } from '@/lib/listGroups'
-import { badgeOrderByShare, candlesToday, isVouchedFor } from '@/lib/listingRow'
-import { useZmanim } from '@/lib/useZmanim'
+import { badgeOrderByShare, isVouchedFor } from '@/lib/listingRow'
 import MinyanimView from './MinyanimView'
 import { AddButton } from '@/components/AddButton'
 import { useAddHere } from '@/lib/addHere'
@@ -509,13 +508,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     scrollItemIntoViewWhenSettled(id, 'instant')
   }
 
-  // Tonight's candle lighting, for places that shut before it on a Friday
-  // or erev Yom Tov. Fetched only where the category keeps hours, at the
-  // community's centre (candle lighting hardly moves across a city), so
-  // it's the same cached response for everyone.
   const { community: activeCommunity } = useActiveCommunity()
-  const { data: zmanim } = useZmanim(hoursFields.length > 0 ? activeCommunity.mapCenter : null)
-  const candlesAt = candlesToday(zmanim, now)
 
   // The listings on screen, in order: what arrow-key next/previous walks.
   const shownItems = grouping?.closed
@@ -1032,7 +1025,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           byPopular={byPopular}
           liveCount={liveCount}
           rowLook={rowLook}
-          candlesAt={candlesAt}
           reopenItemId={reopenItemId}
           foundOn={foundOn}
           onRowExpanded={onRowExpanded}

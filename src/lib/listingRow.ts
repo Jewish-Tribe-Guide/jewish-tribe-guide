@@ -3,7 +3,6 @@ import { CLOSURE_LABELS, dayAndMinutesInTimezone, getOpenStatus, HOURS_TIMEZONE,
 import { zmanimDate } from './zmanimRequest'
 import { travelParts } from './listingTravel'
 import type { DirectoryResource, ZmanimData } from '@/types'
-import { parseTimeToMinutes } from './davening'
 import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
@@ -72,9 +71,6 @@ export function listingRowFacts(
     /** A field the row's group heading already says ("Orthodox
      *  (Ashkenazi) · 7" above seven rows): left off the row. */
     omitKey?: string | null
-    /** Tonight's candle lighting, in minutes since midnight, on a Friday or
-     *  erev Yom Tov (see candlesToday); null any other day. */
-    candlesAt?: number | null
     /** The badge fields in the order the row says them (badgeOrderByShare):
      *  a phone's line drops whole facts from its end, so the one most
      *  places on the page share goes last. Unset: the admin's order. */
@@ -106,12 +102,12 @@ export function listingRowFacts(
     // 11:59 PM is how "open till midnight" is stored; it isn't a time anyone
     // would say. Overnight hours give no closing label at all.
     const until = closing && closing.closeLabel !== '11:59 PM' ? shortTime(closing.closeLabel) : null
-    // On a Friday, a place that shuts before candle lighting says so: the
-    // afternoon's shopping has a deadline, and "Open until 4 PM" in green
-    // doesn't read as one.
-    const beforeCandles = until && opts.candlesAt != null && parseTimeToMinutes(closing!.closeLabel) < opts.candlesAt
+    // A Friday is no different: every place shuts before candles, so
+    // "Until 4 PM, before candles" in amber said what everyone knows, and
+    // made a normal Friday look like a warning (the user, Dec 11: "I don't
+    // like that we do 'before candles' on listing times"). Closes soon is
+    // the deadline that matters, on any day.
     if (closing?.closesSoon && until) facts.push({ text: `Closes soon · ${until}`, tone: 'caution' })
-    else if (beforeCandles) facts.push({ text: `Until ${until}, before candles`, tone: 'caution' })
     else facts.push({ text: until ? `Open until ${until}` : 'Open', tone: 'open' })
   } else if (now && hoursKeys.length > 0) {
     // When it opens next, which is what someone deciding where to go wants
