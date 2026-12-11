@@ -1519,6 +1519,14 @@ old number can still be looked up. When an item is done, move it to
   (which would let the header run up behind it) draws the clock white,
   unreadable on a white header. Not checked on an iPhone: the simulator
   needs Xcode's first-launch setup, which only the user can run.
+- **Map tab: the list sheet and the floating tab bar** (the user, Dec 11:
+  "The bottom might conflict with the floating footer and the bottom
+  sheet"). `docs/boards/map-bottom.html`: today the map stops above the
+  bar, so the "144 places" peek and the white behind the bar make one
+  ~140px slab. (a, recommended) the map runs to the bottom and the peek
+  floats as a rounded card above the bar; (b) no peek, a "List · 144
+  places" button opens the sheet. Either way Google's logo and "Map data"
+  must move above the bar. DRAWN, not built.
 - **Take 2: home's big title, the distance line, a listing's sections**
   (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
   community's name large under the header at the top, going small into
