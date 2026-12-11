@@ -1104,6 +1104,18 @@ old number can still be looked up. When an item is done, move it to
   work", with no count, that opens its four points in the site's sheet (a
   dialog on a computer), as the home's "Kept up by the community" does
   (the user, Dec 11). Editors' own fields and buttons (forms, Save bar) unchanged.
+- **Two bugs the user hit on a phone, Dec 11.** FIXED Dec 11:
+  (1) Tap the search box, tap a listing, close it: the keyboard came
+  back. A sheet gives the focus back to what had it, and nothing did (a
+  tap on a listing focuses nothing), so `useDialogFocus` took the search
+  box, left before, from its list of what had it last. Focus that goes
+  nowhere is on that list now, and means nothing gets it back.
+  (2) The eighth day of Chanukah on Shabbos made the site say "Yom Tov
+  tonight": `findHolidayPeriod` took any holiday between candles and
+  havdalah, and Hebcal files Chanukah as a major holiday. Only a day
+  Hebcal marks `yomtov` makes a period now. The user's own to change:
+  the kosher stands' short descriptions should name their section
+  ("Phillies Kosher Stand Section …", "76ers Kosher Stand Section …").
 - **Map tab: the list sheet and the floating tab bar** (the user, Dec 11:
   "The bottom might conflict with the floating footer and the bottom
   sheet"). `docs/boards/map-bottom.html`: today the map stops above the

@@ -52,6 +52,19 @@ if (typeof document !== 'undefined') {
     },
     true,
   )
+  // Focus that went nowhere counts too, as the page itself (Dec 11). On a
+  // phone, a tap off the search box onto a listing focuses nothing; without
+  // this, the search box was still the last thing that had it, got it back
+  // when the listing closed, and the keyboard came up again.
+  document.addEventListener(
+    'focusout',
+    (e) => {
+      if ((e as FocusEvent).relatedTarget) return
+      recent.push(document.body)
+      if (recent.length > 8) recent.shift()
+    },
+    true,
+  )
 }
 
 /** The open dialogs, the top one last: only it keeps the focus. */
@@ -76,7 +89,10 @@ export function useDialogFocus<T extends HTMLElement = HTMLDivElement>(active = 
     // (a phone's sheet replacing the computer's dialog) would otherwise
     // take the first copy's field as what had the focus, and give it back
     // to nothing.
-    const before = [...(at instanceof HTMLElement ? [at] : []), ...[...recent].reverse()].find((el) => el !== document.body && el.isConnected && !dialog.contains(el)) ?? null
+    // The first that isn't the dialog's own; the page itself (focus that went
+    // nowhere) means nothing had it, and nothing gets it back.
+    const had = [...(at instanceof HTMLElement ? [at] : []), ...[...recent].reverse()].find((el) => el.isConnected && !dialog.contains(el))
+    const before = had && had !== document.body ? had : null
     open.push(dialog)
     if (!dialog.contains(document.activeElement)) {
       if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1')
