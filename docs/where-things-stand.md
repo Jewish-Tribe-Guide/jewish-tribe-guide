@@ -1436,9 +1436,11 @@ old number can still be looked up. When an item is done, move it to
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.
-- **Should the Friday candles card have a photo like Food and Grocery's
-  rows, or should none have one?** (the user, Dec 10). Asked, not
-  decided; nothing built.
+- **Candle Lighting's page has no photo at the top on a phone**, where
+  every other category page has its short strip (ZmanimCard skips
+  GenericDirectory's). The user wants it to work like the others, and
+  asked whether no category page should have the top photo instead
+  (Dec 10). Asked, not decided; nothing built.
 - **An admin approving a new place confirms all of it** (the user, Dec 8:
   "an admin adding means it was confirmed"). A new place a source found
   is dated by the approval as a person's, so every box says "Confirmed",
