@@ -181,3 +181,75 @@ describe('LocationControl — where distances are from', () => {
     expect(box).toHaveAttribute('placeholder', 'Enter your address')
   })
 })
+
+// The user, Dec 11: tapping a listing to close the location box also
+// opened the listing. The tap that closes it must do nothing else.
+describe('LocationControl — the tap that closes it', () => {
+  it('on a computer, closes the box and does not reach what was under it', async () => {
+    const user = userEvent.setup()
+    const behind = vi.fn()
+    render(
+      <>
+        <button onClick={behind}>A listing</button>
+        <HeaderCollapseProvider>
+          <LocationControl controls={controls()} />
+        </HeaderCollapseProvider>
+      </>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'A listing' }))
+    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
+    expect(behind).not.toHaveBeenCalled()
+    // Only that one tap: the next one works.
+    await user.click(screen.getByRole('button', { name: 'A listing' }))
+    expect(behind).toHaveBeenCalledTimes(1)
+  })
+})
+
+// Board location-sheet (Dec 11, "go ahead, build all three"): on a phone
+// the box is a sheet from the bottom, like Filters, its heading asking the
+// question; its dimmed backdrop takes the closing tap.
+describe('LocationControl — a sheet on a phone', () => {
+  const desktopMatchMedia = window.matchMedia
+  afterEach(() => { window.matchMedia = desktopMatchMedia })
+  function asPhone() {
+    window.matchMedia = ((query: string) => ({
+      matches: true, media: query, onchange: null,
+      addListener: () => {}, removeListener: () => {},
+      addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+  }
+
+  it('opens a sheet headed "Measure distances from", without the question line', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const sheet = screen.getByRole('dialog', { name: 'Measure distances from' })
+    expect(sheet).toHaveTextContent('Share my live location')
+    expect(sheet.querySelector('input[aria-label="Your address"]')).not.toBeNull()
+    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
+  })
+
+  it('the Map’s pin button opens the same sheet', () => {
+    asPhone()
+    render(
+      <HeaderCollapseProvider>
+        <Collapser />
+        <LocationControl controls={controls()} />
+      </HeaderCollapseProvider>,
+    )
+    act(() => { document.dispatchEvent(new CustomEvent('jpc:toggle-location', { detail: {} })) })
+    expect(screen.getByRole('dialog', { name: 'Measure distances from' })).toBeInTheDocument()
+  })
+
+  it('a tap in the sheet’s address box keeps it open', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('textbox', { name: 'Your address' }))
+    expect(screen.getByRole('dialog', { name: 'Measure distances from' })).toBeInTheDocument()
+  })
+})

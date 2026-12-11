@@ -79,10 +79,17 @@ export function MobileRecenterButton({
         activeLocation && follow ? 'bg-blue-600 text-white active:bg-blue-700' : 'bg-white text-blue-600 active:bg-slate-100'
       }`}
     >
+      {/* 24px and full blue, as the eruv button's icon beside it (the user,
+          Dec 11: "the location button on map still looks a bit different.
+          smaller maybe"). It was 20px and faded to 40% until a location was
+          set; an outline now says "not set", filled says set. */}
       <svg
-        className={`h-5 w-5 ${activeLocation ? '' : 'opacity-40'}`}
+        className="h-6 w-6"
         viewBox="0 0 24 24"
-        fill="currentColor"
+        fill={activeLocation ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={activeLocation ? 0 : 2}
+        strokeLinejoin="round"
         aria-hidden="true"
       >
         <path d="M12 2 19 21 12 17 5 21z" />

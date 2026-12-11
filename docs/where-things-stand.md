@@ -1533,7 +1533,7 @@ old number can still be looked up. When an item is done, move it to
   over a white page; on Map it's 255 and its 30px shadow turns the white
   strip ~231. `docs/boards/bar-shadow.html`: keep today's Map, give the
   bar a short faint shadow plus the chips' hairline, on every tab.
-  DRAWN, not built.
+  BUILT Dec 11 (`TAB_BAR_CLASS`). Not yet seen on a real iPhone.
 - **Location as a sheet from the bottom** (the user, Dec 11: "should
   location come up from the bottom like the other things?").
   `docs/boards/location-sheet.html`: on a phone the location box becomes a
@@ -1543,7 +1543,17 @@ old number can still be looked up. When an item is done, move it to
   It would also close the bug found the same day: a tap outside today's box
   closes it and still opens the listing under the finger
   (`LocationControl.tsx` closes on pointerdown and lets the click through).
-  DRAWN, not built; the bug is open.
+  BUILT Dec 11: a phone gets `MobileSheet` (a ✕ in its header rather than
+  the board's handle, since it doesn't drag), suggestions listed inside it;
+  the Map's pin opens the same sheet. A computer keeps the box, and the tap
+  that closes it is swallowed, so the bug is fixed there too. Riding up on
+  the keyboard is iOS's own doing; not yet checked on a real iPhone.
+- **The Map's location arrow** (the user, Dec 11: "looks a bit different.
+  smaller maybe"). BUILT Dec 11: 24px and full blue like the eruv button,
+  an outline until a location is set, filled once set (was 20px at 40%).
+  Open: with no location set it opens the same sheet as the pin, so two
+  buttons do one job; proposed that it ask for GPS instead, the sheet
+  opening if refused. Not decided.
 - **Take 2: home's big title, the distance line, a listing's sections**
   (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
   community's name large under the header at the top, going small into

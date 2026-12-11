@@ -8,6 +8,8 @@ import { useHeaderCollapsed } from '@/lib/headerVisibility'
 import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
 import { useScrollLock } from '@/lib/useScrollLock'
+import { useIsMobile } from '@/lib/useIsMobile'
+import MobileSheet from '@/components/resources/MobileSheet'
 
 export type LocationControls = {
   address: string
@@ -59,13 +61,20 @@ export default function LocationControl({ controls }: Props) {
   // still works while the page behind it is locked — its own content can be
   // scrolled and the address field used as normal.
   const popoverRef = useRef<HTMLDivElement>(null)
+  // A phone gets a sheet from the bottom, like Filters (board
+  // location-sheet, Dec 11: "go ahead, build all three"). Typing is the
+  // hard part, and the sheet puts the field right above the keyboard; its
+  // dimmed backdrop also swallows the tap that closes it. MobileSheet
+  // locks the page and closes on a backdrop tap itself, so the scroll lock
+  // and outside-tap handler below are for a computer's box only.
+  const mobile = useIsMobile()
 
   // The popover is anchored (absolute/fixed), not part of normal page flow,
   // so nothing stops the page or map behind it from still scrolling while
   // it's open — it would drift out from under an address the visitor is
   // mid-type into. Locked for as long as it's open, on every screen this
   // renders on, not just the collapsed map case.
-  useScrollLock(open, popoverRef)
+  useScrollLock(open && !mobile, popoverRef)
 
   // Close when tapping/clicking anywhere outside the popover. Listens during
   // the CAPTURE phase, not bubble — the Google Map (mobile's Map tab) runs its
@@ -87,18 +96,32 @@ export default function LocationControl({ controls }: Props) {
   // longer a DOM descendant of `ref.current` for `.contains()` to find. Not
   // collapsed, the popover already sits inside `ref` in the DOM, so this is
   // a harmless no-op there; it's load-bearing only for the portaled case.
+  //
+  // The tap that closes it does nothing else (the user, Dec 11: tapping a
+  // listing to close the box also opened the listing). Its click is
+  // swallowed; one that never comes (a drag) frees the next click.
   useEffect(() => {
-    if (!open) return
+    if (!open || mobile) return
     function onDown(e: PointerEvent) {
       const target = e.target as Node
       if (ref.current?.contains(target)) return
       if (popoverRef.current?.contains(target)) return
       if (mapAnchor?.contains(target)) return
       setOpen(false)
+      const swallow = (c: Event) => { c.preventDefault(); c.stopPropagation(); done() }
+      const done = () => {
+        document.removeEventListener('click', swallow, true)
+        document.removeEventListener('pointercancel', done, true)
+        document.removeEventListener('pointerdown', done, true)
+      }
+      document.addEventListener('click', swallow, true)
+      document.addEventListener('pointercancel', done, true)
+      // A later press means this one's click never came.
+      setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
     }
     document.addEventListener('pointerdown', onDown, true)
     return () => document.removeEventListener('pointerdown', onDown, true)
-  }, [open, mapAnchor])
+  }, [open, mapAnchor, mobile])
 
   // Allow any component (e.g. DistanceNote) to open the picker without prop drilling.
   useEffect(() => {
@@ -203,14 +226,18 @@ export default function LocationControl({ controls }: Props) {
 
   // Shared between both popover placements below (normal vs. collapsed) —
   // same content either way, only the wrapping div's position differs.
-  const popoverBody = (
+  // A phone's sheet asks the question in its heading, so its body drops
+  // the line (board location-sheet).
+  const body = (question: boolean) => (
     <>
-      <p className="text-sm font-semibold text-slate-900">
-        Where should distances be measured from?
-      </p>
+      {question && (
+        <p className="mb-3 text-sm font-semibold text-slate-900">
+          Where should distances be measured from?
+        </p>
+      )}
 
       {controls.tracking ? (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
@@ -228,7 +255,7 @@ export default function LocationControl({ controls }: Props) {
       ) : (
         <button
           onClick={controls.onStartTracking}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/20 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/20 cursor-pointer"
         >
           <PinIcon className="h-4 w-4 shrink-0" />
           Share my live location
@@ -275,6 +302,9 @@ export default function LocationControl({ controls }: Props) {
             ariaLabel="Your address"
             preferPlaceName
             selectOnFocus
+            // In a phone's sheet the suggestions are rows of it, so it
+            // grows to fit them; a dropdown spilled off its bottom edge.
+            inlineSuggestions={!question}
           />
         </>
       )}
@@ -323,7 +353,11 @@ export default function LocationControl({ controls }: Props) {
         <span className="hidden truncate desktop:block">{label}</span>
       </button>
 
-      {open && (
+      {mobile ? (
+        <MobileSheet isOpen={open} onClose={() => setOpen(false)} title="Measure distances from">
+          <div className="pb-2">{body(false)}</div>
+        </MobileSheet>
+      ) : open && (
         // Two different anchors, not one shared position tweaked by a class:
         // the normal case is `absolute`, hanging off the trigger pill inside
         // this component's own `relative` wrapper, which is the right anchor
@@ -361,7 +395,7 @@ export default function LocationControl({ controls }: Props) {
               className="animate-[menuIn_140ms_ease-out] fixed inset-x-3 z-50 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
               style={{ top: (mapAnchor?.getBoundingClientRect().bottom ?? 64) + 8, transformOrigin: 'top center' }}
             >
-              {popoverBody}
+              {body(true)}
             </div>,
             document.body,
           )
@@ -371,7 +405,7 @@ export default function LocationControl({ controls }: Props) {
             style={{ transformOrigin: 'top right' }}
             className="animate-[menuIn_140ms_ease-out] visible absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-80 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
           >
-            {popoverBody}
+            {body(true)}
           </div>
         )
       )}

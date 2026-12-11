@@ -29,7 +29,9 @@ describe('the bar’s look', () => {
     for (const c of ['fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[62px]', 'rounded-[31px]', 'bg-white/[0.86]']) {
       expect(nav.className.split(' ')).toContain(c)
     }
-    expect(nav.className).toMatch(/(^| )shadow-\[0_10px_30px/)
+    // A short, faint shadow and a hairline (board bar-shadow, Dec 11): the
+    // old 0_10px_30px at 0.18 greyed the Map's strip under the bar.
+    expect(nav.className.split(' ')).toContain('shadow-[0_2px_8px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.08)]')
     expect(nav.className).not.toContain('inset-x-0')
     expect(nav.className).not.toContain('border-t')
   })

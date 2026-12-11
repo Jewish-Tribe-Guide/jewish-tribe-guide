@@ -75,9 +75,12 @@ type Props = {
 // it — see the Mobile tab in /admin). Its three original entries survive as
 // the built-in targets below; anything else is a card id and opens that
 // category/form exactly as tapping its home-screen tile would.
-/** The floating bar's own box, for the site's and the admin's. */
+/** The floating bar's own box, for the site's and the admin's. Its shadow
+ *  is short and faint, with the chips' hairline (board bar-shadow, Dec 11:
+ *  "I still want it to look floating"): the old 30px one turned the Map's
+ *  white strip grey beneath the bar, so the colour flipped between tabs. */
 export const TAB_BAR_CLASS =
-  'fixed inset-x-3.5 bottom-[var(--tab-bar-gap)] flex h-[62px] rounded-[31px] px-1.5 bg-white/[0.86] backdrop-blur-[18px] backdrop-saturate-[1.6] shadow-[0_10px_30px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06)]'
+  'fixed inset-x-3.5 bottom-[var(--tab-bar-gap)] flex h-[62px] rounded-[31px] px-1.5 bg-white/[0.86] backdrop-blur-[18px] backdrop-saturate-[1.6] shadow-[0_2px_8px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.08)]'
 
 /** The pill a tab's icon and word sit in together, tinted on the current
  *  tab, as WhatsApp's bar does (the user, Dec 11: "Yes, build it"). It was
