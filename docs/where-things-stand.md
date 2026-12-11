@@ -1436,7 +1436,11 @@ old number can still be looked up. When an item is done, move it to
   from the user's screenshot (WhatsApp about a sixth). A community switcher
   is not drawn: the user asked whether a menu button should switch
   communities; Claude suggested the logo and name open it instead, once
-  there is a second community. Waiting on the user. Not built.
+  there is a second community. Take 6 the same day
+  (`docs/boards/phone-layout-6.html`): the logo bare, no circle or white
+  square, the bell 44 tall. Needs Philly's uploaded logo to have no
+  background (not checked; fetching it was blocked). Waiting on the user.
+  Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
