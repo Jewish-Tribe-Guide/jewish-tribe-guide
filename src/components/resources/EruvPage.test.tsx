@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { requestTellUs } from '@/lib/addHere'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { ForcedViewport } from '@/lib/useIsMobile'
@@ -231,7 +232,8 @@ describe('the Eruv page, on the shared category screen', () => {
   it('Tell us opens the box, and Add a place yourself sends a new eruv to the queue', async () => {
     const user = userEvent.setup()
     show()
-    await user.click(screen.getByRole('button', { name: 'Tell us' }))
+    // The header's Tell us (board phone-layout-7), outside this page.
+    act(() => requestTellUs())
     const box = await screen.findByRole('dialog', { name: 'Tell us' })
     await user.click(within(box).getByRole('button', { name: 'Add a place yourself' }))
     const adding = await screen.findByRole('dialog', { name: 'Add to Eruvim' })

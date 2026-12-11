@@ -105,4 +105,25 @@ test.describe('app icons', () => {
     expect(await coverage('/icons/192'), 'but still be the dominant thing on the tile').toBeGreaterThan(0.55)
     expect(await coverage('/icons/32'), 'favicon should fill its frame').toBeGreaterThan(0.8)
   })
+
+  // A phone's header draws the logo bare on the page's grey (board
+  // phone-layout-7, Dec 11). An uploaded logo on a white square gets its
+  // white taken away here, not in the upload, so the app icons keep theirs.
+  test('the header logo is see-through around the artwork', async ({ request }) => {
+    const res = await request.get('/icons/header/philly')
+    expect(res.status()).toBe(200)
+    expect(res.headers()['content-type']).toContain('image/png')
+    const { data, info } = await sharp(Buffer.from(await res.body())).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    expect(info.height).toBe(132)
+    const alpha = (x: number, y: number) => data[(y * info.width + x) * info.channels + 3]
+    const corners = [alpha(0, 0), alpha(info.width - 1, 0), alpha(0, info.height - 1), alpha(info.width - 1, info.height - 1)]
+    expect(corners, 'no white square left around the logo').toEqual([0, 0, 0, 0])
+    let opaque = 0
+    for (let i = 3; i < data.length; i += info.channels) if (data[i] === 255) opaque++
+    expect(opaque / (info.width * info.height), 'the logo itself is still there').toBeGreaterThan(0.3)
+  })
+
+  test('the header logo of no community is refused', async ({ request }) => {
+    expect((await request.get('/icons/header/no-such-place')).status()).toBe(404)
+  })
 })

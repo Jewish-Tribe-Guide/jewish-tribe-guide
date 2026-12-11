@@ -281,7 +281,10 @@ export default function LocationControl({ controls }: Props) {
         // hidden-label state reachable on every category screen, not only
         // after a visitor had set an address.
         aria-label={label}
-        className="tap-44 flex max-w-[220px] items-center gap-1 sm:gap-1.5 rounded-full border border-slate-200 bg-white py-1.5 pl-2 pr-2.5 text-xs sm:pl-2.5 sm:pr-3 sm:text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:shadow-md active:bg-slate-50 cursor-pointer desktop:px-4 desktop:py-2"
+        // A phone draws the pin alone in a 44pt white circle, as WhatsApp's
+        // header buttons are (board phone-layout-7, Dec 11; the user dropped
+        // its words in take 3). A computer keeps the pill with its words.
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)] transition-all active:bg-slate-50 cursor-pointer desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
         {/* Filled once an address is set — on mobile the label text collapses
             away below (leaving just this icon), so the fill is the only
@@ -290,17 +293,15 @@ export default function LocationControl({ controls }: Props) {
             sits in the header at all times and a constant blink there was
             distracting rather than informative. */}
         {controls.tracking ? (
-          <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 items-center justify-center" aria-hidden="true">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center desktop:h-4 desktop:w-4" aria-hidden="true">
             <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
           </span>
         ) : (
-          <PinIcon filled={!!resolvedAddress} className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-primary" />
+          <PinIcon filled={!!resolvedAddress} className="h-6 w-6 shrink-0 text-slate-900 desktop:h-4 desktop:w-4 desktop:text-primary" />
         )}
-        {/* Show the "Set location" (or "Live") prompt on every size and every
-            screen so a mobile visitor always has a way to discover and reach
-            this control; once an address is actually set, collapse to just
-            the pin on mobile to save header space. */}
-        <span className={`truncate ${resolvedAddress ? 'hidden md:block' : 'block'}`}>{label}</span>
+        {/* The words on a computer only. A phone's pin is filled once an
+            address is set, the only sign there that it stuck. */}
+        <span className="hidden truncate desktop:block">{label}</span>
       </button>
 
       {open && (

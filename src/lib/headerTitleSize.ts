@@ -21,7 +21,11 @@ export function headerTitleSize(text: string): number {
 
 /** The biggest step at which the title fits, asked by `fits` (which sets
  *  the size and measures); the smallest when none does. */
-export function fitTitleSize(fits: (px: number) => boolean): number {
-  for (const px of TITLE_STEPS) if (fits(px)) return px
-  return TITLE_STEPS[TITLE_STEPS.length - 1]
+export function fitTitleSize(fits: (px: number) => boolean, steps: readonly number[] = TITLE_STEPS): number {
+  for (const px of steps) if (fits(px)) return px
+  return steps[steps.length - 1]
 }
+
+/** The site's name beside the logo: 17, as WhatsApp's header names are
+ *  (board phone-layout-7, Dec 11), then 15 before two lines. */
+export const SITE_NAME_STEPS = [17, 15] as const

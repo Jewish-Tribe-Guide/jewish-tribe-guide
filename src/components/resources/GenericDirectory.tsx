@@ -1089,7 +1089,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       {/* Over an open listing too (board L2): a listing has no pill of
           its own. Above the listing's sheet, so gone while the box is
           open, which is a sheet too. */}
-      {canAdd && !(shownItem && tellOpen) && <AddButton phoneOnly overSheet={!!shownItem} onClick={tellUs} />}
+      {/* A phone's Tell us is in the header (board phone-layout-7); an open
+          listing's sheet covers the header, so it floats over the sheet. */}
+      {canAdd && shownItem && !tellOpen && <AddButton phoneOnly overSheet onClick={tellUs} />}
       {/* Its own boundary: loading it the first time otherwise hid the page
           for a moment, the open listing under it included. */}
       <Suspense fallback={null}>

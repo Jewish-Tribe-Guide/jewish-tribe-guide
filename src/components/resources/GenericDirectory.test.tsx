@@ -397,9 +397,9 @@ describe('GenericDirectory', () => {
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // The phone's Tell us pill (tracker 115, board P1) opens the box,
-  // knowing this page: Add a place yourself goes straight to Add to it (S2).
-  it('has a Tell us pill that opens the box, adding to this category', async () => {
+  // The header's Tell us (tracker 115) opens the box, knowing this page:
+  // Add a place yourself goes straight to Add to it (S2).
+  it('opens the box from the header’s Tell us, adding to this category', async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
     const category = makeCategory({
@@ -410,7 +410,7 @@ describe('GenericDirectory', () => {
     })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} onAdd={onAdd} />)
 
-    await user.click(screen.getByRole('button', { name: 'Tell us' }))
+    act(() => requestTellUs())
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     expect(screen.getByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
@@ -420,18 +420,14 @@ describe('GenericDirectory', () => {
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // Board P1: a blue pill, white, on a phone only; a computer's is in the
-  // header (board D1).
-  it('has the Tell us pill in the site blue, white, on a phone only', () => {
+  // A phone's Tell us is in the header since Dec 11 (board phone-layout-7):
+  // the page draws none of its own until a listing's sheet covers the header.
+  it('draws no floating Tell us while no listing is open', () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    const add = screen.getByRole('button', { name: 'Tell us' })
-    expect(add.className).toContain('bg-primary')
-    expect(add.className).toContain('text-white')
-    expect(add.className).toMatch(/(^|\s)rounded-full(\s|$)/)
-    expect(add.className).toContain('desktop:hidden')
+    expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
   })
 
-  // The computer's header Tell us (board D1) opens this page's own box,
+  // The header's Tell us (board D1) opens this page's own box,
   // which knows the category, not the site's.
   it('takes the header’s Add, opening its own box for this category', async () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
@@ -445,21 +441,6 @@ describe('GenericDirectory', () => {
     } finally {
       document.removeEventListener(OPEN_ADD, site)
     }
-  })
-
-  // Regression coverage for the OLD mobile Filters/sort-row Add button,
-  // which the floating one above replaced: that row was gated by
-  // `hasFilterRow`, and a category with no filterable fields, upvotes, or
-  // minyanim (WhatsApp Groups, Networking) rendered the row empty — which
-  // used to mean no mobile Add either, since Add lived inside it. The
-  // floating button isn't gated on that row at all any more, so this now
-  // just confirms it survives for exactly the category shape that broke it
-  // before.
-  it('still shows the Tell us pill for a category with no filterable fields, upvotes, or minyanim', () => {
-    const category = makeCategory({ pluralLabel: 'WhatsApp Groups', hasAddress: false })
-    renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
-
-    expect(screen.getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
   })
 
   // Board L2 (tracker 115): the Tell us pill stays over a listing open on
@@ -506,11 +487,6 @@ describe('GenericDirectory', () => {
     expect(handlers.onEdit).not.toHaveBeenCalled()
   })
 
-  it('shows the Tell us pill when no listing is open', () => {
-    renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    expect(screen.getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
-  })
-
   it('opens the box from Edit listing in a category that takes edits but no additions, and not in one that takes neither', () => {
     const item = makeListing({ name: 'Trader Joe’s' })
     const caps = (c: object) => makeCategory({ capabilities: { ...resolveCapabilities(undefined), ...c } })
@@ -522,18 +498,13 @@ describe('GenericDirectory', () => {
   })
 
   // Regression coverage for DirectoryHeader's old desktop-only toolbar "Add"
-  // button, removed once the floating button above started covering desktop
-  // too — the two used to coexist (one per viewport), so this guards against
-  // it quietly coming back alongside the floating one.
+  // button: the page's Tell us is the header's (D1b, phone-layout-7), so the
+  // page itself draws none.
   it('has no separate DirectoryHeader toolbar Add button any more', () => {
     const category = makeCategory({ label: 'Grocery Store' })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
 
-    // One Add, and it's the floating one (a computer's is in the site
-    // header since Nov 27, D1b).
-    const adds = screen.getAllByRole('button', { name: 'Tell us' })
-    expect(adds).toHaveLength(1)
-    expect(adds[0].className).toContain('fixed')
+    expect(screen.queryAllByRole('button', { name: 'Tell us' })).toHaveLength(0)
   })
 
   it('a filterable boolean field narrows the list when switched on in the Filters sheet', async () => {

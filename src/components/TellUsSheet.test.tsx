@@ -6,7 +6,7 @@ import { requestTellUs } from '@/lib/addHere'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
-import SiteAddButton, { showsSiteAdd } from './SiteAddButton'
+import SiteAddButton from './SiteAddButton'
 import { openSiteAdd } from '@/lib/addHere'
 import TellUsSheet, { addableCategories, lookalikesFor, readForEditor } from './TellUsSheet'
 import { track } from '@vercel/analytics'
@@ -953,24 +953,6 @@ describe('Saw something? Tell us', () => {
   })
 })
 
-describe('showsSiteAdd', () => {
-  it('shows on every screen but the Map, a category or listing, and the site’s own pages', () => {
-    const cats = ['grocery', 'synagogue']
-    expect(['/philly', '/philly/browse', '/philly/pinned', '/philly/changes', '/philly/ask'].map((p) => showsSiteAdd(p, 'philly', cats))).toEqual([true, true, true, true, true])
-    expect(['/philly/map', '/philly/grocery', '/philly/grocery/abc', '/philly/feedback', '/philly/about', '/philly/privacy', '/ues', '/admin'].map((p) => showsSiteAdd(p, 'philly', cats))).toEqual(
-      Array(8).fill(false),
-    )
-  })
-
-  // Tracker 110: an eruv page is a page of places like any. Its own "+" is
-  // the one every category page has, by its id; "eruv" is no screen of its own.
-  it('treats a page called eruv as any category page', () => {
-    expect(showsSiteAdd('/philly/eruv', 'philly', ['grocery', 'eruv'])).toBe(false)
-    expect(showsSiteAdd('/philly/eruv/center-city', 'philly', ['grocery', 'eruv'])).toBe(false)
-    expect(showsSiteAdd('/philly/eruv', 'philly', ['grocery', 'eruvs'])).toBe(true)
-  })
-})
-
 // "How do I add a listing?" in the home search opens this box, as "+ Add"
 // does (searchLands.ts, Oct 13).
 describe('SiteAddButton — opened by the search', () => {
@@ -987,19 +969,16 @@ describe('SiteAddButton — opened by the search', () => {
     act(() => openSiteAdd('Bagel Factory'))
     expect(await screen.findByRole('dialog', { name: 'Add a place' })).toBeInTheDocument()
   })
-  // Board P1: a blue Tell us pill, on a phone only.
-  it('is a blue Tell us pill on a phone only', () => {
-    renderWithProviders(<SiteAddButton />, { content: { categories: [makeCategory()] }, community: { slug: 'philly' } })
-    const add = screen.getByRole('button', { name: 'Tell us' })
-    expect(add.className).toContain('bg-primary')
-    expect(add.className).toContain('desktop:hidden')
-  })
-  // A screen without the phone's pill (the Map) still opens the box from the
-  // computer's header (board D1).
-  it('opens the box from the header on a screen without its own pill', async () => {
-    mockPathname('/philly/map')
+  // A phone's Tell us is in the header since Dec 11 (board phone-layout-7),
+  // so the box draws no floating button of its own, on any screen.
+  it('draws no floating Tell us of its own', () => {
     renderWithProviders(<SiteAddButton />, { content: { categories: [makeCategory()] }, community: { slug: 'philly' } })
     expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
+  })
+  // The header's Tell us opens the box on any screen, the Map included.
+  it('opens the box from the header', async () => {
+    mockPathname('/philly/map')
+    renderWithProviders(<SiteAddButton />, { content: { categories: [makeCategory()] }, community: { slug: 'philly' } })
     act(() => requestTellUs())
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
   })
