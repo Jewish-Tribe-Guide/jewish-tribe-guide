@@ -1546,8 +1546,16 @@ old number can still be looked up. When an item is done, move it to
   BUILT Dec 11: a phone gets `MobileSheet` (a ✕ in its header rather than
   the board's handle, since it doesn't drag), suggestions listed inside it;
   the Map's pin opens the same sheet. A computer keeps the box, and the tap
-  that closes it is swallowed, so the bug is fixed there too. Riding up on
-  the keyboard is iOS's own doing; not yet checked on a real iPhone.
+  that closes it is swallowed, so the bug is fixed there too.
+- **A phone sheet above the iPhone keyboard** (the user, Dec 11: "the
+  location that comes from the bottom gets covered by the keyboard on
+  iphone"; "Yes, fix the sheet"). An iPhone's keyboard covers the page
+  rather than shrinking it, so a sheet at the screen's bottom sat under
+  it. BUILT Dec 11 in `MobileSheet`, so every phone sheet gets it
+  (location, Tell us, Add minyan, edits): it stands on the visible part
+  (`useVisibleArea`, from `visualViewport`) and its height fits in it.
+  Checked in a browser with a stand-in keyboard; not yet on a real
+  iPhone (the simulator needs Xcode's first-launch setup).
 - **The Map's location arrow** (the user, Dec 11: "looks a bit different.
   smaller maybe"). BUILT Dec 11: 24px and full blue like the eruv button,
   an outline until a location is set, filled once set (was 20px at 40%).

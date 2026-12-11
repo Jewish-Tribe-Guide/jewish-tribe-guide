@@ -6,6 +6,7 @@ import BodyPortal from '@/components/BodyPortal'
 import BackIconButton from '@/components/BackIconButton'
 import { useBackdropClose } from '@/lib/useBackdropClose'
 import { useDialogFocus } from '@/lib/useDialogFocus'
+import { useVisibleArea } from '@/lib/useVisibleArea'
 
 type Props = {
   isOpen: boolean
@@ -212,7 +213,13 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
   const contentRef = useRef<HTMLDivElement>(null)
   const contentDragRef = useRef<ContentDragState | null>(null)
   const momentumFrameRef = useRef<number | null>(null)
-  const [viewportH, setViewportH] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight))
+  const [layoutH, setViewportH] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight))
+  // An iPhone's keyboard covers the page's bottom instead of shrinking it,
+  // so the sheet stands on what's visible above it (the user, Dec 11: "the
+  // location that comes from the bottom gets covered by the keyboard on
+  // iphone"). Null while nothing covers the page.
+  const visible = useVisibleArea(phase !== 'closed')
+  const viewportH = visible?.height ?? layoutH
 
   // Resets to `half` every time the sheet opens — same as an iOS sheet
   // returning to its default detent rather than remembering where a
@@ -595,6 +602,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
         // In another's place, the whole height the one under it had.
         ...(over ? { height: heights.full } : {}),
       }
+  // A sheet sized to its content stops short of the visible top, as its
+  // 85vh does without a keyboard; the rest of it scrolls.
+  const keyboardCap: React.CSSProperties = visible && !draggable && !over ? { maxHeight: visible.height - TOP_INSET_PX } : {}
+
   // In another sheet's place, Back returns to it when the sheet has no step
   // of its own to go back to.
   const back = onBack ?? (over ? close : undefined)
@@ -605,7 +616,9 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
         // Covered: its sheet out of sight and out of reach, kept as it was,
         // its dimmed backdrop staying for the one over it, which adds none.
         className={`fixed inset-0 z-50 flex items-end ${over ? '' : 'bg-slate-900/40'} transition-opacity duration-[280ms] ${isClosing && !over ? 'opacity-0' : 'opacity-100'}`}
-        style={covered ? { pointerEvents: 'none' } : undefined}
+        // Over the visible part only, so the sheet's bottom sits on the
+        // keyboard's top edge rather than under it.
+        style={{ ...(covered ? { pointerEvents: 'none' as const } : {}), ...(visible ? { top: visible.top, bottom: 'auto', height: visible.height } : {}) }}
         aria-hidden={covered || undefined}
         // A tap outside closes it, not a selection dragged out of it.
         {...backdrop}
@@ -616,7 +629,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
           className={`flex w-full flex-col rounded-t-2xl ${surface ? 'bg-surface' : 'bg-white'} shadow-xl ${isClosing ? '' : 'animate-[sheetUp_220ms_ease-out]'} ${draggable || over ? '' : 'max-h-[85vh]'}`}
           // Covered: hidden once the one over it has slid up (SHEET_UP_MS).
           // Uncovered, back at once: a transition is read from the new style.
-          style={covered ? { ...style, visibility: 'hidden', transition: [style.transition, `visibility 0s linear ${SHEET_UP_MS}ms`].filter(Boolean).join(', ') } : style}
+          style={covered ? { ...style, ...keyboardCap, visibility: 'hidden', transition: [style.transition, `visibility 0s linear ${SHEET_UP_MS}ms`].filter(Boolean).join(', ') } : { ...style, ...keyboardCap }}
           role="dialog"
           aria-modal="true"
           aria-label={title}

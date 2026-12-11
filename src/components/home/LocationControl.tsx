@@ -64,7 +64,8 @@ export default function LocationControl({ controls }: Props) {
   const popoverRef = useRef<HTMLDivElement>(null)
   // A phone gets a sheet from the bottom, like Filters (board
   // location-sheet, Dec 11: "go ahead, build all three"). Typing is the
-  // hard part, and the sheet puts the field right above the keyboard; its
+  // hard part: on an iPhone the sheet stands on the keyboard's top edge
+  // (MobileSheet's useVisibleArea), so the field stays in sight; its
   // dimmed backdrop also swallows the tap that closes it. MobileSheet
   // locks the page and closes on a backdrop tap itself, so the scroll lock
   // and outside-tap handler below are for a computer's box only.

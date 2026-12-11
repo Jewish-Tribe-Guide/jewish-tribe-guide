@@ -754,3 +754,60 @@ describe('MobileSheet', () => {
     })
   })
 })
+
+// An iPhone's keyboard covers the page's bottom instead of shrinking it
+// (Dec 11). jsdom has no keyboard, so this stands in visualViewport's own
+// report of one: the visible part 500px tall, after Safari scrolled 40px.
+describe('MobileSheet above an iPhone keyboard', () => {
+  function fakeKeyboard() {
+    const vv = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0 })
+    vi.stubGlobal('visualViewport', vv)
+    return {
+      open(height: number, offsetTop: number) {
+        vv.height = height
+        vv.offsetTop = offsetTop
+        act(() => {
+          vv.dispatchEvent(new Event('resize'))
+        })
+      },
+    }
+  }
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('stands on the keyboard: the backdrop covers only what’s visible, and the sheet fits in it', () => {
+    const kb = fakeKeyboard()
+    render(
+      <MobileSheet isOpen onClose={() => {}} title="Measure distances from">
+        <input aria-label="Address" />
+      </MobileSheet>,
+    )
+    const dialog = screen.getByRole('dialog')
+    const backdrop = dialog.parentElement!
+    // No keyboard: the backdrop is the whole screen, as ever.
+    expect(backdrop.style.top).toBe('')
+    kb.open(500, 40)
+    expect(backdrop.style.top).toBe('40px')
+    expect(backdrop.style.height).toBe('500px')
+    expect(backdrop.style.bottom).toBe('auto')
+    expect(dialog.style.maxHeight).toBe(`${500 - 76}px`)
+    kb.open(window.innerHeight, 0)
+    expect(backdrop.style.top).toBe('')
+    expect(dialog.style.maxHeight).toBe('')
+  })
+
+  it('a draggable sheet’s heights come from the visible part too', () => {
+    const kb = fakeKeyboard()
+    render(
+      <MobileSheet isOpen onClose={() => {}} title="Filters" draggable>
+        <input aria-label="Search" />
+      </MobileSheet>,
+    )
+    const dialog = screen.getByRole('dialog')
+    const before = parseFloat(dialog.style.height)
+    kb.open(400, 0)
+    expect(parseFloat(dialog.style.height)).toBeLessThan(before)
+    expect(parseFloat(dialog.style.height)).toBeLessThanOrEqual(400)
+  })
+})
