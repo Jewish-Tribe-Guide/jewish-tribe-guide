@@ -1101,7 +1101,16 @@ old number can still be looked up. When an item is done, move it to
   (published as an artifact): Remove as Saved's (swipe, × on a computer),
   every row opens a "what you sent" sheet (kept on the phone at send; a
   post's "on the site" needs the server), a post's name on two lines, a
-  live one gone a week after it's seen. DRAWN Dec 11, waiting on the user.
+  live one gone a week after it's seen. DRAWN Dec 11. Take 2
+  (`docs/boards/your-updates-2.html`, after the user's answers): states
+  Live · Waiting · Not used ("Not changed" read as "not yet"); a read
+  post named after its listing; Remove only on Live and Not used (swipe
+  and in the sheet on a phone, an always-showing × on a computer); Remove
+  only hides it on this phone. Waiting on the user.
+  Later, not now (the user, Dec 11): a way to take back a Waiting
+  suggestion, "so a user doesn't have to feel like it was final". It
+  would pull it from the admin's queue; a post already split into
+  suggestions is the hard part.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white

@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your updates on You, take 2</title>
+<meta name="claude:search" content="A second design board for the Your updates list on a community guide's You page: what a visitor sent, removing an update, a sheet showing what was sent and what went on the site, and live updates leaving the list after a week. Phone and computer screenshots.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.phones img{width:100%;max-width:390px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:32px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Your updates on You, take 2</h1>
+<p>The real You page (Dec 11, dev site) with five made-up updates. What changed since the first board: the states are Live, Waiting and Not used; a post is named after its listing once it's read; Remove is only on Live and Not used; on a computer it's a small × always in the card's corner; and there's no take-back on Waiting.</p>
+
+<h2>1. The list: posts named after their listing</h2>
+<p>A post that's been read and approved takes the listing's name (Shalom Bakery, "Post · Dec 10"), so nothing is cut off. One still waiting isn't about a listing yet, so it's "Your post" with its first words underneath. If one post changed two places, it would say "Shalom Bakery and 1 more".</p>
+<div class="phones">
+  <div><div class="lab">Phone</div><img src="your-updates-2/phone-list.jpg" alt=""></div>
+  <div><div class="lab">Phone: Mekor Habracha swiped</div><img src="your-updates-2/phone-swipe.jpg" alt=""></div>
+</div>
+
+<h2>2. Computer: a small × in the corner, always there</h2>
+<p>Only on Live and Not used cards; Waiting ones have none. It's always showing, not on hover, like Saved's bookmark. Clicking it takes the card off with Undo, as Saved does. Clicking anywhere else on the card opens it.</p>
+<img src="your-updates-2/pc-x.jpg" alt="">
+
+<h2>3. Tapping an update shows what you sent</h2>
+<p>Live and Not used sheets end with "Remove from this list" (the phone's other way to remove, besides swiping). Waiting sheets have no Remove.</p>
+<div class="phones">
+  <div><div class="lab">Changes, live</div><img src="your-updates-2/phone-mekor.jpg" alt=""></div>
+  <div><div class="lab">A post, live: named after its listing</div><img src="your-updates-2/phone-post.jpg" alt=""></div>
+  <div><div class="lab">A post, waiting</div><img src="your-updates-2/phone-wpost.jpg" alt=""></div>
+  <div><div class="lab">A new place, waiting</div><img src="your-updates-2/phone-pizza.jpg" alt=""></div>
+  <div><div class="lab">Not used</div><img src="your-updates-2/phone-korner.jpg" alt=""></div>
+</div>
+<div class="lab">Computer: the same sheet as a box in the middle</div><img src="your-updates-2/pc-mekor.jpg" alt="">
+
+<h2>4. A live update leaves the list a week after you've seen it</h2>
+<p>Unchanged from the first board. Waiting and Not used rows stay until you remove them (or 90 days).</p>
+<div class="phones">
+  <div><div class="lab">A week later: Mekor Habracha gone</div><img src="your-updates-2/phone-week.jpg" alt=""></div>
+</div>
+
+<div class="check">
+<b>How it would work</b>
+<ul>
+<li><b>Remove only takes it off your list</b>, on this phone. The admin isn't told, and nothing is cancelled.</li>
+<li><b>What you sent</b> is kept on the phone when you send it, so the server still tells an id holder only "live or not".</li>
+<li><b>A post's listing name and "On the site"</b> need the server: once a post is read, its status would also say which listing(s) it changed and what was approved. Those are already public on the listing.</li>
+<li>Updates sent before this is built have no "what you sent" kept; their sheet shows the state and the buttons only.</li>
+</ul>
+<b>Checked against the decisions:</b> one task per screen; no links under cards (the row opens); swipe-to-Remove the same as Saved's, and the computer's × always showing as Saved's bookmark is (not on hover, Oct 15); shows the contributor the end result; visible trust (sent, live and looked-at dates); multi-community, no one-category code. <b>Changes from today:</b> "Not changed" becomes "Not used"; every row opens a sheet; a read post takes its listing's name; live updates go a week after they're seen instead of at 90 days.<br>
+<b>Drawn only, not built until you OK it.</b>
+</div>
+</main></body></html>
