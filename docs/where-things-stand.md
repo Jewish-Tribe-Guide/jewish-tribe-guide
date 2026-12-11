@@ -1418,7 +1418,15 @@ old number can still be looked up. When an item is done, move it to
   location button "as big as the icon on the left"):
   `docs/boards/phone-layout-2.html` keeps the name beside the logo and
   doesn't shrink on scroll; the logo, the back button and Set location
-  are all 40px, the header 60px. Waiting on the user. Not built.
+  are all 40px, the header 60px. Take 3 the same day
+  (`docs/boards/phone-layout-3.html`), after the user dropped Set
+  location's words and asked to try Tell us as a header icon, "big and
+  noticeable… match measurements" of WhatsApp: measured from their two
+  WhatsApp screenshots (44pt round buttons, 16 from the edge, 12 apart,
+  header 62 below the status bar, name 17 semibold). The header is the
+  page's own grey at the top, no white band or line, and frosted once
+  scrolled. B puts Tell us in the header as a blue circle, A keeps it
+  floating. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
