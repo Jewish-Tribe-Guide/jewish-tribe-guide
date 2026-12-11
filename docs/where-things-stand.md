@@ -1570,6 +1570,16 @@ old number can still be looked up. When an item is done, move it to
   them"): `LISTING_GROUP_CLASS` is the card on every screen, a soft shadow
   on a phone only; the full-width lines (`phone-edge-line`) are gone. A
   computer's boxes are as they were. `listing-cards/built-phone.jpg`.
+- **A listing's top, boxed or not** (board `listing-top`, Dec 11). The user
+  asked whether the name and what's around it should be a card too. Drawn:
+  a today (bare), b the name boxed, c the name and buttons boxed. Claude's
+  pick is a (the bare top reads as the page's title). DRAWN Dec 11, not
+  built, waiting on the user.
+- **The map's dot at the default location** (Dec 11). The user: "In my
+  mind a dot says here's the location we have for you, not you are here."
+  Proposed: with no location set, the dot at central Philly, its popup
+  "Central Philadelphia · distances from here"; with one set, the popup
+  names it instead of "You are here". Not built, waiting on the user's OK.
 - **Tell us on the outside** (the user, Dec 11: "let's swap tell us and
   location"). BUILT Dec 11: the header's right side is the location pin,
   then Tell us at the edge, on a phone and a computer, as WhatsApp keeps

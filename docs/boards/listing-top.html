@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>A listing's top, boxed or not</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:20px;width:1000px;color:#0f172a}
+h1{font-size:20px;margin:0}
+h2{font-size:17px;margin:30px 0 2px}
+p.n{font-size:13px;color:#475569;margin:2px 0 12px;max-width:1100px;line-height:1.45}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:12px;font-weight:800;color:#0f172a}
+.lab span{font-weight:600;color:#64748b}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+/* a 390x844 iPhone, drawn at 0.77 */
+.ph{width:300px;height:685px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#fff;position:relative}
+.ph img{width:300px;display:block;margin-top:36px}
+.sb{position:absolute;top:0;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0 28px;font:600 12px -apple-system,system-ui;z-index:2;background:#fff}
+.sb.frost{background:rgba(255,255,255,.9)}
+.island{position:absolute;top:8px;left:50%;width:92px;height:26px;margin-left:-46px;background:#000;border-radius:16px;z-index:3}
+/* a slice of a listing, at the same 0.77 */
+.mid{width:300px;border:1px solid #94a3b8;background:#fff}
+.mid img{width:300px;display:block}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:1100px;line-height:1.55;margin-top:30px}
+.check b{color:#0f172a}
+</style></head><body>
+<h1>A listing's top, boxed or not</h1>
+<p class="n">Drawn Dec 11 for the user's question, "should we put a box around the listing name and the things around it? before the buttons". The real site at iPhone size, sheet pulled all the way up, with the white cards built today; b and c restyled in the browser with the same card (outline, 16px corners, soft shadow). Nothing below the top changes.</p>
+<h2>1. A grocery: Trader Joe's</h2>
+<div class="row">
+  <div class="col"><div class="lab">a <span>Today</span></div><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="island"></div><img src="listing-top/tj-today.jpg"></div><div class="cap">Bare: the name, what it is and its status, then the round buttons, then the cards.</div></div>
+  <div class="col"><div class="lab">b <span>The name boxed</span></div><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="island"></div><img src="listing-top/tj-name.jpg"></div><div class="cap">The name, what it is and its status in a card. The buttons stay bare between it and the facts.</div></div>
+  <div class="col"><div class="lab">c <span>The name and buttons boxed</span></div><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="island"></div><img src="listing-top/tj-both.jpg"></div><div class="cap">One card holds the name and the buttons; everything on the page is a card.</div></div>
+</div>
+<h2>2. A shul: Mekor Habracha</h2>
+<div class="row">
+  <div class="col"><div class="lab">a <span>Today</span></div><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="island"></div><img src="listing-top/shul-today.jpg"></div><div class="cap">Bare: the name, what it is and its status, then the round buttons, then the cards.</div></div>
+  <div class="col"><div class="lab">b <span>The name boxed</span></div><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="island"></div><img src="listing-top/shul-name.jpg"></div><div class="cap">The name, what it is and its status in a card. The buttons stay bare between it and the facts.</div></div>
+  <div class="col"><div class="lab">c <span>The name and buttons boxed</span></div><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="island"></div><img src="listing-top/shul-both.jpg"></div><div class="cap">One card holds the name and the buttons; everything on the page is a card.</div></div>
+</div>
+<div class="check"><b>Against the decisions.</b> Simple and findable: a is the only one where the name reads as the page's title and the cards as its details; in b and c the top is one more card among equal cards. Less reading: no change in any. One screen for every category: any of the three goes to every listing at once. Cost of b and c: about 30px narrower at the top and ~20px pushed down. My pick stays a.</div>
+</body></html>
