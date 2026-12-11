@@ -50,6 +50,16 @@ describe('LocationControl — the header pill', () => {
     expect(screen.queryByText('412')).not.toBeInTheDocument()
   })
 
+  // The user, Dec 11: "we definitely had a blue theme before that feels
+  // gone". The pin was near-black on a phone that morning.
+  it('draws the pin blue, on a phone as on a computer', () => {
+    renderControl(controls({ address: '', coords: null }))
+    const pin = screen.getByRole('button', { name: 'Set location' }).querySelector('svg')!
+    const cls = pin.getAttribute('class')!.split(' ')
+    expect(cls).toContain('text-primary')
+    expect(cls.filter((c) => /^text-(slate|ink)/.test(c))).toEqual([])
+  })
+
   it('shows the address once it has resolved coords', () => {
     renderControl(controls({ address: '412 Main St, Philadelphia, PA', coords: { lat: 39.95, lng: -75.16 } }))
 

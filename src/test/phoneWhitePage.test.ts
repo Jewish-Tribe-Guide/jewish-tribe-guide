@@ -43,15 +43,16 @@ describe('a category page on a phone', () => {
 })
 
 describe('Filters, Map and Sort above a list', () => {
-  it('are 32px white chips with a hairline, a tap still landing across 44px (Dec 11)', async () => {
+  it('are 32px white chips with a hairline and blue words, a tap still landing across 44px (Dec 11)', async () => {
     const { headingButton } = await import('@/components/resources/SortMenu')
     const off = headingButton().split(' ')
-    expect(off).toEqual(expect.arrayContaining(['h-8', 'tap-44', 'bg-white', 'text-ink', 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]']))
+    expect(off).toEqual(expect.arrayContaining(['h-8', 'tap-44', 'bg-white', 'text-primary', 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]']))
     expect(off.filter((c) => c === 'border' || c.startsWith('border-') || c === 'h-10')).toEqual([])
     expect(headingButton(true).split(' ')).toEqual(expect.arrayContaining(['h-8', 'bg-primary', 'text-white']))
     const src = readFileSync('src/components/resources/MinyanSwitch.tsx', 'utf8')
     expect(src).toMatch(/tap-44 h-8 /)
     expect(src).not.toMatch(/h-\[38px\]|border-slate-300|bg-slate-100/)
     expect(src).toMatch(/bg-white \$\{CHIP_LINE\}/)
+    expect(src).toMatch(/'text-primary hover:bg-slate-50'/)
   })
 })

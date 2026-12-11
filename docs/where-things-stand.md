@@ -1541,7 +1541,10 @@ old number can still be looked up. When an item is done, move it to
   Filters, Map and Sort above a list are 32px white chips with a hairline (grey until the user, Dec 11: "Try white") with no
   outline (were 40px, outlined, blue words; the user: "just build it",
   Dec 11), white on a computer's grey page; the Synagogues switch
-  matches. BUILT Dec 11.
+  matches. BUILT Dec 11. Their words and icons are blue again, as is the
+  header's location pin on a phone (both near-black that morning; the
+  user, Dec 11: "we definitely had a blue theme before that feels
+  gone"), matching the Map tab's. BUILT Dec 11.
   The tab bar's blue pill covers the icon and its word together, as
   WhatsApp's does, each pill its tab's width (was the icon alone; the
   user: "Yes, build it", Dec 11). The admin's bar matches. BUILT Dec 11.

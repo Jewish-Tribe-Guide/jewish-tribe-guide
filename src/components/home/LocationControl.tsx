@@ -303,7 +303,9 @@ export default function LocationControl({ controls }: Props) {
         // under 44px tall, so tap-44 widens where a tap lands.
         className="tap-44 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)] transition-all active:bg-slate-50 cursor-pointer desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
-        {/* Filled once an address is set — on mobile the label text collapses
+        {/* Blue, on a phone too (the user, Dec 11: "we definitely had a blue
+            theme before that feels gone"; it was near-black that morning).
+            Filled once an address is set — on mobile the label text collapses
             away below (leaving just this icon), so the fill is the only
             confirmation that the address actually stuck. A solid dot takes
             over instead while live tracking — static, not pulsing, since this
@@ -314,7 +316,7 @@ export default function LocationControl({ controls }: Props) {
             <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
           </span>
         ) : (
-          <PinIcon filled={!!resolvedAddress} className="h-6 w-6 shrink-0 text-slate-900 desktop:h-4 desktop:w-4 desktop:text-primary" />
+          <PinIcon filled={!!resolvedAddress} className="h-6 w-6 shrink-0 text-primary desktop:h-4 desktop:w-4" />
         )}
         {/* The words on a computer only. A phone's pin is filled once an
             address is set, the only sign there that it stuck. */}
