@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Flat lists, like WhatsApp</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:20px;width:1300px;color:#0f172a}
+h1{font-size:20px;margin:0}
+h2{font-size:17px;margin:30px 0 2px}
+p.n{font-size:13px;color:#475569;margin:2px 0 12px;max-width:1100px;line-height:1.45}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:12px;font-weight:800;color:#0f172a}
+.lab span{font-weight:600;color:#64748b}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+/* a 390x844 iPhone, drawn at 0.77 */
+.ph{width:300px;height:685px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#fff;position:relative}
+.ph img{width:300px;display:block;margin-top:36px}
+.sb{position:absolute;top:0;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0 28px;font:600 12px -apple-system,system-ui;z-index:2}
+.island{position:absolute;top:8px;left:50%;width:92px;height:26px;margin-left:-46px;background:#000;border-radius:16px;z-index:3}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:1100px;line-height:1.55;margin-top:30px}
+.check b{color:#0f172a}
+</style></head><body>
+<h1>Lists as flat rows on white, like WhatsApp's chat list</h1>
+<p class="n">Every phone screen here is the real site (Dec 11, dev data) photographed at iPhone size, then restyled in the browser. Nothing in a row changes: only what is around the rows. Drawn only, nothing built.</p>
+
+<h2>1. A category page</h2>
+<p class="n">Today the rows sit in a white box with a border and rounded corners, inset on grey. B takes the box away: the rows run edge to edge and the page is white. C does the same without the photo strip, which brings the first row up 100px.</p>
+<div class="row">
+  <div class="col"><div class="lab">A · Today <span>box on grey</span></div>
+    <div class="ph"><div class="sb" style="background:#f1f5f9"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/grocery-today.jpg" alt=""></div>
+    <div class="cap">About 4½ rows show. Each row is 324px wide inside the box.</div></div>
+  <div class="col"><div class="lab">B · Flat rows, photo kept</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/grocery-flat.jpg" alt=""></div>
+    <div class="cap">Rows 358px wide, so fewer lines cut off ("stew meat +7" now fits). The search box and pills mark where the list starts.</div></div>
+  <div class="col"><div class="lab">C · Flat rows, no photo</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/grocery-flat-nophoto.jpg" alt=""></div>
+    <div class="cap">About 5½ rows show. Closest to WhatsApp: header, search, chips, rows.</div></div>
+</div>
+
+<h2>2. A listing, opened</h2>
+<p class="n">A listing keeps its groups (actions, kosher items, map and contact, hours). Today each group is a white box with a faint outline on a light grey sheet, which is already close to how a WhatsApp contact's info page looks. The flat version runs it all on white, with a thin line between groups instead of a box around each.</p>
+<div class="row">
+  <div class="col"><div class="lab">Today · top</div>
+    <div class="ph"><div class="sb" style="background:#f1f5f9"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/listing-today.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">Today · scrolled</div>
+    <div class="ph"><div class="sb" style="background:#f1f5f9"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/listing-today-2.jpg" alt=""></div>
+    <div class="cap">White boxes on light grey, each with a faint outline.</div></div>
+  <div class="col"><div class="lab">Flat · top</div>
+    <div class="ph"><div class="sb" style="background:#f1f5f9"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/listing-flat.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">Flat · scrolled</div>
+    <div class="ph"><div class="sb" style="background:#f1f5f9"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/listing-flat-2.jpg" alt=""></div>
+    <div class="cap">Same groups, one white page: a line between groups instead of a box around each. The rows inside a group are unchanged.</div></div>
+</div>
+
+<h2>3. Home</h2>
+<p class="n">Home is cards of different kinds, not one list, so it doesn't have to follow. These are side by side to judge whether grey home next to white lists looks odd when you switch tabs.</p>
+<div class="row">
+  <div class="col"><div class="lab">Today · grey</div>
+    <div class="ph"><div class="sb" style="background:#f1f5f9"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/home-today.jpg" alt=""></div>
+    <div class="cap">Cards on grey: each card stands on its own.</div></div>
+  <div class="col"><div class="lab">On white</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists/home-white.jpg" alt=""></div>
+    <div class="cap">The dark cards and photos still stand out. The light "Kept up by the community" box and the search box lean on their outlines.</div></div>
+</div>
+
+<div class="check"><b>Checked against the decisions.</b> Search box first: unchanged. Scrolling alone reaches an answer: B and C show more of the list. Answer, don't list: a row's content is unchanged. Visible trust: unchanged. Contributing is cheap: Tell us and Add are unchanged. Honest with sparse data: unchanged. Admin-editable and multi-community: a change to the shared list and listing screens, so every category gets it at once. <b>Changes to earlier decisions:</b> C takes the photo strip off phone category pages (Dec 10 gave every category one), and a flat list would replace the preview-only Cards/List switch's List look.</div>
+</body></html>

@@ -1494,6 +1494,14 @@ old number can still be looked up. When an item is done, move it to
   `docs/boards/category-top-photo.html` (today's crop, taller, the whole
   photo over a blurred copy, the whole photo beside the title on the
   category's colour): DRAWN Dec 10, waiting on the user's pick.
+- **Lists as flat rows on white, like WhatsApp's chat list** (the user,
+  Dec 11: "it could make the screen feel bigger"). `docs/boards/flat-lists.html`
+  draws a category page three ways (today's box on grey, flat rows with
+  the photo, flat rows with no photo on a phone), a listing today and flat
+  (one white page, a line between groups), and home on grey and on white.
+  The real site restyled in the browser. The no-photo version would also
+  settle the top photo board above for phones. DRAWN Dec 11, waiting on
+  the user.
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.
