@@ -2,18 +2,20 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LISTING_GROUP_CLASS } from '@/components/resources/listingParts'
 
-// Board flat-lists (the user, Dec 11): on a phone the public site is white,
-// as WhatsApp's chat list is: the page, the header, the listing's sheet. A
-// computer keeps its grey; the admin's phone pages are white too (Dec 11). The page
-// colour is one token (--color-surface), turned white by a rule that only
-// matches while the public layout's marker is on the page.
+// Board flat-lists (the user, Dec 11): the public site is white, as
+// WhatsApp's chat list is: the page, the header, the listing's sheet; on a
+// computer too since board desktop-white-2 (Dec 11). The admin's phone pages
+// are white, a computer's admin grey. The page colour is one token
+// (--color-surface), turned white by a rule that only matches while the
+// layout's marker is on the page.
 const css = readFileSync('src/app/globals.css', 'utf-8')
 const layout = readFileSync('src/app/[community]/layout.tsx', 'utf-8')
 
 describe('a phone’s public pages are white', () => {
-  it('the surface token turns white on a phone, only under the public layout', () => {
-    const rule = css.match(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-public-site\]\),[^{]*\{\s*--color-surface: #fff;/)
-    expect(rule).not.toBeNull()
+  it('the surface token turns white under the public layout, on a computer as on a phone (Dec 11)', () => {
+    // At the top level, outside any @media: the rule holds at every width.
+    const top = css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+    expect(top).toMatch(/:root:has\(\[data-public-site\]\) \{\s*--color-surface: #fff;/)
     expect(layout).toMatch(/className="contents"\s+data-public-site/)
   })
 
@@ -21,7 +23,9 @@ describe('a phone’s public pages are white', () => {
     const admin = readFileSync('src/app/admin/[community]/layout.tsx', 'utf-8')
     expect(admin).toMatch(/className="contents"\s+data-admin-site/)
     expect(admin).not.toContain('data-public-site')
-    expect(css).toMatch(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-public-site\]\),\s*:root:has\(\[data-admin-site\]\) \{\s*--color-surface: #fff;/)
+    expect(css).toMatch(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-admin-site\]\) \{\s*--color-surface: #fff;/)
+    const top = css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+    expect(top).not.toMatch(/:root:has\(\[data-admin-site\]\)/)
   })
 
   it('the admin’s chips are the list’s chips, its boxes the listing’s cards (Dec 11)', async () => {

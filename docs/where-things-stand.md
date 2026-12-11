@@ -1087,6 +1087,14 @@ old number can still be looked up. When an item is done, move it to
   (which would let the header run up behind it) draws the clock white,
   unreadable on a white header. Not checked on an iPhone: the simulator
   needs Xcode's first-launch setup, which only the user can run.
+- **A computer in white too** (asked Dec 11, whether the computer site
+  should be white like GitHub and Claude). `docs/boards/desktop-white-2.html`
+  (published as an artifact) draws Synagogues, the home on Shabbos and on a
+  Tuesday with its open-now cards, and an open listing, grey beside white.
+  BUILT Dec 11: the public site's `--color-surface` is white at every
+  width; only the background changes, the cards keep their outlines. A
+  computer's admin keeps its grey. This reverses the earlier "grey so the
+  white cards don't blur" choice.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white
