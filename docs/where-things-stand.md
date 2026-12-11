@@ -1444,7 +1444,12 @@ old number can still be looked up. When an item is done, move it to
   (`docs/boards/phone-layout-7.html`) draws from a see-through copy of
   the real file. Building it needs that copy uploaded, or the header
   removing the white itself. The user thinks the logo may need redoing
-  at some point. Waiting on the user. Not built.
+  at some point. Side-by-side the same day
+  (`docs/boards/phone-layout-compare.html`): ours over the user's WhatsApp
+  and iMessage screenshots at real size. Every size matches; the boards
+  drew a 47pt status bar, so every take sits 7pt high (fixed on that board;
+  a build uses the phone's own). WhatsApp has a filled colour button (its
+  green +), as B does. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
