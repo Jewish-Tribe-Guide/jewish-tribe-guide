@@ -175,11 +175,17 @@ export default function LocationControl({ controls }: Props) {
   const location = useOptionalLocation()
   const listingAnchorName = !controls.tracking && location?.anchorListingId ? controls.address : null
   // Until the visitor sets a location, distances are from the community's
-  // centre, and the empty address box says so (the user, Dec 11: "put the
-  // default location in the enter your address"). It replaced the
-  // "Distances from central Philadelphia" line above a phone's lists.
+  // centre, and the address box says so as real text, not a grey hint (the
+  // user, Dec 11: "it should be real since that's the real location"). It
+  // replaced the "Distances from central Philadelphia" line above a
+  // phone's lists. Tapping selects it, so typing replaces it; once the
+  // visitor has typed (even down to nothing), the box is theirs until the
+  // sheet closes, or deleting the last letter would bring the centre back.
   const region = useOptionalCommunityRegion()
-  const addressPlaceholder = region ? `Now: central ${region}` : 'Enter your address'
+  const [typed, setTyped] = useState(false)
+  if (!open && typed) setTyped(false)
+  const centre = region ? `Central ${region}` : ''
+  const addressValue = controls.tracking ? '' : typed ? controls.address : controls.address || centre
 
   // Picking a real address (or typing one) means the visitor wants a fixed
   // point, not a moving one — stop live tracking first, or the very next GPS
@@ -190,6 +196,7 @@ export default function LocationControl({ controls }: Props) {
     if (coords) setOpen(false)
   }
   const handleAddressChange = (address: string) => {
+    setTyped(true)
     if (controls.tracking) controls.onStopTracking()
     controls.onAddressChange(address)
   }
@@ -261,12 +268,13 @@ export default function LocationControl({ controls }: Props) {
           </div>
 
           <AddressInput
-            value={controls.tracking ? '' : controls.address}
+            value={addressValue}
             onChange={handleAddressChange}
             onCoords={handleCoords}
-            placeholder={addressPlaceholder}
+            placeholder="Enter your address"
             ariaLabel="Your address"
             preferPlaceName
+            selectOnFocus
           />
         </>
       )}

@@ -284,6 +284,6 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     await expect(page.getByText(/^Distances from central /).locator('visible=true')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Set location' }).click()
-    await expect(page.getByRole('textbox', { name: 'Your address' })).toHaveAttribute('placeholder', /^Now: central \S/)
+    await expect(page.getByRole('textbox', { name: 'Your address' })).toHaveValue(/^Central \S/)
   })
 })

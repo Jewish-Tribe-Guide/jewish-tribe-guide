@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useState } from 'react'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HeaderCollapseProvider, useCollapseHeader } from '@/lib/headerVisibility'
@@ -117,25 +118,56 @@ describe('LocationControl — collapsed (mobile map)', () => {
 
 // The user, Dec 11: a phone's category page lost its "Distances from
 // central Philadelphia" line; the sheet behind the pin says it instead, in
-// its empty address box.
+// its address box, as real text ("it should be real since that's the real
+// location"), selected on a tap so typing replaces it.
+function InCommunity({ start = '' }: { start?: string }) {
+  const [address, setAddress] = useState(start)
+  return (
+    <CommunityProvider community={makeCommunity({ region: 'Philadelphia' })} communities={[]}>
+      <HeaderCollapseProvider>
+        <LocationControl controls={controls({ address, onAddressChange: setAddress, coords: start ? { lat: 1, lng: 1 } : null })} />
+      </HeaderCollapseProvider>
+    </CommunityProvider>
+  )
+}
+
 describe('LocationControl — where distances are from', () => {
-  it('says the community’s centre in the empty address box', async () => {
+  it('shows the community’s centre in the box as real text, selected on a tap', async () => {
     const user = userEvent.setup()
-    render(
-      <CommunityProvider community={makeCommunity({ region: 'Philadelphia' })} communities={[]}>
-        <HeaderCollapseProvider>
-          <LocationControl controls={controls()} />
-        </HeaderCollapseProvider>
-      </CommunityProvider>,
-    )
+    render(<InCommunity />)
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveAttribute('placeholder', 'Now: central Philadelphia')
+    const box = screen.getByRole('textbox', { name: 'Your address' }) as HTMLInputElement
+    expect(box).toHaveValue('Central Philadelphia')
+    await user.click(box)
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 'Central Philadelphia'.length])
   })
 
-  it('outside a community (the admin’s preview) it asks for an address', async () => {
+  it('typing replaces it, and deleting back to nothing leaves the box empty', async () => {
+    const user = userEvent.setup()
+    render(<InCommunity />)
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const box = screen.getByRole('textbox', { name: 'Your address' })
+    await user.click(box)
+    await user.keyboard('5')
+    expect(box).toHaveValue('5')
+    await user.keyboard('{Backspace}')
+    expect(box).toHaveValue('')
+    expect(box).toHaveAttribute('placeholder', 'Enter your address')
+  })
+
+  it('shows an address the visitor set, not the centre', async () => {
+    const user = userEvent.setup()
+    render(<InCommunity start="232 S 15th St" />)
+    await user.click(screen.getByRole('button', { name: '232 S 15th St' }))
+    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveValue('232 S 15th St')
+  })
+
+  it('outside a community (the admin’s preview) the box is empty and asks for an address', async () => {
     const user = userEvent.setup()
     renderControl(controls())
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveAttribute('placeholder', 'Enter your address')
+    const box = screen.getByRole('textbox', { name: 'Your address' })
+    expect(box).toHaveValue('')
+    expect(box).toHaveAttribute('placeholder', 'Enter your address')
   })
 })

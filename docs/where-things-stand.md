@@ -1530,8 +1530,10 @@ old number can still be looked up. When an item is done, move it to
   ("Just build both", Dec 11): BUILT Dec 11, the header's site name is
   20px bold (was 17 semibold; 17 then 15 when a community's name is
   long, `siteNameSize`), and a phone's category page has no "Distances
-  from…" line: the header pin's sheet says it in its empty address box
-  ("Now: central Philadelphia"), and the page starts 16px under the
+  from…" line: the header pin's sheet says it in its address box, as
+  real text, not a grey hint ("Central Philadelphia"; the user: "it should
+  be real since that's the real location"), selected on a tap so typing
+  replaces it; and the page starts 16px under the
   header (`SLUG_MAIN_TOP`). The computer keeps its line under the title.
   Home's big title is still drawn only, and matters less with the name
   at 20. Not run: `e2e/mobile.spec.ts`'s updated distance test (the dev
