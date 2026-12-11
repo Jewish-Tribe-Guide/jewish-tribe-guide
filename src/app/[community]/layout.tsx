@@ -124,6 +124,7 @@ export default async function CommunityLayout(props: LayoutProps<'/[community]'>
             without a reload. globals.css still holds the build-time fallback. */}
         <div
           className="contents"
+          data-public-site
           style={{ '--color-primary': community.themeColor } as React.CSSProperties}
         >
           <SiteChrome year={await currentYear()}>{props.children}</SiteChrome>

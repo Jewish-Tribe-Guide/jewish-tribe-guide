@@ -3,7 +3,7 @@
 import ZmanimBody from '@/components/ZmanimBody'
 import type { TimesAsk } from '@/lib/ask'
 import DirectoryHeader from '@/components/resources/DirectoryHeader'
-import { CategoryBandFrame, CategoryPhonePicture, HeroTitle } from '@/components/resources/CategoryBandFrame'
+import { CategoryBandFrame, HeroTitle } from '@/components/resources/CategoryBandFrame'
 import { PinIcon } from '@/components/icons'
 import { useZmanim } from '@/lib/useZmanim'
 import { useSetScreenHeader } from '@/lib/headerVisibility'
@@ -46,9 +46,6 @@ export default function ZmanimCard({ coords, locationLabel, onUp, title = 'Zmani
   // ‹ {title} (useSetScreenHeader).
   return (
     <>
-    {/* A phone's short strip of the photo, as every category page has
-        (the user, Dec 10: "work same as other categories"). */}
-    <CategoryPhonePicture src={bandImageUrl} />
     <CategoryBandFrame
       color={color}
       imageUrl={bandImageUrl}

@@ -1809,7 +1809,6 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
     const hero = screen.getByTestId('category-hero')
     expect(hero.querySelector('img')).toBeNull()
     expect(within(hero).getByRole('heading', { level: 1, name: 'Networking' })).toBeInTheDocument()
-    expect(screen.queryByTestId('category-phone-picture')).not.toBeInTheDocument()
   })
 
   // Board W10 A (the user, Nov 15): with no photo the page jumped on the
@@ -1827,14 +1826,18 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
     expect(screen.getByRole('searchbox')).toBeVisible()
   })
 
-  it('on a phone: the same picture, short, under the header, with no second title on it', () => {
+  // Board flat-lists C (the user, Dec 11): a phone's category page is the
+  // list on white, with no photo at its top (it had a short strip, Dec 10).
+  it('on a phone: no photo, the list edge to edge, and no second title', () => {
     mockMobile()
     render()
     expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
-    const picture = screen.getByTestId('category-phone-picture')
-    expect(decodeURIComponent(picture.querySelector('img')!.getAttribute('src')!)).toContain('category-icon/food.jpg')
-    expect(picture).toHaveClass('h-[120px]', 'desktop:hidden')
-    expect(within(picture).queryByRole('heading')).toBeNull()
+    expect(document.querySelector('img[src*="category-icon"]')).toBeNull()
+    const list = screen.getByTestId('flat-list')
+    expect(list).toHaveClass('bleed-x', 'border-y')
+    expect(list.className).not.toMatch(/(^| )rounded-xl( |$)/)
+    // A computer keeps the box.
+    expect(list).toHaveClass('desktop:mx-0', 'desktop:rounded-xl', 'desktop:border')
     // The title is the header's; the page keeps one h1 for a screen reader.
     const h1s = screen.getAllByRole('heading', { level: 1 })
     expect(h1s).toHaveLength(1)

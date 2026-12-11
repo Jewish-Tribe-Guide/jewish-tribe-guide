@@ -1,6 +1,11 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { PencilIcon } from '@/components/icons'
 
+/** A group of a listing's facts. On a phone it's flat on the white sheet,
+ *  with a line under it (board flat-lists, the user, Dec 11); on a
+ *  computer, a white box. A muted box keeps its dashes everywhere. */
+export const LISTING_GROUP_CLASS = 'border-b border-slate-200 bg-white desktop:rounded-2xl desktop:border desktop:px-4'
+
 // Small pieces an opened listing's sections share (ListingView, DaveningCard).
 
 /** A box drawn inside another (the davening times, the items, Delivery,
@@ -77,7 +82,7 @@ export function Card({
   }
   return (
     <section
-      className={`rounded-2xl border px-4 pb-3 ${muted ? 'border-dashed border-slate-300 bg-slate-200/50' : 'border-slate-200 bg-white'} ${title ? 'pt-3.5' : 'pt-1'}`}
+      className={`pb-3 ${muted ? 'rounded-2xl border border-dashed border-slate-300 bg-slate-200/50 px-4' : LISTING_GROUP_CLASS} ${title ? 'pt-3.5' : 'pt-1'}`}
       data-testid={testId}
       data-muted={muted || undefined}
     >

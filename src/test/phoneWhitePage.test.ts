@@ -1,0 +1,31 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { LISTING_GROUP_CLASS } from '@/components/resources/listingParts'
+
+// Board flat-lists (the user, Dec 11): on a phone the public site is white,
+// as WhatsApp's chat list is: the page, the header, the listing's sheet. A
+// computer keeps its grey, and so does the admin on a phone. The page
+// colour is one token (--color-surface), turned white by a rule that only
+// matches while the public layout's marker is on the page.
+const css = readFileSync('src/app/globals.css', 'utf-8')
+const layout = readFileSync('src/app/[community]/layout.tsx', 'utf-8')
+
+describe('a phone’s public pages are white', () => {
+  it('the surface token turns white on a phone, only under the public layout', () => {
+    const rule = css.match(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-public-site\]\) \{\s*--color-surface: #fff;/)
+    expect(rule).not.toBeNull()
+    expect(layout).toMatch(/className="contents"\s+data-public-site/)
+  })
+
+  it('the admin layout carries no marker, so it stays grey', () => {
+    expect(readFileSync('src/app/admin/[community]/layout.tsx', 'utf-8')).not.toContain('data-public-site')
+  })
+
+  it('a listing’s groups are flat with a line under them on a phone, boxes on a computer', () => {
+    const classes = LISTING_GROUP_CLASS.split(' ')
+    expect(classes).toContain('border-b')
+    expect(classes).not.toContain('border')
+    expect(classes).not.toContain('rounded-2xl')
+    expect(classes).toEqual(expect.arrayContaining(['desktop:border', 'desktop:rounded-2xl', 'desktop:px-4']))
+  })
+})

@@ -82,7 +82,7 @@ import { SectionCard, ShabbosCard } from './listingCards'
 import { BoxField, FieldsBox, fieldText, hasValue } from './FieldsBox'
 import { editorRows } from '@/lib/editorRows'
 import { useNextMinyan } from './nextMinyans'
-import { Card, InBoxProvider, shortDate } from './listingParts'
+import { Card, InBoxProvider, LISTING_GROUP_CLASS, shortDate } from './listingParts'
 import FreshnessFooter from './FreshnessFooter'
 import QuestionCard from './QuestionCard'
 import TurnstileWidget from '@/components/TurnstileWidget'
@@ -983,7 +983,7 @@ export function OnwardSection({
   const candlesAt = candlesToday(zmanim, now)
   const nearby = nearbyListings(item, onward.items)
   if (nearby.length === 0) return null
-  const frame = `rounded-2xl border border-slate-200 bg-white px-4 ${aside ? 'pt-4 pb-4' : 'pt-4 pb-3'}`
+  const frame = aside ? 'rounded-2xl border border-slate-200 bg-white px-4 pt-4 pb-4' : `${LISTING_GROUP_CLASS} pt-4 pb-3`
   return (
     <section className={`${frame} ${className}`} data-testid={aside ? 'listing-onward-aside' : 'listing-onward'}>
       <h2 className="text-[1.0625rem] font-extrabold text-slate-900">

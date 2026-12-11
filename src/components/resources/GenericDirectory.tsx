@@ -10,7 +10,7 @@ import DirectoryHeader from './DirectoryHeader'
 import { TellAboutContext } from './tellAbout'
 import DistanceNote from './DistanceNote'
 import { NextMinyans } from './nextMinyans'
-import { CategoryBandFrame, CategoryPhonePicture } from './CategoryBandFrame'
+import { CategoryBandFrame } from './CategoryBandFrame'
 import FiltersSheet from './FiltersSheet'
 import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
@@ -839,7 +839,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           top, above the category band, as the old banner was; desktop has
           the same line under the title (DirectoryHeader). */}
       {/* A phone's picture (board H5), shared with Candle Lighting's page. */}
-      {!phonePage && <CategoryPhonePicture src={tilePhoto} className={phonePageHidden} />}
       {addressPrompt && !anchorLabel && !phonePage && <DistanceNote className={`desktop:hidden pb-3 ${phonePageHidden}`} />}
       <CategoryBandFrame
         color={bandColor}
