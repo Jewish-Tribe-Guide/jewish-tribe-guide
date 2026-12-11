@@ -1,10 +1,13 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { PencilIcon } from '@/components/icons'
 
-/** A group of a listing's facts. On a phone it's flat on the white sheet,
- *  with a line under it (board flat-lists, the user, Dec 11); on a
- *  computer, a white box. A muted box keeps its dashes everywhere. */
-export const LISTING_GROUP_CLASS = 'phone-edge-line border-slate-200 bg-white desktop:rounded-2xl desktop:border desktop:px-4'
+/** A group of a listing's facts: a white card on the white sheet, with the
+ *  category page's Cards outline and, on a phone, a soft shadow (board
+ *  listing-cards, the user, Dec 11: "keep the white just like category page
+ *  is white and still the card looks good"). It replaced a line from edge
+ *  to edge under each group. A computer's box is as it was. A muted box
+ *  keeps its dashes everywhere. */
+export const LISTING_GROUP_CLASS = 'rounded-2xl border border-slate-200 bg-white px-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] desktop:px-4 desktop:shadow-none'
 
 // Small pieces an opened listing's sections share (ListingView, DaveningCard).
 

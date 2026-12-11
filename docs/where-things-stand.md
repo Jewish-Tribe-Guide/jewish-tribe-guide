@@ -1565,9 +1565,11 @@ old number can still be looked up. When an item is done, move it to
   card looks good"). `docs/boards/listing-cards.html`: Trader Joe's and
   Mekor Habracha at phone size, today beside each group as a card with the
   Cards view's outline and soft shadow on the white page, the credit and
-  Edit inside the card. It would replace the full-width lines (flat-lists-2
-  b) on phones. Cost: about 30px less width a card, and the Today row and
-  sign-up box become boxes in a box. DRAWN Dec 11, not built.
+  Edit inside the card. Cost: about 30px less width a card, and the Today
+  row and sign-up box become boxes in a box. BUILT Dec 11 (the user: "Build
+  them"): `LISTING_GROUP_CLASS` is the card on every screen, a soft shadow
+  on a phone only; the full-width lines (`phone-edge-line`) are gone. A
+  computer's boxes are as they were. `listing-cards/built-phone.jpg`.
 - **Tell us on the outside** (the user, Dec 11: "let's swap tell us and
   location"). BUILT Dec 11: the header's right side is the location pin,
   then Tell us at the edge, on a phone and a computer, as WhatsApp keeps

@@ -21,16 +21,14 @@ describe('a phone’s public pages are white', () => {
     expect(readFileSync('src/app/admin/[community]/layout.tsx', 'utf-8')).not.toContain('data-public-site')
   })
 
-  it('a listing’s groups are flat with a line under them on a phone, boxes on a computer', () => {
+  it('a listing’s groups are white cards on the white sheet, as the Cards view’s (Dec 11)', () => {
     const classes = LISTING_GROUP_CLASS.split(' ')
-    // The line runs edge to edge (the user, Dec 11: "let's try full width
-    // line"), drawn past the sheet's padding, not an inset border.
-    expect(classes).toContain('phone-edge-line')
-    expect(classes).not.toContain('border-b')
-    expect(css).toMatch(/@utility phone-edge-line \{\s*@media \(max-width: 639px\), \(max-height: 639px\) \{[\s\S]*?left: calc\(50% - 50cqw\);\s*right: calc\(50% - 50cqw\);/)
-    expect(classes).not.toContain('border')
-    expect(classes).not.toContain('rounded-2xl')
-    expect(classes).toEqual(expect.arrayContaining(['desktop:border', 'desktop:rounded-2xl', 'desktop:px-4']))
+    // board listing-cards: the Cards view's outline and corners on every
+    // screen, a soft shadow on a phone only; no line from edge to edge.
+    expect(classes).toEqual(expect.arrayContaining(['rounded-2xl', 'border', 'border-slate-200', 'bg-white', 'px-3.5', 'shadow-[0_1px_3px_rgba(15,23,42,0.06)]']))
+    expect(classes.filter((c) => c.startsWith('desktop:'))).toEqual(['desktop:px-4', 'desktop:shadow-none'])
+    expect(classes).not.toContain('phone-edge-line')
+    expect(css).not.toContain('phone-edge-line')
   })
 })
 

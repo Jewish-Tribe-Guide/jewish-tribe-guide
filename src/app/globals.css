@@ -44,29 +44,6 @@
     margin-inline: calc(50% - 50cqw);
   }
 }
-/* A line under a listing's group that runs to both edges of a phone's
- * screen, past the sheet's own padding (the user, Dec 11: "let's try full
- * width line", board flat-lists-2 b). Drawn as ::after so the group's
- * content keeps its inset; reaches the edges the same way bleed-x does.
- * Phones only: a computer boxes each group. */
-@utility phone-edge-line {
-  @media (max-width: 639px), (max-height: 639px) {
-    position: relative;
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      height: 1px;
-      background: var(--color-slate-200);
-      left: calc(50% - 50vw);
-      right: calc(50% - 50vw);
-      @supports (width: 1cqw) {
-        left: calc(50% - 50cqw);
-        right: calc(50% - 50cqw);
-      }
-    }
-  }
-}
 @utility w-page {
   width: 100vw;
   @supports (width: 1cqw) {
