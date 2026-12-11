@@ -156,3 +156,17 @@ export function CategoryBandFrame({ color, imageUrl, hero, heroOverlap = false, 
     </div>
   )
 }
+
+/** A phone's picture at the top of a category page (board H5): the tile's
+ *  photo, short and edge to edge, in the gap under the header (32px on a
+ *  phone: -mt-8). Its title is the header's. Every category page draws
+ *  this one, Candle Lighting's too (Dec 10). */
+export function CategoryPhonePicture({ src, className = '' }: { src: string | null | undefined; className?: string }) {
+  const photo = src?.trim()
+  if (!photo) return null
+  return (
+    <div className={`relative -mt-8 mb-3 bleed-x h-[120px] overflow-hidden desktop:hidden ${className}`} data-testid="category-phone-picture">
+      <Image src={photo} alt="" fill sizes="100vw" className="object-cover object-[center_55%]" {...photoProps(photo)} />
+    </div>
+  )
+}

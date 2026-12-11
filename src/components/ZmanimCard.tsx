@@ -3,7 +3,7 @@
 import ZmanimBody from '@/components/ZmanimBody'
 import type { TimesAsk } from '@/lib/ask'
 import DirectoryHeader from '@/components/resources/DirectoryHeader'
-import { CategoryBandFrame, HeroTitle } from '@/components/resources/CategoryBandFrame'
+import { CategoryBandFrame, CategoryPhonePicture, HeroTitle } from '@/components/resources/CategoryBandFrame'
 import { PinIcon } from '@/components/icons'
 import { useZmanim } from '@/lib/useZmanim'
 import { useSetScreenHeader } from '@/lib/headerVisibility'
@@ -42,8 +42,13 @@ export default function ZmanimCard({ coords, locationLabel, onUp, title = 'Zmani
 
   // A computer's top is the category pages' photo with the title on it
   // (board H4; the user, Nov 15: this page still had the old band). A
-  // phone's is the site header's ‹ {title} (useSetScreenHeader).
+  // phone's is the short strip of it, with the title the site header's
+  // ‹ {title} (useSetScreenHeader).
   return (
+    <>
+    {/* A phone's short strip of the photo, as every category page has
+        (the user, Dec 10: "work same as other categories"). */}
+    <CategoryPhonePicture src={bandImageUrl} />
     <CategoryBandFrame
       color={color}
       imageUrl={bandImageUrl}
@@ -72,5 +77,6 @@ export default function ZmanimCard({ coords, locationLabel, onUp, title = 'Zmani
         <ZmanimBody data={data} status={status} now={now} picked={picked} />
       </section>
     </CategoryBandFrame>
+    </>
   )
 }

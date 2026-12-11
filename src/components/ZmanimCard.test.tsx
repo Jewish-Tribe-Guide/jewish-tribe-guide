@@ -36,10 +36,25 @@ describe('ZmanimCard', () => {
     expect((hero.firstElementChild as HTMLElement).style.height).toBe('209px')
   })
 
-  it('on a phone: no photo; the title is the site header’s', () => {
+  // Dec 10, the user: candle lighting should "work same as other
+  // categories": a phone's short strip of the photo, as every category
+  // page has, and the title still the site header's.
+  it('on a phone: the short photo strip every category page has; the title is the site header’s', () => {
     show(true)
     expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
+    const strip = screen.getByTestId('category-phone-picture')
+    expect(strip.querySelector('img')?.getAttribute('src')).toContain('candles.jpg')
+    expect(strip.compareDocumentPosition(screen.getByText('times')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByText('times')).toBeInTheDocument()
+  })
+
+  it('on a phone with no photo: no strip', () => {
+    renderWithProviders(
+      <ForcedViewport isMobile>
+        <ZmanimCard locationLabel="Central Philadelphia" onUp={vi.fn()} title="Candle lighting" />
+      </ForcedViewport>,
+    )
+    expect(screen.queryByTestId('category-phone-picture')).not.toBeInTheDocument()
   })
 })

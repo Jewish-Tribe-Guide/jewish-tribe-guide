@@ -9,10 +9,8 @@ import type { Minyan } from '@/lib/davening'
 import DirectoryHeader from './DirectoryHeader'
 import { TellAboutContext } from './tellAbout'
 import DistanceNote from './DistanceNote'
-import Image from 'next/image'
-import { photoProps } from '@/lib/imageHosts'
 import { NextMinyans } from './nextMinyans'
-import { CategoryBandFrame } from './CategoryBandFrame'
+import { CategoryBandFrame, CategoryPhonePicture } from './CategoryBandFrame'
 import FiltersSheet from './FiltersSheet'
 import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
@@ -840,14 +838,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           the visitor hasn't set a location, with the way to set one. At the
           top, above the category band, as the old banner was; desktop has
           the same line under the title (DirectoryHeader). */}
-      {/* A phone's picture (board H5): the tile's photo, short and edge to
-          edge, in the gap under the header (32px on a phone: -mt-8). Its
-          title is the header's. */}
-      {tilePhoto && !phonePage && (
-        <div className={`relative -mt-8 mb-3 bleed-x h-[120px] overflow-hidden desktop:hidden ${phonePageHidden}`} data-testid="category-phone-picture">
-          <Image src={tilePhoto} alt="" fill sizes="100vw" className="object-cover object-[center_55%]" {...photoProps(tilePhoto)} />
-        </div>
-      )}
+      {/* A phone's picture (board H5), shared with Candle Lighting's page. */}
+      {!phonePage && <CategoryPhonePicture src={tilePhoto} className={phonePageHidden} />}
       {addressPrompt && !anchorLabel && !phonePage && <DistanceNote className={`desktop:hidden pb-3 ${phonePageHidden}`} />}
       <CategoryBandFrame
         color={bandColor}
