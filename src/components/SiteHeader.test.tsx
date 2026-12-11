@@ -230,6 +230,23 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
 })
 
 describe('SiteHeader — mobile', () => {
+  // The user, Dec 11: the name looked too small between the 44px logo and
+  // the two 44px buttons. 20 bold, drawn at 20 from the server on.
+  it('draws the site’s name bold, at 20px from the first paint', () => {
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <ForcedViewport isMobile>
+          <SiteHeader onGoHome={vi.fn()} location={location()} />
+        </ForcedViewport>
+      </HeaderCollapseProvider>,
+      { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Philly Jewish Guide' } } },
+    )
+    const name = screen.getAllByText('Philly Jewish Guide').find((e) => e.style.getPropertyValue('--title-size'))!
+    expect(name.style.getPropertyValue('--title-size')).toBe('20px')
+    expect(name).toHaveClass('font-bold')
+    expect(name).not.toHaveClass('font-semibold')
+  })
+
   // On mobile this block only ever renders on the home screen itself — every
   // other screen swaps it for the back button (showScreenHeader) or the
   // header collapses entirely (the map) — so a link back to the page you're

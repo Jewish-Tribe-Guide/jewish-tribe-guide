@@ -25,6 +25,10 @@ const GenericFormWizard = dynamic(() => import('@/components/wizard/GenericFormW
 // The client half of the [slug] route. The server has already decided whether
 // this slug is a category or a form (and 404'd if it was neither), so this only
 // has to render the right one.
+
+/** The page's top padding: 16px under a phone's header, 32 on a computer. */
+export const SLUG_MAIN_TOP = 'pt-4 desktop:pt-8'
+
 export default function SlugScreen({
   slug,
   kind,
@@ -125,7 +129,9 @@ export default function SlugScreen({
           between "different pages" here forces a remount (and re-fade) on
           every switch, the same way visiting a genuinely different route
           already does elsewhere. */}
-      <main key={slug} className={`flex flex-1 flex-col w-full max-w-6xl mx-auto px-4 pt-8 ${TAB_BAR_CLEARANCE} sm:pt-8 sm:pb-8 animate-[fadeIn_180ms_ease-out]`}>
+      {/* pt-4 on a phone: the 32px above the search held the "Distances
+          from…" line, which went to the location sheet (Dec 11). */}
+      <main key={slug} className={`flex flex-1 flex-col w-full max-w-6xl mx-auto px-4 ${SLUG_MAIN_TOP} ${TAB_BAR_CLEARANCE} sm:pt-8 sm:pb-8 animate-[fadeIn_180ms_ease-out]`}>
         {/* The fallback IS FindResources — a full, real render of this category
             with no query-string state, which is exactly what a plain
             /community/slug visit (no ?item=/?q=/etc.) looks like. That's what

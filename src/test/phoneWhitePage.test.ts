@@ -33,3 +33,11 @@ describe('a phone’s public pages are white', () => {
     expect(classes).toEqual(expect.arrayContaining(['desktop:border', 'desktop:rounded-2xl', 'desktop:px-4']))
   })
 })
+
+describe('a category page on a phone', () => {
+  it('starts 16px under the header, now the distance line is gone (Dec 11)', () => {
+    const src = readFileSync('src/app/[community]/[slug]/SlugScreen.tsx', 'utf8')
+    expect(src).toMatch(/export const SLUG_MAIN_TOP = 'pt-4 desktop:pt-8'/)
+    expect(src).toMatch(/<main key=\{slug\} className=\{`[^`]*\$\{SLUG_MAIN_TOP\}/)
+  })
+})

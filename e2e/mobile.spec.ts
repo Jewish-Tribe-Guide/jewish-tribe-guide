@@ -268,30 +268,22 @@ test.describe('mobile', { tag: '@mobile' }, () => {
   })
 
   // With no location set, rows used to show a "Distance" chip with no number
-  // and the page a rust banner that read as an error. Now each row's facts
-  // line has a real distance, measured from the community's centre, and one
-  // quiet line says so, with "Use my location".
-  //
-  // Here rather than in a unit test because it needs real layout: that the
-  // link is a usable tap target on a phone.
-  test('shows distances from the centre, with a tappable "Use my location"', async ({ page, request }) => {
+  // and the page a rust banner that read as an error. Each row's facts line
+  // has a real distance, measured from the community's centre. A phone no
+  // longer says so in a line above the list (the user, Dec 11): the header's
+  // pin opens the location sheet, whose address box says where from.
+  test('shows distances from the centre, and the pin’s sheet says where from', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const { category } = await categoryWithGeocodedListings(request, community)
 
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
 
-    // The desktop copy under the title is in the page too, hidden.
-    await expect(page.getByText(/^Distances from central /).locator('visible=true')).toBeVisible()
     await expect(page.getByTestId('row-facts').filter({ hasText: / mi(?:\b|$)/ }).first()).toBeVisible()
+    // The computer's copy under the title is in the page, hidden; no other.
+    await expect(page.getByText(/^Distances from central /).locator('visible=true')).toHaveCount(0)
 
-    const link = page.getByRole('button', { name: 'Use my location' })
-    // WCAG 2.5.8 wants 24x24 at least; the padding that gets it there is
-    // invisible, so it's the kind of thing a tidy-up deletes.
-    const box = (await link.boundingBox())!
-    expect(Math.round(box.height), 'tap target height').toBeGreaterThanOrEqual(24)
-
-    await link.click()
-    await expect(page.getByPlaceholder('Enter your address')).toBeVisible()
+    await page.getByRole('button', { name: 'Set location' }).click()
+    await expect(page.getByRole('textbox', { name: 'Your address' })).toHaveAttribute('placeholder', /^Now: central \S/)
   })
 })

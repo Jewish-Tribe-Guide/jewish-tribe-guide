@@ -1526,10 +1526,16 @@ old number can still be looked up. When an item is done, move it to
   a square outline). DRAWN Dec 11. The user picked b, full-width lines
   (Dec 11: "let's try full width line"): BUILT Dec 11, a phone's listing
   groups have a line under them from one screen edge to the other
-  (`phone-edge-line`, drawn past the sheet's padding). The big title and
-  the distance line are still open: the user asked whether the header name
-  should be a little bigger, and whether to drop the distance line and say
-  the default location in the search box instead.
+  (`phone-edge-line`, drawn past the sheet's padding). Then the user
+  ("Just build both", Dec 11): BUILT Dec 11, the header's site name is
+  20px bold (was 17 semibold; 17 then 15 when a community's name is
+  long, `siteNameSize`), and a phone's category page has no "Distances
+  from…" line: the header pin's sheet says it in its empty address box
+  ("Now: central Philadelphia"), and the page starts 16px under the
+  header (`SLUG_MAIN_TOP`). The computer keeps its line under the title.
+  Home's big title is still drawn only, and matters less with the name
+  at 20. Not run: `e2e/mobile.spec.ts`'s updated distance test (the dev
+  server held port 3000).
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.

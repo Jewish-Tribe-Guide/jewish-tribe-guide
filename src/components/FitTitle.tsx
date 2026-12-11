@@ -15,7 +15,7 @@ function wrap(el: HTMLElement, on: boolean) {
  *  headerTitleSize). Measured after it draws and whenever its room changes;
  *  `className` must truncate, and sets the computer size (`desktop:text-…`),
  *  which wins there. */
-export function FitTitle({ text, className, testId, steps = TITLE_STEPS }: { text: string; className: string; testId?: string; steps?: readonly number[] }) {
+export function FitTitle({ text, className, testId, steps = TITLE_STEPS, guess = headerTitleSize }: { text: string; className: string; testId?: string; steps?: readonly number[]; guess?: (text: string) => number }) {
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const el = ref.current
@@ -38,7 +38,7 @@ export function FitTitle({ text, className, testId, steps = TITLE_STEPS }: { tex
     return () => watch.disconnect()
   }, [text, steps])
   return (
-    <span ref={ref} data-testid={testId} style={{ '--title-size': `${Math.min(headerTitleSize(text), steps[0])}px` } as CSSProperties} className={`text-[length:var(--title-size)] ${className}`}>
+    <span ref={ref} data-testid={testId} style={{ '--title-size': `${Math.min(guess(text), steps[0])}px` } as CSSProperties} className={`text-[length:var(--title-size)] ${className}`}>
       {text}
     </span>
   )

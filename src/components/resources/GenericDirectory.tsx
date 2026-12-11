@@ -8,7 +8,6 @@ import { isMinyanim } from '@/lib/davening'
 import type { Minyan } from '@/lib/davening'
 import DirectoryHeader from './DirectoryHeader'
 import { TellAboutContext } from './tellAbout'
-import DistanceNote from './DistanceNote'
 import { NextMinyans } from './nextMinyans'
 import { CategoryBandFrame } from './CategoryBandFrame'
 import FiltersSheet from './FiltersSheet'
@@ -666,7 +665,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // search (the user, Nov 22; e2e/first-paint.spec.ts).
   const measuredMobile = useMeasuredIsMobile()
   const linkedUnmeasured = measuredMobile === null && !!columnItem && columnItem.id === pagedItemId
-  const phonePageHidden = linkedUnmeasured ? 'phone:hidden' : ''
   // Another listing in its place: the one being read closes, the other
   // opens (its closed group too), and the page comes back up to the top of
   // the column if it had scrolled past it.
@@ -834,12 +832,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     <WalkOnMapContext.Provider value={walkOnMap}>
     <TappedMinyanContext.Provider value={tappedMinyan}>
     <div>
-      {/* Phones: where the distances on each row are measured from, when
-          the visitor hasn't set a location, with the way to set one. At the
-          top, above the category band, as the old banner was; desktop has
-          the same line under the title (DirectoryHeader). */}
-      {/* A phone's picture (board H5), shared with Candle Lighting's page. */}
-      {addressPrompt && !anchorLabel && !phonePage && <DistanceNote className={`desktop:hidden pb-3 ${phonePageHidden}`} />}
+      {/* No "Distances from central Philadelphia" line on a phone (the
+          user, Dec 11): the location sheet behind the header's pin says it,
+          in its address box (LocationControl). A computer keeps the line
+          under the title (DirectoryHeader). */}
       <CategoryBandFrame
         color={bandColor}
         imageUrl={tilePhoto}

@@ -20,7 +20,7 @@ import { useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { routes } from '@/lib/routes'
 import { isModifiedClick } from '@/lib/isModifiedClick'
 import { iconVersion, type SiteSettings } from '@/lib/siteSettings'
-import { SITE_NAME_STEPS } from '@/lib/headerTitleSize'
+import { SITE_NAME_STEPS, siteNameSize } from '@/lib/headerTitleSize'
 
 type Props = {
   /** Called when the visitor clicks the site title — takes them back to the
@@ -199,14 +199,15 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             // header carried the message twice before a visitor had read
             // either in full. That was the tagline's only render site, so the
             // setting itself is gone too.
-            // The site's name on a phone is 17 semibold, as WhatsApp's header
-            // names are (board phone-layout-7); a tab's name keeps its size.
+            // The site's name on a phone is 20 bold (SITE_NAME_STEPS, Dec 11);
+            // a tab's name keeps its size.
             const titleOf = (text: string, tab = false) => (
               <FitTitle
                 text={text}
                 testId={tab ? 'header-tab-title' : undefined}
                 steps={tab ? undefined : SITE_NAME_STEPS}
-                className={`min-w-0 flex-1 truncate ${tab ? 'font-bold' : 'font-semibold'} leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink`}
+                guess={tab ? undefined : siteNameSize}
+                className={`min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink`}
               />
             )
             const title = titleOf(settings.name)

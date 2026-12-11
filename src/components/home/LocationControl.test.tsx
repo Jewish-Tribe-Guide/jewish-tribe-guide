@@ -4,6 +4,8 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HeaderCollapseProvider, useCollapseHeader } from '@/lib/headerVisibility'
 import LocationControl, { type LocationControls } from './LocationControl'
+import { CommunityProvider } from '@/lib/communityContext'
+import { makeCommunity } from '@/test/providerFixtures'
 
 // Regression coverage for: typing an address that never resolves to a real
 // place (no autocomplete suggestion picked, or one Google couldn't geocode)
@@ -107,8 +109,33 @@ describe('LocationControl — collapsed (mobile map)', () => {
       document.dispatchEvent(new CustomEvent('jpc:toggle-location', { detail: {} }))
     })
 
-    await user.click(screen.getByPlaceholderText('Enter your address'))
+    await user.click(screen.getByRole('textbox', { name: 'Your address' }))
 
     expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
+  })
+})
+
+// The user, Dec 11: a phone's category page lost its "Distances from
+// central Philadelphia" line; the sheet behind the pin says it instead, in
+// its empty address box.
+describe('LocationControl — where distances are from', () => {
+  it('says the community’s centre in the empty address box', async () => {
+    const user = userEvent.setup()
+    render(
+      <CommunityProvider community={makeCommunity({ region: 'Philadelphia' })} communities={[]}>
+        <HeaderCollapseProvider>
+          <LocationControl controls={controls()} />
+        </HeaderCollapseProvider>
+      </CommunityProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveAttribute('placeholder', 'Now: central Philadelphia')
+  })
+
+  it('outside a community (the admin’s preview) it asks for an address', async () => {
+    const user = userEvent.setup()
+    renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveAttribute('placeholder', 'Enter your address')
   })
 })

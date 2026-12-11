@@ -1680,19 +1680,18 @@ describe('GenericDirectory — what the rows are told', () => {
 })
 
 // With no location set, a line says where the list's distances are from,
-// with "Use my location" — on phones at the very top of the page, on
-// desktop under the title (DirectoryHeader). jsdom applies no breakpoint
-// CSS, so both copies render; this checks the phone one's position.
+// with "Use my location": on a computer, under the title (DirectoryHeader).
+// A phone has none (the user, Dec 11): the sheet behind the header's pin
+// says it, in its address box (LocationControl). jsdom applies no
+// breakpoint CSS, so a phone copy would show up here as a second one.
 describe('GenericDirectory — where distances are from', () => {
-  it('puts the phone copy first on the page, and the desktop copy under the title', () => {
-    const { container } = renderWithProviders(
+  it('has one copy, the computer’s under the title, and none at the top for a phone', () => {
+    renderWithProviders(
       <GenericDirectory category={makeCategory()} items={[makeListing()]} addressPrompt {...handlers} />,
     )
 
-    expect(screen.getAllByRole('button', { name: 'Use my location' })).toHaveLength(2)
-    const first = container.firstElementChild!.firstElementChild as HTMLElement
-    expect(first).toHaveClass('desktop:hidden')
-    expect(within(first).getByRole('button', { name: 'Use my location' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Use my location' })).toHaveLength(1)
+    expect(screen.getAllByText(/^Distances from central /)).toHaveLength(1)
   })
 
   it('opens the location picker', async () => {

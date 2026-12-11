@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import AddressInput from '@/components/intake/AddressInput'
 import { CrosshairIcon, PinIcon } from '@/components/icons'
 import { useHeaderCollapsed } from '@/lib/headerVisibility'
+import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
 import { useScrollLock } from '@/lib/useScrollLock'
 
@@ -173,6 +174,12 @@ export default function LocationControl({ controls }: Props) {
   // anchor exists to summarize.
   const location = useOptionalLocation()
   const listingAnchorName = !controls.tracking && location?.anchorListingId ? controls.address : null
+  // Until the visitor sets a location, distances are from the community's
+  // centre, and the empty address box says so (the user, Dec 11: "put the
+  // default location in the enter your address"). It replaced the
+  // "Distances from central Philadelphia" line above a phone's lists.
+  const region = useOptionalCommunityRegion()
+  const addressPlaceholder = region ? `Now: central ${region}` : 'Enter your address'
 
   // Picking a real address (or typing one) means the visitor wants a fixed
   // point, not a moving one — stop live tracking first, or the very next GPS
@@ -257,7 +264,8 @@ export default function LocationControl({ controls }: Props) {
             value={controls.tracking ? '' : controls.address}
             onChange={handleAddressChange}
             onCoords={handleCoords}
-            placeholder="Enter your address"
+            placeholder={addressPlaceholder}
+            ariaLabel="Your address"
             preferPlaceName
           />
         </>
