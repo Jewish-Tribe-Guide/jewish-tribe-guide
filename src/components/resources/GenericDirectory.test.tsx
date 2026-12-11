@@ -1615,22 +1615,24 @@ describe('GenericDirectory — what the rows are told', () => {
     const items = [makeListing({ id: 'a', name: 'Goldie' }), makeListing({ id: 'b', name: 'Kosher Mart' })]
     afterEach(() => localStorage.clear())
 
-    it('starts on the list, and Cards gives every row its own card, remembered', async () => {
+    // Cards first since Dec 11 (the user: "can we default to have card
+    // view instead of list?").
+    it('starts on cards, and List makes the rows one flat list, remembered', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
-      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
-
-      await user.click(screen.getByRole('button', { name: 'Cards' }))
       expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
       expect(screen.getByText('Kosher Mart looks like cards')).toBeInTheDocument()
       expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
 
+      await user.click(screen.getByRole('button', { name: 'List' }))
+      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
+      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
+
       cleanup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(await screen.findByText('Goldie looks like cards')).toBeInTheDocument()
+      expect(await screen.findByText('Goldie looks like list')).toBeInTheDocument()
     })
 
     it('isn’t there on an empty list', () => {
@@ -1814,6 +1816,7 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
   // Board flat-lists C (the user, Dec 11): a phone's category page is the
   // list on white, with no photo at its top (it had a short strip, Dec 10).
   it('on a phone: no photo, the list edge to edge, and no second title', () => {
+    localStorage.setItem('jpc:row-look', 'list')
     mockMobile()
     render()
     expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
@@ -2103,13 +2106,14 @@ describe('GenericDirectory — the map beside the list', () => {
       { ...makeListing({ id: 'a', name: 'Alpha Shul', category: 'synagogue' }), d: 'Orthodox' },
       { ...makeListing({ id: 'b', name: 'Beta Shul', category: 'synagogue' }), d: 'Reform' },
     ] as DirectoryResource[]
+    localStorage.setItem('jpc:row-look', 'list')
     renderWithProviders(<GenericDirectory category={grouped} items={shuls} {...handlers} />)
     const reform = screen.getByRole('button', { name: /^Reform/ })
     expect(reform).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(screen.getByRole('button', { name: 'pin Beta Shul' }))
     expect(reform).toHaveAttribute('aria-expanded', 'true')
-    // The list (the default look) outlines the row; cards ring it.
+    // The list outlines the row; cards ring it.
     expect(screen.getByText('Beta Shul').closest('[class*="outline-2"]')).not.toBeNull()
   })
 

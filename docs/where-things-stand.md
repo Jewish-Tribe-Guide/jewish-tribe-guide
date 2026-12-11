@@ -1668,7 +1668,9 @@ old number can still be looked up. When an item is done, move it to
 - **A category page's rows are one flat list** (the user, Dec 5: one
   list reads calmer than a stack of cards). The live site shows only the
   list; previews and local dev keep the Cards/List switch (RowLookSwitch),
-  starting on List. BUILT Dec 5.
+  starting on List. BUILT Dec 5. The switch starts on Cards since Dec 11
+  (the user: "can we default to have card view instead of list?"); the
+  live site still shows only the list.
 - **What arrives on its own is emailed as it arrives** (the user, Dec 3).
   A person's suggestion, a forwarded post and a newsletter's findings
   email the admins right away; only what the scheduled checks find

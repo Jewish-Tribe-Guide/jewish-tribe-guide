@@ -8,19 +8,21 @@ import type { RowLook } from './GenericListingCard'
 // listings read as one thing rather than a stack of separate cards (the
 // user, Dec 5: "calmer and simpler"). The live site has only the list;
 // previews and local dev keep this switch, so cards can still be tried.
+// There it starts on Cards (the user, Dec 11: "can we default to have
+// card view instead of list?"); choosing List is what's remembered.
 
 /** The live site never shows the switch, and so always has the list. */
 export const ROW_LOOK_SWITCH = process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production'
 
 const KEY = 'jpc:row-look'
 
-const parseLook = (raw: string | null): RowLook => (raw === 'cards' ? 'cards' : 'list')
+const parseLook = (raw: string | null): RowLook => (raw === 'list' ? 'list' : 'cards')
 
 /** The look chosen with the switch, remembered by this browser and the
  *  same on every category page. */
 export function useRowLook(): [RowLook, (look: RowLook) => void] {
   const [look, store] = useSharedPreference(KEY, parseLook)
-  return [ROW_LOOK_SWITCH ? look : 'list', (value) => store(value === 'cards' ? 'cards' : null)]
+  return [ROW_LOOK_SWITCH ? look : 'list', (value) => store(value === 'list' ? 'list' : null)]
 }
 
 export default function RowLookSwitch({ look, onChange }: { look: RowLook; onChange: (look: RowLook) => void }) {
