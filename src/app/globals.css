@@ -174,9 +174,11 @@ html {
    run edge to edge on it (board flat-lists, the user, Dec 11: "it could
    make the screen feel bigger"). The header, the page and the listing's
    sheet all take this colour. A computer keeps the grey its white cards
-   sit on, and so does the admin (the attribute is the public layout's). */
+   sit on. The admin's phone pages are white too (the user, Dec 11: catch
+   the admin up with the site), each layout carrying its own attribute. */
 @media (max-width: 639px), (max-height: 639px) {
-  :root:has([data-public-site]) {
+  :root:has([data-public-site]),
+  :root:has([data-admin-site]) {
     --color-surface: #fff;
   }
 }

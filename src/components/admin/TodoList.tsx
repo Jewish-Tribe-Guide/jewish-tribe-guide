@@ -5,7 +5,7 @@ import { shortDay } from '@/lib/todo'
 import type { TodoData } from '@/lib/useTodo'
 import { placeLine, shownPlaces, todoPlaces, type TodoFilter, type TodoPlace, type TodoSort } from '@/lib/todoPlaces'
 import { setupLeft } from '@/lib/setup'
-import { AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
+import { ADMIN_CARD, ADMIN_SEARCH, AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
 import SetupChecklist from './SetupChecklist'
 
 // To do's one list, a row per place (the "one tap per place" boards,
@@ -78,8 +78,8 @@ export default function TodoList({
         )
       ) : (
         <>
-          <label className="flex items-center gap-2 h-11 rounded-[10px] border border-slate-300 bg-white px-3 text-[0.9375rem]">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#64748b" strokeWidth="1.8" aria-hidden="true">
+          <label className={ADMIN_SEARCH}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
               <circle cx="7" cy="7" r="4.5" />
               <path d="M10.5 10.5L14 14" />
             </svg>
@@ -116,7 +116,7 @@ export default function TodoList({
             // Beside an open place, the rows run edge to edge down the
             // column, the open one barred in blue (N6Desk).
             <div
-              className={`bg-white border border-slate-200 rounded-[10px] overflow-hidden divide-y divide-slate-200 ${openKey ? 'md:-mx-4 md:rounded-none md:border-x-0 md:border-b-0' : ''}`}
+              className={`${ADMIN_CARD} overflow-hidden divide-y divide-slate-200 ${openKey ? 'md:-mx-4 md:rounded-none md:border-x-0 md:border-b-0 md:shadow-none' : ''}`}
               data-testid="todo-places"
             >
               {shown.map((p) => (

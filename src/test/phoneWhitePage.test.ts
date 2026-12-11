@@ -4,7 +4,7 @@ import { LISTING_GROUP_CLASS } from '@/components/resources/listingParts'
 
 // Board flat-lists (the user, Dec 11): on a phone the public site is white,
 // as WhatsApp's chat list is: the page, the header, the listing's sheet. A
-// computer keeps its grey, and so does the admin on a phone. The page
+// computer keeps its grey; the admin's phone pages are white too (Dec 11). The page
 // colour is one token (--color-surface), turned white by a rule that only
 // matches while the public layout's marker is on the page.
 const css = readFileSync('src/app/globals.css', 'utf-8')
@@ -12,13 +12,28 @@ const layout = readFileSync('src/app/[community]/layout.tsx', 'utf-8')
 
 describe('a phone’s public pages are white', () => {
   it('the surface token turns white on a phone, only under the public layout', () => {
-    const rule = css.match(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-public-site\]\) \{\s*--color-surface: #fff;/)
+    const rule = css.match(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-public-site\]\),[^{]*\{\s*--color-surface: #fff;/)
     expect(rule).not.toBeNull()
     expect(layout).toMatch(/className="contents"\s+data-public-site/)
   })
 
-  it('the admin layout carries no marker, so it stays grey', () => {
-    expect(readFileSync('src/app/admin/[community]/layout.tsx', 'utf-8')).not.toContain('data-public-site')
+  it('the admin’s phone pages are white too, a computer’s grey (the user, Dec 11)', () => {
+    const admin = readFileSync('src/app/admin/[community]/layout.tsx', 'utf-8')
+    expect(admin).toMatch(/className="contents"\s+data-admin-site/)
+    expect(admin).not.toContain('data-public-site')
+    expect(css).toMatch(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-public-site\]\),\s*:root:has\(\[data-admin-site\]\) \{\s*--color-surface: #fff;/)
+  })
+
+  it('the admin’s chips are the list’s chips, its boxes the listing’s cards (Dec 11)', async () => {
+    const ui = readFileSync('src/components/admin/AdminUI.tsx', 'utf-8')
+    const filters = readFileSync('src/components/admin/PlacesFilters.tsx', 'utf-8')
+    for (const src of [ui, filters]) {
+      expect(src).toMatch(/headingButton\(/)
+      expect(src).not.toMatch(/h-11[^']*rounded-\[10px\] border/)
+    }
+    expect(ui).toMatch(/export const ADMIN_CARD = /)
+    const { ADMIN_CARD } = await import('@/components/admin/AdminUI')
+    expect(ADMIN_CARD.split(' ')).toEqual(expect.arrayContaining(['rounded-2xl', 'border', 'border-slate-200', 'bg-white', 'shadow-[0_1px_3px_rgba(15,23,42,0.06)]', 'desktop:shadow-none']))
   })
 
   it('a listing’s groups are white cards on the white sheet, as the Cards view’s (Dec 11)', () => {

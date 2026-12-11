@@ -14,6 +14,7 @@ import NewPagePicker from './NewPagePicker'
 import { useReadyMade } from './useReadyMade'
 import { pageToCopy } from '@/lib/readyMade'
 import { AdminBack, AdminBox, AdminEmpty, AdminRow, AdminSwitch } from './AdminUI'
+import { headingButton } from '@/components/resources/SortMenu'
 import { SITE_SCREENS, screenState, type SiteScreen } from '@/lib/siteScreens'
 
 // ── The categories manager: Site's Category pages tab (the Category pages
@@ -319,7 +320,7 @@ export default function CategoryManager({
           <button
             type="button"
             onClick={() => onOpenEditor(`${CAT_PREFIX}new`)}
-            className="shrink-0 min-h-10 px-3.5 rounded-lg border border-slate-300 bg-white text-[0.8125rem] font-semibold text-primary hover:bg-slate-50 cursor-pointer"
+            className={headingButton()}
           >
             + New category page
           </button>

@@ -1087,6 +1087,17 @@ old number can still be looked up. When an item is done, move it to
   (which would let the header run up behind it) draws the clock white,
   unreadable on a white header. Not checked on an iPhone: the simulator
   needs Xcode's first-launch setup, which only the user can run.
+- **The admin catches up with the phone site** (the user, Dec 11: "see
+  the changes we did on mobile main site and see where it applies to
+  admin"). BUILT Dec 11: a phone's admin pages are white
+  (`data-admin-site`), with no line under the heading; its boxes are the
+  listing's cards (`ADMIN_CARD`: hairline, soft shadow on a phone);
+  To do's, Places' and Look again's menus, Filters, Add and Category
+  pages' "+ New category page" are the list's chips (`headingButton`);
+  the search boxes are the category pages' blue-edged box. A computer
+  keeps its grey. Left alone: the admin's headings don't stick, so
+  there's nothing to frost; location, Tell us, You and Cards/List don't
+  apply. Editors' own fields and buttons (forms, Save bar) unchanged.
 - **Map tab: the list sheet and the floating tab bar** (the user, Dec 11:
   "The bottom might conflict with the floating footer and the bottom
   sheet"). `docs/boards/map-bottom.html`: today the map stops above the
