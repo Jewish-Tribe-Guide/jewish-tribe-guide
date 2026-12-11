@@ -1534,6 +1534,16 @@ old number can still be looked up. When an item is done, move it to
   strip ~231. `docs/boards/bar-shadow.html`: keep today's Map, give the
   bar a short faint shadow plus the chips' hairline, on every tab.
   DRAWN, not built.
+- **Location as a sheet from the bottom** (the user, Dec 11: "should
+  location come up from the bottom like the other things?").
+  `docs/boards/location-sheet.html`: on a phone the location box becomes a
+  sheet like Filters, headed "Measure distances from", and rides up on the
+  keyboard. Rule: a short pick-one list (Sort) opens from its button;
+  anything you type in, or with several choices, comes up from the bottom.
+  It would also close the bug found the same day: a tap outside today's box
+  closes it and still opens the listing under the finger
+  (`LocationControl.tsx` closes on pointerdown and lets the click through).
+  DRAWN, not built; the bug is open.
 - **Take 2: home's big title, the distance line, a listing's sections**
   (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
   community's name large under the header at the top, going small into
