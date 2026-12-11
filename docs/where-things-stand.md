@@ -1430,7 +1430,10 @@ old number can still be looked up. When an item is done, move it to
   most, as they have no wide banner of their own. Right now's rows were
   drawn four ways and stay as they are today (the user, Dec 10: "I'm fine
   with right now being the way it is today"); that board is off the
-  canvas. The category page's top photo was never drawn: OPEN.
+  canvas. The category page's top photo is drawn four ways on
+  `docs/boards/category-top-photo.html` (today's crop, taller, the whole
+  photo over a blurred copy, the whole photo beside the title on the
+  category's colour): DRAWN Dec 10, waiting on the user's pick.
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.

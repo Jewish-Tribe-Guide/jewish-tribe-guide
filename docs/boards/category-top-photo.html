@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Category page top photo</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#eef2f7;margin:0;padding:20px;width:1200px;color:#0f172a}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:28px 0 2px}
+p.n{font-size:13px;color:#475569;margin:0 0 10px;max-width:900px}
+.opt{display:flex;gap:24px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px}
+.lab{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+/* phone: header, then the strip, then the search */
+.phone{width:375px;background:#f1f5f9;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1}
+.ph{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:19px}
+.ph i{width:30px;height:30px;border-radius:50%;border:1px solid #cbd5e1;display:inline-block}
+.strip{position:relative;overflow:hidden;background:#334155}
+.search{margin:12px 14px 14px;height:44px;border:2px solid #93c5fd;border-radius:12px;background:#fff;color:#94a3b8;font-size:14px;display:flex;align-items:center;padding-left:12px}
+/* computer: 1280 wide, drawn at 0.6 */
+.deskwrap{width:768px;height:calc(var(--h) * .6px);overflow:hidden;border-radius:10px;border:1px solid #cbd5e1}
+.desk{width:1280px;height:calc(var(--h) * 1px);transform:scale(.6);transform-origin:0 0;position:relative;overflow:hidden;background:var(--c);color:#fff}
+.desk .t{position:absolute;left:96px;top:44px;z-index:3}
+.desk .t b{display:block;font-size:44px;font-weight:800;letter-spacing:-.02em}
+.desk .t span{font-size:15px;opacity:.9}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.grad{position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(15,23,42,.78) 0%,rgba(15,23,42,.55) 45%,rgba(15,23,42,.15) 80%)}
+.blur{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(18px) brightness(.75)}
+.contain{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.right{position:absolute;right:0;top:0;height:100%;width:auto;z-index:1}
+.fadeD{position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,var(--c) 0%,var(--c) 55%,transparent 75%)}
+</style></head><body>
+<h1>The top photo on a category page: Grocery, Hospitals, Eruv</h1>
+<p class="n">Real photos and today's sizes: a phone's strip is 120px tall, a computer's photo 209px across the whole width. These three have no wide photo made for the banner, so today they lose the most. The candles page now has the same strip.</p>
+
+<h2>A · Today</h2>
+<p class="n">The photo is cut to the strip, from its middle.</p>
+<div id="A"></div>
+
+<h2>B · Taller</h2>
+<p class="n">Phone 180px (was 120), computer 300px (was 209). Still cut, but about half again more of the photo shows. The search and list sit lower.</p>
+<div id="B"></div>
+
+<h2>C · Whole photo over a blurred copy of itself</h2>
+<p class="n">Same heights as today. Nothing is cut; the blur fills the space either side. On a phone the photo comes out small.</p>
+<div id="C"></div>
+
+<h2>D · Whole photo on the right, the title on the category's colour</h2>
+<p class="n">Same heights as today. Nothing is cut. On a phone there's no room beside it, so it's C there.</p>
+<div id="D"></div>
+
+<script>
+const P=[
+ ['Grocery','https://plus.unsplash.com/premium_photo-1683121938935-118d0a16a469?q=70&w=1400&auto=format','#2563eb'],
+ ['Hospitals','https://plus.unsplash.com/premium_photo-1661580574627-9211124e5c3f?w=1400&auto=format&q=70','#0f766e'],
+ ['Eruv Information','https://media.istockphoto.com/id/1416986785/photo/a-young-mother-walks-with-a-six-month-old-son-carrying-him-in-her-arms-a-woman-with-glasses.jpg?s=612x612&w=0&k=20&c=n6st8sSk_K4WSpnkAvrwn5BFPsAZAkY_yBxlRpxVQC0=','#7c3aed']];
+const title=n=>`<div class="t"><span>Philadelphia</span><b>${n}</b></div>`;
+const phone=(n,h,inner)=>`<div class="phone"><div class="ph"><i></i>${n}</div><div class="strip" style="height:${h}px">${inner}</div><div class="search">Ask anything about ${n.toLowerCase()}</div></div>`;
+const desk=(n,h,inner,c)=>`<div class="deskwrap" style="--h:${h}"><div class="desk" style="--h:${h};--c:${c||'#334155'}">${inner}${title(n)}</div></div>`;
+const cover=u=>`<img class="cover" src="${u}">`;
+const whole=u=>`<img class="blur" src="${u}"><img class="contain" src="${u}">`;
+const opts={
+ A:{ph:[120,u=>cover(u)],dk:[209,u=>cover(u)+'<div class="grad"></div>']},
+ B:{ph:[180,u=>cover(u)],dk:[300,u=>cover(u)+'<div class="grad"></div>']},
+ C:{ph:[120,u=>whole(u)],dk:[209,u=>whole(u)+'<div class="grad"></div>']},
+ D:{ph:[120,u=>whole(u)],dk:[209,u=>`<img class="right" src="${u}"><div class="fadeD"></div>`]},
+};
+for(const [k,o] of Object.entries(opts)){
+ let html='';
+ for(const [n,u,c] of P){
+  html+=`<div class="opt"><div class="col"><div class="lab">Phone · ${n}</div>${phone(n,o.ph[0],o.ph[1](u))}</div><div class="col"><div class="lab">Computer · ${n}</div>${desk(n,o.dk[0],o.dk[1](u),c)}</div></div>`;
+ }
+ document.getElementById(k).innerHTML=`<div class="col" style="gap:18px">${html}</div>`;
+}
+</script>
+</body></html>
