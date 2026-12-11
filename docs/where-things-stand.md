@@ -1509,6 +1509,21 @@ old number can still be looked up. When an item is done, move it to
   a listing's groups have a line under them instead of a box. The admin
   and a computer keep their grey and boxes. Not on the board but white
   too: You, Activity and Map's list, which use the same page colour.
+  Follow-ups (the user, Dec 11): BUILT, the phone header frosts on the
+  first pixel of scroll with no fade, and a list has no line above its
+  first row. NOT DONE, the strip behind the clock in the installed app:
+  `statusBarStyle: 'default'` paints it solid, and `black-translucent`
+  (which would let the header run up behind it) draws the clock white,
+  unreadable on a white header. Not checked on an iPhone: the simulator
+  needs Xcode's first-launch setup, which only the user can run.
+- **Take 2: home's big title, the distance line, a listing's sections**
+  (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
+  community's name large under the header at the top, going small into
+  the header on scroll, as a WhatsApp or iMessage tab; a category page's
+  "Distances from…" line moved from above the search box to just above
+  the list; and three ways to close a listing's sections so the credit
+  and Edit lines don't float (grey gaps, recommended; full-width lines;
+  a square outline). DRAWN Dec 11, waiting on the user's pick.
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.

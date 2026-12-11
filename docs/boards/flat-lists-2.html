@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Flat lists, take 2: home's title, the distance line, a listing's sections</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:20px;width:1300px;color:#0f172a}
+h1{font-size:20px;margin:0}
+h2{font-size:17px;margin:30px 0 2px}
+p.n{font-size:13px;color:#475569;margin:2px 0 12px;max-width:1100px;line-height:1.45}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:12px;font-weight:800;color:#0f172a}
+.lab span{font-weight:600;color:#64748b}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+/* a 390x844 iPhone, drawn at 0.77 */
+.ph{width:300px;height:685px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#fff;position:relative}
+.ph img{width:300px;display:block;margin-top:36px}
+.sb{position:absolute;top:0;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0 28px;font:600 12px -apple-system,system-ui;z-index:2;background:#fff}
+.sb.frost{background:rgba(255,255,255,.9)}
+.island{position:absolute;top:8px;left:50%;width:92px;height:26px;margin-left:-46px;background:#000;border-radius:16px;z-index:3}
+/* a slice of a listing, at the same 0.77 */
+.mid{width:300px;border:1px solid #94a3b8;background:#fff}
+.mid img{width:300px;display:block}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:1100px;line-height:1.55;margin-top:30px}
+.check b{color:#0f172a}
+</style></head><body>
+<h1>Flat lists, take 2</h1>
+<p class="n">The real site (Dec 11, dev data) photographed at iPhone size, then restyled in the browser. Built already, so not drawn here: the header frosts on the first pixel of scroll with no fade, and a list has no line above its first row. Everything below is drawn only.</p>
+
+<h2>1. Home: a big title at the top</h2>
+<p class="n">As on a WhatsApp or iMessage tab. At the top the header row keeps only its buttons, and the name sits large under it. Scroll, and the name is in the frosted header, small. It makes the top of home look like the top, not like more page. Cost: the cards start about 35px lower.</p>
+<div class="row">
+  <div class="col"><div class="lab">Today</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists-2/home-today.jpg" alt=""></div>
+    <div class="cap">The name is one more thing in the top row, the same size as a button's neighbour.</div></div>
+  <div class="col"><div class="lab">Big title · at the top</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists-2/home-big.jpg" alt=""></div>
+    <div class="cap">The logo and the name, large, above everything. The search box is still on the first screen, a little lower.</div></div>
+  <div class="col"><div class="lab">Big title · scrolled</div>
+    <div class="ph"><div class="sb frost"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists-2/home-big-scrolled.jpg" alt=""></div>
+    <div class="cap">The big title has gone up under the header, and the header shows the name small, as today.</div></div>
+</div>
+
+<h2>2. A category page: the distance line</h2>
+<p class="n">Moved from above the search box to just above the list, under Filters, Map and Sort, so it sits over the distances it explains and the search box comes first.</p>
+<div class="row">
+  <div class="col"><div class="lab">Today</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists-2/grocery-now.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">Distance line above the list</div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><img src="flat-lists-2/grocery-distance-below.jpg" alt=""></div>
+    <div class="cap">Search box first. The line reads as the list&rsquo;s own heading. Built, the empty space it leaves above the search box closes up, and the gap under it tightens.</div></div>
+</div>
+
+<h2>3. A listing: holding each section together</h2>
+<p class="n">The middle of Trader Joe's. Today a short line ends each section, inset at both sides, so "Checked with Google… Edit" and a lone "Edit" look like they float between sections. Three ways to mark where a section ends without putting it in a bubble.</p>
+<div class="row">
+  <div class="col"><div class="lab">Today <span>inset line</span></div><div class="mid"><img src="flat-lists-2/mid-today.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">a · Grey gaps <span>recommended</span></div><div class="mid"><img src="flat-lists-2/mid-gaps.jpg" alt=""></div>
+    <div class="cap">A thin grey band, edge to edge, between sections. The credit and Edit plainly close their section. As a contact's info page on Android's WhatsApp and Telegram (from memory).</div></div>
+  <div class="col"><div class="lab">b · Full-width lines</div><div class="mid"><img src="flat-lists-2/mid-lines.jpg" alt=""></div>
+    <div class="cap">The same line, a shade darker, run edge to edge. Closest to today; the difference is small.</div></div>
+  <div class="col"><div class="lab">c · Square outline</div><div class="mid"><img src="flat-lists-2/mid-outline.jpg" alt=""></div>
+    <div class="cap">A thin outline with square corners. Clearest grouping, but it is a box again, a little narrower.</div></div>
+</div>
+
+<div class="check"><b>Checked against the decisions.</b> Search box first: section 2 puts it first on category pages; section 1 keeps it on home's first screen, about 35px lower. Scrolling alone reaches an answer: unchanged. Answer, don't list: unchanged. Visible trust: section 3 ties each "Checked with…" to the facts above it. Contributing is cheap: every Edit stays. Honest with sparse data: unchanged. Admin-editable and multi-community: the title is the community's own name and logo; all three are shared screens, so every category and community gets them at once. <b>Changes to earlier decisions:</b> section 1 takes the name out of home's header row at the top (board B, Dec 11, put it there on the left).</div>
+</body></html>
