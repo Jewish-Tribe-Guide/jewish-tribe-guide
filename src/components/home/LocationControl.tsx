@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AddressInput from '@/components/intake/AddressInput'
 import { CrosshairIcon, PinIcon } from '@/components/icons'
+import LocationPinButton from '@/components/LocationPinButton'
 import { useHeaderCollapsed } from '@/lib/headerVisibility'
 import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
@@ -315,43 +316,22 @@ export default function LocationControl({ controls }: Props) {
 
   return (
     <div className="relative" ref={ref}>
-      <button
+      {/* The one location button, the Map's pin too (LocationPinButton). */}
+      <LocationPinButton
+        tracking={controls.tracking}
+        set={!!resolvedAddress}
         onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        // The label span below is `hidden` (display: none, not just visually
-        // hidden) once an address is set or `compact` is on, which drops it
-        // from the accessibility tree along with the screen — so the button's
-        // accessible name has to come from here, not from that text, or a
-        // screen reader announces this control as unlabeled. Axe's
-        // button-name rule caught exactly this once `compact` made the
-        // hidden-label state reachable on every category screen, not only
-        // after a visitor had set an address.
-        aria-label={label}
-        // A phone draws the pin alone in a 44pt white circle, as WhatsApp's
-        // header buttons are (board phone-layout-7, Dec 11; the user dropped
-        // its words in take 3). A computer keeps the pill with its words,
-        // under 44px tall, so tap-44 widens where a tap lands.
-        className="tap-44 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)] transition-all active:bg-slate-50 cursor-pointer desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
+        ariaExpanded={open}
+        // The words below are display: none on a phone, which drops them
+        // from the accessibility tree, so the name comes from here (axe's
+        // button-name rule caught it once).
+        ariaLabel={label}
+        // A computer keeps the pill with its words, under 44px tall, so
+        // tap-44 widens where a tap lands.
+        className="desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
-        {/* Blue, on a phone too (the user, Dec 11: "we definitely had a blue
-            theme before that feels gone"; it was near-black that morning).
-            Filled once an address is set — on mobile the label text collapses
-            away below (leaving just this icon), so the fill is the only
-            confirmation that the address actually stuck. A solid dot takes
-            over instead while live tracking — static, not pulsing, since this
-            sits in the header at all times and a constant blink there was
-            distracting rather than informative. */}
-        {controls.tracking ? (
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center desktop:h-4 desktop:w-4" aria-hidden="true">
-            <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
-          </span>
-        ) : (
-          <PinIcon filled={!!resolvedAddress} className="h-6 w-6 shrink-0 text-primary desktop:h-4 desktop:w-4" />
-        )}
-        {/* The words on a computer only. A phone's pin is filled once an
-            address is set, the only sign there that it stuck. */}
         <span className="hidden truncate desktop:block">{label}</span>
-      </button>
+      </LocationPinButton>
 
       {mobile ? (
         <MobileSheet isOpen={open} onClose={() => setOpen(false)} title="Measure distances from">

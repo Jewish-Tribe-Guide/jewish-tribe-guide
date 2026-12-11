@@ -4,7 +4,7 @@
 // chips or the box's suggestions. The view's comment above where it mounts
 // it says why it floats on the map.
 import type { ReactNode, RefObject } from 'react'
-import { PinIcon } from '@/components/icons'
+import LocationPinButton from '@/components/LocationPinButton'
 import type { LatLng } from '@/lib/googleMapsLinks'
 import type { MobileNearbySheetHandle } from './MobileNearbySheet'
 import type { ResourceMapViewProps } from './mapViewShared'
@@ -130,11 +130,8 @@ export default function MobileMapSearch({
                 round icon button riding right alongside the
                 search bar (which shrinks to make room) instead
                 of its own standing FAB down in the bottom-right
-                corner. Styled to match the header's own
-                LocationControl pill (same border/shadow/PinIcon,
-                same tracking-dot swap) rather than a bespoke
-                look, just collapsed to icon-only — there's no
-                room for the pill's label in this row. Opens the
+                corner. The header's own button, LocationPinButton
+                (Dec 11: it had been a copy that fell behind). Opens the
                 same header popover as DistanceNote, via the
                 TOGGLING 'jpc:toggle-location' event rather than
                 DistanceNote's plain "open" one — this is a
@@ -150,25 +147,17 @@ export default function MobileMapSearch({
                 anchor (drop down) directly under IT, the same as
                 the header pill's own popover does elsewhere,
                 instead of floating as a detached bottom sheet. ── */}
-        <button
-          ref={locationButtonRef}
-          type="button"
+        <LocationPinButton
+          buttonRef={locationButtonRef}
+          tracking={tracking}
+          set={!!activeLocation}
           onClick={() =>
             document.dispatchEvent(
               new CustomEvent('jpc:toggle-location', { detail: { anchor: locationButtonRef.current } }),
             )
           }
-          aria-label={activeLocation ? 'Change your location' : 'Set your location'}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-all hover:border-slate-300 hover:shadow-md active:bg-slate-50 cursor-pointer"
-        >
-          {tracking ? (
-            <span className="flex h-4 w-4 items-center justify-center" aria-hidden="true">
-              <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
-            </span>
-          ) : (
-            <PinIcon filled={!!activeLocation} className="h-4 w-4 text-primary" />
-          )}
-        </button>
+          ariaLabel={activeLocation ? 'Change your location' : 'Set your location'}
+        />
       </div>
 
       {/* ── Category filter chips — Google-Maps-style: a always-

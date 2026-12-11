@@ -1554,6 +1554,11 @@ old number can still be looked up. When an item is done, move it to
   Open: with no location set it opens the same sheet as the pin, so two
   buttons do one job; proposed that it ask for GPS instead, the sheet
   opening if refused. Not decided.
+- **One location button** (the user, Dec 11: "we're not taking the map one
+  into account when we make changes to the other one"). BUILT Dec 11:
+  `LocationPinButton` is the header's pin and the Map's beside its search
+  box; the Map's had been a copy, still 16px with an outline.
+  `LocationPinButton.test.tsx` renders both and fails on any difference.
 - **Take 2: home's big title, the distance line, a listing's sections**
   (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
   community's name large under the header at the top, going small into
