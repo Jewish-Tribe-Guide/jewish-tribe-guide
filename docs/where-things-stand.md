@@ -1560,6 +1560,14 @@ old number can still be looked up. When an item is done, move it to
   `LocationPinButton` is the header's pin and the Map's beside its search
   box; the Map's had been a copy, still 16px with an outline.
   `LocationPinButton.test.tsx` renders both and fails on any difference.
+- **A listing's groups as white cards** (the user, Dec 11: "I'm wondering
+  if we can keep the white just like category page is white and still the
+  card looks good"). `docs/boards/listing-cards.html`: Trader Joe's and
+  Mekor Habracha at phone size, today beside each group as a card with the
+  Cards view's outline and soft shadow on the white page, the credit and
+  Edit inside the card. It would replace the full-width lines (flat-lists-2
+  b) on phones. Cost: about 30px less width a card, and the Today row and
+  sign-up box become boxes in a box. DRAWN Dec 11, not built.
 - **Tell us on the outside** (the user, Dec 11: "let's swap tell us and
   location"). BUILT Dec 11: the header's right side is the location pin,
   then Tell us at the edge, on a phone and a computer, as WhatsApp keeps
