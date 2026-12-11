@@ -1101,7 +1101,7 @@ old number can still be looked up. When an item is done, move it to
   do (`e2e-admin-write/phone-header.spec.ts`). Left alone: location,
   Tell us, You and Cards/List don't apply.
   Watches' explaining paragraph is now a one-line banner, "How watches
-  work · N on", that opens its four points in the site's sheet (a
+  work", with no count, that opens its four points in the site's sheet (a
   dialog on a computer), as the home's "Kept up by the community" does
   (the user, Dec 11). Editors' own fields and buttons (forms, Save bar) unchanged.
 - **Map tab: the list sheet and the floating tab bar** (the user, Dec 11:

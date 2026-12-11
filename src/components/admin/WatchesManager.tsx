@@ -50,7 +50,7 @@ export default function WatchesManager({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <WatchesExplained on={listed.filter((j) => watchState(j, views, off).state === 'on').length} />
+      <WatchesExplained />
       <label className={ADMIN_SEARCH}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
           <circle cx="7" cy="7" r="4.5" />

@@ -14,7 +14,7 @@ import { WATCHES_IN_COMMON } from '@/lib/watchList'
 // computer). It was a paragraph above the list until Dec 11, read once and
 // scrolled past every visit after. A moment, not a screen, so no address.
 
-export default function WatchesExplained({ on }: { on: number }) {
+export default function WatchesExplained() {
   const [open, setOpen] = useState(false)
   const phone = useIsMobile()
   const body = (
@@ -40,9 +40,9 @@ export default function WatchesExplained({ on }: { on: number }) {
         className="flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 text-left hover:bg-slate-50"
       >
         <span className="text-primary">{EYE}</span>
-        <span className="min-w-0 flex-1 truncate text-[0.875rem] leading-none text-slate-500">
-          <span className="font-extrabold text-ink">{title}</span> · {on} on
-        </span>
+        {/* Just what it explains: the rows below say which are off (the
+            user, Dec 11: "I thought it's just explaining watches"). */}
+        <span className="min-w-0 flex-1 truncate text-[0.875rem] font-extrabold leading-none text-ink">{title}</span>
         <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
       </button>
       {phone ? (

@@ -167,11 +167,11 @@ describe('WatchesManager', () => {
 
   // Dec 11: the paragraph became a one-line banner, as the home's "Kept up
   // by the community" is, and the same words open in a sheet when tapped.
-  it('a one-line banner says how many watches are on, and opens what every watch has in common', async () => {
+  it('a one-line banner, with no count, opens what every watch has in common', async () => {
     await renderTab([], { categories: [shulCategory], runs: { available: true, off: [], kinds: [view({ id: 'google', tracked: read })] } })
     expect(screen.queryByText(/nothing changes on the site/)).toBeNull()
     const banner = screen.getByRole('button', { name: /How watches work/ })
-    expect(banner).toHaveTextContent(/How watches work · \d+ on/)
+    expect(banner).toHaveTextContent(/^How watches work$/)
     expect(banner).toHaveAttribute('aria-haspopup', 'dialog')
     fireEvent.click(banner)
     const sheet = await screen.findByTestId('watches-in-common')
