@@ -1559,6 +1559,10 @@ old number can still be looked up. When an item is done, move it to
   `LocationPinButton` is the header's pin and the Map's beside its search
   box; the Map's had been a copy, still 16px with an outline.
   `LocationPinButton.test.tsx` renders both and fails on any difference.
+- **Tell us on the outside** (the user, Dec 11: "let's swap tell us and
+  location"). BUILT Dec 11: the header's right side is the location pin,
+  then Tell us at the edge, on a phone and a computer, as WhatsApp keeps
+  its filled + at the edge.
 - **Take 2: home's big title, the distance line, a listing's sections**
   (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
   community's name large under the header at the top, going small into

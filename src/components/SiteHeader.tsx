@@ -334,9 +334,12 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             it, and `hideNav`'s own doc for the one caller that opts out. */}
         {!hideNav && <HeaderNav />}
 
+        {/* Tell us on the outside, location inside it (the user, Dec 11:
+            "let's swap tell us and location"), as WhatsApp keeps its
+            filled + at the edge. */}
         <div className="ml-auto flex items-center gap-3 desktop:gap-2">
-          {contributions.add && <HeaderAddButton />}
           <LocationControl controls={location} />
+          {contributions.add && <HeaderAddButton />}
         </div>
       </div>
       {/* White diagonal shape behind the logo/nav, overlaid+unscrolled only,

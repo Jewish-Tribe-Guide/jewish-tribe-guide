@@ -422,6 +422,22 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
     }
   })
 
+  // The user, Dec 11: "let's swap tell us and location". Tell us is the
+  // outside button, the location pin just inside it.
+  it('sits on the outside, the location pin just inside it', () => {
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>,
+    )
+    const add = screen.getByTestId('header-add')
+    const pin = screen.getByRole('button', { name: 'Set location' })
+    expect(pin.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const row = add.closest('div.ml-auto')!
+    const buttons = [...row.querySelectorAll('button, a')].filter((b) => !b.closest('[role="dialog"]'))
+    expect(buttons.at(-1)).toBe(add)
+  })
+
   it('is not there when the community takes no additions', () => {
     renderWithProviders(
       <HeaderCollapseProvider>
