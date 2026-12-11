@@ -184,6 +184,7 @@ function PinMap({ category, items, searchActive, highlight, selectedId = null, o
           // Not with a walk list shown: the map frames the listing and its
           // places, not them and wherever the visitor is.
           userLocation={walk ? null : coords}
+          noDot={!!walk}
           searchActive={searchActive}
           // The listing open beside the map: its pin lit, the map on it.
           // Otherwise the row under the pointer; with a walk list shown, the

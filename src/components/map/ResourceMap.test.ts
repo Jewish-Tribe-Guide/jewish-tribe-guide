@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { haversineMiles } from '@/lib/geo'
-import { markerZIndex, pinHaloStyle, pointsWithinZoomRadius, markerNudge, resolveSelectionZoom, shouldLeaveToSelection, SELECTED_Z_BOOST, USER_PULSE_STYLE, type MapPoint } from './ResourceMap'
+import { markerZIndex, pinHaloStyle, pointsWithinZoomRadius, markerNudge, resolveSelectionZoom, shouldLeaveToSelection, SELECTED_Z_BOOST, USER_PULSE_STYLE, userDot, type MapPoint } from './ResourceMap'
 
 function point(overrides: Partial<MapPoint> = {}): MapPoint {
   return { id: 'p1', lat: 40, lng: -75, name: 'Test Place', color: '#000', ...overrides }
@@ -153,5 +153,19 @@ describe('markerNudge', () => {
   it('leaves a pin not drawn yet where the camera put it', () => {
     // Read as the map's top corner, it moved the map 251px the wrong way.
     expect(markerNudge({ top: 0, height: 0, width: 0 }, 251)).toBeNull()
+  })
+})
+
+describe('userDot: the map’s dot is where distances are from (Dec 11)', () => {
+  const centre = { lat: 39.95, lng: -75.165 }
+  it('sits at the community’s centre when nothing is set, and says so', () => {
+    expect(userDot(null, null, centre, 'Philadelphia')).toEqual({ position: centre, label: 'Central Philadelphia · distances from here', set: false })
+    expect(userDot(undefined, undefined, centre, 'Philadelphia').position).toBe(centre)
+  })
+  it('names a typed address rather than “You are here”', () => {
+    const here = { lat: 39.9, lng: -75.2 }
+    expect(userDot(here, '1324 Arch St', centre, 'Philadelphia')).toEqual({ position: here, label: '1324 Arch St', set: true })
+    expect(userDot(here, here, centre, 'Philadelphia').label).toBe('Your location')
+    expect(userDot(here, '  ', centre, 'Philadelphia').label).toBe('Your location')
   })
 })

@@ -46,8 +46,12 @@ const IDLE_FALLBACK_MS = 1500
 
 type Props = {
   points: MapPoint[]
-  /** The visitor's live or set location. Rendered as a pulsing blue dot. */
+  /** The visitor's live or set location. Rendered as a pulsing blue dot;
+   *  with none, the dot sits at the community's centre (see userDot). */
   userLocation?: LatLng | null
+  /** No dot at all, not even at the centre: a walk list measures from its
+   *  listing, not from the visitor. */
+  noDot?: boolean
   /** Origin for a pin's "Directions ↗" link. Prefers a human-readable label
    *  (typed address, or a listing's name) over raw coordinates — which
    *  Maps otherwise renders as an anonymous "Dropped pin" — so this is
@@ -483,7 +487,23 @@ function panByInstant(map: google.maps.Map, deltaY: number) {
   if (shiftedLatLng) map.setCenter(shiftedLatLng)
 }
 
-// The "you are here" dot: a solid blue marker with a white ring and an
+/** Where the blue dot goes and what it says. The dot is the place the guide
+ *  measures distances from, not "you are here" (the user, Dec 11: "a dot
+ *  says here's the location we have for you"). With nothing set that's the
+ *  community's centre, which the lists already call "Distances from central
+ *  Philadelphia"; with a typed address, that address. */
+export function userDot(
+  userLocation: LatLng | null | undefined,
+  directionsOrigin: string | LatLng | null | undefined,
+  center: LatLng,
+  region: string,
+): { position: LatLng; label: string; set: boolean } {
+  if (!userLocation) return { position: center, label: `Central ${region} · distances from here`, set: false }
+  const typed = typeof directionsOrigin === 'string' ? directionsOrigin.trim() : ''
+  return { position: userLocation, label: typed || 'Your location', set: true }
+}
+
+// The blue dot: a solid blue marker with a white ring and an
 // expanding pulse so it's unmistakable against the category pins. Keyframes are
 // injected once, app-wide.
 function buildUserDot(): HTMLElement {
@@ -508,7 +528,7 @@ function buildUserDot(): HTMLElement {
 /** The interactive Google map: one advanced marker per point, a distinct "you
  *  are here" marker for the visitor, an info window on click, and a viewport
  *  auto-fit to whatever points are currently shown. */
-export default function ResourceMap({ points, userLocation, directionsOrigin, follow = true, onResumeFollow, onManualDrag, fallbackCenter, onViewListing, onSelectPoint, onDeselectPoint, onBackgroundClick, onMapLongPress, onLongPressPoint, searchActive, selectedId, frameToken, homeToken = 0, obscuredBottomPx = 0, obscuredTopPx = 0, zoomRadiusMiles, eruvim, onSelectEruv, selectedEruvId = null, frameEruvim = false, cornerControl }: Props) {
+export default function ResourceMap({ points, userLocation, noDot = false, directionsOrigin, follow = true, onResumeFollow, onManualDrag, fallbackCenter, onViewListing, onSelectPoint, onDeselectPoint, onBackgroundClick, onMapLongPress, onLongPressPoint, searchActive, selectedId, frameToken, homeToken = 0, obscuredBottomPx = 0, obscuredTopPx = 0, zoomRadiusMiles, eruvim, onSelectEruv, selectedEruvId = null, frameEruvim = false, cornerControl }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
   const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([])
@@ -1186,12 +1206,16 @@ export default function ResourceMap({ points, userLocation, directionsOrigin, fo
     prevSelectedIdRef.current = selectedId
   }, [selectedId, ready, frameToken])
 
-  // ── The visitor's "you are here" marker, centered on when set ─────────────
+  // ── The blue dot: where distances are from, centered on when set ─────────
+  const { center: dotCenter, region: dotRegion } = useCommunityPlace()
+  const dot = userDot(userLocation, directionsOrigin, dotCenter, dotRegion)
+  const dotLabelRef = useRef(dot.label)
   useEffect(() => {
+    dotLabelRef.current = dot.label
     const map = mapRef.current
     if (!ready || !map) return
 
-    if (!userLocation) {
+    if (noDot) {
       if (userMarkerRef.current) {
         userMarkerRef.current.map = null
         userMarkerRef.current = null
@@ -1202,30 +1226,37 @@ export default function ResourceMap({ points, userLocation, directionsOrigin, fo
     if (!userMarkerRef.current) {
       const marker = new google.maps.marker.AdvancedMarkerElement({
         map,
-        position: userLocation,
-        title: 'You are here',
+        position: dot.position,
+        title: dot.label,
         content: buildUserDot(),
         zIndex: 9999,
       })
       marker.addListener('gmp-click', () => {
         const iw = infoWindowRef.current
         if (!iw) return
-        iw.setContent('<div style="font-weight:600;color:#2563eb;font-size:13px">You are here</div>')
+        // Text, not markup: the label can be an address the visitor typed.
+        const el = document.createElement('div')
+        el.style.cssText = 'font-weight:600;color:#2563eb;font-size:13px'
+        el.textContent = dotLabelRef.current
+        iw.setContent(el)
         iw.open({ map, anchor: marker })
       })
       userMarkerRef.current = marker
     } else {
-      userMarkerRef.current.position = userLocation
+      userMarkerRef.current.position = dot.position
+      userMarkerRef.current.title = dot.label
     }
 
     // Only pan/zoom when follow mode is on so the user can browse freely while
-    // their dot still moves in the background.
-    if (follow) {
+    // their dot still moves in the background. The centre's dot never pulls
+    // the map: it's only where distances are from.
+    if (userLocation && follow) {
       map.panTo(userLocation)
       // <=, not < — kept in sync with the selection-reframe floor above.
       if ((map.getZoom() ?? 0) <= 13) map.setZoom(14)
     }
-  }, [userLocation, follow, ready])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- dot is derived from these
+  }, [userLocation, dot.position.lat, dot.position.lng, dot.label, noDot, follow, ready])
 
   // Back to the community's centre on homeToken's bump (none on mount).
   useEffect(() => {
