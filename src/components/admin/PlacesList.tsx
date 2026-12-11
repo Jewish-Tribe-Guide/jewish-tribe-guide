@@ -401,7 +401,7 @@ export default function PlacesList({ token }: { token: string }) {
         />
       </label>
 
-      <div className="flex gap-1.5 sm:gap-2" data-testid="places-filters">
+      <div className="flex gap-2" data-testid="places-filters">
         {narrow === true ? (
           <FiltersButton narrowing={narrowing} onClick={() => setSheet(true)} />
         ) : (

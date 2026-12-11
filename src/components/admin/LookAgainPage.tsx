@@ -212,7 +212,7 @@ export default function LookAgainPage({ token }: { token: string }) {
         />
       </label>
 
-      <div className="flex gap-1.5 sm:gap-2">
+      <div className="flex gap-2">
         <AdminMenu
           name="Kind"
           value={kind}

@@ -158,8 +158,10 @@ export function AdminHead({
       <span className="sr-only md:not-sr-only">‹ {back.label}</span>
     </>
   )
+  // Holds at the top of a phone as the site's header does (the user,
+  // Dec 11), the page's white with no line.
   return (
-    <header className="-mx-4 flex items-center gap-1 min-h-14 bg-surface pl-1 pr-4 md:mx-0 md:flex-wrap md:gap-x-3 md:gap-y-0 md:min-h-0 md:bg-transparent md:border-0 md:p-0">
+    <header className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] md:static md:pt-0 -mx-4 flex items-center gap-1 min-h-14 bg-surface pl-1 pr-4 md:mx-0 md:flex-wrap md:gap-x-3 md:gap-y-0 md:min-h-0 md:bg-transparent md:border-0 md:p-0">
       {back.href ? (
         <Link href={back.href} className={linkClass}>
           {inner}

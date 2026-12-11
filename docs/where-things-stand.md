@@ -1095,9 +1095,11 @@ old number can still be looked up. When an item is done, move it to
   To do's, Places' and Look again's menus, Filters, Add and Category
   pages' "+ New category page" are the list's chips (`headingButton`);
   the search boxes are the category pages' blue-edged box. A computer
-  keeps its grey. Left alone: the admin's headings don't stick, so
-  there's nothing to frost; location, Tell us, You and Cards/List don't
-  apply. Editors' own fields and buttons (forms, Save bar) unchanged.
+  keeps its grey. Then (the user, Dec 11: "the header should hold like
+  the main site header"): on a phone the headings hold at the top, the
+  page's white with no line, and the chips sit 8px apart as the site's
+  do (`e2e-admin-write/phone-header.spec.ts`). Left alone: location,
+  Tell us, You and Cards/List don't apply. Editors' own fields and buttons (forms, Save bar) unchanged.
 - **Map tab: the list sheet and the floating tab bar** (the user, Dec 11:
   "The bottom might conflict with the floating footer and the bottom
   sheet"). `docs/boards/map-bottom.html`: today the map stops above the

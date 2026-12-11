@@ -92,7 +92,7 @@ export default function TodoList({
               className="min-w-0 flex-1 border-0 bg-transparent outline-none"
             />
           </label>
-          <div className="flex gap-1.5 sm:gap-2">
+          <div className="flex gap-2">
             <AdminMenu
               name="Show"
               value="all"
