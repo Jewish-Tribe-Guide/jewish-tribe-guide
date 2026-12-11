@@ -182,8 +182,8 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
     expect(screen.getByRole('banner')).not.toHaveClass('desktop:bg-transparent')
   })
 
-  // A phone's header is the page's grey with no line at the top, and
-  // frosted white with a hairline once scrolled (board phone-layout-7).
+  // A phone's header is the page's own colour with no line, at the top
+  // and once scrolled.
   it('is the page\'s grey at the top on a phone, overlay or not', () => {
     setScrollY(0)
     renderWithProviders(
@@ -199,7 +199,9 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
     expect(banner.className).not.toMatch(/(^|\s)shadow-\[/)
   })
 
-  it('is frosted white with a hairline once scrolled on a phone', () => {
+  // The user, Dec 11: "that little color change … I think we can lose
+  // that". It frosted white with a hairline on the first pixel of scroll.
+  it('stays the page\'s white with no line once scrolled on a phone', () => {
     setScrollY(400)
     renderWithProviders(
       <HeaderCollapseProvider>
@@ -208,24 +210,9 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
     )
 
     const banner = screen.getByRole('banner')
-    expect(banner).toHaveClass('bg-white/90')
-    expect(banner).not.toHaveClass('bg-surface')
-    expect(banner.className).toMatch(/(^|\s)shadow-\[0_0\.5px_0/)
-  })
-
-  // The user, Dec 11: "the shift in header color is delayed". It waited
-  // for 8px of scroll and then faded over 0.3s.
-  it('frosts on the first pixel of scroll, with no fade on a phone', () => {
-    setScrollY(1)
-    renderWithProviders(
-      <HeaderCollapseProvider>
-        <SiteHeader onGoHome={vi.fn()} location={location()} />
-      </HeaderCollapseProvider>,
-    )
-    const banner = screen.getByRole('banner')
-    expect(banner).toHaveClass('bg-white/90')
-    expect(banner.className).not.toMatch(/(^|\s)(transition-colors|duration-300)(\s|$)/)
-    expect(banner).toHaveClass('desktop:transition-colors')
+    expect(banner).toHaveClass('bg-surface')
+    expect(banner.className).not.toMatch(/(^|\s)(bg-white\/90|backdrop-blur-\[|shadow-\[)/)
+    expect(banner).toHaveClass('desktop:bg-white')
   })
 })
 

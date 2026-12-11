@@ -1509,8 +1509,9 @@ old number can still be looked up. When an item is done, move it to
   a listing's groups have a line under them instead of a box. The admin
   and a computer keep their grey and boxes. Not on the board but white
   too: You, Activity and Map's list, which use the same page colour.
-  Follow-ups (the user, Dec 11): BUILT, the phone header frosts on the
-  first pixel of scroll with no fade, and a list has no line above its
+  Follow-ups (the user, Dec 11): BUILT, the phone header stays white on
+  scroll, no frost or line (it frosted from the first pixel until the
+  user, Dec 11: "I think we can lose that"), and a list has no line above its
   first row. NOT DONE, the strip behind the clock in the installed app:
   `statusBarStyle: 'default'` paints it solid, and `black-translucent`
   (which would let the header run up behind it) draws the clock white,

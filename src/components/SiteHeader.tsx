@@ -62,9 +62,8 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // everywhere else. Neither hook does anything on mobile — see the
   // desktop-only classes below, and headerVisibility.tsx's own docs.
   const overlaid = useHeaderOverlaid()
-  // A phone's header frosts the moment anything slides under it, as
-  // WhatsApp's does, with no fade (the user, Dec 11: "the shift in header
-  // color is delayed"; it waited 8px and faded over 0.3s).
+  // Only a computer's header changes on scroll (below); a phone's stays
+  // the page's white.
   const scrolledPastTop = useScrolledPastTop(0)
   const transparent = overlaid && !scrolledPastTop && !collapsed
 
@@ -113,17 +112,13 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // has, just spelled out under `desktop:` instead of falling through to
   // the shared `bg-white/90 backdrop-blur` mobile treatment.
   //
-  // A phone's header is the page's own grey at the top, with no line under
-  // it, and frosted white with a hairline once scrolled, as WhatsApp's and
-  // iMessage's are (board phone-layout-7, measured from the user's
-  // screenshots, Dec 11). A computer's is solid white with its border.
+  // A phone's header is the page's own white, scrolled or not, with no line
+  // under it. It used to frost with a hairline once scrolled; the user,
+  // Dec 11: "that little color change … I think we can lose that". A
+  // computer's is solid white with its border.
   const className = collapsed
     ? 'invisible h-0 overflow-visible'
-    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] desktop:transition-colors desktop:duration-300 ${
-        scrolledPastTop
-          ? 'bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] shadow-[0_0.5px_0_rgba(15,23,42,0.18)]'
-          : 'bg-surface'
-      } desktop:shadow-none desktop:backdrop-blur-none desktop:backdrop-saturate-100 desktop:border-b ${
+    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] desktop:transition-colors desktop:duration-300 bg-surface desktop:border-b ${
         transparent
           ? 'desktop:bg-transparent desktop:border-transparent'
           : 'desktop:bg-white desktop:border-slate-200/80'
