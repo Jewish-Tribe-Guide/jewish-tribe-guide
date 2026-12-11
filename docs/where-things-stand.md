@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 7, 2026.
+Last updated: Dec 11, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -30,7 +30,7 @@ comes, not a reason to hurry it.
 
 What stands between today and that, in order: the watches staying calm
 (52), a shul watch whose behaviour is predictable on websites it has
-never seen (82), then a rehearsal with a real second city (86).
+never seen (82, merged by Dec 11), then a rehearsal with a real second city (86).
 
 ## Everything open (thinned with the user, Nov 23)
 
@@ -42,24 +42,6 @@ old number can still be looked up. When an item is done, move it to
 
 ### Dated checks
 
-82. **Reviewed Dec 2: take out the old shul path. All five steps built
-    Dec 2–3** (branch `claude/shul-rules-review`, not merged); the user
-    OK'd running 3–5 straight through (Dec 2). Every way shul times
-    arrive (the website, newsletters, "+ Add", forwarded posts, the paste
-    box, Add a minyan) now goes through `shulTimes.ts` and
-    `withFindings`; `readShulWeek`, `mergeReadWeek`, `ownWeek`,
-    `guideWeeks`, `withoutWebsiteDays`, `datesHeldOverWebsite` and
-    `datedAsWeeks` are gone, and `applyUpdate` handles usual times only.
-    `docs/shul-rules-review.md` has each step and what changed:
-    (1) one Friday rule; (2) usual and dated stay apart (changes the
-    Oct 22 Sons of Israel call); (3) one page per usual part (B'nai
-    Abraham's Mincha/Maariv now proposed gone, for an admin); (4) a
-    newsletter's missing day is no minyan, and it never changes the
-    usual times; (5) a person's whole week replaces the held week, and a
-    time or two goes to an admin as one, keeping the rest of the week.
-    It answers 31 too: the new path isn't patches, the old one was.
-    GenericDirectory and ListingView get split the next time work lands
-    in them.
 86. **After 82: rehearse a second city before inviting anyone.**
     How the watches apply to a new city, and what nothing watches:
     `docs/watches.md` (Nov 29). Pick a
@@ -80,14 +62,10 @@ old number can still be looked up. When an item is done, move it to
       (6 shuls). Their feeds are already pulled by code, but the AI names
       each entry and writes its note, and it doesn't give the same answer
       twice.
-83. **About Nov 30:** Sentry's quota resets, so `sentry:check` should go
-    green and real errors show again. Then two weeks of policy reports;
-    if only known noise, switch the security policy to enforce (one
-    word in `next.config.ts`, **mid-December**). Inline scripts stay
-    allowed (a nonce would end prerendering).
 90. **Monthly, next about Dec 24:** the health review (the user, Nov 24).
     `npm run health` (`scripts/code-health.mjs`), `npm run sentry:check`
-    and the last Sundays speed email; compare with the numbers below and
+    and the last Sundays speed email (which replaced 81's hand check of
+    real visitors' speed, Dec 11); compare with the numbers below and
     bring the user only what changed or got worse, with a recommendation.
     Then write the new numbers here. Nov 24 (after the hooks audit):
     139,238 app lines, 14 files over 800 lines (largest ListingView,
@@ -95,15 +73,6 @@ old number can still be looked up. When an item is done, move it to
     them hooks), no TODOs, 102 files naming Philly-only sources, 4
     packages a major version behind (TypeScript 7 among them), no
     advisories.
-81. **About Dec 6:** speed from real visitors again (Sentry, or Vercel
-    Speed Insights with your sign-in), after two weeks on today's code.
-    Last read: iPhone category pages slow to draw and tap, before the
-    Nov 16 and Nov 22 fixes; home taps 400–456ms (target 200ms).
-    And the Watches tab's admin reads (2.2s for the combined one before
-    Nov 24's change, 1.7s in Dec 2's email; the admin gate and main-dish
-    fixes of Dec 2 are in `docs/speed-targets.md`), against ≤ 1s. And CLS
-    (0.19 before Nov 24's footer fix), against 0.1.
-
 91. **When typescript-eslint supports TypeScript 7** (its issue 10940;
     TS 7.1 brings an API back): drop the `typescript` →
     `@typescript/typescript6` alias and make `typescript` 7. Until then
@@ -112,99 +81,6 @@ old number can still be looked up. When an item is done, move it to
     announcement recommends (Nov 24). Both run in CI.
 
 ### Building now
-
-115. **Tell us: one way in to add, fix or say anything** (the user, Dec 6:
-    "S1 and S2 are for sure better … we're good with the other things").
-    BUILT Dec 6 on `claude/events` (84eb5dba: pill, box, S1/S2, E6–E8;
-    063ee3f4: one path for every Add, D4b, no phone Feedback; 21cc9292:
-    A1). No migration: feedback is a sent message the reader left only as
-    "Not an update" (`sentFeedback.ts`). One change from board A1: To do
-    keeps its Show menu (All, Changes, New places, Broken checks,
-    Feedback) and its row look, with no chips or tags; a Feedback row's
-    name is the message, as A1 draws. The admin's "Button in the footer"
-    setting went (the footer's link is a fixed Tell us); its column stays,
-    unread. The computer home's and What changed's "Suggest a listing"
-    card is a Tell us card (board D5 A, the user's line, Dec 6): "Tell
-    us / Know something we don't? / Add a place, fix one that's wrong,
-    or tell us what you think of the site. A person reads every one." and
-    a Tell us button with the header's icon. The heading stays the
-    footer's (the user, Dec 6, after weighing "Share your thoughts").
-    Canvas "Tell us" (claude.ai/artifact/DgnP4MteAR3c6Qh4MKq5hi).
-    Reverses Nov 27's search-first Add (96 and 99: R3b, V1b): Add no
-    longer opens on a search, and "Update a place" is no longer its own
-    way in.
-    - A labelled **Tell us** button replaces the round "+" on a phone (P1)
-      and "+ Add or update" in the computer header (D1).
-    - It opens one box (P2, D2): Photo (a word with the camera glyph, not
-      a "+") and Send, both inside the box; an example that changes every
-      few seconds, one of them about the site. Sent as written, the AI's
-      reading never shown, then "Sent. Thank you." (P3, P4).
-    - The AI sorts each message into To do (a change, a new place, a
-      removal) or Feedback, with a Feedback filter on To do (A1).
-    - Under the box, a quiet row **"Add a place yourself"** (renamed from
-      the board's "step by step"): the kind of place first, as icons,
-      "Not sure" back to the box (S1, D3); a line under each name not
-      decided (my view: drop it, less reading); then
-      "What's it called?", the guide's places ("In the guide" opens Edit
-      listing) and Google's, Next (S2). On a category page it starts at
-      the name. Then today's Add form, unchanged: board S3 is not to be
-      built (Dec 6). Two fixes, Dec 7: with an open listing's chip
-      taken off, the row is "Add a place yourself" (the page's own Add),
-      not "Edit it yourself" (the user, Dec 7); and the first swipe on
-      its list of kinds scrolls on a phone (a `fit` sheet taller than
-      the screen opens full height, and `MobileSheet` used to spend that
-      swipe growing it by nothing).
-    - A listing keeps **Edit listing**; the Remove circle goes. No Tell
-      us pill (board L1's is dropped): Tell us on an open listing brings
-      the place along (L2). Since Dec 11 no Tell us floats over an open
-      listing on a phone (the user: "we also don't need tell us in the
-      listing now that we have it up top"); Edit listing changes it, and
-      a computer's header Tell us still brings the place along. BUILT.
-    - Removing moves into Edit listing as its own outlined red button,
-      **"Ask to remove it"**, under Send, not a row among the fields
-      (the user, Dec 6: "it's either you submit an edit or report
-      closed"). It opens "Ask to remove <place>": choices, a note box,
-      Send, filed straight to To do as a removal (E6). The choices:
-      **Closed for good**, **Lost its hechsher** (only on a page with a
-      hechsher field, E7) and **Other**, which needs a few words in the
-      note (E8); otherwise the note is optional. Moved isn't a choice: a
-      move is an address change in Edit listing. A Tell us message
-      asking to remove a place works too.
-    - Feedback: on a phone, the "Feedback" link at the foot of the home's
-      category list goes (the user, Dec 6: "fine without it for mobile").
-      The footer is computer-only (`SiteChrome.tsx`). Under "Know
-      something we don't?" it has one link, **Tell us →**, opening the
-      same box (board D4b, the user, Dec 6). The "Tap Edit listing on any
-      listing, or + Add" line goes (it named ways the footer didn't
-      give), and so does the bottom-right "Send a note" (FeedbackButton).
-    - Today's "+" sheet ("Add or update") and "What kind of place is it?"
-      go.
-    - **One path for every Add** (the user, Dec 6: "the same path, not
-      duplicating and not missing one"). Each starts at S1, or at S2
-      where the page already says the kind, with what was typed filled
-      into "What's it called?":
-      - the home search's "Add it to the guide", when nothing is found;
-      - a category page's search: its nothing-found card and the "Add
-        <typed>" row under its results;
-      - the home and What changed "Add or fix a place" card
-        (`SuggestListingCard`), which today opens its own kind list
-        (`ContributePicker`, to go): it opens the Tell us box instead;
-      - the Map's search, which today has no Add when nothing is found:
-        it gets the same one.
-      The box's "Add it as a new place" card (a store it couldn't find)
-      goes with the AI's reading.
-
-113. **Friday afternoon, a shul's Shabbos read again** (the user, Dec 4,
-    after Lower Merion's Shabbos was filed only on Saturday). BUILT on
-    `claude/friday-shabbos-reread`. Every hour on a Friday, from noon
-    until an hour before candle lighting where the community is, the
-    shuls still without this Shabbos are read again
-    (`/api/cron/shabbos-times`, `shabbosReread.ts`): only those whose own
-    pages gave a Shabbos before (Lower Merion and Kesher Israel on Dec 4;
-    not Society Hill, whose weeks come from its newsletter), and none
-    whose Shabbos already waits in To do. The AI reads a page only when it
-    changed. What one files is emailed to the admins at once. **Needs
-    Vercel Pro**: an hourly cron is refused on Hobby; check the deploy.
 
 110. **Every place is a listing** (the user, Nov 29: "I'd rather it all
     just be one thing"). Four steps, in the user's order:
@@ -602,53 +478,6 @@ old number can still be looked up. When an item is done, move it to
     photos (production content); the rare wait on a regeneration after an admin save expires every
     page; and what the tester meant about candle lighting.
 
-117. **Security review, second pass** (the user, Dec 7: "I'm pretty
-    worried about security vulnerabilities"). Everything added since the
-    Aug 19 review: admin and site-owner routes (every per-id read and
-    write checks the community), public writes (rate limit, Turnstile,
-    honeypot), cron and the email and WhatsApp hooks (signatures), the AI
-    readers (they only ever file proposals), outbound fetches (every
-    watch's address checked against private networks, redirects
-    included), rich text (sanitised on save) and sign-in links (only the
-    site's own hosts). Two found and fixed, each with a test red first:
-    - **An eruv's status could be set by a forged email.** The match
-      took To and Cc, which a sender writes, and the check of who sent it
-      is by domain, so anyone posting through a groups.io list of their
-      own could Cc the Northeast Eruv's list. Now only From and the
-      list's own List-Post/List-Id (`eruvEmailRun.ts`). The Dec 2 JCOR
-      post that needed To is read from the original's headers since
-      Dec 3. Newsletters still match on To; they only file suggestions.
-    - **A "+ Add" or WhatsApp file was stored as the type it claimed**,
-      so a page of HTML labelled image/png was kept on the site's own
-      storage. Its bytes decide now (`messageFiles.ts`).
-    Left as is, minor: subscribers/manage has no rate limit (its token
-    is 24 random bytes); public photos are on a public bucket before
-    review; the Mekor and KCL list addresses are fetched unchecked (only
-    a site owner sets them). For you, not code: two-step sign-in or
-    passkeys on GitHub, Vercel, Supabase, Namecheap, Resend, Upstash and
-    the admin Gmail accounts (the user has it on, Dec 7).
-    - **Done Dec 7: the security policy is enforced.** Its Sentry
-      reports were quiet (the last, Dec 1-2's eval in /admin, was a
-      polyfill already removed), so `Content-Security-Policy` replaced
-      the report-only header; previews also let Vercel's toolbar in.
-      `e2e/csp.spec.ts` checks the header (red 2/2 on report-only).
-    - **Done Dec 7: a read-only key for the live database.** Migration
-      134 makes a `site_reader` role (reads every table, writes none);
-      `scripts/mint-read-key.mjs` makes its key into `.env.local` as
-      `PROD_SUPABASE_READ_KEY`. Sync, backups and every `--prod` dry run
-      use it; only `--prod --apply` asks for the write key, given for
-      that run (`prodKeys.test.ts`). 134 is on dev and live, the key is
-      minted and the write key is out of `.env.local`. Two things live
-      refused the key, found on the first runs: its gateway takes only
-      its own keys as `apikey` (so scripts send the read key beside the
-      public anon key, `scripts/liveReadKey.mjs`), and it serves the
-      table list (`/rest/v1/`) to the service key only and refused 134's
-      storage grant. Migration 135 lists tables and stored files for the
-      read key; backup downloads public files by their public address.
-      **Done Dec 7:** 135 on dev and live; `backup.mjs --prod` with the
-      read key copied all 32 tables (1,436 submissions included) and 186
-      stored files.
-
 ### You decide
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
@@ -991,267 +820,6 @@ old number can still be looked up. When an item is done, move it to
 85. UES (made up, on dev only, 2 listings): delete it in the site
     owner's console (Communities). Harmless meanwhile; nothing relies
     on it.
-108. **Watches, part 1: a tab of its own** (the user, Nov 28). DRAWN,
-    not built, waiting on the user: canvas "Watches tab, part 1"
-    (https://claude.ai/artifact/K1cEQ8ECRiwCqeJrkR73v9), boards W1–W7.
-    Watches leaves Reports for the sidebar and the phone's bottom bar; the
-    tab is one list with a search ("Is it watched?"). A watch is a switch,
-    one line on what it does, and what it watches (search, Add, rows that
-    open one place: Read now · Change · Stop watching). A place nothing
-    reads isn't in the watch (Places' Not checked has it), and read
-    problems and a watch that didn't run go to To do. Kosher shows its
-    lists and the places they matched, with "Not this place" and no Add
-    (item 107). Hospitals gets Add a hospital.
-    Second pass (W8–W10, same canvas): remove from the watch's own list
-    (Edit on the heading, a swipe on a phone, Undo instead of a confirm);
-    a row opens the place in Places; one watch per kosher list; the
-    Watches list as names with a count on the right.
-    Third pass (W11–W12): the list grouped by what visitors see (Every
-    place, Shuls, Food, Mikvahs, Hospitals, Eruv, Links), each row with
-    its coverage ("12 of 16 shuls", "All 4"); a watch opens with the
-    places it doesn't watch first, marked Not watched. Not built.
-    W11b: the list quieter, a note only where something needs the admin
-    ("4 not watched", "Off"); full counts live inside each watch.
-    W11c: names only (and "Off"): the tab is for setting up and looking
-    up, not a queue. Gaps live inside each watch, a broken watch goes to
-    To do.
-    W11d + W13: seven rows (Hours and phone, one row for Google and
-    the website reads; Kosher certification opens its three lists; Eruv
-    "Status").
-    W14: Hours and phone opened: "127 of 137 places", Edit, search, then
-    Not watched, Its own website, Google (first 8, Show all).
-    W14b, W12b, W15: no Not watched on a watch's page; the heading is a
-    plain count ("127 places", "12 shuls") and Add lists what isn't
-    watched yet (W15 for Hours and phone, W4a for shuls).
-    W14c + W16: Hours and phone opens its two watches (Google, Their
-    own websites), as Kosher certification opens its lists; Google has
-    a page and switch of its own. The Watches search should match watch
-    names too.
-    Compiled Nov 28 on the canvas page "Going with" (earlier boards
-    moved to "How we got here"): 28 boards, 1-18, the set to build
-    from, gaps drawn (Their own websites, Menus, Mikvah hours, Eruv
-    status, Links, Edit with a grey bin, swipe, Undo, Add steps). Not
-    built. Still open: a new community's first day, kosher
-    certificates (107).
-    Places as the list (J1–J10, Nov 28, canvas page "Places as the
-    list", now where it opens): Watches holds only the jobs (what each
-    reads, its switch, its settings: Newsletters' senders, Kosher's
-    lists); a job's page links to Places filtered ("Shuls it reads 12
-    ›") instead of listing places. Places' Checked by gains Newsletter
-    and splits Certifier's list into each list, and its rows show their
-    sources. A place gets "Kept current by" (Edit, a grey bin each,
-    "Watch a page or a newsletter"), where a watch starts and stops.
-    Minyan times' Add opens Places, Synagogues, Not checked. Newsletter
-    senders are stand-ins (the seed has none). Not built; replaces the
-    place lists on g04, g05, g08–g11, g13 if the user goes with it.
-    K1–K2 (same page, Nov 28), simpler still, replacing J1–J6: a watch
-    is a switch and one line, all on the Watches tab, grouped; no
-    watch pages, Add, lists or count rows (a new kosher list is a new
-    watch, built by us; a newsletter sender is the shul's, added from
-    its "Kept current by"). Places' Checked by becomes "Kept current
-    by", its choices are the watches' names with the same one line,
-    and "Not checked" becomes "Nothing". Not built.
-    K3–K5 (same page, the user: K1 "too noisy"): Watches is names
-    only, grouped ("Off" the one word on a row); each opens its own page
-    with its one line and its switch. Places' menu keeps the names under
-    the same headings, with a line only on Nothing. Not built.
-    L1–L4 (same page, the user's idea): a watch is a job, named by what
-    it keeps current, and its sources are how. Eight jobs: Hours and
-    phone (Google, its own website; open or closed inside it), Minyan
-    times (website, newsletter), Menus, Kosher certification (three
-    lists), Mikvah hours, Bikkur Cholim details (Refuah), Eruv status, Broken
-    links. One switch per job, sources named on its page with none of
-    their own; the Watches search finds sources too. Places' menu lists
-    jobs with their sources indented ("Minyan times: Newsletter"
-    answers which newsletters), rows name jobs only, and a place's
-    "Kept current by" is grouped by job. Not built.
-    The model, agreed: Watches are jobs, a job has several sources,
-    and sources belong to places; admins add sources, never jobs. M1–M5
-    (phone): a place's "+ Add a source" asks what it keeps current
-    (only that kind of place's jobs), then from where (only that job's
-    sources), then the page or the sender's email. Open: the user finds
-    the one menu with sources indented under jobs confusing, and
-    suggests two filters, a job and a source.
-    L1 and L2 approved. L3b (drawn Nov 28) replaces L3: Places has two
-    menus, Watch (the jobs, plus Nothing) and Source (Google, Website,
-    Newsletter, each kosher list, Refuah), each narrowing the other; on
-    a phone, one Filters sheet. Dropped: L4, M1–M5 and J9's "Kept
-    current by" box. A place already shows each field's source with
-    Read now · Change · Remove, so adding a source stays there. Not
-    built. L3cp (phone, Nov 28) replaces L3bp: the chosen filters are
-    not written beside Filters (its count says how many), and Add sits
-    at the end of that row.
-    Going with (user, Nov 28): L1, L2, L3b and L3cp. The canvas now
-    holds only those ten boards on one page, "Going with" (version 37);
-    the earlier rounds are in its version history.
-    L2b (drawn Nov 28, beside L2): the switch leaves the phone header
-    and the computer title row for the page's first card, "Watching",
-    with the job's one line under it in the same card. On with nothing
-    to read shows "Waiting for a place". That needs nothing stored:
-    every job starts on today (jobOff.ts keeps only the offs), and a
-    job with no places reads nothing.
-    L2c (Nov 28): "Waiting for a place" (unclear: it didn't say why)
-    becomes "Runs when…", naming what starts the job, with the job's
-    line left out in that state. Most: "Runs when the first place is
-    added"; Minyan times: "…once the first shul has a website or
-    newsletter"; Bikkur Cholim details: "…the first hospital" (Refuah is read
-    per hospital); Kosher certification: "Runs when a kosher list is
-    added" (a list's run files every place the site lacks to To do, so
-    Food needn't have any). Kosher certification's From ends with
-    "+ Add a kosher list".
-    L2d (Nov 28, the user): a list has no switch and opens nothing.
-    Its row is name, site and last read, then Read now · Change ·
-    Remove, as a place's source has; Remove shows Undo. Today's page
-    (/admin/watches/job/kosher) has "Stop" per list and "Turn off this
-    job" at the bottom: Stop becomes Remove, Turn off becomes the
-    Watching switch.
-    L2e (Nov 28, the user), replacing L2d's row: no Read now (Change
-    reads the new address straight away). On the computer, Change and
-    Remove sit at the right of each list's row; on a phone the rows are
-    plain and a swipe shows them. Open: whether a place's source drops
-    Read now too.
-    L2f (Nov 28, the user): in "Runs when…" the job's own line stays,
-    so a new admin sees what the job does before it has run.
-    L2g (Nov 28, the user): "Edit", not "Change". The phone swipe is
-    today's SwipeRow: round buttons with a caption, Edit (blue, a new
-    pencil glyph) and Remove (red, ×). Computer: Edit · Remove as words
-    at the right; L2h replaces that.
-    L2h (Nov 28, the user): on the computer each list's row ends in a
-    grey pencil and ×, always shown; hovering one darkens it in a circle
-    and names it.
-    L2i (Nov 28, the user): a place's source line ends in the same
-    icons, ↻ Read now, pencil Edit (was Change), × Remove, on the
-    computer and the phone. Read now stays on a place's sources (the
-    user: "those sources should have read now"); kosher lists have none.
-    **The user OK'd building all of it (Nov 28: "this all sounds
-    good"):** the Watches list by what visitors see, each job's page
-    (Watching card, line, From, Runs when…), the kosher page, the
-    source icons, and Places' Watch and Source filters.
-    Hover labels (Nov 28, the user: "sometimes your hovers take a long
-    time"): the browser's own `title=` labels wait ~1s. (Counted again:
-    3 in the admin, not ~45 as first said, the rest being other props.)
-    **Built:** `HoverLabel` shows after 0.15s, at once between
-    neighbouring icons, on keyboard focus too, never on touch; the
-    rich-text toolbar, the drag handle and Save without updating use it.
-    `IconAction` is the ↻ / pencil / × button, and a place's and an
-    eruv's source line (and Add a place's) end in it (L2i).
-    **Built Nov 28 (all of it):** Watches is its own sidebar item and
-    phone tab, between Places and Site (gone from Reports), grouped as
-    drawn with a search for jobs and sources (`watchList.ts`). Each
-    job's page is the Watching card (switch, line, Off · last read, or
-    Runs when…) and From, what it reads, on every job (plain rows, not
-    links: the user, Nov 28; Broken links' is "Links on each listing"). Kosher certification's lists have Edit and Remove (pencil
-    and × on a computer, a swipe on a phone), Undo and "+ Add a kosher
-    list" (`KosherLists.tsx`). Places has Watch and Source in place of
-    Checked by, each row saying its jobs, and on a phone one Filters
-    sheet with Add beside it. Renamed on the way (the user, Nov 28):
-    Hospital details → Bikkur Cholim details; Hours and phone → Basic
-    information, its line naming name, hours, phone and website. Minyan
-    times' Newsletter → Email, and Places' Source: Email is a shul's
-    emails and an eruv's (an eruv read only by email had counted as
-    watched by nothing). Where
-    the build differs from the boards: From rows are plain (the boards
-    drew links); the Watches rows are links, with a chevron only on a
-    phone (the admin's rows lift on
-    hover on a computer); the community email card stays at the top of
-    Watches while the email isn't set up; job pages no longer list
-    places (Places does, filtered).
-    Source fields, one look (the user, Nov 28: "take the good from
-    each"): a place's, an eruv's and Add a place's source field are the
-    kosher list's box (`sourceFieldClass`, a whole border on focus,
-    nothing cut off) and have its Done and Cancel; a click away no
-    longer closes one. While a field is open the row's own Done hides
-    ("one Done"), so closing a row after changing its source is the
-    field's Done, then the row's.
-    For later, with the next pass at making watches clear (the user,
-    Nov 30): show the admin plainly what is filled in and watched on
-    its own and what isn't, eruvs included. "There's no issue with any
-    of this, it's just making it very clear to the admin how this
-    works." Drawn for eruvs on canvas G7NtovVqphmQZT9HSWueT9: H1 (Add
-    an eruv from its website, each part saying in a sentence what we do
-    with it, no "watch") and H2 (the Eruv page's fields as Every eruv,
-    Most eruvs and Your own, each saying where it's kept current from,
-    or "Not checked"). Not built. Redrawn Dec 1 for any page, since F8
-    made Status and Boundary ordinary fields: H3 (a page with no Address
-    field gets "Its website" and Find it in place of Google's Find the
-    place; found rows filled on today's step-3 form, each naming its
-    source; Places rows say in a sentence what we read and when) and H4
-    (every page's Fields rows say where each is kept current from, or
-    "Not checked"). H4 misdrew today's page (kind labels, Boundary under
-    Where it goes), so H4b redraws it from the real computer page: one
-    line under each row's name, a short form of the field screen's
-    "Watched:" (which keeps its word), and Hotline and Email alerts gain
-    a "Watched:" line they lack today. H1/H2 and H4 stay to compare.
-    **Changed Dec 1** (the user: "a tag that says watch instead of that
-    whole green line"): the line under each row's name is gone. A row a
-    watch keeps current carries a Watched tag beside Filter, and where
-    it's read from is on the field's own screen. No "Not watched" tag:
-    a field that can be watched is, unless someone switched it off on
-    its screen or on the Watches tab, and then it has no tag; whether a
-    given place is read is that listing's business (`FieldBoxes.tsx`).
-    Dec 2 (the user): the Under the name tag went too, since Before it's
-    opened shows the card's lines; a row's tags are Filter and Watched.
-    Dec 2 (the user, wording theirs): each watch's Watching card says
-    what it does and what it needs from an admin, never how it works
-    (`about` in `watchList.ts`), and what every watch has in common is
-    said once at the top of the Watches tab (`WATCHES_IN_COMMON`), with
-    its two exceptions, Google's own facts and an eruv's up-or-down
-    email. Menus suggests taking a dish off as well as adding one.
-    H5 (Dec 1, the user: "these are sources, not values"): a field holds
-    what it says, and where it's read from is a source of the place.
-    Today an eruv's Status and Boundary fields hold the status page,
-    email and map, and what was read sits in hidden state, so Places
-    shows the domain as their value. Drawn: those move to the place's
-    source rows (`watch`, like a shul's schedule page), the fields hold
-    Up or Down and the line, Places rows show the answer, and Status
-    opened gets the shul's source line (Read now, Change) with a
-    visitor's word inside it. Shuls stay as they are; adding an eruv
-    stays source-first (H3). Needs a migration on dev then live.
-    H6 (Dec 1, the user's corrections to H5): an admin's add goes live,
-    so it reads the site first (H3's Find it); a visitor's waits for an
-    admin, and the queue reads it. Corrected by the user: the visitor's
-    Add stays today's form ("leave it how we have it today and not add
-    that front screen for the main site"). The queue card shows Status
-    as read and the map drawn (today it shows the map file's address,
-    so an admin approves a line unseen), an edit's map before and after,
-    and "not found" with a paste box. **Queue card BUILT Dec 1**
-    (`SuggestionLinksRead`, the eruv route's `preview` action,
-    `eruvSiteRead.ts`): it reads the links given, or for a new place
-    that gave none, looks on its website; a link found or pasted (read
-    on the card first) goes in with the yes unless the admin changed
-    that field in the editor. It reads when the card opens, not when the
-    suggestion arrives. Found by field kinds (Status, Boundary), on any
-    page.
-    **H3 BUILT Dec 1** (`AddFromWebsite.tsx`): an admin's Add on a page
-    with no Address field but a website field asks Its name and Its
-    website; Find it reads the site once (status page, map, phone,
-    alerts link, by field kinds) and fills step 3's rows, each saying
-    where it came from. What wasn't found opens first with "We didn't
-    find it on <site>." and its paste box; nothing is added until Add
-    listing. Pages with addresses keep Find the place. Checked on dev
-    against centercityeruv.org (status read Up; no map on the site).
-    Status opened loses "Its page dates each week's post" (worked out
-    from the post) and keeps Remove Status (every row has one). A link
-    row shows its address, not the field's name ("Email alerts").
-    **All of H3–H6 BUILT Dec 1**, Status and Boundary taking Add a field
-    included. Two differences from the boards, left for the user: the
-    queue reads a new place when its card opens ("Reading its
-    website…"), not when it arrives; and H5's storage move (sources as
-    `watch` rows) wasn't made, since the rows show the answer from what
-    the fields hold today, so no migration. Locally every row says Not
-    checked because the seed has every job off; on dev and live, where
-    the eruv job runs, Status shows "Its status page" with when.
-    After H6 (Dec 1, the user's questions): an open listing's name is no
-    longer a link to the listing's own page, on every screen (the user:
-    "open to taking that off"); Share still gives the address. And
-    (the user's yes, Dec 1): Center City read "Not posted yet this
-    week" because H6 counted a page as posting weekly once a read found
-    any date on it (its page says "Last updated: Friday, August 28…
-    Next update: As needed"). Now only a date seen to move to a later
-    week counts (`weekly` in the read; H6's `dated` is no longer read,
-    so no data change). The Status box's "From centercityeruv.com,
-    9:30 PM" sits at its foot beside Edit, like every box's source,
-    without "every 15 minutes…".
 107. **Watches, part 2: a place's own kosher certificate** (the user,
     Nov 28; after part 1, the Watches tab). Today a hechsher is checked
     only when Keystone-K's, KCL's or Mekor's list has the place; any
