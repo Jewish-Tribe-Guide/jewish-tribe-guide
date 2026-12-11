@@ -1427,12 +1427,10 @@ old number can still be looked up. When an item is done, move it to
   user, Dec 10). BUILT Dec 10.
 - **Right now's rows and a category's banner cut most of a photo away**
   (the user, Dec 10: "they zoom in too much"); Grocery, Hospitals and Eruv
-  most, as they have no wide banner of their own. Four ways are drawn on
-  `docs/boards/wide-photo-options.html` (today's crop, the whole photo on
-  the right, over a blurred copy, a taller row). Right now stays as it
-  is today (the user, Dec 10: "I'm fine with right now being the way it
-  is today"). The category banner is still open: DRAWN, waiting on the
-  user's pick.
+  most, as they have no wide banner of their own. Right now's rows were
+  drawn four ways and stay as they are today (the user, Dec 10: "I'm fine
+  with right now being the way it is today"); that board is off the
+  canvas. The category page's top photo was never drawn: OPEN.
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.
