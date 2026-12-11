@@ -1095,6 +1095,13 @@ old number can still be looked up. When an item is done, move it to
   width; only the background changes, the cards keep their outlines. A
   computer's admin keeps its grey. This reverses the earlier "grey so the
   white cards don't blur" choice.
+- **Your updates on You: remove, see what you sent, live ones leave**
+  (the user, Dec 11: no way to remove one, the post's name cut off, a
+  tap doesn't show what was updated). `docs/boards/your-updates.html`
+  (published as an artifact): Remove as Saved's (swipe, × on a computer),
+  every row opens a "what you sent" sheet (kept on the phone at send; a
+  post's "on the site" needs the server), a post's name on two lines, a
+  live one gone a week after it's seen. DRAWN Dec 11, waiting on the user.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white
