@@ -24,11 +24,14 @@ export const ROW_TEXT = 'text-[0.8125rem] min-[390px]:text-[0.875rem]'
  *  32px tall, as a messaging app's filter chips are (the user, Dec 11:
  *  "just build it", on smaller and quieter). It was a 40px outlined button
  *  in blue, nearly as loud as the search box above it. A tap still lands
- *  across 44px (tap-44). White on a computer, whose page is grey. Solid blue while it has something on (Filters,
+ *  across 44px (tap-44). White with a hairline (the user, Dec 11, after
+ *  grey: "Try white"). Solid blue while it has something on (Filters,
  *  with filters on). */
+/** A hairline drawn as a shadow, so it adds nothing to the chip's 32px. */
+export const CHIP_LINE = 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]'
 export const HEADING_CHIP = `tap-44 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 ${ROW_TEXT} lg:px-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`
 export function headingButton(on = false): string {
-  return `${HEADING_CHIP} ${on ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-slate-100 text-ink hover:bg-slate-200 desktop:bg-white desktop:shadow-[0_0_0_1px_rgba(15,23,42,0.08)] desktop:hover:bg-slate-50'}`
+  return `${HEADING_CHIP} ${on ? 'bg-primary text-white hover:bg-primary-dark' : `bg-white text-ink hover:bg-slate-50 ${CHIP_LINE}`}`
 }
 
 const CHOICES = [

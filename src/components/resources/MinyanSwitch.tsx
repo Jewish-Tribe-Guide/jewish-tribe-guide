@@ -1,6 +1,6 @@
 'use client'
 
-import { ROW_TEXT } from './SortMenu'
+import { CHIP_LINE, ROW_TEXT } from './SortMenu'
 
 // ── "Synagogue | Minyan": the list's two ways to read a page of shuls ───
 // The Synagogues page's way in to every minyan by time (Nov 11, the user's
@@ -19,7 +19,7 @@ import { ROW_TEXT } from './SortMenu'
 // and replace time with minyan").
 //
 // As tall as Filters and Sort beside it (the user, Nov 11: "Yes, match
-// it"), so 32px and grey since they became chips (Dec 11).
+// it"), so 32px, white with a hairline, since they became chips (Dec 11).
 //
 // The view it turns on keeps its own address (`?davening=1`), so Back,
 // Forward and a reload land where the visitor was.
@@ -33,9 +33,9 @@ type Props = {
 
 export default function MinyanSwitch({ singular, byTime, onChange }: Props) {
   const part = (on: boolean) =>
-    `tap-44 h-8 cursor-pointer whitespace-nowrap rounded-full px-3 ${ROW_TEXT} font-semibold lg:px-3.5 transition-colors ${on ? 'bg-primary text-white' : 'text-ink hover:bg-slate-200'}`
+    `tap-44 h-8 cursor-pointer whitespace-nowrap rounded-full px-3 ${ROW_TEXT} font-semibold lg:px-3.5 transition-colors ${on ? 'bg-primary text-white' : 'text-ink hover:bg-slate-50'}`
   return (
-    <div role="group" aria-label="Show" data-testid="minyan-switch" className="inline-flex shrink-0 rounded-full bg-slate-100">
+    <div role="group" aria-label="Show" data-testid="minyan-switch" className={`inline-flex shrink-0 rounded-full bg-white ${CHIP_LINE}`}>
       <button type="button" aria-pressed={!byTime} onClick={() => byTime && onChange(false)} className={part(!byTime)}>
         {singular}
       </button>
