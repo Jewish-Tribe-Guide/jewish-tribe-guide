@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { addButton, categoryAddButton, categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // Tell us (tracker 115, Dec 6): one box on every screen but the Map
@@ -214,23 +214,37 @@ test('the Map has no Tell us on a computer', { tag: '@desktop' }, async ({ page 
   await expect(page.getByTestId('map-add')).toHaveCount(0)
 })
 
-// Oct 15: an open listing's Edit listing opens the editor itself, not the
-// box about it ("show actual edit. Not AI"). Tell us stays over an open
-// listing (L2), and tells about it, with Take it off. A click here fails
-// if anything covers it.
-test('an open listing’s Edit listing opens the editor, not the box about that listing', async ({ page, request }) => {
+async function openFirstListing(page: Page, request: APIRequestContext) {
   const community = await defaultCommunity(page)
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const listing = body.resources[0] as { id: string; name: string }
   await page.goto(`/${community}/${category.id}?item=${listing.id}`)
   await ready(page)
+  return listing
+}
 
+// On a computer the header's Tell us, beside an open listing, tells about
+// it. A click here fails if anything covers it.
+test('the header’s Tell us tells about the open listing on a computer', { tag: '@desktop' }, async ({ page, request }) => {
+  const listing = await openFirstListing(page, request)
   await categoryAddButton(page).click()
   const about = page.getByRole('dialog', { name: 'Tell us' })
   await expect(about.getByTestId('tell-us-about')).toContainText(listing.name)
-  await page.keyboard.press('Escape')
-  await expect(about).toBeHidden()
+})
+
+// Dec 11: no Tell us floats over an open listing on a phone ("we also
+// don't need tell us in the listing now that we have it up top").
+test('no Tell us floats over an open listing on a phone', { tag: '@mobile' }, async ({ page, request }) => {
+  await openFirstListing(page, request)
+  await expect(page.getByRole('button', { name: 'Edit listing' }).filter({ visible: true })).toBeVisible()
+  await expect(page.getByTestId('tell-us-button')).toHaveCount(0)
+})
+
+// Oct 15: an open listing's Edit listing opens the editor itself, not the
+// box about it ("show actual edit. Not AI").
+test('an open listing’s Edit listing opens the editor, not the box about that listing', async ({ page, request }) => {
+  const listing = await openFirstListing(page, request)
   await page.getByRole('button', { name: 'Edit listing' }).filter({ visible: true }).click()
   // The listing-shaped editor, which says it has nothing to send yet.
   await expect(page.getByRole('button', { name: 'No changes yet' }).filter({ visible: true })).toBeVisible()

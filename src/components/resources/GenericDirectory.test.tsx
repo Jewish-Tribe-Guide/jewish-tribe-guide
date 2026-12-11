@@ -443,26 +443,17 @@ describe('GenericDirectory', () => {
     }
   })
 
-  // Board L2 (tracker 115): the Tell us pill stays over a listing open on
-  // a phone, and opens the box about that listing.
-  it('keeps the Tell us pill over a listing open on a phone, telling about it', async () => {
+  // The user, Dec 11: "we also don't need tell us in the listing now that
+  // we have it up top". It floated over an open listing's sheet (board L2).
+  it('floats no Tell us over a listing open on a phone', async () => {
     const item = makeListing({ name: 'Trader Joe’s' })
-    // reopenItemId drives GenericDirectory's own cardRefs.get(id).open(),
-    // which fires onExpandedChange — the same path a real click takes,
-    // without needing the stubbed card to grow a toggle of its own.
     renderWithProviders(
       <ForcedViewport isMobile>
         <GenericDirectory category={makeCategory()} items={[item]} {...handlers} reopenItemId={item.id} />
       </ForcedViewport>,
     )
-    // Above the listing's sheet (z-50), or it's drawn under it.
-    const pill = await screen.findByRole('button', { name: 'Tell us' })
-    expect(pill).toHaveClass('z-[60]')
-    fireEvent.click(pill)
-    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
-    expect(screen.getByTestId('tell-us-about')).toHaveTextContent('Trader Joe’s')
-    // The box is a sheet too: the pill goes while it's open.
-    expect(screen.queryByTestId('tell-us-button')).toBeNull()
+    expect(await screen.findByText('Expanded Trader Joe’s')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tell us' })).toBeNull()
   })
 
   // On a computer, Edit listing opens the box about the listing, with

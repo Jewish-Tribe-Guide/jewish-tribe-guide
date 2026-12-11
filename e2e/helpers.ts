@@ -347,19 +347,14 @@ export function categoryAddButton(page: Page): Locator {
   return addButton(page)
 }
 
-/** Tell us: the header's button, on a phone and a computer, or the pill
- *  floating over an open listing's sheet on a phone. Named by
+/** Tell us: the header's button, on a phone and a computer. Named by
  *  test id as well as by name: the home's Tell us card (board D5 A, Dec 6)
  *  has a button of the same name, which isn't the site's own. */
 export function addButton(page: Page) {
   return page
     .getByRole('button', { name: 'Tell us', exact: true })
-    .and(page.locator('[data-testid="header-add"], [data-testid="tell-us-button"]'))
+    .and(page.getByTestId('header-add'))
     .filter({ visible: true })
-    // Over an open listing's sheet both are drawn, the header's under the
-    // sheet; the floating one comes after it in the page and is the one a
-    // finger reaches.
-    .last()
 }
 
 /** Tell us, then the box's Add a place yourself: on a category's page,

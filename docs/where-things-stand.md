@@ -156,8 +156,10 @@ old number can still be looked up. When an item is done, move it to
       swipe growing it by nothing).
     - A listing keeps **Edit listing**; the Remove circle goes. No Tell
       us pill (board L1's is dropped): Tell us on an open listing brings
-      the place along (L2). Check first that the button shows over the
-      listing sheet on a phone.
+      the place along (L2). Since Dec 11 no Tell us floats over an open
+      listing on a phone (the user: "we also don't need tell us in the
+      listing now that we have it up top"); Edit listing changes it, and
+      a computer's header Tell us still brings the place along. BUILT.
     - Removing moves into Edit listing as its own outlined red button,
       **"Ask to remove it"**, under Send, not a row among the fields
       (the user, Dec 6: "it's either you submit an edit or report

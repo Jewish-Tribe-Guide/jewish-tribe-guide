@@ -367,8 +367,8 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
  *  on every screen with the header, the Map included, in place of a
  *  floating button. Solid blue. On a phone it's a 44pt blue circle with the
  *  speech bubble, as WhatsApp's green + is (board phone-layout-7, Dec 11:
- *  "let's go with B"); it floated at the bottom right until then, and still
- *  does over an open listing's sheet, which covers the header (AddButton).
+ *  "let's go with B"); it floated at the bottom right until then, and over
+ *  an open listing's sheet until later that day.
  *  It opens the screen's own box if
  *  it has one (a category page's knows its category, and the listing open
  *  on it), else the site's (src/lib/addHere.ts). Not on the full-screen

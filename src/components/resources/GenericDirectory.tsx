@@ -17,7 +17,6 @@ import ListHeading, { ClosedGroupLine, GroupHeading } from './ListHeading'
 import { groupListings, parseGroupBy } from '@/lib/listGroups'
 import { badgeOrderByShare, isVouchedFor } from '@/lib/listingRow'
 import MinyanimView from './MinyanimView'
-import { AddButton } from '@/components/AddButton'
 import { useAddHere } from '@/lib/addHere'
 import { useIsMobile, useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { useScrollShowHide, useSetScreenHeader } from '@/lib/headerVisibility'
@@ -1073,12 +1072,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
 
       {filtered.length > 0 && !openDialogItemId && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
 
-      {/* Over an open listing too (board L2): a listing has no pill of
-          its own. Above the listing's sheet, so gone while the box is
-          open, which is a sheet too. */}
-      {/* A phone's Tell us is in the header (board phone-layout-7); an open
-          listing's sheet covers the header, so it floats over the sheet. */}
-      {canAdd && shownItem && !tellOpen && <AddButton phoneOnly overSheet onClick={tellUs} />}
+      {/* No Tell us floats over an open listing on a phone: it's in the
+          header (the user, Dec 11: "we also don't need tell us in the
+          listing now that we have it up top"). The listing's own Edit
+          listing is how to change it. */}
       {/* Its own boundary: loading it the first time otherwise hid the page
           for a moment, the open listing under it included. */}
       <Suspense fallback={null}>
