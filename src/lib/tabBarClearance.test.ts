@@ -27,7 +27,7 @@ describe('room for the tab bar', () => {
     expect(TAB_BAR_CLEARANCE).toContain('var(--tab-bar-top)')
     const css = readFileSync('src/app/globals.css', 'utf8')
     expect(css).toMatch(/--tab-bar-gap:[^;]*env\(safe-area-inset-bottom\)/)
-    expect(css).toMatch(/--tab-bar-top:\s*calc\(72px \+ var\(--tab-bar-gap\)\)/)
+    expect(css).toMatch(/--tab-bar-top:\s*calc\(62px \+ var\(--tab-bar-gap\)\)/)
   })
 
   it.each(SCREENS)('%s leaves it, and no flat 96px', (file) => {

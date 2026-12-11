@@ -1542,6 +1542,9 @@ old number can still be looked up. When an item is done, move it to
   The tab bar's blue pill covers the icon and its word together, as
   WhatsApp's does, each pill its tab's width (was the icon alone; the
   user: "Yes, build it", Dec 11). The admin's bar matches. BUILT Dec 11.
+  The bar is WhatsApp's size (the user: "Footer looks like it got
+  really big. Can we match it to whatsapp?", Dec 11): 62px tall (was 72),
+  24px icons (28), 11px semibold words (13px bold), the pill 48px. BUILT.
   A Friday's closing time reads "Open until 4 PM" in green, as any day's;
   "Until 4 PM, before candles" in amber is gone (the user: "Yes, drop
   it", Dec 11). Closes soon stays. Category pages no longer fetch candle

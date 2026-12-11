@@ -77,14 +77,16 @@ type Props = {
 // category/form exactly as tapping its home-screen tile would.
 /** The floating bar's own box, for the site's and the admin's. */
 export const TAB_BAR_CLASS =
-  'fixed inset-x-3.5 bottom-[var(--tab-bar-gap)] flex h-[72px] rounded-[36px] bg-white/[0.86] backdrop-blur-[18px] backdrop-saturate-[1.6] shadow-[0_10px_30px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06)]'
+  'fixed inset-x-3.5 bottom-[var(--tab-bar-gap)] flex h-[62px] rounded-[31px] px-1.5 bg-white/[0.86] backdrop-blur-[18px] backdrop-saturate-[1.6] shadow-[0_10px_30px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06)]'
 
 /** The pill a tab's icon and word sit in together, tinted on the current
  *  tab, as WhatsApp's bar does (the user, Dec 11: "Yes, build it"). It was
  *  behind the icon alone, the word hanging below it. As wide as its tab, so
- *  every tab's pill is one size whatever its word. */
+ *  every tab's pill is one size whatever its word. WhatsApp's proportions
+ *  too (the user, Dec 11: "Footer looks like it got really big"): 24px
+ *  icons, 11px words, in a 62px bar (were 28px, 13px bold, 72px). */
 export function tabPillClass(active: boolean): string {
-  return `flex w-full min-w-0 flex-col items-center gap-0.5 rounded-[28px] py-1.5 ${active ? 'bg-blue-100' : ''}`
+  return `flex w-full min-w-0 flex-col items-center rounded-[25px] pb-1 pt-1.5 ${active ? 'bg-blue-100' : ''}`
 }
 
 export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconForTarget }: Props) {
@@ -149,23 +151,23 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
             }`}
           >
             <span className={tabPillClass(active)}>
-              <span className="flex h-7 items-center justify-center">
+              <span className="flex h-6 items-center justify-center">
               {Icon && tab.target === 'you' ? (
                 <span className="relative">
-                  <Icon className="h-7 w-7" />
+                  <Icon className="h-6 w-6" />
                   {youDot && <YouDot className="-right-1 -top-0.5" />}
                 </span>
               ) : Icon ? (
-                <Icon className="h-7 w-7" />
+                <Icon className="h-6 w-6" />
               ) : hasLineIcon ? (
-                <CategoryGlyph categoryId={tab.target} icon={emoji ?? ''} className="h-7 w-7" />
+                <CategoryGlyph categoryId={tab.target} icon={emoji ?? ''} className="h-6 w-6" />
               ) : (
                 // Sized and centered to occupy the same 28px box the SVGs do, so
                 // a mixed bar keeps one baseline. Dimmed to match when inactive,
                 // since an emoji carries its own color and would otherwise read
                 // as permanently selected.
                 <span
-                  className={`flex h-7 w-7 items-center justify-center text-[1.375rem] leading-none ${
+                  className={`flex h-6 w-6 items-center justify-center text-[1.125rem] leading-none ${
                     active ? '' : 'opacity-45 grayscale'
                   }`}
                   aria-hidden="true"
@@ -174,7 +176,7 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
                 </span>
               )}
               </span>
-              <span className="max-w-full truncate px-1 text-[0.8125rem] font-bold">{tab.label}</span>
+              <span className="max-w-full truncate px-1 text-[0.6875rem] font-semibold leading-[14px]">{tab.label}</span>
             </span>
           </button>
         )

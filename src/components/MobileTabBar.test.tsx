@@ -26,7 +26,7 @@ describe('the bar’s look', () => {
   it('floats: rounded, in from the edges, off the bottom, with a shadow', () => {
     render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
-    for (const c of ['fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[72px]', 'rounded-[36px]', 'bg-white/[0.86]']) {
+    for (const c of ['fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[62px]', 'rounded-[31px]', 'bg-white/[0.86]']) {
       expect(nav.className.split(' ')).toContain(c)
     }
     expect(nav.className).toMatch(/(^| )shadow-\[0_10px_30px/)
@@ -34,18 +34,20 @@ describe('the bar’s look', () => {
     expect(nav.className).not.toContain('border-t')
   })
 
-  it('puts the current tab’s icon and word in one tinted pill, every label bold (Dec 11)', () => {
+  it('puts the current tab’s icon and word in one tinted pill, at WhatsApp’s size (Dec 11)', () => {
     render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
     const pill = (name: string) => screen.getByRole('button', { name }).firstElementChild as HTMLElement
     expect(pill('Browse').className).toContain('bg-blue-100')
-    expect(pill('Browse').className).toContain('rounded-[28px]')
+    expect(pill('Browse').className).toContain('rounded-[25px]')
     expect(pill('Browse').className.split(' ')).toContain('w-full')
     expect(pill('Browse')).toHaveTextContent('Browse')
     expect(screen.getByRole('button', { name: 'Browse' }).childElementCount).toBe(1)
     expect(pill('Map').className).not.toContain('bg-blue-100')
     const other = screen.getByRole('button', { name: 'Map' })
     expect(other.className).toContain('text-slate-600')
-    expect(pill('Map').lastElementChild?.className).toContain('text-[0.8125rem] font-bold')
+    expect(pill('Map').lastElementChild?.className).toContain('text-[0.6875rem] font-semibold')
+    // WhatsApp's proportions (Dec 11): 24px icons, not 28.
+    expect(pill('Map').querySelector('svg')?.getAttribute('class')).toContain('h-6 w-6')
     expect(screen.getByRole('button', { name: 'Browse' }).className).toContain('text-primary')
   })
 })

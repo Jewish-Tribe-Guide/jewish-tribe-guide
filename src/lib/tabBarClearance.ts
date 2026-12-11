@@ -11,6 +11,6 @@
 // server component importing a string from it gets a client reference
 // instead of the string.
 //
-// Since Dec 11 the bar floats (--tab-bar-top in globals.css: its 72px and
+// Since Dec 11 the bar floats (--tab-bar-top in globals.css: its 62px and
 // the gap under it), and the page runs behind it; the 4px of air stays.
 export const TAB_BAR_CLEARANCE = 'pb-[calc(var(--tab-bar-top)+4px)]'

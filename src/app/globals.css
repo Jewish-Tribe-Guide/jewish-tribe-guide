@@ -206,14 +206,14 @@ html {
 
 
 /* A phone's tab bar floats (board phone-layout, take 1; the user, Dec 11):
-   72px tall, 26px over the bottom of an iPhone with a home bar (its 34px
+   62px tall (72 until the user, Dec 11: "match it to whatsapp"), 26px over the bottom of an iPhone with a home bar (its 34px
    safe area less 8), 12px over a screen without one. --tab-bar-top is how
    far up the screen its top edge sits: what a screen leaves under its
    last line, and what anything floating above the bar stands on. The
    admin's bar is the same shape. */
 :root {
   --tab-bar-gap: max(12px, calc(env(safe-area-inset-bottom) - 8px));
-  --tab-bar-top: calc(72px + var(--tab-bar-gap));
+  --tab-bar-top: calc(62px + var(--tab-bar-gap));
 }
 
 /* Empty date inputs render their "mm/dd/yyyy" format text in the full text

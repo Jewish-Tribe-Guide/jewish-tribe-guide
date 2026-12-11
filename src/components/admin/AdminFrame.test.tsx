@@ -137,7 +137,7 @@ describe('AdminFrame', () => {
   it('floats its phone tabs like the site’s, the open one in a tinted pill', () => {
     show('/philly/admin/places')
     const bar = screen.getByRole('navigation', { name: 'Admin areas' })
-    for (const c of ['md:hidden', 'fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[72px]', 'rounded-[36px]']) {
+    for (const c of ['md:hidden', 'fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[62px]', 'rounded-[31px]']) {
       expect(bar.className.split(' ')).toContain(c)
     }
     expect(bar.className).not.toContain('border-t')

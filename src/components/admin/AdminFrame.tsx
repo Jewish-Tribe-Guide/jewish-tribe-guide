@@ -226,7 +226,7 @@ export default function AdminFrame({
         aria-label="Admin areas"
         // The site's floating bar, the same shape (the user, Dec 11: the
         // admin's footer too, if it isn't hard).
-        className={`md:hidden z-30 px-1 ${TAB_BAR_CLASS}`}
+        className={`md:hidden z-30 ${TAB_BAR_CLASS}`}
       >
         {main.map((a) => {
           const current = a.area === open?.area
@@ -237,10 +237,10 @@ export default function AdminFrame({
               onClick={tapped(a.area)}
               scroll={!current}
               aria-current={current ? 'page' : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center px-0.5 text-[0.8125rem] font-bold ${current ? 'text-primary' : 'text-slate-600'}`}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center px-0.5 text-[0.6875rem] font-semibold leading-[14px] ${current ? 'text-primary' : 'text-slate-600'}`}
             >
               <span className={tabPillClass(current)}>
-                <span className="flex h-7 items-center justify-center"><Icon name={a.area} size={24} /></span>
+                <span className="flex h-6 items-center justify-center"><Icon name={a.area} size={24} /></span>
                 <span className="max-w-full truncate px-0.5">{a.area === 'todo' && count ? `${a.label} · ${count}` : a.label}</span>
               </span>
             </Link>
