@@ -2,8 +2,8 @@
 // ResourceMapView's location buttons on the map (split out Nov 21, no
 // behaviour change): the computer's live-tracking toggle and the phone's
 // recenter button. Each mounts only where ui.map.liveTracking is on.
-import type { RefObject } from 'react'
 import type { LatLng } from '@/lib/googleMapsLinks'
+import { useCommunityPlace } from '@/lib/communityContext'
 
 /* ── Live-tracking toggle (desktop only) — a map control, not a
         sidebar row, same as Google Maps' own "my location" button.
@@ -42,31 +42,30 @@ export function DesktopTrackingButton({ tracking, onClick }: { tracking: boolean
     button's job at all — that's the "set/change location" pin
     next to the search bar (above), same as how desktop keeps
     its GPS toggle (bottom-left) separate from its recenter pill
-    (bottom-right). No anchor yet → open that same picker
-    instead of assuming GPS. */
+    (bottom-right). No anchor yet → back to the community's
+    centre, where distances are measured from until one is set
+    (the user, Dec 11: "Yes, central Philly"). It opened the pin's
+    picker, so two buttons did one job. */
 export function MobileRecenterButton({
   activeLocation,
   follow,
   setFollow,
-  locationButtonRef,
+  onGoHome,
 }: {
   activeLocation: LatLng | null
   follow: boolean
   setFollow: (follow: boolean) => void
-  locationButtonRef: RefObject<HTMLButtonElement | null>
+  /** No location set: back to the community's centre. */
+  onGoHome: () => void
 }) {
+  const { region } = useCommunityPlace()
   return (
     <button
       onClick={() => {
-        if (!activeLocation) {
-          document.dispatchEvent(
-            new CustomEvent('jpc:toggle-location', { detail: { anchor: locationButtonRef.current } }),
-          )
-          return
-        }
+        if (!activeLocation) return onGoHome()
         setFollow(true)
       }}
-      aria-label={!activeLocation ? 'Set your location' : follow ? 'Following your location' : 'Recenter'}
+      aria-label={!activeLocation ? `Go to central ${region}` : follow ? 'Following your location' : 'Recenter'}
       // active:bg-* — press feedback for a mobile-only FAB that
       // otherwise gave zero visual acknowledgment of a tap before
       // the map itself started panning a moment later. One step
@@ -79,10 +78,17 @@ export function MobileRecenterButton({
         activeLocation && follow ? 'bg-blue-600 text-white active:bg-blue-700' : 'bg-white text-blue-600 active:bg-slate-100'
       }`}
     >
+      {/* 24px and full blue, as the eruv button's icon beside it (the user,
+          Dec 11: "the location button on map still looks a bit different.
+          smaller maybe"). It was 20px and faded to 40% until a location was
+          set; an outline now says "not set", filled says set. */}
       <svg
-        className={`h-5 w-5 ${activeLocation ? '' : 'opacity-40'}`}
+        className="h-6 w-6"
         viewBox="0 0 24 24"
-        fill="currentColor"
+        fill={activeLocation ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={activeLocation ? 0 : 2}
+        strokeLinejoin="round"
         aria-hidden="true"
       >
         <path d="M12 2 19 21 12 17 5 21z" />

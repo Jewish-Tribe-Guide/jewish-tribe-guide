@@ -82,7 +82,7 @@ import { SectionCard, ShabbosCard } from './listingCards'
 import { BoxField, FieldsBox, fieldText, hasValue } from './FieldsBox'
 import { editorRows } from '@/lib/editorRows'
 import { useNextMinyan } from './nextMinyans'
-import { Card, InBoxProvider, shortDate } from './listingParts'
+import { Card, InBoxProvider, LISTING_GROUP_CLASS, shortDate } from './listingParts'
 import FreshnessFooter from './FreshnessFooter'
 import QuestionCard from './QuestionCard'
 import TurnstileWidget from '@/components/TurnstileWidget'
@@ -248,7 +248,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // A short description the admin put in the row ("Sit-down glatt kosher
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
-  const status = statusLine(item, category, now, shul, candlesAt)
+  const status = statusLine(item, category, now, shul)
   const factsWithStatus = isFood && status.length > 0 && facts.length > 0
   // Food's description goes up beside the picture, under the hours and
   // hechsher (Oct 15); anywhere else it's under the whole header.
@@ -976,14 +976,11 @@ export function OnwardSection({
   aside?: boolean
   className?: string
 }) {
-  const { community } = useActiveCommunity()
   const clock = useNow()
   const now = clock === null ? null : new Date(clock)
-  const { data: zmanim } = useZmanim(category.detailFields.some((f) => f.type === 'hours') ? community.mapCenter : null)
-  const candlesAt = candlesToday(zmanim, now)
   const nearby = nearbyListings(item, onward.items)
   if (nearby.length === 0) return null
-  const frame = `rounded-2xl border border-slate-200 bg-white px-4 ${aside ? 'pt-4 pb-4' : 'pt-4 pb-3'}`
+  const frame = aside ? 'rounded-2xl border border-slate-200 bg-white px-4 pt-4 pb-4' : `${LISTING_GROUP_CLASS} pt-4 pb-3`
   return (
     <section className={`${frame} ${className}`} data-testid={aside ? 'listing-onward-aside' : 'listing-onward'}>
       <h2 className="text-[1.0625rem] font-extrabold text-slate-900">
@@ -991,7 +988,7 @@ export function OnwardSection({
       </h2>
       <div className="mt-2">
         {nearby.map(({ item: other, miles }) => (
-          <NearbyRow key={other.id} item={other} category={category} color={color} miles={miles} place={onward.place(other)} now={now} candlesAt={candlesAt} onOpen={() => onward.onOpen(other)} />
+          <NearbyRow key={other.id} item={other} category={category} color={color} miles={miles} place={onward.place(other)} now={now} onOpen={() => onward.onOpen(other)} />
         ))}
       </div>
       {onward.seeAll && (
@@ -1018,7 +1015,6 @@ function statusLine(
   category: CategoryConfig,
   now: Date | null,
   shul: ReturnType<typeof useNextMinyan>,
-  candlesAt: number | null,
 ): StatusBit[] {
   if (audienceGroups(item, category).length > 0) {
     return audienceStatus(item, category, now).map((p) => ({ text: p.text, tone: p.tone === 'open' ? 'open' : 'plain', strong: p.tone === 'open' }))
@@ -1027,7 +1023,7 @@ function statusLine(
     return shul.tone === 'minyan' ? [{ prefix: 'Next: ', text: shul.text, tone: 'minyan', strong: true }] : [{ text: shul.text, tone: 'quiet', strong: true }]
   }
 
-  const first = listingRowFacts(item, category, now, { candlesAt })[0]
+  const first = listingRowFacts(item, category, now)[0]
   if (!first || first.tone === 'plain') return []
   return [{ text: first.text, tone: first.tone, strong: first.tone !== 'quiet' }]
 }
@@ -1051,17 +1047,15 @@ const isWhatsApp = (category: CategoryConfig) => /whatsapp/i.test(category.label
 const isWhatsAppLink = (href: string) => /^https?:\/\/(chat\.)?whatsapp\.com\//i.test(href)
 
 /** The one link's button: "Join the group" for a WhatsApp group (one line
- *  on a phone, under "WhatsApp Group"); "Visit tribe12.org" for a website
- *  (Oct 6: a network's listing is its site, and "Website" in WhatsApp green
- *  read as a group); otherwise what the admin called it. A WhatsApp link
- *  is a group anywhere (a delivery's, board B). */
+ *  on a phone, under "WhatsApp Group"); "Website" for a website, as on
+ *  every other listing (Dec 10; it was "Visit tribe12.org" from Oct 6, and
+ *  the button is blue, not WhatsApp green, so it doesn't read as a group);
+ *  otherwise what the admin called it. A WhatsApp link is a group anywhere
+ *  (a delivery's, board B). */
 function joinLabel(field: CategoryField, category: CategoryConfig, href: string): string {
   const label = field.linkLabel ?? field.label
   if ((isWhatsApp(category) || isWhatsAppLink(href)) && /^join/i.test(label)) return 'Join the group'
-  if (/website/i.test(label)) {
-    const site = siteName(href)
-    return site ? `Visit ${site}` : label
-  }
+  if (/website/i.test(label)) return 'Website'
   return label
 }
 
@@ -1597,7 +1591,6 @@ function NearbyRow({
   miles,
   place,
   now,
-  candlesAt,
   onOpen,
 }: {
   item: DirectoryResource
@@ -1606,12 +1599,11 @@ function NearbyRow({
   miles: number | null
   place: string | null
   now: Date | null
-  candlesAt: number | null
   onOpen: () => void
 }) {
   const shul = useNextMinyan(item.id)
   // The row's own facts, with the distance measured from the place above.
-  const facts = listingRowFacts({ ...item, milesFromAddress: miles ?? undefined, milesFromCenter: undefined }, category, now, { shul, candlesAt }).filter((f) => !f.ownLine).map((f) =>
+  const facts = listingRowFacts({ ...item, milesFromAddress: miles ?? undefined, milesFromCenter: undefined }, category, now, { shul }).filter((f) => !f.ownLine).map((f) =>
     miles != null && f.text === milesText(miles) ? { ...f, text: `${f.text} away` } : f,
   )
   const description = category.hasAddress === false ? String(item.description ?? '').trim() : ''

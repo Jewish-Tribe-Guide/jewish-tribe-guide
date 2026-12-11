@@ -36,9 +36,12 @@ describe('ZmanimCard', () => {
     expect((hero.firstElementChild as HTMLElement).style.height).toBe('209px')
   })
 
+  // Board flat-lists C (the user, Dec 11): no category page has a photo
+  // on a phone any more, Candle Lighting included (it had one, Dec 10).
   it('on a phone: no photo; the title is the site header’s', () => {
     show(true)
     expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
+    expect(document.querySelector('img[src*="candles.jpg"]')).toBeNull()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByText('times')).toBeInTheDocument()
   })

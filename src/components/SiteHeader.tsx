@@ -13,13 +13,14 @@ import { MessageIcon, StarOfDavid } from '@/components/icons'
 import { requestTellUs } from '@/lib/addHere'
 import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useActiveCommunity, useContributions } from '@/lib/communityContext'
-import { type ScreenHeaderState, useHeaderCollapsed, useHeaderOverlaid, useScreenHeader, useScrollShowHide, useScrolledPastTop } from '@/lib/headerVisibility'
+import { type ScreenHeaderState, useHeaderCollapsed, useHeaderOverlaid, useScreenHeader, useScrolledPastTop } from '@/lib/headerVisibility'
 import { useCategoriesIfAny } from '@/lib/contentContext'
 import { screenHeaderFromPath } from '@/lib/screenHeaderFromPath'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { routes } from '@/lib/routes'
 import { isModifiedClick } from '@/lib/isModifiedClick'
-import type { SiteSettings } from '@/lib/siteSettings'
+import { iconVersion, type SiteSettings } from '@/lib/siteSettings'
+import { SITE_NAME_STEPS, siteNameSize } from '@/lib/headerTitleSize'
 
 type Props = {
   /** Called when the visitor clicks the site title — takes them back to the
@@ -61,7 +62,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // everywhere else. Neither hook does anything on mobile — see the
   // desktop-only classes below, and headerVisibility.tsx's own docs.
   const overlaid = useHeaderOverlaid()
-  const scrolledPastTop = useScrolledPastTop()
+  // Only a computer's header changes on scroll (below); a phone's stays
+  // the page's white.
+  const scrolledPastTop = useScrolledPastTop(0)
   const transparent = overlaid && !scrolledPastTop && !collapsed
 
   // On mobile, a drill-down screen — a category directory (GenericDirectory),
@@ -75,14 +78,10 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // A tab's own page (no Back): its name where the site's would be, beside
   // the logo, on a phone. A computer keeps the site's name.
 
-  // Hides the header while scrolling down — more room for what you're
-  // reading — and brings it back the moment you scroll up, even slightly,
-  // the same pattern most mobile browsers use for their own address bar.
-  // Desktop keeps the header pinned; scrolling behaves differently there and
-  // there's no cramped-screen problem to solve. See useScrollShowHide's own
-  // doc for the scroll-anchor mechanism this shares with the category
-  // directory's sticky filter bar (GenericDirectory.tsx).
-  const scrollHideVisible = useScrollShowHide(isMobile)
+  // A phone's header stays put while you scroll, as WhatsApp's and
+  // iMessage's do (the user, Dec 11: "header stay put"). It used to slide
+  // away scrolling down; with Tell us in it, that took the site's main
+  // action off the screen while reading a list.
 
   // `collapsed` (a whole screen, like the mobile map, saying "get out of the
   // way for as long as I'm mounted") is `invisible h-0`, not `hidden`
@@ -112,14 +111,17 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // screen, desktop gets the same solid white/border treatment it always
   // has, just spelled out under `desktop:` instead of falling through to
   // the shared `bg-white/90 backdrop-blur` mobile treatment.
+  //
+  // A phone's header is the page's own white, scrolled or not, with no line
+  // under it. It used to frost with a hairline once scrolled; the user,
+  // Dec 11: "that little color change … I think we can lose that". A
+  // computer's is solid white with its border.
   const className = collapsed
     ? 'invisible h-0 overflow-visible'
-    : `sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200/80 pt-[env(safe-area-inset-top)] transition-transform transition-colors duration-300 ${
-        scrollHideVisible ? 'translate-y-0' : '-translate-y-full'
-      } ${
+    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] desktop:transition-colors desktop:duration-300 bg-surface desktop:border-b ${
         transparent
-          ? 'desktop:bg-transparent desktop:border-transparent desktop:backdrop-blur-none'
-          : 'desktop:bg-white desktop:border-b desktop:border-slate-200/80'
+          ? 'desktop:bg-transparent desktop:border-transparent'
+          : 'desktop:bg-white desktop:border-slate-200/80'
       }`
 
   // The header's left end: a drill-down's "‹ {title}", or the logo and
@@ -132,9 +134,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
     return showScreenHeader && screenHeader ? (
             <button
               onClick={screenHeader.onBack}
-              className="flex min-w-0 shrink items-center gap-2.5 cursor-pointer group text-left"
+              className="flex min-w-0 shrink items-center gap-3 cursor-pointer group text-left"
             >
-              {/* Same h-9 w-9 footprint and gap-2.5 as the logo mark below, so
+              {/* Same footprint and gap as the logo mark below footprint and gap-2.5 as the logo mark below, so
                   the title lands at the exact x-position it does on the home
                   screen — a visitor's eye doesn't have to re-find it after a
                   back-navigation. Circular chip (border + white fill + shadow),
@@ -143,9 +145,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
                   as a matched pair rather than one polished control and one
                   plain glyph — the same "circular back button" treatment apps
                   like WhatsApp use. */}
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-white shadow-sm">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]">
                 <svg
-                  className="h-5 w-5 text-primary"
+                  className="h-6 w-6 text-slate-900"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}
@@ -165,7 +167,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
               </span>
             </button>
           ) : (() => {
-            const mark = settings.logoUrl?.trim() ? (
+            const mark = settings.logoUrl?.trim() && mobile ? (
+              <PhoneLogo src={settings.logoUrl} community={community.slug} draft={!!previewSettings} />
+            ) : settings.logoUrl?.trim() ? (
               // next/image rather than a CSS background. Beyond the resizing and
               // format negotiation, this also closes a small hole: the URL used
               // to be interpolated straight into a style string, so an admin
@@ -178,7 +182,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
                 <LogoImage src={settings.logoUrl} />
               </span>
             ) : (
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-white desktop:h-11 desktop:w-11">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white">
                 <StarOfDavid className="h-5 w-5" />
               </span>
             )
@@ -190,8 +194,16 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             // header carried the message twice before a visitor had read
             // either in full. That was the tagline's only render site, so the
             // setting itself is gone too.
+            // The site's name on a phone is 20 bold (SITE_NAME_STEPS, Dec 11);
+            // a tab's name keeps its size.
             const titleOf = (text: string, tab = false) => (
-              <FitTitle text={text} testId={tab ? 'header-tab-title' : undefined} className="min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink" />
+              <FitTitle
+                text={text}
+                testId={tab ? 'header-tab-title' : undefined}
+                steps={tab ? undefined : SITE_NAME_STEPS}
+                guess={tab ? undefined : siteNameSize}
+                className={`min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink`}
+              />
             )
             const title = titleOf(settings.name)
   
@@ -224,7 +236,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             if (!switchable || switchable.length < 2) {
               if (isMobile) {
                 return (
-                  <span className="flex min-w-0 shrink items-center gap-2.5">
+                  <span className="flex min-w-0 shrink items-center gap-3">
                     {mark}
                     {tabTitle ? titleOf(tabTitle, true) : title}
                   </span>
@@ -249,7 +261,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             // Split into two controls rather than one because a button can't
             // nest inside a button.
             return (
-              <div className="flex min-w-0 shrink items-center gap-2.5 group">
+              <div className="flex min-w-0 shrink items-center gap-3 desktop:gap-2.5 group">
                 <Link href={routes.home(community.slug)} onClick={goHomeClick} aria-label="Home" className="contents cursor-pointer">
                   {mark}
                 </Link>
@@ -293,7 +305,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
       // a slide transition to protect.
       style={{ viewTransitionName: collapsed ? 'none' : 'site-header' }}
     >
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 h-14 desktop:h-[60px] flex items-center gap-3 desktop:gap-10">
+      {/* 62 tall on a phone, its buttons 44 and 16 from the edges, 12 apart
+          (WhatsApp's, board phone-layout-3), sitting a point above centre. */}
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 h-[62px] pb-[2px] desktop:h-[60px] desktop:pb-0 flex items-center gap-3 desktop:gap-10">
         {measured === null ? (
           // Not measured yet (the server's render, and the client's until
           // its first effect): both ends, and CSS picks. A phone's first
@@ -320,9 +334,12 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             it, and `hideNav`'s own doc for the one caller that opts out. */}
         {!hideNav && <HeaderNav />}
 
-        <div className="ml-auto flex items-center gap-2">
-          {contributions.add && <HeaderAddButton />}
+        {/* Tell us on the outside, location inside it (the user, Dec 11:
+            "let's swap tell us and location"), as WhatsApp keeps its
+            filled + at the edge. */}
+        <div className="ml-auto flex items-center gap-3 desktop:gap-2">
           <LocationControl controls={location} />
+          {contributions.add && <HeaderAddButton />}
         </div>
       </div>
       {/* White diagonal shape behind the logo/nav, overlaid+unscrolled only,
@@ -349,10 +366,13 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   )
 }
 
-/** "Tell us" on a computer (tracker 115, board D1): in the header, beside
- *  Set location, on every screen with the header, the Map included, in
- *  place of a floating button. Solid blue, like a phone's floating Tell us
- *  (AddButton), so this is computer-only. It opens the screen's own box if
+/** "Tell us" (tracker 115, board D1): in the header, beside Set location,
+ *  on every screen with the header, the Map included, in place of a
+ *  floating button. Solid blue. On a phone it's a 44pt blue circle with the
+ *  speech bubble, as WhatsApp's green + is (board phone-layout-7, Dec 11:
+ *  "let's go with B"); it floated at the bottom right until then, and over
+ *  an open listing's sheet until later that day.
+ *  It opens the screen's own box if
  *  it has one (a category page's knows its category, and the listing open
  *  on it), else the site's (src/lib/addHere.ts). Not on the full-screen
  *  Map, which paints over the header (the user, Nov 27: no Add on the Map).
@@ -369,10 +389,10 @@ function HeaderAddButton() {
       // 1024. The name stays "Tell us" either way.
       aria-label="Tell us"
       title="Tell us"
-      className="hidden desktop:inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-2.5 min-[1100px]:px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md active:bg-primary-dark cursor-pointer whitespace-nowrap"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-[0_2px_8px_rgba(29,78,216,0.35)] transition-all hover:bg-primary-dark active:bg-primary-dark cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-primary desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold desktop:shadow-sm desktop:hover:shadow-md min-[1100px]:desktop:px-4"
     >
-      <MessageIcon className="h-4 w-4 shrink-0" />
-      <span className="hidden min-[1100px]:inline">Tell us</span>
+      <MessageIcon className="h-6 w-6 shrink-0 desktop:h-4 desktop:w-4" />
+      <span className="hidden desktop:min-[1100px]:inline">Tell us</span>
     </button>
   )
 }
@@ -397,6 +417,35 @@ function LogoImage({ src }: { src: string }) {
       className="object-cover"
       unoptimized
       onError={useThumb ? () => setFailedThumb(thumb) : undefined}
+    />
+  )
+}
+
+/** The logo on a phone, bare: no tile, 44 tall, as wide as it is (board
+ *  phone-layout-7, Dec 11). Drawn from /icons/header/<community>, which takes
+ *  the white from around the uploaded file. Where that isn't there (no logo
+ *  could be read, or the admin's preview of a logo not saved yet), the
+ *  uploaded file in a 44 white circle instead (take 5). */
+function PhoneLogo({ src, community, draft }: { src: string; community: string; draft: boolean }) {
+  const [failed, setFailed] = useState(false)
+  if (draft || failed) {
+    return (
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]" aria-hidden="true">
+        <span className="relative block h-8 w-8 overflow-hidden rounded-md">
+          <LogoImage src={src} />
+        </span>
+      </span>
+    )
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- our own route's PNG at its final size; the optimizer adds a hop
+    <img
+      src={`/icons/header/${community}?v=${iconVersion(src)}`}
+      alt=""
+      aria-hidden="true"
+      data-testid="header-logo"
+      className="block h-11 w-auto max-w-14 shrink-0 object-contain"
+      onError={() => setFailed(true)}
     />
   )
 }

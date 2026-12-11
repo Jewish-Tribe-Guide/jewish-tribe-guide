@@ -843,6 +843,9 @@ export function termsRequired(count: number): number {
   return Math.ceil(count * 0.6)
 }
 
+/** A name's first word that its initials leave out (initialisms). */
+const LEADING_NAME_WORDS = new Set(['temple', 'congregation', 'synagogue', 'kehilat', 'kehillat', 'kehilath', 'kehillath', 'kahal', 'the'])
+
 /** Initials of a name, the way people shorten hospitals and institutions:
  *  "hup" for the Hospital of the University of Pennsylvania, "chop" for
  *  Children's Hospital of Philadelphia. Both with and without the small
@@ -855,5 +858,8 @@ export function initialisms(name: string): string[] {
   const small = new Set(['of', 'the', 'and', 'at', 'for', 'in'])
   const every = all.map((w) => w[0]).join('')
   const significant = all.filter((w) => !small.has(w)).map((w) => w[0]).join('')
-  return [...new Set([every, significant])].filter((s) => s.length >= 2)
+  // A shul's name often opens with a word nobody shortens: Temple Beth
+  // Zion-Beth Israel is BZBI, not TBZBI (the user, Dec 10).
+  const opener = LEADING_NAME_WORDS.has(all[0]!) ? significant.slice(1) : ''
+  return [...new Set([every, significant, opener])].filter((s) => s.length >= 2)
 }

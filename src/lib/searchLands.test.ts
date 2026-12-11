@@ -41,6 +41,7 @@ const listings: DirectoryResource[] = [
   makeListing({ id: 'bk', category: 'restaurant', name: 'Challah Corner Bakery', t: 'Dairy' }),
   makeListing({ id: 'gr', category: 'restaurant', name: 'The Grill', t: 'Meat' }),
   makeListing({ id: 'sh', category: 'synagogue', name: 'Mekor Habracha' }),
+  makeListing({ id: 'bz', category: 'synagogue', name: 'Temple Beth Zion-Beth Israel' }),
 ]
 
 function lines(q: string, more: Partial<LinesContext> = {}) {
@@ -55,6 +56,14 @@ describe('searchLines — where Enter goes', () => {
     expect(first).toMatchObject({ kind: 'listing', title: 'Maxx’s Produce', href: expect.stringMatching(/^\/philly\/grocery\/maxx-s-produce/) })
     // Not the same place again as "Grocery · 1 for “maxx”".
     expect(lines('maxx')).toHaveLength(1)
+  })
+
+  it('a place’s initials are its name: "bzbi" opens the shul (Dec 10)', () => {
+    // The user: "Need bzbi to be recognized as the shul". It used to open
+    // Events, which had BZBI in a title, and list the shul nowhere.
+    const [first] = lines('bzbi')
+    expect(first).toMatchObject({ kind: 'listing', title: 'Temple Beth Zion-Beth Israel' })
+    expect(lines('BZBI')[0]).toMatchObject({ kind: 'listing', title: 'Temple Beth Zion-Beth Israel' })
   })
 
   // Nov 16: five Rita's, and the one 1.2 mi away came last, two others
@@ -93,7 +102,7 @@ describe('searchLines — where Enter goes', () => {
   it('a minyan: Minyanim by time, the words in its box, with the shuls after (board 5b)', () => {
     expect(brief('next mincha', { minyanSub: 'Mincha next at 2 PM · Mekor Habracha' })).toEqual([
       'Minyanim by time · Mincha next at 2 PM · Mekor Habracha → /philly/synagogue?davening=1&q=next%20mincha',
-      'Synagogues · 1 listing → /philly/synagogue',
+      'Synagogues · 2 listings → /philly/synagogue',
     ])
   })
 

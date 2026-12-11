@@ -88,6 +88,10 @@ type Props = {
   listAfter?: ReactNode
   /** A suggestion left out of the list: one already shown in `listBefore`. */
   hideSuggestion?: (placeId: string) => boolean
+  /** Select what's in the box when it's tapped, so the first letter typed
+   *  replaces it: the location sheet, whose box shows the place in use
+   *  (Dec 11), as a browser's address bar does. */
+  selectOnFocus?: boolean
 }
 
 // Renders our own input and dropdown over Google's Autocomplete DATA API
@@ -100,7 +104,7 @@ type Props = {
 // inline under the field like everywhere else in this app. This is that same
 // underlying API, just rendered with our own markup, so it's a normal inline
 // dropdown on every screen size.
-export default function AddressInput({ value, onChange, placeholder = 'Address or location', onCoords, onPlaceSelect, includedPrimaryTypes, disableAutocomplete, preferPlaceName, suggestionNote, inlineSuggestions, id, ariaLabel, autoFocus, searchOnMount, listBefore, listAfter, hideSuggestion }: Props) {
+export default function AddressInput({ value, onChange, placeholder = 'Address or location', onCoords, onPlaceSelect, includedPrimaryTypes, disableAutocomplete, preferPlaceName, suggestionNote, inlineSuggestions, id, ariaLabel, autoFocus, searchOnMount, listBefore, listAfter, hideSuggestion, selectOnFocus }: Props) {
   const near = useCommunityCenter()
   const [authFailed, setAuthFailed] = useState(mapsAuthFailed())
   const [open, setOpen] = useState(false)
@@ -275,7 +279,10 @@ export default function AddressInput({ value, onChange, placeholder = 'Address o
         value={value}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        onFocus={() => suggestions.length > 0 && setOpen(true)}
+        onFocus={(e) => {
+          if (selectOnFocus) e.currentTarget.select()
+          if (suggestions.length > 0) setOpen(true)
+        }}
         placeholder={resolving ? 'Loading…' : placeholder}
         disabled={resolving}
         className={value && !resolving ? 'pr-9' : undefined}

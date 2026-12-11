@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Phone layout: floating bar, bigger tabs, a header that shrinks</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#eef2f7;margin:0;padding:20px;width:1340px;color:#0f172a}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:28px 0 2px}
+p.n{font-size:13px;color:#475569;margin:0 0 12px;max-width:1000px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+/* a 390x844 iPhone, drawn at 0.77 */
+.ph{width:300px;height:650px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#f1f5f9;position:relative}
+.scr{width:390px;height:844px;transform:scale(.7564);transform-origin:0 0;position:relative;overflow:hidden;background:#f1f5f9}
+.shot{position:absolute;left:0;width:390px}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font:600 16px -apple-system,system-ui;z-index:9}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px;z-index:10}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;background:#0f172a;border-radius:3px;z-index:10}
+/* the new header */
+.hd{position:absolute;left:0;right:0;top:0;z-index:8;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #e2e8f0}
+.hd .in{display:flex;align-items:center;gap:12px;padding:0 16px}
+.big .in{height:50px;margin-top:47px}
+.big .title{font-size:31px;font-weight:800;letter-spacing:-.025em;padding:0 16px 12px}
+.logo{display:block;flex:none;width:30px;height:34px;background:url(phone-layout/today-top.png) -19px -11px/390px auto no-repeat}
+.big .logo{transform:scale(1.1);margin:0 2px}
+.big .sp{flex:1}
+.small .in{height:48px;margin-top:47px}
+.small .logo{transform:scale(.85)}
+.small b{font-size:17px;font-weight:800;flex:1}
+.loc{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid #cbd5e1;border-radius:20px;background:#fff;font-size:15px;font-weight:600;color:#1e293b;white-space:nowrap}
+.loc.ic{width:40px;padding:0;justify-content:center}
+.small .loc{height:34px;font-size:14px}
+.small .loc.ic{width:34px}
+/* today's bar, drawn as the site has it */
+/* the floating bar */
+.fb{position:absolute;left:14px;right:14px;bottom:26px;height:72px;border-radius:36px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(15,23,42,.18),0 0 0 1px rgba(15,23,42,.06);display:flex;z-index:8}
+.fb a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#475569}
+.fb a.on{color:#1d4ed8}
+.fb a.on span.pill{background:#dbeafe}
+.fb span.pill{display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:16px}
+.fb svg{width:28px;height:28px}
+.tell{position:absolute;right:16px;bottom:114px;height:56px;padding:0 22px 0 18px;border-radius:28px;background:#1d4ed8;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 16px rgba(29,78,216,.35);z-index:8}
+.tell svg{width:24px;height:24px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,rgba(241,245,249,.9));z-index:7}
+/* location chips */
+.chips{display:flex;gap:28px;align-items:flex-start}
+.chip{display:flex;flex-direction:column;gap:10px;width:390px}
+.bar{background:#fff;border:1px solid #cbd5e1;border-radius:14px;height:56px;display:flex;align-items:center;gap:12px;padding:0 14px}
+
+.bar b{font-size:16px;font-weight:800;flex:1}
+.bar .logo{transform:scale(.85)}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:1000px;line-height:1.55}
+.check b{color:#0f172a}
+</style></head><body>
+<h1>Phone layout: a floating bar, bigger tabs, a header that shrinks as you scroll</h1>
+<p class="n">The real home screen on an iPhone (390 × 844), as an installed app fills it. Nothing in the page changes; only the header and the bar at the bottom. Drawn Dec 11, nothing built.</p>
+
+<div class="row">
+  <div class="col">
+    <div class="lab">Today</div>
+    <div class="ph"><div class="scr">
+      <div style="position:absolute;top:47px;left:0;width:390px;height:713px;background:url(phone-layout/today-top.png) 0 0/390px auto"></div><div style="position:absolute;bottom:0;left:0;width:390px;height:84px;background:#fff"><div style="height:58px;background:url(phone-layout/today-top.png) 0 -786px/390px auto"></div></div>
+      <div class="sb" style="background:#fff"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div>
+    </div></div>
+    <div class="cap">A flat white strip across the bottom, 60px, with small icons and labels. The header is 57px, and the page sits below both.</div>
+  </div>
+
+  <div class="col">
+    <div class="lab">New · at the top of the page</div>
+    <div class="ph"><div class="scr">
+      <img class="shot" style="top:89px" src="phone-layout/bare-top.png">
+      <div class="hd big"><div class="in"><i class="logo"></i><span class="sp"></span>
+        <span class="loc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Set location</span></div><div class="title">Philly Jewish Guide</div></div>
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div>
+      <div class="tell"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Tell us</div>
+      <div class="fb">
+        <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+        <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+        <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+        <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+      </div>
+      <div class="home"></div>
+    </div></div>
+    <div class="cap">A taller header, the way iPhone apps open: the logo and Set location on top, the name large (31px, was 21) on its own line, 99px in all (was 57). The bar floats: rounded, set in from the edges, with a shadow, and the page shows faintly through it. The tabs are bigger (28px icons, was 24) and the current one has a tinted pill. Tell us sits above the bar.</div>
+  </div>
+
+  <div class="col">
+    <div class="lab">New · scrolled down</div>
+    <div class="ph"><div class="scr">
+      <img class="shot" style="top:0" src="phone-layout/bare-scrolled.png">
+      <div class="hd small"><div class="in"><i class="logo"></i><b>Philly Jewish Guide</b>
+        <span class="loc ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div>
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div>
+      <div class="tell"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Tell us</div>
+      <div class="fb">
+        <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+        <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+        <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+        <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+      </div>
+      <div class="home"></div>
+    </div></div>
+    <div class="cap">Once you scroll, the header shrinks to 48px and the location button to its pin, so the page gets the room back. Scrolling up to the top brings the big one back. The photos run behind the bar to the bottom of the screen.</div>
+  </div>
+</div>
+
+<h2>The location button</h2>
+<p class="n">With the name on its own line, "Set location" fits at the top of the page as it is today, so I'd keep the words there. Room is short only in the small header once you've scrolled; these are the ways to write it there. My pick is 2.</p>
+<div class="chips">
+  <div class="chip"><div class="lab">1 · The words, small</div><div class="bar"><i class="logo"></i><b>Philly Jewish Guide</b><span class="loc" style="font-size:13px;padding:0 10px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Set location</span></div><div class="cap">Fits, just; the name has to shrink to 16px.</div></div>
+  <div class="chip"><div class="lab">2 · The pin alone (my pick)</div><div class="bar"><i class="logo"></i><b>Philly Jewish Guide</b><span class="loc ic" style="width:34px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div><div class="cap">Only once you've scrolled, after the words were on screen at the top.</div></div>
+  <div class="chip"><div class="lab">Once set, both</div><div class="bar"><i class="logo"></i><b>Philly Jewish Guide</b><span class="loc" style="font-size:14px;padding:0 12px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" fill="#fff"/></svg>Bala</span></div><div class="cap">The place, as today, with the pin filled.</div></div>
+</div>
+<h2>Against the decisions</h2>
+<div class="check">
+<b>Search box first:</b> unchanged, still the first thing under the header; the taller header pushes it down 42px, at the top of the page only. ·
+<b>Scrolling alone reaches an answer:</b> more of the page shows once scrolled (the header shrinks and the page runs under the bar). ·
+<b>Pages for browsing, sheets for moments:</b> unchanged. ·
+<b>Same everywhere:</b> one header and one bar for every screen and community. ·
+<b>No emoji as icons:</b> line glyphs only. ·
+<b>A change to earlier decisions:</b> none; the bar keeps its four tabs and Tell us keeps its place above it.
+</div>
+<p class="n" style="margin-top:14px"><b>Filling the screen:</b> drawn as the installed app (opened from the home-screen icon), which reaches the edges. In Safari its own bars stay, whatever the site does.</p>
+</body></html>

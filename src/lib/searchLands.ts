@@ -1,7 +1,7 @@
 import type { DirectoryResource, ZmanimData } from '@/types'
 import { selectValues, statusPages, type CategoryConfig } from '@/lib/categories'
 import { searchAsk, type AskOptions, type AskResult } from '@/lib/askSearch'
-import { mentionsEruv, namedEruvim, words, type TimesAsk } from '@/lib/ask'
+import { initialisms, mentionsEruv, namedEruvim, words, type TimesAsk } from '@/lib/ask'
 import { eruvView, type Eruv, type EruvTone } from '@/lib/eruv'
 import { itemName } from '@/lib/itemNames'
 import { itemCounts, itemFields, listingHas, searchItems } from '@/lib/itemFilter'
@@ -335,7 +335,8 @@ export function namedListings(listings: readonly DirectoryResource[], raw: strin
     .map((l) => {
       const name = fold(l.name)
       const nameWords = words(l.name)
-      const rank = name.startsWith(typed) ? 0 : name.includes(typed) ? 1 : typedWords.length > 0 && typedWords.every((w) => nameWords.some((n) => n.startsWith(w))) ? 2 : -1
+      // Its initials are its name too: "bzbi" is Temple Beth Zion-Beth Israel.
+      const rank = name.startsWith(typed) || initialisms(l.name).includes(typed) ? 0 : name.includes(typed) ? 1 : typedWords.length > 0 && typedWords.every((w) => nameWords.some((n) => n.startsWith(w))) ? 2 : -1
       return { l, rank }
     })
     .filter((x) => x.rank >= 0)
@@ -471,7 +472,7 @@ export function searchLines(raw: string, ctx: LinesContext): SearchLine[] {
   // place lead, and the places with the words in their name follow. After
   // a name, a kind of place only when the words meant something there
   // ("Grocery · 1 for “maxx”" is the same place again).
-  const nameFirst = named.length > 0 && fold(named[0].name).startsWith(fold(q)) && ask.concepts.length === 0 && !lands.some((l) => l.read)
+  const nameFirst = named.length > 0 && (fold(named[0].name).startsWith(fold(q)) || initialisms(named[0].name).includes(fold(q))) && ask.concepts.length === 0 && !lands.some((l) => l.read)
   if (nameFirst) lines.push(...placeLines, ...categoryLines.filter((_, i) => lands[i].read), ...cardLines)
   else lines.push(...categoryLines, ...cardLines, ...placeLines)
   // Said "eruv" about something else too ("is the eruv up in philly",

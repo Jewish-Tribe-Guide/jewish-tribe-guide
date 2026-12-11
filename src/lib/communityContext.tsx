@@ -121,6 +121,13 @@ export function useOptionalCommunitySlug(): string | null {
   return useContext(CommunityContext)?.community.slug ?? null
 }
 
+/** The community's region ("Philadelphia"), or null outside a community
+ *  route. Distances are measured from its centre until the visitor sets a
+ *  location. */
+export function useOptionalCommunityRegion(): string | null {
+  return useContext(CommunityContext)?.community.region ?? null
+}
+
 /** The community's own time zone (its row in the communities table), for
  *  "today" and "now": the day a Friday starts, when candles are, what's
  *  open. The visitor's device can be anywhere. Outside a community route

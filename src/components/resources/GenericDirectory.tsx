@@ -8,9 +8,6 @@ import { isMinyanim } from '@/lib/davening'
 import type { Minyan } from '@/lib/davening'
 import DirectoryHeader from './DirectoryHeader'
 import { TellAboutContext } from './tellAbout'
-import DistanceNote from './DistanceNote'
-import Image from 'next/image'
-import { photoProps } from '@/lib/imageHosts'
 import { NextMinyans } from './nextMinyans'
 import { CategoryBandFrame } from './CategoryBandFrame'
 import FiltersSheet from './FiltersSheet'
@@ -18,10 +15,8 @@ import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
 import ListHeading, { ClosedGroupLine, GroupHeading } from './ListHeading'
 import { groupListings, parseGroupBy } from '@/lib/listGroups'
-import { candlesToday, isVouchedFor } from '@/lib/listingRow'
-import { useZmanim } from '@/lib/useZmanim'
+import { badgeOrderByShare, isVouchedFor } from '@/lib/listingRow'
 import MinyanimView from './MinyanimView'
-import { AddButton } from '@/components/AddButton'
 import { useAddHere } from '@/lib/addHere'
 import { useIsMobile, useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { useScrollShowHide, useSetScreenHeader } from '@/lib/headerVisibility'
@@ -483,6 +478,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // grouped, so there each row says it again.
   const groupedBy = grouping ? parseGroupBy(category.groupBy) : null
   const omitKey = groupedBy?.kind === 'field' ? groupedBy.key : null
+  // The row's facts, the one most places here share last (listingRow.ts).
+  const badgeOrder = useMemo(() => badgeOrderByShare(category, items), [category, items])
   // "Not confirmed by anyone yet" only where most of the list is vouched for
   // (see listingRowNote).
   const flagUnconfirmed = !!now && items.length > 0 && items.filter((i) => isVouchedFor(i, now)).length * 2 >= items.length
@@ -510,13 +507,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     scrollItemIntoViewWhenSettled(id, 'instant')
   }
 
-  // Tonight's candle lighting, for places that shut before it on a Friday
-  // or erev Yom Tov. Fetched only where the category keeps hours, at the
-  // community's centre (candle lighting hardly moves across a city), so
-  // it's the same cached response for everyone.
   const { community: activeCommunity } = useActiveCommunity()
-  const { data: zmanim } = useZmanim(hoursFields.length > 0 ? activeCommunity.mapCenter : null)
-  const candlesAt = candlesToday(zmanim, now)
 
   // The listings on screen, in order: what arrow-key next/previous walks.
   const shownItems = grouping?.closed
@@ -666,7 +657,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // search (the user, Nov 22; e2e/first-paint.spec.ts).
   const measuredMobile = useMeasuredIsMobile()
   const linkedUnmeasured = measuredMobile === null && !!columnItem && columnItem.id === pagedItemId
-  const phonePageHidden = linkedUnmeasured ? 'phone:hidden' : ''
   // Another listing in its place: the one being read closes, the other
   // opens (its closed group too), and the page comes back up to the top of
   // the column if it had scrolled past it.
@@ -814,6 +804,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         lead={minyanSwitch(false)}
         onShowMap={hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined}
         mapHref={phoneMapHref}
+        cards={rowLook === 'cards' && !minyanimView}
       />
     </>
   )
@@ -834,19 +825,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     <WalkOnMapContext.Provider value={walkOnMap}>
     <TappedMinyanContext.Provider value={tappedMinyan}>
     <div>
-      {/* Phones: where the distances on each row are measured from, when
-          the visitor hasn't set a location, with the way to set one. At the
-          top, above the category band, as the old banner was; desktop has
-          the same line under the title (DirectoryHeader). */}
-      {/* A phone's picture (board H5): the tile's photo, short and edge to
-          edge, in the gap under the header (32px on a phone: -mt-8). Its
-          title is the header's. */}
-      {tilePhoto && !phonePage && (
-        <div className={`relative -mt-8 mb-3 bleed-x h-[120px] overflow-hidden desktop:hidden ${phonePageHidden}`} data-testid="category-phone-picture">
-          <Image src={tilePhoto} alt="" fill sizes="100vw" className="object-cover object-[center_55%]" {...photoProps(tilePhoto)} />
-        </div>
-      )}
-      {addressPrompt && !anchorLabel && !phonePage && <DistanceNote className={`desktop:hidden pb-3 ${phonePageHidden}`} />}
+      {/* No "Distances from central Philadelphia" line on a phone (the
+          user, Dec 11): the location sheet behind the header's pin says it,
+          in its address box (LocationControl). A computer keeps the line
+          under the title (DirectoryHeader). */}
       <CategoryBandFrame
         color={bandColor}
         imageUrl={tilePhoto}
@@ -1037,12 +1019,12 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           category={category}
           rowPlaces={rowPlaces}
           omitKey={omitKey}
+          badgeOrder={badgeOrder}
           flagUnconfirmed={flagUnconfirmed}
           upvotes={upvotes}
           byPopular={byPopular}
           liveCount={liveCount}
           rowLook={rowLook}
-          candlesAt={candlesAt}
           reopenItemId={reopenItemId}
           foundOn={foundOn}
           onRowExpanded={onRowExpanded}
@@ -1091,10 +1073,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
 
       {filtered.length > 0 && !openDialogItemId && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
 
-      {/* Over an open listing too (board L2): a listing has no pill of
-          its own. Above the listing's sheet, so gone while the box is
-          open, which is a sheet too. */}
-      {canAdd && !(shownItem && tellOpen) && <AddButton phoneOnly overSheet={!!shownItem} onClick={tellUs} />}
+      {/* No Tell us floats over an open listing on a phone: it's in the
+          header (the user, Dec 11: "we also don't need tell us in the
+          listing now that we have it up top"). The listing's own Edit
+          listing is how to change it. */}
       {/* Its own boundary: loading it the first time otherwise hid the page
           for a moment, the open listing under it included. */}
       <Suspense fallback={null}>

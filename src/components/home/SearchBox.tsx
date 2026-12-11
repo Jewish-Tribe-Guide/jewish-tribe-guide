@@ -22,6 +22,7 @@ export default function SearchBox({
   look = 'pill',
   label = 'Search resources',
   onPhoto = false,
+  autoFocus = false,
 }: {
   query: string
   onQueryChange: (query: string) => void
@@ -50,6 +51,9 @@ export default function SearchBox({
   /** With look 'box': on a computer it sits on a page's photo, white and
    *  round, as a category page's search does (CategoryAsk's onPhoto). */
   onPhoto?: boolean
+  /** Takes the focus as it appears: You's "Add to You" sheet, opened to
+   *  type in (Dec 11). */
+  autoFocus?: boolean
 }) {
   const box = look === 'box'
   return (
@@ -73,6 +77,7 @@ export default function SearchBox({
           if (e.key === 'Enter' && interactive) onSubmit?.()
         }}
         enterKeyHint="search"
+        autoFocus={autoFocus}
         onFocus={onFocus}
         // Also on click, not just focus: Escape can close the dropdown
         // without blurring the input (focus never actually leaves it), so a

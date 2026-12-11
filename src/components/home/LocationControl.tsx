@@ -4,9 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AddressInput from '@/components/intake/AddressInput'
 import { CrosshairIcon, PinIcon } from '@/components/icons'
+import LocationPinButton from '@/components/LocationPinButton'
 import { useHeaderCollapsed } from '@/lib/headerVisibility'
+import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
 import { useScrollLock } from '@/lib/useScrollLock'
+import { useIsMobile } from '@/lib/useIsMobile'
 
 export type LocationControls = {
   address: string
@@ -58,6 +61,13 @@ export default function LocationControl({ controls }: Props) {
   // still works while the page behind it is locked — its own content can be
   // scrolled and the address field used as normal.
   const popoverRef = useRef<HTMLDivElement>(null)
+  // A phone gets the same box from the top as a computer. A sheet from
+  // the bottom was tried (board location-sheet) and taken back (the user,
+  // Dec 11: "still janky… put it back to how it was before where it came
+  // from up top"): an iPhone's keyboard came up over it. Across the
+  // screen, under the header: the pin isn't at the header's edge (Tell us
+  // is), so a box hanging from it ran off the left.
+  const mobile = useIsMobile()
 
   // The popover is anchored (absolute/fixed), not part of normal page flow,
   // so nothing stops the page or map behind it from still scrolling while
@@ -86,6 +96,10 @@ export default function LocationControl({ controls }: Props) {
   // longer a DOM descendant of `ref.current` for `.contains()` to find. Not
   // collapsed, the popover already sits inside `ref` in the DOM, so this is
   // a harmless no-op there; it's load-bearing only for the portaled case.
+  //
+  // The tap that closes it does nothing else (the user, Dec 11: tapping a
+  // listing to close the box also opened the listing). Its click is
+  // swallowed; one that never comes (a drag) frees the next click.
   useEffect(() => {
     if (!open) return
     function onDown(e: PointerEvent) {
@@ -94,6 +108,16 @@ export default function LocationControl({ controls }: Props) {
       if (popoverRef.current?.contains(target)) return
       if (mapAnchor?.contains(target)) return
       setOpen(false)
+      const swallow = (c: Event) => { c.preventDefault(); c.stopPropagation(); done() }
+      const done = () => {
+        document.removeEventListener('click', swallow, true)
+        document.removeEventListener('pointercancel', done, true)
+        document.removeEventListener('pointerdown', done, true)
+      }
+      document.addEventListener('click', swallow, true)
+      document.addEventListener('pointercancel', done, true)
+      // A later press means this one's click never came.
+      setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
     }
     document.addEventListener('pointerdown', onDown, true)
     return () => document.removeEventListener('pointerdown', onDown, true)
@@ -173,6 +197,18 @@ export default function LocationControl({ controls }: Props) {
   // anchor exists to summarize.
   const location = useOptionalLocation()
   const listingAnchorName = !controls.tracking && location?.anchorListingId ? controls.address : null
+  // Until the visitor sets a location, distances are from the community's
+  // centre, and the address box says so as real text, not a grey hint (the
+  // user, Dec 11: "it should be real since that's the real location"). It
+  // replaced the "Distances from central Philadelphia" line above a
+  // phone's lists. Tapping selects it, so typing replaces it; once the
+  // visitor has typed (even down to nothing), the box is theirs until the
+  // sheet closes, or deleting the last letter would bring the centre back.
+  const region = useOptionalCommunityRegion()
+  const [typed, setTyped] = useState(false)
+  if (!open && typed) setTyped(false)
+  const centre = region ? `Central ${region}` : ''
+  const addressValue = controls.tracking ? '' : typed ? controls.address : controls.address || centre
 
   // Picking a real address (or typing one) means the visitor wants a fixed
   // point, not a moving one — stop live tracking first, or the very next GPS
@@ -183,6 +219,7 @@ export default function LocationControl({ controls }: Props) {
     if (coords) setOpen(false)
   }
   const handleAddressChange = (address: string) => {
+    setTyped(true)
     if (controls.tracking) controls.onStopTracking()
     controls.onAddressChange(address)
   }
@@ -191,12 +228,12 @@ export default function LocationControl({ controls }: Props) {
   // same content either way, only the wrapping div's position differs.
   const popoverBody = (
     <>
-      <p className="text-sm font-semibold text-slate-900">
+      <p className="mb-3 text-sm font-semibold text-slate-900">
         Where should distances be measured from?
       </p>
 
       {controls.tracking ? (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
@@ -214,7 +251,7 @@ export default function LocationControl({ controls }: Props) {
       ) : (
         <button
           onClick={controls.onStartTracking}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/20 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/20 cursor-pointer"
         >
           <PinIcon className="h-4 w-4 shrink-0" />
           Share my live location
@@ -254,11 +291,13 @@ export default function LocationControl({ controls }: Props) {
           </div>
 
           <AddressInput
-            value={controls.tracking ? '' : controls.address}
+            value={addressValue}
             onChange={handleAddressChange}
             onCoords={handleCoords}
             placeholder="Enter your address"
+            ariaLabel="Your address"
             preferPlaceName
+            selectOnFocus
           />
         </>
       )}
@@ -269,39 +308,22 @@ export default function LocationControl({ controls }: Props) {
 
   return (
     <div className="relative" ref={ref}>
-      <button
+      {/* The one location button, the Map's pin too (LocationPinButton). */}
+      <LocationPinButton
+        tracking={controls.tracking}
+        set={!!resolvedAddress}
         onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        // The label span below is `hidden` (display: none, not just visually
-        // hidden) once an address is set or `compact` is on, which drops it
-        // from the accessibility tree along with the screen — so the button's
-        // accessible name has to come from here, not from that text, or a
-        // screen reader announces this control as unlabeled. Axe's
-        // button-name rule caught exactly this once `compact` made the
-        // hidden-label state reachable on every category screen, not only
-        // after a visitor had set an address.
-        aria-label={label}
-        className="tap-44 flex max-w-[220px] items-center gap-1 sm:gap-1.5 rounded-full border border-slate-200 bg-white py-1.5 pl-2 pr-2.5 text-xs sm:pl-2.5 sm:pr-3 sm:text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:shadow-md active:bg-slate-50 cursor-pointer desktop:px-4 desktop:py-2"
+        ariaExpanded={open}
+        // The words below are display: none on a phone, which drops them
+        // from the accessibility tree, so the name comes from here (axe's
+        // button-name rule caught it once).
+        ariaLabel={label}
+        // A computer keeps the pill with its words, under 44px tall, so
+        // tap-44 widens where a tap lands.
+        className="desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
-        {/* Filled once an address is set — on mobile the label text collapses
-            away below (leaving just this icon), so the fill is the only
-            confirmation that the address actually stuck. A solid dot takes
-            over instead while live tracking — static, not pulsing, since this
-            sits in the header at all times and a constant blink there was
-            distracting rather than informative. */}
-        {controls.tracking ? (
-          <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 items-center justify-center" aria-hidden="true">
-            <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
-          </span>
-        ) : (
-          <PinIcon filled={!!resolvedAddress} className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-primary" />
-        )}
-        {/* Show the "Set location" (or "Live") prompt on every size and every
-            screen so a mobile visitor always has a way to discover and reach
-            this control; once an address is actually set, collapse to just
-            the pin on mobile to save header space. */}
-        <span className={`truncate ${resolvedAddress ? 'hidden md:block' : 'block'}`}>{label}</span>
-      </button>
+        <span className="hidden truncate desktop:block">{label}</span>
+      </LocationPinButton>
 
       {open && (
         // Two different anchors, not one shared position tweaked by a class:
@@ -320,7 +342,7 @@ export default function LocationControl({ controls }: Props) {
         // a plain centered-under-the-header-strip position if this ever
         // opens collapsed without an anchor (there's currently no such path,
         // but nothing should render off-screen if one appears later).
-        collapsed ? (
+        collapsed || mobile ? (
           // Portal straight to `document.body`, not just a `fixed` div left
           // in place — the map behind it (ResourceMapView's own fullscreen
           // wrapper) runs Google's own heavy internal compositing, and
@@ -337,9 +359,13 @@ export default function LocationControl({ controls }: Props) {
           // for `visibility` to inherit from in the first place.
           createPortal(
             <div
-              ref={popoverRef}
+              ref={(el) => {
+                popoverRef.current = el
+                // A phone's header: just under its row, measured as it opens.
+                if (el && !collapsed) el.style.top = `${(ref.current?.getBoundingClientRect().bottom ?? 56) + 8}px`
+              }}
               className="animate-[menuIn_140ms_ease-out] fixed inset-x-3 z-50 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
-              style={{ top: (mapAnchor?.getBoundingClientRect().bottom ?? 64) + 8, transformOrigin: 'top center' }}
+              style={collapsed ? { top: (mapAnchor?.getBoundingClientRect().bottom ?? 64) + 8, transformOrigin: 'top center' } : { transformOrigin: 'top right' }}
             >
               {popoverBody}
             </div>,

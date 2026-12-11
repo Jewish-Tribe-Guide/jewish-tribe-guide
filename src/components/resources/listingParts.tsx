@@ -1,6 +1,14 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { PencilIcon } from '@/components/icons'
 
+/** A group of a listing's facts: a white card on the white sheet, with the
+ *  category page's Cards outline and, on a phone, a soft shadow (board
+ *  listing-cards, the user, Dec 11: "keep the white just like category page
+ *  is white and still the card looks good"). It replaced a line from edge
+ *  to edge under each group. A computer's box is as it was. A muted box
+ *  keeps its dashes everywhere. */
+export const LISTING_GROUP_CLASS = 'rounded-2xl border border-slate-200 bg-white px-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] desktop:px-4 desktop:shadow-none'
+
 // Small pieces an opened listing's sections share (ListingView, DaveningCard).
 
 /** A box drawn inside another (the davening times, the items, Delivery,
@@ -77,7 +85,7 @@ export function Card({
   }
   return (
     <section
-      className={`rounded-2xl border px-4 pb-3 ${muted ? 'border-dashed border-slate-300 bg-slate-200/50' : 'border-slate-200 bg-white'} ${title ? 'pt-3.5' : 'pt-1'}`}
+      className={`pb-3 ${muted ? 'rounded-2xl border border-dashed border-slate-300 bg-slate-200/50 px-4' : LISTING_GROUP_CLASS} ${title ? 'pt-3.5' : 'pt-1'}`}
       data-testid={testId}
       data-muted={muted || undefined}
     >

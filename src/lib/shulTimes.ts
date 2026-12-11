@@ -259,7 +259,11 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
     // A week that is only the usual times still goes to the admin, marked
     // so (the Shtiebel's calendar, Nov 19; the user, Nov 20).
     const asUsual = !held && !p.cancelled.length && onlyUsual(p)
-    return { do: 'take', part, times: timesOf(p), from: p.read, quotes: p.cancelled.map((c) => c.quote), ...(asUsual ? { asUsual: true as const } : {}) }
+    // Read mid-week, it shows from today, but the week it's filed as runs
+    // from Sunday: the days before it are ours, kept (the user, Dec 10:
+    // "we lose the davening times that already passed").
+    const gone = held && p.shown.length ? held.times.filter((t) => t.date < p.shown[0]! && p.dates.includes(t.date)) : []
+    return { do: 'take', part, times: [...gone, ...timesOf(p)].sort(byDate), from: p.read, quotes: p.cancelled.map((c) => c.quote), ...(asUsual ? { asUsual: true as const } : {}) }
   }
 
   // While the shul's newsletter is due to give this part, nothing else is

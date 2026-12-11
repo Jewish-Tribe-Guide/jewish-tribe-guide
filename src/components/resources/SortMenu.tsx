@@ -20,12 +20,19 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 // at 360 at 14px. ROW_TEXT is MinyanSwitch's too, so the row reads as one.
 export const ROW_TEXT = 'text-[0.8125rem] min-[390px]:text-[0.875rem]'
 
-/** Sort and the list heading's Filters (ListHeading): an outlined button a
- *  thumb can find, 40px tall; solid blue while it has something on
- *  (Filters, with filters on). */
+/** Sort, Map and the list heading's Filters (ListHeading): a grey chip,
+ *  32px tall, as a messaging app's filter chips are (the user, Dec 11:
+ *  "just build it", on smaller and quieter). It was a 40px outlined button
+ *  in blue, nearly as loud as the search box above it. A tap still lands
+ *  across 44px (tap-44). White with a hairline (the user, Dec 11, after
+ *  grey: "Try white"), its words blue as they were
+ *  before (Dec 11: "we definitely had a blue theme before that feels gone"). Solid blue while it has something on (Filters,
+ *  with filters on). */
+/** A hairline drawn as a shadow, so it adds nothing to the chip's 32px. */
+export const CHIP_LINE = 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]'
+export const HEADING_CHIP = `tap-44 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 ${ROW_TEXT} lg:px-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`
 export function headingButton(on = false): string {
-  const base = `flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 ${ROW_TEXT} lg:px-3.5 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`
-  return `${base} ${on ? 'border-primary bg-primary text-white hover:bg-primary-dark' : 'border-slate-300 bg-white text-primary hover:bg-slate-50'}`
+  return `${HEADING_CHIP} ${on ? 'bg-primary text-white hover:bg-primary-dark' : `bg-white text-primary hover:bg-slate-50 ${CHIP_LINE}`}`
 }
 
 const CHOICES = [
@@ -96,7 +103,7 @@ export default function SortMenu({ byPopular, onSelect }: { byPopular: boolean; 
         {/* The space is for the name it's read out by, "Sort Popularity";
             a flex row doesn't draw it. The word shows on a phone too: alone,
             "Distance ▾" didn't say what it was (the user, Nov 17). */}
-        <span className="font-medium text-slate-500">Sort</span>{' '}
+        <span className="font-normal text-slate-500">Sort</span>{' '}
         <span className="flex items-center gap-0.5">
           <span data-testid="sort-shown">{CHOICES[current].label}</span>
           <svg

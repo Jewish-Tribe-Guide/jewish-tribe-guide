@@ -58,3 +58,12 @@ describe.each([
     expect(Number(fetched(container.querySelector('img')!, 40).searchParams.get('w'))).toBeLessThanOrEqual(96)
   })
 })
+
+// Dec 11: Hospitals' photo is a tall portrait of a nurse, and a wide tile
+// cut from its middle took off the top of her head. A tile aims a little
+// above the middle; a photo wider than its tile fills its height anyway,
+// so this moves only tall ones.
+it('a home tile aims a little above the middle of a tall photo', () => {
+  const { container } = render(<div style={{ position: 'relative' }}><TilePhoto src={PASTED} /></div>)
+  expect(container.querySelector('img')!.className).toContain('object-[center_30%]')
+})

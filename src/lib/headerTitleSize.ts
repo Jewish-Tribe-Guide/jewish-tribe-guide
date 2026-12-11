@@ -21,7 +21,24 @@ export function headerTitleSize(text: string): number {
 
 /** The biggest step at which the title fits, asked by `fits` (which sets
  *  the size and measures); the smallest when none does. */
-export function fitTitleSize(fits: (px: number) => boolean): number {
-  for (const px of TITLE_STEPS) if (fits(px)) return px
-  return TITLE_STEPS[TITLE_STEPS.length - 1]
+export function fitTitleSize(fits: (px: number) => boolean, steps: readonly number[] = TITLE_STEPS): number {
+  for (const px of steps) if (fits(px)) return px
+  return steps[steps.length - 1]
+}
+
+/** The site's name beside the logo: 20 bold, then 17 and 15 before two
+ *  lines. It was 17 semibold, as WhatsApp's header names are (board
+ *  phone-layout-7), and looked too small between a 44px logo and two 44px
+ *  round buttons (the user, Dec 11: "you don't think the title looks too
+ *  small compared to big buttons/logo?"); WhatsApp's icons are small and
+ *  bare, ours are not. Bold, as a category's title is. */
+export const SITE_NAME_STEPS = [20, 17, 15] as const
+
+/** The first guess for the site's name, so the server draws it at the size
+ *  a phone keeps: "Philly Jewish Guide" (19 letters) is 169px at 20 bold,
+ *  which fits beside the logo and two buttons from 375px up. */
+export function siteNameSize(text: string): number {
+  if (text.length <= 20) return 20
+  if (text.length <= 24) return 17
+  return 15
 }

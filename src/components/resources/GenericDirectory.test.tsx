@@ -397,9 +397,9 @@ describe('GenericDirectory', () => {
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // The phone's Tell us pill (tracker 115, board P1) opens the box,
-  // knowing this page: Add a place yourself goes straight to Add to it (S2).
-  it('has a Tell us pill that opens the box, adding to this category', async () => {
+  // The header's Tell us (tracker 115) opens the box, knowing this page:
+  // Add a place yourself goes straight to Add to it (S2).
+  it('opens the box from the header’s Tell us, adding to this category', async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
     const category = makeCategory({
@@ -410,7 +410,7 @@ describe('GenericDirectory', () => {
     })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} onAdd={onAdd} />)
 
-    await user.click(screen.getByRole('button', { name: 'Tell us' }))
+    act(() => requestTellUs())
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     expect(screen.getByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
@@ -420,18 +420,14 @@ describe('GenericDirectory', () => {
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // Board P1: a blue pill, white, on a phone only; a computer's is in the
-  // header (board D1).
-  it('has the Tell us pill in the site blue, white, on a phone only', () => {
+  // A phone's Tell us is in the header since Dec 11 (board phone-layout-7):
+  // the page draws none of its own until a listing's sheet covers the header.
+  it('draws no floating Tell us while no listing is open', () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    const add = screen.getByRole('button', { name: 'Tell us' })
-    expect(add.className).toContain('bg-primary')
-    expect(add.className).toContain('text-white')
-    expect(add.className).toMatch(/(^|\s)rounded-full(\s|$)/)
-    expect(add.className).toContain('desktop:hidden')
+    expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
   })
 
-  // The computer's header Tell us (board D1) opens this page's own box,
+  // The header's Tell us (board D1) opens this page's own box,
   // which knows the category, not the site's.
   it('takes the header’s Add, opening its own box for this category', async () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
@@ -447,41 +443,17 @@ describe('GenericDirectory', () => {
     }
   })
 
-  // Regression coverage for the OLD mobile Filters/sort-row Add button,
-  // which the floating one above replaced: that row was gated by
-  // `hasFilterRow`, and a category with no filterable fields, upvotes, or
-  // minyanim (WhatsApp Groups, Networking) rendered the row empty — which
-  // used to mean no mobile Add either, since Add lived inside it. The
-  // floating button isn't gated on that row at all any more, so this now
-  // just confirms it survives for exactly the category shape that broke it
-  // before.
-  it('still shows the Tell us pill for a category with no filterable fields, upvotes, or minyanim', () => {
-    const category = makeCategory({ pluralLabel: 'WhatsApp Groups', hasAddress: false })
-    renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
-
-    expect(screen.getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
-  })
-
-  // Board L2 (tracker 115): the Tell us pill stays over a listing open on
-  // a phone, and opens the box about that listing.
-  it('keeps the Tell us pill over a listing open on a phone, telling about it', async () => {
+  // The user, Dec 11: "we also don't need tell us in the listing now that
+  // we have it up top". It floated over an open listing's sheet (board L2).
+  it('floats no Tell us over a listing open on a phone', async () => {
     const item = makeListing({ name: 'Trader Joe’s' })
-    // reopenItemId drives GenericDirectory's own cardRefs.get(id).open(),
-    // which fires onExpandedChange — the same path a real click takes,
-    // without needing the stubbed card to grow a toggle of its own.
     renderWithProviders(
       <ForcedViewport isMobile>
         <GenericDirectory category={makeCategory()} items={[item]} {...handlers} reopenItemId={item.id} />
       </ForcedViewport>,
     )
-    // Above the listing's sheet (z-50), or it's drawn under it.
-    const pill = await screen.findByRole('button', { name: 'Tell us' })
-    expect(pill).toHaveClass('z-[60]')
-    fireEvent.click(pill)
-    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
-    expect(screen.getByTestId('tell-us-about')).toHaveTextContent('Trader Joe’s')
-    // The box is a sheet too: the pill goes while it's open.
-    expect(screen.queryByTestId('tell-us-button')).toBeNull()
+    expect(await screen.findByText('Expanded Trader Joe’s')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tell us' })).toBeNull()
   })
 
   // On a computer, Edit listing opens the box about the listing, with
@@ -506,11 +478,6 @@ describe('GenericDirectory', () => {
     expect(handlers.onEdit).not.toHaveBeenCalled()
   })
 
-  it('shows the Tell us pill when no listing is open', () => {
-    renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    expect(screen.getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
-  })
-
   it('opens the box from Edit listing in a category that takes edits but no additions, and not in one that takes neither', () => {
     const item = makeListing({ name: 'Trader Joe’s' })
     const caps = (c: object) => makeCategory({ capabilities: { ...resolveCapabilities(undefined), ...c } })
@@ -522,18 +489,13 @@ describe('GenericDirectory', () => {
   })
 
   // Regression coverage for DirectoryHeader's old desktop-only toolbar "Add"
-  // button, removed once the floating button above started covering desktop
-  // too — the two used to coexist (one per viewport), so this guards against
-  // it quietly coming back alongside the floating one.
+  // button: the page's Tell us is the header's (D1b, phone-layout-7), so the
+  // page itself draws none.
   it('has no separate DirectoryHeader toolbar Add button any more', () => {
     const category = makeCategory({ label: 'Grocery Store' })
     renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
 
-    // One Add, and it's the floating one (a computer's is in the site
-    // header since Nov 27, D1b).
-    const adds = screen.getAllByRole('button', { name: 'Tell us' })
-    expect(adds).toHaveLength(1)
-    expect(adds[0].className).toContain('fixed')
+    expect(screen.queryAllByRole('button', { name: 'Tell us' })).toHaveLength(0)
   })
 
   it('a filterable boolean field narrows the list when switched on in the Filters sheet', async () => {
@@ -1653,22 +1615,24 @@ describe('GenericDirectory — what the rows are told', () => {
     const items = [makeListing({ id: 'a', name: 'Goldie' }), makeListing({ id: 'b', name: 'Kosher Mart' })]
     afterEach(() => localStorage.clear())
 
-    it('starts on the list, and Cards gives every row its own card, remembered', async () => {
+    // Cards first since Dec 11 (the user: "can we default to have card
+    // view instead of list?").
+    it('starts on cards, and List makes the rows one flat list, remembered', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
-      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
-
-      await user.click(screen.getByRole('button', { name: 'Cards' }))
       expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
       expect(screen.getByText('Kosher Mart looks like cards')).toBeInTheDocument()
       expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
 
+      await user.click(screen.getByRole('button', { name: 'List' }))
+      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
+      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
+
       cleanup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(await screen.findByText('Goldie looks like cards')).toBeInTheDocument()
+      expect(await screen.findByText('Goldie looks like list')).toBeInTheDocument()
     })
 
     it('isn’t there on an empty list', () => {
@@ -1677,18 +1641,13 @@ describe('GenericDirectory — what the rows are told', () => {
     })
   })
 
-  // For "Until 4 PM, before candles" (see listingRowFacts): only where the
-  // category keeps hours, so a page of WhatsApp groups fetches nothing.
-  it('asks for tonight’s candle lighting only where the category keeps hours', () => {
-    zmanimMock.mockClear()
-    const { unmount } = renderWithProviders(<GenericDirectory category={makeCategory({ detailFields: [] })} items={[makeListing()]} {...handlers} />)
-    expect(zmanimMock.mock.calls.every(([coords]) => coords === null)).toBe(true)
-    unmount()
-
+  // It asked for it only to say "Until 4 PM, before candles", which the
+  // user dropped (Dec 11): a list of places with hours fetches nothing.
+  it('asks for no candle lighting, even where the category keeps hours', () => {
     zmanimMock.mockClear()
     const food = makeCategory({ detailFields: [{ key: 'hours', label: 'Hours', type: 'hours', filterable: true }] })
     renderWithProviders(<GenericDirectory category={food} items={[makeListing()]} {...handlers} />)
-    expect(zmanimMock.mock.calls.some(([coords]) => coords && typeof coords === 'object' && 'lat' in coords)).toBe(true)
+    expect(zmanimMock.mock.calls.every(([coords]) => coords === null)).toBe(true)
   })
 
   it('lets rows say "not confirmed" only where most of the list is vouched for', () => {
@@ -1709,19 +1668,18 @@ describe('GenericDirectory — what the rows are told', () => {
 })
 
 // With no location set, a line says where the list's distances are from,
-// with "Use my location" — on phones at the very top of the page, on
-// desktop under the title (DirectoryHeader). jsdom applies no breakpoint
-// CSS, so both copies render; this checks the phone one's position.
+// with "Use my location": on a computer, under the title (DirectoryHeader).
+// A phone has none (the user, Dec 11): the sheet behind the header's pin
+// says it, in its address box (LocationControl). jsdom applies no
+// breakpoint CSS, so a phone copy would show up here as a second one.
 describe('GenericDirectory — where distances are from', () => {
-  it('puts the phone copy first on the page, and the desktop copy under the title', () => {
-    const { container } = renderWithProviders(
+  it('has one copy, the computer’s under the title, and none at the top for a phone', () => {
+    renderWithProviders(
       <GenericDirectory category={makeCategory()} items={[makeListing()]} addressPrompt {...handlers} />,
     )
 
-    expect(screen.getAllByRole('button', { name: 'Use my location' })).toHaveLength(2)
-    const first = container.firstElementChild!.firstElementChild as HTMLElement
-    expect(first).toHaveClass('desktop:hidden')
-    expect(within(first).getByRole('button', { name: 'Use my location' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Use my location' })).toHaveLength(1)
+    expect(screen.getAllByText(/^Distances from central /)).toHaveLength(1)
   })
 
   it('opens the location picker', async () => {
@@ -1838,7 +1796,6 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
     const hero = screen.getByTestId('category-hero')
     expect(hero.querySelector('img')).toBeNull()
     expect(within(hero).getByRole('heading', { level: 1, name: 'Networking' })).toBeInTheDocument()
-    expect(screen.queryByTestId('category-phone-picture')).not.toBeInTheDocument()
   })
 
   // Board W10 A (the user, Nov 15): with no photo the page jumped on the
@@ -1856,14 +1813,21 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
     expect(screen.getByRole('searchbox')).toBeVisible()
   })
 
-  it('on a phone: the same picture, short, under the header, with no second title on it', () => {
+  // Board flat-lists C (the user, Dec 11): a phone's category page is the
+  // list on white, with no photo at its top (it had a short strip, Dec 10).
+  it('on a phone: no photo, the list edge to edge, and no second title', () => {
+    localStorage.setItem('jpc:row-look', 'list')
     mockMobile()
     render()
     expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
-    const picture = screen.getByTestId('category-phone-picture')
-    expect(decodeURIComponent(picture.querySelector('img')!.getAttribute('src')!)).toContain('category-icon/food.jpg')
-    expect(picture).toHaveClass('h-[120px]', 'desktop:hidden')
-    expect(within(picture).queryByRole('heading')).toBeNull()
+    expect(document.querySelector('img[src*="category-icon"]')).toBeNull()
+    const list = screen.getByTestId('flat-list')
+    expect(list).toHaveClass('bleed-x', 'border-b')
+    // No line above the first row, as WhatsApp's and iMessage's lists.
+    expect(list.className).not.toMatch(/(^| )border-(y|t)( |$)/)
+    expect(list.className).not.toMatch(/(^| )rounded-xl( |$)/)
+    // A computer keeps the box.
+    expect(list).toHaveClass('desktop:mx-0', 'desktop:rounded-xl', 'desktop:border')
     // The title is the header's; the page keeps one h1 for a screen reader.
     const h1s = screen.getAllByRole('heading', { level: 1 })
     expect(h1s).toHaveLength(1)
@@ -2142,13 +2106,14 @@ describe('GenericDirectory — the map beside the list', () => {
       { ...makeListing({ id: 'a', name: 'Alpha Shul', category: 'synagogue' }), d: 'Orthodox' },
       { ...makeListing({ id: 'b', name: 'Beta Shul', category: 'synagogue' }), d: 'Reform' },
     ] as DirectoryResource[]
+    localStorage.setItem('jpc:row-look', 'list')
     renderWithProviders(<GenericDirectory category={grouped} items={shuls} {...handlers} />)
     const reform = screen.getByRole('button', { name: /^Reform/ })
     expect(reform).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(screen.getByRole('button', { name: 'pin Beta Shul' }))
     expect(reform).toHaveAttribute('aria-expanded', 'true')
-    // The list (the default look) outlines the row; cards ring it.
+    // The list outlines the row; cards ring it.
     expect(screen.getByText('Beta Shul').closest('[class*="outline-2"]')).not.toBeNull()
   })
 

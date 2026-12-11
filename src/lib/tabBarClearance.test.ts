@@ -21,8 +21,13 @@ const SCREENS = [
 ]
 
 describe('room for the tab bar', () => {
+  // Since Dec 11 the bar floats; --tab-bar-top is its top edge, the safe
+  // area included (globals.css).
   it('is the bar plus the safe area', () => {
-    expect(TAB_BAR_CLEARANCE).toContain('env(safe-area-inset-bottom)')
+    expect(TAB_BAR_CLEARANCE).toContain('var(--tab-bar-top)')
+    const css = readFileSync('src/app/globals.css', 'utf8')
+    expect(css).toMatch(/--tab-bar-gap:[^;]*env\(safe-area-inset-bottom\)/)
+    expect(css).toMatch(/--tab-bar-top:\s*calc\(62px \+ var\(--tab-bar-gap\)\)/)
   })
 
   it.each(SCREENS)('%s leaves it, and no flat 96px', (file) => {

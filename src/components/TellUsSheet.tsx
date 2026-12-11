@@ -18,7 +18,6 @@ import type { TimesUpdate } from '@/lib/scheduleUpdate'
 import type { PlaceRead, ReadItem } from '@/lib/messageReader'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { TELL_US_EXAMPLES } from '@/lib/tellUs'
-import { CategoryGlyph } from '@/lib/categoryIcons'
 import { postName, recordUpdates } from '@/lib/yourUpdates'
 import ActionDialog from '@/components/resources/ActionDialog'
 import MobileSheet from '@/components/resources/MobileSheet'
@@ -194,6 +193,8 @@ export default function TellUsSheet({
     heading ??
     (add ? (category ? addTitle(category) : KIND_TITLE) : about && kind === 'menu' ? 'Add their menu' : about && kind === 'times' ? `Update ${about.name}` : WRITE_TITLE)
   const onBack = hasBack ? () => back.current() : undefined
+  // The plain first screen says what it's for, under a large title.
+  const lead = title === WRITE_TITLE && !hasBack ? WRITE_LEAD : undefined
   const body = (
     <TellUsBody
       key={opens}
@@ -216,11 +217,11 @@ export default function TellUsSheet({
   )
   if (isMobile === null) return null
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} onBack={onBack} draggable fit>
+    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} lead={lead} onBack={onBack} draggable fit>
       {body}
     </MobileSheet>
   ) : (
-    <ActionDialog isOpen={isOpen} onClose={onClose} title={title} onBack={onBack}>
+    <ActionDialog isOpen={isOpen} onClose={onClose} title={title} lead={lead} onBack={onBack}>
       {body}
     </ActionDialog>
   )
@@ -1243,12 +1244,10 @@ export function TellUsBody({
               })
               .map((c) => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => pickKind(c)} className="flex w-full cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-4 py-[13px] text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-primary">
-                      <CategoryGlyph categoryId={c.id} icon={c.icon} className="h-5 w-5" />
-                    </span>
-                    <span className="flex-1">{c.label}</span>
-                    <ChevronRightIcon className="h-[18px] w-[18px] text-slate-400" />
+                  {/* The name alone (the user, Dec 10: "no icons… and
+                      maybe no chevrons"): a list of words to tap. */}
+                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center border-t border-[#eef2f6] px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                    {c.label}
                   </button>
                 </li>
               ))}
@@ -1259,13 +1258,9 @@ export function TellUsBody({
                   takeWay('post')
                   setStep('write', WRITE_TITLE)
                 }}
-                className="flex w-full cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-4 py-[13px] text-left hover:bg-slate-50">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1f5f9] text-[1.125rem] font-extrabold text-[#475569]">?</span>
-                <span className="flex-1">
-                  <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
-                  <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
-                </span>
-                <ChevronRightIcon className="h-[18px] w-[18px] text-slate-400" />
+                className="block min-h-12 w-full cursor-pointer border-t border-[#eef2f6] px-4 py-3 text-left hover:bg-slate-50">
+                <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
+                <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
               </button>
             </li>
           </ul>
@@ -1686,6 +1681,8 @@ const KIND_TITLE = 'Add a place'
 // Its other way, in your own words (board V2b): one box for words and
 // photos, sent as it is.
 const WRITE_TITLE = 'Tell us'
+/** Under it (the user, Dec 10): what Tell us is for. */
+const WRITE_LEAD = 'Add a place, correct or remove one, or send us feedback.'
 
 /** Says AI read it, or will (boards R4, P6b). */
 function AiTag() {

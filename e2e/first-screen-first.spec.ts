@@ -53,9 +53,10 @@ test('Back to a long category lands on the row it was scrolled to', async ({ pag
   const rows = page.getByTestId('directory-row')
   await expect(rows).toHaveCount(count)
 
-  const last = rows.last()
+  // By position, not by name: a chain's rows share a name, and on a
+  // phone a long name drops the neighbourhood that told them apart.
+  const last = rows.nth(count - 1)
   await last.scrollIntoViewIfNeeded()
-  const name = (await last.innerText()).split('\n')[0]
   await expect(last).toBeInViewport()
 
   await page.goBack()
@@ -63,5 +64,5 @@ test('Back to a long category lands on the row it was scrolled to', async ({ pag
   await page.goForward()
   await expect(page).toHaveURL(new RegExp(`/${category.id}$`))
   await expect(rows).toHaveCount(count)
-  await expect(rows.filter({ hasText: name }).first(), `${name}, the last row, back in view`).toBeInViewport()
+  await expect(last, 'the last row back in view').toBeInViewport()
 })

@@ -2,11 +2,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { addButton, largestCategory, ready, settled } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The floating "+ Add" on a phone goes while you scroll down and comes back
-// as you scroll up, and at the end of the page (the user, Nov 24: "Hide
-// while scrolling"). It sat over half a tile in the home's right-hand
-// column, and a tap there opened Add instead of the tile. A computer keeps
-// it in the site header instead (D1b, Nov 27), which stays put.
+// Tell us sits in the site header, on a phone (a 44pt blue circle beside
+// Set location's pin, board phone-layout-7, Dec 11) as on a computer (D1b,
+// Nov 27). It is at the edge, the pin inside it (the user, Dec 11: "let's
+// swap tell us and location"), as WhatsApp keeps its filled +. A phone's floated at the bottom right until then, over half a
+// tile in the home's right-hand column, so a tap there opened Tell us
+// instead of the tile (the user, Nov 24). It floats now only over an open
+// listing's sheet, which covers the header (tell-us.spec.ts).
 //
 // The page is scrolled with the mouse wheel, so the browser fires its own
 // scroll events, as a finger's would.
@@ -21,13 +23,6 @@ async function open(page: Page, path: string) {
   await expect(add(page)).toBeVisible()
 }
 
-/** What a tap where the "+" is would reach. */
-const tapReaches = (page: Page, at: { x: number; y: number }) =>
-  page.evaluate(({ x, y }) => {
-    const el = document.elementFromPoint(x, y)
-    return el?.closest('[data-testid="tell-us-button"],[data-testid="header-add"]') ? 'add' : 'page'
-  }, at)
-
 async function wheel(page: Page, dy: number) {
   await page.mouse.move(100, 300)
   await page.mouse.wheel(0, dy)
@@ -35,28 +30,28 @@ async function wheel(page: Page, dy: number) {
 
 async function checkPhone(page: Page, path: string) {
   await open(page, path)
+  await expect(add(page)).toHaveAttribute('data-testid', 'header-add')
+  await expect(page.getByTestId('tell-us-button')).toHaveCount(0)
   const box = (await add(page).boundingBox())!
-  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-  expect(await tapReaches(page, centre)).toBe('add')
+  expect(Math.round(box.width), 'a 44pt circle').toBe(44)
+  expect(Math.round(box.height)).toBe(44)
+  const header = (await page.getByRole('banner').boundingBox())!
+  expect(box.y, 'in the header').toBeLessThan(header.y + header.height)
+  const pin = (await page.getByRole('banner').getByRole('button', { name: /location|Live/i }).boundingBox())!
+  expect(Math.round(pin.width), 'beside Set location, the same size').toBe(44)
+  expect(Math.round(box.x - (pin.x + pin.width)), 'Tell us at the edge, 12 right of the pin').toBe(12)
 
+  // Nothing floats over the page while it scrolls.
   await wheel(page, 300)
-  await expect(add(page)).toBeHidden()
-  // What was under it takes the tap now.
-  await expect.poll(() => tapReaches(page, centre)).toBe('page')
-
-  await wheel(page, -120)
-  await expect(add(page)).toBeVisible()
-
-  await wheel(page, 100_000)
-  await expect.poll(() => page.evaluate(() => window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2)).toBe(true)
-  await expect(add(page)).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  await expect(page.getByTestId('tell-us-button')).toHaveCount(0)
 }
 
-test('a phone’s home hides the + while scrolling down', { tag: '@mobile' }, async ({ page }) => {
+test('a phone’s home has Tell us in the header', { tag: '@mobile' }, async ({ page }) => {
   await checkPhone(page, '/philly')
 })
 
-test('a phone’s category page hides its + while scrolling down', { tag: '@mobile' }, async ({ page, request }) => {
+test('a phone’s category page has Tell us in the header', { tag: '@mobile' }, async ({ page, request }) => {
   const { category } = await largestCategory(request, 'philly')
   await checkPhone(page, `/philly/${category.id}`)
 })

@@ -13,8 +13,8 @@ type Props = {
   anchorLabel?: string
   /** When true and no anchorLabel, say where the list's distances are
    *  measured from, with "Use my location" (DistanceNote), under the title —
-   *  desktop only; mobile's own copy is at the top of the page
-   *  (GenericDirectory). */
+   *  desktop only; a phone's location sheet says it instead
+   *  (LocationControl). */
   addressPrompt?: boolean
   /** Right-aligned action buttons (Map, Add). Wrapped in a shrink-0 flex row. */
   actions?: ReactNode
@@ -134,8 +134,8 @@ export default function DirectoryHeader({ title, count, anchorLabel, addressProm
               )}
             </p>
           ) : addressPrompt ? (
-            // Desktop only — phones get the same line at the top of the page
-            // (GenericDirectory).
+            // Desktop only. A phone has no such line (Dec 11): the header
+            // pin's sheet says it, in its address box (LocationControl).
             <div className="hidden desktop:flex items-center gap-1.5 mt-1 flex-wrap">
               <DistanceNote />
               {countText && (

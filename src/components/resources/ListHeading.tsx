@@ -17,7 +17,10 @@ import SortMenu, { headingButton } from './SortMenu'
 //
 // Filters and Sort are outlined buttons a thumb can find, 40px tall; as
 // bold blue words they were hard to hit on a phone (the user, Oct 10).
-// 16px under them before the first card.
+// On a phone the buttons sit 16px under the search box and further from
+// the list, 20px to a card's edge or 16px to a row, so the search and the
+// buttons read as one set of controls, as WhatsApp's search and chips do
+// (the user, Dec 11). A computer keeps its own spacing.
 
 type Props = {
   /** The first group's name, or what closed groups are grouped by ("By
@@ -47,9 +50,11 @@ type Props = {
   units?: [string, string]
   /** Said after the count, quieter: the Minyanim view's "left today". */
   suffix?: string
+  /** The rows are cards, which draw an edge: 4px more under the buttons. */
+  cards?: boolean
 }
 
-export default function ListHeading({ label, count, noun = !label, total, filters, sort, lead, onShowMap, mapHref, units = ['listing', 'listings'], suffix }: Props) {
+export default function ListHeading({ label, count, noun = !label, total, filters, sort, lead, onShowMap, mapHref, units = ['listing', 'listings'], suffix, cards = false }: Props) {
   const countText = noun ? `${count} ${count === 1 ? units[0] : units[1]}` : String(count)
   // With Map in the row, on a phone the buttons have the line to
   // themselves, so Filters, Map and Sort fit at 360 (measured Nov 17). A
@@ -68,7 +73,7 @@ export default function ListHeading({ label, count, noun = !label, total, filter
   // the right.
   const rightOnPhone = makeRoom ? 'max-lg:ml-auto' : ''
   return (
-    <div data-testid="list-heading" data-total={total} className="pb-2 pt-2">
+    <div data-testid="list-heading" data-total={total} className={`pb-2 pt-2 max-lg:-mt-0.5 max-lg:pt-0 ${cards ? 'max-lg:pb-[18px]' : 'max-lg:pb-3.5'}`}>
       {/* Wraps rather than running off the side of a narrow phone. */}
       <div className={`flex min-h-9 flex-wrap items-center gap-x-2 lg:gap-x-3 ${makeRoom ? 'lg:justify-between' : 'justify-between'}`}>
         {!lead && (

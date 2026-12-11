@@ -3,7 +3,6 @@ import { CLOSURE_LABELS, dayAndMinutesInTimezone, getOpenStatus, HOURS_TIMEZONE,
 import { zmanimDate } from './zmanimRequest'
 import { travelParts } from './listingTravel'
 import type { DirectoryResource, ZmanimData } from '@/types'
-import { parseTimeToMinutes } from './davening'
 import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
@@ -72,9 +71,10 @@ export function listingRowFacts(
     /** A field the row's group heading already says ("Orthodox
      *  (Ashkenazi) · 7" above seven rows): left off the row. */
     omitKey?: string | null
-    /** Tonight's candle lighting, in minutes since midnight, on a Friday or
-     *  erev Yom Tov (see candlesToday); null any other day. */
-    candlesAt?: number | null
+    /** The badge fields in the order the row says them (badgeOrderByShare):
+     *  a phone's line drops whole facts from its end, so the one most
+     *  places on the page share goes last. Unset: the admin's order. */
+    badgeOrder?: string[] | null
   } = {},
 ): RowFact[] {
   const facts: RowFact[] = []
@@ -102,12 +102,12 @@ export function listingRowFacts(
     // 11:59 PM is how "open till midnight" is stored; it isn't a time anyone
     // would say. Overnight hours give no closing label at all.
     const until = closing && closing.closeLabel !== '11:59 PM' ? shortTime(closing.closeLabel) : null
-    // On a Friday, a place that shuts before candle lighting says so: the
-    // afternoon's shopping has a deadline, and "Open until 4 PM" in green
-    // doesn't read as one.
-    const beforeCandles = until && opts.candlesAt != null && parseTimeToMinutes(closing!.closeLabel) < opts.candlesAt
+    // A Friday is no different: every place shuts before candles, so
+    // "Until 4 PM, before candles" in amber said what everyone knows, and
+    // made a normal Friday look like a warning (the user, Dec 11: "I don't
+    // like that we do 'before candles' on listing times"). Closes soon is
+    // the deadline that matters, on any day.
     if (closing?.closesSoon && until) facts.push({ text: `Closes soon · ${until}`, tone: 'caution' })
-    else if (beforeCandles) facts.push({ text: `Until ${until}, before candles`, tone: 'caution' })
     else facts.push({ text: until ? `Open until ${until}` : 'Open', tone: 'open' })
   } else if (now && hoursKeys.length > 0) {
     // When it opens next, which is what someone deciding where to go wants
@@ -136,7 +136,7 @@ export function listingRowFacts(
   const repeats = (field: CategoryField, label: string) =>
     !!items && field.key === itemsField?.countReplacesKey && saysTheSame(label, itemsField)
 
-  for (const f of rowBadgeFields(category)) {
+  for (const f of orderedBadgeFields(category, opts.badgeOrder)) {
     if (f.key === opts.omitKey) continue
     const present = f.type === 'boolean' ? !!item[f.key] : selectValues(item[f.key]).length > 0
     if (!present) continue
@@ -161,6 +161,34 @@ export function listingRowFacts(
   return facts
 }
 
+
+function orderedBadgeFields(category: CategoryConfig, order: string[] | null | undefined): CategoryField[] {
+  const fields = rowBadgeFields(category)
+  if (!order?.length) return fields
+  const at = (f: CategoryField) => {
+    const i = order.indexOf(f.key)
+    return i === -1 ? order.length : i
+  }
+  return [...fields].sort((a, b) => at(a) - at(b))
+}
+
+/** The row's badge fields, the one that tells the page's places apart
+ *  least going last. A phone's facts line shows only whole facts and drops
+ *  them from its end, so on Food "Restaurant" (most places) goes before
+ *  "Parve" does. A field's share is how many of the places have its most
+ *  common value; a tie keeps the admin's order. */
+export function badgeOrderByShare(category: CategoryConfig, items: DirectoryResource[]): string[] {
+  const share = (f: CategoryField) => {
+    const counts = new Map<string, number>()
+    for (const item of items) {
+      const values = f.type === 'boolean' ? (item[f.key] ? ['yes'] : []) : selectValues(item[f.key])
+      for (const v of new Set(values)) counts.set(v, (counts.get(v) ?? 0) + 1)
+    }
+    return Math.max(0, ...counts.values())
+  }
+  const fields = rowBadgeFields(category).map((f, i) => ({ key: f.key, share: share(f), i }))
+  return fields.sort((a, b) => a.share - b.share || a.i - b.i).map((f) => f.key)
+}
 
 /** Whether a badge's value says what an items field already does: every
  *  word of "Kosher Items" is in "Kosher items available". */

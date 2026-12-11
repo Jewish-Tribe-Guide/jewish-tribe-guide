@@ -347,14 +347,13 @@ export function categoryAddButton(page: Page): Locator {
   return addButton(page)
 }
 
-/** Tell us: the floating pill on a phone, the header's button on a
- *  computer. Both are in the page on either; only one is visible. Named by
+/** Tell us: the header's button, on a phone and a computer. Named by
  *  test id as well as by name: the home's Tell us card (board D5 A, Dec 6)
  *  has a button of the same name, which isn't the site's own. */
 export function addButton(page: Page) {
   return page
     .getByRole('button', { name: 'Tell us', exact: true })
-    .and(page.locator('[data-testid="header-add"], [data-testid="tell-us-button"]'))
+    .and(page.getByTestId('header-add'))
     .filter({ visible: true })
 }
 

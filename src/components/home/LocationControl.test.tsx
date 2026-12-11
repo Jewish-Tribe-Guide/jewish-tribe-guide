@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useState } from 'react'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HeaderCollapseProvider, useCollapseHeader } from '@/lib/headerVisibility'
 import LocationControl, { type LocationControls } from './LocationControl'
+import { CommunityProvider } from '@/lib/communityContext'
+import { makeCommunity } from '@/test/providerFixtures'
 
 // Regression coverage for: typing an address that never resolves to a real
 // place (no autocomplete suggestion picked, or one Google couldn't geocode)
@@ -45,6 +48,16 @@ describe('LocationControl — the header pill', () => {
 
     expect(screen.getByRole('button', { name: 'Set location' })).toBeInTheDocument()
     expect(screen.queryByText('412')).not.toBeInTheDocument()
+  })
+
+  // The user, Dec 11: "we definitely had a blue theme before that feels
+  // gone". The pin was near-black on a phone that morning.
+  it('draws the pin blue, on a phone as on a computer', () => {
+    renderControl(controls({ address: '', coords: null }))
+    const pin = screen.getByRole('button', { name: 'Set location' }).querySelector('svg')!
+    const cls = pin.getAttribute('class')!.split(' ')
+    expect(cls).toContain('text-primary')
+    expect(cls.filter((c) => /^text-(slate|ink)/.test(c))).toEqual([])
   })
 
   it('shows the address once it has resolved coords', () => {
@@ -107,8 +120,142 @@ describe('LocationControl — collapsed (mobile map)', () => {
       document.dispatchEvent(new CustomEvent('jpc:toggle-location', { detail: {} }))
     })
 
-    await user.click(screen.getByPlaceholderText('Enter your address'))
+    await user.click(screen.getByRole('textbox', { name: 'Your address' }))
 
     expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
+  })
+})
+
+// The user, Dec 11: a phone's category page lost its "Distances from
+// central Philadelphia" line; the sheet behind the pin says it instead, in
+// its address box, as real text ("it should be real since that's the real
+// location"), selected on a tap so typing replaces it.
+function InCommunity({ start = '' }: { start?: string }) {
+  const [address, setAddress] = useState(start)
+  return (
+    <CommunityProvider community={makeCommunity({ region: 'Philadelphia' })} communities={[]}>
+      <HeaderCollapseProvider>
+        <LocationControl controls={controls({ address, onAddressChange: setAddress, coords: start ? { lat: 1, lng: 1 } : null })} />
+      </HeaderCollapseProvider>
+    </CommunityProvider>
+  )
+}
+
+describe('LocationControl — where distances are from', () => {
+  it('shows the community’s centre in the box as real text, selected on a tap', async () => {
+    const user = userEvent.setup()
+    render(<InCommunity />)
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const box = screen.getByRole('textbox', { name: 'Your address' }) as HTMLInputElement
+    expect(box).toHaveValue('Central Philadelphia')
+    await user.click(box)
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 'Central Philadelphia'.length])
+  })
+
+  it('typing replaces it, and deleting back to nothing leaves the box empty', async () => {
+    const user = userEvent.setup()
+    render(<InCommunity />)
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const box = screen.getByRole('textbox', { name: 'Your address' })
+    await user.click(box)
+    await user.keyboard('5')
+    expect(box).toHaveValue('5')
+    await user.keyboard('{Backspace}')
+    expect(box).toHaveValue('')
+    expect(box).toHaveAttribute('placeholder', 'Enter your address')
+  })
+
+  it('shows an address the visitor set, not the centre', async () => {
+    const user = userEvent.setup()
+    render(<InCommunity start="232 S 15th St" />)
+    await user.click(screen.getByRole('button', { name: '232 S 15th St' }))
+    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveValue('232 S 15th St')
+  })
+
+  it('outside a community (the admin’s preview) the box is empty and asks for an address', async () => {
+    const user = userEvent.setup()
+    renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const box = screen.getByRole('textbox', { name: 'Your address' })
+    expect(box).toHaveValue('')
+    expect(box).toHaveAttribute('placeholder', 'Enter your address')
+  })
+})
+
+// The user, Dec 11: tapping a listing to close the location box also
+// opened the listing. The tap that closes it must do nothing else.
+describe('LocationControl — the tap that closes it', () => {
+  it('on a computer, closes the box and does not reach what was under it', async () => {
+    const user = userEvent.setup()
+    const behind = vi.fn()
+    render(
+      <>
+        <button onClick={behind}>A listing</button>
+        <HeaderCollapseProvider>
+          <LocationControl controls={controls()} />
+        </HeaderCollapseProvider>
+      </>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'A listing' }))
+    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
+    expect(behind).not.toHaveBeenCalled()
+    // Only that one tap: the next one works.
+    await user.click(screen.getByRole('button', { name: 'A listing' }))
+    expect(behind).toHaveBeenCalledTimes(1)
+  })
+})
+
+// A sheet from the bottom was tried on a phone and taken back (the user,
+// Dec 11: "still janky… put it back to how it was before where it came
+// from up top"): a phone gets the box from the top, like a computer, and
+// its closing tap doesn't reach what's under it either.
+describe('LocationControl — on a phone, the box from the top', () => {
+  const desktopMatchMedia = window.matchMedia
+  afterEach(() => { window.matchMedia = desktopMatchMedia })
+  function asPhone() {
+    window.matchMedia = ((query: string) => ({
+      matches: true, media: query, onchange: null,
+      addListener: () => {}, removeListener: () => {},
+      addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+  }
+
+  it('opens the box with its question, not a sheet', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Your address' })).toBeInTheDocument()
+  })
+
+  it('spans the screen under the header, not hung from the pin', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    const { container } = renderControl(controls())
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    const box = screen.getByText('Where should distances be measured from?').parentElement!
+    expect(container.contains(box)).toBe(false)
+    expect(box.className.split(' ')).toEqual(expect.arrayContaining(['fixed', 'inset-x-3']))
+    expect(box.style.top).toMatch(/px$/)
+  })
+
+  it('the tap that closes it does not reach what was under it', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    const behind = vi.fn()
+    render(
+      <HeaderCollapseProvider>
+        <LocationControl controls={controls()} />
+        <button type="button" onClick={behind}>A listing</button>
+      </HeaderCollapseProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: 'A listing' }))
+    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
+    expect(behind).not.toHaveBeenCalled()
   })
 })

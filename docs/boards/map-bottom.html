@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Map tab: the list sheet and the floating tab bar</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:20px;width:1000px;color:#0f172a}
+h1{font-size:20px;margin:0}
+p.n{font-size:13px;color:#475569;margin:4px 0 16px;max-width:960px;line-height:1.45}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:12px;font-weight:800;color:#0f172a}
+.lab span{font-weight:600;color:#64748b}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+.ph{width:300px;height:649px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#fff;position:relative}
+.ph img{width:300px;display:block}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:930px;line-height:1.55;margin-top:24px}
+.check b{color:#0f172a}
+</style></head><body>
+<h1>Map tab: the list sheet and the floating tab bar</h1>
+<p class="n">The real Map (Dec 11, dev data) at iPhone size, restyled in the browser. Today the map stops above the tab bar, so the "144 places" sheet and the white strip behind the bar make one white slab of about 140px at the bottom. In both options the map runs to the bottom edge, behind the floating bar. Not drawn: the strip behind the clock (that needs the iPhone simulator), and the open sheet, which doesn't change.</p>
+<div class="row">
+  <div class="col"><div class="lab">Today</div>
+    <div class="ph"><img src="map-bottom/today.jpg" alt=""></div>
+    <div class="cap">The sheet sits right on the bar, and the white behind the bar continues it to the bottom.</div></div>
+  <div class="col"><div class="lab">a · The sheet floats too <span>recommended</span></div>
+    <div class="ph"><img src="map-bottom/a-card.jpg" alt=""></div>
+    <div class="cap">The same sheet, drawn as a rounded card the width of the bar, just above it, with map showing between them. It still drags up into the list, and a tapped place still shows in it. The smallest change.</div></div>
+  <div class="col"><div class="lab">b · A List button</div>
+    <div class="ph"><img src="map-bottom/b-pill.jpg" alt=""></div>
+    <div class="cap">No sheet until you ask: a "List · 144 places" button above the bar opens it. The most map, and the word says what it does. A tapped place would need the sheet to come up on its own.</div></div>
+</div>
+<div class="check"><b>Checked against the decisions.</b> The search box comes first: unchanged. Scrolling alone reaches an answer: in (a) a drag still brings up the list, as today. In (b) it takes a tap first. Answer, don't list: unchanged. Visible trust: unchanged. Contributing is cheap: unchanged. Honest with sparse data: the count is still shown. Admin-editable and multi-community: it's the shared Map screen, so it changes for every community. Pages for browsing and sheets for moments: both keep the list as a sheet. <b>Built, either option would also move</b> Google's logo and "Map data" line above the bar, since Google requires them to stay visible. Here they sit behind it. <b>Changes to earlier decisions:</b> (b) replaces the always-visible peek with a button.</div>
+</body></html>

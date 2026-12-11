@@ -189,6 +189,8 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // marker without moving a view the visitor already positioned themselves.
   // See ResourceMap's own frameToken prop doc for how it's consumed.
   const [frameToken, setFrameToken] = useState(0)
+  // The arrow with no location set: back to the community's centre.
+  const [homeToken, setHomeToken] = useState(0)
   const { desktopSelected, setDesktopSelected, editor, setEditor, editorRef, onPlaceEditor } = useDesktopSelection({
     isMobile,
     standalone,
@@ -1046,6 +1048,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
                 searchActive={searchActive}
                 selectedId={selectedPointId}
                 frameToken={frameToken}
+                homeToken={homeToken}
                 obscuredBottomPx={isMobile ? sheetHeightPx : 0}
                 obscuredTopPx={isMobile ? topOverlayHeight : 0}
                 zoomRadiusMiles={mapZoomRadiusMiles}
@@ -1101,7 +1104,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
                 />
               )}
 
-              {ui.map.liveTracking && <MobileRecenterButton activeLocation={activeLocation} follow={follow} setFollow={setFollow} locationButtonRef={locationButtonRef} />}
+              {ui.map.liveTracking && <MobileRecenterButton activeLocation={activeLocation} follow={follow} setFollow={setFollow} onGoHome={() => setHomeToken((t) => t + 1)} />}
               {isMobile && eruvButton && (
                 // Above the live-location button, where it's there.
                 <div className={`absolute right-3 z-10 desktop:hidden ${ui.map.liveTracking ? 'bottom-[8.5rem]' : 'bottom-[4.75rem]'}`}>{eruvButton}</div>

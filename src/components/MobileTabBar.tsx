@@ -64,13 +64,34 @@ type Props = {
 // Fixed bottom tab bar, mobile only — the phone-width equivalent of the
 // desktop SiteHeader/SiteFooter chrome. Always visible (even over wizard
 // overlays) so the visitor never loses their way back to the other tabs.
-// The admin bar's grey, weight and solid white (BarNew15, Nov 1): the old
-// light, see-through one went unnoticed.
+// It floats (board phone-layout, take 1; the user, Dec 11: "we want to do
+// footer"): rounded, 14px in from the edges, over the page, which runs
+// behind it, with a shadow; the tabs' icons 28px, the current one in a
+// tinted pill with its word. Its size and place are --tab-bar-gap/--tab-bar-top in
+// globals.css. The admin's bar (AdminFrame) is drawn from TAB_BAR_CLASS
+// and TAB_PILL_CLASS too.
 //
 // The bar is admin-configurable (labels, order, and which destinations are on
 // it — see the Mobile tab in /admin). Its three original entries survive as
 // the built-in targets below; anything else is a card id and opens that
 // category/form exactly as tapping its home-screen tile would.
+/** The floating bar's own box, for the site's and the admin's. Its shadow
+ *  is short and faint, with the chips' hairline (board bar-shadow, Dec 11:
+ *  "I still want it to look floating"): the old 30px one turned the Map's
+ *  white strip grey beneath the bar, so the colour flipped between tabs. */
+export const TAB_BAR_CLASS =
+  'fixed inset-x-3.5 bottom-[var(--tab-bar-gap)] flex h-[62px] rounded-[31px] px-1.5 bg-white/[0.86] backdrop-blur-[18px] backdrop-saturate-[1.6] shadow-[0_2px_8px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.08)]'
+
+/** The pill a tab's icon and word sit in together, tinted on the current
+ *  tab, as WhatsApp's bar does (the user, Dec 11: "Yes, build it"). It was
+ *  behind the icon alone, the word hanging below it. As wide as its tab, so
+ *  every tab's pill is one size whatever its word. WhatsApp's proportions
+ *  too (the user, Dec 11: "Footer looks like it got really big"): 24px
+ *  icons, 11px words, in a 62px bar (were 28px, 13px bold, 72px). */
+export function tabPillClass(active: boolean): string {
+  return `flex w-full min-w-0 flex-col items-center rounded-[25px] pb-1 pt-1.5 ${active ? 'bg-blue-100' : ''}`
+}
+
 export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconForTarget }: Props) {
   // With a Browse tab, the grid is Browse's, and the home tab is a house.
   const categories = useCategoriesIfAny()
@@ -99,7 +120,7 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
   const ownTab = mode === 'find' && tabs.some((t) => t.target === activeCardId)
   return (
     <nav
-      className="desktop:hidden fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
+      className={`desktop:hidden z-40 ${TAB_BAR_CLASS}`}
       aria-label="Primary"
     >
       {tabs.map((tab) => {
@@ -128,34 +149,38 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
             type="button"
             onClick={() => onSelect(tab)}
             aria-current={active ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-2 cursor-pointer ${
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center px-0.5 cursor-pointer ${
               active ? 'text-primary' : 'text-slate-600'
             }`}
           >
-            {Icon && tab.target === 'you' ? (
-              <span className="relative">
+            <span className={tabPillClass(active)}>
+              <span className="flex h-6 items-center justify-center">
+              {Icon && tab.target === 'you' ? (
+                <span className="relative">
+                  <Icon className="h-6 w-6" />
+                  {youDot && <YouDot className="-right-1 -top-0.5" />}
+                </span>
+              ) : Icon ? (
                 <Icon className="h-6 w-6" />
-                {youDot && <YouDot className="-right-1 -top-0.5" />}
+              ) : hasLineIcon ? (
+                <CategoryGlyph categoryId={tab.target} icon={emoji ?? ''} className="h-6 w-6" />
+              ) : (
+                // Sized and centered to occupy the same 28px box the SVGs do, so
+                // a mixed bar keeps one baseline. Dimmed to match when inactive,
+                // since an emoji carries its own color and would otherwise read
+                // as permanently selected.
+                <span
+                  className={`flex h-6 w-6 items-center justify-center text-[1.125rem] leading-none ${
+                    active ? '' : 'opacity-45 grayscale'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {emoji ?? '•'}
+                </span>
+              )}
               </span>
-            ) : Icon ? (
-              <Icon className="h-6 w-6" />
-            ) : hasLineIcon ? (
-              <CategoryGlyph categoryId={tab.target} icon={emoji ?? ''} className="h-6 w-6" />
-            ) : (
-              // Sized and centered to occupy the same 24px box the SVGs do, so
-              // a mixed bar keeps one baseline. Dimmed to match when inactive,
-              // since an emoji carries its own color and would otherwise read
-              // as permanently selected.
-              <span
-                className={`flex h-6 w-6 items-center justify-center text-[1.1875rem] leading-none ${
-                  active ? '' : 'opacity-45 grayscale'
-                }`}
-                aria-hidden="true"
-              >
-                {emoji ?? '•'}
-              </span>
-            )}
-            <span className={`text-xs ${active ? 'font-bold' : 'font-semibold'}`}>{tab.label}</span>
+              <span className="max-w-full truncate px-1 text-[0.6875rem] font-semibold leading-[14px]">{tab.label}</span>
+            </span>
           </button>
         )
       })}

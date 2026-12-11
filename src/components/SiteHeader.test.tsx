@@ -182,7 +182,9 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
     expect(screen.getByRole('banner')).not.toHaveClass('desktop:bg-transparent')
   })
 
-  it('leaves mobile\'s own classes untouched in every state', () => {
+  // A phone's header is the page's own colour with no line, at the top
+  // and once scrolled.
+  it('is the page\'s grey at the top on a phone, overlay or not', () => {
     setScrollY(0)
     renderWithProviders(
       <HeaderCollapseProvider>
@@ -191,11 +193,47 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
       </HeaderCollapseProvider>,
     )
 
-    expect(screen.getByRole('banner')).toHaveClass('bg-white/90')
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveClass('bg-surface')
+    expect(banner).not.toHaveClass('bg-white/90')
+    expect(banner.className).not.toMatch(/(^|\s)shadow-\[/)
+  })
+
+  // The user, Dec 11: "that little color change … I think we can lose
+  // that". It frosted white with a hairline on the first pixel of scroll.
+  it('stays the page\'s white with no line once scrolled on a phone', () => {
+    setScrollY(400)
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>,
+    )
+
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveClass('bg-surface')
+    expect(banner.className).not.toMatch(/(^|\s)(bg-white\/90|backdrop-blur-\[|shadow-\[)/)
+    expect(banner).toHaveClass('desktop:bg-white')
   })
 })
 
 describe('SiteHeader — mobile', () => {
+  // The user, Dec 11: the name looked too small between the 44px logo and
+  // the two 44px buttons. 20 bold, drawn at 20 from the server on.
+  it('draws the site’s name bold, at 20px from the first paint', () => {
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <ForcedViewport isMobile>
+          <SiteHeader onGoHome={vi.fn()} location={location()} />
+        </ForcedViewport>
+      </HeaderCollapseProvider>,
+      { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Philly Jewish Guide' } } },
+    )
+    const name = screen.getAllByText('Philly Jewish Guide').find((e) => e.style.getPropertyValue('--title-size'))!
+    expect(name.style.getPropertyValue('--title-size')).toBe('20px')
+    expect(name).toHaveClass('font-bold')
+    expect(name).not.toHaveClass('font-semibold')
+  })
+
   // On mobile this block only ever renders on the home screen itself — every
   // other screen swaps it for the back button (showScreenHeader) or the
   // header collapses entirely (the map) — so a link back to the page you're
@@ -220,12 +258,10 @@ describe('SiteHeader — mobile', () => {
     expect(onGoHome).not.toHaveBeenCalled()
   })
 
-  // Regression coverage for the `compact` prop LocationControl used to take
-  // (SiteHeader passed `compact={showScreenHeader}`, collapsing the "Set
-  // location" text to just the pin icon on every non-home mobile screen).
-  // That's gone now — the prompt should show in full wherever the pill
-  // renders, on mobile, until a location is actually set.
-  it('still shows the "Set location" prompt in full on a category screen, not just the icon', () => {
+  // A phone's Set location is the pin alone in a 44pt circle, on every
+  // screen (board phone-layout-7: the user dropped its words in take 3),
+  // still named for a screen reader; a computer keeps its words.
+  it('is a pin-only circle named Set location on a phone, its words on a computer only', () => {
     function DirectoryScreenStandIn() {
       useSetScreenHeader(true, 'Grocery', vi.fn())
       return null
@@ -242,7 +278,9 @@ describe('SiteHeader — mobile', () => {
       </HeaderCollapseProvider>,
     )
 
-    expect(screen.getByText('Set location')).not.toHaveClass('hidden')
+    const pin = screen.getByRole('button', { name: 'Set location' })
+    expect(pin).toHaveClass('h-11', 'w-11', 'rounded-full')
+    expect(screen.getByText('Set location')).toHaveClass('hidden', 'desktop:block')
   })
 })
 
@@ -371,9 +409,9 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       const add = screen.getByTestId('header-add')
       expect(add).toHaveTextContent('Tell us')
       expect(add).not.toHaveTextContent('Add')
-      // A computer's button only: a phone has its floating Tell us.
-      expect(add.className).toMatch(/\bhidden\b/)
-      expect(add.className).toMatch(/desktop:inline-flex/)
+      // On a phone too, as a 44pt circle with the bubble (phone-layout-7).
+      expect(add.className).not.toMatch(/(^|\s)hidden(\s|$)/)
+      expect(add.className).toMatch(/(^|\s)h-11 w-11(\s|$)/)
       // Solid blue, like a phone's + (Dec 5), not outlined in white.
       expect(add.className).toMatch(/\bbg-primary\b/)
       expect(add.className).toMatch(/\btext-white\b/)
@@ -382,6 +420,22 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
     } finally {
       document.removeEventListener(OPEN_ADD, opened)
     }
+  })
+
+  // The user, Dec 11: "let's swap tell us and location". Tell us is the
+  // outside button, the location pin just inside it.
+  it('sits on the outside, the location pin just inside it', () => {
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>,
+    )
+    const add = screen.getByTestId('header-add')
+    const pin = screen.getByRole('button', { name: 'Set location' })
+    expect(pin.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const row = add.closest('div.ml-auto')!
+    const buttons = [...row.querySelectorAll('button, a')].filter((b) => !b.closest('[role="dialog"]'))
+    expect(buttons.at(-1)).toBe(add)
   })
 
   it('is not there when the community takes no additions', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from './categories'
-import { candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, listingRowNotes, rowItems } from './listingRow'
+import { badgeOrderByShare, candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, listingRowNotes, rowItems } from './listingRow'
 import type { ZmanimData } from '@/types'
 import { placeTime } from '@/test/placeTime'
 
@@ -59,17 +59,13 @@ describe('listingRowFacts', () => {
     expect(soon).toEqual([{ text: 'Closes soon · 2:45 PM', tone: 'caution' }])
   })
 
-  it('says a place shuts before candles on a Friday, in the caution colour', () => {
+  // The user, Dec 11: no "before candles" on a Friday; every place shuts
+  // before them, and amber made a normal Friday look like a warning.
+  it('says a Friday closing time as any day’s, in green', () => {
     const category = makeCategory({ detailFields: [hours] })
-    const candles = 18 * 60 + 10
-    const at = (close: string) => listingRowFacts(makeListing({ hours: openFriday('09:00', close) }), category, FRIDAY_2PM, { candlesAt: candles })
-    expect(at('16:00')).toEqual([{ text: 'Until 4 PM, before candles', tone: 'caution' }])
-    // After candles: an ordinary afternoon.
-    expect(at('22:00')).toEqual([{ text: 'Open until 10 PM', tone: 'open' }])
-    // Within the hour, closing soon says more.
+    const at = (close: string) => listingRowFacts(makeListing({ hours: openFriday('09:00', close) }), category, FRIDAY_2PM)
+    expect(at('16:00')).toEqual([{ text: 'Open until 4 PM', tone: 'open' }])
     expect(texts(at('14:45'))).toEqual(['Closes soon · 2:45 PM'])
-    // Any other day there's no candle time to go by.
-    expect(texts(listingRowFacts(makeListing({ hours: openFriday('09:00', '16:00') }), category, FRIDAY_2PM))).toEqual(['Open until 4 PM'])
   })
 
   it('says just "Open" for a place open till midnight, not "until 11:59 PM"', () => {
@@ -139,6 +135,13 @@ describe('listingRowFacts', () => {
     const category = makeCategory({ detailFields: [cert] })
     const item = makeListing({ cert: 'IKC', partial: true, partialNote: 'Only the bakery case' })
     expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([{ text: 'IKC', tone: 'plain' }])
+  })
+
+  it('says the badge fields in the order it is given, the admin’s when none is', () => {
+    const category = makeCategory({ detailFields: [type, cert] })
+    const item = makeListing({ type: 'meat', cert: 'IKC' })
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Meat', 'IKC'])
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM, { badgeOrder: ['cert', 'type'] }))).toEqual(['IKC', 'Meat'])
   })
 
   it('leaves out the field the row’s group heading already says', () => {
@@ -439,5 +442,26 @@ describe('listingRowFacts: an event (board N6)', () => {
     const texts = listingRowFacts(makeListing({ when: { date: '2026-12-09' } }), cat, null).map((f) => f.text)
     expect(texts).not.toContain('')
     expect(texts.some((t) => /PM|AM|Synagogue/.test(t))).toBe(false)
+  })
+})
+
+describe('badgeOrderByShare', () => {
+  // A phone's facts line drops whole facts from its end (Dec 8), so the
+  // field most of the page's places share goes last: on Food, the type of
+  // place every restaurant has, not Meat/Dairy/Parve.
+  it('puts the field most places share last', () => {
+    const category = makeCategory({ detailFields: [type, cert] })
+    const items = [
+      makeListing({ type: 'meat', cert: 'IKC' }),
+      makeListing({ type: 'parve', cert: 'IKC' }),
+      makeListing({ type: 'meat', cert: 'IKC' }),
+    ]
+    expect(badgeOrderByShare(category, items)).toEqual(['type', 'cert'])
+  })
+
+  it('keeps the admin’s order on a tie, and counts a yes/no field’s yeses', () => {
+    const category = makeCategory({ detailFields: [type, cert, kosher] })
+    const items = [makeListing({ type: 'meat', cert: 'IKC', kosher: true }), makeListing({ type: 'parve', cert: 'OU' })]
+    expect(badgeOrderByShare(category, items)).toEqual(['type', 'cert', 'kosher'])
   })
 })

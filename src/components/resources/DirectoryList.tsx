@@ -11,6 +11,10 @@ import type { createHighlight } from './CategoryMap'
 import type { useRowScroller } from './useRowScroller'
 import type { useListingCards } from './useListingCards'
 
+/** The flat list's frame: edge to edge on a phone, a box on a computer. */
+export const FLAT_LIST_CLASS =
+  'overflow-hidden bg-white bleed-x border-b border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border'
+
 type CardProps = ComponentProps<typeof GenericListingCard>
 
 // A category page's list of places, a section per group (moved out of
@@ -32,12 +36,12 @@ export default function DirectoryList({
   category,
   rowPlaces,
   omitKey,
+  badgeOrder,
   flagUnconfirmed,
   upvotes,
   byPopular,
   liveCount,
   rowLook,
-  candlesAt,
   reopenItemId,
   foundOn,
   onRowExpanded,
@@ -61,12 +65,12 @@ export default function DirectoryList({
   category: CategoryConfig
   rowPlaces: Map<string, string | null>
   omitKey: string | null
+  badgeOrder: string[]
   flagUnconfirmed: boolean
   upvotes: boolean
   byPopular: boolean
   liveCount: (item: DirectoryResource) => number
   rowLook: CardProps['look']
-  candlesAt: CardProps['candlesAt']
   reopenItemId: string | null | undefined
   foundOn: (item: DirectoryResource) => CardProps['found']
   onRowExpanded: (item: DirectoryResource, expanded: boolean) => void
@@ -100,9 +104,11 @@ export default function DirectoryList({
           <div key={section.key}>
           {section.above}
           <div id={section.rowsId} hidden={section.hidden} className={closed ? 'pt-2 pb-2' : undefined}>
-        {/* The flat list is one white box with a line under each row; the
-            last row's line tucks under the box's own border (-mb-px). */}
-        <div className={flat ? 'overflow-hidden rounded-xl border border-slate-200 bg-white' : undefined} data-testid={flat ? 'flat-list' : undefined}>
+        {/* The flat list: on a phone, rows edge to edge on the white page
+            with a line under each and none above the first, as WhatsApp's
+            chats (board flat-lists; the user, Dec 11); on a computer, one white box. The last row's line
+            tucks under the box's own border (-mb-px). */}
+        <div className={flat ? FLAT_LIST_CLASS : undefined} data-testid={flat ? 'flat-list' : undefined}>
         <div
           className={
             flat
@@ -136,10 +142,10 @@ export default function DirectoryList({
               showCategoryLabel={false}
               place={rowPlaces.get(item.id) ?? null}
               omitKey={omitKey}
+              badgeOrder={badgeOrder}
               flagUnconfirmed={flagUnconfirmed}
               likes={upvotes && byPopular ? liveCount(item) : undefined}
               look={rowLook}
-              candlesAt={candlesAt}
               upvotes={upvotes}
               count={liveCount(item)}
               defaultExpanded={item.id === reopenItemId}

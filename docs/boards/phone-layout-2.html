@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Phone layout, take 2</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#eef2f7;margin:0;padding:20px;width:1340px;color:#0f172a}
+h1{font-size:20px;margin:0} h2{font-size:16px;margin:28px 0 2px}
+p.n{font-size:13px;color:#475569;margin:0 0 12px;max-width:1000px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+.ph{width:300px;height:650px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#f1f5f9;position:relative}
+.scr{width:390px;height:844px;transform:scale(.7564);transform-origin:0 0;position:relative;overflow:hidden;background:#f1f5f9}
+.shot{position:absolute;left:0;width:390px}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font:600 16px -apple-system,system-ui;z-index:9}
+.sbw{position:absolute;top:0;left:0;right:0;height:47px;background:#fff}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px;z-index:10}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;background:#0f172a;border-radius:3px;z-index:10}
+.hd{position:absolute;left:0;right:0;top:0;z-index:8;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #e2e8f0}
+.in{display:flex;align-items:center;gap:8px;padding:0 14px;height:60px;margin-top:47px}
+.in b{font-size:20px;font-weight:700;letter-spacing:-.02em;flex:1;white-space:nowrap}
+.logo{display:block;flex:none;width:40px;height:40px;background:url(phone-layout/today-top.png) -18px -11px/433px auto no-repeat}
+.back{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.loc{flex:none;display:flex;align-items:center;gap:5px;height:40px;box-sizing:border-box;padding:0 12px 0 10px;border:1px solid #cbd5e1;border-radius:20px;background:#fff;font-size:14px;font-weight:600;color:#1e293b;white-space:nowrap;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.fb{position:absolute;left:14px;right:14px;bottom:26px;height:72px;border-radius:36px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(15,23,42,.18),0 0 0 1px rgba(15,23,42,.06);display:flex;z-index:8}
+.fb a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#475569}
+.fb a.on{color:#1d4ed8} .fb a.on span.pill{background:#dbeafe}
+.fb span.pill{display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:16px}
+.fb svg{width:28px;height:28px}
+.tell{position:absolute;right:16px;bottom:114px;height:56px;padding:0 22px 0 18px;border-radius:28px;background:#1d4ed8;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 16px rgba(29,78,216,.35);z-index:8}
+.tell svg{width:24px;height:24px}
+.close{display:flex;gap:28px}
+.close .hdc{width:390px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;position:relative}
+.close .in{margin-top:0}
+.guide{position:absolute;left:0;right:0;border-top:1px dashed #f43f5e;pointer-events:none}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:1000px;line-height:1.55}
+</style></head><body>
+<h1>Phone layout, take 2: the name stays on one line, Set location matches the button on the left</h1>
+<p class="n">After the first board (Dec 11): the name stays beside the logo. Set location is now the same height as the logo on the home page and as the back button on every other page: all 40px (the logo and back button were 36px, Set location 30px). The header grows only enough to fit them, to 60px (was 57), and stays the same as you scroll. The floating bar and bigger tabs are as before. Drawn Dec 11, nothing built.</p>
+<div class="row"><div class="col"><div class="lab">Today · home</div><div class="ph"><div class="scr"><div style="position:absolute;top:47px;left:0;width:390px;height:713px;background:url(phone-layout/today-top.png) 0 0/390px auto"></div><div style="position:absolute;bottom:0;left:0;width:390px;height:84px;background:#fff"><div style="height:58px;background:url(phone-layout/today-top.png) 0 -786px/390px auto"></div></div><div class="sbw"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">Logo 36px tall, Set location 30px: the button looks smaller than the logo.</div></div><div class="col"><div class="lab">New · home</div><div class="ph"><div class="scr"><img class="shot" style="top:50px" src="phone-layout/bare-top.png"><div class="hd"><div class="in"><i class="logo"></i><b>Philly Jewish Guide</b><span class="loc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Set location</span></div></div><div class="tell"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Tell us</div><div class="fb">
+  <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+</div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">Logo and Set location both 40px, lined up top and bottom. The name stays beside the logo, at today’s size. Set location’s words are a touch smaller (14px) so it all fits on one line.</div></div><div class="col"><div class="lab">Today · a category page</div><div class="ph"><div class="scr"><div style="position:absolute;top:47px;left:0;width:390px;height:713px;background:url(phone-layout/today-grocery-full.png) 0 0/390px auto"></div><div style="position:absolute;bottom:0;left:0;width:390px;height:84px;background:#fff"><div style="height:58px;background:url(phone-layout/today-grocery-full.png) 0 -786px/390px auto"></div></div><div class="sbw"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">The back button 36px, Set location 30px.</div></div><div class="col"><div class="lab">New · a category page</div><div class="ph"><div class="scr"><img class="shot" style="top:50px" src="phone-layout/bare-grocery.png"><div class="hd"><div class="in"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></span><b>Grocery</b><span class="loc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Set location</span></div></div><div class="tell"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Tell us</div><div class="fb">
+  <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+</div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">The back button and Set location both 40px. Every page with a back button gets the same.</div></div></div>
+<h2>Close up, at real size</h2>
+<p class="n">The dashed lines mark the top and bottom of the logo or back button; Set location fills the same height.</p>
+<div class="close">
+<div class="hdc"><div class="in"><i class="logo"></i><b>Philly Jewish Guide</b><span class="loc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Set location</span></div><div class="guide" style="top:10px"></div><div class="guide" style="top:50px"></div></div>
+<div class="hdc"><div class="in"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></span><b>Grocery</b><span class="loc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Set location</span></div><div class="guide" style="top:10px"></div><div class="guide" style="top:50px"></div></div>
+<div class="hdc"><div class="in"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></span><b>Grocery</b><span class="loc" style="font-weight:700"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" fill="#fff"/></svg>Bala</span></div><div class="guide" style="top:10px"></div><div class="guide" style="top:50px"></div></div>
+</div>
+<p class="n" style="margin-top:8px">Right: once a location is set, the place shows in the same button, as today.</p>
+<h2>Against the decisions</h2>
+<div class="check"><b>Search box first:</b> unchanged; the header is 3px taller, so it moves down 3px. · <b>Same everywhere:</b> one header and one bar on every screen and community. · <b>No emoji as icons:</b> line glyphs only. · <b>Changes from the first board:</b> no name on its own line and no shrinking on scroll; Set location keeps its words everywhere. · <b>Filling the screen:</b> drawn as the installed app; in Safari its own bars stay.</div>
+</body></html>
