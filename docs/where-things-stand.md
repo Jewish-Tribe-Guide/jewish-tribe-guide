@@ -1453,8 +1453,17 @@ old number can still be looked up. When an item is done, move it to
   header), and the name stays on the left beside the logo, not centred
   (Claude: a centred title has about 154pt beside the buttons, just the
   name's width, and WhatsApp puts a picture and name on the left too).
-  Still open: the logo, bare (take 7) or in a circle (take 5); bare needs
-  a see-through upload. Not built until the user OKs the build.
+  BUILT Dec 11 (the user: "Build it, bare bell"): take 7 on every phone
+  screen. The header takes the white from around the uploaded logo itself
+  (`/icons/header/<community>`, `cutOutWhite`), so no new upload is
+  needed; the app icons keep the uploaded file. Tell us is a blue circle
+  in the header; the floating one stays only over an open listing's
+  sheet. A computer's header is unchanged. Then, the same day (the user:
+  "header stay put and we want to do footer"): the phone header no longer
+  hides scrolling down, and the bottom tabs float as take 1 draws them
+  (rounded, 14px in, the current tab's icon in a blue pill; sized by
+  `--tab-bar-top` in globals.css), the admin's phone tabs too. Drawn
+  only, not built: a community switcher, centred titles on inner screens.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height

@@ -42,7 +42,7 @@ export default function RowLookSwitch({ look, onChange }: { look: RowLook; onCha
       role="group"
       aria-label="Row look, preview only"
       title="Preview only: the live site shows the list"
-      className="fixed left-4 bottom-[calc(3.75rem+env(safe-area-inset-bottom)+1.5rem)] desktop:bottom-7 z-40 flex items-center gap-0.5 rounded-full bg-slate-800/90 p-1 shadow-lg"
+      className="fixed left-4 bottom-[calc(var(--tab-bar-top)+1.5rem)] desktop:bottom-7 z-40 flex items-center gap-0.5 rounded-full bg-slate-800/90 p-1 shadow-lg"
     >
       {option('cards', 'Cards')}
       {option('list', 'List')}

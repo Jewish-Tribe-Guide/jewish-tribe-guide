@@ -13,7 +13,7 @@ import { MessageIcon, StarOfDavid } from '@/components/icons'
 import { requestTellUs } from '@/lib/addHere'
 import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useActiveCommunity, useContributions } from '@/lib/communityContext'
-import { type ScreenHeaderState, useHeaderCollapsed, useHeaderOverlaid, useScreenHeader, useScrollShowHide, useScrolledPastTop } from '@/lib/headerVisibility'
+import { type ScreenHeaderState, useHeaderCollapsed, useHeaderOverlaid, useScreenHeader, useScrolledPastTop } from '@/lib/headerVisibility'
 import { useCategoriesIfAny } from '@/lib/contentContext'
 import { screenHeaderFromPath } from '@/lib/screenHeaderFromPath'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
@@ -76,14 +76,10 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // A tab's own page (no Back): its name where the site's would be, beside
   // the logo, on a phone. A computer keeps the site's name.
 
-  // Hides the header while scrolling down — more room for what you're
-  // reading — and brings it back the moment you scroll up, even slightly,
-  // the same pattern most mobile browsers use for their own address bar.
-  // Desktop keeps the header pinned; scrolling behaves differently there and
-  // there's no cramped-screen problem to solve. See useScrollShowHide's own
-  // doc for the scroll-anchor mechanism this shares with the category
-  // directory's sticky filter bar (GenericDirectory.tsx).
-  const scrollHideVisible = useScrollShowHide(isMobile)
+  // A phone's header stays put while you scroll, as WhatsApp's and
+  // iMessage's do (the user, Dec 11: "header stay put"). It used to slide
+  // away scrolling down; with Tell us in it, that took the site's main
+  // action off the screen while reading a list.
 
   // `collapsed` (a whole screen, like the mobile map, saying "get out of the
   // way for as long as I'm mounted") is `invisible h-0`, not `hidden`
@@ -120,13 +116,11 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // screenshots, Dec 11). A computer's is solid white with its border.
   const className = collapsed
     ? 'invisible h-0 overflow-visible'
-    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-transform transition-colors duration-300 ${
+    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
         scrolledPastTop
           ? 'bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] shadow-[0_0.5px_0_rgba(15,23,42,0.18)]'
           : 'bg-surface'
       } desktop:shadow-none desktop:backdrop-blur-none desktop:backdrop-saturate-100 desktop:border-b ${
-        scrollHideVisible ? 'translate-y-0' : '-translate-y-full'
-      } ${
         transparent
           ? 'desktop:bg-transparent desktop:border-transparent'
           : 'desktop:bg-white desktop:border-slate-200/80'

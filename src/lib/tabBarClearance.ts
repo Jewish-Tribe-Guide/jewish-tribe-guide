@@ -10,4 +10,7 @@
 // A plain module, not MobileTabBar's: that one is 'use client', and a
 // server component importing a string from it gets a client reference
 // instead of the string.
-export const TAB_BAR_CLEARANCE = 'pb-[calc(62px+env(safe-area-inset-bottom))]'
+//
+// Since Dec 11 the bar floats (--tab-bar-top in globals.css: its 72px and
+// the gap under it), and the page runs behind it; the 4px of air stays.
+export const TAB_BAR_CLEARANCE = 'pb-[calc(var(--tab-bar-top)+4px)]'

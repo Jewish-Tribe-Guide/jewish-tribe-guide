@@ -356,6 +356,10 @@ export function addButton(page: Page) {
     .getByRole('button', { name: 'Tell us', exact: true })
     .and(page.locator('[data-testid="header-add"], [data-testid="tell-us-button"]'))
     .filter({ visible: true })
+    // Over an open listing's sheet both are drawn, the header's under the
+    // sheet; the floating one comes after it in the page and is the one a
+    // finger reaches.
+    .last()
 }
 
 /** Tell us, then the box's Add a place yourself: on a category's page,

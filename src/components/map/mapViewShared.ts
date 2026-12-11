@@ -192,7 +192,7 @@ export function mapShellClass(fullscreen: boolean): string {
         // (see MapScreen.tsx) means the map's own painted area simply
         // never reaches those pixels, so there's nothing for the tab
         // bar's own z-index to have to win against.
-        'fixed inset-x-0 top-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-50 rounded-none ring-0 desktop:inset-0'
+        'fixed inset-x-0 top-0 bottom-[var(--tab-bar-top)] z-50 rounded-none ring-0 desktop:inset-0'
       // desktop:isolate: boxed mode (the admin's category-preview map,
       // the only caller that still renders non-fullscreen) has no
       // z-index of its own on this wrapper, so without a stacking context

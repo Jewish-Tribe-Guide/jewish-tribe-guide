@@ -1771,7 +1771,7 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
       </HeaderCollapseProvider>,
     )
 
-    const wrapper = container.querySelector('[class*="bottom-\\[calc(3\\.75rem"]') as HTMLElement | null
+    const wrapper = container.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]') as HTMLElement | null
     expect(wrapper).not.toBeNull()
     expect(wrapper!.className).toMatch(/\bfixed\b/)
     expect(wrapper!.className).toMatch(/\btop-0\b/)

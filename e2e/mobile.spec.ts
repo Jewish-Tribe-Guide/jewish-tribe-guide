@@ -176,59 +176,21 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     }).toPass({ timeout: 5_000 })
   })
 
-  // Scroll-direction header hiding. This exists because it silently broke:
-  // the scroll handler read its "previous Y" variable from inside a
-  // setState updater, and React only sometimes runs an updater eagerly —
-  // once anything else is queued it defers it to render, by which point the
-  // variable had already been reassigned to the CURRENT y. Comparing y to
-  // itself fails both direction checks in nextHeaderVisible, so it returned
-  // the existing state and the header froze wherever it was. A single slow
-  // scroll evaluated eagerly and looked fine, which is what made it so hard
-  // to pin down.
-  //
-  // nextHeaderVisible's own unit tests cover the maths and all passed
-  // throughout — the bug was entirely in the wiring, which is why this has
-  // to drive a real scroll.
-  test('the header hides scrolling down and comes back scrolling up', async ({ page, request }) => {
+  // The phone's header stays put while scrolling (the user, Dec 11:
+  // "header stay put"), as WhatsApp's and iMessage's do: Tell us is in it
+  // now. It used to slide away scrolling down. Drives a real scroll in
+  // small steps, a frame apart, the way a finger's arrive, on the biggest
+  // category so the page really scrolls.
+  test('the header stays put while scrolling', async ({ page, request }) => {
     const community = await defaultCommunity(page)
-    // The BIGGEST category, not just any populated one: the first populated
-    // category is routinely 4 entries whose page is shorter than the phone
-    // viewport, and a scroll test that scrolls zero pixels proves nothing.
     const { category } = await largestCategory(request, community)
-
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
-
     const header = page.locator('header').first()
     await expect(header).toBeVisible()
-
-    // Guard the premise, with a POLL rather than a one-shot read. Two jobs:
-    // if content ever shrinks to where this page no longer scrolls, every
-    // assertion below would still "pass" against a header that simply never
-    // had reason to move — and the listings are client-rendered, so a single
-    // read right after navigation measures the empty shell and gets 0.
-    // (Real height no longer means React has hydrated: the listings arrive
-    // with the HTML now. `ready()` after the goto is what waits for that.)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight))
       .toBeGreaterThan(1400)
-
-    // Scroll in SMALL steps, the way a finger or trackpad actually does —
-    // a browser fires a scroll event about once a frame, so real scrolling
-    // arrives as a stream of single-digit-pixel moves. This matters more
-    // than it looks: an earlier version of this test moved 1200px in one
-    // jump, which sailed past the threshold and passed against a header
-    // that was completely broken for every real gesture.
-    //
-    // scrollBy rather than mouse.wheel: this project emulates a touch
-    // device, where a wheel event doesn't scroll the page at all.
-    // One step PER FRAME, via rAF inside the page. This is load-bearing: the
-    // browser coalesces scroll events to one a frame, so firing eight
-    // scrollBy calls back to back produces a single event carrying their
-    // whole 48px sum — which clears the threshold and passes even against a
-    // header that is broken for every real gesture. Spacing them by a frame
-    // is what makes each one arrive as its own small-delta event, the way a
-    // finger's does.
     const drag = async (px: number, steps = 8) => {
       await page.evaluate(
         async ({ d, n }) => {
@@ -240,22 +202,15 @@ test.describe('mobile', { tag: '@mobile' }, () => {
         { d: px, n: steps },
       )
     }
-
-    // Get well down the page first, so scrolling back up lands mid-page
-    // rather than at the top — the header always shows at the top, so a test
-    // that drifts back to 0 would pass without proving anything.
     await page.evaluate(() => window.scrollTo(0, 2000))
-
     await drag(6)
-    await expect(header).toHaveClass(/-translate-y-full/)
-
-    // Up, but nowhere near the top — the case that regressed.
-    await drag(-6)
+    await drag(30)
+    // Past the 300ms a slide would have taken.
+    await page.waitForTimeout(400)
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1500)
     await expect(header).not.toHaveClass(/-translate-y-full/)
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
-
-    await drag(6)
-    await expect(header).toHaveClass(/-translate-y-full/)
+    expect((await header.boundingBox())!.y).toBe(0)
+    await expect(page.getByTestId('header-add')).toBeInViewport()
   })
 
   // The edit form's Hours editor laid out each day as a single non-wrapping

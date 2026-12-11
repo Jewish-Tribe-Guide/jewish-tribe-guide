@@ -283,8 +283,9 @@ export default function LocationControl({ controls }: Props) {
         aria-label={label}
         // A phone draws the pin alone in a 44pt white circle, as WhatsApp's
         // header buttons are (board phone-layout-7, Dec 11; the user dropped
-        // its words in take 3). A computer keeps the pill with its words.
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)] transition-all active:bg-slate-50 cursor-pointer desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
+        // its words in take 3). A computer keeps the pill with its words,
+        // under 44px tall, so tap-44 widens where a tap lands.
+        className="tap-44 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)] transition-all active:bg-slate-50 cursor-pointer desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
         {/* Filled once an address is set — on mobile the label text collapses
             away below (leaving just this icon), so the fill is the only

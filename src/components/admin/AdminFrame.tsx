@@ -8,6 +8,7 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { useSiteSettings } from '@/lib/contentContext'
 import { useTodoCount } from '@/lib/useTodo'
 import { AdminFullPane, AdminHead, AdminOwnHead } from './AdminUI'
+import { TAB_BAR_CLASS, tabPillClass } from '../MobileTabBar'
 
 // The console's frame (the admin redesign's step 1, boards 1, 2, 5, 10 and
 // 11): on a computer a sidebar with the four areas, then Settings and View
@@ -152,10 +153,10 @@ export default function AdminFrame({
   )
 
   return (
-    // --admin-tabs: how tall the phone's tabs are (58px, measured, over
-    // their bottom padding), so a bar pinned to the bottom of a screen (Save,
-    // a change's answers) sits just above them.
-    <div data-admin-frame className="flex-1 flex w-full min-w-0 [--admin-tabs:0px] max-md:[--admin-tabs:calc(58px_+_max(10px,env(safe-area-inset-bottom)))]">
+    // --admin-tabs: where the phone's floating tabs' top edge is
+    // (--tab-bar-top, globals.css), so a bar pinned to the bottom of a
+    // screen (Save, a change's answers) sits just above them.
+    <div data-admin-frame className="flex-1 flex w-full min-w-0 [--admin-tabs:0px] max-md:[--admin-tabs:var(--tab-bar-top)]">
       <nav
         aria-label="Admin"
         className="hidden md:flex w-60 shrink-0 flex-col gap-1 bg-white border-r border-slate-200 px-3 py-5 sticky top-0 h-dvh overflow-y-auto"
@@ -223,7 +224,9 @@ export default function AdminFrame({
 
       <nav
         aria-label="Admin areas"
-        className="md:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-white border-t border-slate-200 px-1 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
+        // The site's floating bar, the same shape (the user, Dec 11: the
+        // admin's footer too, if it isn't hard).
+        className={`md:hidden z-30 px-1 ${TAB_BAR_CLASS}`}
       >
         {main.map((a) => {
           const current = a.area === open?.area
@@ -234,10 +237,12 @@ export default function AdminFrame({
               onClick={tapped(a.area)}
               scroll={!current}
               aria-current={current ? 'page' : undefined}
-              className={`flex flex-col items-center gap-[3px] py-1.5 min-h-11 text-xs ${current ? 'text-primary font-bold' : 'text-slate-600 font-semibold'}`}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-[0.8125rem] font-bold ${current ? 'text-primary' : 'text-slate-600'}`}
             >
-              <Icon name={a.area} size={20} />
-              {a.area === 'todo' && count ? `${a.label} · ${count}` : a.label}
+              <span className={tabPillClass(current)}>
+                <Icon name={a.area} size={24} />
+              </span>
+              <span className="max-w-full truncate px-0.5">{a.area === 'todo' && count ? `${a.label} · ${count}` : a.label}</span>
             </Link>
           )
         })}

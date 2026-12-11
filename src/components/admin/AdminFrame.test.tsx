@@ -131,6 +131,22 @@ describe('AdminFrame', () => {
     expect(screen.getByRole('navigation', { name: 'Site' })).not.toHaveClass('md:flex')
   })
 
+  // Dec 11: the phone's tabs float like the site's (board phone-layout,
+  // take 1; the user: the admin's footer too, if it isn't hard), and a
+  // bar pinned above them (Save) sits on the floating bar's top.
+  it('floats its phone tabs like the site’s, the open one in a tinted pill', () => {
+    show('/philly/admin/places')
+    const bar = screen.getByRole('navigation', { name: 'Admin areas' })
+    for (const c of ['md:hidden', 'fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[72px]', 'rounded-[36px]']) {
+      expect(bar.className.split(' ')).toContain(c)
+    }
+    expect(bar.className).not.toContain('border-t')
+    const pill = (name: string) => within(bar).getByRole('link', { name }).firstElementChild as HTMLElement
+    expect(pill('Places').className).toContain('bg-blue-100')
+    expect(pill('Watches').className).not.toContain('bg-blue-100')
+    expect(document.querySelector('[data-admin-frame]')!.className).toContain('max-md:[--admin-tabs:var(--tab-bar-top)]')
+  })
+
   // A screen with its own way back (an opened category, a watch) heads
   // itself; the frame's heading steps aside so there aren't two (board 19c).
   it('steps its heading aside for a screen that heads itself', () => {

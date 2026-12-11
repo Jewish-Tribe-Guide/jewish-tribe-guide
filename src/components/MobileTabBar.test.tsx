@@ -17,18 +17,33 @@ afterEach(() => cleanup())
 /** The tab's icon, as the outline of its first shape. */
 const iconOf = (name: string) => screen.getByRole('button', { name }).querySelector('svg')?.firstElementChild?.outerHTML
 
-// Nov 1 (BarNew15): the bar went unnoticed, light grey, thin and see-through;
-// the admin's stood out. A class check, as jsdom has no colours to read.
+// Dec 11 (board phone-layout, take 1): the bar floats, rounded, 14px in
+// from the edges and lifted off the bottom, nearly solid white with a
+// shadow so it still stands out (BarNew15, Nov 1: the old light,
+// see-through one went unnoticed). The current tab's icon sits in a
+// tinted pill. A class check, as jsdom has no layout or colours.
 describe('the bar’s look', () => {
-  it('is solid white, its tabs dark enough to see, the current one bold', () => {
+  it('floats: rounded, in from the edges, off the bottom, with a shadow', () => {
     render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
-    expect(nav.className).toMatch(/(^| )bg-white( |$)/)
-    expect(nav.className).not.toContain('backdrop-blur')
+    for (const c of ['fixed', 'inset-x-3.5', 'bottom-[var(--tab-bar-gap)]', 'h-[72px]', 'rounded-[36px]', 'bg-white/[0.86]']) {
+      expect(nav.className.split(' ')).toContain(c)
+    }
+    expect(nav.className).toMatch(/(^| )shadow-\[0_10px_30px/)
+    expect(nav.className).not.toContain('inset-x-0')
+    expect(nav.className).not.toContain('border-t')
+  })
+
+  it('puts the current tab’s icon in a tinted pill, every label bold', () => {
+    render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
+    const pill = (name: string) => screen.getByRole('button', { name }).firstElementChild as HTMLElement
+    expect(pill('Browse').className).toContain('bg-blue-100')
+    expect(pill('Browse').className).toContain('rounded-2xl')
+    expect(pill('Map').className).not.toContain('bg-blue-100')
     const other = screen.getByRole('button', { name: 'Map' })
     expect(other.className).toContain('text-slate-600')
-    expect(other.querySelector('span')?.className).toContain('text-xs font-semibold')
-    expect(screen.getByRole('button', { name: 'Browse' }).querySelector('span')?.className).toContain('text-xs font-bold')
+    expect(other.lastElementChild?.className).toContain('text-[0.8125rem] font-bold')
+    expect(screen.getByRole('button', { name: 'Browse' }).className).toContain('text-primary')
   })
 })
 
@@ -93,7 +108,7 @@ describe('on a page reached from a tab', () => {
     { id: 'map', label: 'Map', target: 'map' },
     { id: 'you', label: 'You', target: 'you' },
   ]
-  const lit = () => screen.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'page').map((b) => b.querySelector('span:last-child')?.textContent)
+  const lit = () => screen.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'page').map((b) => b.lastElementChild?.textContent)
 
   it('keeps Home lit on a category opened from Home', () => {
     const { rerender } = render(<MobileTabBar mode="home" tabs={tabs} onSelect={vi.fn()} />)
