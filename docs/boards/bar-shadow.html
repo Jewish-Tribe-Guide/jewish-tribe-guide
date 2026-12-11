@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tab bar: a lighter shadow</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:20px;width:1000px;color:#0f172a}
+h1{font-size:20px;margin:0}
+p.n{font-size:13px;color:#475569;margin:4px 0 16px;max-width:960px;line-height:1.45}
+.row{display:flex;gap:20px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:232px}
+.lab{font-size:12px;font-weight:800}
+.lab span{font-weight:600;color:#64748b}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+.ph{width:220px;height:476px;border-radius:30px;overflow:hidden;border:6px solid #0f172a;background:#fff}
+.ph img{width:220px;display:block}
+.close{margin-top:22px}
+.close img{width:960px;display:block;border-radius:10px}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:930px;line-height:1.55;margin-top:22px}
+.check b{color:#0f172a}
+</style></head><body>
+<h1>Tab bar: a lighter shadow</h1>
+<p class="n">The real Home and Map (Dec 11, dev data) at iPhone size. The only change is the bar's shadow: today's spreads about 30px down, which turns the white strip on the Map grey and makes the bar look whiter than everything around it. The lighter one is a short, faint shadow plus the thin outline the chips have. It would apply on every tab.</p>
+<div class="row">
+  <div class="col"><div class="lab">Home · today</div><div class="ph"><img src="bar-shadow/home-today.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">Home · lighter <span>recommended</span></div><div class="ph"><img src="bar-shadow/home-light.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">Map · today</div><div class="ph"><img src="bar-shadow/map-today.jpg" alt=""></div></div>
+  <div class="col"><div class="lab">Map · lighter <span>recommended</span></div><div class="ph"><img src="bar-shadow/map-light.jpg" alt=""></div></div>
+</div>
+<div class="close"><div class="lab" style="margin-bottom:8px">Close up · today on the left, lighter on the right</div><img src="bar-shadow/closeup.jpg" alt=""></div>
+<div class="check"><b>Checked against the decisions.</b> Only the bar's shadow changes: search, lists, answers, trust lines and the sheet are untouched. It's the shared tab bar, so every community and every tab gets it. <b>Changes to earlier decisions:</b> none. The floating bar (board 3d88aa85, WhatsApp's size) stays floating, with its gap at the sides and rounded ends. Not drawn: the strip behind the clock, still waiting on the iPhone simulator.</div>
+</body></html>

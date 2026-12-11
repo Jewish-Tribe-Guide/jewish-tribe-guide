@@ -1526,7 +1526,14 @@ old number can still be looked up. When an item is done, move it to
   ~140px slab. (a, recommended) the map runs to the bottom and the peek
   floats as a rounded card above the bar; (b) no peek, a "List · 144
   places" button opens the sheet. Either way Google's logo and "Map data"
-  must move above the bar. DRAWN, not built.
+  must move above the bar. DRAWN, not built. The user didn't like either
+  ("the extra floating layer") and wants the bar to keep floating.
+- **Tab bar: a lighter shadow** (the user, Dec 11: the bar "flips" colour
+  from Home to Map). Measured: on Home the see-through bar comes out ~248
+  over a white page; on Map it's 255 and its 30px shadow turns the white
+  strip ~231. `docs/boards/bar-shadow.html`: keep today's Map, give the
+  bar a short faint shadow plus the chips' hairline, on every tab.
+  DRAWN, not built.
 - **Take 2: home's big title, the distance line, a listing's sections**
   (the user, Dec 11). `docs/boards/flat-lists-2.html`: home with the
   community's name large under the header at the top, going small into
