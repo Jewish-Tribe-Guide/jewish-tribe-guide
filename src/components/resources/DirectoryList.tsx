@@ -13,7 +13,7 @@ import type { useListingCards } from './useListingCards'
 
 /** The flat list's frame: edge to edge on a phone, a box on a computer. */
 export const FLAT_LIST_CLASS =
-  'overflow-hidden bg-white bleed-x border-y border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border'
+  'overflow-hidden bg-white bleed-x border-b border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border'
 
 type CardProps = ComponentProps<typeof GenericListingCard>
 
@@ -107,8 +107,8 @@ export default function DirectoryList({
           {section.above}
           <div id={section.rowsId} hidden={section.hidden} className={closed ? 'pt-2 pb-2' : undefined}>
         {/* The flat list: on a phone, rows edge to edge on the white page
-            with a line under each, as WhatsApp's chats (board flat-lists,
-            Dec 11); on a computer, one white box. The last row's line
+            with a line under each and none above the first, as WhatsApp's
+            chats (board flat-lists; the user, Dec 11); on a computer, one white box. The last row's line
             tucks under the box's own border (-mb-px). */}
         <div className={flat ? FLAT_LIST_CLASS : undefined} data-testid={flat ? 'flat-list' : undefined}>
         <div

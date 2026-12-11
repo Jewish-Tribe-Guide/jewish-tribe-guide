@@ -212,6 +212,21 @@ describe('SiteHeader — desktop overlay (transparent over the home hero)', () =
     expect(banner).not.toHaveClass('bg-surface')
     expect(banner.className).toMatch(/(^|\s)shadow-\[0_0\.5px_0/)
   })
+
+  // The user, Dec 11: "the shift in header color is delayed". It waited
+  // for 8px of scroll and then faded over 0.3s.
+  it('frosts on the first pixel of scroll, with no fade on a phone', () => {
+    setScrollY(1)
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveClass('bg-white/90')
+    expect(banner.className).not.toMatch(/(^|\s)(transition-colors|duration-300)(\s|$)/)
+    expect(banner).toHaveClass('desktop:transition-colors')
+  })
 })
 
 describe('SiteHeader — mobile', () => {

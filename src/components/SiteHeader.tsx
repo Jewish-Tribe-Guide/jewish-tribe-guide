@@ -62,7 +62,10 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // everywhere else. Neither hook does anything on mobile — see the
   // desktop-only classes below, and headerVisibility.tsx's own docs.
   const overlaid = useHeaderOverlaid()
-  const scrolledPastTop = useScrolledPastTop()
+  // A phone's header frosts the moment anything slides under it, as
+  // WhatsApp's does, with no fade (the user, Dec 11: "the shift in header
+  // color is delayed"; it waited 8px and faded over 0.3s).
+  const scrolledPastTop = useScrolledPastTop(0)
   const transparent = overlaid && !scrolledPastTop && !collapsed
 
   // On mobile, a drill-down screen — a category directory (GenericDirectory),
@@ -116,7 +119,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // screenshots, Dec 11). A computer's is solid white with its border.
   const className = collapsed
     ? 'invisible h-0 overflow-visible'
-    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
+    : `sticky top-0 z-40 pt-[env(safe-area-inset-top)] desktop:transition-colors desktop:duration-300 ${
         scrolledPastTop
           ? 'bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] shadow-[0_0.5px_0_rgba(15,23,42,0.18)]'
           : 'bg-surface'

@@ -1834,7 +1834,9 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
     expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
     expect(document.querySelector('img[src*="category-icon"]')).toBeNull()
     const list = screen.getByTestId('flat-list')
-    expect(list).toHaveClass('bleed-x', 'border-y')
+    expect(list).toHaveClass('bleed-x', 'border-b')
+    // No line above the first row, as WhatsApp's and iMessage's lists.
+    expect(list.className).not.toMatch(/(^| )border-(y|t)( |$)/)
     expect(list.className).not.toMatch(/(^| )rounded-xl( |$)/)
     // A computer keeps the box.
     expect(list).toHaveClass('desktop:mx-0', 'desktop:rounded-xl', 'desktop:border')
