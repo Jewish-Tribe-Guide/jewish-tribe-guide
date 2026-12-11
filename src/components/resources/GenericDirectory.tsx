@@ -18,7 +18,7 @@ import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
 import ListHeading, { ClosedGroupLine, GroupHeading } from './ListHeading'
 import { groupListings, parseGroupBy } from '@/lib/listGroups'
-import { candlesToday, isVouchedFor } from '@/lib/listingRow'
+import { badgeOrderByShare, candlesToday, isVouchedFor } from '@/lib/listingRow'
 import { useZmanim } from '@/lib/useZmanim'
 import MinyanimView from './MinyanimView'
 import { AddButton } from '@/components/AddButton'
@@ -483,6 +483,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // grouped, so there each row says it again.
   const groupedBy = grouping ? parseGroupBy(category.groupBy) : null
   const omitKey = groupedBy?.kind === 'field' ? groupedBy.key : null
+  // The row's facts, the one most places here share last (listingRow.ts).
+  const badgeOrder = useMemo(() => badgeOrderByShare(category, items), [category, items])
   // "Not confirmed by anyone yet" only where most of the list is vouched for
   // (see listingRowNote).
   const flagUnconfirmed = !!now && items.length > 0 && items.filter((i) => isVouchedFor(i, now)).length * 2 >= items.length
@@ -1037,6 +1039,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           category={category}
           rowPlaces={rowPlaces}
           omitKey={omitKey}
+          badgeOrder={badgeOrder}
           flagUnconfirmed={flagUnconfirmed}
           upvotes={upvotes}
           byPopular={byPopular}

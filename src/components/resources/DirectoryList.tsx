@@ -32,6 +32,7 @@ export default function DirectoryList({
   category,
   rowPlaces,
   omitKey,
+  badgeOrder,
   flagUnconfirmed,
   upvotes,
   byPopular,
@@ -61,6 +62,7 @@ export default function DirectoryList({
   category: CategoryConfig
   rowPlaces: Map<string, string | null>
   omitKey: string | null
+  badgeOrder: string[]
   flagUnconfirmed: boolean
   upvotes: boolean
   byPopular: boolean
@@ -136,6 +138,7 @@ export default function DirectoryList({
               showCategoryLabel={false}
               place={rowPlaces.get(item.id) ?? null}
               omitKey={omitKey}
+              badgeOrder={badgeOrder}
               flagUnconfirmed={flagUnconfirmed}
               likes={upvotes && byPopular ? liveCount(item) : undefined}
               look={rowLook}

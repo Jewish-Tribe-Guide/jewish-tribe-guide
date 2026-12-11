@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
@@ -120,6 +120,8 @@ type Props = {
   place?: string | null
   /** A field the row's group heading already says, left off the row. */
   omitKey?: string | null
+  /** The badge fields in the order the row says them (badgeOrderByShare). */
+  badgeOrder?: string[] | null
   /** Whether this category's rows say "Not confirmed by anyone yet" — see
    *  listingRowNote. */
   flagUnconfirmed?: boolean
@@ -155,6 +157,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   onExpandedChange,
   place,
   omitKey = null,
+  badgeOrder = null,
   flagUnconfirmed = false,
   likes,
   candlesAt = null,
@@ -221,7 +224,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // many items. See lib/listingRow.ts. No davening line on a shul's row
   // (the user, Oct 15): shuls list like everything else, and the times are
   // the Minyanim view's and the opened listing's.
-  const allFacts = listingRowFacts(item, category, now, { omitKey, candlesAt })
+  const allFacts = listingRowFacts(item, category, now, { omitKey, candlesAt, badgeOrder })
   const facts = allFacts.filter((f) => !f.ownLine)
   // A restaurant's dishes, on their own line; not beside what a search
   // matched here, which names the dish asked for.
@@ -417,17 +420,15 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             {pinned && <SavedBadge />}
           </span>
 
-          {/* Name, then the facts line, then where it is. One line each:
-              a long name or address truncates rather than making one row
-              twice as tall as the rest. */}
+          {/* Name, then the facts line, then where it is. Nothing is cut
+              off with "…" (the user, Dec 8): a name too long for the line
+              wraps, and drops the place beside it first (NameAndPlace); the
+              facts line shows only the facts that fit whole. */}
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-            <p className="min-w-0 flex-1 truncate font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
+            <p className="min-w-0 flex-1 font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
               {pageRow ? (
-                <>
-                  <bdi>{item.name}</bdi>
-                  {place && <span className="font-normal text-[0.84375rem] text-slate-500"> · {place}</span>}
-                </>
+                <NameAndPlace name={item.name} place={place} />
               ) : onNameClick ? (
                 // A span, not the whole <p>, carries the click/hover — the <p>
                 // is block-level and stretches to fill the row, which would
@@ -457,9 +458,13 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             </div>
             {hasStatus && <StatusRowLines itemId={item.id} />}
             {facts.length > 0 && (
-              <p className="truncate text-[0.84375rem] text-slate-600" data-testid="row-facts">
+              // One line, of whole facts: each fact is a nowrap piece of a
+              // wrapping line one line tall, so one that doesn't fit wraps
+              // out of sight, its dot with it, and everything after it too.
+              // listingRowFacts puts the facts that matter least last.
+              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.84375rem] text-slate-600" data-testid="row-facts">
                 {facts.map((fact, i) => (
-                  <span key={`${fact.text}:${i}`}>
+                  <span key={`${fact.text}:${i}`} className="whitespace-nowrap" data-row-fact>
                     {i > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
                     <span className={FACT_TONE[fact.tone]} title={fact.title}>
                       {fact.text}
@@ -704,3 +709,42 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
     </div>
   )
 })
+
+/** A category page's row name, "Goldie · Rittenhouse". The place shows
+ *  only beside the name on its first line; a name that leaves no room
+ *  for it wraps without it, never cut off. It starts hidden and is shown
+ *  once measured, so the row never grows a line and loses it again. */
+function NameAndPlace({ name, place }: { name: string; place: string | null | undefined }) {
+  const nameRef = useRef<HTMLElement>(null)
+  const placeRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const nameEl = nameRef.current
+    const placeEl = placeRef.current
+    if (!nameEl || !placeEl) return
+    const fit = () => {
+      placeEl.style.display = 'inline'
+      // Beside the name: the name kept to one line, and the place is on it.
+      const nameRects = nameEl.getClientRects()
+      const besideName = nameRects.length === 1
+        && placeEl.getBoundingClientRect().top < nameRects[0].bottom - 1
+      placeEl.style.display = besideName ? 'inline' : ''
+      placeEl.dataset.shown = besideName ? 'true' : 'false'
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(nameEl.parentElement!)
+    return () => observer.disconnect()
+  }, [name, place])
+  return (
+    // Inline, not flex: the name and its place read as one line of text
+    // (copied, or read out), the way they show.
+    <span>
+      <bdi ref={nameRef}>{name}</bdi>
+      {place && (
+        <span ref={placeRef} className="hidden whitespace-nowrap font-normal text-[0.84375rem] text-slate-500" data-testid="row-place">
+          &nbsp;· {place}
+        </span>
+      )}
+    </span>
+  )
+}

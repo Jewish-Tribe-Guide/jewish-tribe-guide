@@ -75,6 +75,10 @@ export function listingRowFacts(
     /** Tonight's candle lighting, in minutes since midnight, on a Friday or
      *  erev Yom Tov (see candlesToday); null any other day. */
     candlesAt?: number | null
+    /** The badge fields in the order the row says them (badgeOrderByShare):
+     *  a phone's line drops whole facts from its end, so the one most
+     *  places on the page share goes last. Unset: the admin's order. */
+    badgeOrder?: string[] | null
   } = {},
 ): RowFact[] {
   const facts: RowFact[] = []
@@ -136,7 +140,7 @@ export function listingRowFacts(
   const repeats = (field: CategoryField, label: string) =>
     !!items && field.key === itemsField?.countReplacesKey && saysTheSame(label, itemsField)
 
-  for (const f of rowBadgeFields(category)) {
+  for (const f of orderedBadgeFields(category, opts.badgeOrder)) {
     if (f.key === opts.omitKey) continue
     const present = f.type === 'boolean' ? !!item[f.key] : selectValues(item[f.key]).length > 0
     if (!present) continue
@@ -161,6 +165,34 @@ export function listingRowFacts(
   return facts
 }
 
+
+function orderedBadgeFields(category: CategoryConfig, order: string[] | null | undefined): CategoryField[] {
+  const fields = rowBadgeFields(category)
+  if (!order?.length) return fields
+  const at = (f: CategoryField) => {
+    const i = order.indexOf(f.key)
+    return i === -1 ? order.length : i
+  }
+  return [...fields].sort((a, b) => at(a) - at(b))
+}
+
+/** The row's badge fields, the one that tells the page's places apart
+ *  least going last. A phone's facts line shows only whole facts and drops
+ *  them from its end, so on Food "Restaurant" (most places) goes before
+ *  "Parve" does. A field's share is how many of the places have its most
+ *  common value; a tie keeps the admin's order. */
+export function badgeOrderByShare(category: CategoryConfig, items: DirectoryResource[]): string[] {
+  const share = (f: CategoryField) => {
+    const counts = new Map<string, number>()
+    for (const item of items) {
+      const values = f.type === 'boolean' ? (item[f.key] ? ['yes'] : []) : selectValues(item[f.key])
+      for (const v of new Set(values)) counts.set(v, (counts.get(v) ?? 0) + 1)
+    }
+    return Math.max(0, ...counts.values())
+  }
+  const fields = rowBadgeFields(category).map((f, i) => ({ key: f.key, share: share(f), i }))
+  return fields.sort((a, b) => a.share - b.share || a.i - b.i).map((f) => f.key)
+}
 
 /** Whether a badge's value says what an items field already does: every
  *  word of "Kosher Items" is in "Kosher items available". */

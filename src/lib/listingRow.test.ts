@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from './categories'
-import { candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, listingRowNotes, rowItems } from './listingRow'
+import { badgeOrderByShare, candlesToday, initialsOf, isVouchedFor, listingRowFacts, listingRowNote, listingRowNotes, rowItems } from './listingRow'
 import type { ZmanimData } from '@/types'
 import { placeTime } from '@/test/placeTime'
 
@@ -139,6 +139,13 @@ describe('listingRowFacts', () => {
     const category = makeCategory({ detailFields: [cert] })
     const item = makeListing({ cert: 'IKC', partial: true, partialNote: 'Only the bakery case' })
     expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([{ text: 'IKC', tone: 'plain' }])
+  })
+
+  it('says the badge fields in the order it is given, the admin’s when none is', () => {
+    const category = makeCategory({ detailFields: [type, cert] })
+    const item = makeListing({ type: 'meat', cert: 'IKC' })
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Meat', 'IKC'])
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM, { badgeOrder: ['cert', 'type'] }))).toEqual(['IKC', 'Meat'])
   })
 
   it('leaves out the field the row’s group heading already says', () => {
@@ -439,5 +446,26 @@ describe('listingRowFacts: an event (board N6)', () => {
     const texts = listingRowFacts(makeListing({ when: { date: '2026-12-09' } }), cat, null).map((f) => f.text)
     expect(texts).not.toContain('')
     expect(texts.some((t) => /PM|AM|Synagogue/.test(t))).toBe(false)
+  })
+})
+
+describe('badgeOrderByShare', () => {
+  // A phone's facts line drops whole facts from its end (Dec 8), so the
+  // field most of the page's places share goes last: on Food, the type of
+  // place every restaurant has, not Meat/Dairy/Parve.
+  it('puts the field most places share last', () => {
+    const category = makeCategory({ detailFields: [type, cert] })
+    const items = [
+      makeListing({ type: 'meat', cert: 'IKC' }),
+      makeListing({ type: 'parve', cert: 'IKC' }),
+      makeListing({ type: 'meat', cert: 'IKC' }),
+    ]
+    expect(badgeOrderByShare(category, items)).toEqual(['type', 'cert'])
+  })
+
+  it('keeps the admin’s order on a tie, and counts a yes/no field’s yeses', () => {
+    const category = makeCategory({ detailFields: [type, cert, kosher] })
+    const items = [makeListing({ type: 'meat', cert: 'IKC', kosher: true }), makeListing({ type: 'parve', cert: 'OU' })]
+    expect(badgeOrderByShare(category, items)).toEqual(['type', 'cert', 'kosher'])
   })
 })

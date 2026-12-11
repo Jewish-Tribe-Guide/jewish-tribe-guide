@@ -1373,6 +1373,7 @@ old number can still be looked up. When an item is done, move it to
   migration
   [`20240101000136_event_page_link.sql`](../supabase/migrations/20240101000136_event_page_link.sql),
   **on dev and live (Dec 8; the owner ran it on live).**
+- **A row never cuts a word off with "…"** (the user, Dec 8: "might not be a good look"; on live Food 32 of 74 phone rows lost their last fact, usually Meat/Dairy/Parve). The facts line shows only facts that fit whole, dropping from its end, and the badge field most of the page's places share goes last (`badgeOrderByShare`: Food's "Restaurant" before "Parve"). A long name wraps and leaves out the place beside it. `e2e/row-whole-words.spec.ts`. BUILT Dec 8.
 - **A home tile shows a category's whole photo; the page keeps the banner crop** (the user, Dec 8: Networking's tile was "one person's face"). The 4:3 tile was cut from the 5:1 banner strip. Tiles now prefer the pasted photo (`tileImageFor`), and the category page, Right now and Before candles keep the banner first (`bandImageFor`). Drawn alternatives (photo on the right, blurred fill) were turned down: "I like the way it is now." BUILT Dec 8.
 - **An admin can hide a place without archiving it** (the user, Dec 8,
   board KmSwti9ZcKwj4p4JLQcWJe, "Build it"). An On the site switch on a
@@ -1407,7 +1408,6 @@ old number can still be looked up. When an item is done, move it to
   which opens that day's list at `/[community]/changes/events/<day>`.
   An event's edit or removal is still a row of its own; no New tag on
   the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
-- **An admin approving a new place confirms all of it** (the user, Dec 8:
 - **"bzbi" finds Temple Beth Zion-Beth Israel** (the user, Dec 10). A
   name's initials match without a leading Temple, Congregation, Kehilat or
   "the", as people say them, and a place whose initials are typed ranks
@@ -1431,6 +1431,7 @@ old number can still be looked up. When an item is done, move it to
   `docs/boards/wide-photo-options.html` (today's crop, the whole photo on
   the right, over a blurred copy, a taller row). DRAWN, waiting on the
   user's pick.
+- **An admin approving a new place confirms all of it** (the user, Dec 8:
   "an admin adding means it was confirmed"). A new place a source found
   is dated by the approval as a person's, so every box says "Confirmed",
   even ones the source didn't give or the admin fixed first; the boxes
