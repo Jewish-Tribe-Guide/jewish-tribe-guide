@@ -1439,8 +1439,12 @@ old number can still be looked up. When an item is done, move it to
   there is a second community. Take 6 the same day
   (`docs/boards/phone-layout-6.html`): the logo bare, no circle or white
   square, the bell 44 tall. Needs Philly's uploaded logo to have no
-  background (not checked; fetching it was blocked). Waiting on the user.
-  Not built.
+  background. Checked: it doesn't (a bell on a solid white 1024 square),
+  and take 6's scrolled header showed that square. Take 7 the same day
+  (`docs/boards/phone-layout-7.html`) draws from a see-through copy of
+  the real file. Building it needs that copy uploaded, or the header
+  removing the white itself. The user thinks the logo may need redoing
+  at some point. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height

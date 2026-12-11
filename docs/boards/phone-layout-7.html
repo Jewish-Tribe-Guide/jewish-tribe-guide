@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Phone layout, take 7: the bell on its own, from the real file</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:20px;width:1340px;color:#0f172a}
+h1{font-size:20px;margin:0} h2{font-size:16px;margin:26px 0 2px}
+p.n{font-size:13px;color:#475569;margin:2px 0 12px;max-width:1040px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.lab{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.cap{font-size:12px;color:#475569;line-height:1.4}
+.ph{width:300px;height:650px;border-radius:38px;overflow:hidden;border:6px solid #0f172a;background:#f1f5f9;position:relative}
+.scr{width:390px;height:844px;transform:scale(.7564);transform-origin:0 0;position:relative;overflow:hidden;background:#f1f5f9}
+.shot{position:absolute;left:0;width:390px}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font:600 16px -apple-system,system-ui;z-index:9}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px;z-index:10}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;background:#0f172a;border-radius:3px;z-index:10}
+.hd{position:absolute;left:0;right:0;top:0;height:109px;z-index:8;background:#f1f5f9}
+.hd.glass{background:rgba(255,255,255,.9);backdrop-filter:blur(40px) saturate(1.8);-webkit-backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 1px 0 rgba(15,23,42,.12)}
+.hd.glass.t4{background:rgba(241,245,249,.84);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 1px 0 rgba(15,23,42,.13)}
+.logo.bare{width:37px;height:44px;background:url(phone-layout/bell.png) center/contain no-repeat}
+.logo.sm{width:32px;height:32px;background-position:-16.7px -9.5px;background-size:347px auto;border-radius:6px}
+.hd.glass.old{background:rgba(241,245,249,.72);backdrop-filter:blur(20px) saturate(1.8);box-shadow:none}
+.hdc.glass{background:rgba(255,255,255,.9);box-shadow:0 .5px 0 rgba(15,23,42,.18)}
+.wa{width:402px;height:141px;background:url(phone-layout/whatsapp-scrolled.png) 0 0/402px auto;border-radius:14px;outline:1px solid #cbd5e1}
+.strip{display:flex;gap:28px;align-items:flex-start} .strip .cap{width:402px;margin-top:6px}
+.in{display:flex;align-items:center;gap:12px;padding:0 16px;height:62px;margin-top:47px;box-sizing:border-box;padding-top:8px;padding-bottom:10px;align-items:flex-start}
+.in b{font-size:17px;font-weight:600;flex:1;white-space:nowrap;line-height:44px}
+.rt{display:flex;gap:12px;flex:none}
+.logo{display:block;flex:none;width:44px;height:44px;background:url(phone-layout/today-top.png) -23px -13px/477px auto no-repeat}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(15,23,42,.07),0 2px 6px rgba(15,23,42,.10);display:flex;align-items:center;justify-content:center}
+.ib.blue{background:#1d4ed8;box-shadow:0 2px 8px rgba(29,78,216,.35)}
+.fb{position:absolute;left:14px;right:14px;bottom:26px;height:72px;border-radius:36px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(15,23,42,.18),0 0 0 1px rgba(15,23,42,.06);display:flex;z-index:8}
+.fb a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#475569}
+.fb a.on{color:#1d4ed8} .fb a.on span.pill{background:#dbeafe}
+.fb span.pill{display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:16px}
+.fb svg{width:28px;height:28px}
+.tell{position:absolute;right:16px;bottom:114px;height:56px;padding:0 22px 0 18px;border-radius:28px;background:#1d4ed8;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 16px rgba(29,78,216,.35);z-index:8}
+.tell svg{width:24px;height:24px}
+.close{display:flex;gap:28px}
+.hdc{width:390px;background:#f1f5f9;border-radius:14px;position:relative;outline:1px solid #cbd5e1}
+.hdc .in{margin-top:0}
+.guide{position:absolute;left:0;right:0;border-top:1px dashed #f43f5e;pointer-events:none}
+table.m{border-collapse:collapse;background:#fff;border-radius:10px;font-size:13px;max-width:1040px}
+table.m td,table.m th{padding:6px 12px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+table.m th{font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:.04em}
+table.m td:first-child{font-weight:600;white-space:nowrap}
+.check{font-size:13px;color:#334155;background:#fff;border-radius:10px;padding:12px 16px;max-width:1040px;line-height:1.55}
+</style></head><body>
+<h1>Phone layout, take 7: the bell on its own, from the real file</h1>
+<p class="n">Take 6 again, drawn from Philly’s real logo file this time. Take 6 hid the file’s white by blending, which the frosted glass undid, so a white square showed once scrolled. The uploaded file is a bell on a solid white square, with nothing see-through; this board uses a copy with the outside white removed (the P stays white, as in the logo). Drawn Dec 11, nothing built.</p>
+<h2>Close up, at real size</h2>
+<div class="strip">
+ <div><div class="hdc" style="height:72px"><div class="in" style="margin-top:0"><span class="ib"><i class="logo sm"></i></span><b>Philly Jewish Guide</b><div class="rt"><span class="ib blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div></div><div class="cap">Take 5: the logo in a 44 white circle.</div></div>
+ <div><div class="hdc" style="height:72px"><div class="in" style="margin-top:0"><i class="logo bare"></i><b>Philly Jewish Guide</b><div class="rt"><span class="ib blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div></div><div class="cap">Take 7: the bell alone, 44 tall, the same height as the buttons.</div></div>
+ <div><div class="hdc glass" style="height:72px"><div class="in" style="margin-top:0"><i class="logo bare"></i><b>Philly Jewish Guide</b><div class="rt"><span class="ib blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div></div><div class="cap">Take 7, scrolled: on the frosted white.</div></div>
+</div>
+<h2>On the phone</h2>
+<div class="row"><div class="col"><div class="lab">home, at the top: take 5</div><div class="ph"><div class="scr"><img class="shot" style="top:52px" src="phone-layout/bare-top.png"><div class="hd"><div class="in"><span class="ib"><i class="logo sm"></i></span><b>Philly Jewish Guide</b><div class="rt"><span class="ib blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div></div><div class="fb">
+  <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+</div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">Take 5 for comparison: the logo inside a white circle, at 32.</div></div><div class="col"><div class="lab">home, at the top: take 7</div><div class="ph"><div class="scr"><img class="shot" style="top:52px" src="phone-layout/bare-top.png"><div class="hd"><div class="in"><i class="logo bare"></i><b>Philly Jewish Guide</b><div class="rt"><span class="ib blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div></div><div class="fb">
+  <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+</div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">Take 7: just the bell, 44 tall, straight on the header’s grey. No circle, no square.</div></div><div class="col"><div class="lab">home, scrolled: take 7</div><div class="ph"><div class="scr"><img class="shot" style="top:0px" src="phone-layout/bare-scrolled.png"><div class="hd glass"><div class="in"><i class="logo bare"></i><b>Philly Jewish Guide</b><div class="rt"><span class="ib blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div></div></div><div class="fb">
+  <a class="on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Home</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>You</a>
+  <a><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Activity</a>
+</div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div><div class="home"></div></div></div><div class="cap">Scrolled: the bell on the frosted white, the hairline under it.</div></div></div>
+<h2>Against the decisions</h2>
+<div class="check"><b>Changes from take 6:</b> drawn from the real file, no white square when scrolled. <b>From take 5:</b> the logo loses its circle and shows bare, at 44 tall instead of 32. · <b>Admin-editable and multi-community:</b> each community uploads its own logo, so the header fits any logo inside 44 tall and up to about 56 wide, uncropped; a logo uploaded on a white or coloured square would show that square. Philly’s uploaded file has a white square, so building this means uploading a see-through copy in the admin, or the header removing the white itself. A community with no logo keeps the Star of David tile. · <b>Not drawn:</b> the community switcher (the logo and name would open it, with a small down arrow, once there is a second community). · <b>Same everywhere:</b> one header on every screen.</div>
+</body></html>
