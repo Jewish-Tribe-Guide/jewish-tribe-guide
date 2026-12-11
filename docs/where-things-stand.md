@@ -1426,7 +1426,11 @@ old number can still be looked up. When an item is done, move it to
   header 62 below the status bar, name 17 semibold). The header is the
   page's own grey at the top, no white band or line, and frosted once
   scrolled. B puts Tell us in the header as a blue circle, A keeps it
-  floating. Waiting on the user. Not built.
+  floating. Take 4 the same day (`docs/boards/phone-layout-4.html`), measured
+  from the user's screenshot of WhatsApp scrolled: once scrolled the header
+  is nearly solid (the page shows through at about a sixth, blurred) with a
+  one-screen-pixel light grey hairline under it; at the top, no band and no
+  line. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
