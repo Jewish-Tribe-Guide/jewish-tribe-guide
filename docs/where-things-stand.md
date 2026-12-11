@@ -1408,6 +1408,29 @@ old number can still be looked up. When an item is done, move it to
   An event's edit or removal is still a row of its own; no New tag on
   the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
 - **An admin approving a new place confirms all of it** (the user, Dec 8:
+- **"bzbi" finds Temple Beth Zion-Beth Israel** (the user, Dec 10). A
+  name's initials match without a leading Temple, Congregation, Kehilat or
+  "the", as people say them, and a place whose initials are typed ranks
+  first in the search's places and opens on Enter (`initialisms`,
+  `namedListings`). BUILT Dec 10.
+- **A week read mid-week keeps its days already gone** (the user, Dec 10:
+  "we lose the davening times that already passed"). A calendar read on
+  Wednesday gives Wednesday on, but the week is filed from Sunday, so
+  Sunday to Tuesday had no minyanim. Taking the new read now keeps our
+  copy's days before the first day it shows (`forPart` in
+  `shulTimes.ts`). BUILT Dec 10.
+- **Tell us says what it's for** (the user, Dec 10). Its first screen's
+  title is large, with "Add a place, correct or remove one, or send us
+  feedback." under it; a box opened for one thing (a shul's times) keeps
+  the small title. BUILT Dec 10.
+- **Add a place lists kinds by name alone**, with no icons or chevrons (the
+  user, Dec 10). BUILT Dec 10.
+- **Right now's rows and a category's banner cut most of a photo away**
+  (the user, Dec 10: "they zoom in too much"); Grocery, Hospitals and Eruv
+  most, as they have no wide banner of their own. Four ways are drawn on
+  `docs/boards/wide-photo-options.html` (today's crop, the whole photo on
+  the right, over a blurred copy, a taller row). DRAWN, waiting on the
+  user's pick.
   "an admin adding means it was confirmed"). A new place a source found
   is dated by the approval as a person's, so every box says "Confirmed",
   even ones the source didn't give or the admin fixed first; the boxes

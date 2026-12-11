@@ -184,6 +184,20 @@ describe('a calendar’s weeks', () => {
     expect(part(fs, 'weekdays')).toMatchObject({ do: 'take' })
   })
 
+  // The user, Dec 10: "when we check in middle of the week we lose the
+  // davening times that already passed". A calendar read on a Tuesday
+  // shows Tue–Sat; taken, it was filed as the whole week from Sunday with
+  // only those days' times, so Sunday and Monday had no minyan.
+  it('…keeping our week’s days already gone by', () => {
+    const held = weekdayTimes()
+    const calendar = read(src('calendar', 'calendar'), 'schedule', { from: TUE, to: SAT }, [...held.filter((x) => x.date >= TUE && x.date !== THU), t(THU, 'shacharis', '8:00 AM')])
+    const got = part(weekFrom([calendar], ctx({ today: TUE, usual: USUAL, held: [{ part: 'weekdays', times: held }] })), 'weekdays')
+    expect(got).toMatchObject({ do: 'take' })
+    const times = (got as Extract<Finding, { do: 'take' }>).times
+    expect(times.filter((x) => x.date < TUE)).toEqual(held.filter((x) => x.date < TUE))
+    expect(times.find((x) => x.date === THU)).toMatchObject({ time: '8:00 AM' })
+  })
+
   // Sons of Israel, Dec 4: its calendar's Shabbos came back without
   // Friday's "4:20pm Mincha/Kabbalat Shabbat/Maariv", and taken whole it
   // would have taken Friday night off the week we held.

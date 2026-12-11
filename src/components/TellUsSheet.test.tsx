@@ -202,6 +202,18 @@ describe('Saw something? Tell us', () => {
     expect(screen.getByRole('heading', { name: 'Update Mekor Habracha’s times' })).toBeInTheDocument()
   })
 
+  // Dec 10: the plain box says what it's for, under its title; a box
+  // opened for one thing (a shul's times) doesn't.
+  it('says under its title what Tell us is for, on its plain first screen only', () => {
+    open()
+    expect(screen.getByRole('heading', { name: 'Tell us' })).toBeInTheDocument()
+    expect(screen.getByText('Add a place, correct or remove one, or send us feedback.')).toBeInTheDocument()
+  })
+  it('has no line under a title it was opened with', () => {
+    open({ about: { id: 'mekor', name: 'Mekor Habracha' }, heading: 'Update Mekor Habracha’s times' })
+    expect(screen.queryByText('Add a place, correct or remove one, or send us feedback.')).not.toBeInTheDocument()
+  })
+
   // Oct 6: a PDF too (a shul's flyer), shown as a file, not a picture.
   it('takes a PDF, shown by its name', () => {
     open()
@@ -562,6 +574,13 @@ describe('Saw something? Tell us', () => {
       renderWithProviders(<TellUsSheet isOpen onClose={() => {}} {...props} />, { community: { slug: 'philly' }, content: { categories } })
       fireEvent.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     }
+
+    // Dec 10: "no icons… and maybe no chevrons". Each kind is its name.
+    it('lists each kind by its name alone, with no icon or chevron', () => {
+      yourself()
+      for (const row of within(screen.getByTestId('pick-kind')).getAllByRole('button')) expect(row.querySelector('svg')).toBeNull()
+      expect(within(screen.getByTestId('pick-kind')).queryByText('?')).not.toBeInTheDocument()
+    })
 
     it('picks the kind, finds a place the guide has and opens its edit, Back stepping out to the box', async () => {
       yourself()

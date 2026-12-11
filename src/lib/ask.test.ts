@@ -238,6 +238,13 @@ describe('initialisms', () => {
     expect(initialisms("Children's Hospital of Philadelphia - Main Building")).toContain('chop')
   })
 
+  it('leaves off a leading Temple or Congregation, as people do', () => {
+    // The user, Dec 10: "Need bzbi to be recognized as the shul".
+    expect(initialisms('Temple Beth Zion-Beth Israel')).toContain('bzbi')
+    expect(initialisms('Temple Beth Zion-Beth Israel')).toContain('tbzbi')
+    expect(initialisms('Congregation Beth Hamedrosh')).toContain('bh')
+  })
+
   it('has nothing for a one-word name', () => {
     expect(initialisms('Chalavita')).toEqual([])
   })

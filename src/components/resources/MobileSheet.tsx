@@ -51,6 +51,10 @@ type Props = {
   /** A button at the end of the header line, across from the title (the
    *  Filters sheet's Clear all). */
   action?: ReactNode
+  /** A line under the title, which is then drawn large: a screen that
+   *  opens on its own words rather than a step's name (Tell us's first
+   *  screen, Dec 10: "should be bigger… a line under to explain it"). */
+  lead?: string
 }
 
 // ── One sheet at a time (Oct 10) ────────────────────────────────────────────
@@ -173,7 +177,7 @@ const MOMENTUM_MIN_VELOCITY = 0.02
  *  instead of resizing/dismissing the sheet the way the map's list already
  *  does — see onContentPointerDown's own doc for why the fix is the same
  *  hand-driven-scroll takeover MobileNearbySheet uses, not a smaller one. */
-export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, action }: Props) {
+export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, action, lead }: Props) {
   const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'closed')
   useBodyScrollLock(phase !== 'closed')
 
@@ -663,7 +667,14 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
             >
               <div className="flex min-w-0 items-center gap-3">
                 {back && <BackIconButton onClick={back} />}
-                <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
+                {lead ? (
+                  <div className="min-w-0">
+                    <h2 className="text-[1.5rem] leading-tight font-extrabold text-slate-900">{title}</h2>
+                    <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-600">{lead}</p>
+                  </div>
+                ) : (
+                  <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
+                )}
               </div>
               {action}
               {!draggable && (
