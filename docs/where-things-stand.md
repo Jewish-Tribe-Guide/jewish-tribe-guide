@@ -1106,11 +1106,30 @@ old number can still be looked up. When an item is done, move it to
   Live · Waiting · Not used ("Not changed" read as "not yet"); a read
   post named after its listing; Remove only on Live and Not used (swipe
   and in the sheet on a phone, an always-showing × on a computer); Remove
-  only hides it on this phone. Waiting on the user.
+  only hides it on this phone. Asked (the user, Dec 11): "See the
+  listing" on Not used too, when there's a listing. BUILT Dec 11 (the
+  user: "yes, add it and build it"): `YouScreen`'s rows and
+  `UpdateSheet` (`?sheet=update/<id>`, `useSheetForInAddress`); what was
+  sent is kept at send (`sent` on each update, `src/lib/sentRows.ts`);
+  `/api/updates` adds the listing's name and what went on the site
+  (`getOnSite`, from the activity row); a live one leaves 7 days after
+  You first shows it (`seenLiveAt`). Differs from the board: an old
+  value isn't struck through, since only the new values are kept.
+  Updates sent before Dec 11 have nothing kept, so their sheet is the
+  state and the buttons.
   Later, not now (the user, Dec 11): a way to take back a Waiting
   suggestion, "so a user doesn't have to feel like it was final". It
   would pull it from the admin's queue; a post already split into
   suggestions is the hard part.
+- **Dark mode, for later** (the user, Dec 11: "whether we should have a
+  dark mode option and how that would work"). Not drawn, not built.
+  Questions it raises: follow the phone's own setting, or a switch on
+  the site (and where it lives), or both; what photos, the hero images
+  and the map do (Google's map has its own dark style); whether category
+  colours and the state words (Live, Waiting) still read on dark; the
+  admin too, or the public site only; and the cost, every screen drawn
+  twice from now on. Moves none of the seven lines today; worth asking
+  visitors first.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white

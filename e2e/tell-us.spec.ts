@@ -41,7 +41,8 @@ test('a category’s Tell us is sent as it is, and Add a place yourself goes to 
 })
 
 // Board P4: Send answers at once with Sent, and You lists what this phone
-// sent, Live opening the listing. Both of the post's routes are answered
+// sent; tapping it opens what was sent (take 2, Dec 11), Live with a way
+// to the listing. Both of the post's routes are answered
 // here, so nothing is kept or read (e2e writes nothing).
 test('a post sent from the box says Sent, and You lists it with where it stands', async ({ page, request }) => {
   const community = await defaultCommunity(page)
@@ -72,7 +73,14 @@ test('a post sent from the box says Sent, and You lists it with where it stands'
   await expect(yours.getByTestId('you-update')).toHaveCount(1)
   await expect(yours.getByTestId('you-update')).toContainText('Acme on 5th has challah')
   await expect(yours.getByTestId('you-update-state')).toHaveText('Live')
-  await expect(yours.getByRole('link')).toHaveAttribute('href', href)
+  await yours.getByTestId('you-update-open').click()
+  await expect(page).toHaveURL(/sheet=update%2F/)
+  const what = page.getByTestId('you-update-sheet')
+  await expect(what).toContainText('Acme on 5th has challah')
+  await expect(what.getByTestId('you-update-see')).toHaveAttribute('href', href)
+  await page.goBack()
+  await expect(what).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(`/${community}/you$`))
 })
 
 // The user, Nov 10: the box's steps were React state only, so the

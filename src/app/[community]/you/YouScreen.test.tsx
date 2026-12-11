@@ -199,15 +199,16 @@ describe('You', () => {
   // Nov 27, board S4c: what this phone sent, with where each stands. Live
   // opens the listing, with a dot when it's news; a rejection is only
   // "Not changed".
-  it('Your updates: each one sent, with where it stands, Live opening the listing', async () => {
+  it('Your updates: each one sent, named after its listing once read, with where it stands', async () => {
     const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
     const at = Date.parse('2026-11-26T15:00:00Z')
     localStorage.setItem(
       'jpc:your-updates:test-community',
       JSON.stringify([
-        { kind: 'message', id: id(1), name: 'Bagel Factory', what: 'Post', at },
+        { kind: 'message', id: id(1), name: 'Bagel Factory now closes at 6 on…', what: 'Post', at, sent: { text: 'Bagel Factory now closes at 6 on Fridays.' } },
         { kind: 'submission', id: id(2), name: 'Sweet Box Bakery', what: 'Changes', at },
         { kind: 'submission', id: id(3), name: 'Kosher Corner', what: 'New place', at },
+        { kind: 'message', id: id(4), name: 'Sababa is open Chol Hamoed this year,…', what: 'Post', at, sent: { text: 'Sababa is open Chol Hamoed this year, 11 to 9.' } },
       ]),
     )
     localStorage.setItem('jpc:you-seen-at', String(Date.parse('2026-11-27T10:00:00Z')))
@@ -218,9 +219,10 @@ describe('You', () => {
         JSON.stringify({
           ok: true,
           statuses: {
-            [id(1)]: { state: 'live', href: '/test-community/grocery/bagel-factory', at: '2026-11-27T12:00:00Z' },
+            [id(1)]: { state: 'live', href: '/test-community/grocery/bagel-factory', at: '2026-11-27T12:00:00Z', names: ['Bagel Factory', 'ACME'] },
             [id(2)]: { state: 'waiting' },
             [id(3)]: { state: 'not_changed' },
+            [id(4)]: { state: 'waiting' },
           },
         }),
       )
@@ -231,11 +233,98 @@ describe('You', () => {
     expect(within(section).getByRole('heading')).toHaveTextContent('Your updates')
     await within(section).findByText('Live')
     const rows = within(section).getAllByTestId('you-update')
-    expect(rows.map((r) => r.textContent)).toEqual(['Bagel FactoryPost · Nov 26Live', 'Sweet Box BakeryChanges · Nov 26Waiting', 'Kosher CornerNew place · Nov 26Not changed'])
-    expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', '/test-community/grocery/bagel-factory')
-    expect(within(rows[1]).queryByRole('link')).not.toBeInTheDocument()
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Bagel Factory and 1 morePost · Nov 26Live',
+      'Sweet Box BakeryChanges · Nov 26Waiting',
+      'Kosher CornerNew place · Nov 26Not used',
+      'Your post“Sababa is open Chol…” · Nov 26Waiting',
+    ])
     expect(within(section).getAllByTestId('you-update-dot')).toHaveLength(1)
-    expect(asked[0]).toEqual({ submissions: [id(2), id(3)], messages: [id(1)] })
+    // Only a finished one comes off: Live and Not used, never Waiting.
+    expect(rows.map((r) => within(r).queryByTestId('you-update-remove') !== null)).toEqual([true, false, true, false])
+    expect(asked[0]).toEqual({ submissions: [id(2), id(3)], messages: [id(1), id(4)] })
+  })
+
+  it('a tap opens what was sent, by address: what went on the site, and the listing when it’s Live or Not used', async () => {
+    const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
+    const at = Date.parse('2026-11-26T15:00:00Z')
+    localStorage.setItem(
+      'jpc:your-updates:test-community',
+      JSON.stringify([
+        { kind: 'message', id: id(1), name: 'Bagel Factory closes at 6', what: 'Post', at, sent: { text: 'Bagel Factory closes at 6' } },
+        { kind: 'submission', id: id(2), name: 'Sweet Box Bakery', what: 'Changes', at, sent: { rows: [{ label: 'Hours', value: 'Sunday 9 AM – 5 PM' }] } },
+        { kind: 'submission', id: id(3), name: 'Kosher Corner', what: 'Changes', at, sent: { rows: [{ label: 'Phone', value: '215-555-0100' }] } },
+      ]),
+    )
+    vi.stubGlobal('fetch', async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          statuses: {
+            [id(1)]: { state: 'live', href: '/test-community/grocery/bagel-factory', at: '2026-11-27T12:00:00Z', names: ['Bagel Factory'], onSite: [{ label: 'Hours', value: 'Friday 7 AM – 6 PM' }] },
+            [id(2)]: { state: 'not_changed', href: '/test-community/grocery/sweet-box', at: '2026-11-28T12:00:00Z', names: ['Sweet Box Bakery'] },
+            [id(3)]: { state: 'waiting' },
+          },
+        }),
+      ),
+    )
+    show()
+    const section = await screen.findByTestId('you-updates')
+    await within(section).findByText('Live')
+    const open = within(section).getAllByTestId('you-update-open')
+
+    mockRouter.push.mockClear()
+    fireEvent.click(open[0])
+    let sheet = await screen.findByTestId('you-update-sheet')
+    expect(screen.getByText(/Your post, sent Nov 26/)).toBeInTheDocument()
+    expect(sheet).toHaveTextContent('Bagel Factory closes at 6')
+    expect(sheet).toHaveTextContent('Friday 7 AM – 6 PM')
+    expect(within(sheet).getByTestId('you-update-see')).toHaveAttribute('href', '/test-community/grocery/bagel-factory')
+    expect(within(sheet).getByTestId('you-update-sheet-remove')).toBeInTheDocument()
+    // Its own entry in the browser's history (AGENTS.md).
+    await vi.waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(expect.stringContaining(`sheet=update%2F${id(1)}`), expect.anything()))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await vi.waitFor(() => expect(screen.queryByTestId('you-update-sheet')).not.toBeInTheDocument())
+
+    fireEvent.click(open[1])
+    sheet = await screen.findByTestId('you-update-sheet')
+    expect(sheet).toHaveTextContent('Sunday 9 AM – 5 PM')
+    expect(sheet).toHaveTextContent('A person looked at this on Nov 28 and left the listing as it was.')
+    expect(within(sheet).getByTestId('you-update-see')).toHaveAttribute('href', '/test-community/grocery/sweet-box')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await vi.waitFor(() => expect(screen.queryByTestId('you-update-sheet')).not.toBeInTheDocument())
+
+    fireEvent.click(open[2])
+    sheet = await screen.findByTestId('you-update-sheet')
+    expect(sheet).toHaveTextContent('A person checks it before it shows.')
+    expect(within(sheet).queryByTestId('you-update-see')).not.toBeInTheDocument()
+    expect(within(sheet).queryByTestId('you-update-sheet-remove')).not.toBeInTheDocument()
+  })
+
+  it('removing an update takes it off this phone only, with Undo putting it back where it was', async () => {
+    const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
+    const at = Date.parse('2026-11-26T15:00:00Z')
+    localStorage.setItem(
+      'jpc:your-updates:test-community',
+      JSON.stringify([
+        { kind: 'submission', id: id(1), name: 'Sweet Box Bakery', what: 'Changes', at },
+        { kind: 'submission', id: id(2), name: 'Kosher Corner', what: 'Changes', at: at - 60_000 },
+      ]),
+    )
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(String(url))
+      return new Response(JSON.stringify({ ok: true, statuses: { [id(1)]: { state: 'live', href: '/x', at: '2026-11-27T12:00:00Z' }, [id(2)]: { state: 'not_changed' } } }))
+    })
+    show()
+    const section = await screen.findByTestId('you-updates')
+    await within(section).findByText('Live')
+    fireEvent.click(within(section).getAllByTestId('you-update-remove')[0])
+    await vi.waitFor(() => expect(within(section).getAllByTestId('you-update')).toHaveLength(1))
+    // Nothing is sent: the admin isn't told.
+    expect(asked.filter((u) => /remove|delete|inbox|submission/i.test(u))).toEqual([])
+    await userEvent.click(await screen.findByRole('button', { name: /undo/i }))
+    await vi.waitFor(() => expect(within(section).getAllByTestId('you-update').map((r) => r.textContent?.split('Changes')[0])).toEqual(['Sweet Box Bakery', 'Kosher Corner']))
   })
 
   it('no Your updates, and nothing asked, when nothing was sent', async () => {

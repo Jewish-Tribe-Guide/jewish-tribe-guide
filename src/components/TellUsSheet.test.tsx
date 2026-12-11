@@ -118,7 +118,7 @@ describe('Saw something? Tell us', () => {
     expect(sent).toHaveTextContent('Someone who keeps the guide will check it.')
     expect(within(sent).queryByRole('textbox')).not.toBeInTheDocument()
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('jpc:your-updates:philly')!)).toEqual([{ kind: 'message', id: POST_ID, name: 'TJ on Arch always has ground beef', what: 'Post', at: expect.any(Number) }])
+    expect(JSON.parse(localStorage.getItem('jpc:your-updates:philly')!)).toEqual([{ kind: 'message', id: POST_ID, name: 'TJ on Arch always has ground beef', what: 'Post', at: expect.any(Number), sent: { text: 'TJ on Arch always has ground beef' } }])
 
     // Tell us something else: an empty box again.
     fireEvent.click(within(sent).getByRole('button', { name: 'Tell us something else' }))

@@ -6,13 +6,15 @@ import { getSentMessages } from '@/lib/sentMessageStore'
 import { listApprovedResources } from '@/lib/resourceStore'
 import { listingSlug } from '@/lib/listingSlug'
 import { routes } from '@/lib/routes'
-import { getSubmissionStates, messageStatus, submissionStatus, type SubmissionState } from '@/lib/yourUpdatesStatus'
+import { getOnSite, getSubmissionStates, messageStatus, submissionStatus, type Place, type SubmissionState } from '@/lib/yourUpdatesStatus'
 import { KEEP_MAX, type UpdateStatus } from '@/lib/yourUpdates'
 
 // POST /api/updates   { submissions: string[], messages: string[] }
 // "Your updates" on You (Nov 27, board S4c): where each update this phone
 // sent stands, by the ids it kept (yourUpdates.ts). Live (with where),
-// waiting, or not changed; a rejection is never said louder than that.
+// waiting, or not used; a rejection is never said louder than that. Take 2
+// (Dec 11): with the listing's name and what went on the site, and a not
+// used one's listing too, while it's there.
 // No account: whoever holds an id can ask after it, and learns only that.
 // Never cached: it's this phone's own list.
 
@@ -28,14 +30,17 @@ export async function POST(request: Request) {
     const messages = await getSentMessages(community.slug, ids(body.messages))
     const subIds = [...new Set([...ids(body.submissions), ...messages.flatMap((m) => m.submissionIds)])]
     const states = await getSubmissionStates(community.slug, subIds)
-    const live = states.some((s) => s.status === 'approved') ? await listApprovedResources(community.slug) : []
+    // Listings only when one could be named: a decided suggestion's.
+    const decided = states.filter((s) => s.status !== 'pending')
+    const approved = decided.filter((s) => s.status === 'approved').map((s) => s.id)
+    const [live, onSite] = await Promise.all([decided.length ? listApprovedResources(community.slug) : [], getOnSite(community.slug, approved).catch(() => new Map())])
     const byId = new Map(live.map((l) => [l.id, l]))
-    const hrefOf = (s: SubmissionState): string | null => {
+    const placeOf = (s: SubmissionState): Place | null => {
       if (!s.target_id) return null
       const l = s.target_type === 'listing' ? byId.get(s.target_id) : undefined
-      return l ? routes.listing(community.slug, l.category, listingSlug(l)) : null
+      return l ? { href: routes.listing(community.slug, l.category, listingSlug(l)), name: l.name } : null
     }
-    const filed = new Map<string, UpdateStatus>(states.map((s) => [s.id, submissionStatus(s, hrefOf)]))
+    const filed = new Map<string, UpdateStatus>(states.map((s) => [s.id, submissionStatus(s, placeOf, onSite)]))
     const statuses: Record<string, UpdateStatus> = {}
     for (const id of ids(body.submissions)) {
       const s = filed.get(id)

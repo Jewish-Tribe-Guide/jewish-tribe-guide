@@ -54,7 +54,7 @@ type Props = {
   /** A line under the title, which is then drawn large: a screen that
    *  opens on its own words rather than a step's name (Tell us's first
    *  screen, Dec 10: "should be bigger… a line under to explain it"). */
-  lead?: string
+  lead?: ReactNode
 }
 
 // ── One sheet at a time (Oct 10) ────────────────────────────────────────────
