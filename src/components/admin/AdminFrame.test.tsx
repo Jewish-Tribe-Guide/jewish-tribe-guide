@@ -143,6 +143,7 @@ describe('AdminFrame', () => {
     expect(bar.className).not.toContain('border-t')
     const pill = (name: string) => within(bar).getByRole('link', { name }).firstElementChild as HTMLElement
     expect(pill('Places').className).toContain('bg-blue-100')
+    expect(pill('Places')).toHaveTextContent('Places')
     expect(pill('Watches').className).not.toContain('bg-blue-100')
     expect(document.querySelector('[data-admin-frame]')!.className).toContain('max-md:[--admin-tabs:var(--tab-bar-top)]')
   })

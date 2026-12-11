@@ -34,15 +34,18 @@ describe('the bar’s look', () => {
     expect(nav.className).not.toContain('border-t')
   })
 
-  it('puts the current tab’s icon in a tinted pill, every label bold', () => {
+  it('puts the current tab’s icon and word in one tinted pill, every label bold (Dec 11)', () => {
     render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
     const pill = (name: string) => screen.getByRole('button', { name }).firstElementChild as HTMLElement
     expect(pill('Browse').className).toContain('bg-blue-100')
-    expect(pill('Browse').className).toContain('rounded-2xl')
+    expect(pill('Browse').className).toContain('rounded-[28px]')
+    expect(pill('Browse').className.split(' ')).toContain('w-full')
+    expect(pill('Browse')).toHaveTextContent('Browse')
+    expect(screen.getByRole('button', { name: 'Browse' }).childElementCount).toBe(1)
     expect(pill('Map').className).not.toContain('bg-blue-100')
     const other = screen.getByRole('button', { name: 'Map' })
     expect(other.className).toContain('text-slate-600')
-    expect(other.lastElementChild?.className).toContain('text-[0.8125rem] font-bold')
+    expect(pill('Map').lastElementChild?.className).toContain('text-[0.8125rem] font-bold')
     expect(screen.getByRole('button', { name: 'Browse' }).className).toContain('text-primary')
   })
 })
@@ -108,7 +111,7 @@ describe('on a page reached from a tab', () => {
     { id: 'map', label: 'Map', target: 'map' },
     { id: 'you', label: 'You', target: 'you' },
   ]
-  const lit = () => screen.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'page').map((b) => b.lastElementChild?.textContent)
+  const lit = () => screen.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'page').map((b) => b.querySelector('.truncate')?.textContent)
 
   it('keeps Home lit on a category opened from Home', () => {
     const { rerender } = render(<MobileTabBar mode="home" tabs={tabs} onSelect={vi.fn()} />)

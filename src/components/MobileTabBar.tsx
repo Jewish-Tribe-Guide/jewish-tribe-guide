@@ -67,7 +67,7 @@ type Props = {
 // It floats (board phone-layout, take 1; the user, Dec 11: "we want to do
 // footer"): rounded, 14px in from the edges, over the page, which runs
 // behind it, with a shadow; the tabs' icons 28px, the current one in a
-// tinted pill. Its size and place are --tab-bar-gap/--tab-bar-top in
+// tinted pill with its word. Its size and place are --tab-bar-gap/--tab-bar-top in
 // globals.css. The admin's bar (AdminFrame) is drawn from TAB_BAR_CLASS
 // and TAB_PILL_CLASS too.
 //
@@ -79,9 +79,12 @@ type Props = {
 export const TAB_BAR_CLASS =
   'fixed inset-x-3.5 bottom-[var(--tab-bar-gap)] flex h-[72px] rounded-[36px] bg-white/[0.86] backdrop-blur-[18px] backdrop-saturate-[1.6] shadow-[0_10px_30px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06)]'
 
-/** The pill a tab's icon sits in, tinted on the current tab. */
+/** The pill a tab's icon and word sit in together, tinted on the current
+ *  tab, as WhatsApp's bar does (the user, Dec 11: "Yes, build it"). It was
+ *  behind the icon alone, the word hanging below it. As wide as its tab, so
+ *  every tab's pill is one size whatever its word. */
 export function tabPillClass(active: boolean): string {
-  return `flex h-8 w-14 items-center justify-center rounded-2xl ${active ? 'bg-blue-100' : ''}`
+  return `flex w-full min-w-0 flex-col items-center gap-0.5 rounded-[28px] py-1.5 ${active ? 'bg-blue-100' : ''}`
 }
 
 export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconForTarget }: Props) {
@@ -141,11 +144,12 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
             type="button"
             onClick={() => onSelect(tab)}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] cursor-pointer ${
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center px-0.5 cursor-pointer ${
               active ? 'text-primary' : 'text-slate-600'
             }`}
           >
             <span className={tabPillClass(active)}>
+              <span className="flex h-7 items-center justify-center">
               {Icon && tab.target === 'you' ? (
                 <span className="relative">
                   <Icon className="h-7 w-7" />
@@ -169,8 +173,9 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
                   {emoji ?? '•'}
                 </span>
               )}
+              </span>
+              <span className="max-w-full truncate px-1 text-[0.8125rem] font-bold">{tab.label}</span>
             </span>
-            <span className="max-w-full truncate px-1 text-[0.8125rem] font-bold">{tab.label}</span>
           </button>
         )
       })}

@@ -1539,6 +1539,9 @@ old number can still be looked up. When an item is done, move it to
   outline (were 40px, outlined, blue words; the user: "just build it",
   Dec 11), white on a computer's grey page; the Synagogues switch
   matches. BUILT Dec 11.
+  The tab bar's blue pill covers the icon and its word together, as
+  WhatsApp's does, each pill its tab's width (was the icon alone; the
+  user: "Yes, build it", Dec 11). The admin's bar matches. BUILT Dec 11.
   Home's big title is still drawn only, and matters less with the name
   at 20. Not run: `e2e/mobile.spec.ts`'s updated distance test (the dev
   server held port 3000).

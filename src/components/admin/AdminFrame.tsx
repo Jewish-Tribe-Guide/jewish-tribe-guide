@@ -237,12 +237,12 @@ export default function AdminFrame({
               onClick={tapped(a.area)}
               scroll={!current}
               aria-current={current ? 'page' : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-[0.8125rem] font-bold ${current ? 'text-primary' : 'text-slate-600'}`}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center px-0.5 text-[0.8125rem] font-bold ${current ? 'text-primary' : 'text-slate-600'}`}
             >
               <span className={tabPillClass(current)}>
-                <Icon name={a.area} size={24} />
+                <span className="flex h-7 items-center justify-center"><Icon name={a.area} size={24} /></span>
+                <span className="max-w-full truncate px-0.5">{a.area === 'todo' && count ? `${a.label} · ${count}` : a.label}</span>
               </span>
-              <span className="max-w-full truncate px-0.5">{a.area === 'todo' && count ? `${a.label} · ${count}` : a.label}</span>
             </Link>
           )
         })}
