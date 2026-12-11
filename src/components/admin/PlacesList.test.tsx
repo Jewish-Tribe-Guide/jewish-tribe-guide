@@ -109,9 +109,10 @@ describe('Places', () => {
     const add = await screen.findByRole('button', { name: 'Add a place' })
     expect(add.className).not.toContain('fixed')
     expect(add).toHaveTextContent(/^Add$/)
-    // The filters' shape and height, in blue (the user, Nov 28).
+    // The filters' shape and height, in blue (the user, Nov 28): the
+    // list's chips since Dec 11.
     const menu = screen.getByRole('button', { name: /On the site/ })
-    for (const c of ['h-11', 'rounded-[10px]']) {
+    for (const c of ['h-8', 'rounded-full']) {
       expect(menu.className).toContain(c)
       expect(add.className).toContain(c)
     }

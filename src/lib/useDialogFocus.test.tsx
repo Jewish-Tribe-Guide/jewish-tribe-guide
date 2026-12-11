@@ -207,4 +207,34 @@ describe('a dialog takes the focus, keeps it, and gives it back', () => {
     act(() => getByText('Close').click())
     expect(active()).toBe(opener)
   })
+
+  // Dec 11, on a phone: tap the search box, tap off it onto a listing, close
+  // the listing, and the keyboard came back up. Nothing had the focus when
+  // the listing opened (a tap on a listing focuses nothing), so the hook
+  // took the search box, left long before, from what had it last.
+  it('gives nothing the focus back when nothing had it on opening, however recently a field did', () => {
+    function Searching() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <input aria-label="Search" />
+          <div onClick={() => setOpen(true)}>A listing</div>
+          {open && (
+            <Dialog label="Listing">
+              <button type="button" onClick={() => setOpen(false)}>
+                Close
+              </button>
+            </Dialog>
+          )}
+        </>
+      )
+    }
+    const { getByLabelText, getByText } = render(<Searching />)
+    const search = getByLabelText('Search')
+    search.focus()
+    search.blur()
+    act(() => getByText('A listing').click())
+    act(() => getByText('Close').click())
+    expect(active()).not.toBe(search)
+  })
 })

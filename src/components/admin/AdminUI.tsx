@@ -3,11 +3,16 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { swallowClickAfterPress } from '@/lib/swallowClick'
+import { headingButton } from '@/components/resources/SortMenu'
 
 // The console's one look for boxes, rows and empty screens (the admin
 // redesign's step 1): white boxes with a quiet border, one row style with a
 // name, one line under it and a chevron, and empty screens that say so in a
 // box of the same shape.
+
+/** A box's look: the listing's cards (LISTING_GROUP_CLASS), a soft shadow
+ *  on a phone's white page and none on a computer's grey (Dec 11). */
+export const ADMIN_CARD = 'rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)] desktop:shadow-none'
 
 export function AdminBox({
   title,
@@ -40,7 +45,7 @@ export function AdminBox({
     </>
   )
   return (
-    <section aria-label={title} className="bg-white border border-slate-200 rounded-[10px]">
+    <section aria-label={title} className={ADMIN_CARD}>
       {title && foldOnPhone && (
         <div className={`sm:hidden flex items-center gap-2.5 pr-4 ${open ? 'border-b border-slate-100' : ''}`}>
           <button
@@ -73,7 +78,7 @@ export function AdminGroup({ title, children }: { title: string; children: React
   return (
     <section aria-label={title} className="flex flex-col gap-1.5">
       <h2 className="m-0 mx-1 mt-1 text-[0.8125rem] font-bold uppercase tracking-[0.04em] text-slate-600">{title}</h2>
-      <div className="overflow-hidden rounded-[10px] border border-slate-200 bg-white [&>*+*]:border-t [&>*+*]:border-slate-100">{children}</div>
+      <div className={`overflow-hidden ${ADMIN_CARD} [&>*+*]:border-t [&>*+*]:border-slate-100`}>{children}</div>
     </section>
   )
 }
@@ -153,8 +158,10 @@ export function AdminHead({
       <span className="sr-only md:not-sr-only">‹ {back.label}</span>
     </>
   )
+  // Holds at the top of a phone as the site's header does (the user,
+  // Dec 11), the page's white with no line.
   return (
-    <header className="-mx-4 flex items-center gap-1 min-h-14 bg-white border-b border-slate-200 pl-1 pr-4 md:mx-0 md:flex-wrap md:gap-x-3 md:gap-y-0 md:min-h-0 md:bg-transparent md:border-0 md:p-0">
+    <header className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] md:static md:pt-0 -mx-4 flex items-center gap-1 min-h-14 bg-surface pl-1 pr-4 md:mx-0 md:flex-wrap md:gap-x-3 md:gap-y-0 md:min-h-0 md:bg-transparent md:border-0 md:p-0">
       {back.href ? (
         <Link href={back.href} className={linkClass}>
           {inner}
@@ -305,7 +312,7 @@ export function AdminRows<T>({ items, shown = 4, children }: { items: T[]; shown
  *  else. To do's lists say "Nothing to do." */
 export function AdminEmpty({ children = 'Nothing to do.' }: { children?: React.ReactNode }) {
   return (
-    <p className="bg-white border border-slate-200 rounded-[10px] px-4 py-6 text-center text-[0.9375rem] text-slate-600">
+    <p className={`${ADMIN_CARD} px-4 py-6 text-center text-[0.9375rem] text-slate-600`}>
       {children}
     </p>
   )
@@ -444,7 +451,7 @@ export function AdminMenu<V extends string>({
     ? options.filter((o) => several.includes(o.value)).map((o) => o.label).join(', ')
     : options.find((o) => o.value === (several ? options[0]?.value : value))?.label
   return (
-    <div ref={box} className="relative min-w-0 flex-auto sm:flex-[0_1_170px]">
+    <div ref={box} className="relative min-w-0 flex-[0_1_auto]">
       <button
         type="button"
         disabled={disabled}
@@ -452,11 +459,11 @@ export function AdminMenu<V extends string>({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-11 w-full cursor-pointer items-center justify-between gap-0.5 rounded-[10px] border pl-3 pr-2 text-[0.8125rem] font-semibold disabled:opacity-60 ${
-          narrowed ? 'border-primary bg-blue-50 text-primary' : 'border-slate-300 bg-white text-slate-900'
-        }`}
+        // The list's own chips (SortMenu's headingButton, Dec 11): white
+        // with a hairline and blue words, blue once it narrows the list.
+        className={`${headingButton(narrowed)} max-w-full !gap-0.5 !pr-2 disabled:opacity-60`}
       >
-        <span className="truncate">{narrowed || showValue ? current : name}</span>
+        <span className="min-w-0 truncate">{narrowed || showValue ? current : name}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -506,11 +513,15 @@ export function AdminMenu<V extends string>({
   )
 }
 
+/** A search box's look: the category pages' blue-edged box (SearchBox's
+ *  look 'box', Dec 11). */
+export const ADMIN_SEARCH = 'flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-primary bg-white px-3 text-[0.9375rem] text-slate-900 shadow-sm focus-within:ring-2 focus-within:ring-primary/30'
+
 /** A search box over a list (Category pages' ready-made lists). */
 export function SearchBox({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   return (
-    <label className="flex items-center gap-2 min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900 max-w-[760px]">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#64748b" strokeWidth="1.8" aria-hidden="true">
+    <label className={`${ADMIN_SEARCH} max-w-[760px]`}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
         <circle cx="7" cy="7" r="4.5" />
         <path d="M10.5 10.5L14 14" />
       </svg>

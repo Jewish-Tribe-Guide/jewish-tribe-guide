@@ -170,13 +170,20 @@ html {
   --color-gold: #c9a45c;
   --color-gold-dark: #7a5a1c;
 }
-/* A phone's public pages are white, as WhatsApp's chat list is, and lists
-   run edge to edge on it (board flat-lists, the user, Dec 11: "it could
-   make the screen feel bigger"). The header, the page and the listing's
-   sheet all take this colour. A computer keeps the grey its white cards
-   sit on, and so does the admin (the attribute is the public layout's). */
+/* The public site's pages are white, as WhatsApp's chat list is (board
+   flat-lists, the user, Dec 11: "it could make the screen feel bigger"),
+   and on a computer too (board desktop-white-2, the user said build it,
+   Dec 11). The grey above stays only
+   where the public layout isn't: every card has its own outline now, so
+   the page no longer has to set them off. The header, the page and the
+   listing's sheet all take this colour. The admin's phone pages are white
+   too (Dec 11: catch the admin up with the site); a computer's admin keeps
+   its grey. Each layout carries its own attribute. */
+:root:has([data-public-site]) {
+  --color-surface: #fff;
+}
 @media (max-width: 639px), (max-height: 639px) {
-  :root:has([data-public-site]) {
+  :root:has([data-admin-site]) {
     --color-surface: #fff;
   }
 }

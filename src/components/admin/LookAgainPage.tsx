@@ -8,7 +8,7 @@ import type { AdminApi } from '@/lib/adminApi'
 import { NIGHTLY_JOBS, nextRunAt } from '@/lib/jobRuns'
 import { filterLooks, isFoundPage, lookView, LOOK_GROUPS, type LookKind, type LookShown } from '@/lib/lookAgain'
 import { placePath } from '@/lib/placeLink'
-import { AdminBack, AdminEmpty, AdminMenu, Chevron, MoreToggle } from './AdminUI'
+import { ADMIN_SEARCH, AdminBack, AdminEmpty, AdminMenu, Chevron, MoreToggle } from './AdminUI'
 import { day, shortUrl } from './watchText'
 import { useWatchJobsAndReload } from './useWatchJobs'
 import { useAdminApi } from './useAdminApi'
@@ -27,7 +27,6 @@ const secondary = `${button} border border-slate-300 bg-white text-slate-900 hov
 /** Rows the list shows on a phone before "N more" (board Phone). */
 const PHONE_ROWS = 5
 
-const field = 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900'
 const SHORT = Object.fromEntries(LOOK_GROUPS.map((g) => [g.kind, g.short])) as Record<LookKind, string>
 
 const JOB = NIGHTLY_JOBS.find((j) => j.id === 'look-again')!
@@ -198,8 +197,8 @@ export default function LookAgainPage({ token }: { token: string }) {
         <span>{view.total} in all</span>
       </div>
 
-      <label className={`${field} flex items-center gap-2`}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#64748b" strokeWidth="1.8" aria-hidden="true">
+      <label className={ADMIN_SEARCH}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
           <circle cx="7" cy="7" r="4.5" />
           <path d="M10.5 10.5L14 14" />
         </svg>
@@ -213,7 +212,7 @@ export default function LookAgainPage({ token }: { token: string }) {
         />
       </label>
 
-      <div className="flex gap-1.5 sm:gap-2">
+      <div className="flex gap-2">
         <AdminMenu
           name="Kind"
           value={kind}

@@ -49,6 +49,11 @@ type HebcalShabbatItem = {
    *  specifically (Tisha B'Av's fast starts the evening before; every other
    *  fast's begins/ends share one plain name). Absent on other categories. */
   memo?: string
+  /** True on a Yom Tov day (Rosh Hashana, Yom Kippur, Sukkot's and
+   *  Pesach's first and last days, Shmini Atzeret, Simchat Torah,
+   *  Shavuot), and absent on everything else, Chanukah and Purim included,
+   *  though Hebcal files those as "major" too. */
+  yomtov?: boolean
 }
 
 type HebcalShabbat = {
@@ -217,7 +222,9 @@ function findHolidayPeriod(
 
   const span = items.slice(startIdx, endIdx + 1)
   const holidayItems = span.filter((i) => i.category === 'holiday')
-  if (holidayItems.length === 0) return null
+  // Only a Yom Tov makes a period: a Shabbos with a Chanukah day in it is
+  // just Shabbos (Dec 11, 2026: the site called it "Yom Tov tonight").
+  if (!holidayItems.some((i) => i.yomtov)) return null
 
   const named = holidayItems.find((i) => !i.title.startsWith('Erev ')) ?? holidayItems[0]
 

@@ -92,9 +92,13 @@ export default async function AdminLayout(props: LayoutProps<'/admin/[community]
             one of them, subscribing to the Supabase session once at the
             layout level (which persists across sibling-route navigations)
             instead of every route re-doing its own session check. */}
-        <AdminAuthGate key={community.slug} community={community.slug}>
-          {props.children}
-        </AdminAuthGate>
+        {/* data-admin-site: a phone's admin pages are white, as the public
+            site's are (globals.css, the user, Dec 11). */}
+        <div className="contents" data-admin-site>
+          <AdminAuthGate key={community.slug} community={community.slug}>
+            {props.children}
+          </AdminAuthGate>
+        </div>
       </ContentProvider>
     </CommunityProvider>
   )

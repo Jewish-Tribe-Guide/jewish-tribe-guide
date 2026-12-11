@@ -198,7 +198,7 @@ export default function AdminFrame({
             // phone's alone, where the sidebar or the tabs already show it.
             <AdminHead phoneOnly back={todoPage ? { label: 'To do', href: open!.href } : { label: 'Site', href: siteList }} title={(todoPage ?? siteTab)!.label} />
           ) : (
-            <header className="-mx-4 flex items-center gap-2.5 bg-white border-b border-slate-200 px-4 py-3 md:mx-0 md:p-0 md:bg-transparent md:border-0">
+            <header className="sticky top-0 z-20 -mx-4 flex items-center gap-2.5 bg-surface px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:static md:mx-0 md:p-0 md:bg-transparent">
               <span className="flex-1 min-w-0 flex flex-col">
                 <span className="md:hidden text-[0.78125rem] text-slate-500">{siteName}</span>
                 <h1 className="m-0 text-xl md:text-[1.625rem] font-bold text-slate-900">{open?.label ?? 'Admin'}</h1>

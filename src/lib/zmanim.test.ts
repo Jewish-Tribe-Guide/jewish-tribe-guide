@@ -225,7 +225,7 @@ describe('getZmanimData', () => {
           items: [
             { category: 'holiday', title: 'Sukkot VI (CH’’M)', date: '2026-06-23' },
             { category: 'holiday', title: 'Sukkot VII (Hoshana Raba)', date: '2026-06-25' },
-            { category: 'holiday', title: 'Shmini Atzeret', date: '2026-06-26' },
+            { category: 'holiday', yomtov: true, title: 'Shmini Atzeret', date: '2026-06-26' },
           ],
         },
       })
@@ -277,6 +277,27 @@ describe('getZmanimData', () => {
       expect(data.holidayPeriod).toBeNull()
     })
 
+    // Dec 11, 2026: the eighth day of Chanukah fell on Shabbos, and the
+    // site said tonight was Yom Tov. Hebcal files Chanukah's days as major
+    // holidays, as it does Pesach's; only a Yom Tov day carries `yomtov`.
+    // This is Hebcal's response for that Shabbos, cut to what's read.
+    it('is null for a Shabbos that has only Chanukah in it, which is no Yom Tov', async () => {
+      vi.setSystemTime(new Date('2026-12-11T15:00:00Z'))
+      mockHebcal({
+        holidayCalendar: {
+          items: [
+            { category: 'holiday', subcat: 'major', title: 'Chanukah: 7 Candles', date: '2026-12-10T16:59:00-05:00' },
+            { category: 'holiday', subcat: 'major', title: 'Chanukah: 8 Candles', date: '2026-12-11T16:17:00-05:00' },
+            { category: 'candles', title: 'Candle lighting: 4:17pm', date: '2026-12-11T16:17:00-05:00' },
+            { category: 'holiday', subcat: 'major', title: 'Chanukah: 8th Day', date: '2026-12-12' },
+            { category: 'havdalah', title: 'Havdalah: 5:20pm', date: '2026-12-12T17:20:00-05:00' },
+          ],
+        },
+      })
+      const data = await getZmanimData(PHILADELPHIA)
+      expect(data.holidayPeriod).toBeNull()
+    })
+
     it('groups a multi-day Yom Tov (candles → candles → havdalah) into one period, named from its non-Erev title', async () => {
       // Sunday 2026-09-06 → lookaheadDays(0) = 6 → window ends 2026-09-12.
       // Rosh Hashana begins 9/11 (inside the window) but its own havdalah
@@ -294,9 +315,9 @@ describe('getZmanimData', () => {
           items: [
             { category: 'holiday', title: 'Erev Rosh Hashana', date: '2026-09-11' },
             { category: 'candles', title: 'Candle lighting: 6:57pm', date: '2026-09-11T18:57:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana 5787', date: '2026-09-12' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana 5787', date: '2026-09-12' },
             { category: 'candles', title: 'Candle lighting: 7:55pm', date: '2026-09-12T19:55:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana II', date: '2026-09-13' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana II', date: '2026-09-13' },
             { category: 'havdalah', title: 'Havdalah: 7:53pm', date: '2026-09-13T19:53:00-04:00' },
           ],
         },
@@ -324,9 +345,9 @@ describe('getZmanimData', () => {
           items: [
             { category: 'holiday', title: 'Erev Rosh Hashana', date: '2026-09-11' },
             { category: 'candles', title: 'Candle lighting: 6:57pm', date: '2026-09-11T18:57:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana 5787', date: '2026-09-12' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana 5787', date: '2026-09-12' },
             { category: 'candles', title: 'Candle lighting: 7:55pm', date: '2026-09-12T19:55:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana II', date: '2026-09-13' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana II', date: '2026-09-13' },
             { category: 'havdalah', title: 'Havdalah: 7:53pm', date: '2026-09-13T19:53:00-04:00' },
           ],
         },
@@ -348,7 +369,7 @@ describe('getZmanimData', () => {
           items: [
             { category: 'holiday', title: 'Erev Yom Kippur', date: '2026-09-20' },
             { category: 'candles', title: 'Candle lighting: 6:42pm', date: '2026-09-20T18:42:00-04:00' },
-            { category: 'holiday', title: 'Yom Kippur', date: '2026-09-21' },
+            { category: 'holiday', yomtov: true, title: 'Yom Kippur', date: '2026-09-21' },
             { category: 'havdalah', title: 'Havdalah: 7:39pm', date: '2026-09-21T19:39:00-04:00' },
           ],
         },
@@ -369,9 +390,9 @@ describe('getZmanimData', () => {
           items: [
             { category: 'holiday', title: 'Erev Sukkot', date: '2026-09-25' },
             { category: 'candles', title: 'Candle lighting: 6:34pm', date: '2026-09-25T18:34:00-04:00' },
-            { category: 'holiday', title: 'Sukkot I', date: '2026-09-26' },
+            { category: 'holiday', yomtov: true, title: 'Sukkot I', date: '2026-09-26' },
             { category: 'candles', title: 'Candle lighting: 7:31pm', date: '2026-09-26T19:31:00-04:00' },
-            { category: 'holiday', title: 'Sukkot II', date: '2026-09-27' },
+            { category: 'holiday', yomtov: true, title: 'Sukkot II', date: '2026-09-27' },
             { category: 'havdalah', title: 'Havdalah: 7:29pm', date: '2026-09-27T19:29:00-04:00' },
             // Chol hamoed — genuinely no candles/havdalah item at all. Present
             // here to prove it doesn't get pulled into the period above.
@@ -428,7 +449,7 @@ describe('getZmanimData', () => {
           items: [
             { category: 'holiday', title: 'Erev Shavuot', date: '2026-06-29' },
             { category: 'candles', title: 'Candle lighting: 8:15pm', date: '2026-06-29T20:15:00-04:00' },
-            { category: 'holiday', title: 'Shavuot I', date: '2026-06-30' },
+            { category: 'holiday', yomtov: true, title: 'Shavuot I', date: '2026-06-30' },
             { category: 'havdalah', title: 'Havdalah: 9:20pm', date: '2026-06-30T21:20:00-04:00' },
           ],
         },
@@ -446,13 +467,13 @@ describe('getZmanimData', () => {
     const YOM_KIPPUR_TO_SUKKOT = [
       { category: 'holiday', title: 'Erev Yom Kippur', date: '2026-09-20' },
       { category: 'candles', title: 'Candle lighting: 6:43pm', date: '2026-09-20T18:43:00-04:00' },
-      { category: 'holiday', title: 'Yom Kippur', date: '2026-09-21' },
+      { category: 'holiday', yomtov: true, title: 'Yom Kippur', date: '2026-09-21' },
       { category: 'havdalah', title: 'Havdalah: 7:39pm', date: '2026-09-21T19:39:00-04:00' },
       { category: 'holiday', title: 'Erev Sukkot', date: '2026-09-25' },
       { category: 'candles', title: 'Candle lighting: 6:34pm', date: '2026-09-25T18:34:00-04:00' },
-      { category: 'holiday', title: 'Sukkot I', date: '2026-09-26' },
+      { category: 'holiday', yomtov: true, title: 'Sukkot I', date: '2026-09-26' },
       { category: 'candles', title: 'Candle lighting: 7:31pm', date: '2026-09-26T19:31:00-04:00' },
-      { category: 'holiday', title: 'Sukkot II', date: '2026-09-27' },
+      { category: 'holiday', yomtov: true, title: 'Sukkot II', date: '2026-09-27' },
       { category: 'havdalah', title: 'Havdalah: 7:29pm', date: '2026-09-27T19:29:00-04:00' },
     ]
 
@@ -483,9 +504,9 @@ describe('getZmanimData', () => {
             { category: 'havdalah', title: 'Havdalah: 8:08pm', date: '2026-09-05T20:08:00-04:00' },
             { category: 'holiday', title: 'Erev Rosh Hashana', date: '2026-09-11' },
             { category: 'candles', title: 'Candle lighting: 6:57pm', date: '2026-09-11T18:57:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana 5787', date: '2026-09-12' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana 5787', date: '2026-09-12' },
             { category: 'candles', title: 'Candle lighting: 7:55pm', date: '2026-09-12T19:55:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana II', date: '2026-09-13' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana II', date: '2026-09-13' },
             { category: 'havdalah', title: 'Havdalah: 7:53pm', date: '2026-09-13T19:53:00-04:00' },
           ],
         },
@@ -500,9 +521,9 @@ describe('getZmanimData', () => {
         holidayCalendar: {
           items: [
             { category: 'candles', title: 'Candle lighting: 6:57pm', date: '2026-09-11T18:57:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana 5787', date: '2026-09-12' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana 5787', date: '2026-09-12' },
             { category: 'candles', title: 'Candle lighting: 7:55pm', date: '2026-09-12T19:55:00-04:00' },
-            { category: 'holiday', title: 'Rosh Hashana II', date: '2026-09-13' },
+            { category: 'holiday', yomtov: true, title: 'Rosh Hashana II', date: '2026-09-13' },
             { category: 'havdalah', title: 'Havdalah: 7:53pm', date: '2026-09-13T19:53:00-04:00' },
           ],
         },

@@ -10,6 +10,9 @@ test('hovering a box lights its part of the preview, and Phone shows the phoneâ€
   await page.goto(`/${TEST_COMMUNITY}/admin/home`)
   const frame = page.frameLocator('iframe[title="Preview"]')
   const lit = frame.locator('[data-spot-lit]')
+  // A hover before the preview has drawn lights nothing, and the mouse
+  // doesn't move again to retry (failed once that way, Dec 11).
+  await expect(frame.locator('[data-spot~="cards"]').first()).toBeAttached()
 
   await page.getByRole('region', { name: 'Top of the page' }).hover()
   await expect(lit).toHaveAttribute('data-spot', 'top')

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import MobileSheet from '@/components/resources/MobileSheet'
+import { headingButton } from '@/components/resources/SortMenu'
 
 // ── Places' filters on a phone (board l06, Nov 28) ──────────────────────────
 // The four menus don't fit beside Add on a phone, so one Filters button
@@ -20,9 +21,8 @@ export function FiltersButton({ narrowing, onClick }: { narrowing: number; onCli
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className={`flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] border pl-3 pr-3.5 text-[0.8125rem] font-semibold ${
-        narrowing ? 'border-primary bg-blue-50 text-primary' : 'border-slate-300 bg-white text-slate-900'
-      }`}
+      // The list's own chip (SortMenu's headingButton, Dec 11).
+      className={headingButton(narrowing > 0)}
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
         <path d="M2.5 4h11M4.5 8h7M6.5 12h3" />

@@ -17,7 +17,8 @@ import { fitsPlaceWatch, isPlaceSourceChoice, isPlaceWatchChoice, listedJobs, pl
 import { websiteWatchOf } from '@/lib/eruvJob'
 import AddPlace from './AddPlace'
 import AddWhat from './AddWhat'
-import { AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
+import { ADMIN_CARD, ADMIN_SEARCH, AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
+import { headingButton } from '@/components/resources/SortMenu'
 import PlaceListing from './PlaceListing'
 import { PlusIcon } from '@/components/icons'
 import { useMeasuredIsMobile } from '@/lib/useIsMobile'
@@ -32,7 +33,6 @@ import { FiltersButton, PlacesFiltersSheet, type PlacesMenu } from './PlacesFilt
 // Filters sheet), open it to edit it on the spot (no suggest-then-approve),
 // archive it, or bring an archived one back.
 
-const field = 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900'
 
 /** How many rows show before "Show all". */
 /** Too narrow for the four menus and Add on one row, which then share it
@@ -383,8 +383,8 @@ export default function PlacesList({ token }: { token: string }) {
   }
   return (
     <div className="flex flex-col gap-4">
-      <label className={`${field} flex items-center gap-2`}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#64748b" strokeWidth="1.8" aria-hidden="true">
+      <label className={ADMIN_SEARCH}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
           <circle cx="7" cy="7" r="4.5" />
           <path d="M10.5 10.5L14 14" />
         </svg>
@@ -401,7 +401,7 @@ export default function PlacesList({ token }: { token: string }) {
         />
       </label>
 
-      <div className="flex gap-1.5 sm:gap-2" data-testid="places-filters">
+      <div className="flex gap-2" data-testid="places-filters">
         {narrow === true ? (
           <FiltersButton narrowing={narrowing} onClick={() => setSheet(true)} />
         ) : (
@@ -421,7 +421,7 @@ export default function PlacesList({ token }: { token: string }) {
             type="button"
             onClick={add}
             aria-label="Add a place"
-            className="ml-auto flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] border border-primary bg-primary pl-3 pr-3.5 text-[0.8125rem] font-semibold text-white hover:bg-primary-dark active:scale-95"
+            className={`${headingButton(true)} ml-auto !pl-2.5 hover:bg-primary-dark active:scale-95`}
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             Add
@@ -448,7 +448,7 @@ export default function PlacesList({ token }: { token: string }) {
       {rows.length === 0 ? (
         <AdminEmpty>{query || category || watch !== 'any' || source !== 'any' ? 'No places match.' : show === 'site' ? 'No places yet.' : 'Nothing to do.'}</AdminEmpty>
       ) : (
-        <section aria-label="Places" className="bg-white border border-slate-200 rounded-[10px]">
+        <section aria-label="Places" className={ADMIN_CARD}>
           {shown.map((p) => (
             <AdminRow
               key={p.id}
