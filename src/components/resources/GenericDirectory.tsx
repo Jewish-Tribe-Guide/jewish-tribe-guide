@@ -804,6 +804,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         lead={minyanSwitch(false)}
         onShowMap={hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined}
         mapHref={phoneMapHref}
+        cards={rowLook === 'cards' && !minyanimView}
       />
     </>
   )
