@@ -1430,7 +1430,13 @@ old number can still be looked up. When an item is done, move it to
   from the user's screenshot of WhatsApp scrolled: once scrolled the header
   is nearly solid (the page shows through at about a sixth, blurred) with a
   one-screen-pixel light grey hairline under it; at the top, no band and no
-  line. Waiting on the user. Not built.
+  line. Take 5 the same day (`docs/boards/phone-layout-5.html`): the logo
+  in a 44 white circle like the right-hand buttons, and the scrolled header
+  white (not our grey), letting through about a tenth, as iMessage measured
+  from the user's screenshot (WhatsApp about a sixth). A community switcher
+  is not drawn: the user asked whether a menu button should switch
+  communities; Claude suggested the logo and name open it instead, once
+  there is a second community. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
