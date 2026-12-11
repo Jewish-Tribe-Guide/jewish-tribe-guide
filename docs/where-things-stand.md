@@ -1551,9 +1551,10 @@ old number can still be looked up. When an item is done, move it to
 - **The Map's location arrow** (the user, Dec 11: "looks a bit different.
   smaller maybe"). BUILT Dec 11: 24px and full blue like the eruv button,
   an outline until a location is set, filled once set (was 20px at 40%).
-  Open: with no location set it opens the same sheet as the pin, so two
-  buttons do one job; proposed that it ask for GPS instead, the sheet
-  opening if refused. Not decided.
+  With no location set it opened the same sheet as the pin, so two buttons
+  did one job. DECIDED and BUILT Dec 11 (the user: "Yes, central Philly",
+  over Claude's suggestion of asking for GPS): with none set it takes the
+  map back to the community's centre, where distances are measured from.
 - **One location button** (the user, Dec 11: "we're not taking the map one
   into account when we make changes to the other one"). BUILT Dec 11:
   `LocationPinButton` is the header's pin and the Map's beside its search

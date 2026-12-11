@@ -113,6 +113,10 @@ type Props = {
    *  a legitimate reframe request isn't dropped when it happens to repeat
    *  the same number. */
   frameToken?: number
+  /** Bumped to bring the map back to the community's centre, where
+   *  distances are measured from while no location is set (the Map's arrow
+   *  with none set; the user, Dec 11: "Yes, central Philly"). */
+  homeToken?: number
   /** Current px height of the mobile nearby sheet covering the bottom of the
    *  map, if any — a newly-selected pin centers within the remaining visible
    *  strip above it instead of the whole container's center (which the sheet
@@ -504,7 +508,7 @@ function buildUserDot(): HTMLElement {
 /** The interactive Google map: one advanced marker per point, a distinct "you
  *  are here" marker for the visitor, an info window on click, and a viewport
  *  auto-fit to whatever points are currently shown. */
-export default function ResourceMap({ points, userLocation, directionsOrigin, follow = true, onResumeFollow, onManualDrag, fallbackCenter, onViewListing, onSelectPoint, onDeselectPoint, onBackgroundClick, onMapLongPress, onLongPressPoint, searchActive, selectedId, frameToken, obscuredBottomPx = 0, obscuredTopPx = 0, zoomRadiusMiles, eruvim, onSelectEruv, selectedEruvId = null, frameEruvim = false, cornerControl }: Props) {
+export default function ResourceMap({ points, userLocation, directionsOrigin, follow = true, onResumeFollow, onManualDrag, fallbackCenter, onViewListing, onSelectPoint, onDeselectPoint, onBackgroundClick, onMapLongPress, onLongPressPoint, searchActive, selectedId, frameToken, homeToken = 0, obscuredBottomPx = 0, obscuredTopPx = 0, zoomRadiusMiles, eruvim, onSelectEruv, selectedEruvId = null, frameEruvim = false, cornerControl }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
   const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([])
@@ -1222,6 +1226,15 @@ export default function ResourceMap({ points, userLocation, directionsOrigin, fo
       if ((map.getZoom() ?? 0) <= 13) map.setZoom(14)
     }
   }, [userLocation, follow, ready])
+
+  // Back to the community's centre on homeToken's bump (none on mount).
+  useEffect(() => {
+    const map = mapRef.current
+    if (!homeToken || !map || !ready) return
+    panToVisibleCenter(map, communityCenter, obscuredBottomPxRef.current, obscuredTopPxRef.current)
+    if ((map.getZoom() ?? 0) < 13) map.setZoom(13)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on a bump
+  }, [homeToken])
 
   // Dismiss the right-click Save menu the same way any menu should: an
   // outside click, Escape, or the map moving out from under it (panning or
