@@ -385,11 +385,13 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
 })
 
 describe('ListingView — a network’s one link (Oct 6)', () => {
-  it('a blue Visit button naming the site, not a green Join', () => {
+  // Dec 10: it says "Website", as every other listing's does (the user,
+  // on Cemetery's "Visit montefiore.us"); still blue, not a green Join.
+  it('a blue Website button, not a green Join', () => {
     const w: CategoryField = { key: 'w', label: 'Website', type: 'url', renderAs: 'row', showInHeader: true }
     const networking = makeCategory({ id: 'young-professional', label: 'Networking', hasAddress: false, detailFields: [{ key: 'd', label: 'Description', type: 'textarea', renderAs: 'row' }, w] })
     view({ item: makeListing({ address: '', d: 'We’re here to connect you', w: 'https://www.tribe12.org/' }), category: networking })
-    const visit = within(screen.getByTestId('listing-join-row')).getByRole('link', { name: 'Visit tribe12.org' })
+    const visit = within(screen.getByTestId('listing-join-row')).getByRole('link', { name: 'Website' })
     expect(visit).toHaveAttribute('href', 'https://www.tribe12.org/')
     expect(visit.className).toMatch(/bg-primary/)
   })

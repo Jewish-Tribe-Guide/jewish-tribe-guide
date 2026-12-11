@@ -1051,17 +1051,15 @@ const isWhatsApp = (category: CategoryConfig) => /whatsapp/i.test(category.label
 const isWhatsAppLink = (href: string) => /^https?:\/\/(chat\.)?whatsapp\.com\//i.test(href)
 
 /** The one link's button: "Join the group" for a WhatsApp group (one line
- *  on a phone, under "WhatsApp Group"); "Visit tribe12.org" for a website
- *  (Oct 6: a network's listing is its site, and "Website" in WhatsApp green
- *  read as a group); otherwise what the admin called it. A WhatsApp link
- *  is a group anywhere (a delivery's, board B). */
+ *  on a phone, under "WhatsApp Group"); "Website" for a website, as on
+ *  every other listing (Dec 10; it was "Visit tribe12.org" from Oct 6, and
+ *  the button is blue, not WhatsApp green, so it doesn't read as a group);
+ *  otherwise what the admin called it. A WhatsApp link is a group anywhere
+ *  (a delivery's, board B). */
 function joinLabel(field: CategoryField, category: CategoryConfig, href: string): string {
   const label = field.linkLabel ?? field.label
   if ((isWhatsApp(category) || isWhatsAppLink(href)) && /^join/i.test(label)) return 'Join the group'
-  if (/website/i.test(label)) {
-    const site = siteName(href)
-    return site ? `Visit ${site}` : label
-  }
+  if (/website/i.test(label)) return 'Website'
   return label
 }
 

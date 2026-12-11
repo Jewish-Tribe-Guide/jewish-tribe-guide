@@ -1429,8 +1429,16 @@ old number can still be looked up. When an item is done, move it to
   (the user, Dec 10: "they zoom in too much"); Grocery, Hospitals and Eruv
   most, as they have no wide banner of their own. Four ways are drawn on
   `docs/boards/wide-photo-options.html` (today's crop, the whole photo on
-  the right, over a blurred copy, a taller row). DRAWN, waiting on the
+  the right, over a blurred copy, a taller row). Right now stays as it
+  is today (the user, Dec 10: "I'm fine with right now being the way it
+  is today"). The category banner is still open: DRAWN, waiting on the
   user's pick.
+- **A one-link listing's button says "Website"** (the user, Dec 10, on
+  Cemetery's "Visit montefiore.us"), as every other listing's does. It
+  named the site from Oct 6. BUILT Dec 10.
+- **Should the Friday candles card have a photo like Food and Grocery's
+  rows, or should none have one?** (the user, Dec 10). Asked, not
+  decided; nothing built.
 - **An admin approving a new place confirms all of it** (the user, Dec 8:
   "an admin adding means it was confirmed"). A new place a source found
   is dated by the approval as a person's, so every box says "Confirmed",
