@@ -1554,6 +1554,11 @@ old number can still be looked up. When an item is done, move it to
   it. BUILT Dec 11 in `MobileSheet`, so every phone sheet gets it
   (location, Tell us, Add minyan, edits): it stands on the visible part
   (`useVisibleArea`, from `visualViewport`) and its height fits in it.
+  Then (the user, Dec 11: "it's pretty slow. looks a little janky"): an
+  iPhone reports the keyboard only once it's up, so the sheet moved after
+  it, and Safari shifted the page meanwhile. Now a tap in a field raises
+  the sheet to full height at once, its field near the top, as Apple
+  Maps does; the keyboard's report only trims the bottom under it.
   Checked in a browser with a stand-in keyboard; not yet on a real
   iPhone (the simulator needs Xcode's first-launch setup).
 - **The Map's location arrow** (the user, Dec 11: "looks a bit different.

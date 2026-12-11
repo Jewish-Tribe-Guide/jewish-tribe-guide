@@ -156,6 +156,13 @@ const MIN_DRAG_PX = 80
 // for all of ITS height snaps. Also doubles as the unmount timer below, so
 // the close transition and the moment this actually leaves the DOM agree.
 const SNAP_DURATION_MS = 280
+
+/** A field the keyboard comes up for. */
+function isTextField(el: EventTarget): boolean {
+  if (!(el instanceof HTMLElement)) return false
+  if (el instanceof HTMLTextAreaElement || el.isContentEditable) return true
+  return el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'file', 'color', 'image', 'hidden'].includes(el.type)
+}
 // Same decay/threshold constants as MobileNearbySheet's own momentum coast
 // — see startMomentum's doc for what they mean and why a real physics sim
 // isn't needed here either.
@@ -295,6 +302,42 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
   // whenever the content's size changes.
   const panelRef = useRef<HTMLDivElement>(null)
   useDialogFocus(phase === 'open', panelRef)
+
+  // Typing: a field in it was tapped, so the keyboard is on its way. The
+  // sheet goes up to its full height at once, its field near the top, as
+  // Apple Maps does. An iPhone reports the keyboard only once it has slid
+  // up, so a sheet that waited for that moved after it, and Safari shifted
+  // the page meanwhile to keep the field in sight: two moves, late (the
+  // user, Dec 11: "it's pretty slow. looks a little janky"). Moving on the
+  // tap, it rises with the keyboard, the field is already clear of it, and
+  // the keyboard's report only trims the bottom, out of sight under it.
+  // Stays up until it closes, so a suggestion tapped as the field loses
+  // the focus is where it was.
+  const [typing, setTyping] = useState(false)
+  if (!isOpen && typing) setTyping(false)
+  const pressedAt = useRef(0)
+  const typedFrom = useRef<number | null>(null)
+  const onPanelPointerDown = () => {
+    pressedAt.current = Date.now()
+  }
+  const onPanelFocus = (e: React.FocusEvent) => {
+    // Only a tap: the focus the sheet takes on opening raises no keyboard.
+    if (typing || !isTextField(e.target) || Date.now() - pressedAt.current > 1000) return
+    typedFrom.current = panelRef.current?.offsetHeight ?? null
+    setTyping(true)
+    if (draggable) setSnap('full')
+  }
+  // Its new height is laid out at once, so the field is up before Safari
+  // looks for it; what moves is a transform, from where its top was.
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    const from = typedFrom.current
+    typedFrom.current = null
+    if (!typing || draggable || !panel || from === null || typeof panel.animate !== 'function') return
+    const rise = panel.offsetHeight - from
+    if (rise <= 0) return
+    panel.animate([{ transform: `translateY(${rise}px)` }, { transform: 'translateY(0)' }], { duration: SNAP_DURATION_MS, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' })
+  }, [typing, draggable])
   const fitRef = useRef<HTMLDivElement>(null)
   const [fitPx, setFitPx] = useState<number | null>(null)
   const fitOn = fit && draggable && phase === 'open'
@@ -604,7 +647,8 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
       }
   // A sheet sized to its content stops short of the visible top, as its
   // 85vh does without a keyboard; the rest of it scrolls.
-  const keyboardCap: React.CSSProperties = visible && !draggable && !over ? { maxHeight: visible.height - TOP_INSET_PX } : {}
+  // Typing, it's full height (above), its field at the top.
+  const keyboardCap: React.CSSProperties = draggable || over ? {} : typing ? { height: viewportH - TOP_INSET_PX } : visible ? { maxHeight: visible.height - TOP_INSET_PX } : {}
 
   // In another sheet's place, Back returns to it when the sheet has no step
   // of its own to go back to.
@@ -626,7 +670,9 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
       >
         <div
           ref={panelRef}
-          className={`flex w-full flex-col rounded-t-2xl ${surface ? 'bg-surface' : 'bg-white'} shadow-xl ${isClosing ? '' : 'animate-[sheetUp_220ms_ease-out]'} ${draggable || over ? '' : 'max-h-[85vh]'}`}
+          className={`flex w-full flex-col rounded-t-2xl ${surface ? 'bg-surface' : 'bg-white'} shadow-xl ${isClosing ? '' : 'animate-[sheetUp_220ms_ease-out]'} ${draggable || over || typing ? '' : 'max-h-[85vh]'}`}
+          onPointerDown={onPanelPointerDown}
+          onFocus={onPanelFocus}
           // Covered: hidden once the one over it has slid up (SHEET_UP_MS).
           // Uncovered, back at once: a transition is read from the new style.
           style={covered ? { ...style, ...keyboardCap, visibility: 'hidden', transition: [style.transition, `visibility 0s linear ${SHEET_UP_MS}ms`].filter(Boolean).join(', ') } : { ...style, ...keyboardCap }}

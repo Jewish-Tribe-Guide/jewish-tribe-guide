@@ -797,6 +797,49 @@ describe('MobileSheet above an iPhone keyboard', () => {
     expect(dialog.style.maxHeight).toBe('')
   })
 
+  // An iPhone reports the keyboard only once it's up, so a sheet that
+  // waited for that moved late (the user, Dec 11: "pretty slow… a little
+  // janky"). It goes up on the tap instead, before any report.
+  it('goes up to its full height the moment a field in it is tapped, before the keyboard reports', async () => {
+    render(
+      <MobileSheet isOpen onClose={() => {}} title="Measure distances from">
+        <button type="button">Share my live location</button>
+        <input aria-label="Address" />
+      </MobileSheet>,
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.style.height).toBe('')
+    // A button isn't typing.
+    await userEvent.click(screen.getByRole('button', { name: 'Share my live location' }))
+    expect(dialog.style.height).toBe('')
+    await userEvent.click(screen.getByLabelText('Address'))
+    expect(dialog.style.height).toBe(`${window.innerHeight - 76}px`)
+    expect(dialog.className).not.toContain('max-h-[85vh]')
+  })
+
+  it('stays put when the focus arrives without a tap', () => {
+    render(
+      <MobileSheet isOpen onClose={() => {}} title="Search">
+        <input aria-label="Address" />
+      </MobileSheet>,
+    )
+    act(() => screen.getByLabelText('Address').focus())
+    expect(screen.getByRole('dialog').style.height).toBe('')
+  })
+
+  it('a draggable sheet goes to full when a field in it is tapped', async () => {
+    render(
+      <MobileSheet isOpen onClose={() => {}} title="Filters" draggable>
+        <input aria-label="Search" />
+      </MobileSheet>,
+    )
+    const dialog = screen.getByRole('dialog')
+    const half = parseFloat(dialog.style.height)
+    await userEvent.click(screen.getByLabelText('Search'))
+    expect(parseFloat(dialog.style.height)).toBe(window.innerHeight - 76)
+    expect(parseFloat(dialog.style.height)).toBeGreaterThan(half)
+  })
+
   it('a draggable sheet’s heights come from the visible part too', () => {
     const kb = fakeKeyboard()
     render(
