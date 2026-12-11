@@ -1523,7 +1523,13 @@ old number can still be looked up. When an item is done, move it to
   "Distances from…" line moved from above the search box to just above
   the list; and three ways to close a listing's sections so the credit
   and Edit lines don't float (grey gaps, recommended; full-width lines;
-  a square outline). DRAWN Dec 11, waiting on the user's pick.
+  a square outline). DRAWN Dec 11. The user picked b, full-width lines
+  (Dec 11: "let's try full width line"): BUILT Dec 11, a phone's listing
+  groups have a line under them from one screen edge to the other
+  (`phone-edge-line`, drawn past the sheet's padding). The big title and
+  the distance line are still open: the user asked whether the header name
+  should be a little bigger, and whether to drop the distance line and say
+  the default location in the search box instead.
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.

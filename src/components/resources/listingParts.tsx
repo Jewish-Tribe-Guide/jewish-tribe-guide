@@ -4,7 +4,7 @@ import { PencilIcon } from '@/components/icons'
 /** A group of a listing's facts. On a phone it's flat on the white sheet,
  *  with a line under it (board flat-lists, the user, Dec 11); on a
  *  computer, a white box. A muted box keeps its dashes everywhere. */
-export const LISTING_GROUP_CLASS = 'border-b border-slate-200 bg-white desktop:rounded-2xl desktop:border desktop:px-4'
+export const LISTING_GROUP_CLASS = 'phone-edge-line border-slate-200 bg-white desktop:rounded-2xl desktop:border desktop:px-4'
 
 // Small pieces an opened listing's sections share (ListingView, DaveningCard).
 

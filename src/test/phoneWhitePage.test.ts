@@ -23,7 +23,11 @@ describe('a phone’s public pages are white', () => {
 
   it('a listing’s groups are flat with a line under them on a phone, boxes on a computer', () => {
     const classes = LISTING_GROUP_CLASS.split(' ')
-    expect(classes).toContain('border-b')
+    // The line runs edge to edge (the user, Dec 11: "let's try full width
+    // line"), drawn past the sheet's padding, not an inset border.
+    expect(classes).toContain('phone-edge-line')
+    expect(classes).not.toContain('border-b')
+    expect(css).toMatch(/@utility phone-edge-line \{\s*@media \(max-width: 639px\), \(max-height: 639px\) \{[\s\S]*?left: calc\(50% - 50cqw\);\s*right: calc\(50% - 50cqw\);/)
     expect(classes).not.toContain('border')
     expect(classes).not.toContain('rounded-2xl')
     expect(classes).toEqual(expect.arrayContaining(['desktop:border', 'desktop:rounded-2xl', 'desktop:px-4']))
