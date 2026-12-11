@@ -1493,21 +1493,29 @@ old number can still be looked up. When an item is done, move it to
   canvas. The category page's top photo is drawn four ways on
   `docs/boards/category-top-photo.html` (today's crop, taller, the whole
   photo over a blurred copy, the whole photo beside the title on the
-  category's colour): DRAWN Dec 10, waiting on the user's pick.
+  category's colour): DRAWN Dec 10. On a phone it's settled: no photo
+  (flat-lists, Dec 11). The computer's top photo is still the user's pick.
 - **Lists as flat rows on white, like WhatsApp's chat list** (the user,
   Dec 11: "it could make the screen feel bigger"). `docs/boards/flat-lists.html`
   draws a category page three ways (today's box on grey, flat rows with
   the photo, flat rows with no photo on a phone), a listing today and flat
   (one white page, a line between groups), and home on grey and on white.
   The real site restyled in the browser. The no-photo version would also
-  settle the top photo board above for phones. DRAWN Dec 11, waiting on
-  the user.
+  settle the top photo board above for phones. The user picked the new
+  one of each (Dec 11: "I actually think I want to try the new for
+  each"). BUILT Dec 11, phones only: the public site's page, header and
+  listing sheet are white (`--color-surface` under `data-public-site`),
+  the list runs edge to edge, a phone's category page has no photo, and
+  a listing's groups have a line under them instead of a box. The admin
+  and a computer keep their grey and boxes. Not on the board but white
+  too: You, Activity and Map's list, which use the same page colour.
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.
 - **Candle Lighting's page has the photo strip at the top on a phone**,
   as every category page does (the user, Dec 10: "work same as other
-  categories"). Both draw the one `CategoryPhonePicture`. BUILT Dec 10.
+  categories"). Both draw the one `CategoryPhonePicture`. BUILT Dec 10;
+  replaced Dec 11 by flat-lists: no category page has a photo on a phone.
 - **An admin approving a new place confirms all of it** (the user, Dec 8:
   "an admin adding means it was confirmed"). A new place a source found
   is dated by the approval as a person's, so every box says "Confirmed",
