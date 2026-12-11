@@ -243,7 +243,10 @@ export function TilePhoto({ src, px = 210, sizes = '(min-width: 1200px) 210px, 1
       alt=""
       fill
       sizes={sizes}
-      className="object-cover"
+      // A little above the middle: a tall photo (Hospitals' nurse, Dec 11)
+      // cut from its middle lost the top of her head. A photo wider than
+      // its tile fills the height anyway, so it doesn't move.
+      className="object-cover object-[center_30%]"
       {...(useThumb ? { unoptimized: true } : thumb ? { unoptimized: !isOptimizableImage(src) } : photoProps(src))}
       onError={useThumb ? () => setFailedThumb(thumb) : undefined}
     />

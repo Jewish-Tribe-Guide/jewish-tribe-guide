@@ -1408,6 +1408,10 @@ old number can still be looked up. When an item is done, move it to
   which opens that day's list at `/[community]/changes/events/<day>`.
   An event's edit or removal is still a row of its own; no New tag on
   the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
+- **Home tiles aim a little above a photo's middle** (the user, Dec 11:
+  Hospitals' nurse lost the top of her head). `object-[center_30%]` in
+  `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
+  and doesn't move. BUILT Dec 11.
 - **"bzbi" finds Temple Beth Zion-Beth Israel** (the user, Dec 10). A
   name's initials match without a leading Temple, Congregation, Kehilat or
   "the", as people say them, and a place whose initials are typed ranks
