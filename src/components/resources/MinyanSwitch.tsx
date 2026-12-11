@@ -18,8 +18,8 @@ import { ROW_TEXT } from './SortMenu'
 // Nov 11, later: "Synagogue | Minyan", no "By" (the user: "take out 'by'
 // and replace time with minyan").
 //
-// As tall as Filters and Sort beside it, 40px with its border (the user,
-// Nov 11: "Yes, match it"); it was 34px and looked like the odd one out.
+// As tall as Filters and Sort beside it (the user, Nov 11: "Yes, match
+// it"), so 32px and grey since they became chips (Dec 11).
 //
 // The view it turns on keeps its own address (`?davening=1`), so Back,
 // Forward and a reload land where the visitor was.
@@ -33,9 +33,9 @@ type Props = {
 
 export default function MinyanSwitch({ singular, byTime, onChange }: Props) {
   const part = (on: boolean) =>
-    `h-[38px] cursor-pointer whitespace-nowrap px-3 ${ROW_TEXT} font-semibold lg:px-3.5 transition-colors ${on ? 'bg-primary text-white' : 'bg-white text-ink hover:bg-slate-50'}`
+    `tap-44 h-8 cursor-pointer whitespace-nowrap rounded-full px-3 ${ROW_TEXT} font-semibold lg:px-3.5 transition-colors ${on ? 'bg-primary text-white' : 'text-ink hover:bg-slate-200'}`
   return (
-    <div role="group" aria-label="Show" data-testid="minyan-switch" className="inline-flex shrink-0 overflow-hidden rounded-full border border-slate-300">
+    <div role="group" aria-label="Show" data-testid="minyan-switch" className="inline-flex shrink-0 rounded-full bg-slate-100">
       <button type="button" aria-pressed={!byTime} onClick={() => byTime && onChange(false)} className={part(!byTime)}>
         {singular}
       </button>

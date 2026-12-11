@@ -41,3 +41,16 @@ describe('a category page on a phone', () => {
     expect(src).toMatch(/<main key=\{slug\} className=\{`[^`]*\$\{SLUG_MAIN_TOP\}/)
   })
 })
+
+describe('Filters, Map and Sort above a list', () => {
+  it('are 32px grey chips with no outline, a tap still landing across 44px (Dec 11)', async () => {
+    const { headingButton } = await import('@/components/resources/SortMenu')
+    const off = headingButton().split(' ')
+    expect(off).toEqual(expect.arrayContaining(['h-8', 'tap-44', 'bg-slate-100', 'text-ink']))
+    expect(off.filter((c) => c === 'border' || c.startsWith('border-') || c === 'h-10')).toEqual([])
+    expect(headingButton(true).split(' ')).toEqual(expect.arrayContaining(['h-8', 'bg-primary', 'text-white']))
+    const src = readFileSync('src/components/resources/MinyanSwitch.tsx', 'utf8')
+    expect(src).toMatch(/tap-44 h-8 /)
+    expect(src).not.toMatch(/h-\[38px\]|border-slate-300/)
+  })
+})

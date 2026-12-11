@@ -1535,6 +1535,10 @@ old number can still be looked up. When an item is done, move it to
   be real since that's the real location"), selected on a tap so typing
   replaces it; and the page starts 16px under the
   header (`SLUG_MAIN_TOP`). The computer keeps its line under the title.
+  Filters, Map and Sort above a list are 32px grey chips with no
+  outline (were 40px, outlined, blue words; the user: "just build it",
+  Dec 11), white on a computer's grey page; the Synagogues switch
+  matches. BUILT Dec 11.
   Home's big title is still drawn only, and matters less with the name
   at 20. Not run: `e2e/mobile.spec.ts`'s updated distance test (the dev
   server held port 3000).
