@@ -309,20 +309,97 @@ describe('You', () => {
   // Nov 16 (canvas "Search on You", boards 1-4 and 2b): a place or a search
   // can be saved without leaving You. The home's lines, under a box of You's
   // own, each with a bigger round bookmark.
-  describe('its own search', () => {
-    it('a box under the title, asking for a place or a search; once something is saved, for more', () => {
-      show()
-      expect(screen.getByRole('textbox', { name: 'Find a place or a search to save' })).toHaveAttribute('placeholder', 'Find a place or a search to save')
+  // Boards you-add-3 and you-add-6 (Dec 11): no search box on You. A phone
+  // adds from "+ Add a place" under the title, or the + above "Nothing
+  // saved yet"; a computer from an add card. Each opens "Add to You".
+  describe('adding', () => {
+    const box = () => screen.queryByRole('textbox', { name: 'Find a place or a search to save' })
+    const openFromPhone = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(screen.getByTestId('you-add'))
+      return screen.getByRole('dialog', { name: 'Add to You' })
+    }
+
+    it('no search box on the page until Add is pressed', () => {
+      show(null, { mobile: true })
+      expect(box()).not.toBeInTheDocument()
       cleanup()
       save('tj')
       show()
-      expect(screen.getByRole('textbox', { name: 'Find a place or a search to save' })).toHaveAttribute('placeholder', 'Find more to save')
+      expect(box()).not.toBeInTheDocument()
+    })
+
+    it('a phone with nothing saved: a + named Add a place, above “Nothing saved yet”, and the bookmark is a glyph in the sentence, not a button', () => {
+      show(null, { mobile: true })
+      const empty = screen.getByTestId('you-empty')
+      const plus = within(empty).getByRole('button', { name: 'Add a place' })
+      expect(plus.className).toMatch(/\bh-14\b/)
+      expect(plus.className).toMatch(/bg-primary\/10/)
+      expect(plus.compareDocumentPosition(within(empty).getByText('Nothing saved yet')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      const how = within(empty).getByText(/on any place or search/)
+      expect(how).toHaveTextContent('Tap the bookmark on any place or search.')
+      expect(how.querySelector('svg')).not.toBeNull()
+      expect(within(how).queryByRole('button')).not.toBeInTheDocument()
+    })
+
+    it('a phone with saves: “+ Add a place” across the top, 44px, in the light tint, before Places', () => {
+      save('tj')
+      show(null, { mobile: true })
+      const add = screen.getByTestId('you-add')
+      expect(add).toHaveTextContent('Add a place')
+      expect(add.className).toMatch(/\bh-11\b/)
+      expect(add.className).toMatch(/\bw-full\b/)
+      expect(add.className).toMatch(/bg-primary\/10/)
+      expect(add.compareDocumentPosition(screen.getByTestId('you-places')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('a computer: the first empty outline is the add card; with saves, an add card ends Places, or Searches when no place is saved', () => {
+      show()
+      const cards = screen.getByTestId('you-empty-cards')
+      expect(cards.children[0]).toBe(within(cards).getByRole('button', { name: /Find a place to save/ }))
+      cleanup()
+      save('tj')
+      show()
+      const places = screen.getByTestId('you-places')
+      expect([...places.querySelectorAll('[data-testid="you-add-card"]')]).toHaveLength(1)
+      expect(places.lastElementChild!.lastElementChild).toHaveTextContent('Add a place')
+      cleanup()
+      localStorage.clear()
+      localStorage.setItem('jpc:saved-searches', JSON.stringify([challah]))
+      show()
+      expect(within(screen.getByTestId('you-searches')).getByTestId('you-add-card')).toHaveTextContent('Add a place')
+    })
+
+    it('Add opens “Add to You” with the box focused; Done closes it, and it opens empty again', async () => {
+      const user = userEvent.setup()
+      save('tj')
+      show(null, { mobile: true })
+      const sheet = await openFromPhone(user)
+      expect(box()).toHaveFocus()
+      await user.type(box()!, 'trader')
+      await user.click(within(sheet).getByRole('button', { name: 'Done' }))
+      await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add to You' })).not.toBeInTheDocument())
+      await openFromPhone(user)
+      expect(box()).toHaveValue('')
+    })
+
+    it('a computer’s add card opens it as a window; Escape closes it', async () => {
+      const user = userEvent.setup()
+      save('tj')
+      show()
+      await user.click(screen.getByTestId('you-add-card'))
+      expect(screen.getByRole('dialog', { name: 'Add to You' })).toBeInTheDocument()
+      expect(box()).toHaveFocus()
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog', { name: 'Add to You' })).not.toBeInTheDocument()
     })
 
     it('typing a name shows its place with the round bookmark, which saves it into Places right there', async () => {
       const user = userEvent.setup()
-      show()
-      await user.type(screen.getByRole('textbox', { name: 'Find a place or a search to save' }), 'trader')
+      mockRouter.push.mockClear()
+      save('ac')
+      show(null, { mobile: true })
+      await openFromPhone(user)
+      await user.type(box()!, 'trader')
       const lines = await screen.findByTestId('search-lines')
       const bookmark = within(lines).getByRole('button', { name: 'Save Trader Joe’s' })
       expect(bookmark).toHaveAttribute('aria-pressed', 'false')
@@ -335,48 +412,25 @@ describe('You', () => {
       expect(mockRouter.push).not.toHaveBeenCalled()
     })
 
-    it('a kind of place’s line saves the search; the line itself, or Enter, still opens it', async () => {
+    it('a kind of place’s line saves the search; Enter still opens it, and closes the sheet', async () => {
       const user = userEvent.setup()
       mockRouter.push.mockClear()
-      show()
-      const box = screen.getByRole('textbox', { name: 'Find a place or a search to save' })
-      await user.type(box, 'challah')
+      show(null, { mobile: true })
+      await openFromPhone(user)
+      await user.type(box()!, 'challah')
       const lines = await screen.findByTestId('search-lines')
       await user.click(within(lines).getByRole('button', { name: /^Save “challah” in / }))
       expect(within(screen.getByTestId('you-searches')).getByText('“challah”')).toBeInTheDocument()
-      await user.type(box, '{Enter}')
+      await user.type(box()!, '{Enter}')
       expect(mockRouter.push).toHaveBeenCalledWith(expect.stringContaining('/test-community/grocery'))
-    })
-
-    // Nov 16 (the user, a computer shrunk to a phone's width): a click away
-    // left the results open. As the home's do, a tap or click away closes
-    // them, without opening what it landed on; Escape too; the box again
-    // brings them back.
-    it('a tap or click away closes the results, opening nothing; Escape too; the box brings them back', async () => {
-      const user = userEvent.setup()
-      mockRouter.push.mockClear()
-      save('ac')
-      show(null, { mobile: true })
-      const box = screen.getByRole('textbox', { name: 'Find a place or a search to save' })
-      await user.type(box, 'trader')
-      expect(await screen.findByTestId('search-lines')).toBeInTheDocument()
-      // Onto a saved place's row: closes the results, doesn't open it.
-      await user.click(within(screen.getByTestId('you-places')).getByText('ACME'))
-      expect(screen.queryByTestId('search-lines')).not.toBeInTheDocument()
-      expect(box).toHaveValue('trader')
-      expect(mockRouter.push).not.toHaveBeenCalled()
-      await user.click(box)
-      expect(screen.getByTestId('search-lines')).toBeInTheDocument()
-      await user.keyboard('{Escape}')
-      expect(screen.queryByTestId('search-lines')).not.toBeInTheDocument()
-      await user.type(box, 's')
-      expect(screen.getByTestId('search-lines')).toBeInTheDocument()
+      await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add to You' })).not.toBeInTheDocument())
     })
 
     it('nothing found says so', async () => {
       const user = userEvent.setup()
-      show()
-      await user.type(screen.getByRole('textbox', { name: 'Find a place or a search to save' }), 'zzzqqq')
+      show(null, { mobile: true })
+      await openFromPhone(user)
+      await user.type(box()!, 'zzzqqq')
       expect(await screen.findByTestId('you-search-nothing')).toHaveTextContent('Nothing in the guide for “zzzqqq”')
     })
   })

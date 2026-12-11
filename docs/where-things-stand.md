@@ -1221,6 +1221,18 @@ old number can still be looked up. When an item is done, move it to
   Home's big title is still drawn only, and matters less with the name
   at 20. Not run: `e2e/mobile.spec.ts`'s updated distance test (the dev
   server held port 3000).
+- **You adds from a button, not a search box** (boards you-add-2,
+  you-add-3 and you-add-6; the user, Dec 11: "yes, build it at 44").
+  A phone with saves has "+ Add a place" across the top, 44px, in the
+  light tint; with nothing saved, a 56px tinted + 64px down, above
+  "Nothing saved yet" and "Tap [bookmark glyph] on any place or search."
+  A computer has no search on the photo: the first empty outline is a
+  "Find a place to save" card, and with saves an "Add a place" card ends
+  Places (or Searches, when no place is saved). Each opens "Add to You",
+  a sheet on a phone and a window on a computer, holding the home's
+  search with round bookmarks; Done, Escape or a tap outside closes it.
+  BUILT Dec 11. Not run: `e2e/focus-and-announcements.spec.ts`'s
+  updated You test (the dev server held port 3000).
 - **A one-link listing's button says "Website"** (the user, Dec 10, on
   Cemetery's "Visit montefiore.us"), as every other listing's does. It
   named the site from Oct 6. BUILT Dec 10.

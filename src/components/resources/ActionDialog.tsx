@@ -26,6 +26,8 @@ type Props = {
   /** A line under the title, which is then drawn large (MobileSheet's
    *  `lead`). */
   lead?: string
+  /** A button in place of Close, across from the title (You's Done). */
+  action?: ReactNode
 }
 
 /** Desktop's Add/Edit — layered on top of the still-visible (dimmed)
@@ -37,7 +39,7 @@ type Props = {
  *
  *  Backdrop click and Escape both close it, and body scroll locks while
  *  open. */
-export default function ActionDialog({ isOpen, onClose, title, children, onBack: stepBack, listingShaped, lead }: Props) {
+export default function ActionDialog({ isOpen, onClose, title, children, onBack: stepBack, listingShaped, lead, action }: Props) {
   useBodyScrollLock(isOpen)
   const backdrop = useBackdropClose(onClose)
   const dialogRef = useDialogFocus(isOpen)
@@ -122,7 +124,7 @@ export default function ActionDialog({ isOpen, onClose, title, children, onBack:
               <h2 className="truncate text-lg font-semibold text-slate-900">{title}</h2>
             )}
           </div>
-          {closeButton}
+          {action ?? closeButton}
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
       </div>

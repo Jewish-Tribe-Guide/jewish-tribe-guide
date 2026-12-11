@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useCloseOnTapAway } from '@/lib/useCloseOnTapAway'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import SearchBox from '@/components/home/SearchBox'
@@ -29,6 +28,8 @@ import { listingRowFacts } from '@/lib/listingRow'
 import { milesText, type LatLng } from '@/lib/geo'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import PhotoHeader from '@/components/PhotoHeader'
+import MobileSheet from '@/components/resources/MobileSheet'
+import ActionDialog from '@/components/resources/ActionDialog'
 import { useSetTabHeader } from '@/lib/headerVisibility'
 import { useTabLabel } from '@/lib/useTabLabel'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
@@ -47,10 +48,13 @@ import type { UpdateStatus, YourUpdate } from '@/lib/yourUpdates'
 // bookmark. Either way with Undo; nothing reorders. Saved on this phone, no
 // account.
 //
-// A search box under the title (Nov 16, canvas "Search on You", boards 1-4
-// and 2b): the home's own lines, each with a bigger round bookmark, so a
-// place or a search can be saved without leaving You. A line still opens
-// what it names, as on the home.
+// Adding from You (Dec 11, boards you-add-3 and you-add-6; until then a
+// search box under the title, Nov 16): a phone has "+ Add a place" across
+// the top, or a + above "Nothing saved yet"; a computer, an add card after
+// what's saved, or the first of the empty outlines. Each opens "Add to You",
+// a sheet on a phone and a window on a computer, holding the home's own
+// search: its lines, each with a bigger round bookmark, so a place or a
+// search is saved without leaving You. A line still opens what it names.
 
 export default function YouScreen() {
   const { community } = useActiveCommunity()
@@ -103,24 +107,24 @@ export default function YouScreen() {
   const updates = yours?.updates ?? []
   const empty = places !== null && places.length === 0 && searches.length === 0 && updates.length === 0
 
-  // The search: the home's lines for what's typed (useHomeSearch). Enter
-  // goes where the first line does.
+  // "Add to You": the home's lines for what's typed (useHomeSearch). Enter
+  // goes where the first line does. Opened empty each time.
   const router = useRouter()
+  const [adding, setAdding] = useState(false)
   const [query, setQuery] = useState('')
+  const startAdding = () => {
+    setQuery('')
+    setAdding(true)
+  }
   const q = query.trim()
   const asked = q && home.listings && home.schedule ? home.ask(q) : null
   const lines = asked ? home.linesFor(q, asked.result, asked.answer) : []
   const goTo = (line: SearchLine) => {
+    setAdding(false)
     if (line.href) router.push(line.href)
     else if (line.kind === 'add') openSiteAdd()
   }
   const hasSaves = !!places && (places.length > 0 || searches.length > 0)
-  // A tap or click away, or Escape, closes the results with the words left
-  // in the box, as the home's do; the box again, or typing, opens them.
-  const searchRef = useRef<HTMLDivElement>(null)
-  const [closed, setClosed] = useState(false)
-  const showResults = !!asked && !closed
-  useCloseOnTapAway(showResults, [searchRef], () => setClosed(true))
 
   // On the photo (board W11): what's kept here, "5 places · 1 search".
   const counted = (n: number, one: string, many: string) => (n > 0 ? [`${n} ${n === 1 ? one : many}`] : [])
@@ -133,62 +137,43 @@ export default function YouScreen() {
     >
       {/* Board W11 (the user, Nov 15): a computer's top is the category
           pages' photo with the title on it; a phone keeps its own title. */}
-      <PhotoHeader eyebrow={eyebrow} title="You" searchOnPhoto>
+      <PhotoHeader eyebrow={eyebrow} title="You">
         {/* A phone's title is the header's (useSetTabHeader); this h1 is
             for a screen reader. A computer's is the photo's. */}
         <h1 className="sr-only desktop:hidden">You</h1>
 
-        {/* On a computer the box rides up onto the photo (searchOnPhoto),
-            with 45px of photo under it (HERO_OVERLAP_PX less the box): 77px
-            puts what's saved 32px below the photo, as the other photo
-            pages' content starts (PhotoHeader's h-8). 36px had the Places
-            heading start inside the photo (Nov 16). */}
-        <div ref={searchRef} data-testid="you-search" className="desktop:mt-0 desktop:mb-[77px] desktop:max-w-[520px]">
-          <SearchBox
-            look="box"
-            onPhoto
-            label="Find a place or a search to save"
-            placeholder={hasSaves ? 'Find more to save' : 'Find a place or a search to save'}
-            query={query}
-            onQueryChange={(next) => {
-              setQuery(next)
-              setClosed(false)
-            }}
-            onFocus={() => setClosed(false)}
-            onSubmit={() => lines[0] && goTo(lines[0])}
-          />
-          {showResults && lines.length > 0 && <SearchLines lines={lines} categories={home.categories} typed={q} onPick={goTo} roundSave className="mt-2" />}
-          {showResults && lines.length === 0 && (
-            <p data-testid="you-search-nothing" className="mt-2 px-1 text-[0.875rem] text-slate-500 desktop:text-white">
-              Nothing in the guide for “{q}”
-            </p>
-          )}
-          <SearchAnnouncer query={q} count={showResults ? lines.length : null} />
-        </div>
+        {/* A phone with something here (board you-add-6, b): across the
+            top, like Google Maps' "+ New list". 44px tall, the least the
+            site makes anything to tap. */}
+        {places !== null && !empty && (
+          <button type="button" data-testid="you-add" onClick={startAdding} className={`${ADD_TINT} flex h-11 w-full items-center justify-center gap-2 rounded-full text-[0.9375rem] font-bold desktop:hidden`}>
+            <Plus className="h-[18px] w-[18px]" />
+            Add a place
+          </button>
+        )}
 
         {empty ? (
           <div data-testid="you-empty">
+            {/* A phone (board you-add-6, a): the + is the one round thing,
+                and it can be pressed; the bookmark sits in the sentence as
+                a glyph, not a button (you-add-2: a tinted bookmark circle
+                looked like the save button and did nothing). */}
             <div className="mt-16 flex flex-col items-center text-center desktop:hidden">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <BookmarkIcon className="h-6 w-6" />
-              </span>
+              <button type="button" data-testid="you-add" onClick={startAdding} aria-label="Add a place" className={`${ADD_TINT} flex h-14 w-14 items-center justify-center rounded-full`}>
+                <Plus className="h-6 w-6" />
+              </button>
               <p className="mt-4 text-[1.1875rem] font-extrabold text-ink">Nothing saved yet</p>
-              <p className="mt-1 text-[0.9375rem] text-slate-500">{SAVE_HOW}</p>
+              <p className="mt-1 text-[0.9375rem] text-slate-500">
+                Tap <BookmarkIcon className="inline h-4 w-4 align-[-3px]" />
+                <span className="sr-only">the bookmark</span> on any place or search.
+              </p>
             </div>
-            {/* A computer: where the cards will go, drawn as dashed outlines,
-                the first saying how. */}
-            <div aria-hidden="true" data-testid="you-empty-cards" className="hidden grid-cols-3 gap-5 desktop:grid">
-              <div className={EMPTY_CARD}>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <BookmarkIcon className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block text-[1.0625rem] font-extrabold text-ink">Nothing saved yet</span>
-                  <span className="block text-[0.875rem] text-slate-500">{SAVE_HOW.replace(/\.$/, '')}</span>
-                </span>
-              </div>
-              <div className={EMPTY_CARD} />
-              <div className={EMPTY_CARD} />
+            {/* A computer (board you-add-3, a): where the cards will go,
+                drawn as dashed outlines, the first of them the add card. */}
+            <div data-testid="you-empty-cards" className="hidden grid-cols-3 gap-5 desktop:grid">
+              <AddCard onClick={startAdding} title="Find a place to save" sub="or tap the bookmark on any place" />
+              <div aria-hidden="true" className={EMPTY_CARD} />
+              <div aria-hidden="true" className={EMPTY_CARD} />
             </div>
           </div>
         ) : (
@@ -211,6 +196,7 @@ export default function YouScreen() {
                           />
                         ))}
                       </WithMinyans>
+                      <AddCard onClick={startAdding} title="Add a place" />
                     </Section>
                   )}
                   {searches.length > 0 && saved && (
@@ -218,10 +204,18 @@ export default function YouScreen() {
                       {searches.map((s) => (
                         <SearchRow key={s.key} search={s} {...searchRow(s)} onRemove={() => saved.toggle(s)} />
                       ))}
+                      {places.length === 0 && <AddCard onClick={startAdding} title="Add a place" />}
+                    </Section>
+                  )}
+                  {/* Only updates sent: a computer's add card still has a
+                      row of its own. */}
+                  {!hasSaves && (
+                    <Section title="Places" testId="you-places" className="hidden desktop:block">
+                      <AddCard onClick={startAdding} title="Add a place" />
                     </Section>
                   )}
                   {updates.length > 0 && (
-                    <Section title="Your updates" testId="you-updates" className={places.length > 0 || searches.length > 0 ? 'mt-6 desktop:mt-9' : ''}>
+                    <Section title="Your updates" testId="you-updates" className={hasSaves ? 'mt-6 desktop:mt-9' : 'desktop:mt-9'}>
                       {updates.map((u) => (
                         <UpdateRow key={u.id} update={u} status={yours?.statuses[u.id] ?? null} since={since ?? null} timezone={timezone} />
                       ))}
@@ -237,13 +231,89 @@ export default function YouScreen() {
           )
         )}
       </PhotoHeader>
+      <AddToYou
+        isOpen={adding}
+        onClose={() => setAdding(false)}
+        query={query}
+        onQueryChange={setQuery}
+        onSubmit={() => lines[0] && goTo(lines[0])}
+        body={
+          <>
+            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} typed={q} onPick={goTo} roundSave className="mt-2" />}
+            {asked && lines.length === 0 && (
+              <p data-testid="you-search-nothing" className="mt-2 px-1 text-[0.875rem] text-slate-500">
+                Nothing in the guide for “{q}”
+              </p>
+            )}
+            <SearchAnnouncer query={q} count={asked ? lines.length : null} />
+          </>
+        }
+      />
     </main>
   )
 }
 
-/** How to save, said the same on a phone and a computer (board W11). */
-const SAVE_HOW = 'Tap the bookmark on any place or search.'
+/** Adding is the second way to save (the bookmark on a place is the
+ *  first), so the light tint, not a main action's solid blue (you-add-3). */
+const ADD_TINT = 'cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20'
 const EMPTY_CARD = 'flex h-24 items-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 px-5'
+
+function Plus({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+/** A computer's add card (board you-add-3): a dashed outline the size of
+ *  a saved card, with the tinted + and blue words saying "press". A phone
+ *  adds from the button under the title instead. */
+function AddCard({ onClick, title, sub }: { onClick: () => void; title: string; sub?: string }) {
+  return (
+    <button
+      type="button"
+      data-testid="you-add-card"
+      onClick={onClick}
+      className="group/add hidden min-h-24 cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 px-5 text-left hover:border-primary/40 hover:bg-white desktop:flex"
+    >
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover/add:bg-primary/15">
+        <Plus className="h-5 w-5" />
+      </span>
+      <span>
+        <span className="block text-[1.0625rem] font-extrabold text-primary">{title}</span>
+        {sub && <span className="block text-[0.875rem] text-slate-500">{sub}</span>}
+      </span>
+    </button>
+  )
+}
+
+/** "Add to You" (boards you-add and you-add-2): the home's search, in a
+ *  sheet on a phone and a window on a computer. Done, a tap outside or
+ *  Escape closes it. */
+function AddToYou({ isOpen, onClose, query, onQueryChange, onSubmit, body }: { isOpen: boolean; onClose: () => void; query: string; onQueryChange: (q: string) => void; onSubmit: () => void; body: React.ReactNode }) {
+  const isMobile = useIsMobile()
+  const done = (
+    <button type="button" onClick={onClose} className="-my-2 -mr-2 cursor-pointer rounded-full px-3 py-2 text-[0.9375rem] font-bold text-primary hover:bg-primary/10">
+      Done
+    </button>
+  )
+  const inside = (
+    <div data-testid="you-search">
+      <SearchBox look="box" autoFocus label="Find a place or a search to save" placeholder="Find a place or a search" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
+      {body}
+    </div>
+  )
+  return isMobile ? (
+    <MobileSheet isOpen={isOpen} onClose={onClose} title="Add to You" action={done} draggable fit>
+      {inside}
+    </MobileSheet>
+  ) : (
+    <ActionDialog isOpen={isOpen} onClose={onClose} title="Add to You" action={done}>
+      {inside}
+    </ActionDialog>
+  )
+}
 
 /** A phone: one white box, a row each. A computer (board W11): a card
  *  each, three across. */

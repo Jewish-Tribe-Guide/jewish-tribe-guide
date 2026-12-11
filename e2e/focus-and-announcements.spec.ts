@@ -83,11 +83,15 @@ test('a search on You tells a screen reader what it found', async ({ page, reque
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}/you`)
   await ready(page)
+  // Since Dec 11 the search is in "Add to You": the + on a phone, the
+  // first dashed card on a computer.
+  await page.getByRole('button', { name: /^(Add a place|Find a place to save)/ }).filter({ visible: true }).first().click()
+  const box = page.getByRole('dialog', { name: 'Add to You' }).getByRole('textbox')
+  await expect(box).toBeFocused()
   const said = page.getByTestId('search-announcer')
   await expect(said).toHaveAttribute('role', 'status')
   await expect(said).toHaveText('')
 
-  const box = page.getByTestId('you-search').getByRole('textbox')
   await box.fill(category.pluralLabel)
   await expect(said).toHaveText(/^\d+ results?$/)
   await box.fill(NOTHING)
