@@ -1408,6 +1408,12 @@ old number can still be looked up. When an item is done, move it to
   which opens that day's list at `/[community]/changes/events/<day>`.
   An event's edit or removal is still a row of its own; no New tag on
   the Events page. BUILT Dec 8 on `claude/newsletter-senders`.
+- **Phone layout: a floating bar, bigger tabs, a header that shrinks**
+  (the user's item 8, Dec 10). DRAWN Dec 11, `docs/boards/phone-layout.html`
+  (and `.png`): the header opens tall with the name large on its own line
+  and Set location beside the logo, and shrinks to 48px with the pin alone
+  once scrolled; the bottom bar floats, rounded and set in, with 28px icons
+  and a tinted pill on the current tab. Waiting on the user. Not built.
 - **Home tiles aim a little above a photo's middle** (the user, Dec 11:
   Hospitals' nurse lost the top of her head). `object-[center_30%]` in
   `TilePhoto`; a photo wider than its tile, like Eruv's, fills the height
