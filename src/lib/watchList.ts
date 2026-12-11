@@ -35,12 +35,29 @@ export type WatchJob = {
 
 const FIRST_PLACE = 'Runs when the first place is added'
 
-/** What every watch has in common, said once at the top of the Watches
- *  tab (the user's words, Dec 2). The two exceptions are what really goes
- *  on the site unasked: Google's own fields (googlePlaces.ts) and an eruv's
- *  up-or-down email (eruvEmail.ts). */
-export const WATCHES_IN_COMMON =
-  'A watch is the site checking a source for you, so you don’t have to. That source might be Google, a shul’s website, a newsletter or a kosher agency’s list. When what it reads matches the listing, the listing gets a fresh “checked” date, so visitors can see it’s current. When something differs, nothing changes on the site. The difference goes to To do as a suggestion, and a person approves it. There are two exceptions: Google’s own facts, which Google keeps, and an eruv’s up-or-down email, which goes on the site at once. Each watch has one switch: off means it reads nothing.'
+/** What every watch has in common (the user's words, Dec 2), in four
+ *  short points: the Watches tab's banner opens them in a sheet (Dec 11,
+ *  as the home's "Kept up by the community" does). The two exceptions are
+ *  what really goes on the site unasked: Google's own fields
+ *  (googlePlaces.ts) and an eruv's up-or-down email (eruvEmail.ts). */
+export const WATCHES_IN_COMMON: readonly { title: string; text: string }[] = [
+  {
+    title: 'It checks a source for you',
+    text: 'Google, a shul’s website, a newsletter or a kosher agency’s list, so you don’t have to. Each watch has one switch: off means it reads nothing.',
+  },
+  {
+    title: 'A match keeps the listing fresh',
+    text: 'The listing gets a new “checked” date, so visitors can see it’s current.',
+  },
+  {
+    title: 'A difference waits for a person',
+    text: 'Nothing changes on the site. The difference goes to To do as a suggestion, and a person approves it.',
+  },
+  {
+    title: 'Two exceptions',
+    text: 'Google’s own facts, which Google keeps, and an eruv’s up-or-down email, which goes on the site at once.',
+  },
+]
 
 export const WATCH_JOBS: readonly WatchJob[] = [
   {

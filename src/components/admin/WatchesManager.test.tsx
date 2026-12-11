@@ -165,12 +165,19 @@ describe('WatchesManager', () => {
     expect(screen.queryByRole('link', { name: /Reports/ })).toBeNull()
   })
 
-  it('says once, at the top, what every watch has in common, with the two exceptions (Dec 2)', async () => {
+  // Dec 11: the paragraph became a one-line banner, as the home's "Kept up
+  // by the community" is, and the same words open in a sheet when tapped.
+  it('a one-line banner says how many watches are on, and opens what every watch has in common', async () => {
     await renderTab([], { categories: [shulCategory], runs: { available: true, off: [], kinds: [view({ id: 'google', tracked: read })] } })
-    const common = screen.getByTestId('watches-in-common')
-    expect(common).toHaveTextContent('nothing changes on the site. The difference goes to To do as a suggestion')
-    expect(common).toHaveTextContent('Google’s own facts, which Google keeps, and an eruv’s up-or-down email')
-    expect(common).toHaveTextContent('off means it reads nothing')
+    expect(screen.queryByText(/nothing changes on the site/)).toBeNull()
+    const banner = screen.getByRole('button', { name: /How watches work/ })
+    expect(banner).toHaveTextContent(/How watches work · \d+ on/)
+    expect(banner).toHaveAttribute('aria-haspopup', 'dialog')
+    fireEvent.click(banner)
+    const sheet = await screen.findByTestId('watches-in-common')
+    expect(sheet).toHaveTextContent('Nothing changes on the site. The difference goes to To do as a suggestion')
+    expect(sheet).toHaveTextContent('Google’s own facts, which Google keeps, and an eruv’s up-or-down email')
+    expect(sheet).toHaveTextContent('off means it reads nothing')
   })
 
   it('a job not running says why on its row', async () => {
