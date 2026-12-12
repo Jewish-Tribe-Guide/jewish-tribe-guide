@@ -146,6 +146,11 @@ html {
      notes and from this app's real error/closed red (red-700, #b91c1c): the
      one colour that says "check before you rely on it". */
   --color-caution: #9a3412;
+  /* The computer's footer: a shade off the white page, so the page plainly
+     ends (Dec 12, the user: dark mode's footer is "a subtly different
+     color… kind of wish we had an equivalent on light mode"). Slate-100;
+     slate-50 is too close to white to see. Dark mode sets its own. */
+  --color-footer: #f1f5f9;
   /* Plain slate-100, not slate-50 (#f8fafc, one step lighter — tried first,
      see below). Cards sit on this at pure white with only a hairline border/
      ring for separation, so the tone itself has to do real work: slate-50 is
@@ -203,6 +208,7 @@ html {
     color-scheme: dark;
     --color-white: #131b28;
     --color-surface: #0b111b;
+    --color-footer: #131b28;
     --color-ink: #e8eef6;
     --color-muted: #94a3b8;
     --color-slate-50: #18212f;

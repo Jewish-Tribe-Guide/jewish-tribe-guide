@@ -261,7 +261,7 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             <span className="block truncate text-[0.84375rem] text-slate-600" data-testid="nearby-facts">
               {showCategory && p.categoryLabel && (
                 <>
-                  <span className="font-semibold" style={{ color: categoryInk(p.color) }} data-testid="nearby-category">
+                  <span className="text-slate-500" data-testid="nearby-category">
                     {p.categoryLabel}
                   </span>
                   <span aria-hidden="true" className="px-1 text-slate-400">·</span>
@@ -277,12 +277,13 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
           ) : (
             // Nothing to say about it (a place with no hours or
             // badges): what kind of place, and where, as before. Its kind
-            // in its pins' colour too in a mixed list, as on a row with
-            // facts: grey here, a hotel with no hours read differently
-            // from one with them (the user, Oct 16).
+            // reads the same as on a row with facts (the user, Oct 16).
+            // Plain grey on both since Dec 12: the icon already carries
+            // the pin's colour, and a coloured word beside "Open" read as
+            // busy (the user: "is tacky").
             <span className="block truncate text-[0.84375rem] text-slate-500" data-testid="nearby-facts">
               {showCategory && p.categoryLabel ? (
-                <span className="font-semibold" style={{ color: categoryInk(p.color) }} data-testid="nearby-category">
+                <span className="text-slate-500" data-testid="nearby-category">
                   {p.categoryLabel}
                 </span>
               ) : (
@@ -313,11 +314,12 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
           className="flex h-7 w-7 items-center justify-center rounded-full text-xs"
           style={{ backgroundColor: categoryTint(p.color), color: categoryInk(p.color) }}
           aria-hidden="true"
+          data-testid="nearby-icon"
         >
           <CategoryGlyph categoryId={p.filterId} icon={p.glyph ?? '📍'} className="h-4 w-4" />
         </span>
         {p.miles !== null && (
-          <span className="text-xs font-semibold tabular-nums" style={{ color: categoryInk(p.color) }}>
+          <span className="text-xs font-semibold tabular-nums text-slate-500">
             {distanceLabel(p.miles)}
           </span>
         )}

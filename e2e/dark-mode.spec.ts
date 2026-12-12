@@ -114,14 +114,14 @@ test.describe('dark mode', () => {
     await page.goto(`/${community}/map`)
     await ready(page)
     await page.getByText(/^\d+ places?$/).first().click()
-    const word = page.getByTestId('nearby-category').first()
-    await expect(word).toBeVisible()
-    // Each row's kind and its icon are in its pin's colour, and most pin
-    // colours are too dark to read on the dark page as they are (Dec 12:
-    // "the food icon looks darker than the food pin").
+    const icon = page.getByTestId('nearby-icon').first()
+    await expect(icon).toBeVisible()
+    // Each row's icon is in its pin's colour, and most pin colours are
+    // too dark to see on the dark page as they are (Dec 12: "the food icon
+    // looks darker than the food pin"). An icon needs 3:1.
     // Chrome reports a mixed colour as oklab(), so both are read back as
     // plain rgb through a canvas.
-    const [ink, card] = await word.evaluate((el) => {
+    const [ink, card] = await icon.evaluate((el) => {
       const rgb = (css: string) => {
         const ctx = document.createElement('canvas').getContext('2d')!
         ctx.fillStyle = css
@@ -137,9 +137,26 @@ test.describe('dark mode', () => {
       }
       return [rgb(getComputedStyle(el).color), rgb(bg)]
     })
-    expect(ratio(ink, card), `${await word.innerText()} ${ink} on ${card}`).toBeGreaterThan(4.5)
+    expect(ratio(ink, card), `icon ${ink} on ${card}`).toBeGreaterThan(3)
     await contrast(page)
   })
+
+  // Dec 12: the user liked dark mode's footer being a shade off the page,
+  // and wanted the same in light.
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`the computer's footer is a shade off the page (${scheme})`, { tag: '@desktop' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.goto(`/${await defaultCommunity(page)}`)
+      await ready(page)
+      const [footer, body] = await page.evaluate(() => [
+        getComputedStyle(document.querySelector('footer')!).backgroundColor,
+        getComputedStyle(document.body).backgroundColor,
+      ])
+      expect(footer, `footer ${footer} on page ${body}`).not.toBe(body)
+      // A shade, not a band: barely apart from the page.
+      expect(ratio(footer, body)).toBeLessThan(1.25)
+    })
+  }
 
   test('the admin stays light', async ({ page }) => {
     const community = await defaultCommunity(page)

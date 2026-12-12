@@ -365,22 +365,26 @@ describe('NearbyList — which kind of place', () => {
       { content: { categories: [food, grocery] } },
     )
 
-  it('says each row’s category first, in its colour, when the list mixes kinds', () => {
+  it('says each row’s category first, in grey, with its colour on the icon, when the list mixes kinds', () => {
     list([point('Judah', 'restaurant', 'Food', '#0f766e'), point('Acme', 'grocery', 'Grocery', '#be185d')])
     const words = screen.getAllByTestId('nearby-category')
     expect(words.map((w) => w.textContent)).toEqual(expect.arrayContaining(['Food', 'Grocery']))
     const food = words.find((w) => w.textContent === 'Food')!
-    expect(food).toHaveStyle({ color: ink('#0f766e') })
+    // Dec 12: the word is plain grey; the pin's colour is the icon's.
+    expect(food).toHaveClass('text-slate-500')
+    expect(food.getAttribute('style')).toBeNull()
+    expect(screen.getAllByTestId('nearby-icon').some((i) => getComputedStyle(i).color === ink('#0f766e'))).toBe(true)
     expect(food.closest('[data-testid="nearby-facts"]')).toHaveTextContent(/^Food·Open/)
   })
 
   // Oct 16: a hotel with no hours fell to the plain grey line, so only some
   // hotels had their colour.
-  it('colours it on a row with nothing else to say too', () => {
+  it('says it the same way on a row with nothing else to say too', () => {
     const hotel = makePoint({ id: 'Loews', filterId: 'hotel', name: 'Loews', categoryLabel: 'Hotel', color: '#4338ca', address: '1200 Market St' } as Partial<MapPoint & { filterId: string }>)
     list([point('Judah', 'restaurant', 'Food', '#0f766e'), hotel])
     const word = screen.getAllByTestId('nearby-category').find((w) => w.textContent === 'Hotel')
-    expect(word).toHaveStyle({ color: ink('#4338ca') })
+    expect(word).toHaveClass('text-slate-500')
+    expect(word!.getAttribute('style')).toBeNull()
     expect(word!.closest('[data-testid="nearby-facts"]')).toHaveTextContent('Hotel · 1200 Market St')
   })
 
