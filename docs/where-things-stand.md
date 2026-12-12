@@ -562,6 +562,14 @@ old number can still be looked up. When an item is done, move it to
     stays a Certification line lower down (the hechsher name is kept by
     the kosher watch, not Google). "More … near here" still says "0.3 mi
     away": it is measured from that place, not from you.
+    Rows DRAWN Dec 12 (`rows-pattern.html`; the user: "should the row
+    follow the same pattern?… Yes, draw it"), on the top's pattern:
+    line 1 the name, a short status at the right ("Open", "Closes 7 PM",
+    "Opens Sun 8 AM"); line 2 grey, kind · hechsher · area · distance;
+    line 3 its own words or a grocery's items; warnings below. Would
+    change: the area leaves the name line, the status leaves the facts
+    line, "Restaurant" goes from a food row with its own words. Not
+    built until the user OKs it.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
