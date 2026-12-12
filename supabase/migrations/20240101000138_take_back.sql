@@ -8,7 +8,7 @@
 --                       'pending'. reviewed_at is when it was taken back.
 --   sent_message.status 'taken_back': a post taken back whole, before an
 --                       admin decided anything from it. Undo puts it back
---                       to what it was ('reading', 'left' or 'filed').
+--                       to 'left' if it had left items for an admin, else 'reading'.
 --
 -- Run in the Supabase SQL editor, dev then live, BEFORE the code that uses
 -- it deploys: without it Take back says it couldn't, and nothing else
