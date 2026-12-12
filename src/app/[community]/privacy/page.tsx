@@ -1,4 +1,5 @@
 import PrivacyDocument from '@/components/pages/PrivacyDocument'
+import { knownParams } from '@/lib/knownCommunity'
 import type { Metadata } from 'next'
 import { community } from '@/community.config'
 import { listCommunities } from '@/lib/communityStore'
@@ -11,7 +12,7 @@ import { getPage } from '@/lib/pagesStore'
 // Self-referencing canonical — see [community]/page.tsx's comment on why
 // every screen under [community] needs one.
 export async function generateMetadata(props: PageProps<'/[community]/privacy'>): Promise<Metadata> {
-  const { community: slug } = await props.params
+  const { community: slug } = await knownParams(props.params)
   const [settings, communities] = await Promise.all([
     getSiteSettings(slug).catch(() => SITE_SETTINGS_DEFAULTS),
     listCommunities().catch(() => []),

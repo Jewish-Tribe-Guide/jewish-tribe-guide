@@ -19,6 +19,7 @@ import type { PlaceRead, ReadItem } from '@/lib/messageReader'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { TELL_US_EXAMPLES } from '@/lib/tellUs'
 import { postName, recordUpdates } from '@/lib/yourUpdates'
+import { sentFromLines } from '@/lib/sentRows'
 import ActionDialog from '@/components/resources/ActionDialog'
 import MobileSheet from '@/components/resources/MobileSheet'
 import UpdateTimesBox from '@/components/resources/UpdateTimesBox'
@@ -668,7 +669,7 @@ export function TellUsBody({
       if (!res?.ok || !json.ok) throw new Error(json.error ?? 'failed')
       if (json.id) {
         setSentPost(json.id)
-        recordUpdates(community, 'message', [json.id], about?.name ?? postName(text), text.trim() ? 'Post' : 'Photo')
+        recordUpdates(community, 'message', [json.id], about?.name ?? postName(text), text.trim() ? 'Post' : 'Photo', Date.now(), text.trim() ? { text: text.trim() } : undefined)
       }
       track('tell_us_sent_post', { photos: photos.length })
       sentByWay()
@@ -752,6 +753,14 @@ export function TellUsBody({
   // is 2 of 2, the previous place).
   const pos = Math.min(at, Math.max(0, queue.length - 1))
   const cur = queue[pos]
+  /** What a card sends, a line each, for What you sent on You. */
+  const sentLinesOf = (i: number): string[] => {
+    const p = proposals[i]
+    if (p?.kind === 'fields') return fieldsReadingOf(p, picked[i] ?? null)?.lines ?? []
+    if (p?.kind === 'new_place') return p.maybe.find((m) => m.id === picked[i])?.lines ?? []
+    const what = describe(i).what
+    return what ? [what] : []
+  }
   const describeAll = (g: number[]) => ({ name: describe(g[0]).name, what: g.map((i) => describe(i).what).filter(Boolean).join(', ') })
   // Waiting on a choice only the person can make: which branch, or "every
   // Wednesday or just this one?". The card's Send waits with it.
@@ -788,7 +797,7 @@ export function TellUsBody({
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; ids?: string[] }
       if (!res.ok || !json.ok) throw new Error(json.error ?? 'failed')
-      recordUpdates(community, 'submission', json.ids ?? [], describeAll(g).name, 'Changes')
+      recordUpdates(community, 'submission', json.ids ?? [], describeAll(g).name, 'Changes', Date.now(), sentFromLines(g.flatMap(sentLinesOf)))
       markSent(g)
     } catch (e) {
       setError(e instanceof Error && e.message !== 'failed' ? e.message : 'That didn’t send. Please try again.')

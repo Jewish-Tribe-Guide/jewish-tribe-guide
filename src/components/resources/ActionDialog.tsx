@@ -25,7 +25,7 @@ type Props = {
   }
   /** A line under the title, which is then drawn large (MobileSheet's
    *  `lead`). */
-  lead?: string
+  lead?: ReactNode
   /** A button in place of Close, across from the title (You's Done). */
   action?: ReactNode
 }

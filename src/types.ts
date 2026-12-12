@@ -245,7 +245,8 @@ export type ResourceSubmission = {
 
 export type SubmissionOperation = 'create' | 'update' | 'delete'
 export type SubmissionTargetType = 'listing' | 'tag' | 'category'
-export type SubmissionStatus = 'pending' | 'approved' | 'rejected'
+/** 'withdrawn': its sender took it back (migration 138). */
+export type SubmissionStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
 
 /** A row from the `submission` table — one proposed change awaiting review. */
 export type SubmissionRow = {

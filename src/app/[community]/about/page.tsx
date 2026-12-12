@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { knownParams } from '@/lib/knownCommunity'
 import AboutDocument from '@/components/pages/AboutDocument'
 import { listCategories } from '@/lib/categoryStore'
 import { listApprovedResources } from '@/lib/resourceStore'
@@ -14,7 +15,7 @@ import { aboutCount } from '@/lib/pageSections'
 // Self-referencing canonical — see [community]/page.tsx's comment on why
 // every screen under [community] needs one.
 export async function generateMetadata(props: PageProps<'/[community]/about'>): Promise<Metadata> {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   const [settings, communities] = await Promise.all([
     getSiteSettings(community).catch(() => SITE_SETTINGS_DEFAULTS),
     listCommunities().catch(() => []),
@@ -53,7 +54,7 @@ export default async function AboutPage(props: PageProps<'/[community]/about'>) 
 }
 
 async function AboutCount({ params }: Pick<PageProps<'/[community]/about'>, 'params'>) {
-  const { community } = await params
+  const { community } = await knownParams(params)
   const [categories, listings] = await Promise.all([
     listCategories(community).catch(() => []),
     listApprovedResources(community).catch(() => []),

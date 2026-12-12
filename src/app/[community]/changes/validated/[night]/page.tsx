@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { knownParams } from '@/lib/knownCommunity'
 import { notFound } from 'next/navigation'
 import NightScreen from './NightScreen'
 import { getSiteSettings } from '@/lib/siteSettingsStore'
@@ -29,7 +30,7 @@ async function findNight(community: string, key: string) {
 }
 
 export async function generateMetadata(props: PageProps<'/[community]/changes/validated/[night]'>): Promise<Metadata> {
-  const { community, night } = await props.params
+  const { community, night } = await knownParams(props.params)
   const found = await findNight(community, night)
   return { title: found ? 'What was validated' : 'Not found', robots: { index: false } }
 }
@@ -39,7 +40,7 @@ export async function generateMetadata(props: PageProps<'/[community]/changes/va
 export const instant = false
 
 export default async function NightPage(props: PageProps<'/[community]/changes/validated/[night]'>) {
-  const { community, night: key } = await props.params
+  const { community, night: key } = await knownParams(props.params)
   const night = await findNight(community, key)
   if (!night) notFound()
   return <NightScreen night={night} />

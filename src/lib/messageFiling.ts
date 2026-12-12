@@ -4,7 +4,7 @@ import type { Community } from './communityStore'
 import { contributionsFor } from './uiConfig'
 import { listCategories } from './categoryStore'
 import { listApprovedResources } from './resourceStore'
-import { submitListingCreate, submitListingDelete, submitListingUpdate } from './submissionStore'
+import { submitListingCreate, submitListingDelete, submitListingUpdate, withdrawSubmissions } from './submissionStore'
 import { sendPostLeftNotification, sendSubmissionNotification } from './email'
 import { reportServerError } from './serverError'
 import { eventFilings, type EventsContext } from './messageEvents'
@@ -272,7 +272,7 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
       )
     }
 
-    await finishRead(claimed.id, filed.map((f) => f.id), plan.left)
+    if (!(await finishRead(claimed.id, filed.map((f) => f.id), plan.left))) return takenBackMidRead(community.slug, filed)
     for (const s of filed) await sendSubmissionNotification(s).catch((err) => reportServerError('[message/file] admin notification failed:', err))
     if (plan.left.length) await tellAdminsLeft(community.slug, claimed, plan.left)
     await saveMessageReadTime({
@@ -295,7 +295,7 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
     if (filed.length || last) {
       const left = [filed.length ? 'The read stopped part way. Check the post for anything else.' : 'The AI couldn’t read it.']
       const saved = await finishRead(claimed.id, filed.map((f) => f.id), left).then(
-        () => true,
+        async (stillWaiting) => stillWaiting || (await takenBackMidRead(community.slug, filed), false),
         (e) => (reportServerError('[message/file] could not save the failure:', e), false),
       )
       if (saved) await tellAdminsLeft(community.slug, claimed, left)
@@ -303,6 +303,17 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
     }
     return 'retry'
   }
+}
+
+/** Its sender took the post back while it was being read (Dec 12, board
+ *  take-back): what the read filed is withdrawn with it, and nobody is
+ *  emailed about any of it. */
+async function takenBackMidRead(community: string, filed: SubmissionRow[]): Promise<'taken'> {
+  await withdrawSubmissions(
+    community,
+    filed.map((f) => f.id),
+  ).catch((err) => reportServerError('[message/file] taken back while read, but what it filed is still waiting:', err))
+  return 'taken'
 }
 
 /** What's left reaches To do; the admins hear of it (tracker 103). Never

@@ -1095,6 +1095,74 @@ old number can still be looked up. When an item is done, move it to
   width; only the background changes, the cards keep their outlines. A
   computer's admin keeps its grey. This reverses the earlier "grey so the
   white cards don't blur" choice.
+- **Your updates on You: remove, see what you sent, live ones leave**
+  (the user, Dec 11: no way to remove one, the post's name cut off, a
+  tap doesn't show what was updated). `docs/boards/your-updates.html`
+  (published as an artifact): Remove as Saved's (swipe, × on a computer),
+  every row opens a "what you sent" sheet (kept on the phone at send; a
+  post's "on the site" needs the server), a post's name on two lines, a
+  live one gone a week after it's seen. DRAWN Dec 11. Take 2
+  (`docs/boards/your-updates-2.html`, after the user's answers): states
+  Live · Waiting · Not used ("Not changed" read as "not yet"); a read
+  post named after its listing; Remove only on Live and Not used (swipe
+  and in the sheet on a phone, an always-showing × on a computer); Remove
+  only hides it on this phone. Asked (the user, Dec 11): "See the
+  listing" on Not used too, when there's a listing. BUILT Dec 11 (the
+  user: "yes, add it and build it"): `YouScreen`'s rows and
+  `UpdateSheet` (`?sheet=update/<id>`, `useSheetForInAddress`); what was
+  sent is kept at send (`sent` on each update, `src/lib/sentRows.ts`);
+  `/api/updates` adds the listing's name and what went on the site
+  (`getOnSite`, from the activity row); a live one leaves 7 days after
+  You first shows it (`seenLiveAt`). Differs from the board: an old
+  value isn't struck through, since only the new values are kept.
+  Updates sent before Dec 11 have nothing kept, so their sheet is the
+  state and the buttons.
+  Later, not now (the user, Dec 11): a way to take back a Waiting
+  suggestion, "so a user doesn't have to feel like it was final". It
+  would pull it from the admin's queue; a post already split into
+  suggestions is the hard part. DRAWN Dec 12 (`docs/boards/take-back.html`,
+  artifact 7ftqpy1YpqBvS6CrUaYXWG): a post shows its parts; Take back on
+  a waiting part only, at once with Undo (no "are you sure": a change to
+  what was talked about). Order agreed Dec 12: parts view, then Take
+  back, then dark mode.
+  Parts view BUILT Dec 12 (the user: "go ahead and build the parts
+  view"): a post read into more than one suggestion gets `parts` from
+  `/api/updates` (`messageParts`, one per suggestion: the listing, what
+  it changed, where it stands; a part not on the site is said from its
+  own payload through `visitorChanges`, `getProposed`/`partSaid`). The
+  row and the sheet's lead say "Partly live" when some parts are live
+  and some not; the sheet's "What we read from it" lists the parts, a
+  Live or Not used one opening its listing, in place of "On the site"
+  and "See the listing". A post with a part still waiting can't be
+  removed (the board: once every part is decided). A post of one part
+  looks as before.
+  Take back BUILT Dec 12 (the user: "Build Take back"), as the board: a
+  waiting part has a small Take back pill, a waiting single suggestion
+  (or a post not read yet) a red Take back where Remove sits. It goes
+  at once, "Taken back · Undo" at the sheet's foot, and the part says
+  Taken back in slate. `POST /api/updates/take-back` (by the ids the
+  phone kept): a suggestion goes `withdrawn`, a post `taken_back`, kept
+  as records (migration 138 widens both status checks; NOT yet run on
+  dev or live, and must be before this deploys). An admin who decided
+  first wins: "Already looked at". Both leave To do on their own (it
+  reads only pending and left). A post taken back mid-read has what the
+  read filed withdrawn, no emails. Admins emailed about it get a short
+  "Taken back" email 8s later, unless Undo came first; a post never
+  emailed sends none.
+- **Dark mode, for later** (the user, Dec 11: "whether we should have a
+  dark mode option and how that would work"). DRAWN Dec 12, not built:
+  board `docs/boards/dark-mode.html` (a plain colour swap breaks Right
+  now, the logo and the map; proposed: keep already-dark parts as they
+  are, logo on a white tile, Google's dark map, follow the phone's
+  setting, no switch on the site (agreed Dec 12); Friday and a weekday
+  drawn too, Google's real dark map, a lighter orange for "Still right?").
+  Questions it raises: follow the phone's own setting, or a switch on
+  the site (and where it lives), or both; what photos, the hero images
+  and the map do (Google's map has its own dark style); whether category
+  colours and the state words (Live, Waiting) still read on dark; the
+  admin too, or the public site only; and the cost, every screen drawn
+  twice from now on. Moves none of the seven lines today; worth asking
+  visitors first.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white

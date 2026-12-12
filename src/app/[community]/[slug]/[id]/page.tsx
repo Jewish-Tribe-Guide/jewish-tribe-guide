@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { knownParams } from '@/lib/knownCommunity'
 import type { Metadata } from 'next'
 import { listCategories } from '@/lib/categoryStore'
 import { listApprovedResources } from '@/lib/resourceStore'
@@ -60,7 +61,7 @@ async function resolve(community: string, slug: string, id: string) {
 export async function generateMetadata(
   props: PageProps<'/[community]/[slug]/[id]'>,
 ): Promise<Metadata> {
-  const { community, slug, id } = await props.params
+  const { community, slug, id } = await knownParams(props.params)
   const communities = await listCommunities()
   const site = communities.find((c) => c.slug === community)
   const resolved = await resolve(community, slug, id)
@@ -121,7 +122,7 @@ export async function generateStaticParams() {
 export const instant = false
 
 export default async function ListingPage(props: PageProps<'/[community]/[slug]/[id]'>) {
-  const { community, slug, id } = await props.params
+  const { community, slug, id } = await knownParams(props.params)
   const resolved = await resolve(community, slug, id)
   if (!resolved) notFound()
   // A bare id (an older link) is sent to the friendly one by the proxy
