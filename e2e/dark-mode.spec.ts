@@ -44,7 +44,7 @@ test.describe('dark mode', () => {
       const community = await defaultCommunity(page)
       await page.goto(`/${community}`)
       await ready(page)
-      await expect(page.getByTestId('right-now')).toBeVisible()
+      await expect(page.locator('[data-testid="right-now"]:visible').first()).toBeVisible()
       await expectDark(page)
       await contrast(page)
     })
