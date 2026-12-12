@@ -1182,6 +1182,9 @@ old number can still be looked up. When an item is done, move it to
   "admin desktop doesn't have the white background. I assume we want
   that but we can see after on the ways we'd want to upgrade admin").
   Later, with the other admin upgrades; not started.
+- **The admin gets dark mode** (the user, Dec 12: "for later: admin dark
+  mode"). The admin stays light today (dark is `:root:has([data-public-site])`
+  only). Later; not started.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white
