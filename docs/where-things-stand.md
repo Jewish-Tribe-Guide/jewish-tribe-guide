@@ -570,6 +570,12 @@ old number can still be looked up. When an item is done, move it to
     change: the area leaves the name line, the status leaves the facts
     line, "Restaurant" goes from a food row with its own words. Not
     built until the user OKs it.
+    Second rows board DRAWN Dec 12 (`rows-distance-right.html`; the
+    user: "if someone filters by open now they'll just get all opens"):
+    distance at the right of the name instead (the list is nearest
+    first), the status back at the start of line 2 in full, then kind ·
+    hechsher · area. Keeps "Opens Sun 8 AM" rather than "Closed". Not
+    built until the user picks.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
