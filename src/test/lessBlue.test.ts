@@ -28,3 +28,30 @@ describe('less blue', () => {
     }
   })
 })
+
+// The user, Dec 12: Share my live location, Show N listings, All N items and
+// Ask in a WhatsApp group were "still blue". None of them sends anything.
+describe('less blue, Dec 12', () => {
+  it('Share my live location is a grey button with ink words', () => {
+    const src = read('src/components/home/LocationControl.tsx')
+    expect(src).not.toMatch(/bg-primary\/5/)
+    expect(src).toMatch(/bg-slate-100 py-2\.5 text-sm font-semibold text-ink/)
+  })
+
+  it('the Filters sheet’s Show button is ink, and its links are ink', () => {
+    const src = read('src/components/resources/FiltersSheet.tsx')
+    expect(src).toMatch(/rounded-xl bg-ink text-\[0\.96875rem\] font-bold text-surface/)
+    expect(src).not.toMatch(/font-bold text-primary hover:underline/)
+  })
+
+  it('Ask in a WhatsApp group is grey, on home and in Tell us', () => {
+    expect(read('src/components/home/AskTheGroup.tsx')).not.toMatch(/bg-primary|text-primary/)
+    expect(read('src/components/TellUsSheet.tsx')).not.toMatch(/border-\[1\.5px\] border-primary text-\[0\.9375rem\] font-bold text-primary/)
+  })
+
+  it('a set location’s pin cuts its dot out rather than painting it white', () => {
+    const src = read('src/components/icons.tsx')
+    expect(src).not.toMatch(/fill: 'white', stroke: 'none'/)
+    expect(src).toMatch(/fillRule="evenodd"/)
+  })
+})

@@ -233,8 +233,8 @@ export default function LocationControl({ controls }: Props) {
       </p>
 
       {controls.tracking ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-100 px-3 py-2.5">
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
@@ -251,7 +251,7 @@ export default function LocationControl({ controls }: Props) {
       ) : (
         <button
           onClick={controls.onStartTracking}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/20 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-100 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-slate-200 active:bg-slate-200 cursor-pointer"
         >
           <PinIcon className="h-4 w-4 shrink-0" />
           Share my live location
@@ -270,8 +270,8 @@ export default function LocationControl({ controls }: Props) {
           summary row it would be describing something that isn't there.
           Clearing brings both back. */}
       {listingAnchorName ? (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
-          <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-primary">
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg bg-slate-100 px-3 py-2.5">
+          <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
             <CrosshairIcon className="h-4 w-4 shrink-0" />
             <span className="truncate">{listingAnchorName}</span>
           </span>

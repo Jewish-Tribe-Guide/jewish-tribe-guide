@@ -1614,24 +1614,24 @@ describe('GenericDirectory — what the rows are told', () => {
     const items = [makeListing({ id: 'a', name: 'Goldie' }), makeListing({ id: 'b', name: 'Kosher Mart' })]
     afterEach(() => localStorage.clear())
 
-    // Cards first since Dec 11 (the user: "can we default to have card
-    // view instead of list?").
-    it('starts on cards, and List makes the rows one flat list, remembered', async () => {
+    // List first on previews since Dec 12 (the user: "Let's have list be
+    // the default for dev").
+    it('starts on list, and Cards makes them cards, remembered', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
+      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
+      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Cards' }))
       expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
       expect(screen.getByText('Kosher Mart looks like cards')).toBeInTheDocument()
       expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
 
-      await user.click(screen.getByRole('button', { name: 'List' }))
-      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
-      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
-
       cleanup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(await screen.findByText('Goldie looks like list')).toBeInTheDocument()
+      expect(await screen.findByText('Goldie looks like cards')).toBeInTheDocument()
     })
 
     it('isn’t there on an empty list', () => {

@@ -57,8 +57,20 @@ export function ClockIcon({ className }: IconProps) {
 export function PinIcon({ className, filled }: IconProps & { filled?: boolean }) {
   return (
     <svg {...base} fill={filled ? 'currentColor' : 'none'} className={className}>
-      <path d="M12 21c-4.4-3.9-7-7.4-7-10.8A7 7 0 0 1 12 3a7 7 0 0 1 7 7.2c0 3.4-2.6 6.9-7 10.8z" />
-      <circle cx="12" cy="10" r="2.6" {...(filled ? { fill: 'white', stroke: 'none' } : {})} />
+      {/* Filled, the centre is cut out (evenodd), not painted white: in dark
+          mode the pin itself is white, and a white dot vanished into it
+          (the user, Dec 12: "filled in on dark mode doesn't look right"). */}
+      {filled ? (
+        <path
+          fillRule="evenodd"
+          d="M12 21c-4.4-3.9-7-7.4-7-10.8A7 7 0 0 1 12 3a7 7 0 0 1 7 7.2c0 3.4-2.6 6.9-7 10.8zM14.6 10a2.6 2.6 0 1 0-5.2 0a2.6 2.6 0 1 0 5.2 0z"
+        />
+      ) : (
+        <>
+          <path d="M12 21c-4.4-3.9-7-7.4-7-10.8A7 7 0 0 1 12 3a7 7 0 0 1 7 7.2c0 3.4-2.6 6.9-7 10.8z" />
+          <circle cx="12" cy="10" r="2.6" />
+        </>
+      )}
     </svg>
   )
 }

@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 11, 2026.
+Last updated: Dec 12, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -499,6 +499,26 @@ old number can still be looked up. When an item is done, move it to
   4. WhatsApp's right edge holds a timestamp. Worth using for something
      of ours (distance, or "till 10 PM")? Not for now, the user said.
   Not being worked: Kept up by the community (still in progress).
+  Dec 12, later, the user's next list. BUILT: (1) a set location's pin
+  in dark was a white blob (its dot was painted white); the dot is cut
+  out now. (2, 3, 7) Less blue, none of them sends: Share my live
+  location (and its Live and listing rows) grey with ink; Filters' Show
+  N button ink (white on black in dark), All N items and Clear all ink;
+  Ask in a WhatsApp group grey with ink, on home and in Tell us
+  (`src/test/lessBlue.test.ts`). (8) Previews and local dev start on
+  List; choosing Cards is remembered; live still has Cards. The 3rd
+  item of the four above (the screenshot) is answered by (1)-(3).
+  Open, Claude's view given, nothing drawn:
+  - (4) A listing's top (seen on Sweet Box Bakery) is messy: the facts
+    come in an odd order over three lines (Dairy · Rittenhouse · 0.5 mi
+    from central Philadelphia, then Open until 7 PM · Bakery · IKC, then
+    Dessert Shop), two words for what it is (Bakery, Dessert Shop), and
+    the name wraps beside a bookmark and a likes pill. Claude suggests
+    WhatsApp's contact page: picture, name, one grey line, then the
+    round buttons, with Save and likes among them. Draw first.
+  - (5) Activity as WhatsApp's chat list, the time at each row's right.
+    Claude agrees; draw first.
+  - (6) Right now plain, the next big win (the user). Draw first.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

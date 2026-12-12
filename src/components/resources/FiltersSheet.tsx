@@ -110,7 +110,7 @@ export default function FiltersSheet(props: Props) {
 /** Clear all, on the Filters title's line. */
 export function ClearAll({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="ml-auto shrink-0 cursor-pointer text-sm font-bold text-primary hover:underline">
+    <button type="button" onClick={onClick} className="ml-auto shrink-0 cursor-pointer text-sm font-bold text-ink hover:underline">
       Clear all
     </button>
   )
@@ -169,7 +169,7 @@ function FiltersBody({
               <button
                 type="button"
                 onClick={() => onAll(it.key)}
-                className="mt-1 flex cursor-pointer items-center gap-1 text-sm font-bold text-primary hover:underline"
+                className="mt-1 flex cursor-pointer items-center gap-1 text-sm font-bold text-ink hover:underline"
               >
                 All {it.counts.length} items
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
@@ -190,7 +190,7 @@ function ShowButton({ count, onClose, units = ['listing', 'listings'] }: { count
     <button
       type="button"
       onClick={onClose}
-      className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
+      className="h-12 w-full cursor-pointer rounded-xl bg-ink text-[0.96875rem] font-bold text-surface transition-transform active:scale-[0.99]"
     >
       Show {count} {count === 1 ? units[0] : units[1]}
     </button>
