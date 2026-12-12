@@ -1,6 +1,6 @@
 'use client'
 
-import { mapColorScheme } from '@/lib/mapColorScheme'
+import { useMapColorScheme } from '@/lib/mapColorScheme'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { loadGoogleMaps, MAPS_MAP_ID, onMapsAuthFailure } from '@/lib/loadGoogleMaps'
@@ -48,7 +48,14 @@ type Props = {
   picked?: [number, number] | null
 }
 
-export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlightId = null, onHover, focusId = null, fullMapHref, onHide, className = '', onPick, picked = null }: Props) {
+/** Made again when the device switches between light and dark: Google
+ *  takes a map's colours only when it is made. */
+export default function EruvMap(props: Props) {
+  const scheme = useMapColorScheme()
+  return <EruvMapInner key={scheme} {...props} colorScheme={scheme} />
+}
+
+function EruvMapInner({ eruvim, you, fallbackCenter, onSelect, highlightId = null, onHover, focusId = null, fullMapHref, onHide, className = '', onPick, picked = null, colorScheme }: Props & { colorScheme: 'DARK' | 'LIGHT' }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
   const drawnRef = useRef<Map<string, DrawnEruv>>(new Map())
@@ -81,7 +88,7 @@ export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlig
           center: fallbackCenter,
           zoom: 12,
           mapId: MAPS_MAP_ID,
-          colorScheme: mapColorScheme(),
+          colorScheme,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,

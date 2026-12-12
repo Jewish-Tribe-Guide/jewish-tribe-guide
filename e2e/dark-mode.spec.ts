@@ -92,6 +92,23 @@ test.describe('dark mode', () => {
     }
   })
 
+  test('the Tell us box is dark in dark mode', async ({ page }) => {
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}`)
+    await ready(page)
+    await page.getByRole('button', { name: /tell us/i }).first().click()
+    const photo = page.getByRole('button', { name: /^photo/i })
+    await expect(photo).toBeVisible()
+    // Its buttons were fixed light greys (Dec 12: "idk about these two
+    // buttons"); a light pill on the dark sheet passes contrast, so axe
+    // alone wouldn't say.
+    for (const button of [photo, page.getByRole('button', { name: /^send$/i })]) {
+      const bg = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
+      expect(luminance(bg), `${await button.innerText()} background ${bg}`).toBeLessThan(0.1)
+    }
+    await contrast(page)
+  })
+
   test('the admin stays light', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}/admin`)

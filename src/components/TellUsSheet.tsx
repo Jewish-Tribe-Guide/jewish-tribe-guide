@@ -884,7 +884,7 @@ export function TellUsBody({
     <button
       type="button"
       onClick={() => yourself.run()}
-      className="mx-4 mt-1 flex min-h-11 w-[calc(100%-2rem)] cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-1 py-3.5 text-left text-[1rem] font-bold text-slate-700 hover:text-primary"
+      className="mx-4 mt-1 flex min-h-11 w-[calc(100%-2rem)] cursor-pointer items-center gap-3 border-t border-slate-100 px-1 py-3.5 text-left text-[1rem] font-bold text-slate-700 hover:text-primary"
       data-testid="tell-us-yourself"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -1086,7 +1086,7 @@ export function TellUsBody({
                 type="button"
                 disabled={photos.length >= MAX_PHOTOS}
                 onClick={() => fileInput.current?.click()}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#f1f5f9] px-3.5 text-[0.9375rem] font-bold text-[#334155] hover:bg-slate-200 disabled:cursor-default disabled:text-slate-400"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-slate-100 px-3.5 text-[0.9375rem] font-bold text-slate-700 hover:bg-slate-200 disabled:cursor-default disabled:text-slate-400"
               >
                 <CameraIcon className="h-[18px] w-[18px]" />
                 {kind === 'menu' ? 'Photos or PDF' : 'Photo'}
@@ -1097,7 +1097,7 @@ export function TellUsBody({
                   type="button"
                   disabled={!canRead || busy === 'send'}
                   onClick={() => start('send', (token) => void sendPost(token))}
-                  className="ml-auto h-11 cursor-pointer rounded-full bg-[#1d4ed8] px-[22px] text-[1rem] font-extrabold text-white hover:bg-blue-800 disabled:cursor-default disabled:bg-[#cbd5e1]"
+                  className="ml-auto h-11 cursor-pointer rounded-full bg-[#1d4ed8] px-[22px] text-[1rem] font-extrabold text-white hover:bg-blue-800 disabled:cursor-default disabled:bg-slate-300"
                 >
                   {busy === 'send' ? 'Sending…' : 'Send'}
                 </button>
@@ -1255,7 +1255,7 @@ export function TellUsBody({
                 <li key={c.id}>
                   {/* The name alone (the user, Dec 10: "no icons… and
                       maybe no chevrons"): a list of words to tap. */}
-                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center border-t border-[#eef2f6] px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center border-t border-slate-100 px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
                     {c.label}
                   </button>
                 </li>
@@ -1267,7 +1267,7 @@ export function TellUsBody({
                   takeWay('post')
                   setStep('write', WRITE_TITLE)
                 }}
-                className="block min-h-12 w-full cursor-pointer border-t border-[#eef2f6] px-4 py-3 text-left hover:bg-slate-50">
+                className="block min-h-12 w-full cursor-pointer border-t border-slate-100 px-4 py-3 text-left hover:bg-slate-50">
                 <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
                 <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
               </button>

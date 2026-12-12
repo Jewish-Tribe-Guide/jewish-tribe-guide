@@ -1,6 +1,6 @@
 'use client'
 
-import { mapColorScheme } from '@/lib/mapColorScheme'
+import { useMapColorScheme } from '@/lib/mapColorScheme'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { loadGoogleMaps, MAPS_API_KEY, MAPS_MAP_ID, mapsAuthFailed, onMapsAuthFailure } from '@/lib/loadGoogleMaps'
@@ -531,7 +531,14 @@ function buildUserDot(): HTMLElement {
 /** The interactive Google map: one advanced marker per point, a distinct "you
  *  are here" marker for the visitor, an info window on click, and a viewport
  *  auto-fit to whatever points are currently shown. */
-export default function ResourceMap({ points, userLocation, noDot = false, directionsOrigin, follow = true, onResumeFollow, onManualDrag, fallbackCenter, onViewListing, onSelectPoint, onDeselectPoint, onBackgroundClick, onMapLongPress, onLongPressPoint, searchActive, selectedId, frameToken, homeToken = 0, obscuredBottomPx = 0, obscuredTopPx = 0, zoomRadiusMiles, eruvim, onSelectEruv, selectedEruvId = null, frameEruvim = false, cornerControl }: Props) {
+/** Made again when the device switches between light and dark: Google
+ *  takes a map's colours only when it is made. */
+export default function ResourceMap(props: Props) {
+  const scheme = useMapColorScheme()
+  return <ResourceMapInner key={scheme} {...props} colorScheme={scheme} />
+}
+
+function ResourceMapInner({ points, userLocation, noDot = false, directionsOrigin, follow = true, onResumeFollow, onManualDrag, fallbackCenter, onViewListing, onSelectPoint, onDeselectPoint, onBackgroundClick, onMapLongPress, onLongPressPoint, searchActive, selectedId, frameToken, homeToken = 0, obscuredBottomPx = 0, obscuredTopPx = 0, zoomRadiusMiles, eruvim, onSelectEruv, selectedEruvId = null, frameEruvim = false, cornerControl, colorScheme }: Props & { colorScheme: 'DARK' | 'LIGHT' }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
   const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([])
@@ -671,7 +678,7 @@ export default function ResourceMap({ points, userLocation, noDot = false, direc
           center: startCenterRef.current,
           zoom: 12,
           mapId: MAPS_MAP_ID,
-          colorScheme: mapColorScheme(),
+          colorScheme,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,
@@ -718,7 +725,7 @@ export default function ResourceMap({ points, userLocation, noDot = false, direc
       cancelled = true
       unsubscribe()
     }
-  }, [])
+  }, [colorScheme]) // never changes: a new scheme is a new map (the key above)
 
   // ── One-finger pan / plain-scroll zoom, like the real Google Maps ─────────
   // Google's default ('auto'/'cooperative') asks for two fingers to pan (or
