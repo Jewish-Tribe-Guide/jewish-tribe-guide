@@ -528,7 +528,7 @@ describe('You', () => {
       const empty = screen.getByTestId('you-empty')
       const plus = within(empty).getByRole('button', { name: 'Add a place' })
       expect(plus.className).toMatch(/\bh-14\b/)
-      expect(plus.className).toMatch(/bg-primary\/10/)
+      expect(plus.className).toMatch(/bg-slate-100 text-ink/)
       expect(plus.compareDocumentPosition(within(empty).getByText('Nothing saved yet')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       const how = within(empty).getByText(/on any place or search/)
       expect(how).toHaveTextContent('Tap the bookmark on any place or search.')
@@ -536,14 +536,14 @@ describe('You', () => {
       expect(within(how).queryByRole('button')).not.toBeInTheDocument()
     })
 
-    it('a phone with saves: “+ Add a place” across the top, 44px, in the light tint, before Places', () => {
+    it('a phone with saves: “+ Add a place” across the top, 44px, grey with ink, before Places', () => {
       save('tj')
       show(null, { mobile: true })
       const add = screen.getByTestId('you-add')
       expect(add).toHaveTextContent('Add a place')
       expect(add.className).toMatch(/\bh-11\b/)
       expect(add.className).toMatch(/\bw-full\b/)
-      expect(add.className).toMatch(/bg-primary\/10/)
+      expect(add.className).toMatch(/bg-slate-100 text-ink/)
       expect(add.compareDocumentPosition(screen.getByTestId('you-places')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
