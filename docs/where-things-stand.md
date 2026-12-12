@@ -512,8 +512,13 @@ old number can still be looked up. When an item is done, move it to
   wasn't sure: WhatsApp keeps one accent on what you press. DRAWN Dec 12
   (`docs/boards/accent-blue.html`): A, blue as it was; B, grey (built,
   on the branch); C, Apple's softer blue on what you press, filled only
-  for a sheet's main action. Claude picks C; open with it is which blue
-  per community. Waiting on the user's pick.
+  for a sheet's main action. Claude picked C. The user kept A ("I
+  actually mostly like what we have today"), with All N items and the
+  Add under Ask in plain ink, left to Claude. BUILT Dec 12: Share my
+  live location, Show N listings and Ask in a WhatsApp group are blue
+  again (as before (2, 3, 7)); All N items, Clear all and the Add stay
+  ink. The general aim, the user's words: "the simple sleek types of
+  whatsapp and other places… that's the model."
   Open, Claude's view given, nothing drawn:
   - (4) A listing's top (seen on Sweet Box Bakery) is messy: the facts
     come in an odd order over three lines (Dairy · Rittenhouse · 0.5 mi

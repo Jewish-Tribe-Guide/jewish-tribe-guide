@@ -190,7 +190,7 @@ function ShowButton({ count, onClose, units = ['listing', 'listings'] }: { count
     <button
       type="button"
       onClick={onClose}
-      className="h-12 w-full cursor-pointer rounded-xl bg-ink text-[0.96875rem] font-bold text-surface transition-transform active:scale-[0.99]"
+      className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
     >
       Show {count} {count === 1 ? units[0] : units[1]}
     </button>

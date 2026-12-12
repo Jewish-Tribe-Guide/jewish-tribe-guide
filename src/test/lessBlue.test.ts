@@ -30,23 +30,27 @@ describe('less blue', () => {
 })
 
 // The user, Dec 12: Share my live location, Show N listings, All N items and
-// Ask in a WhatsApp group were "still blue". None of them sends anything.
-describe('less blue, Dec 12', () => {
-  it('Share my live location is a grey button with ink words', () => {
+// Ask in a WhatsApp group were "still blue". Greying them all was drawn
+// beside the blue (board accent-blue): the user kept the blue on the
+// buttons ("I actually mostly like what we have today"), with All N items
+// and the Add under Ask in plain words.
+describe('blue buttons, plain words, Dec 12', () => {
+  it('Share my live location stays blue', () => {
     const src = read('src/components/home/LocationControl.tsx')
-    expect(src).not.toMatch(/bg-primary\/5/)
-    expect(src).toMatch(/bg-slate-100 py-2\.5 text-sm font-semibold text-ink/)
+    expect(src).toMatch(/border-primary\/30 bg-primary\/5 py-2\.5 text-sm font-semibold text-primary/)
   })
 
-  it('the Filters sheet’s Show button is ink, and its links are ink', () => {
+  it('the Filters sheet’s Show button is blue, and All N items and Clear all are ink', () => {
     const src = read('src/components/resources/FiltersSheet.tsx')
-    expect(src).toMatch(/rounded-xl bg-ink text-\[0\.96875rem\] font-bold text-surface/)
+    expect(src).toMatch(/rounded-xl bg-primary text-\[0\.96875rem\] font-bold text-white/)
     expect(src).not.toMatch(/font-bold text-primary hover:underline/)
   })
 
-  it('Ask in a WhatsApp group is grey, on home and in Tell us', () => {
-    expect(read('src/components/home/AskTheGroup.tsx')).not.toMatch(/bg-primary|text-primary/)
-    expect(read('src/components/TellUsSheet.tsx')).not.toMatch(/border-\[1\.5px\] border-primary text-\[0\.9375rem\] font-bold text-primary/)
+  it('Ask in a WhatsApp group is blue, and the Add under it ink', () => {
+    const ask = read('src/components/home/AskTheGroup.tsx')
+    expect(ask).toMatch(/bg-primary text-\[0\.9375rem\] font-bold text-white/)
+    expect(ask).not.toMatch(/text-primary-dark/)
+    expect(read('src/components/TellUsSheet.tsx')).toMatch(/border-\[1\.5px\] border-primary text-\[0\.9375rem\] font-bold text-primary/)
   })
 
   it('a set location’s pin cuts its dot out rather than painting it white', () => {

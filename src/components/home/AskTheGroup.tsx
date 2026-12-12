@@ -46,7 +46,7 @@ export default function AskTheGroup({ query, nothingClose, sharePath, scope, onA
           track('asked_group')
           void share()
         }}
-        className="mt-2.5 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-slate-100 text-[0.9375rem] font-bold text-ink transition-colors hover:bg-slate-200"
+        className="mt-2.5 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-primary text-[0.9375rem] font-bold text-white transition-colors hover:bg-primary-dark"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
           <path d="M10 3v10M6 7l4-4 4 4M4 12v3a2 2 0 002 2h8a2 2 0 002-2v-3" strokeLinecap="round" strokeLinejoin="round" />

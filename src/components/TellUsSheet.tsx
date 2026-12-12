@@ -1171,8 +1171,7 @@ export function TellUsBody({
           })}
           {allWhy && firstWhy ? (
             <div className="space-y-2 pt-2">
-              {/* Asking the group isn't sending to us, so it isn't blue (the user, Dec 12: "Ask in whatsapp group is still blue"). */}
-              <button type="button" onClick={() => runAct(firstWhy.act)} className={firstWhy.act.does === 'share' ? 'h-12 w-full cursor-pointer rounded-full bg-slate-100 px-4 text-[1rem] font-bold text-ink hover:bg-slate-200' : primary}>
+              <button type="button" onClick={() => runAct(firstWhy.act)} className={primary}>
                 {firstWhy.act.label}
               </button>
               {queue.length > 1 && (
@@ -1705,7 +1704,7 @@ function WhyBlock({ head, line, action }: { head: string; line: string; action?:
       <p className="text-[1.03125rem] leading-snug font-extrabold text-slate-900">{head}</p>
       <p className="mt-1 text-[0.9375rem] leading-snug text-slate-700">{line}</p>
       {action && (
-        <button type="button" onClick={action.run} className="mt-2.5 h-11 w-full cursor-pointer rounded-full bg-slate-100 text-[0.9375rem] font-bold text-ink hover:bg-slate-200">
+        <button type="button" onClick={action.run} className="mt-2.5 h-11 w-full cursor-pointer rounded-full border-[1.5px] border-primary text-[0.9375rem] font-bold text-primary hover:bg-primary/5">
           {action.label}
         </button>
       )}
