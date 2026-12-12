@@ -74,7 +74,13 @@ export default function SearchBox({
         value={query}
         onChange={(e) => interactive && onQueryChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && interactive) onSubmit?.()
+          // Enter is used up here: a submit that closes a sheet hands focus
+          // back to the button that opened it, and the same Enter would
+          // press that button and open the sheet again (You's + Add, Dec 12).
+          if (e.key === 'Enter' && interactive && onSubmit) {
+            e.preventDefault()
+            onSubmit()
+          }
         }}
         enterKeyHint="search"
         autoFocus={autoFocus}

@@ -62,24 +62,24 @@ function tap(el: HTMLElement) {
   fireEvent.click(el)
 }
 
-const isOpen = (name: string) => contentOf(name).style.transform === 'translateX(-104px)'
+const isOpen = (name: string) => contentOf(name).style.transform === 'translateX(-132px)'
 
 describe('SwipeRow — touch', () => {
-  // 40% of the 104px strip is ~42px (Oct 16: 30% was "too aggressive" on
+  // 40% of the 132px strip is ~53px (Oct 16: 30% was "too aggressive" on
   // the map's list). Still well short of half: the "needs too big a swipe"
   // complaint the 30% was first tuned for.
   it('opens once a slow drag travels 40% of the strip, short of half', () => {
     render(<Row name="Goldi" actions={makeActions('Goldi').actions} />)
-    drag(contentOf('Goldi'), -46)
+    drag(contentOf('Goldi'), -56)
 
     expect(isOpen('Goldi')).toBe(true)
     expect(screen.getByRole('button', { name: 'Save Goldi' })).toBeInTheDocument()
   })
 
-  // 35px opened at 30%.
+  // 45px is past 30% (~40px), so it opened at 30%.
   it('springs back from a slow drag short of that, rather than half-opening', () => {
     render(<Row name="Goldi" actions={makeActions('Goldi').actions} />)
-    drag(contentOf('Goldi'), -35)
+    drag(contentOf('Goldi'), -45)
 
     expect(contentOf('Goldi').style.transform).toBe('')
     expect(screen.queryByRole('button', { name: 'Save Goldi' })).not.toBeInTheDocument()
@@ -205,6 +205,28 @@ describe('SwipeRow — what the swipe reveals', () => {
 
     const labels = screen.getAllByRole('button', { name: /Goldi$/ }).map((b) => b.getAttribute('aria-label'))
     expect(labels).toEqual(['Share Goldi', 'Save Goldi'])
+  })
+
+  // iMessage's (the user, Dec 12): big circles with the glyph alone, and the
+  // row a rounded grey card while it's moved aside.
+  it('reveals big captionless circles, and rounds the row while open', () => {
+    render(<Row name="Goldi" actions={makeActions('Goldi').actions} />)
+    expect(contentOf('Goldi')).not.toHaveClass('rounded-2xl')
+    drag(contentOf('Goldi'), -60)
+
+    const circles = screen.getAllByTestId('swipe-circle')
+    expect(circles).toHaveLength(2)
+    for (const c of circles) expect(c).toHaveClass('h-[50px]', 'w-[50px]')
+    expect(screen.queryByText('Share')).not.toBeInTheDocument()
+    expect(screen.queryByText('Save')).not.toBeInTheDocument()
+    expect(contentOf('Goldi')).toHaveClass('rounded-2xl', 'bg-slate-100!')
+  })
+
+  it('a copied Share shows a tick', () => {
+    const { actions } = makeActions('Goldi', { share: { label: 'Copied!', active: true } })
+    render(<Row name="Goldi" actions={actions} />)
+    drag(contentOf('Goldi'), -60)
+    expect(screen.getByTestId('swipe-copied')).toBeInTheDocument()
   })
 
   it('closes after Save, but stays open after Share so its "Copied!" can be read', () => {

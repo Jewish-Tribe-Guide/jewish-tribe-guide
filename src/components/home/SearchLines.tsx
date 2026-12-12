@@ -8,8 +8,6 @@ import type { CategoryConfig } from '@/lib/categories'
 import type { SearchLine } from '@/lib/searchLands'
 import SaveButton from '@/components/SaveButton'
 import { usePinned } from '@/lib/pinnedContext'
-import { lineSearch } from '@/lib/savedSearches'
-import { useSavedSearches } from '@/lib/savedSearchesContext'
 import { ui } from '@/lib/uiConfig'
 import { TONE_DOT } from '@/lib/eruvTone'
 
@@ -19,9 +17,10 @@ import { TONE_DOT } from '@/lib/eruvTone'
 // what Enter does, tinted. No answers here: the page a line opens is the
 // answer, with the words still in its box.
 //
-// Each line that can be saved has a bookmark where its chevron was (Oct 13,
-// canvas page "you", board YouSave): a place's line saves the place, a kind
-// of place, Minyanim by time or a time saves the search. Filled once saved.
+// A place's line has a bookmark where its chevron was (Oct 13, canvas page
+// "you", board YouSave), filled once saved. A search is never saved (the
+// user, Dec 12: "I can't imagine many people even are thinking of saving
+// searches"), so every other line keeps its chevron.
 //
 // An eruv's line (Oct 15) has its status dot before its status, in the
 // colours the eruv card uses: "is center city eruv up?" is answered in the
@@ -31,13 +30,10 @@ export default function SearchLines({
   lines,
   categories,
   onPick,
-  typed = '',
   roundSave = false,
   className = '',
 }: {
   lines: SearchLine[]
-  /** What was typed: what a minyan's or a time's saved search says. */
-  typed?: string
   categories: readonly CategoryConfig[] | null
   /** A line was chosen (tap, click or Enter): the page goes there. */
   onPick: (line: SearchLine) => void
@@ -45,7 +41,6 @@ export default function SearchLines({
   roundSave?: boolean
   className?: string
 }) {
-  const saved = useSavedSearches()
   const { isPinned, toggle: togglePlace } = usePinned()
   if (lines.length === 0) return null
   // The bookmark a line ends with, beside the line rather than inside its
@@ -58,9 +53,7 @@ export default function SearchLines({
       const place = { id: placeId, categoryId: line.categoryId }
       return <SaveButton plain round={roundSave} saved={isPinned(place.id)} onToggle={() => togglePlace(place)} name={line.title} className="mr-2.5" />
     }
-    const search = saved ? lineSearch(line, typed) : null
-    if (!search || !saved) return null
-    return <SaveButton plain round={roundSave} saved={saved.isSaved(search.key)} onToggle={() => saved.toggle(search)} name={`“${search.words}” in ${line.title}`} className="mr-2.5" />
+    return null
   }
   return (
     <div

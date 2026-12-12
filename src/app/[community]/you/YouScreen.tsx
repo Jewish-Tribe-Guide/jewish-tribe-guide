@@ -196,7 +196,7 @@ export default function YouScreen() {
               <p className="mt-4 text-[1.1875rem] font-extrabold text-ink">Nothing saved yet</p>
               <p className="mt-1 text-[0.9375rem] text-slate-500">
                 Tap <BookmarkIcon className="inline h-4 w-4 align-[-3px]" />
-                <span className="sr-only">the bookmark</span> on any place or search.
+                <span className="sr-only">the bookmark</span> on any place.
               </p>
             </div>
             {/* A computer (board you-add-3, a): where the cards will go,
@@ -290,7 +290,7 @@ export default function YouScreen() {
         onSubmit={() => lines[0] && goTo(lines[0])}
         body={
           <>
-            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} typed={q} onPick={goTo} roundSave className="mt-2" />}
+            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} onPick={goTo} roundSave className="mt-2" />}
             {asked && lines.length === 0 && (
               <p data-testid="you-search-nothing" className="mt-2 px-1 text-[0.875rem] text-slate-500">
                 Nothing in the guide for “{q}”
@@ -353,7 +353,7 @@ function AddToYou({ isOpen, onClose, query, onQueryChange, onSubmit, body }: { i
   )
   const inside = (
     <div data-testid="you-search">
-      <SearchBox look="box" autoFocus label="Find a place or a search to save" placeholder="Find a place or a search" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
+      <SearchBox look="box" autoFocus label="Find a place to save" placeholder="Find a place" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
       {body}
     </div>
   )

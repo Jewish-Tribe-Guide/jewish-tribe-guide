@@ -35,13 +35,13 @@ import { BookmarkIcon, ExternalIcon, PencilIcon } from '@/components/icons'
 // is also a button on the opened listing (ListingView: Save beside the name,
 // Share among Directions and Call).
 
-/** Width of one revealed action: a circle with its caption under it, the
- *  whole column being the button. Narrower than the full-height boxes this
- *  used to reveal (84px on the map list, 74px on the category cards), which
- *  were reported as too big on a real phone; 52px still clears the 44pt tap
- *  target, since the button is the full column, not just the circle drawn in
- *  it. */
-const ACTION_WIDTH = 52
+/** Width of one revealed action, iMessage's (the user, Dec 12): a 50px
+ *  circle with its glyph alone, no caption, 8px clear on each side, so the
+ *  circles stand apart from each other and from the row. The whole column
+ *  is the button. Still narrower than the full-height boxes this once
+ *  revealed (84px on the map list, 74px on the category cards), reported
+ *  as too big on a real phone. */
+const ACTION_WIDTH = 66
 
 // How far a drag/swipe has to travel before release commits it open, absent
 // a fast flick (see FLICK_VELOCITY below), as a fraction of the reveal width.
@@ -128,8 +128,9 @@ export type SwipeAction = {
   /** `remove` takes a row off a list of the visitor's own (You), or an
    *  admin's (a kosher list); `edit` opens it to change (board L2g). */
   id: 'save' | 'share' | 'remove' | 'edit'
-  /** The caption under the circle — "Save"/"Saved", "Share"/"Copied!",
-   *  "Remove". */
+  /** What the action is — "Save"/"Saved", "Share"/"Copied!", "Remove".
+   *  Not drawn (the circles have no caption, as iMessage's); the glyph says
+   *  it, and a copied Share shows a tick. */
   label: string
   /** The caption plus the listing's name. Every row in a list has a "Save",
    *  so the caption alone doesn't say which listing it acts on. */
@@ -140,7 +141,10 @@ export type SwipeAction = {
 
 // The colours these actions have always had on the map list. A saved row's
 // Save is grey: tapping it takes the place off.
-const SHARE_COLOR = '#0f172a'
+// Share is near-black, and on a dark page a lighter grey (Apple's
+// systemGray2): navy on black can't be seen (Dec 12). light-dark() follows
+// the page's color-scheme, dark only on the public site in dark mode.
+const SHARE_COLOR = 'light-dark(#0f172a, #636366)'
 const SAVE_COLOR = '#2563eb'
 const SAVED_COLOR = '#64748b'
 const REMOVE_COLOR = '#b91c1c'
@@ -155,16 +159,24 @@ function actionColor(action: SwipeAction) {
 
 function ActionGlyph({ action }: { action: SwipeAction }) {
   // Filled once saved, as the bookmark is everywhere.
-  if (action.id === 'save') return <BookmarkIcon filled={action.active} className="h-4 w-4" />
+  if (action.id === 'save') return <BookmarkIcon filled={action.active} className="h-[22px] w-[22px]" />
   if (action.id === 'remove') {
     return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-4 w-4">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-[22px] w-[22px]">
         <path d="M18 6 6 18M6 6l12 12" />
       </svg>
     )
   }
-  if (action.id === 'edit') return <PencilIcon className="h-4 w-4" />
-  return <ExternalIcon className="h-4 w-4" />
+  if (action.id === 'edit') return <PencilIcon className="h-[22px] w-[22px]" />
+  // Copied: a tick where the caption used to say "Copied!".
+  if (action.active) {
+    return (
+      <svg aria-hidden="true" data-testid="swipe-copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-[22px] w-[22px]">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    )
+  }
+  return <ExternalIcon className="h-[22px] w-[22px]" />
 }
 
 // ── Pressed, on a touch screen (Oct 16) ──────────────────────────────────
@@ -641,7 +653,7 @@ export default function SwipeRow({
           hiding what it reveals would leave them holding controls their
           screen reader says aren't there. */}
       {displaced && (
-        <div className="absolute inset-y-0 right-0 flex bg-slate-50" style={{ width: revealWidth }}>
+        <div className="absolute inset-y-0 right-0 flex" style={{ width: revealWidth }}>
           {ordered.map((action) => (
             <button
               key={action.id}
@@ -655,26 +667,29 @@ export default function SwipeRow({
                 // before anyone reads it.
                 if (action.id !== 'share') onOpenChange(false)
               }}
-              className="group/act flex flex-1 cursor-pointer flex-col items-center justify-center gap-1"
+              className="group/act flex flex-1 cursor-pointer items-center justify-center"
             >
               {/* active:brightness-90, a filter, not an active:bg-* class:
                   the circle's colour is an inline style, which a Tailwind
                   background class can't darken. A filter darkens whatever's
                   painted regardless of how the colour got there. */}
               <span
-                className="flex h-9 w-9 items-center justify-center rounded-full text-white shadow-sm transition-[filter] group-active/act:brightness-90"
+                data-testid="swipe-circle"
+                className="flex h-[50px] w-[50px] items-center justify-center rounded-full text-white transition-[filter] group-active/act:brightness-90"
                 style={{ backgroundColor: actionColor(action) }}
               >
                 <ActionGlyph action={action} />
               </span>
-              <span className="text-[0.625rem] font-semibold leading-none text-slate-600">{action.label}</span>
             </button>
           ))}
         </div>
       )}
+      {/* While it's moved aside, the row is a grey card with round corners,
+          as iMessage's is (the user, Dec 12). bg-slate-100! beats the row's
+          own bg-white; both are themed, so it's right in dark too. */}
       <div
         ref={contentRef}
-        className={contentClassName}
+        className={displaced ? `${contentClassName} overflow-hidden rounded-2xl bg-slate-100!` : contentClassName}
         style={contentStyle}
         onClickCapture={onContentClickCapture}
         onClick={onContentClick}

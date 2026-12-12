@@ -104,9 +104,9 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
     const { content } = renderRow()
     expect(fireEvent.wheel(content, { deltaX: 1, deltaY: 3 }), 'the list may have its up-and-down').toBe(true)
     expect(fireEvent.wheel(content, { deltaX: 20, deltaY: 1 }), 'kept from the browser').toBe(false)
-    expect(fireEvent.wheel(content, { deltaX: 30, deltaY: 0 }), 'kept from the browser').toBe(false)
+    expect(fireEvent.wheel(content, { deltaX: 40, deltaY: 0 }), 'kept from the browser').toBe(false)
     await settle()
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
   })
 
   it('keeps every sideways tick from the browser while a gesture is undecided', async () => {
@@ -133,7 +133,7 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
     fireEvent.wheel(content, { deltaX: 100, deltaY: 0 })
     await settle()
 
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
     expect(pinButton()).toBeInTheDocument()
   })
 
@@ -149,7 +149,7 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
 
     fireEvent.wheel(content, { deltaX: 100, deltaY: 0 })
     await settle()
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
 
     fireEvent.wheel(pinButton(), { deltaX: -100, deltaY: 0 })
     await settle()
@@ -158,7 +158,7 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
   })
 
   // Regression guard for the "requires too big a swipe" complaint: a swipe
-  // short of half the reveal width (46 of 104px, vs. a 50%/52px line; 40%
+  // short of half the reveal width (56 of 132px, vs. a 50%/66px line; 40%
   // since Oct 16, when 30% was "too aggressive")
   // should still commit the row open, matching iMessage/Mail's own lower
   // reveal threshold. Fails against a half-width threshold, which would
@@ -166,10 +166,10 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
   it('opens on a swipe short of half the reveal width', async () => {
     const { content } = renderRow()
 
-    fireEvent.wheel(content, { deltaX: 46, deltaY: 0 })
+    fireEvent.wheel(content, { deltaX: 56, deltaY: 0 })
     await settle()
 
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
   })
 
   // A rubber-band give past the limit (drag past -168px, spring back on
@@ -182,10 +182,10 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
 
     fireEvent.wheel(content, { deltaX: 300, deltaY: 0 })
 
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
 
     await settle()
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
   })
 
   // A row's own `pinned` badge is driven by the `points` prop its parent

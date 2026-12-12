@@ -1048,8 +1048,8 @@ describe('GenericListingCard — swipe actions', () => {
     const row = renderRow()
     drag(row, { x: 300, y: 100 }, { x: 180, y: 100 })
 
-    // Two 52px actions — the same strip the map's nearby list reveals.
-    expect(row.getAttribute('style')).toContain('translateX(-104px)')
+    // Two 66px actions — the same strip the map's nearby list reveals.
+    expect(row.getAttribute('style')).toContain('translateX(-132px)')
   })
 
   it('springs back when the drag stops short, rather than half-opening', () => {

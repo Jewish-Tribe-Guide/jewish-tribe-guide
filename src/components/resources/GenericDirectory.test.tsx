@@ -3,7 +3,6 @@ import { Activity, forwardRef, useContext, useImperativeHandle, useState, type R
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { makeSavedSearch } from '@/lib/savedSearches'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -1916,72 +1915,14 @@ describe('GenericDirectory — the question card', () => {
     ],
   })
   const places = (n: number) => Array.from({ length: n }, (_, i) => makeListing({ id: `p${i + 1}`, name: `Place ${i + 1}`, category: 'restaurant' }))
-  // What comes just before the card, in the page's order.
-  const before = () => {
-    const card = screen.getByTestId('question-card')
-    const names = screen.getAllByText(/^Place \d+$/)
-    return names.filter((n) => n.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).map((n) => n.textContent)
-  }
-  afterEach(() => localStorage.clear())
-
-  // Decided Oct 4, built Oct 6: right under the place it asks about. It sat
-  // after the fifth place, whichever place it asked about.
-  it('sits right under the place it asks about', () => {
-    const rows = places(8).map((p, i) => (i < 3 ? { ...p, t: 'Meat' } : p))
-    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
-    expect(screen.getByTestId('question-card')).toHaveTextContent(/Place 4 · [^:]+: meat or dairy/)
-    expect(before()).toEqual(['Place 1', 'Place 2', 'Place 3', 'Place 4'])
-  })
-
-  it('moves under the next place it asks about', async () => {
-    const user = userEvent.setup()
-    // Places 4 and 7 don't say; the rest do.
-    const rows = places(8).map((p, i) => (i === 3 || i === 6 ? p : { ...p, t: 'Meat' }))
-    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
-    await user.click(within(screen.getByTestId('question-card')).getByRole('button', { name: 'Not sure' }))
-    expect(screen.getByTestId('question-card')).toHaveTextContent(/Place 7 · [^:]+: meat or dairy/)
-    expect(before()).toEqual(['Place 1', 'Place 2', 'Place 3', 'Place 4', 'Place 5', 'Place 6', 'Place 7'])
-  })
-
-  it('stays under the place it’s thanking for until Next question', async () => {
-    const user = userEvent.setup()
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
-    try {
-      renderWithProviders(<GenericDirectory category={food} items={places(4)} {...handlers} />)
-      await user.click(within(screen.getByTestId('question-card')).getByRole('button', { name: 'Meat' }))
-      await screen.findByText(/Thanks!/)
-      expect(before()).toEqual(['Place 1'])
-      await user.click(screen.getByRole('button', { name: 'Next question' }))
-      expect(before()).toEqual(['Place 1', 'Place 2'])
-    } finally {
-      fetchMock.mockRestore()
-    }
-  })
-
-  it('isn’t among a search’s results', async () => {
-    const user = userEvent.setup()
-    const zebra = places(8).map((p) => ({ ...p, name: `${p.name} Zebra` }))
-    renderWithProviders(<GenericDirectory category={food} items={zebra} {...handlers} />, { content: { categories: [food] } })
-    await user.type(screen.getByRole('searchbox'), 'zebra')
-    // The search found them all: the card is left out, not the list.
-    expect(screen.getByText('Place 8 Zebra')).toBeInTheDocument()
+  // Out of the list (the user, Dec 12: "take out quick question card
+  // thing"): a card that isn't a place, read mid-list. A category's
+  // question is still asked on a place's own page (ListingView).
+  it('is never in the list, even when the category asks a question', () => {
+    renderWithProviders(<GenericDirectory category={food} items={places(8)} {...handlers} />)
+    expect(screen.getAllByText(/^Place \d+$/)).toHaveLength(8)
     expect(screen.queryByTestId('question-card')).not.toBeInTheDocument()
-  })
-
-  it('isn’t there when the category asks nothing', () => {
-    renderWithProviders(<GenericDirectory category={{ ...food, questionCard: undefined }} items={places(8)} {...handlers} />)
-    expect(screen.queryByTestId('question-card')).not.toBeInTheDocument()
-  })
-
-  it('comes after the group lines while every closed group is shut', () => {
-    const byType = { ...food, questionCard: { kind: 'confirm' }, groupBy: { kind: 'field', key: 't' } }
-    const rows = places(3).map((p, i) => ({ ...p, t: i === 0 ? 'Meat' : 'Dairy' }))
-    renderWithProviders(<GenericDirectory category={byType} items={rows} {...handlers} />)
-    const card = screen.getByTestId('question-card')
-    const lastLine = screen.getByRole('button', { name: /^Meat/ })
-    expect(lastLine.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // Asked about the first place in the list's order, closed groups or not.
-    expect(screen.getByText(/^Place 1( · [^:]+)?: is everything here still right\?$/)).toBeInTheDocument()
+    expect(screen.queryByText(/meat or dairy/)).not.toBeInTheDocument()
   })
 })
 
@@ -2961,30 +2902,12 @@ describe('GenericDirectory — Has', () => {
     expect(onParamsChange).not.toHaveBeenCalledWith(expect.objectContaining({ read: null }), expect.anything())
   })
 
-  // The bookmark in the box (canvas page "you", board YouSave): filled while
-  // this is a saved search. "challah" saved from a home line is the same
-  // search as "challah" in this box, its Has: Challah coming from the word;
-  // a Filter chosen beyond the words makes it another.
-  it('the box’s bookmark is filled for a search saved from home, and a Filter beyond the words makes it another', async () => {
-    const user = userEvent.setup()
-    const path = `/test-community/${grocery.id}`
-    localStorage.setItem('jpc:saved-searches', JSON.stringify([makeSavedSearch({ words: 'challah', kind: 'category', categoryId: grocery.id, href: `${path}?q=challah` })]))
+  // No bookmark in the box (the user, Dec 12: "people want to see one
+  // thing which is the x"): what's typed has only the ✕.
+  it('the box has only the ✕ while something is typed, no bookmark', () => {
     renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} initialSearch="challah" />)
-
-    const save = () => screen.getByRole('button', { name: `Save “challah” in ${grocery.pluralLabel}` })
-    expect(save()).toHaveAttribute('aria-pressed', 'true')
-
-    const sheet = await openFilters(user)
-    await user.click(sheet.getByRole('button', { name: /^Wine/ }))
-    await user.click(sheet.getByRole('button', { name: /^Show/ }))
-    expect(save()).toHaveAttribute('aria-pressed', 'false')
-
-    await user.click(save())
-    expect(save()).toHaveAttribute('aria-pressed', 'true')
-    const saved = JSON.parse(localStorage.getItem('jpc:saved-searches')!)
-    expect(saved).toHaveLength(2)
-    expect(saved[1]).toMatchObject({ words: 'challah', href: `${path}?q=challah&has_m=Wine`, filtered: true })
-    localStorage.clear()
+    expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Save “challah”/ })).not.toBeInTheDocument()
   })
 
   // Any capitals: "has_m=pinot" is the listings' "Pinot", one chip, ticked.

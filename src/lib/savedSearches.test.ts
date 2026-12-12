@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hrefFiltered, lineSearch, makeSavedSearch, parseSavedSearches, restoreSavedSearch, searchKey, toggleSavedSearch } from './savedSearches'
+import { hrefFiltered, makeSavedSearch, parseSavedSearches, restoreSavedSearch, searchKey, toggleSavedSearch } from './savedSearches'
 
 describe('searchKey: what makes two searches the same', () => {
   it('ignores capitals, spacing and the order of the address’s parts', () => {
@@ -18,30 +18,6 @@ describe('searchKey: what makes two searches the same', () => {
 
   it('keeps a Filter: the same words with Open now is another search', () => {
     expect(searchKey('/philly/grocery?q=challah&openNow=1')).not.toBe(searchKey('/philly/grocery?q=challah'))
-  })
-})
-
-describe('lineSearch: what a home line’s bookmark saves', () => {
-  it('a kind of place saves the words its page’s box will hold', () => {
-    const s = lineSearch({ kind: 'category', href: '/philly/grocery?q=challah', categoryId: 'grocery' }, 'where can I buy challah')
-    expect(s).toMatchObject({ words: 'challah', kind: 'category', categoryId: 'grocery', key: '/philly/grocery?q=challah', filtered: false })
-  })
-
-  it('a minyan saves what was typed', () => {
-    const s = lineSearch({ kind: 'minyanim', href: '/philly/synagogue?davening=1&day=thu&q=mincha%20tomorrow', categoryId: 'synagogue' }, 'mincha tomorrow')
-    expect(s).toMatchObject({ words: 'mincha tomorrow', kind: 'minyanim', key: '/philly/synagogue?davening=1&q=mincha+tomorrow' })
-  })
-
-  it('a question the reader read keeps its Filters', () => {
-    const s = lineSearch({ kind: 'category', href: '/philly/grocery?q=something+to+drink&has_m=Wine&read=1', categoryId: 'grocery' }, 'something to drink')
-    expect(s?.filtered).toBe(true)
-  })
-
-  it('the eruv, About, + Add and a card save nothing', () => {
-    expect(lineSearch({ kind: 'eruv', href: '/philly/eruv', categoryId: 'eruv' }, 'eruv')).toBeNull()
-    expect(lineSearch({ kind: 'about', href: '/philly/about' }, 'about')).toBeNull()
-    expect(lineSearch({ kind: 'add', href: null }, 'add')).toBeNull()
-    expect(lineSearch({ kind: 'card', href: '/philly/map', categoryId: 'map' }, 'map')).toBeNull()
   })
 })
 

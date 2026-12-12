@@ -23,35 +23,27 @@ const lines: SearchLine[] = [
 // bookmark where its chevron was, and the first line has no ⏎ badge.
 describe('SearchLines — saving from a line', () => {
   it('has no ⏎ badge on the first line', () => {
-    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} typed="challah" onPick={vi.fn()} />)
+    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} onPick={vi.fn()} />)
     expect(screen.queryByLabelText('Enter')).not.toBeInTheDocument()
   })
 
-  it('a kind of place’s bookmark saves the search, filled once saved, without opening the line', async () => {
-    const user = userEvent.setup()
-    const onPick = vi.fn()
-    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} typed="challah" onPick={onPick} />)
-
-    const save = screen.getByRole('button', { name: 'Save “challah” in Grocery' })
-    expect(save).toHaveAttribute('aria-pressed', 'false')
-    await user.click(save)
-
-    expect(screen.getByRole('button', { name: 'Save “challah” in Grocery' })).toHaveAttribute('aria-pressed', 'true')
-    expect(JSON.parse(localStorage.getItem('jpc:saved-searches')!)).toMatchObject([{ words: 'challah', key: '/philly/grocery?q=challah' }])
-    expect(screen.getByTestId('undo-toast')).toHaveTextContent('Saved to You')
-    expect(onPick).not.toHaveBeenCalled()
+  // A search is never saved (the user, Dec 12): a kind of place's line
+  // keeps its chevron, and only a place's line has a bookmark.
+  it('a kind of place’s line has no bookmark', () => {
+    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} onPick={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: /Save “challah”/ })).not.toBeInTheDocument()
   })
 
   it('a place’s bookmark saves the place', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} typed="trader" onPick={vi.fn()} />)
+    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} onPick={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Save Trader Joe’s' }))
     expect(JSON.parse(localStorage.getItem('jpc:pinned-listings')!)).toEqual([{ id: 'tj', categoryId: 'grocery' }])
   })
 
-  it('+ Add has no bookmark', () => {
-    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} typed="add" onPick={vi.fn()} />)
-    expect(screen.getAllByTestId('save-button')).toHaveLength(2)
+  it('+ Add has no bookmark: only the place’s line has one', () => {
+    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} onPick={vi.fn()} />)
+    expect(screen.getAllByTestId('save-button')).toHaveLength(1)
   })
 })
 

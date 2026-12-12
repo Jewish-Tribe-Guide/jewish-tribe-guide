@@ -90,7 +90,7 @@ describe('You', () => {
   it('nothing saved: says how to save, and a computer draws where the cards will go', () => {
     show()
     expect(screen.getByTestId('you-empty')).toHaveTextContent('Nothing saved yet')
-    expect(screen.getByTestId('you-empty')).toHaveTextContent('Tap the bookmark on any place or search.')
+    expect(screen.getByTestId('you-empty')).toHaveTextContent('Tap the bookmark on any place.')
     expect(screen.getByTestId('you-empty-cards').children).toHaveLength(3)
     expect(screen.getByTestId('category-hero-count')).toBeEmptyDOMElement()
   })
@@ -508,7 +508,7 @@ describe('You', () => {
   // adds from "+ Add a place" under the title, or the + above "Nothing
   // saved yet"; a computer from an add card. Each opens "Add to You".
   describe('adding', () => {
-    const box = () => screen.queryByRole('textbox', { name: 'Find a place or a search to save' })
+    const box = () => screen.queryByRole('textbox', { name: 'Find a place to save' })
     const openFromPhone = async (user: ReturnType<typeof userEvent.setup>) => {
       await user.click(screen.getByTestId('you-add'))
       return screen.getByRole('dialog', { name: 'Add to You' })
@@ -530,8 +530,8 @@ describe('You', () => {
       expect(plus.className).toMatch(/\bh-14\b/)
       expect(plus.className).toMatch(/bg-slate-100 text-ink/)
       expect(plus.compareDocumentPosition(within(empty).getByText('Nothing saved yet')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-      const how = within(empty).getByText(/on any place or search/)
-      expect(how).toHaveTextContent('Tap the bookmark on any place or search.')
+      const how = within(empty).getByText(/on any place\./)
+      expect(how).toHaveTextContent('Tap the bookmark on any place.')
       expect(how.querySelector('svg')).not.toBeNull()
       expect(within(how).queryByRole('button')).not.toBeInTheDocument()
     })
@@ -607,15 +607,14 @@ describe('You', () => {
       expect(mockRouter.push).not.toHaveBeenCalled()
     })
 
-    it('a kind of place’s line saves the search; Enter still opens it, and closes the sheet', async () => {
+    it('a kind of place’s line saves nothing (Dec 12); Enter still opens it, and closes the sheet', async () => {
       const user = userEvent.setup()
       mockRouter.push.mockClear()
       show(null, { mobile: true })
       await openFromPhone(user)
       await user.type(box()!, 'challah')
       const lines = await screen.findByTestId('search-lines')
-      await user.click(within(lines).getByRole('button', { name: /^Save “challah” in / }))
-      expect(within(screen.getByTestId('you-searches')).getByText('“challah”')).toBeInTheDocument()
+      expect(within(lines).queryByRole('button', { name: /^Save “challah” in / })).not.toBeInTheDocument()
       await user.type(box()!, '{Enter}')
       expect(mockRouter.push).toHaveBeenCalledWith(expect.stringContaining('/test-community/grocery'))
       await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add to You' })).not.toBeInTheDocument())

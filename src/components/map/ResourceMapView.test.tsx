@@ -1057,7 +1057,7 @@ describe('ResourceMapView — nested touch gestures', () => {
     fireEvent.pointerMove(rowContent, { clientX: 190 }) // 110px left — past both the 8px activation threshold and the open threshold
     fireEvent.pointerUp(rowContent, { clientX: 190 })
 
-    expect(rowContent.style.transform).toBe('translateX(-104px)') // two 52px actions — fully revealed
+    expect(rowContent.style.transform).toBe('translateX(-132px)') // two 66px actions — fully revealed
     expect(within(sheetContent).getByRole('button', { name: 'Save Nosh Deli' })).toBeInTheDocument()
   })
 
@@ -1123,7 +1123,7 @@ describe('ResourceMapView — nested touch gestures', () => {
 
     fireEvent.pointerDown(rowContent, { clientX: 300, clientY: 300 })
     // 90px horizontal, 20px vertical — clearly horizontal, but a real Y
-    // component too. Short of the 104px strip, so the row sits at a live,
+    // component too. Short of the 132px strip, so the row sits at a live,
     // unclamped position that proves it's following the finger.
     fireEvent.pointerMove(rowContent, { clientX: 210, clientY: 320 })
 

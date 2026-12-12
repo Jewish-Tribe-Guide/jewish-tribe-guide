@@ -69,8 +69,6 @@ import MapBeside from './MapBeside'
 import { AreaMap, useWide } from './CategoryMap'
 import MapBoundary from '@/components/map/MapBoundary'
 import { sheetFilters } from './sheetFilters'
-import { useSearchSave } from './useSearchSave'
-import { useQuestionCard } from './useQuestionCard'
 import { rowExpanded } from './rowExpanded'
 import DirectoryList from './DirectoryList'
 import { useMinyanQuestion } from './useMinyanQuestion'
@@ -556,7 +554,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     filterableBooleans,
     filterableSelects,
   })
-  const searchSave = useSearchSave({ category, communitySlug, search, minyanimView, openNow, boolFilters, selectFilters, hasFilters, landedSearch })
 
   // The page's colour: the band's when the category has no picture, and
   // the listings' initials. Called as the home calls it, so the two match.
@@ -634,7 +631,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     scrollItemIntoViewWhenSettled,
   })
 
-  const { questionSpot, questionCard } = useQuestionCard({ category, items, filtered, shownItems, typed, sections, rowPlaces, onEdit })
   // ── A listing opened on desktop takes the list's column (ListingColumn) ──
   // The list stays mounted underneath, hidden, so its cards (and what's
   // open or scrolled) are where they were when Back brings it back.
@@ -888,7 +884,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
                 }}
                 foundNothing={!minyanimView && searchFoundNothing}
                 onAdd={canAdd ? (q) => tellAdd(q) : undefined}
-                save={searchSave}
               />
             </div>
           )}
@@ -1029,8 +1024,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           foundOn={foundOn}
           onRowExpanded={onRowExpanded}
           onVote={(item, c) => setVoteCounts((prev) => ({ ...prev, [item.id]: c }))}
-          questionSpot={questionSpot}
-          questionCard={questionCard}
         />
       )}
       {/* The end of search results (Nov 27, board R1): what was typed may

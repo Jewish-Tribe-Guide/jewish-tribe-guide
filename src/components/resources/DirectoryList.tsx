@@ -50,8 +50,6 @@ export default function DirectoryList({
   foundOn,
   onRowExpanded,
   onVote,
-  questionSpot,
-  questionCard,
 }: {
   hasMinyanim: boolean
   items: DirectoryResource[]
@@ -79,8 +77,6 @@ export default function DirectoryList({
   foundOn: (item: DirectoryResource) => CardProps['found']
   onRowExpanded: (item: DirectoryResource, expanded: boolean) => void
   onVote: (item: DirectoryResource, count: number) => void
-  questionSpot: { section: string; id: string } | 'end' | null
-  questionCard: ReactNode
 }) {
   // About a screen of rows first, the rest just after (useFirstScreenFirst).
   const drawn = useFirstScreenFirst()
@@ -170,9 +166,6 @@ export default function DirectoryList({
               onVote={(c) => onVote(item, c)}
             />
             </div>
-            {questionSpot !== 'end' && questionSpot?.section === section.key && questionSpot.id === item.id && (
-              <div className={flat ? 'border-b border-slate-100 p-3 sm:col-span-full' : 'sm:col-span-full'}>{questionCard}</div>
-            )}
             </Fragment>
           ))}
         </div>
@@ -180,7 +173,6 @@ export default function DirectoryList({
           </div>
           </div>
         ))}
-        {questionSpot === 'end' && drawn === Infinity && <div className="pt-2">{questionCard}</div>}
         </div>
         </SwipeRowGroup>
         </ListingOnwardContext.Provider>

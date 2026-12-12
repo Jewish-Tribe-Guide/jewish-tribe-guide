@@ -1219,6 +1219,25 @@ old number can still be looked up. When an item is done, move it to
   people with the dev switch), dropping the word that repeats the
   category from rows ("Restaurant" on Food), and the trust line under
   the search.
+  (Dec 12, later: "I'm back to liking list view now that the site is
+  more like whatsapp" — a lean, not yet a switch of the default.)
+- **Fewer things on a phone, Dec 12** (the user: "yes, build all three").
+  BUILT: (1) the quick question card is out of the category list
+  (`useQuestionCard` gone); the place page's question stays.
+  `QuestionCard`'s list mode and `pickQuestion` are now used only by
+  their own tests, a tidy-up for later. (2) No search is saved any more:
+  the category box has only its ✕, a home or You line for a kind of
+  place has no bookmark (a place's line keeps its), and You's add says
+  "Find a place". Searches saved before still show on You. The user
+  asked about the box; the lines and You's wording went with it so no
+  door to saving a search was left. (3) The swipe is iMessage's: 50px
+  circles with the glyph alone (a copied Share shows a tick), 66px each,
+  the row a rounded grey card while open; Share grey in dark
+  (`light-dark()`), Save blue. Found on the way: Enter in a search box
+  that closed a sheet also pressed the button focus went back to (You's
+  + Add reopened); `SearchBox` now uses Enter up. e2e not run here (the
+  dev server holds port 3000); `e2e/saved.spec.ts` was rewritten to seed
+  a saved search instead of saving one.
 - **The admin on a computer gets a white background** (the user, Dec 12:
   "admin desktop doesn't have the white background. I assume we want
   that but we can see after on the ways we'd want to upgrade admin").

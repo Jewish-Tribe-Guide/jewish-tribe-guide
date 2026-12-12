@@ -127,20 +127,17 @@ test.describe('saved places', () => {
     await expect(pinnedChip).toBeVisible()
   })
 
-  // A search saved from a home line is on You, saying what it finds now,
-  // and opens its page with the words in the box and the bookmark filled.
-  test('a search saved from a home line is on You, and opens its page', async ({ page, request }) => {
+  // A search is no longer saved anywhere (Dec 12), but one saved before
+  // stays on You, saying what it finds now, and opens its page.
+  test('a search saved before is still on You, and opens its page', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     // The largest kind of place: its name is a search, never one place's
     // name (a test fixture's category can be both, and its place line leads).
     const { category } = await largestCategory(request, community)
 
-    await page.goto(`/${community}`)
-    await ready(page)
-    await page.getByRole('textbox', { name: 'Search resources' }).fill(category.pluralLabel)
-    const save = page.getByRole('button', { name: new RegExp(`^Save “.+” in ${category.pluralLabel}$`) }).first()
-    await save.click()
-    await expect(save).toHaveAttribute('aria-pressed', 'true')
+    const href = `/${community}/${category.id}`
+    const saved = { key: href, words: category.pluralLabel.toLowerCase(), kind: 'category', categoryId: category.id, href, filtered: false }
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), ['jpc:saved-searches', JSON.stringify([saved])])
 
     await page.goto(`/${community}/you`)
     await ready(page)
