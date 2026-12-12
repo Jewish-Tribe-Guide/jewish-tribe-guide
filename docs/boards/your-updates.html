@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your updates on You</title>
+<meta name="claude:search" content="A design board for the Your updates list on a community guide's You page: what a visitor sent, removing an update, a sheet showing what was sent and what went on the site, and live updates leaving the list after a week. Phone and computer screenshots.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.phones img{width:100%;max-width:390px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:32px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Your updates on You</h1>
+<p>The real You page (Dec 11, dev site) with four made-up updates: a post, changes that went live, a new place waiting, and changes that weren't made. The new parts are drawn over it.</p>
+
+<h2>Today</h2>
+<p>The post's name is cut off after one line. Only a Live row opens anything, and it opens the listing, not what you sent. Nothing removes a row; it goes after 90 days.</p>
+<div class="phones">
+  <div><div class="lab">Phone</div><img src="your-updates/phone-today.jpg" alt=""></div>
+</div>
+
+<h2>1. Remove, the way Saved does it</h2>
+<p>Swipe a row on a phone for the same red Remove that saved places have. On a computer, a small × shows when you point at a row. A post's name gets two lines instead of one.</p>
+<div class="phones">
+  <div><div class="lab">Phone: the list</div><img src="your-updates/phone-list.jpg" alt=""></div>
+  <div><div class="lab">Phone: swiped</div><img src="your-updates/phone-swipe.jpg" alt=""></div>
+</div>
+<div class="lab">Computer: pointing at Mekor Habracha</div><img src="your-updates/pc-hover.jpg" alt="">
+
+<h2>2. Tapping an update shows what you sent</h2>
+<p>Every row opens, whatever its state. The sheet says what you sent, with the new words lightly marked, and when it went live. A live one ends with one button to the listing. A post shows its whole text, and what it became on the site.</p>
+<div class="phones">
+  <div><div class="lab">Changes, live</div><img src="your-updates/phone-mekor.jpg" alt=""></div>
+  <div><div class="lab">A post, live</div><img src="your-updates/phone-post.jpg" alt=""></div>
+  <div><div class="lab">A new place, waiting</div><img src="your-updates/phone-pizza.jpg" alt=""></div>
+  <div><div class="lab">Not changed</div><img src="your-updates/phone-korner.jpg" alt=""></div>
+</div>
+<div class="lab">Computer: the same sheet as a box in the middle</div><img src="your-updates/pc-mekor.jpg" alt="">
+
+<h2>3. A live update leaves the list a week after you've seen it</h2>
+<p>Once you've opened You and seen it go Live, there's nothing left to wait for. A week later it drops off by itself. Waiting and Not changed rows stay until you remove them (or the 90 days).</p>
+<div class="phones">
+  <div><div class="lab">A week later: Mekor Habracha gone</div><img src="your-updates/phone-week.jpg" alt=""></div>
+</div>
+
+<div class="check">
+<b>How it would work</b>
+<ul>
+<li><b>What you sent</b> is kept on the phone when you send it, beside the update's id. Nothing new has to come from the server, so a stranger holding an id still learns only "live or not", as today.</li>
+<li><b>On the site</b> (the post's sheet) does need the server: what an admin approved from a post. That's the one part that would show the approved fields to whoever holds the id. They're already public on the listing, so I think it's fine, but it is a change.</li>
+<li>Updates sent before this is built have no "what you sent" kept. Their sheet shows the state and the button only.</li>
+</ul>
+<b>Checked against the decisions:</b> one task per screen; no links under cards (the row itself opens); Remove the same as Saved's; shows the contributor the end result; visible trust (sent and live dates); multi-community, no one-category code. <b>Changes from today:</b> every row opens a sheet rather than only Live ones linking out; a post's name gets two lines; live updates go after a week instead of 90 days.<br>
+<b>Drawn only, not built until you OK it.</b>
+</div>
+</main></body></html>

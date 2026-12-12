@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dark mode</title>
+<meta name="claude:search" content="A design board for a dark mode on a community guide site: what a plain colour swap breaks, a proposed dark look for the phone and computer, the map, logos, and where a Look switch would live.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px}
+.phones img{width:100%;max-width:390px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:20px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Dark mode</h1>
+<p>The real site (Dec 12, dev site, a Shabbos afternoon). The dark colours are laid over the live pages, so every screen here is the real one, not a mock-up.</p>
+
+<h2>Today, and what a plain colour swap breaks</h2>
+<p>Swapping light colours for dark across the board works for lists and listings. It breaks the parts already drawn dark: the Right now box loses its buttons and its words fade. The Philly bell, navy, disappears into the header. Google's map stays bright.</p>
+<div class="phones">
+  <div><div class="lab">Today</div><img src="dark-mode/phone-home-light.jpg" alt=""></div>
+  <div><div class="lab">Plain swap: Right now and the logo break</div><img src="dark-mode/phone-home-dark.jpg" alt=""></div>
+  <div><div class="lab">Plain swap: the map stays light</div><img src="dark-mode/phone-map-dark.jpg" alt=""></div>
+</div>
+
+<h2>1. Proposed: the phone</h2>
+<p>The page goes near-black, cards one step lighter with a hairline, words light. Anything already dark (Right now, the Cards/List switch) stays exactly as it is. The community's logo sits on a small white tile. The map uses Google's own dark style (drawn here with a filter standing in for it). Photos don't change.</p>
+<div class="phones">
+  <div><div class="lab">Home</div><img src="dark-mode/fix-phone-home.jpg" alt=""></div>
+  <div><div class="lab">A category</div><img src="dark-mode/fix-phone-cat.jpg" alt=""></div>
+  <div><div class="lab">A listing</div><img src="dark-mode/fix-phone-listing.jpg" alt=""></div>
+  <div><div class="lab">Map</div><img src="dark-mode/fix-phone-map.jpg" alt=""></div>
+</div>
+
+<h2>2. Proposed: the computer</h2>
+<p>The same colours. The hero photo is unchanged; "Try asking" needs a lighter colour there (it fades in this drawing).</p>
+<div class="lab">Home</div><img src="dark-mode/fix-pc-home.jpg" alt="">
+<div class="lab">A category</div><img src="dark-mode/fix-pc-cat.jpg" alt="">
+
+<h2>3. Who decides: the phone, or a switch too</h2>
+<p><b>A.</b> Follow the phone's own setting, nothing to choose. <b>B.</b> The same, plus a Look row on You: Phone's setting, Light, Dark, kept on that phone like saved places. Recommended: A first. It adds nothing to read, and B can follow if someone asks for it.</p>
+<div class="phones">
+  <div><div class="lab">B: Look on You</div><img src="dark-mode/fix-phone-you.jpg" alt=""></div>
+</div>
+
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Search box first, scrolling reaches an answer, answer not list, pages and sheets: unchanged, only colours move.</li>
+<li>Visible trust: dates and "Confirmed" lines stay readable (the amber "Still right?" was checked on the listing).</li>
+<li>Time-aware: Right now keeps its own look on every kind of day.</li>
+<li>Admin-editable and multi-community: a community's logo can't be assumed to read on dark, so it gets the white tile (an admin could upload a dark version later). No category-specific code.</li>
+<li>Simple and findable: A adds no new control. B adds one row on You.</li>
+<li>Honest with sparse data, contributing is cheap: unchanged.</li>
+</ul>
+<b>Changes to earlier decisions:</b> none. The white pages (Dec 11) become near-black only when the phone asks for dark.
+</div>
+
+<div class="check"><b>What it costs</b>
+<ul>
+<li>The colours are written straight into about 3,300 places in the code (white, greys, ink). The cheap way is to swap them at the colour-variable level, not class by class, with the already-dark parts marked to keep light-mode values. Then each screen still has to be looked at once: a few hard-coded whites will show up as bright patches.</li>
+<li>Public site only at first. The admin stays light (mostly used on a computer, lots of screens).</li>
+<li>From then on, every new screen is drawn and checked twice. An accessibility check in e2e in dark mode would catch unreadable text.</li>
+<li>Moves none of the seven lines today. Worth it if visitors ask, or if night-time use (Friday night, a hospital at 2am) turns out to matter.</li>
+</ul></div>
+
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

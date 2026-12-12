@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
-import { hasLiveNews, KEEP_MAX, KEEP_MS, loadUpdates, postName, recordUpdates } from './yourUpdates'
+import { hasLiveNews, KEEP_MAX, KEEP_MS, LIVE_KEEP_MS, loadUpdates, markSeenLive, postName, recordUpdates, removeUpdate, restoreUpdate } from './yourUpdates'
 
 // "Your updates" on You (Nov 27, board S4c): what this phone sent, by id.
 const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
@@ -51,5 +51,33 @@ describe('hasLiveNews', () => {
     expect(hasLiveNews({ a: live('2026-11-27T12:00:00Z') }, Date.parse('2026-11-27T13:00:00Z'))).toBe(false)
     expect(hasLiveNews({ a: live('2026-11-27T12:00:00Z') }, null)).toBe(true)
     expect(hasLiveNews({ a: { state: 'waiting' }, b: { state: 'not_changed' } }, null)).toBe(false)
+  })
+})
+
+// Take 2 (Dec 11): what was sent kept with it, Remove on this phone only,
+// and a live one leaving a week after You first showed it.
+describe('take 2', () => {
+  it('keeps what was sent, and drops a stored one that doesn’t read right without losing the update', () => {
+    recordUpdates('philly', 'submission', [id(1)], 'ACME', 'Changes', 1000, { rows: [{ label: 'Hours', value: 'Friday 7 AM – 6 PM' }] })
+    recordUpdates('philly', 'message', [id(2)], 'ACME has challah', 'Post', 2000, { text: 'ACME has challah now' })
+    expect(loadUpdates('philly', 3000).map((u) => u.sent)).toEqual([{ text: 'ACME has challah now' }, { rows: [{ label: 'Hours', value: 'Friday 7 AM – 6 PM' }] }])
+    localStorage.setItem('jpc:your-updates:philly', JSON.stringify([{ kind: 'submission', id: id(3), name: 'X', what: 'Changes', at: 1000, sent: { rows: 'nope' } }]))
+    expect(loadUpdates('philly', 3000)).toEqual([{ kind: 'submission', id: id(3), name: 'X', what: 'Changes', at: 1000 }])
+  })
+
+  it('removes one on this phone, and Undo puts it back in its place', () => {
+    for (const n of [1, 2, 3]) recordUpdates('philly', 'submission', [id(n)], `P${n}`, 'Changes', n * 1000)
+    const gone = removeUpdate('philly', id(2))
+    expect(loadUpdates('philly', 5000).map((u) => u.name)).toEqual(['P3', 'P1'])
+    restoreUpdate('philly', gone!)
+    expect(loadUpdates('philly', 5000).map((u) => u.name)).toEqual(['P3', 'P2', 'P1'])
+  })
+
+  it('takes a live one off a week after You first showed it, and only then', () => {
+    recordUpdates('philly', 'submission', [id(1), id(2)], 'ACME', 'Changes', 1000)
+    markSeenLive('philly', [id(1)], 5000)
+    markSeenLive('philly', [id(1)], 9000) // seen again: the first look counts
+    expect(loadUpdates('philly', 5000 + LIVE_KEEP_MS - 1).map((u) => u.id)).toEqual([id(1), id(2)])
+    expect(loadUpdates('philly', 5000 + LIVE_KEEP_MS).map((u) => u.id)).toEqual([id(2)])
   })
 })

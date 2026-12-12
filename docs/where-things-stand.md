@@ -1095,6 +1095,45 @@ old number can still be looked up. When an item is done, move it to
   width; only the background changes, the cards keep their outlines. A
   computer's admin keeps its grey. This reverses the earlier "grey so the
   white cards don't blur" choice.
+- **Your updates on You: remove, see what you sent, live ones leave**
+  (the user, Dec 11: no way to remove one, the post's name cut off, a
+  tap doesn't show what was updated). `docs/boards/your-updates.html`
+  (published as an artifact): Remove as Saved's (swipe, × on a computer),
+  every row opens a "what you sent" sheet (kept on the phone at send; a
+  post's "on the site" needs the server), a post's name on two lines, a
+  live one gone a week after it's seen. DRAWN Dec 11. Take 2
+  (`docs/boards/your-updates-2.html`, after the user's answers): states
+  Live · Waiting · Not used ("Not changed" read as "not yet"); a read
+  post named after its listing; Remove only on Live and Not used (swipe
+  and in the sheet on a phone, an always-showing × on a computer); Remove
+  only hides it on this phone. Asked (the user, Dec 11): "See the
+  listing" on Not used too, when there's a listing. BUILT Dec 11 (the
+  user: "yes, add it and build it"): `YouScreen`'s rows and
+  `UpdateSheet` (`?sheet=update/<id>`, `useSheetForInAddress`); what was
+  sent is kept at send (`sent` on each update, `src/lib/sentRows.ts`);
+  `/api/updates` adds the listing's name and what went on the site
+  (`getOnSite`, from the activity row); a live one leaves 7 days after
+  You first shows it (`seenLiveAt`). Differs from the board: an old
+  value isn't struck through, since only the new values are kept.
+  Updates sent before Dec 11 have nothing kept, so their sheet is the
+  state and the buttons.
+  Later, not now (the user, Dec 11): a way to take back a Waiting
+  suggestion, "so a user doesn't have to feel like it was final". It
+  would pull it from the admin's queue; a post already split into
+  suggestions is the hard part.
+- **Dark mode, for later** (the user, Dec 11: "whether we should have a
+  dark mode option and how that would work"). DRAWN Dec 12, not built:
+  board `docs/boards/dark-mode.html` (a plain colour swap breaks Right
+  now, the logo and the map; proposed: keep already-dark parts as they
+  are, logo on a white tile, Google's dark map, follow the phone's
+  setting first and maybe a Look row on You later).
+  Questions it raises: follow the phone's own setting, or a switch on
+  the site (and where it lives), or both; what photos, the hero images
+  and the map do (Google's map has its own dark style); whether category
+  colours and the state words (Live, Waiting) still read on dark; the
+  admin too, or the public site only; and the cost, every screen drawn
+  twice from now on. Moves none of the seven lines today; worth asking
+  visitors first.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white
