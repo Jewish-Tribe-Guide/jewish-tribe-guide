@@ -229,3 +229,34 @@ export function changeTime(at: string, timezone: string): string {
     .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })
     .replace(':00', '')
 }
+
+/** When, at the right of an Activity row, as WhatsApp's chat list has it
+ *  (board whatsapp-plain, 5): the time today, "Yesterday", the weekday
+ *  within the week, then "Sep 20", in the community's time. */
+export function chatWhen(at: string, now: number, timezone: string): string {
+  const day = changeDay(at, now, timezone)
+  if (day === 'Today') return changeTime(at, timezone)
+  if (day === 'Yesterday') return day
+  const [y, m, d] = dayInTimezone(timezone, now).split('-').map(Number)
+  const weekAgo = new Date(Date.UTC(y, m - 1, d - 6, 12)).toISOString().slice(0, 10)
+  const opts: Intl.DateTimeFormatOptions = dayInTimezone(timezone, Date.parse(at)) >= weekAgo ? { weekday: 'long' } : { month: 'short', day: 'numeric' }
+  return new Date(Date.parse(at)).toLocaleDateString('en-US', { ...opts, timeZone: timezone })
+}
+
+/** What an Activity row's grey line starts with, the name being on the line
+ *  above: "New", "Pretzel Buns added", "From Google". Empty for an edit
+ *  whose parts say it all. `alone`: there are no parts after it. */
+export function chatLead(change: Change): { lead: string; alone: string } {
+  switch (change.kind) {
+    case 'added':
+      return { lead: 'New', alone: 'New to the guide' }
+    case 'removed':
+      return { lead: 'Taken out of the guide', alone: 'Taken out of the guide' }
+    case 'items':
+      return { lead: `${joinItems(change.items)} added`, alone: `${joinItems(change.items)} added` }
+    case 'google':
+      return { lead: 'From Google', alone: 'Updated from Google' }
+    default:
+      return change.by === 'visitor' ? { lead: 'A visitor', alone: 'Updated by a visitor' } : { lead: '', alone: 'Updated' }
+  }
+}

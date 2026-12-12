@@ -5,7 +5,8 @@ import { useState, type ReactNode } from 'react'
 import type { CategoryConfig } from '@/lib/categories'
 import { shortParts, type ChangePart } from '@/lib/changeParts'
 import type { Change } from '@/lib/whatChanged'
-import { changeSentence, fitParts } from '@/lib/whatChanged'
+import { changeSentence, chatLead, fitParts } from '@/lib/whatChanged'
+import ChatRow from './ChatRow'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { listingSlug } from '@/lib/listingSlug'
 import { routes } from '@/lib/routes'
@@ -63,6 +64,40 @@ function Parts({ parts, fit }: { parts: ChangePart[]; fit: boolean }) {
   )
 }
 
+/** An Activity row's grey line: its lead ("New", "From Google") and what
+ *  it changed, what fits in two lines and "and 2 more", which opens the
+ *  rest in place. Values in ink, as WhatsApp's preview keeps names. */
+function ChatLine({ change, parts }: { change: Change; parts: ChangePart[] }) {
+  const [open, setOpen] = useState(false)
+  const { lead, alone } = chatLead(change)
+  if (parts.length === 0) return <>{alone}</>
+  const { shown, more } = open ? { shown: parts, more: 0 } : fitParts(parts)
+  return (
+    <span className={more ? '' : open ? '' : 'line-clamp-2'}>
+      {lead && <span>{lead}: </span>}
+      {shown.map((p, i) => (
+        <span key={i}>
+          {i > 0 && <span> · </span>}
+          {p.quiet ? p.value : (
+            <>
+              {p.label && <>{p.label} </>}
+              <span className="text-ink">{p.value}</span>
+            </>
+          )}
+        </span>
+      ))}
+      {more > 0 && (
+        <>
+          <span> · </span>
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={false} className="relative z-[1] font-semibold text-primary hover:underline">
+            and {more} more
+          </button>
+        </>
+      )}
+    </span>
+  )
+}
+
 /** One change: the category's icon, the line with the place's name in bold,
  *  under it the category and when, then what it changed. Opens the listing,
  *  except a place taken out of the guide, which has no page any more. `end`
@@ -75,6 +110,7 @@ export default function ChangeRow({
   when,
   end,
   fit = false,
+  chat = false,
 }: {
   change: Change
   categories: readonly CategoryConfig[]
@@ -82,10 +118,32 @@ export default function ChangeRow({
   when: string
   end?: ReactNode
   fit?: boolean
+  /** Activity's chat-list row (ChatRow); `when` sits at its right. */
+  chat?: boolean
 }) {
   const category = categories.find((c) => c.id === change.listing.category)
   const { before, name, after } = changeSentence(change)
   const linked = !end && change.kind !== 'removed'
+  const parts = change.kind === 'added' ? change.parts : shortParts(change.parts, category?.detailFields ?? [])
+  if (chat) {
+    const color = getCategoryColor([...categories], change.listing.category)
+    return (
+      <ChatRow
+        testId="change"
+        picture={
+          change.listing.photo ? (
+            <CategoryIcon icon={category?.icon ?? ''} categoryId={change.listing.category} iconImageUrl={change.listing.photo} wholePicture shape="circle" color={color} className="h-[52px] w-[52px]" sizePx={52} />
+          ) : (
+            <CategoryIcon icon={category?.icon ?? ''} categoryId={change.listing.category} color={color} className="h-[52px] w-[52px] text-xl" sizePx={52} />
+          )
+        }
+        name={change.listing.name}
+        when={when}
+        line={<ChatLine change={change} parts={parts} />}
+        href={linked ? routes.listing(communitySlug, change.listing.category, listingSlug(change.listing)) : null}
+      />
+    )
+  }
   const sentence = (
     <>
       {before}
@@ -130,7 +188,7 @@ export default function ChangeRow({
           <span className="mt-0.5 block text-[0.8125rem] text-slate-500">
             {category?.label ?? change.listing.category} · {when}
           </span>
-          <Parts parts={change.kind === 'added' ? change.parts : shortParts(change.parts, category?.detailFields ?? [])} fit={fit} />
+          <Parts parts={parts} fit={fit} />
         </span>
         {linked ? <ChevronRightIcon className="mt-2.5 h-4 w-4 shrink-0 text-slate-400" /> : end && <span className="shrink-0 self-center">{end}</span>}
       </div>

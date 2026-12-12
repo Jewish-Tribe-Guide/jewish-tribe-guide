@@ -118,11 +118,12 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     await ready(page)
     const row = page.getByTestId('change').first()
     await expect(row).toBeVisible()
-    await row.getByRole('link').first().evaluate((link) => {
+    // What changed is the row's grey line (a chat list since Dec 12).
+    await row.getByTestId('change-line').evaluate((what) => {
       const line = document.createElement('span')
       line.className = 'block'
       line.textContent = `chat.whatsapp.com/${'CWC22du8mHX978ypdeImjw'.repeat(3)}`
-      link.parentElement!.append(line)
+      what.append(line)
     })
     // Text spilling out of its box widens what the page scrolls, not the box.
     const widths = await page.evaluate(() => ({

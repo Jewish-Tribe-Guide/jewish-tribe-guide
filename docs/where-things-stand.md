@@ -539,7 +539,8 @@ old number can still be looked up. When an item is done, move it to
     yes, with initials when there's no picture, at most five buttons,
     Email down to the contact lines, a WhatsApp group's wide Join).
     Waiting on the user.
-  - (5) the user, Dec 12: "definitely good". To build.
+  - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
+    chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
   - (5) Activity as WhatsApp's chat list, the time at each row's right.
     Claude agrees.
