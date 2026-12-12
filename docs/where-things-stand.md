@@ -480,6 +480,26 @@ old number can still be looked up. When an item is done, move it to
 
 ### You decide
 
+- **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The
+  user: the aim is a site nobody thinks of as designed, "it just is",
+  like WhatsApp. Four things they raised, with Claude's view:
+  1. Names in rows are smaller than WhatsApp's contact names. Today a
+     phone row's name is 16px semibold (`row-name`, GenericListingCard);
+     WhatsApp's is about 17px with a 15px grey line under it. Suggested:
+     name 17px, facts 15px grey. Draw before building.
+  2. Right now (Shabbos etc.) has its own photo backgrounds. The user
+     wonders if it should be one plain, standard screen whose content
+     changes by day. Claude agrees: draw the plain version first.
+  3. A screenshot (dark mode, a listing): the blue filled bookmark with
+     a light ring, the outlined blue thumbs-up pill, and a round icon
+     top right with a small triangle badge. Claude's unverified read:
+     the ring is the focus outline left after a tap, and the triangle is
+     Vercel's preview toolbar (previews only, not the live site). Ask the
+     user what they meant before changing anything.
+  4. WhatsApp's right edge holds a timestamp. Worth using for something
+     of ours (distance, or "till 10 PM")? Not for now, the user said.
+  Not being worked: Kept up by the community (still in progress).
+
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
     cause was ours, fixed Dec 4: we read an email's plain-text copy, and
