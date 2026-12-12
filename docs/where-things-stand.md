@@ -1183,9 +1183,11 @@ old number can still be looked up. When an item is done, move it to
   same day: Tell us's typed words were navy hex on near-black (its hex
   colours are theme colours now), and a disabled blue button that names
   its own grey (Add by hand's Next) showed as a pale pill with white
-  words (`src/test/darkFormColours.test.ts`). Open, asked not decided:
-  whether About's and Privacy's icon circles, You's empty-state plus and
-  Tell us's box outline and Send stay blue.
+  words (`src/test/darkFormColours.test.ts`). Then (the user: "Grey
+  icons, keep Send"): About's, Privacy's and Tell us's icon circles
+  (`GlyphDot`) and You's + and Add pill are grey with ink, as the
+  header's circles are; Send stays blue. Not changed: Tell us's blue box
+  outline and the computer's dashed Add card on You.
   Follow-ups Dec 12, BUILT: the computer home's map band fades to the
   dark page; the map is remade when the device switches mode
   (`useMapColorScheme`); Tell us's Photo, Send and dividers go dark; a

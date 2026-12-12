@@ -53,4 +53,12 @@ describe('quiet links and rows on the page', () => {
   it('gives each list row the page colour on a phone, card colour on a computer', () => {
     expect(constant('GenericListingCard.tsx', 'LIST_ROW_BG').split(' ')).toEqual(['bg-surface', 'desktop:bg-white'])
   })
+
+  // Decoration is grey; blue is for what you press (Dec 12: "Grey icons,
+  // keep Send"). About's and Privacy's icon circles, and You's + and Add pill.
+  it('draws the icon circles and You’s add in grey with ink', () => {
+    expect(readFileSync('src/components/pages/PageGlyph.tsx', 'utf8')).toMatch(/GLYPH_DOT_COLOURS = 'bg-slate-100 text-ink'/)
+    expect(readFileSync('src/components/pages/PageGlyph.tsx', 'utf8')).not.toMatch(/bg-blue-50 text-blue-600/)
+    expect(readFileSync('src/app/[community]/you/YouScreen.tsx', 'utf8')).toMatch(/ADD_TINT = 'cursor-pointer bg-slate-100 text-ink /)
+  })
 })

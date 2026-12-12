@@ -305,8 +305,10 @@ export default function YouScreen() {
 }
 
 /** Adding is the second way to save (the bookmark on a place is the
- *  first), so the light tint, not a main action's solid blue (you-add-3). */
-const ADD_TINT = 'cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20'
+ *  first), so a quiet fill, not a main action's solid blue (you-add-3).
+ *  Grey with ink, as the Filters and Map pills are (the user, Dec 12:
+ *  "Grey icons, keep Send"). */
+const ADD_TINT = 'cursor-pointer bg-slate-100 text-ink hover:bg-slate-200 active:bg-slate-200'
 const EMPTY_CARD = 'flex h-24 items-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 px-5'
 
 function Plus({ className }: { className?: string }) {
