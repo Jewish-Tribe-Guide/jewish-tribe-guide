@@ -1177,7 +1177,12 @@ old number can still be looked up. When an item is done, move it to
   (`--color-footer`); an amber outline (the "What isn't kosher" box)
   is a muted amber in dark, the border only; the map's chip row fades
   out under its arrows in both modes instead of cutting a chip off
-  (`chip-fade-l`/`-r`, a mask, since the row sits over the map).
+  (`chip-fade-l`/`-r`, a mask, since the row sits over the map); a
+  logo on Activity (`wholePicture`) has the plain margin its square crop
+  baked in trimmed off, so it shows larger, and its tile takes the
+  trimmed picture's own colour when its square edge agrees on one
+  (Charlie's black strip on black, ALDI's round badge stays on white;
+  `fitPicture` in `src/lib/pictureEdge.ts`, read in the browser).
 - **The admin on a computer gets a white background** (the user, Dec 12:
   "admin desktop doesn't have the white background. I assume we want
   that but we can see after on the ways we'd want to upgrade admin").
