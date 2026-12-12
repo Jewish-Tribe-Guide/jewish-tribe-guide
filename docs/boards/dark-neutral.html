@@ -1,0 +1,82 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dark mode: navy or neutral black</title>
+<meta name="claude:search" content="A design board comparing a community guide site's dark mode in a navy-tinted near-black against a neutral near-black, on a phone and a computer.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sw div{font-size:13px;color:#334155;text-align:center}
+.sw i{display:block;width:72px;height:44px;border-radius:8px;border:1px solid #94a3b8;margin-bottom:4px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:24px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Dark mode: navy or neutral black</h1>
+<p>The real site (Dec 12, dev site, a Shabbos afternoon), in dark mode. Left is what's built: a blue-tinted near-black. Right is the same pages with the greys swapped for neutral ones, the way Claude, ChatGPT, Linear and Vercel do it. Nothing else changes: the community's blue, photos, the map and the green and amber notes stay.</p>
+
+<div class="lab">The colours</div>
+<div class="sw">
+  <div><i style="background:#0b111b"></i>Page, navy</div>
+  <div><i style="background:#131b28"></i>Card, navy</div>
+  <div><i style="background:#2a3546"></i>Line, navy</div>
+  <div style="width:20px"></div>
+  <div><i style="background:#0a0a0a"></i>Page, neutral</div>
+  <div><i style="background:#171717"></i>Card, neutral</div>
+  <div><i style="background:#2e2e2e"></i>Line, neutral</div>
+</div>
+
+<h2>The phone</h2>
+<div class="lab">Home</div>
+<div class="pair">
+  <div><div class="lab">Navy <span>built</span></div><img src="dark-neutral/phone-home-navy.jpg" alt=""></div>
+  <div><div class="lab">Neutral <span>recommended</span></div><img src="dark-neutral/phone-home-neutral.jpg" alt=""></div>
+</div>
+<div class="lab">A category</div>
+<div class="pair">
+  <div><div class="lab">Navy</div><img src="dark-neutral/phone-cat-navy.jpg" alt=""></div>
+  <div><div class="lab">Neutral</div><img src="dark-neutral/phone-cat-neutral.jpg" alt=""></div>
+</div>
+<div class="lab">A listing</div>
+<div class="pair">
+  <div><div class="lab">Navy</div><img src="dark-neutral/phone-listing-navy.jpg" alt=""></div>
+  <div><div class="lab">Neutral</div><img src="dark-neutral/phone-listing-neutral.jpg" alt=""></div>
+</div>
+
+<h2>The computer</h2>
+<div class="lab">Home</div>
+<div class="two">
+  <div><div class="lab">Navy</div><img src="dark-neutral/pc-home-navy.jpg" alt=""></div>
+  <div><div class="lab">Neutral</div><img src="dark-neutral/pc-home-neutral.jpg" alt=""></div>
+</div>
+<div class="lab">A category</div>
+<div class="two">
+  <div><div class="lab">Navy</div><img src="dark-neutral/pc-cat-navy.jpg" alt=""></div>
+  <div><div class="lab">Neutral</div><img src="dark-neutral/pc-cat-neutral.jpg" alt=""></div>
+</div>
+
+<h2>What neutral shows up</h2>
+<p>On black, the blue things stand out more, which is the point: the community's colour becomes the only colour. Two navy things then look like leftovers. The Right now card keeps its light-mode navy, and Google's dark map is blue-grey. The card could take the neutral card colour in dark mode (its own look stays in light). The map is Google's style; leaving it is fine.</p>
+<p>The "1 Issue" badge in the corner of the computer shots is the dev server's own, not part of the site.</p>
+
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Search first, scrolling reaches an answer, answer not list, pages and sheets: unchanged, only greys move.</li>
+<li>Visible trust: dates and "Still right?" stay readable. The small-words grey stays above 4.5:1 on a card (#8a8a8a on #171717).</li>
+<li>Time-aware: Right now still keeps its own look (see above for whether it should).</li>
+<li>Admin-editable and multi-community: neutral grey suits any community's colour better than navy, which only matched Philly's blue.</li>
+<li>Simple and findable, honest with sparse data, contributing is cheap: unchanged.</li>
+</ul>
+<b>Changes to earlier decisions:</b> the dark board (Dec 12) chose navy-tinted greys. This swaps them for neutral ones. It's 17 colour values in one place.
+</div>
+
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>
