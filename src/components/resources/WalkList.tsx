@@ -383,7 +383,7 @@ function WalkMinyanim({
           </button>
           {open && (
             <div className="pb-2">
-              <h4 className="mt-1 mb-0.5 text-[0.75rem] font-bold uppercase tracking-wide text-slate-500">
+              <h4 className="mt-1 mb-0.5 text-[0.8125rem] font-semibold text-slate-500">
                 {today.length > 0 ? 'Today' : 'Tomorrow'} · {slots.length}
               </h4>
               <ul>
@@ -465,7 +465,7 @@ function ListBody({
           list, nearest first, says it (the user, Oct 15). */}
       {groups.map((g) => (
         <div key={g.label}>
-          <h4 className="mt-3 mb-0.5 text-[0.75rem] font-bold uppercase tracking-wide text-slate-500">
+          <h4 className="mt-3 mb-0.5 text-[0.8125rem] font-semibold text-slate-500">
             {g.label} · {g.rows.length}
           </h4>
           <ul>

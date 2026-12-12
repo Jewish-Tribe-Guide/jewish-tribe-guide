@@ -1601,7 +1601,7 @@ function ResultCard({
           </>
         ) : (
           <>
-            <p className="text-[0.75rem] font-bold tracking-wide text-emerald-700 uppercase">New to the guide{p.categoryLabel ? ` · ${p.categoryLabel}` : ''}</p>
+            <p className="text-[0.8125rem] font-semibold text-emerald-700">New to the guide{p.categoryLabel ? ` · ${p.categoryLabel}` : ''}</p>
             <p className="mt-0.5 text-[0.9375rem] font-extrabold text-slate-900">
               {p.place.name}
               {p.place.address && <span className="font-normal text-slate-500"> · {p.place.address}</span>}

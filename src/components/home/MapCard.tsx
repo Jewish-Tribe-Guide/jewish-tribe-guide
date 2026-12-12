@@ -91,7 +91,7 @@ export default function MapCard({ href, photo, categoryNames, onOpen }: Props) {
       </div>
       <div className="relative mx-auto flex h-full max-w-7xl px-4 sm:px-6">
       <div className="flex w-[440px] flex-col justify-center gap-3.5">
-        <p className="text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-slate-600">One map</p>
+        <p className="text-[0.8125rem] font-semibold text-slate-600">One map</p>
         <h2 className="text-[2.875rem] font-extrabold leading-[1.05] text-ink">Everything on one map</h2>
         <p className="text-lg text-slate-700">{mapCardLine(categoryNames)}</p>
         {/* No chevron on the button (the user, Nov 11): the words are the

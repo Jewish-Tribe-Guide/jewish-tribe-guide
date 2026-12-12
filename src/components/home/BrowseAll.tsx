@@ -120,7 +120,7 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
         <div data-spot="groups" className="desktop:mt-2 desktop:grid desktop:grid-cols-2 desktop:gap-x-8">
           {sections.map((section) => (
             <section key={section.title} data-testid={`browse-group-${section.title}`} className="mt-6">
-              <h2 className="text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500">{section.title}</h2>
+              <h2 className="text-[1.0625rem] font-bold tracking-tight text-ink">{section.title}</h2>
               <ul className="mt-1">
                 {section.cards.map((card) => {
                   const line = lineFor(card.id)

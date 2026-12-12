@@ -202,7 +202,7 @@ function ShabbosField({ field, item }: { field: CategoryField; item: DirectoryRe
 function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="border-t border-slate-200 py-2 first:border-t-0">
-      <p className="text-[0.75rem] font-bold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-[0.8125rem] font-semibold text-slate-500">{label}</p>
       <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-700">{children}</p>
     </div>
   )

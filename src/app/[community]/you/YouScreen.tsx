@@ -374,7 +374,7 @@ const ROW_LINK = 'flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 desktop:px-
 function Section({ title, testId, className = '', children }: { title: string; testId: string; className?: string; children: React.ReactNode }) {
   return (
     <section data-testid={testId} className={className}>
-      <h2 className="mb-2 text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500 desktop:mb-3">{title}</h2>
+      <h2 className="mb-2 text-[1.0625rem] font-bold tracking-tight text-ink desktop:mb-3">{title}</h2>
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white desktop:grid desktop:grid-cols-3 desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:border-0 desktop:bg-transparent">{children}</div>
     </section>
   )
@@ -591,7 +591,7 @@ function UpdateRow({ update, status, since, timezone, onOpen, onRemove }: { upda
   )
 }
 
-const SHEET_HEAD = 'mb-2 text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500'
+const SHEET_HEAD = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
 
 /** Label-and-value rows in a box, the new values lightly marked. */
 function SentRows({ rows, testId }: { rows: { label: string; value: string }[]; testId: string }) {
@@ -599,7 +599,7 @@ function SentRows({ rows, testId }: { rows: { label: string; value: string }[]; 
     <div data-testid={testId} className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4">
       {rows.map((r, i) => (
         <div key={i} className="py-3">
-          {r.label && <div className="text-[0.75rem] font-extrabold uppercase tracking-[0.06em] text-slate-500">{r.label}</div>}
+          {r.label && <div className="text-[0.8125rem] font-semibold text-slate-500">{r.label}</div>}
           <div className="mt-1 text-[1rem] text-ink">
             <span className="rounded-md bg-primary/10 px-1.5 py-0.5 [box-decoration-break:clone]">{r.value}</span>
           </div>

@@ -1183,6 +1183,21 @@ old number can still be looked up. When an item is done, move it to
   trimmed picture's own colour when its square edge agrees on one
   (Charlie's black strip on black, ALDI's round badge stays on white;
   `fitPicture` in `src/lib/pictureEdge.ts`, read in the browser).
+- **A simpler phone site** (the user, Dec 12, boards `phone-simpler`,
+  `outlined-boxes`, `grouped-box`). BUILT Dec 12, labels and less blue
+  ("build labels and the blue"). Labels: no small capitals on the public
+  site; a section's name is a normal-case heading (`text-ink`, 17px), a
+  small label in a card is 13px grey (`src/test/noCapsLabels.test.ts`).
+  Less blue: the header's Tell us is a plain icon (outlined on a
+  computer), the search boxes are grey fills, Filters, Map and Sort have
+  ink words, a listing's links are underlined ink, its round buttons and
+  Join/Share pills are grey, Save is grey, and Edit listing is an
+  outlined pill (`src/test/lessBlue.test.ts`). Blue stays on the current
+  tab, a chosen filter, the search glass, Set location's pin and a
+  button that sends. Waiting on the user: Cards or List (to ask real
+  people with the dev switch), dropping the word that repeats the
+  category from rows ("Restaurant" on Food), and the trust line under
+  the search.
 - **The admin on a computer gets a white background** (the user, Dec 12:
   "admin desktop doesn't have the white background. I assume we want
   that but we can see after on the ways we'd want to upgrade admin").

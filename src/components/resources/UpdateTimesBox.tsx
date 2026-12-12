@@ -359,7 +359,7 @@ function TimesResult({
 
       {byDay.map(({ day, rows: dayRows }) => (
         <div key={day} className="mt-3" data-testid="result-day">
-          <p className="text-[0.78125rem] font-extrabold tracking-wide text-muted uppercase">{dayHeading(day, u.kind, dayRows.find((r) => r.occasion)?.occasion)}</p>
+          <p className="text-[0.8125rem] font-semibold text-muted">{dayHeading(day, u.kind, dayRows.find((r) => r.occasion)?.occasion)}</p>
           {dayRows.map((r) =>
             editing === r.id ? (
               <RowEditor

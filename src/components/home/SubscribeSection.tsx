@@ -255,7 +255,7 @@ export default function SubscribeSection({
     <>
         {/* Same eyebrow every other home-screen card carries — both
             admin-editable now (Desktop tab's Home screen cards). */}
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">{eyebrow}</p>
+        <p className="mb-1 text-[0.8125rem] font-semibold text-slate-500">{eyebrow}</p>
         <h2 className="mb-1 text-lg font-semibold text-slate-900">{heading}</h2>
 
         {done ? (

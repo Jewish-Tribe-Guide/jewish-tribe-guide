@@ -269,7 +269,7 @@ export default function Wizard({
       />
       <div key={step.id} className="animate-[fadeIn_180ms_ease-out]">
         {step.section && (
-          <p className="mb-2 text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
+          <p className="mb-2 text-[0.8125rem] font-semibold text-slate-500">
             {step.section}
           </p>
         )}

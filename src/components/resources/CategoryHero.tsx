@@ -6,7 +6,7 @@ import DistanceNote from './DistanceNote'
 export default function CategoryHero({ count, title, anchorLabel, addressPrompt }: { count: number; title: string; anchorLabel?: string; addressPrompt?: boolean }) {
   return (
     <>
-      <p className="text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-white/85" data-testid="category-hero-count">
+      <p className="text-[0.8125rem] font-semibold text-white/85" data-testid="category-hero-count">
         {count} {count === 1 ? 'place' : 'places'}
       </p>
       {/* The page's h1 on a computer. A phone's is DirectoryHeader's

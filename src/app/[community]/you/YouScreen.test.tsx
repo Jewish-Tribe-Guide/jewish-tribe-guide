@@ -600,7 +600,7 @@ describe('You', () => {
       expect(bookmark).toHaveAttribute('aria-pressed', 'false')
       // Board 2b: a tinted 44px circle even before it's saved.
       expect(bookmark.className).toMatch(/\bh-11\b/)
-      expect(bookmark.className).toMatch(/bg-primary\/10/)
+      expect(bookmark.className).toMatch(/bg-slate-100/)
       await user.click(bookmark)
       expect(within(screen.getByTestId('search-lines')).getByRole('button', { name: 'Save Trader Joe’s' })).toHaveAttribute('aria-pressed', 'true')
       expect(within(screen.getByTestId('you-places')).getByText('Trader Joe’s')).toBeInTheDocument()

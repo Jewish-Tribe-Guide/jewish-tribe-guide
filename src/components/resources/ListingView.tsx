@@ -341,7 +341,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // ── What the search found here ─────────────────────────────────────────
   const foundBox = found && (found.items.length > 0 || found.fields.length > 0) && (
     <div className="rounded-lg bg-primary/[0.07] px-3 py-2.5" data-testid="search-found">
-      <p className="mb-1.5 text-[0.6875rem] font-bold uppercase tracking-wide text-primary-dark">Matches your search</p>
+      <p className="mb-1.5 text-[0.8125rem] font-semibold text-slate-500">Matches your search</p>
       {found.items.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {found.items.map((m) => (
@@ -557,7 +557,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const bigShown = (where: 'contact' | 'about') =>
     bigIn(where).map(({ f, node, named }) => (
       <div key={f.key} data-testid="placed-big" className="py-2.5">
-        {!named && <p className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">{f.label}</p>}
+        {!named && <p className="text-[0.8125rem] font-semibold text-muted">{f.label}</p>}
         {node}
       </div>
     ))
@@ -734,14 +734,14 @@ export default function ListingView({ item, category, color, place = null, upvot
       {showSetLocation && <SetLocationRow item={item} />}
       {showPhone && (
         <Row icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
-          <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-primary hover:underline">
+          <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
             {item.phone}
           </a>
         </Row>
       )}
       {website && websiteName && (
         <Row icon={<GlobeIcon className="h-[17px] w-[17px]" />}>
-          <a href={website.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block break-all text-primary hover:underline">
+          <a href={website.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block break-all text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
             {websiteName}
           </a>
         </Row>
@@ -766,9 +766,9 @@ export default function ListingView({ item, category, color, place = null, upvot
           }
         >
           {a.kind === 'email' ? (
-            <a href={`mailto:${a.address}`} className="tap-44 inline-block text-primary hover:underline">{a.address}</a>
+            <a href={`mailto:${a.address}`} className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{a.address}</a>
           ) : a.kind === 'link' ? (
-            <a href={a.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block text-primary hover:underline">{(isWebsite(a.field) && siteName(a.href)) || a.field.linkLabel || a.field.label}</a>
+            <a href={a.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{(isWebsite(a.field) && siteName(a.href)) || a.field.linkLabel || a.field.label}</a>
           ) : null}
         </Row>
       ))}
@@ -776,7 +776,7 @@ export default function ListingView({ item, category, color, place = null, upvot
         <Row key={f.key}>
           {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
           {f.type === 'tel' ? (
-            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-primary hover:underline">{phoneAsWritten(String(item[f.key]))}</a>
+            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{phoneAsWritten(String(item[f.key]))}</a>
           ) : (
             <span dir="auto" className={f.type === 'textarea' ? 'whitespace-pre-line' : undefined}>{String(item[f.key]).trim()}</span>
           )}
@@ -836,9 +836,9 @@ export default function ListingView({ item, category, color, place = null, upvot
             <div key={f.key} data-testid="about-field" className="text-[0.9375rem] text-slate-800">
               {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
               {f.type === 'tel' ? (
-                <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="text-primary hover:underline">{fieldText(f, item[f.key])}</a>
+                <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{fieldText(f, item[f.key])}</a>
               ) : f.type === 'url' ? (
-                <a href={String(item[f.key]).trim()} target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">{(isWebsite(f) && siteName(String(item[f.key]))) || f.linkLabel || f.label}</a>
+                <a href={String(item[f.key]).trim()} target="_blank" rel="noopener noreferrer" className="break-all text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{(isWebsite(f) && siteName(String(item[f.key]))) || f.linkLabel || f.label}</a>
               ) : f.type === 'hours' ? (
                 <HoursRow value={item[f.key]} now={now} candlesAt={candlesAt} />
               ) : (
@@ -995,7 +995,7 @@ export function OnwardSection({
         <button
           type="button"
           onClick={onward.seeAll.onClick}
-          className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+          className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
         >
           {onward.seeAll.label}
         </button>
@@ -1064,7 +1064,7 @@ function actionKey(a: ActionSpec): string {
 }
 
 function Circle({ children }: { children: ReactNode }) {
-  return <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">{children}</span>
+  return <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 transition-colors group-hover:bg-slate-200">{children}</span>
 }
 
 function ActionButton({ action, item }: { action: ActionSpec; item: DirectoryResource }) {
@@ -1104,7 +1104,7 @@ function ActionButton({ action, item }: { action: ActionSpec; item: DirectoryRes
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       onClick={() => track('listing_action', { action: label })}
-      className="group flex w-16 flex-col items-center gap-1 text-primary"
+      className="group flex w-16 flex-col items-center gap-1 text-ink"
     >
       <Circle>{icon}</Circle>
       <span className="w-[84px] truncate text-center text-xs font-semibold">{label}</span>
@@ -1133,7 +1133,7 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
               track('listing_action', { action: 'Unset location' })
               location.unsetListingAnchor()
             }}
-            className="cursor-pointer text-[0.875rem] font-semibold text-primary hover:underline"
+            className="cursor-pointer text-[0.875rem] font-semibold text-ink hover:underline"
             data-testid="set-location"
           >
             Undo
@@ -1146,7 +1146,7 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
             track('listing_action', { action: 'Set as location' })
             location.setListingAnchor({ id: item.id, name: item.name, coords: item.geo! })
           }}
-          className="cursor-pointer text-left font-semibold text-primary hover:underline"
+          className="cursor-pointer text-left font-semibold text-ink hover:underline"
           data-testid="set-location"
         >
           Set as my location
@@ -1160,7 +1160,7 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
 /** A one-link listing's Join or Visit and its Share (board B6): one look for
  *  both, so changing it here changes both. */
 const LIGHT_PILL =
-  'flex h-10 min-w-0 shrink cursor-pointer items-center justify-center gap-2 rounded-full bg-primary/10 px-4 text-[0.9375rem] font-semibold text-primary transition-colors hover:bg-primary/15'
+  'flex h-10 min-w-0 shrink cursor-pointer items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-[0.9375rem] font-semibold text-ink transition-colors hover:bg-slate-200'
 
 function ShareButton({ path, name, pill = false }: { path: string; name: string; pill?: boolean }) {
   const { share, copied } = useShareLink(path, name)
@@ -1173,7 +1173,7 @@ function ShareButton({ path, name, pill = false }: { path: string; name: string;
     )
   }
   return (
-    <button type="button" onClick={(e) => share(e)} className="group flex w-16 cursor-pointer flex-col items-center gap-1 text-primary">
+    <button type="button" onClick={(e) => share(e)} className="group flex w-16 cursor-pointer flex-col items-center gap-1 text-ink">
       <Circle>
         <ShareIcon className="h-5 w-5" />
       </Circle>
@@ -1342,7 +1342,7 @@ function ItemsCard({
       // line of its own above it.
       footer={
         rows.length > ITEMS_SHOWN && (
-          <button type="button" onClick={() => setAll((v) => !v)} className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-primary" data-testid="items-all">
+          <button type="button" onClick={() => setAll((v) => !v)} className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-ink" data-testid="items-all">
             {all ? 'Fewer' : `All ${rows.length} ${say.nouns}`}
             <ChevronRightIcon className={`h-4 w-4 transition-transform ${all ? '-rotate-90' : ''}`} />
           </button>
@@ -1350,7 +1350,7 @@ function ItemsCard({
       }
       action={
         menuUrl && (
-          <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[0.875rem] font-bold text-primary hover:underline" data-testid="full-menu">
+          <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[0.875rem] font-bold text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current" data-testid="full-menu">
             Full menu
           </a>
         )
@@ -1407,7 +1407,7 @@ function ItemsCard({
         (add ? (
           // Plain, as "+ Add their times" is (the user, Oct 10: the
           // outlined pill was louder than anything else in a box).
-          <button type="button" onClick={add.run} className="mt-0.5 inline-flex cursor-pointer items-center gap-1.5 py-1 text-[0.90625rem] font-bold text-primary" data-testid="items-add">
+          <button type="button" onClick={add.run} className="mt-0.5 inline-flex cursor-pointer items-center gap-1.5 py-1 text-[0.90625rem] font-bold text-ink" data-testid="items-add">
             <PlusIcon className="h-4 w-4" />
             {add.label}
           </button>
@@ -1435,7 +1435,7 @@ function ItemAnswer({ mark: m, api, clock, say }: { mark: ItemMark; api: ItemMar
   const button =
     'flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-slate-300 bg-white text-[0.90625rem] font-bold text-slate-900 transition-colors hover:bg-slate-50 disabled:cursor-default disabled:opacity-60'
   const undo = mine?.undoable && (
-    <button type="button" disabled={busy} onClick={() => api.undo(m)} className="ml-1.5 cursor-pointer font-bold text-primary hover:underline disabled:opacity-50">
+    <button type="button" disabled={busy} onClick={() => api.undo(m)} className="ml-1.5 cursor-pointer font-bold text-ink hover:underline disabled:opacity-50">
       {busy ? 'Undoing…' : 'Undo'}
     </button>
   )
@@ -1548,13 +1548,13 @@ function GroupBox({
           const v = String(item[f.key]).trim()
           return f.type === 'tel' ? (
             <Row key={f.key} icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
-              <a href={`tel:${v.replace(/\D/g, '')}`} className="text-primary hover:underline">
+              <a href={`tel:${v.replace(/\D/g, '')}`} className="text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
                 {formatPhone(v)}
               </a>
             </Row>
           ) : (
             <Row key={f.key} icon={<MailIcon className="h-[17px] w-[17px]" />}>
-              <a href={`mailto:${v}`} className="text-primary hover:underline">
+              <a href={`mailto:${v}`} className="text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
                 {v}
               </a>
             </Row>
@@ -1573,7 +1573,7 @@ function GroupBox({
         )}
       </div>
       {foldable && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex cursor-pointer items-center gap-1 py-1.5 text-[0.90625rem] font-bold text-primary">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex cursor-pointer items-center gap-1 py-1.5 text-[0.90625rem] font-bold text-ink">
           {/* "More", whatever's folded: "Week and notes" was one more
               thing to read (the user, Oct 10). */}
           {open ? 'Less' : 'More'}

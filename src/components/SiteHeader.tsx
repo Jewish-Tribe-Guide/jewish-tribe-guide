@@ -390,7 +390,7 @@ function HeaderAddButton() {
       // 1024. The name stays "Tell us" either way.
       aria-label="Tell us"
       title="Tell us"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-[0_2px_8px_rgba(29,78,216,0.35)] transition-all hover:bg-primary-dark active:bg-primary-dark cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-primary desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold desktop:shadow-sm desktop:hover:shadow-md min-[1100px]:desktop:px-4"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-slate-100 active:bg-slate-200 cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-slate-300 desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold min-[1100px]:desktop:px-4"
     >
       <MessageIcon className="h-6 w-6 shrink-0 desktop:h-4 desktop:w-4" />
       <span className="hidden desktop:min-[1100px]:inline">Tell us</span>

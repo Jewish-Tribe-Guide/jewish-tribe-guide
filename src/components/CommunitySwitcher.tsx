@@ -135,7 +135,7 @@ export default function CommunitySwitcher({
                 <div className="flex justify-center py-2">
                   <span className="h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
                 </div>
-                <p className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <p className="px-4 pb-1 text-[0.8125rem] font-semibold text-slate-400">
                   Community
                 </p>
                 {list}

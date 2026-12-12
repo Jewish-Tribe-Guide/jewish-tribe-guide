@@ -43,10 +43,10 @@ export default function SaveButton({
         saved
           ? 'bg-primary text-white hover:bg-primary-dark'
           : round
-            ? 'bg-primary/10 text-primary hover:bg-primary/20'
+            ? 'bg-slate-100 text-ink hover:bg-slate-200'
             : plain
-            ? 'text-primary hover:bg-primary/10'
-            : 'border border-slate-300 bg-white text-primary hover:border-slate-400',
+            ? 'text-ink hover:bg-slate-100'
+            : 'border border-slate-300 bg-white text-ink hover:border-slate-400',
         className,
       ].join(' ')}
     >

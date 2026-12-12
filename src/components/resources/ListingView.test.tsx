@@ -344,11 +344,12 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
     expect(within(box).getByTestId('freshness')).toHaveTextContent('Join link')
   })
 
-  it('Share is a tinted pill that says Share, never a circle: a pill with a circle beside it is Edit listing and Remove’s', () => {
+  it('Share is a grey pill that says Share, never a circle: a pill with a circle beside it is Edit listing and Remove’s', () => {
     view({ item: group, category: groups })
     const share = within(screen.getByTestId('listing-join-row')).getByRole('button', { name: /Share/ })
     expect(share).toHaveTextContent('Share')
-    expect(share.className).toMatch(/bg-primary\/10/)
+    expect(share.className).toMatch(/bg-slate-100/)
+    expect(share.className).not.toMatch(/primary/)
     expect(share.className).not.toMatch(/\bw-12\b/)
   })
 
@@ -362,8 +363,8 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
     const share = within(row).getByRole('button', { name: /Share/ })
     expect(join.className).toBe(share.className)
     expect(join.className).toMatch(/\bh-10\b/)
-    expect(join.className).toMatch(/bg-primary\/10/)
-    expect(join.className).not.toMatch(/emerald|text-white|flex-\[|flex-1\b/)
+    expect(join.className).toMatch(/bg-slate-100/)
+    expect(join.className).not.toMatch(/emerald|primary|text-white|flex-\[|flex-1\b/)
   })
 
   it('no Edit on the box when it is the listing’s only box: Edit listing is right under it', () => {
@@ -387,13 +388,13 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
 describe('ListingView — a network’s one link (Oct 6)', () => {
   // Dec 10: it says "Website", as every other listing's does (the user,
   // on Cemetery's "Visit montefiore.us"); still blue, not a green Join.
-  it('a blue Website button, not a green Join', () => {
+  it('a grey Website button, not a green Join (Dec 12: no blue)', () => {
     const w: CategoryField = { key: 'w', label: 'Website', type: 'url', renderAs: 'row', showInHeader: true }
     const networking = makeCategory({ id: 'young-professional', label: 'Networking', hasAddress: false, detailFields: [{ key: 'd', label: 'Description', type: 'textarea', renderAs: 'row' }, w] })
     view({ item: makeListing({ address: '', d: 'We’re here to connect you', w: 'https://www.tribe12.org/' }), category: networking })
     const visit = within(screen.getByTestId('listing-join-row')).getByRole('link', { name: 'Website' })
     expect(visit).toHaveAttribute('href', 'https://www.tribe12.org/')
-    expect(visit.className).toMatch(/bg-primary/)
+    expect(visit.className).toMatch(/bg-slate-100/)
   })
 })
 

@@ -44,11 +44,12 @@ describe('ListingEditBar', () => {
   // The user, Nov 17: filled on a listing that is one link too, as on every
   // other (it was outlined from Oct 6 beside a big filled Join; Join is a
   // light pill now, board B6).
-  it('is always the filled pill: it doesn’t know which listing it’s under', () => {
+  it('is always the outlined pill, not blue (Dec 12): it doesn’t know which listing it’s under', () => {
     renderWithProviders(<ListingEditBar onEdit={vi.fn()} />)
     const edit = screen.getByRole('button', { name: /Edit listing/ })
-    expect(edit.className).toMatch(/\bbg-primary\b/)
-    expect(edit.className).not.toMatch(/border-slate-300|bg-white/)
+    expect(edit.className).toMatch(/\bborder-slate-300\b/)
+    expect(edit.className).toMatch(/\btext-ink\b/)
+    expect(edit.className).not.toMatch(/primary|text-white/)
   })
 
   // Dec 6 (board E6): asking for a place to come off is "Ask to remove it"

@@ -91,7 +91,7 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
               <div data-testid="changes-box" className="desktop:rounded-2xl desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-6 desktop:pb-2 desktop:pt-1">
                 {days.map(({ day, items: onDay }, i) => (
                   <section key={day} data-testid="changes-day" className={`mt-5 desktop:mt-0 desktop:pt-4 ${i > 0 ? 'desktop:mt-2' : ''}`}>
-                    <h2 className="text-[0.8125rem] font-extrabold uppercase tracking-[0.05em] text-slate-500">{day}</h2>
+                    <h2 className="text-[1.0625rem] font-bold tracking-tight text-ink">{day}</h2>
                     <ul className="mt-2 rounded-2xl border border-slate-200 bg-white px-4 [&>li:first-child>div]:border-t-0 desktop:mt-1 desktop:rounded-none desktop:border-0 desktop:bg-transparent desktop:px-0 desktop:[&>li:first-child>div]:border-t">
                       {onDay.map((item) =>
                         'night' in item ? (

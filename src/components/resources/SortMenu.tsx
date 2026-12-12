@@ -32,7 +32,7 @@ export const ROW_TEXT = 'text-[0.8125rem] min-[390px]:text-[0.875rem]'
 export const CHIP_LINE = 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]'
 export const HEADING_CHIP = `tap-44 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 ${ROW_TEXT} lg:px-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`
 export function headingButton(on = false): string {
-  return `${HEADING_CHIP} ${on ? 'bg-primary text-white hover:bg-primary-dark' : `bg-white text-primary hover:bg-slate-50 ${CHIP_LINE}`}`
+  return `${HEADING_CHIP} ${on ? 'bg-primary text-white hover:bg-primary-dark' : `bg-white text-ink hover:bg-slate-50 ${CHIP_LINE}`}`
 }
 
 const CHOICES = [

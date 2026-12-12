@@ -62,7 +62,7 @@ export function Card({
       <div className="py-1" data-testid={testId} data-muted={muted || undefined}>
         {(named || action) && (
           <div className="flex items-baseline justify-between gap-3 pt-1.5">
-            {named ? <p className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">{named}</p> : <span />}
+            {named ? <p className="text-[0.8125rem] font-semibold text-muted">{named}</p> : <span />}
             {action}
           </div>
         )}
@@ -123,7 +123,7 @@ export function EditButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 text-[0.90625rem] font-bold text-primary hover:underline"
+      className="flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 text-[0.90625rem] font-bold text-ink hover:underline"
       data-testid="box-edit-button"
     >
       <PencilIcon className="h-3.5 w-3.5" />

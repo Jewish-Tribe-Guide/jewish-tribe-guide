@@ -129,7 +129,7 @@ function ReadyState({ data, now, picked }: { data: ZmanimData; now: number; pick
             below, not the tag, so this has no visual effect. */}
         {showHolidayPeriod && holidayPeriod ? (
           <>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
+            <h3 className="text-[1.0625rem] font-bold tracking-tight text-ink mb-2">
               {holidayPeriod.name}
             </h3>
             <div className="space-y-1.5">
@@ -147,7 +147,7 @@ function ReadyState({ data, now, picked }: { data: ZmanimData; now: number; pick
           </>
         ) : (
           <>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
+            <h3 className="text-[1.0625rem] font-bold tracking-tight text-ink mb-2">
               Upcoming Shabbos
             </h3>
             <div className="space-y-1.5">
@@ -173,7 +173,7 @@ function ReadyState({ data, now, picked }: { data: ZmanimData; now: number; pick
           entry, so this doesn't need its own conditional for that. */}
       {fastPeriod && (
         <div className="pt-3 border-t border-slate-100">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
+          <h3 className="text-[1.0625rem] font-bold tracking-tight text-ink mb-2">
             {fastPeriod.name}
           </h3>
           <div className="space-y-1.5">

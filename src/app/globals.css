@@ -306,6 +306,7 @@ html {
   /* Right now's label sits on the page, not on its dark card. */
   :root:has([data-public-site]) [data-own-colours] [data-page-colours] {
     --color-slate-500: #94a3b8;
+    --color-ink: #e8eef6;
   }
   /* White words stay white: they sit on photos, scrims and the
      community's colour, never on the page. (--color-white is the card

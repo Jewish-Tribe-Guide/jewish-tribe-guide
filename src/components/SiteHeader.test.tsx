@@ -396,7 +396,7 @@ describe('SiteHeader — a tab’s own page', () => {
 
 
 describe('SiteHeader — Tell us (tracker 115, D1)', () => {
-  it('has a solid blue "Tell us" that asks the screen, then the site, to open the box', async () => {
+  it('has a plain ink "Tell us", no blue (Dec 12: too much blue), that asks the screen, then the site, to open the box', async () => {
     const user = userEvent.setup()
     const opened = vi.fn()
     document.addEventListener(OPEN_ADD, opened)
@@ -413,8 +413,8 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       expect(add.className).not.toMatch(/(^|\s)hidden(\s|$)/)
       expect(add.className).toMatch(/(^|\s)h-11 w-11(\s|$)/)
       // Solid blue, like a phone's + (Dec 5), not outlined in white.
-      expect(add.className).toMatch(/\bbg-primary\b/)
-      expect(add.className).toMatch(/\btext-white\b/)
+      expect(add.className).toMatch(/\btext-ink\b/)
+      expect(add.className).not.toMatch(/primary|text-white/)
       await user.click(add)
       expect(opened).toHaveBeenCalledTimes(1)
     } finally {

@@ -47,7 +47,7 @@ function Group({ title, names }: { title: string; names: string[] }) {
   const shown = all ? names : names.slice(0, SHOWN)
   return (
     <section data-testid="night-group" className="mt-5">
-      <h2 className="text-[0.8125rem] font-extrabold uppercase tracking-[0.05em] text-slate-500">
+      <h2 className="text-[1.0625rem] font-bold tracking-tight text-ink">
         {title} · {names.length}
       </h2>
       <ul className="mt-2 rounded-2xl border border-slate-200 bg-white px-4 [&>li:first-child]:border-t-0">

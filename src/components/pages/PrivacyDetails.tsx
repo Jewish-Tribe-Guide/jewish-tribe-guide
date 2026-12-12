@@ -37,7 +37,7 @@ export default function PrivacyDetails({ sections, label = 'The details' }: { se
   const [openId, setOpenId] = useState<string | null>(null)
   return (
     <>
-      <p className="mx-1 mt-2 text-[0.8125rem] font-bold uppercase tracking-[0.06em] text-slate-500 desktop:hidden">{label}</p>
+      <p className="mx-1 mt-2 text-[1.0625rem] font-bold tracking-tight text-ink desktop:hidden">{label}</p>
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05)] desktop:flex desktop:flex-col desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:border-0 desktop:bg-transparent desktop:shadow-none">
         {sections.map((s) => {
           const open = openId === s.id

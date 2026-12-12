@@ -581,7 +581,7 @@ function WeekTable({ table, today, marks = true }: { table: NonNullable<ReturnTy
         <tr>
           <th className="w-[5.5rem]" />
           {table.columns.map((t) => (
-            <th key={t} scope="col" className="px-1.5 pb-1 text-left text-[0.71875rem] font-extrabold uppercase tracking-wide text-muted">
+            <th key={t} scope="col" className="px-1.5 pb-1 text-left text-[0.8125rem] font-semibold text-muted">
               {TEFILLAH_LABELS[t]}
             </th>
           ))}
@@ -594,7 +594,7 @@ function WeekTable({ table, today, marks = true }: { table: NonNullable<ReturnTy
             <tr key={r.label} className={isToday ? 'bg-emerald-50' : undefined} data-today={isToday || undefined}>
               <th scope="row" className="rounded-l-lg py-2 pr-1.5 pl-2 text-left align-top font-bold text-slate-900">
                 {r.label}
-                {isToday && <span className="block text-[0.6875rem] font-extrabold tracking-wide text-emerald-700 uppercase">Today</span>}
+                {isToday && <span className="block text-[0.8125rem] font-semibold text-emerald-700">Today</span>}
               </th>
               {r.cells.map((c, i) => (
                 <td key={table.columns[i]} className={`px-1.5 py-2 align-top last:rounded-r-lg ${c === '—' ? 'text-slate-400' : isToday ? 'font-bold text-slate-900' : 'text-slate-900'}`}>
@@ -682,7 +682,7 @@ function ShabbosRows({ items, marks = true }: { items: readonly ShabbosItem[]; m
     <div data-testid="davening-shabbos-lines">
       {groups.map((g) => (
         <div key={g.group}>
-          <p className="mx-2 mt-3 text-[0.6875rem] font-extrabold uppercase tracking-wide text-slate-500">{g.label}</p>
+          <p className="mx-2 mt-3 text-[0.8125rem] font-semibold text-slate-500">{g.label}</p>
           {g.items.map((i, n) => (
             <div key={i.key} className={`flex items-baseline justify-between gap-3.5 px-2 py-2 text-[0.90625rem] ${n ? 'border-t border-slate-100' : ''}`}>
               <span className="min-w-0">
@@ -711,7 +711,7 @@ function WeekGridTable({ grid, todayDate, marks }: { grid: WeekGrid; todayDate: 
           <tr>
             <th className="w-[3.25rem]" />
             {grid.columns.map((t) => (
-              <th key={t} scope="col" className="px-2 pb-1 text-left align-bottom text-[0.6875rem] font-extrabold uppercase tracking-wide text-slate-600">
+              <th key={t} scope="col" className="px-2 pb-1 text-left align-bottom text-[0.8125rem] font-semibold text-slate-600">
                 {TEFILLAH_LABELS[t]}
               </th>
             ))}
@@ -728,7 +728,7 @@ function WeekGridTable({ grid, todayDate, marks }: { grid: WeekGrid; todayDate: 
                   {DAY_LABELS[weekdayOf(r.date)]}
                   <small className={`block text-[0.75rem] font-semibold whitespace-nowrap ${past ? 'text-slate-400' : 'text-slate-600'}`}>{dateText(r.date)}</small>
                   {r.occasion && <small className="block text-[0.75rem] font-semibold text-slate-600">{r.occasion}</small>}
-                  {isToday && <span className="block text-[0.6875rem] font-extrabold tracking-wide text-emerald-700 uppercase">Today</span>}
+                  {isToday && <span className="block text-[0.8125rem] font-semibold text-emerald-700">Today</span>}
                 </th>
                 {r.cells.map((c, i) => (
                   <td key={grid.columns[i]} className={`border-t px-2 py-2 align-top last:rounded-r-lg ${isToday ? 'border-transparent' : 'border-slate-100'} ${c.length ? tone : 'text-slate-400'}`}>
@@ -786,7 +786,7 @@ function SpecialTimes({ schedule }: { schedule: SpecialSchedule }) {
 function SpecialDay({ label, rows }: { label: string; rows: SpecialSchedule['minyanim'] }) {
   return (
     <div className="border-t border-slate-100 py-1.5 first:border-t-0">
-      <p className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-[0.8125rem] font-semibold text-muted">{label}</p>
       {[...rows]
         .sort((a, b) => TEFILLAH_ORDER.indexOf(a.tefillah) - TEFILLAH_ORDER.indexOf(b.tefillah) || (clockMinutes(a.time) ?? 1440) - (clockMinutes(b.time) ?? 1440))
         .map((m) => {
@@ -817,13 +817,13 @@ export function UsualTimes({ minyanim }: { minyanim: unknown }) {
     <div data-testid="usual-times">
       {week && (
         <>
-          <p className="mt-1 text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Usual weekday times</p>
+          <p className="mt-1 text-[0.8125rem] font-semibold text-muted">Usual weekday times</p>
           <WeekTable table={week} today={null} marks={false} />
         </>
       )}
       {shab && (
         <>
-          <p className="mt-2 text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Usual Shabbos times</p>
+          <p className="mt-2 text-[0.8125rem] font-semibold text-muted">Usual Shabbos times</p>
           <ShabbosRows items={usualShabbosItems(shab.lines, undefined, null)} marks={false} />
         </>
       )}

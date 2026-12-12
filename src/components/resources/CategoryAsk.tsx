@@ -85,8 +85,8 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
     <div className="space-y-3">
       <label
         data-testid="category-ask-box"
-        className={`flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-primary bg-white pl-3 pr-1.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 ${
-          onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:border-0 desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
+        className={`flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/30 ${
+          onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
         }`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className={`h-5 w-5 shrink-0 text-primary ${onPhoto ? 'desktop:text-slate-600' : ''}`}>
@@ -96,7 +96,7 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
         {/* The search is this category's, and says so where there's
             room. Its ✕ asks the whole guide instead, with whatever has
             been typed. */}
-        <span className={`hidden h-7 shrink-0 items-center gap-1 ${onPhoto ? 'rounded-full' : 'rounded-lg'} bg-primary/10 pl-2.5 pr-1 text-[0.8125rem] font-semibold text-primary sm:flex`}>
+        <span className={`hidden h-7 shrink-0 items-center gap-1 ${onPhoto ? 'rounded-full' : 'rounded-lg'} bg-white pl-2.5 pr-1 text-[0.8125rem] font-semibold text-slate-600 sm:flex`}>
           in {scopeLabel}
           <Link
             href={q && communitySlug ? routes.ask(communitySlug, q) : routes.home(communitySlug ?? '')}

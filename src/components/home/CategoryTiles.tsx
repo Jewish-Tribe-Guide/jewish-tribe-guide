@@ -55,7 +55,7 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
 
 /** The phone home's label over a box (Right now, Explore by Category):
  *  small, grey, capitals. */
-export const HOME_LABEL = 'mb-2 text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500'
+export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
 /** The phone home's tiles: three across, straight on the page (M1). */
 export const TILE_GRID = 'grid grid-cols-3 gap-x-2.5 gap-y-3.5'
 

@@ -14,7 +14,7 @@ import { DEFAULT_MOBILE_TABS } from '@/lib/siteSettings'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { useContributions } from '@/lib/communityContext'
 
-const EYEBROW = 'mx-0.5 text-[0.8125rem] font-bold uppercase tracking-[0.06em] text-slate-500'
+const EYEBROW = 'mx-0.5 text-[1.0625rem] font-bold tracking-tight text-ink'
 
 // Feedback as a page (board Feedback, Nov 15): About and Privacy's look. On a
 // phone, "Know something we don't?" first, so a fix to a place goes into the

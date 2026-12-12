@@ -196,7 +196,7 @@ export function RowSourceFoot({ children, sticker }: { children: ReactNode; stic
 export function EditorEmptyRows({ children }: { children: ReactNode }) {
   return (
     <div data-testid="editor-empty">
-      <p className="pb-1 text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">Not on the listing yet</p>
+      <p className="pb-1 text-[0.8125rem] font-semibold text-muted">Not on the listing yet</p>
       <ul className="space-y-1">{children}</ul>
     </div>
   )

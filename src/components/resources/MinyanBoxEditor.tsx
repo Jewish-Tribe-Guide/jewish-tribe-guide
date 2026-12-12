@@ -207,7 +207,7 @@ export function MinyanBoxRows({
     <>
       {boxGroups([...rows, ...gone], box).map((g) => (
         <div key={g.label}>
-          <p className="text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{g.label}</p>
+          <p className="text-[0.8125rem] font-semibold text-muted">{g.label}</p>
           <ul className="divide-y divide-slate-200/70">
             {g.rows.map((m) => {
               // The week's rows are under their tefillah already: the time

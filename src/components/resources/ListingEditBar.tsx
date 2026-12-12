@@ -66,7 +66,7 @@ export default function ListingEditBar({
           e.stopPropagation()
           onEdit()
         }}
-        className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white shadow-lg transition-transform active:scale-[0.98]"
+        className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-ink shadow-sm transition-transform active:scale-[0.98]"
       >
         <PencilIcon className="h-4 w-4 shrink-0" />
         {EDIT_LISTING_LABEL}

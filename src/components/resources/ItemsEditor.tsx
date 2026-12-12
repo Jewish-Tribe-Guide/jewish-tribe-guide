@@ -88,7 +88,7 @@ export default function ItemsEditor({
       {/* An empty list with no heading is nothing, not a gap under Add. */}
       {groups.filter((g) => g.label || g.names.length).map((g) => (
         <div key={g.mark}>
-          {g.label && <p className="pb-0.5 text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{g.label}</p>}
+          {g.label && <p className="pb-0.5 text-[0.8125rem] font-semibold text-muted">{g.label}</p>}
           <ul className="divide-y divide-slate-200/70">
             {g.names.map((name) =>
               open === name ? (

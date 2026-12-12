@@ -48,7 +48,7 @@ export function HeroTitle({ eyebrow, title, line }: { eyebrow?: ReactNode; title
   return (
     <>
       {/* Held open while it loads, so the title doesn't move down. */}
-      <p className="min-h-[19.5px] text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-white/85" data-testid="category-hero-count">
+      <p className="min-h-[19.5px] text-[0.8125rem] font-semibold text-white/85" data-testid="category-hero-count">
         {eyebrow}
       </p>
       <h1 className="mt-1.5 text-[2.75rem] font-extrabold leading-[1.05]">{title}</h1>

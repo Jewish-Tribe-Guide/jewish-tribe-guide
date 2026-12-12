@@ -59,7 +59,7 @@ export default function SiteFooter({
           </div>
 
           <div className="sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="text-[0.8125rem] font-semibold text-slate-400">
               Know something we don&rsquo;t?
             </p>
             {/* Board D4b (tracker 115): one link, the same Tell us as the
