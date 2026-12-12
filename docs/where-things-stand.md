@@ -1122,7 +1122,11 @@ old number can still be looked up. When an item is done, move it to
   would pull it from the admin's queue; a post already split into
   suggestions is the hard part.
 - **Dark mode, for later** (the user, Dec 11: "whether we should have a
-  dark mode option and how that would work"). Not drawn, not built.
+  dark mode option and how that would work"). DRAWN Dec 12, not built:
+  board `docs/boards/dark-mode.html` (a plain colour swap breaks Right
+  now, the logo and the map; proposed: keep already-dark parts as they
+  are, logo on a white tile, Google's dark map, follow the phone's
+  setting first and maybe a Look row on You later).
   Questions it raises: follow the phone's own setting, or a switch on
   the site (and where it lives), or both; what photos, the hero images
   and the map do (Google's map has its own dark style); whether category
