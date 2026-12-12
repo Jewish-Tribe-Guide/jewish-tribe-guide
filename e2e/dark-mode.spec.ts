@@ -158,6 +158,27 @@ test.describe('dark mode', () => {
     })
   }
 
+  // Dec 12: the "What isn't kosher" box kept light mode's bright yellow
+  // outline on dark. The rule is on the class, so a box carrying it is
+  // checked in place on a page.
+  test('an amber outline is muted in dark mode', async ({ page }) => {
+    await page.goto(`/${await defaultCommunity(page)}`)
+    await ready(page)
+    const border = await page.evaluate(() => {
+      const box = document.createElement('div')
+      box.className = 'border border-amber-300 bg-amber-50'
+      document.querySelector('[data-public-site]')!.append(box)
+      const c = getComputedStyle(box).borderTopColor
+      box.remove()
+      return c
+    })
+    // Light mode's #fcd34d is rgb(252, 211, 77), fully opaque.
+    expect(border).not.toBe('rgb(252, 211, 77)')
+    const alpha = Number(border.match(/[\d.]+(?=\)$)/)?.[0] ?? 1)
+    expect(border.startsWith('rgba') || border.includes('/'), border).toBe(true)
+    expect(alpha, border).toBeLessThan(0.6)
+  })
+
   test('the admin stays light', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}/admin`)

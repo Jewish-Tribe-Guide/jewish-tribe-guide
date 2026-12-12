@@ -211,6 +211,20 @@ describe('CategoryFilter', () => {
       expect(screen.queryByRole('button', { name: 'Show more categories' })).not.toBeInTheDocument()
     })
 
+    // Dec 12: a chip under an arrow was cut off with a hard edge ("Ho|>").
+    it('fades the row out under each arrow that shows, and only then', () => {
+      stubLayout(300, 100)
+      const { container } = render(<CategoryFilter {...baseProps({ scrollArrow: true })} />)
+      const row = container.querySelector('.chip-scroll')!
+      expect(row).toHaveClass('chip-fade-r')
+      expect(row).not.toHaveClass('chip-fade-l')
+      scrollRowTo(row, 100)
+      expect(row).toHaveClass('chip-fade-l', 'chip-fade-r')
+      scrollRowTo(row, 200)
+      expect(row).toHaveClass('chip-fade-l')
+      expect(row).not.toHaveClass('chip-fade-r')
+    })
+
     it('scrolls the row forward/backward when each button is clicked', async () => {
       stubLayout(300, 100)
       const user = userEvent.setup()

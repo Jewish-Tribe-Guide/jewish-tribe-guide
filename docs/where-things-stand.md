@@ -1174,10 +1174,10 @@ old number can still be looked up. When an item is done, move it to
   (`categoryInk`, `--cat-ink`), and its kind and distance are plain
   grey in both modes (the user: coloured words were "tacky"); the
   computer's footer is a shade off the page in light too
-  (`--color-footer`). Open: the "What isn't kosher" box's yellow border
-  is light mode's in dark (`border-amber-300` isn't swapped), and the
-  map's chip-row arrow cuts the chip under it with a hard edge in both
-  modes. Not built until the user OKs.
+  (`--color-footer`); an amber outline (the "What isn't kosher" box)
+  is a muted amber in dark, the border only; the map's chip row fades
+  out under its arrows in both modes instead of cutting a chip off
+  (`chip-fade-l`/`-r`, a mask, since the row sits over the map).
 - **The admin on a computer gets a white background** (the user, Dec 12:
   "admin desktop doesn't have the white background. I assume we want
   that but we can see after on the ways we'd want to upgrade admin").

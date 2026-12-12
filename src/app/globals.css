@@ -315,6 +315,13 @@ html {
     color: #fff;
   }
   :root:has([data-public-site]) [class~='text-white/75'] { color: rgb(255 255 255 / 0.75); }
+  /* An amber outline (the "What isn't kosher" box, a note's chips) was
+     light mode's bright yellow on the dark wash, the loudest thing on a
+     listing (the user, Dec 12: "is this too light?"). A muted amber, the
+     border only: text-amber-300 (the eruv's words) stays as it is. */
+  :root:has([data-public-site]) [class~='border-amber-300'] {
+    border-color: #f59e0b73;
+  }
   :root:has([data-public-site]) [class~='text-white/80'],
   :root:has([data-public-site]) [class~='hover:text-white/80']:hover { color: rgb(255 255 255 / 0.8); }
   :root:has([data-public-site]) [class~='text-white/85'] { color: rgb(255 255 255 / 0.85); }
@@ -438,6 +445,18 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent; /* slate-300 thumb */
 }
+/* The chip row fades out under its arrows rather than being cut off
+   beside them (Dec 12: the user asked about "that arrow" cutting "Hotels"
+   to "Ho"). A mask, not a gradient of a colour: the row sits over the map
+   on a computer, so there's no one colour to fade to. */
+.chip-scroll.chip-fade-l,
+.chip-scroll.chip-fade-r {
+  --fade-l: #000 0;
+  --fade-r: #000 100%;
+  mask-image: linear-gradient(to right, var(--fade-l), var(--fade-r));
+}
+.chip-scroll.chip-fade-l { --fade-l: transparent 28px, #000 72px; }
+.chip-scroll.chip-fade-r { --fade-r: #000 calc(100% - 72px), transparent calc(100% - 28px); }
 .chip-scroll::-webkit-scrollbar {
   height: 6px;
 }

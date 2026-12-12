@@ -219,7 +219,10 @@ export default function CategoryFilter({
           // The extra 6px above and below (taken back by -my-1.5) is room
           // for each chip's 44px tap area (tap-44), which the scroll row
           // would otherwise clip (Nov 18, review item 39).
-          : `chip-scroll -my-1.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto pt-1.5 pb-2.5 ${scrollArrow ? 'pl-9 pr-9' : ''}`
+          : `chip-scroll -my-1.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto pt-1.5 pb-2.5 ${scrollArrow ? 'pl-9 pr-9' : ''}${
+              // Fade the chips out under an arrow that's showing (globals.css).
+              scrollArrow && canScrollLeft ? ' chip-fade-l' : ''
+            }${scrollArrow && canScrollRight ? ' chip-fade-r' : ''}`
       }
     >
       {/* Always resets to everything — there's no "hide everything" state
