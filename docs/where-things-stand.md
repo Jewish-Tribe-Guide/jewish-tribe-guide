@@ -1135,7 +1135,20 @@ old number can still be looked up. When an item is done, move it to
   Live or Not used one opening its listing, in place of "On the site"
   and "See the listing". A post with a part still waiting can't be
   removed (the board: once every part is decided). A post of one part
-  looks as before. Take back itself is NOT built yet.
+  looks as before.
+  Take back BUILT Dec 12 (the user: "Build Take back"), as the board: a
+  waiting part has a small Take back pill, a waiting single suggestion
+  (or a post not read yet) a red Take back where Remove sits. It goes
+  at once, "Taken back · Undo" at the sheet's foot, and the part says
+  Taken back in slate. `POST /api/updates/take-back` (by the ids the
+  phone kept): a suggestion goes `withdrawn`, a post `taken_back`, kept
+  as records (migration 138 widens both status checks; NOT yet run on
+  dev or live, and must be before this deploys). An admin who decided
+  first wins: "Already looked at". Both leave To do on their own (it
+  reads only pending and left). A post taken back mid-read has what the
+  read filed withdrawn, no emails. Admins emailed about it get a short
+  "Taken back" email 8s later, unless Undo came first; a post never
+  emailed sends none.
 - **Dark mode, for later** (the user, Dec 11: "whether we should have a
   dark mode option and how that would work"). DRAWN Dec 12, not built:
   board `docs/boards/dark-mode.html` (a plain colour swap breaks Right

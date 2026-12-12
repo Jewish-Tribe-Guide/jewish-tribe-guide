@@ -445,6 +445,27 @@ export async function sendPostLeftNotification(
   })
 }
 
+/** Take back (Dec 12, board take-back): its sender withdrew a suggestion,
+ *  or a post, the admins were emailed about, so they needn't look. A
+ *  short one: it has already left To do. Never for one taken back before
+ *  its first email went out (a post still being read). */
+export async function sendTakenBackNotification(
+  communitySlug: string,
+  taken: { id: string; caseNumber?: number | null; name: string; post?: boolean },
+): Promise<void> {
+  const what = taken.post ? 'A post' : `The suggestion for ${taken.name}`
+  await sendEmail({
+    to: await notificationRecipients(communitySlug),
+    community: communitySlug,
+    idempotencyKey: `taken-back/${taken.id}`,
+    subject: subjectLine(submissionRef(taken.caseNumber), `Taken back — ${taken.name}`),
+    html: `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;color:#0f172a">
+    <h2 style="color:#334155;margin-bottom:8px;">Taken back</h2>
+    <p style="font-size:14px;color:#334155">${escapeHtml(what)} was taken back by the person who sent it. It’s off To do; there’s nothing to do.</p>
+  </div>`,
+  })
+}
+
 // Emails an admin sign-in link. Used by /api/admin/request-link AFTER the
 // email has been verified against the allowlist, so only admins ever receive
 // a link.

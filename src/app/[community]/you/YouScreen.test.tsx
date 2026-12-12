@@ -369,6 +369,70 @@ describe('You', () => {
     await vi.waitFor(() => expect(within(section).getAllByTestId('you-update').map((r) => r.textContent?.split('Changes')[0])).toEqual(['Sweet Box Bakery', 'Kosher Corner']))
   })
 
+  // Dec 12, board take-back: a part still waiting can be taken back, at
+  // once, with Undo; it then reads "Taken back".
+  it('takes back a waiting part of a post, says so with Undo, and the part reads Taken back', async () => {
+    const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
+    localStorage.setItem('jpc:your-updates:test-community', JSON.stringify([{ kind: 'message', id: id(1), name: 'Shalom Bakery now closes at 6', what: 'Post', at: Date.parse('2026-12-10T15:00:00Z'), sent: { text: 'x' } }]))
+    let taken = false
+    const asked: unknown[] = []
+    const part = (state: string) => ({ id: id(3), state, name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' })
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (String(url).includes('/api/updates/take-back')) {
+        const body = JSON.parse(String(init?.body))
+        asked.push(body)
+        taken = !body.undo
+        return new Response(JSON.stringify({ ok: true }))
+      }
+      const parts = [{ id: id(2), state: 'live', name: 'Shalom Bakery', change: 'Hours: Friday 7 AM – 6 PM', href: '/b' }, part(taken ? 'taken_back' : 'waiting')]
+      return new Response(JSON.stringify({ ok: true, statuses: { [id(1)]: { state: 'live', href: '/b', at: '2026-12-11T12:00:00Z', names: ['Shalom Bakery'], parts } } }))
+    })
+    show()
+    const section = await screen.findByTestId('you-updates')
+    await within(section).findByText('Partly live')
+    fireEvent.click(within(section).getByTestId('you-update-open'))
+    const sheet = await screen.findByTestId('you-update-sheet')
+    // Only the waiting part has it.
+    expect(within(sheet).getAllByTestId('you-update-part-take-back')).toHaveLength(1)
+    await userEvent.click(within(sheet).getByTestId('you-update-part-take-back'))
+    expect(asked).toEqual([{ message: id(1), part: id(3) }])
+    const toast = await screen.findByTestId('undo-toast')
+    expect(toast).toHaveTextContent('Taken back')
+    expect(toast.querySelector('svg')).toBeNull()
+    await vi.waitFor(() => expect(within(sheet).getAllByTestId('you-update-part')[1]).toHaveTextContent('Taken back'))
+    expect(within(sheet).queryByTestId('you-update-part-take-back')).not.toBeInTheDocument()
+    // Still partly live, and nothing waits now: it can come off the list.
+    expect(screen.getByTestId('you-update-lead')).toHaveTextContent('Partly live')
+    expect(within(sheet).getByTestId('you-update-sheet-remove')).toBeInTheDocument()
+    await userEvent.click(within(toast).getByRole('button', { name: /undo/i }))
+    expect(asked[1]).toEqual({ message: id(1), part: id(3), undo: true })
+    await vi.waitFor(() => expect(within(sheet).getAllByTestId('you-update-part')[1]).toHaveTextContent('Waiting'))
+  })
+
+  it('a suggestion an admin decided first says it was already looked at, and shows how', async () => {
+    const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
+    localStorage.setItem('jpc:your-updates:test-community', JSON.stringify([{ kind: 'submission', id: id(1), name: 'Sweet Box Bakery', what: 'Changes', at: Date.parse('2026-12-10T15:00:00Z') }]))
+    let decided = false
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (String(url).includes('/api/updates/take-back')) {
+        decided = true
+        return new Response(JSON.stringify({ ok: false, decided: true }), { status: 409 })
+      }
+      return new Response(JSON.stringify({ ok: true, statuses: { [id(1)]: decided ? { state: 'live', href: '/x', at: '2026-12-11T12:00:00Z' } : { state: 'waiting' } } }))
+    })
+    show()
+    const section = await screen.findByTestId('you-updates')
+    await within(section).findByText('Waiting')
+    fireEvent.click(within(section).getByTestId('you-update-open'))
+    const sheet = await screen.findByTestId('you-update-sheet')
+    await userEvent.click(within(sheet).getByTestId('you-update-take-back'))
+    const toast = await screen.findByTestId('undo-toast')
+    expect(toast).toHaveTextContent('Already looked at')
+    expect(within(toast).queryByRole('button', { name: /undo/i })).not.toBeInTheDocument()
+    await vi.waitFor(() => expect(screen.getByTestId('you-update-lead')).toHaveTextContent('Live'))
+    expect(within(sheet).queryByTestId('you-update-take-back')).not.toBeInTheDocument()
+  })
+
   it('no Your updates, and nothing asked, when nothing was sent', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)

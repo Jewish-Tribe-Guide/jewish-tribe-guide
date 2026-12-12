@@ -64,6 +64,13 @@ export function useYourUpdates(community: string | null): YourUpdates | null {
   return state
 }
 
+/** Ask again now, not from the last minute's answer: after a take back
+ *  (Dec 12), whose answer changed what the server says. */
+export function refreshYourUpdates() {
+  shared = null
+  window.dispatchEvent(new Event(UPDATES_EVENT))
+}
+
 /** For tests: forget the shared answer. */
 export function resetYourUpdatesForTests() {
   shared = null

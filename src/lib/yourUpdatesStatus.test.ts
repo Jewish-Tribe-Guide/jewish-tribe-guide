@@ -14,6 +14,10 @@ describe('submissionStatus', () => {
     expect(submissionStatus(row('rejected'), () => null)).toEqual({ state: 'not_changed' })
     expect(submissionStatus(row('archived'), () => null)).toEqual({ state: 'not_changed' })
   })
+  // Dec 12, board take-back.
+  it('is taken back once its sender took it back', () => {
+    expect(submissionStatus(row('withdrawn', '2026-12-12T12:00:00Z'), () => ({ href: '/x', name: 'ACME' }))).toEqual({ state: 'taken_back' })
+  })
 
   // Take 2 (Dec 11): a row is named after its listing, and a not-used
   // one keeps the listing's link for "See the listing".
@@ -55,6 +59,14 @@ describe('messageStatus', () => {
     })
     expect(messageStatus({ status: 'filed', submissionIds: ['n'] }, named)).toEqual({ state: 'not_changed', href: '/n', at: '2026-11-28T00:00:00Z', names: ['Ignored'] })
   })
+  it('is taken back when its sender took the whole post, or every part of it, back', () => {
+    const back = new Map<string, UpdateStatus>([...filed, ['t', { state: 'taken_back' }], ['t2', { state: 'taken_back' }]])
+    expect(messageStatus({ status: 'taken_back', submissionIds: [] }, back)).toEqual({ state: 'taken_back' })
+    expect(messageStatus({ status: 'filed', submissionIds: ['t', 't2'] }, back)).toEqual({ state: 'taken_back' })
+    // A part taken back isn't waiting: the rest decides.
+    expect(messageStatus({ status: 'filed', submissionIds: ['n', 't'] }, back)).toEqual({ state: 'not_changed' })
+    expect(messageStatus({ status: 'filed', submissionIds: ['a', 't'] }, back)).toEqual(live('2026-11-27T10:00:00Z', '/a'))
+  })
   it('is not changed once nothing of it went on and nothing waits', () => {
     expect(messageStatus({ status: 'filed', submissionIds: ['n'] }, filed)).toEqual({ state: 'not_changed' })
     expect(messageStatus({ status: 'done', submissionIds: [] }, filed)).toEqual({ state: 'not_changed' })
@@ -74,10 +86,15 @@ describe('messageParts', () => {
   ])
   it('says each part’s listing, what it changed and where it stands, in the order read', () => {
     expect(messageParts({ submissionIds: ['a', 'w', 'n'] }, filed, said)).toEqual([
-      { state: 'live', name: 'Shalom Bakery', change: 'Hours: Friday 7 AM – 6 PM', href: '/a' },
-      { state: 'waiting', name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' },
-      { state: 'not_changed', name: 'Mekor Habracha', change: 'Phone: 215-555-0148', href: '/n' },
+      { id: 'a', state: 'live', name: 'Shalom Bakery', change: 'Hours: Friday 7 AM – 6 PM', href: '/a' },
+      { id: 'w', state: 'waiting', name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' },
+      { id: 'n', state: 'not_changed', name: 'Mekor Habracha', change: 'Phone: 215-555-0148', href: '/n' },
     ])
+  })
+  // Each part carries its id, which Take back asks by.
+  it('says a part taken back as taken back, with no link', () => {
+    const back = new Map<string, UpdateStatus>([...filed, ['w', { state: 'taken_back' }]])
+    expect(messageParts({ submissionIds: ['a', 'w'] }, back, said)?.[1]).toEqual({ id: 'w', state: 'taken_back', name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' })
   })
   it('gives a post of one part none: its own status says it', () => {
     expect(messageParts({ submissionIds: ['a'] }, filed, said)).toBeUndefined()

@@ -62,7 +62,7 @@ export async function jobFindings(
   const pending = byWatch(waitingRows)
   const decided = new Map<string, Decided>()
   for (const s of doneRows) {
-    if (s.status === 'pending' || !s.target_id || !s.reviewed_at) continue
+    if (s.status === 'pending' || s.status === 'withdrawn' || !s.target_id || !s.reviewed_at) continue
     const was = decided.get(s.target_id)
     if (!was || was.at < s.reviewed_at) decided.set(s.target_id, { at: s.reviewed_at, status: s.status })
   }

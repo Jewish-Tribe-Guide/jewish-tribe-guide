@@ -10,7 +10,7 @@ import type { DirectoryResource, ResourceSubmission } from '@/types'
 
 export type SubmissionState = {
   id: string
-  status: 'pending' | 'approved' | 'rejected' | 'archived'
+  status: 'pending' | 'approved' | 'rejected' | 'archived' | 'withdrawn'
   reviewed_at: string | null
   target_type: string
   target_id: string | null
@@ -56,6 +56,8 @@ export function submissionStatus(s: SubmissionState, placeOf: (s: SubmissionStat
     return { state: 'live', href: place?.href ?? null, at: s.reviewed_at ?? '', ...names, ...(rows?.length ? { onSite: rows } : {}) }
   }
   if (s.status === 'pending') return { state: 'waiting' }
+  // Its sender took it back (Dec 12, board take-back).
+  if (s.status === 'withdrawn') return { state: 'taken_back' }
   return { state: 'not_changed', ...(place ? { href: place.href } : {}), ...(s.reviewed_at ? { at: s.reviewed_at } : {}), ...names }
 }
 
@@ -69,6 +71,7 @@ const unique = (xs: (string[] | undefined)[]) => [...new Set(xs.flatMap((x) => x
  *  the site), otherwise not used. */
 export function messageStatus(m: Pick<SentMessage, 'status' | 'submissionIds'>, filed: ReadonlyMap<string, UpdateStatus>): UpdateStatus {
   if (m.status === 'reading') return { state: 'waiting' }
+  if (m.status === 'taken_back') return { state: 'taken_back' }
   const parts = m.submissionIds.map((id) => filed.get(id)).filter((x): x is UpdateStatus => !!x)
   const live = parts.filter((p): p is Live => p.state === 'live').sort((a, b) => b.at.localeCompare(a.at))
   if (live.length) {
@@ -80,6 +83,8 @@ export function messageStatus(m: Pick<SentMessage, 'status' | 'submissionIds'>, 
   // Still with an admin: a part waiting, or what the read left for them.
   if (parts.some((p) => p.state === 'waiting') || m.status === 'left') return { state: 'waiting' }
   const unused = parts.filter((p): p is NotUsed => p.state === 'not_changed')
+  // Every part taken back: the post was.
+  if (parts.length && unused.length === 0 && parts.every((p) => p.state === 'taken_back')) return { state: 'taken_back' }
   const names = unique(unused.map((p) => p.names))
   const first = unused.find((p) => p.href)
   const at = unused.map((p) => p.at).filter((x): x is string => !!x).sort().pop()
@@ -128,10 +133,10 @@ export function messageParts(m: Pick<SentMessage, 'submissionIds'>, filed: Reado
     const s = filed.get(id)
     if (!s) return []
     const own = said.get(id)
-    const named = s.state === 'waiting' ? undefined : s.names?.[0]
+    const named = s.state === 'live' || s.state === 'not_changed' ? s.names?.[0] : undefined
     const shown = s.state === 'live' && s.onSite?.length ? line(s.onSite) : own?.change
-    const href = s.state === 'waiting' ? undefined : s.href
-    return [{ state: s.state, name: named ?? own?.name ?? 'A place', ...(shown ? { change: shown } : {}), ...(href ? { href } : {}) }]
+    const href = s.state === 'live' || s.state === 'not_changed' ? s.href : undefined
+    return [{ id, state: s.state, name: named ?? own?.name ?? 'A place', ...(shown ? { change: shown } : {}), ...(href ? { href } : {}) }]
   })
   return parts.length > 1 ? parts : undefined
 }

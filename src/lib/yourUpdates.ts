@@ -151,7 +151,9 @@ export function postName(text: string): string {
 
 /** One part of a post read into several suggestions (Dec 12): the
  *  listing, what it changed, and where it stands. */
-export type PartStatus = { state: 'live' | 'waiting' | 'not_changed'; name: string; change?: string; href?: string | null }
+/** `id`: the suggestion it was filed as, so a waiting part can be taken
+ *  back (Dec 12, board take-back). */
+export type PartStatus = { id?: string; state: 'live' | 'waiting' | 'not_changed' | 'taken_back'; name: string; change?: string; href?: string | null }
 
 /** A post's `parts`, when it was read into more than one. */
 export type UpdateStatus = (
@@ -163,6 +165,8 @@ export type UpdateStatus = (
   /** Looked at and left as it was ("Not used"): when, and the listing it
    *  was about while there is one (take 2: "See the listing"). */
   | { state: 'not_changed'; href?: string | null; at?: string | null; names?: string[] }
+  /** Its sender took it back while it waited (Dec 12, board take-back). */
+  | { state: 'taken_back' }
 ) & { parts?: PartStatus[] }
 
 /** Some of a post on the site and some not: "Partly live". */

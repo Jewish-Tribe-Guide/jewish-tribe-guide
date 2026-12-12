@@ -1411,3 +1411,35 @@ async function applyCategory(submission: SubmissionRow, payload: CategorySubmiss
     throw new Error(`Failed to create first listing: ${error.message}`)
   }
 }
+
+/** Take back (Dec 12, board take-back): its sender withdraws a suggestion
+ *  still waiting. Kept as a record, out of To do; approve and reject only
+ *  reach 'pending', so of a take back and a decision at once, one wins.
+ *  The ids taken back; one missing had been decided (or wasn't this
+ *  community's). */
+export async function withdrawSubmissions(community: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return []
+  const { data, error } = await getAdminClient()
+    .from('submission')
+    .update({ status: 'withdrawn', reviewed_at: new Date().toISOString() })
+    .eq('community_id', community)
+    .in('id', ids)
+    .eq('status', 'pending')
+    .select('id')
+  if (error) throw new Error(`Failed to take it back: ${error.message}`)
+  return ((data ?? []) as { id: string }[]).map((r) => r.id)
+}
+
+/** Undo of a take back: waiting again, as it was. */
+export async function unwithdrawSubmissions(community: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return []
+  const { data, error } = await getAdminClient()
+    .from('submission')
+    .update({ status: 'pending', reviewed_at: null })
+    .eq('community_id', community)
+    .in('id', ids)
+    .eq('status', 'withdrawn')
+    .select('id')
+  if (error) throw new Error(`Failed to put it back: ${error.message}`)
+  return ((data ?? []) as { id: string }[]).map((r) => r.id)
+}

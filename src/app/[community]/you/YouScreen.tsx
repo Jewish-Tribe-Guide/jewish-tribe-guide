@@ -39,6 +39,7 @@ import { useNow } from '@/lib/useNow'
 import { markSeenLive, partlyLive, postName, removeUpdate, restoreUpdate, type PartStatus, type UpdateStatus, type YourUpdate } from '@/lib/yourUpdates'
 import { useSheetForInAddress } from '@/components/resources/useSheetInAddress'
 import { useUndoToast } from '@/components/UndoToast'
+import { takeBack, type TakeBackTarget } from '@/lib/takeBack'
 
 // ── You (Oct 14, canvas page "you") ──────────────────────────────────────────
 // Saved places and saved searches, each with one live fact: a place's is its
@@ -122,6 +123,18 @@ export default function YouScreen() {
   const removeOne = (u: YourUpdate) => {
     const gone = removeUpdate(community.slug, u.id)
     if (gone) toast.show('Removed from You', () => restoreUpdate(community.slug, gone), false)
+  }
+  // Take back (Dec 12, board take-back), on what still waits: at once,
+  // with Undo, as Remove. If an admin decided it first, it says so and
+  // the part shows how.
+  const [takingBack, setTakingBack] = useState(false)
+  const takeBackOne = async (target: TakeBackTarget) => {
+    if (takingBack) return
+    setTakingBack(true)
+    const result = await takeBack(community.slug, target)
+    setTakingBack(false)
+    if (result === 'ok') toast.show('Taken back', () => void takeBack(community.slug, target, true), null, true)
+    else toast.show(result === 'decided' ? 'Already looked at' : 'Couldn’t take it back. Try again.', null, null, true)
   }
   const empty = places !== null && places.length === 0 && searches.length === 0 && updates.length === 0
 
@@ -266,6 +279,8 @@ export default function YouScreen() {
           setOpenId(null)
           removeOne(u)
         }}
+        onTakeBack={takeBackOne}
+        takingBack={takingBack}
       />
       <AddToYou
         isOpen={adding}
@@ -488,16 +503,21 @@ const UPDATE_WORDS: Record<UpdateStatus['state'], { text: string; className: str
   waiting: { text: 'Waiting', className: 'text-amber-700' },
   // Take 2 (Dec 11): "Not changed" read as "not changed yet".
   not_changed: { text: 'Not used', className: 'text-slate-500' },
+  // Dec 12, board take-back.
+  taken_back: { text: 'Taken back', className: 'text-slate-500' },
 }
 
 /** A post some of which went on the site and some not (Dec 12). */
 const PARTLY = { text: 'Partly live', className: 'text-amber-700' }
 const wordsFor = (status: UpdateStatus | null) => (!status ? null : partlyLive(status) ? PARTLY : UPDATE_WORDS[status.state])
 
-/** Live and Not used can be taken off the list; Waiting can't (take 2). */
-// A post with a part still waiting stays until every part is decided
-// (Dec 12, board take-back).
-const removable = (status: UpdateStatus | null) => (status?.state === 'live' || status?.state === 'not_changed') && !status.parts?.some((p) => p.state === 'waiting')
+/** Live, Not used and Taken back can be taken off the list; Waiting
+ *  can't (take 2). A post with a part still waiting stays until every
+ *  part is decided (Dec 12, board take-back). */
+const removable = (status: UpdateStatus | null) => !!status && status.state !== 'waiting' && !status.parts?.some((p) => p.state === 'waiting')
+
+/** The listings a decided one was about. */
+const decidedNames = (status: UpdateStatus | null) => (status?.state === 'live' || status?.state === 'not_changed' ? (status.names ?? []) : [])
 
 /** What a row is called (take 2): a post once read is named after the
  *  listing it changed ("Shalom Bakery and 1 more", "Post · Dec 10"); one
@@ -505,7 +525,7 @@ const removable = (status: UpdateStatus | null) => (status?.state === 'live' || 
  *  a listing kept that listing's name when it was sent. */
 export function updateTitle(update: YourUpdate, status: UpdateStatus | null, day: string): { title: string; sub: string; post: boolean } {
   if (update.kind !== 'message') return { title: update.name, sub: `${update.what} · ${day}`, post: false }
-  const names = status && status.state !== 'waiting' ? (status.names ?? []) : []
+  const names = decidedNames(status)
   if (names.length > 0) return { title: names.length > 1 ? `${names[0]} and ${names.length - 1} more` : names[0], sub: `${update.what} · ${day}`, post: true }
   const text = update.sent?.text
   // Its first words, unless it was sent from a listing and kept that name.
@@ -592,7 +612,7 @@ function SentRows({ rows, testId }: { rows: { label: string; value: string }[]; 
 /** "What we read from it" (Dec 12, board take-back): a post read into
  *  several suggestions, one line each: the listing, what it changed, and
  *  where that part stands. A Live or Not used part opens its listing. */
-function PostParts({ parts }: { parts: PartStatus[] }) {
+function PostParts({ parts, onTakeBack, busy }: { parts: PartStatus[]; onTakeBack: (part: string) => void; busy: boolean }) {
   return (
     <section className="mt-5">
       <h3 className={SHEET_HEAD}>What we read from it</h3>
@@ -604,6 +624,17 @@ function PostParts({ parts }: { parts: PartStatus[] }) {
               <span className="min-w-0 flex-1">
                 <span className="block text-[0.96875rem] font-bold text-ink">{p.name}</span>
                 {p.change && <span className="mt-0.5 block text-[0.9375rem] text-slate-600">{p.change}</span>}
+                {p.state === 'waiting' && p.id && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onTakeBack(p.id!)}
+                    data-testid="you-update-part-take-back"
+                    className="mt-2 flex h-8 cursor-pointer items-center rounded-full border border-slate-300 px-3.5 text-[0.875rem] font-semibold text-ink hover:bg-slate-50 disabled:cursor-default disabled:opacity-60"
+                  >
+                    Take back
+                  </button>
+                )}
               </span>
               <span className={`flex shrink-0 items-center gap-1 text-[0.84375rem] font-bold ${words.className}`} data-testid="you-update-part-state">
                 {words.text}
@@ -636,7 +667,23 @@ function PostParts({ parts }: { parts: PartStatus[] }) {
  *  what was sent as it was kept on this phone, and for a post what went
  *  on the site. "See the listing" while there is one; Remove on Live and
  *  Not used. A sheet on a phone, a window on a computer. */
-function UpdateSheet({ update, status, timezone, onClose, onRemove }: { update: YourUpdate | null; status: UpdateStatus | null; timezone: string; onClose: () => void; onRemove: (u: YourUpdate) => void }) {
+function UpdateSheet({
+  update,
+  status,
+  timezone,
+  onClose,
+  onRemove,
+  onTakeBack,
+  takingBack,
+}: {
+  update: YourUpdate | null
+  status: UpdateStatus | null
+  timezone: string
+  onClose: () => void
+  onRemove: (u: YourUpdate) => void
+  onTakeBack: (target: TakeBackTarget) => void
+  takingBack: boolean
+}) {
   const isMobile = useIsMobile()
   const now = useNow()
   // Kept while closing, so the sheet doesn't empty as it slides away.
@@ -651,8 +698,10 @@ function UpdateSheet({ update, status, timezone, onClose, onRemove }: { update: 
   const words = wordsFor(st)
   const parts = post && st?.parts && st.parts.length > 1 ? st.parts : null
   const when = st?.state === 'live' && st.at && !partlyLive(st) ? ` ${dayIn(timezone, st.at) === today ? 'today' : dayIn(timezone, st.at)}` : ''
-  const href = st && st.state !== 'waiting' && !parts ? (st.href ?? null) : null
-  const names = st && st.state !== 'waiting' ? (st.names ?? []) : []
+  const href = (st?.state === 'live' || st?.state === 'not_changed') && !parts ? (st.href ?? null) : null
+  const names = decidedNames(st)
+  // A suggestion, or a post shown as one: by its own id.
+  const whole: TakeBackTarget = u.kind === 'message' ? { message: u.id } : { submission: u.id }
   const onSite = post && st?.state === 'live' && !parts ? (st.onSite ?? []) : []
   const lead = (
     <span data-testid="you-update-lead">
@@ -683,11 +732,23 @@ function UpdateSheet({ update, status, timezone, onClose, onRemove }: { update: 
           <SentRows rows={onSite.map((r) => (names.length === 1 && r.label ? { ...r, label: `${names[0]} · ${r.label}` } : r))} testId="you-update-onsite" />
         </section>
       )}
-      {parts && <PostParts parts={parts} />}
+      {parts && <PostParts parts={parts} busy={takingBack} onTakeBack={(part) => onTakeBack({ message: u.id, part })} />}
       {st?.state === 'not_changed' && !parts && (
         <p className="mt-5 text-[0.9375rem] text-slate-600">A person looked at this{st.at ? ` on ${dayIn(timezone, st.at)}` : ''} and left the listing as it was.</p>
       )}
       {st?.state === 'waiting' && !parts && <p className="mt-5 text-[0.9375rem] text-slate-600">A person checks it before it shows.</p>}
+      {st?.state === 'taken_back' && !parts && <p className="mt-5 text-[0.9375rem] text-slate-600">You took this back. Nobody will look at it.</p>}
+      {st?.state === 'waiting' && !parts && (
+        <button
+          type="button"
+          disabled={takingBack}
+          onClick={() => onTakeBack(whole)}
+          data-testid="you-update-take-back"
+          className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-[0.9375rem] font-bold text-red-700 hover:bg-red-50 disabled:cursor-default disabled:opacity-60"
+        >
+          Take back
+        </button>
+      )}
       {href && (
         <Link href={href} prefetch={false} data-testid="you-update-see" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-[1rem] font-bold text-white hover:bg-primary/90">
           {post && names.length === 1 ? `See ${names[0]}` : 'See the listing'}

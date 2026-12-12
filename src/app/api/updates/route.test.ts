@@ -62,8 +62,9 @@ describe('POST /api/updates', () => {
     expect(m.proposed).toHaveBeenCalledWith('philly', [id(3)])
     expect(status.state).toBe('live')
     expect(status.parts).toEqual([
-      { state: 'live', name: 'ACME Markets', href: expect.stringMatching(/^\/philly\/grocery\/acme-markets/) },
-      { state: 'waiting', name: 'ACME Markets', change: 'Phone: 215-555-0148' },
+      { id: id(1), state: 'live', name: 'ACME Markets', href: expect.stringMatching(/^\/philly\/grocery\/acme-markets/) },
+      // Its id, which Take back asks by (Dec 12).
+      { id: id(3), state: 'waiting', name: 'ACME Markets', change: 'Phone: 215-555-0148' },
     ])
   })
 })
