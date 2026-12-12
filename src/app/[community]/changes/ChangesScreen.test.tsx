@@ -130,6 +130,16 @@ describe('the What changed page', () => {
     expect(screen.getByTestId('changes-box').querySelectorAll('[data-testid=change]')).toHaveLength(3)
   })
 
+  // The user, Dec 12: in dark mode the phone's list was a grey box on the
+  // black page. On a phone the list is the page, as WhatsApp's; only the
+  // computer's column puts it in a box.
+  it('on a phone the list has no colour of its own', () => {
+    show([row('2026-10-01T22:00:00Z')])
+    const classes = screen.getByTestId('changes-box').className.split(/\s+/)
+    expect(classes.filter((c) => c.startsWith('bg-'))).toEqual([])
+    expect(classes).toContain('desktop:bg-white')
+  })
+
   // The user, Nov 23: "pretty wordy". A short fact keeps its value; a
   // field changed in several places or at length is only named.
   it('under each edit, what it changed on one line: short facts in full, the rest named, and N more', () => {

@@ -72,7 +72,7 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
             // first, no day headings, each row saying when at its right. A
             // computer: in a white box, Suggest a listing beside it.
             <div className="desktop:grid desktop:grid-cols-[minmax(0,1fr)_340px] desktop:items-start desktop:gap-8">
-              <ul data-testid="changes-box" className="-mx-4 bg-white pl-4 sm:-mx-6 sm:pl-6 desktop:mx-0 desktop:rounded-2xl desktop:border desktop:border-slate-200 desktop:py-1 desktop:pl-5">
+              <ul data-testid="changes-box" className="-mx-4 pl-4 sm:-mx-6 sm:pl-6 desktop:mx-0 desktop:rounded-2xl desktop:bg-white desktop:border desktop:border-slate-200 desktop:py-1 desktop:pl-5">
                 {items.map((item) => {
                   const when = chatWhen(item.at, now!, timezone)
                   return 'night' in item ? (
