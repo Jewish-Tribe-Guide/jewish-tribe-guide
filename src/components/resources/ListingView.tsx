@@ -48,8 +48,6 @@ import { clockTime } from '@/lib/upcomingDavening'
 import { milesText } from '@/lib/geo'
 import type { SearchFound } from '@/lib/askSearch'
 import CategoryIcon from '@/components/CategoryIcon'
-import SavedBadge from '@/components/SavedBadge'
-import SaveButton from '@/components/SaveButton'
 import { usePinned } from '@/lib/pinnedContext'
 import {
   CertificateIcon,
@@ -59,6 +57,7 @@ import {
   CrosshairIcon,
   DirectionsIcon,
   ExternalIcon,
+  BookmarkIcon,
   GlobeIcon,
   JoinIcon,
   MailIcon,
@@ -133,7 +132,8 @@ type Props = {
   /** Part 7. Left out where there's no list to go on to (the map's panel,
    *  which has its own nearby list). */
   onward?: Onward
-  /** Drawn in a wide column: a bigger picture. */
+  /** Drawn in a wide column. The top is one size everywhere since Dec 12
+   *  (board whatsapp-plain-2), so nothing reads it now. */
   wide?: boolean
   /** Where the places nearby also sit beside the listing (desktop, the map
    *  hidden), the classes that hide them here at that width. */
@@ -164,7 +164,7 @@ const TONE: Record<RowFact['tone'], string> = {
 // not with every listing: they were 15 KB on the home screen's first load.
 const BoxEditSheet = dynamic(() => import('./BoxEditSheet'), { loading: () => null })
 
-export default function ListingView({ item, category, color, place = null, upvote, found = null, path, foot, onward, wide = false, onwardClassName = '', titleAs: Title = 'h2', mapTile = false }: Props) {
+export default function ListingView({ item, category, color, place = null, upvote, found = null, path, foot, onward, onwardClassName = '', titleAs: Title = 'h2', mapTile = false }: Props) {
   const { community } = useActiveCommunity()
   const clock = useNow()
   const now = clock === null ? null : new Date(clock)
@@ -250,10 +250,9 @@ export default function ListingView({ item, category, color, place = null, upvot
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
   const factsWithStatus = isFood && status.length > 0 && facts.length > 0
-  // Food's description goes up beside the picture, under the hours and
-  // hechsher (Oct 15); anywhere else it's under the whole header.
+  // The admin's short description, the top's last line.
   const taglineText = tagline && (
-    <p className={`${isFood ? 'mt-1' : 'mt-2.5'} text-[0.9375rem] leading-snug text-slate-800`} data-testid="listing-tagline">
+    <p className="mt-1.5 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-tagline">
       {String(item[tagline.key]).trim()}
     </p>
   )
@@ -262,79 +261,71 @@ export default function ListingView({ item, category, color, place = null, upvot
   const joinAbout =
     main === 'join' ? category.detailFields.filter((f) => f.type === 'textarea' && !f.audienceKey && String(item[f.key] ?? '').trim()) : []
 
+  // The top, centred like a contact's page in WhatsApp (board
+  // whatsapp-plain-2, approved Dec 12): the round picture, the name, what
+  // it is and where, whether it's open, and its thumbs-up under them.
+  // Save is a tile with the others now, not a bookmark beside the name.
+  const longName = item.name.length > 30
   const who = (
-    <div>
-      <div className="flex items-start gap-3.5">
-        {/* SavedBadge, as on the row's own picture. */}
-        <span className="relative shrink-0">
-          <CategoryIcon
-            icon={category.icon}
-            categoryId={category.id}
-            iconImageUrl={photo}
-            initials={initialsOf(item.name)}
-            shape="square"
-            color={color}
-            className={wide ? 'h-20 w-20 text-3xl' : 'h-16 w-16 text-2xl'}
-            sizePx={wide ? 80 : 64}
-          />
-          {isPinned(item.id) && <SavedBadge />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-2">
-            <Title className={`min-w-0 flex-1 font-extrabold leading-tight tracking-tight text-slate-900 ${wide ? 'text-[1.625rem]' : 'text-[1.375rem]'}`}>
-              <bdi>{item.name}</bdi>
-            </Title>
-            {/* Save, beside the thumbs-up (Oct 13, board YouSave): the
-                place is one tap from You, wherever it's opened. */}
-            {ui.map.pins && (
-              <SaveButton saved={isPinned(item.id)} onToggle={() => toggleSaved({ id: item.id, categoryId: category.id })} name={item.name} />
-            )}
-            {upvote}
-          </div>
-          <p className="mt-1 text-[0.90625rem] leading-snug text-muted">
-            {kindLine}
-            {distance && (
-              <>
-                {kindLine && ' · '}
-                <span className="whitespace-nowrap">{distance}</span>
-              </>
-            )}
-          </p>
-          {status.length > 0 && (
-            <p className="mt-1.5 text-[0.96875rem] leading-snug" data-testid="listing-status">
-              {status.map((part, i) => (
-                <span key={`${part.text}:${i}`}>
-                  {i > 0 && <span className="text-slate-500"> · </span>}
-                  {part.prefix && <span className="text-slate-600">{part.prefix}</span>}
-                  <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
-                </span>
-              ))}
-              {/* Food: the hechsher on the hours' line, "Opens Fri 4 PM ·
-                  Parve · IKC" (the user, Oct 15), a line saved. */}
-              {factsWithStatus && (
-                <>
-                  <span className="text-slate-500"> · </span>
-                  <span className="font-bold text-slate-900" data-testid="listing-facts">{facts.join(' · ')}</span>
-                </>
-              )}
-            </p>
+    <div className="text-center" data-testid="listing-top">
+      <CategoryIcon
+        icon={category.icon}
+        categoryId={category.id}
+        iconImageUrl={photo}
+        initials={initialsOf(item.name)}
+        shape="circle"
+        color={color}
+        wholePicture={!!photo}
+        className="mx-auto h-28 w-28 text-4xl"
+        sizePx={112}
+      />
+      <Title className={`mt-3 font-extrabold leading-tight tracking-tight text-balance text-slate-900 ${longName ? 'text-[1.375rem]' : 'text-[1.625rem]'}`}>
+        <bdi>{item.name}</bdi>
+      </Title>
+      {(kindLine || distance) && (
+        <p className="mt-1 text-[0.9375rem] leading-snug text-muted">
+          {kindLine}
+          {distance && (
+            <>
+              {kindLine && ' · '}
+              <span className="whitespace-nowrap">{distance}</span>
+            </>
           )}
-          {facts.length > 0 && !factsWithStatus && (
-            <p className="mt-1 text-[0.90625rem] font-bold text-slate-900" data-testid="listing-facts">
-              {facts.join(' · ')}
-            </p>
+        </p>
+      )}
+      {status.length > 0 && (
+        <p className="mt-1 text-[0.9375rem] leading-snug" data-testid="listing-status">
+          {status.map((part, i) => (
+            <span key={`${part.text}:${i}`}>
+              {i > 0 && <span className="text-slate-500"> · </span>}
+              {part.prefix && <span className="text-slate-600">{part.prefix}</span>}
+              <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
+            </span>
+          ))}
+          {/* Food: the hechsher on the hours' line, "Opens Fri 4 PM ·
+              Parve · IKC" (the user, Oct 15), a line saved. */}
+          {factsWithStatus && (
+            <>
+              <span className="text-slate-500"> · </span>
+              <span className="font-semibold text-slate-900" data-testid="listing-facts">{facts.join(' · ')}</span>
+            </>
           )}
-          {/* The warning alone, on one line: it decides the visit. What
-              isn't kosher is said in full in the details. */}
-          {caveat && !caveatFirst && (
-            <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
-              {caveat.text}
-            </p>
-          )}
-          {tagline && isFood && taglineText}
-        </div>
-      </div>
-      {tagline && !isFood && taglineText}
+        </p>
+      )}
+      {facts.length > 0 && !factsWithStatus && (
+        <p className="mt-1 text-[0.9375rem] font-semibold text-slate-900" data-testid="listing-facts">
+          {facts.join(' · ')}
+        </p>
+      )}
+      {/* The warning alone, on one line: it decides the visit. What
+          isn't kosher is said in full in the details. */}
+      {caveat && !caveatFirst && (
+        <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
+          {caveat.text}
+        </p>
+      )}
+      {taglineText}
+      {upvote && <div className="mt-3 flex justify-center">{upvote}</div>}
     </div>
   )
 
@@ -368,16 +359,22 @@ export default function ListingView({ item, category, color, place = null, upvot
   )
 
   // ── 2 · Actions ────────────────────────────────────────────────────────
-  const { buttons, extra } = listingActions(item, category)
   const join = main === 'join' ? primaryLink(item, category) : null
-  // Join (or Visit) and Share first, under the name, outside the box (the
-  // user, Nov 17): what the listing is for, before what it says. Two light
-  // pills, as wide as their words (board B6, for groups too: a solid green
-  // or blue felt "aggressive", and a full row closed the listing off).
-  // Never a wide pill with a circle beside it: that shape is Edit listing
-  // and Remove's alone (the user).
+  // Where Join leads, its row is Join, Save and Share: any other link is a
+  // line in the details, as before Dec 12.
+  const acts = listingActions(item, category)
+  const buttons = join ? [] : acts.buttons
+  const extra = join ? [...acts.buttons, ...acts.extra] : acts.extra
+  // Join (or Website) first, under the name, outside the box (the user,
+  // Nov 17): what the listing is for, before what it says. A wide filled
+  // tile beside Save and Share (board whatsapp-plain-2, Dec 12; two light
+  // pills from board B6 until then): blue for a group's Join, the one
+  // thing to do there; a lone Website stays grey (Dec 12, less blue).
+  const saveTile = ui.map.pins ? (
+    <SaveTile saved={isPinned(item.id)} onToggle={() => toggleSaved({ id: item.id, categoryId: category.id })} name={item.name} wide={!!join} />
+  ) : null
   const joinRow = join && (
-    <div className="flex gap-2.5" data-testid="listing-join-row">
+    <div className="mx-auto grid max-w-md grid-cols-[2fr_1fr_1fr] gap-2" data-testid="listing-join-row">
       <a
         href={join.href}
         target="_blank"
@@ -386,12 +383,13 @@ export default function ListingView({ item, category, color, place = null, upvot
           track('listing_action', { action: join.field.linkLabel ?? join.field.label })
           setJoined(true)
         }}
-        className={LIGHT_PILL}
+        className={`${WIDE_TILE} ${isWhatsApp(category) ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-slate-100 text-ink hover:bg-slate-200'}`}
       >
         {isWhatsApp(category) ? <JoinIcon className="h-5 w-5 shrink-0" /> : <GlobeIcon className="h-5 w-5 shrink-0" />}
         <span className="truncate">{joinLabel(join.field, category, join.href)}</span>
       </a>
-      <ShareButton path={path} name={item.name} pill />
+      {saveTile ?? <span />}
+      <ShareButton path={path} name={item.name} wide />
     </div>
   )
   // Then who it's for, and the link's date (Oct 6), in a box. Its own Edit
@@ -407,20 +405,18 @@ export default function ListingView({ item, category, color, place = null, upvot
         ))}
       </Card>
     )
-  // A place with no address and no link to lead with (an eruv) has no
-  // round buttons: its links are rows in its contact box (listingActions),
-  // and a Share alone was a row for nothing (board S1, Nov 30).
+  // The rest: grey tiles with the word inside, WhatsApp's (board
+  // whatsapp-plain-2, Dec 12), only for what the listing has, then Save
+  // and Share. Five at most (listingActions), sharing the row's width.
+  const tileCount = buttons.length + (saveTile ? 2 : 1)
   const actions = join ? (
     joinRow
-  ) : buttons.length === 0 && category.hasAddress === false ? null : (
-    // Spread across a phone's width, where they fill it; in the desktop
-    // column, a set gap from the left, or the gaps grow with the column
-    // (720px with the map hidden). The gap leaves room between the 84px
-    // labels, which hang past each 64px button.
-    <div className={`flex ${wide ? 'gap-8' : buttons.length >= 4 ? 'justify-between' : 'gap-3'}`} data-testid="listing-actions">
+  ) : (
+    <div className="mx-auto grid max-w-md gap-2" style={{ gridTemplateColumns: `repeat(${tileCount}, minmax(0, 1fr))` }} data-testid="listing-actions">
       {buttons.map((a) => (
         <ActionButton key={actionKey(a)} action={a} item={item} />
       ))}
+      {saveTile}
       <ShareButton path={path} name={item.name} />
     </div>
   )
@@ -1063,8 +1059,26 @@ function actionKey(a: ActionSpec): string {
   return a.kind === 'link' || a.kind === 'email' ? `${a.kind}:${a.field.key}` : a.kind
 }
 
-function Circle({ children }: { children: ReactNode }) {
-  return <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 transition-colors group-hover:bg-slate-200">{children}</span>
+/** An action's tile: a grey rounded square, its icon over its word. */
+const TILE =
+  'flex h-[62px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-slate-100 px-0.5 text-xs font-semibold tracking-tight text-ink transition-colors hover:bg-slate-200'
+/** A group's row: the icon beside the word, Join wide among them. */
+const WIDE_TILE = 'flex h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-1.5 text-[0.875rem] font-semibold tracking-tight transition-colors'
+
+function SaveTile({ saved, onToggle, name, wide }: { saved: boolean; onToggle: () => void; name: string; wide: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={saved}
+      aria-label={`Save ${name}`}
+      data-testid="save-button"
+      className={wide ? `${WIDE_TILE} bg-slate-100 text-ink hover:bg-slate-200` : TILE}
+    >
+      <BookmarkIcon filled={saved} className={`h-5 w-5 shrink-0 ${saved ? 'text-primary' : ''}`} />
+      <span className="truncate">{saved ? 'Saved' : 'Save'}</span>
+    </button>
+  )
 }
 
 function ActionButton({ action, item }: { action: ActionSpec; item: DirectoryResource }) {
@@ -1104,10 +1118,10 @@ function ActionButton({ action, item }: { action: ActionSpec; item: DirectoryRes
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       onClick={() => track('listing_action', { action: label })}
-      className="group flex w-16 flex-col items-center gap-1 text-ink"
+      className={TILE}
     >
-      <Circle>{icon}</Circle>
-      <span className="w-[84px] truncate text-center text-xs font-semibold">{label}</span>
+      {icon}
+      <span className="max-w-full truncate">{label}</span>
     </a>
   )
 }
@@ -1159,25 +1173,12 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
 
 /** A one-link listing's Join or Visit and its Share (board B6): one look for
  *  both, so changing it here changes both. */
-const LIGHT_PILL =
-  'flex h-10 min-w-0 shrink cursor-pointer items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-[0.9375rem] font-semibold text-ink transition-colors hover:bg-slate-200'
-
-function ShareButton({ path, name, pill = false }: { path: string; name: string; pill?: boolean }) {
+function ShareButton({ path, name, wide = false }: { path: string; name: string; wide?: boolean }) {
   const { share, copied } = useShareLink(path, name)
-  if (pill) {
-    return (
-      <button type="button" onClick={(e) => share(e)} aria-label={copied ? 'Link copied' : `Share ${name}`} className={LIGHT_PILL}>
-        <ShareIcon className="h-5 w-5 shrink-0" />
-        {copied ? 'Copied!' : 'Share'}
-      </button>
-    )
-  }
   return (
-    <button type="button" onClick={(e) => share(e)} className="group flex w-16 cursor-pointer flex-col items-center gap-1 text-ink">
-      <Circle>
-        <ShareIcon className="h-5 w-5" />
-      </Circle>
-      <span className="text-xs font-semibold">{copied ? 'Copied!' : 'Share'}</span>
+    <button type="button" onClick={(e) => share(e)} aria-label={wide ? (copied ? 'Link copied' : `Share ${name}`) : undefined} className={wide ? `${WIDE_TILE} bg-slate-100 text-ink hover:bg-slate-200` : TILE}>
+      <ShareIcon className="h-5 w-5 shrink-0" />
+      <span className="truncate">{copied ? 'Copied!' : 'Share'}</span>
     </button>
   )
 }

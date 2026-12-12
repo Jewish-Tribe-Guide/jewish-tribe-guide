@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryWithMapPoints, listingWithFourActions, ready, settled } from './helpers'
+import { categoryWithMapPoints, listingWithFullActions, ready, settled } from './helpers'
 import { DAYS, onDay } from './fixedDays'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -129,7 +129,7 @@ test('a category page with a map doesn’t jump as it loads', async ({ page, req
 })
 
 test('a listing’s own page doesn’t jump as it loads', async ({ page, request }) => {
-  const { category, item } = await listingWithFourActions(request, 'philly')
+  const { category, item } = await listingWithFullActions(request, 'philly')
   await expectSteady(page, `/philly/${category.id}/${item.id}`)
 })
 

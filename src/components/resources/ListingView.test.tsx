@@ -82,18 +82,18 @@ describe('ListingView — who and whether', () => {
     expect(status).toHaveTextContent(/ · Meat · Keystone-K$/)
     expect(within(status).getByTestId('listing-facts')).toHaveTextContent(/^Meat · Keystone-K$/)
     expect(screen.getAllByTestId('listing-facts')).toHaveLength(1)
-    // Under the line, in the same column beside the picture.
+    // Under the line, the top's last.
     const said = screen.getByTestId('listing-tagline')
     expect(said).toHaveTextContent('Vegan Dine In')
-    expect(said.parentElement).toBe(status.parentElement)
+    expect(status.nextElementSibling).toBe(said)
 
-    // A grocery: its facts on their own line, the description under the header.
+    // A grocery: its facts on their own line, the description under them.
     cleanup()
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, m] }) })
     expect(screen.getByTestId('listing-status')).not.toHaveTextContent('Keystone-K')
     expect(screen.getByTestId('listing-facts').parentElement).toBe(screen.getByTestId('listing-status').parentElement)
-    expect(screen.getByTestId('listing-tagline').parentElement).not.toBe(screen.getByTestId('listing-status').parentElement)
+    expect(screen.getByTestId('listing-facts').nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
   })
 
   it('says a hechsher’s caveat under the facts, on its own; what isn’t kosher, in full, in the details', () => {
@@ -201,10 +201,25 @@ describe('ListingView — the certification’s own date', () => {
 })
 
 describe('ListingView — actions', () => {
-  it('Directions, Call, each link, then Share', () => {
+  // Board whatsapp-plain-2 (Dec 12): grey tiles with the word inside, only
+  // for what the listing has, then Save and Share; the bookmark is no
+  // longer beside the name.
+  it('Directions, Call, each link, then Save and Share, as tiles sharing the row', () => {
     view()
-    const labels = [...screen.getByTestId('listing-actions').querySelectorAll('a, button')].map((el) => el.textContent)
-    expect(labels).toEqual(['Directions', 'Call', 'Website', 'Certificate', 'Share'])
+    const row = screen.getByTestId('listing-actions')
+    const labels = [...row.querySelectorAll('a, button')].map((el) => el.textContent)
+    expect(labels).toEqual(['Directions', 'Call', 'Website', 'Save', 'Share'])
+    expect(row.style.gridTemplateColumns).toMatch(/^repeat\(5, /)
+    for (const el of row.querySelectorAll('a, button')) expect(el.className).toMatch(/\bbg-slate-100\b.*\brounded-xl\b|\brounded-xl\b.*\bbg-slate-100\b/)
+    expect(within(screen.getByTestId('listing-top')).queryByTestId('save-button')).toBeNull()
+  })
+
+  it('the top is centred: a round picture over the name', () => {
+    view()
+    const top = screen.getByTestId('listing-top')
+    expect(top.className).toMatch(/\btext-center\b/)
+    expect(top.firstElementChild!.className).toMatch(/\brounded-full\b/)
+    expect(top.firstElementChild!.className).toMatch(/\bmx-auto\b/)
   })
 })
 
@@ -344,7 +359,7 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
     expect(within(box).getByTestId('freshness')).toHaveTextContent('Join link')
   })
 
-  it('Share is a grey pill that says Share, never a circle: a pill with a circle beside it is Edit listing and Remove’s', () => {
+  it('Share is a grey tile that says Share, never a circle: a pill with a circle beside it is Edit listing and Remove’s', () => {
     view({ item: group, category: groups })
     const share = within(screen.getByTestId('listing-join-row')).getByRole('button', { name: /Share/ })
     expect(share).toHaveTextContent('Share')
@@ -353,18 +368,26 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
     expect(share.className).not.toMatch(/\bw-12\b/)
   })
 
-  // Board B6 (the user, Nov 17): solid green or blue felt "aggressive" and a
-  // full row closed the listing off. Light, 40px, as wide as their words,
-  // a group's Join included; the same look for both.
-  it('Join and Share are light pills of one look, as wide as their words, a group’s Join too', () => {
+  // Board whatsapp-plain-2 (approved Dec 12; board B6's light pills until
+  // then): a wide blue Join, the one thing to do here, beside Save and
+  // Share tiles.
+  it('a wide blue Join beside Save and Share', () => {
     view({ item: group, category: groups })
     const row = screen.getByTestId('listing-join-row')
+    expect(row.className).toMatch(/grid-cols-\[2fr_1fr_1fr\]/)
     const join = within(row).getByRole('link', { name: 'Join the group' })
-    const share = within(row).getByRole('button', { name: /Share/ })
-    expect(join.className).toBe(share.className)
-    expect(join.className).toMatch(/\bh-10\b/)
-    expect(join.className).toMatch(/bg-slate-100/)
-    expect(join.className).not.toMatch(/emerald|primary|text-white|flex-\[|flex-1\b/)
+    expect(join.className).toMatch(/\bbg-primary\b/)
+    expect(join.className).toMatch(/\btext-white\b/)
+    expect([...row.children].map((el) => el.textContent)).toEqual(['Join the group', 'Save', 'Share'])
+  })
+
+  // Its row is Join, Save and Share only: another link is a line below.
+  it('a group’s other link is a line in the details, not lost behind its Join', () => {
+    const insta: CategoryField = { key: 'insta', label: 'Instagram', type: 'url', renderAs: 'row' }
+    const withInsta = makeCategory({ id: 'whatsapp', label: 'WhatsApp Group', hasAddress: false, detailFields: [description, link, insta] })
+    view({ item: makeListing({ ...group, insta: 'https://instagram.com/x' }), category: withInsta })
+    expect(within(screen.getByTestId('listing-join-row')).queryByRole('link', { name: /Instagram/ })).toBeNull()
+    expect(within(screen.getByTestId('listing-details')).getByRole('link', { name: /Instagram/ })).toBeInTheDocument()
   })
 
   it('no Edit on the box when it is the listing’s only box: Edit listing is right under it', () => {
@@ -387,7 +410,7 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
 
 describe('ListingView — a network’s one link (Oct 6)', () => {
   // Dec 10: it says "Website", as every other listing's does (the user,
-  // on Cemetery's "Visit montefiore.us"); still blue, not a green Join.
+  // on Cemetery's "Visit montefiore.us"); grey, not a group's blue Join.
   it('a grey Website button, not a green Join (Dec 12: no blue)', () => {
     const w: CategoryField = { key: 'w', label: 'Website', type: 'url', renderAs: 'row', showInHeader: true }
     const networking = makeCategory({ id: 'young-professional', label: 'Networking', hasAddress: false, detailFields: [{ key: 'd', label: 'Description', type: 'textarea', renderAs: 'row' }, w] })
@@ -508,7 +531,7 @@ describe('ListingView — how sure', () => {
     // Google's description on a place Google keeps.)
     expect(screen.queryAllByText(/Still right|Right\?/)).toEqual([])
     expect(screen.getByTestId('listing-details')).not.toHaveTextContent(/Still right|Right\?|confirmed/i)
-    expect(screen.getByTestId('listing-view').querySelector('h2')!.parentElement!.parentElement).not.toHaveTextContent(/checked|confirmed/i)
+    expect(screen.getByTestId('listing-view').querySelector('h2')!.closest('[data-testid="listing-top"]')).not.toHaveTextContent(/checked|confirmed/i)
   })
 
   it('a shul says its confirmation with its times, not again at the end, and Edit opens just that box (Oct 10)', () => {

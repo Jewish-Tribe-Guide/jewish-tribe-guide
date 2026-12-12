@@ -538,7 +538,16 @@ old number can still be looked up. When an item is done, move it to
     whether it works for the others; `whatsapp-plain-2.html` part 1:
     yes, with initials when there's no picture, at most five buttons,
     Email down to the contact lines, a WhatsApp group's wide Join).
-    Waiting on the user.
+    BUILT Dec 12 (the user: "I really like what we have for #4. I'm good
+    to build that"): centred round picture (initials in proportion when
+    there's none), name, one grey line, status, then grey tiles —
+    at most three of Directions, Call and the links (`ACTION_TILES`),
+    then Save and Share. Email, the certificate and any further link
+    are contact lines. A group's Join is wide, blue only for a WhatsApp
+    group. The tagline stays, as a centred line. Changes board S1 (a
+    no-address page's links are tiles now) and A4/B6 (Save moved off
+    the top into the tiles). The rows and Right now are still open: the
+    user wants them changed but hasn't settled how.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.

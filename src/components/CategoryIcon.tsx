@@ -131,7 +131,8 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
       ) : initials ? (
         // A darker shade of the category's colour: the plain colour on its
         // own light tint is too faint for small text.
-        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ color: `color-mix(in oklab, ${color} 70%, var(--tile-ink-mix, #000))` }}>
+        // A listing's own big circle (Dec 12) has them in proportion.
+        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ color: `color-mix(in oklab, ${color} 70%, var(--tile-ink-mix, #000))`, fontSize: sizePx >= 80 ? Math.round(sizePx * 0.32) : undefined }}>
           {initials}
         </span>
       ) : (

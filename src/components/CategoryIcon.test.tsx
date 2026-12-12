@@ -116,3 +116,15 @@ describe('CategoryIcon showing a picture whole', () => {
     expect(fit.asked.every((u) => u === null)).toBe(true)
   })
 })
+
+// A listing's own big circle (Dec 12, the WhatsApp-style top): initials
+// kept at a row's 13px sat tiny in the middle of a 112px circle.
+describe('initials in proportion', () => {
+  it('a big circle has big initials, a row’s keeps its own', () => {
+    const big = render(<CategoryIcon icon="" color="#123456" initials="KI" sizePx={112} />)
+    expect((big.getByText('KI') as HTMLElement).style.fontSize).toBe('36px')
+    cleanup()
+    const row = render(<CategoryIcon icon="" color="#123456" initials="KI" sizePx={40} />)
+    expect((row.getByText('KI') as HTMLElement).style.fontSize).toBe('')
+  })
+})

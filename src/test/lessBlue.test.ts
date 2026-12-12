@@ -15,9 +15,10 @@ describe('less blue', () => {
     }
   })
 
-  it('a listing’s round buttons are grey circles', () => {
+  // Grey tiles since the WhatsApp-style top (Dec 12), not round circles.
+  it('a listing’s buttons are grey tiles', () => {
     const src = read('src/components/resources/ListingView.tsx')
-    expect(src).toMatch(/h-11 w-11 items-center justify-center rounded-full bg-slate-100/)
+    expect(src).toMatch(/rounded-xl bg-slate-100/)
     expect(src).not.toMatch(/gap-1 text-primary/)
   })
 

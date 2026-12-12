@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categoryWithHoursField, categoryWithListings, largestCategory, defaultCommunity, listingWithFourActions, openListingEditor, ready, settled, needs } from './helpers'
+import { categoryWithHoursField, categoryWithListings, largestCategory, defaultCommunity, listingWithFullActions, openListingEditor, ready, settled, needs } from './helpers'
 import { madeByTests } from './testMadePages'
 
 // A screen opens at once; its address follows when Next's navigation to it
@@ -44,7 +44,7 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
   // the map beside it, 100px with the map hidden.
   test('keeps the action buttons a set gap apart, not spread across the column', async ({ page, request }) => {
     const community = await defaultCommunity(page)
-    const { category, item } = await listingWithFourActions(request, community)
+    const { category, item } = await listingWithFullActions(request, community)
 
     await page.goto(`/${community}/${category.id}/${item.id}`)
     await ready(page)

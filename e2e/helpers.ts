@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type APIRequestContext } from '@playwright/test'
-import { listingActions } from '../src/lib/listingView'
+import { ACTION_TILES, listingActions } from '../src/lib/listingView'
 import { minyanimPage } from '../src/lib/davening'
 import { statusPages, type CategoryConfig } from '../src/lib/categories'
 import type { DirectoryResource } from '../src/types'
@@ -166,13 +166,14 @@ export async function categoryWithListings(
   throw new Error('No listing category has any listings — cannot test a populated directory')
 }
 
-/** A listing whose opened view has four action buttons before Share
- *  (listingActions in src/lib/listingView.ts, which stops at four). For
+/** A listing whose opened view has its full row of action tiles before Save
+ *  and Share (listingActions in src/lib/listingView.ts, which stops at
+ *  ACTION_TILES). For
  *  anything about how that row is laid out at its fullest; a listing with
  *  fewer never spread across the width anyway. Asked of listingActions
  *  itself: counting address, phone and links here went stale once a
  *  delivery listing stopped showing Directions. */
-export async function listingWithFourActions(
+export async function listingWithFullActions(
   request: APIRequestContext,
   community: string,
 ): Promise<{ category: Category; item: { id: string; name: string } }> {
@@ -181,10 +182,10 @@ export async function listingWithFourActions(
     const body = await apiGet(request, `/api/resources?category=${category.id}&community=${community}`)
     if (!body.ok) continue
     for (const item of body.resources as DirectoryResource[]) {
-      if (listingActions(item, category as unknown as CategoryConfig).buttons.length === 4) return { category, item: { id: String(item.id), name: String(item.name) } }
+      if (listingActions(item, category as unknown as CategoryConfig).buttons.length === ACTION_TILES) return { category, item: { id: String(item.id), name: String(item.name) } }
     }
   }
-  throw new Error('No listing has four action buttons')
+  throw new Error(`No listing has ${ACTION_TILES} action tiles`)
 }
 
 /** A listing-kind category that is actually distance-based — `hasAddress` is

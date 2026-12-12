@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryWithListings, listingWithFourActions } from './helpers'
+import { categoryWithListings, listingWithFullActions } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // What a screen paints before the app's code has run (the user, Nov 22: "when
@@ -55,7 +55,7 @@ test('a category page paints its own header first', async ({ page, request, isMo
 })
 
 test('a listing’s own link paints the listing, not the list under it', async ({ page, request, isMobile }) => {
-  const { category, item } = await listingWithFourActions(request, 'philly')
+  const { category, item } = await listingWithFullActions(request, 'philly')
   await beforeTheCode(page, `/philly/${category.id}/${item.id}`)
   await expect(page.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
   // The list is there underneath for Back, but not shown.
