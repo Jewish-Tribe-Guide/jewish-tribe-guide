@@ -519,17 +519,21 @@ old number can still be looked up. When an item is done, move it to
   again (as before (2, 3, 7)); All N items, Clear all and the Add stay
   ink. The general aim, the user's words: "the simple sleek types of
   whatsapp and other places… that's the model."
-  Open, Claude's view given, nothing drawn:
+  (4)-(6) DRAWN Dec 12 (`docs/boards/whatsapp-plain.html`; the user:
+  "Yes, draw them"), each beside today in light and dark: a listing's
+  top centred like a WhatsApp contact (A, Claude's pick) or kept left
+  (B); Activity as a chat list; Right now as one plain grouped list for
+  a weekday, Friday and Shabbos. Waiting on the user. As raised:
   - (4) A listing's top (seen on Sweet Box Bakery) is messy: the facts
     come in an odd order over three lines (Dairy · Rittenhouse · 0.5 mi
     from central Philadelphia, then Open until 7 PM · Bakery · IKC, then
     Dessert Shop), two words for what it is (Bakery, Dessert Shop), and
     the name wraps beside a bookmark and a likes pill. Claude suggests
     WhatsApp's contact page: picture, name, one grey line, then the
-    round buttons, with Save and likes among them. Draw first.
+    round buttons, with Save and likes among them.
   - (5) Activity as WhatsApp's chat list, the time at each row's right.
-    Claude agrees; draw first.
-  - (6) Right now plain, the next big win (the user). Draw first.
+    Claude agrees.
+  - (6) Right now plain, the next big win (the user).
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
