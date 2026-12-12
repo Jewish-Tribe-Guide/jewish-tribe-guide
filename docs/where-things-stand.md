@@ -1173,7 +1173,10 @@ old number can still be looked up. When an item is done, move it to
   slate. Dark is a black page, `#1c1c1e` cards, white words. Light is
   black words and `#f2f2f7` washes. The admin keeps slate, and so does
   Google's dark map. `src/test/neutralGreys.test.ts` fails on a grey
-  with blue in it.
+  with blue in it. The same day (the user: "Yes, both"): every search
+  glass is grey, and the phone's current tab is ink on a grey pill with
+  a bold word (it was a blue pill), as WhatsApp's are. The admin's tab
+  bar keeps its blue.
   Follow-ups Dec 12, BUILT: the computer home's map band fades to the
   dark page; the map is remade when the device switches mode
   (`useMapColorScheme`); Tell us's Photo, Send and dividers go dark; a

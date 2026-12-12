@@ -355,15 +355,13 @@ html {
   :root:has([data-public-site]) [class~='bg-slate-900/60'] { background-color: rgb(0 0 0 / 0.75); }
   /* A photo's shade keeps its dark slate (the span holds no words). */
   :root:has([data-public-site]) [class*='from-slate-900/'] { --color-slate-900: #1c1c1e; }
-  /* The current tab, and the map's All chip when on: the dark blue of
-     the computer's own selected states, not a see-through wash. */
-  :root:has([data-public-site]) [data-current-tab],
+  /* The map's All chip when on: the dark blue of the computer's own
+     selected states, not a see-through wash. (The current tab is a grey
+     pill now, which the greys above already darken; Dec 12.) */
   :root:has([data-public-site]) [data-all-chip][aria-pressed='true'] {
     background: #1e3a8a;
     border-color: #1e3a8a;
   }
-  /* The current tab's words, light on its navy (the brand blue was 4.1:1) */
-  :root:has([data-public-site]) [data-current-tab] { color: #dbeafe; }
   /* A community's logo can't be assumed to read on dark, so it sits on a
      small white tile (an admin could upload a dark version later). */
   :root:has([data-public-site]) [data-community-logo] {
