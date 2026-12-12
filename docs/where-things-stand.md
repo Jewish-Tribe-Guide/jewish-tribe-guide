@@ -548,6 +548,12 @@ old number can still be looked up. When an item is done, move it to
     no-address page's links are tiles now) and A4/B6 (Save moved off
     the top into the tiles). The rows and Right now are still open: the
     user wants them changed but hasn't settled how.
+    DRAWN Dec 12, waiting on the user (`food-top.html`): a food place's
+    top as a grey line (meat/dairy/parve · hechsher · area), a status
+    line with the short distance ("Open · 0.5 mi", always, as the rows
+    say it; drops the half-mile cut-off and "from central Philadelphia"),
+    then its own words, the kind of place only when it has none. And
+    the sheet opening higher, so the tiles show whole on a phone.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
