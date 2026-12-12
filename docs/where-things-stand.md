@@ -548,12 +548,20 @@ old number can still be looked up. When an item is done, move it to
     no-address page's links are tiles now) and A4/B6 (Save moved off
     the top into the tiles). The rows and Right now are still open: the
     user wants them changed but hasn't settled how.
-    DRAWN Dec 12, waiting on the user (`food-top.html`): a food place's
-    top as a grey line (meat/dairy/parve · hechsher · area), a status
-    line with the short distance ("Open · 0.5 mi", always, as the rows
-    say it; drops the half-mile cut-off and "from central Philadelphia"),
-    then its own words, the kind of place only when it has none. And
-    the sheet opening higher, so the tiles show whole on a phone.
+    BUILT Dec 12 (`food-top.html`; the user: "yeah gray line. you can
+    just do it"): a food place's top is a grey line, "Dairy · IKC ·
+    Rittenhouse · 0.5 mi" (meat/dairy/parve · hechsher · area ·
+    distance), then the status alone, then its own words, or the kind
+    of place ("Restaurant · Catering") only when it has none. Every
+    listing's distance is the row's short "0.5 mi", always. Changes to
+    earlier decisions: the half-mile cut-off (Sep 30), "N mi from central
+    Philadelphia" and "N mi away" are gone, and Oct 15's "Opens Fri 4 PM
+    · Parve · IKC" on one line is replaced. The sheet opens to the
+    buttons plus a peek of the next box (`MobileSheet`'s `openTo`).
+    Kept, agreed: "Opens Sun 8 AM" rather than "Closed"; the certificate
+    stays a Certification line lower down (the hechsher name is kept by
+    the kosher watch, not Google). "More … near here" still says "0.3 mi
+    away": it is measured from that place, not from you.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.

@@ -6,7 +6,7 @@ import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
 import { itemDateFor, itemDateText } from '@/lib/itemMarks'
-import { isStale } from '@/lib/listingView'
+import { isStale, LISTING_BUTTONS } from '@/lib/listingView'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
@@ -688,7 +688,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
           Always mounted on mobile rather than `expanded &&`, so the sheet
           stays on screen long enough to animate closed. */}
       {isMobile && !inColumn && (
-        <MobileSheet isOpen={expanded} onClose={close} title={item.name} draggable titleHidden surface>
+        <MobileSheet isOpen={expanded} onClose={close} title={item.name} draggable titleHidden surface openTo={LISTING_BUTTONS}>
           {/* Its own boundary (the user's note 10, Oct 10): loading it the
               first time hid the whole page for a moment, and the page took
               coming back for a return to it and cleared the search, so a

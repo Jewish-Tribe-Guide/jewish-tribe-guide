@@ -64,28 +64,42 @@ describe('ListingView — who and whether', () => {
   it('says what kind of place, where, and how far, then the deciding facts in the row’s words', () => {
     view({ place: 'Bustleton' })
     expect(screen.getByRole('heading', { name: 'Judah Mediterranean Grille' })).toBeInTheDocument()
-    expect(screen.getByText(/Restaurant · Bustleton/)).toHaveTextContent('Restaurant · Bustleton · 11.2 mi from central')
+    // The distance the way a row says it, never "from central
+    // Philadelphia" (the user, Dec 12).
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi$/)
     expect(screen.getByTestId('listing-facts')).toHaveTextContent('Meat · Keystone-K')
     // Said once, under the name; the address row is just the address (Oct 6).
-    expect(screen.getAllByText(/mi from central/)).toHaveLength(1)
+    expect(screen.getAllByText(/11\.2 mi/)).toHaveLength(1)
+    expect(screen.queryByText(/from central/)).toBeNull()
   })
 
-  // The user, Oct 15: on Food, "Opens Fri 4 PM · Parve · IKC" is one line,
-  // and the short description sits under it, beside the picture.
-  it('on Food, the hechsher shares the hours’ line and the description goes under it; elsewhere each keeps its own line', () => {
+  // Dec 12 (board food-top, the user: "yeah gray line. you can just do
+  // it"): on Food the grey line is what doesn't change, the hechsher
+  // beside the kind, then the area and the distance; the next line says
+  // only whether it's open; then its own words, or what kind of place it
+  // is when it has none. Replaces Oct 15's "Opens Fri 4 PM · Parve · IKC".
+  it('on Food, the hechsher is on the grey line, the status alone, then its own words or else its kind; elsewhere each keeps its own line', () => {
     const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '11:00', close: '15:00' }]))
     const tagline: CategoryField = { key: 'tagline', label: 'Short description', type: 'text', renderAs: 'row', showInHeader: true, headerMaxLength: 60 }
     const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', renderAs: 'badge', showCountInHeader: true, countLabel: 'main dish' }
     const item = { ...judah, hours: everyDay, tagline: 'Vegan Dine In' }
-    view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] }) })
+    const withDishes = makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] })
+    view({ item, category: withDishes, place: 'Bustleton' })
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Keystone-K · Bustleton · 11\.2 mi$/)
     const status = screen.getByTestId('listing-status')
-    expect(status).toHaveTextContent(/ · Meat · Keystone-K$/)
-    expect(within(status).getByTestId('listing-facts')).toHaveTextContent(/^Meat · Keystone-K$/)
-    expect(screen.getAllByTestId('listing-facts')).toHaveLength(1)
-    // Under the line, the top's last.
+    expect(status).not.toHaveTextContent(/Keystone-K|Meat/)
+    // Its own words are the top's last line; no kind beside them.
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
     const said = screen.getByTestId('listing-tagline')
     expect(said).toHaveTextContent('Vegan Dine In')
     expect(status.nextElementSibling).toBe(said)
+
+    // No words of its own: what kind of place it is takes their line.
+    cleanup()
+    view({ item: { ...item, tagline: '' }, category: withDishes, place: 'Bustleton' })
+    const kind = screen.getByTestId('listing-facts')
+    expect(kind).toHaveTextContent(/^Meat$/)
+    expect(screen.getByTestId('listing-status').nextElementSibling).toBe(kind)
 
     // A grocery: its facts on their own line, the description under them.
     cleanup()

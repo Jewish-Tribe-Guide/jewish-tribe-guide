@@ -1,9 +1,9 @@
-import { fieldIsVisible, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from './categories'
+import { fieldIsVisible, hechsherFieldOf, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { ui } from './uiConfig'
 import { dayRangesText, placeClock, fmt12, getOpenStatus, hasAnyHours, isStructuredHours, DAY_KEYS, dayLabel, type DayKey, type DayHours } from './hours'
 
 const short = (k: DayKey) => dayLabel(k).slice(0, 3)
-import { haversineMiles, milesText, roundMiles } from './geo'
+import { haversineMiles, milesText } from './geo'
 import { rowBadgeFields, saysTheSame } from './listingRow'
 import { isMinyanim } from './davening'
 import { parseWalkLists } from './walkList'
@@ -90,14 +90,26 @@ export function listingFacts(item: DirectoryResource, category: CategoryConfig):
   })
 }
 
-/** How far, for the kind line: from the visitor when they've set a location,
- *  otherwise from the community's centre, which the list says it measures
- *  from. Nothing for a place in the centre itself: "0.2 mi from central
- *  Philadelphia" is just noise. */
-export function listingDistance(item: DirectoryResource, region: string): string | null {
-  if (item.milesFromAddress != null) return `${milesText(item.milesFromAddress)} away`
-  if (item.milesFromCenter != null && item.milesFromCenter >= 0.5) return `${roundMiles(item.milesFromCenter)} mi from central ${region}`
-  return null
+/** How far, for the top's grey line, said the way a row says it: "0.3 mi",
+ *  always (the user, Dec 12: "either have distance or not"). From the
+ *  visitor when they've set a location, otherwise from the community's
+ *  centre, which the list's heading names; never "from central
+ *  Philadelphia" on the listing itself. */
+export function listingDistance(item: DirectoryResource): string | null {
+  const miles = item.milesFromAddress ?? item.milesFromCenter
+  return miles != null ? milesText(miles) : null
+}
+
+/** What on an opened listing has to show when its sheet opens: the buttons
+ *  (Dec 12), or a group's Join row. */
+export const LISTING_BUTTONS = '[data-testid="listing-actions"],[data-testid="listing-join-row"]'
+
+/** A food place's hechsher, for the top's grey line beside meat, dairy or
+ *  parve (Dec 12, board food-top): the two facts that say whether you can
+ *  eat there, together. */
+export function hechsherFacts(item: DirectoryResource, category: CategoryConfig): string[] {
+  const f = hechsherFieldOf(category)
+  return f ? optionLabels(f, item[f.key]) : []
 }
 
 // ── The main thing ───────────────────────────────────────────────────────────

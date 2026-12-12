@@ -29,6 +29,7 @@ import {
   itemsField,
   listingActions,
   listingDistance,
+  hechsherFacts,
   listingFacts,
   listingKind,
   leadBox,
@@ -234,8 +235,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const photo = typeof item[PHOTO_FIELD_KEY] === 'string' && (item[PHOTO_FIELD_KEY] as string).trim() ? (item[PHOTO_FIELD_KEY] as string) : undefined
 
   // ── 1 · Who and whether ────────────────────────────────────────────────
-  const distance = listingDistance(item, community.region)
-  const kindLine = [listingKind(item, category), category.hasAddress === false ? null : place].filter(Boolean).join(' · ')
+  const distance = listingDistance(item)
   const facts = listingFacts(item, category)
   const note = listingRowNote(item, category, now, { shulNote: shul?.note })
   const caveat = note?.kind === 'exception' && note.tone === 'caution' ? note : null
@@ -249,7 +249,13 @@ export default function ListingView({ item, category, color, place = null, upvot
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
-  const factsWithStatus = isFood && status.length > 0 && facts.length > 0
+  // Food's top (Dec 12, board food-top): the grey line is what doesn't
+  // change, "Dairy · IKC · Rittenhouse · 0.5 mi"; the next says only
+  // whether it's open; then its own words, or, when it has none, what kind
+  // of place it is ("Restaurant · Catering").
+  const hechsher = isFood ? hechsherFacts(item, category) : []
+  const kindLine = [listingKind(item, category), ...hechsher, category.hasAddress === false ? null : place].filter(Boolean).join(' · ')
+  const shownFacts = isFood ? (tagline ? [] : facts.filter((f) => !hechsher.includes(f))) : facts
   // The admin's short description, the top's last line.
   const taglineText = tagline && (
     <p className="mt-1.5 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-tagline">
@@ -283,7 +289,7 @@ export default function ListingView({ item, category, color, place = null, upvot
         <bdi>{item.name}</bdi>
       </Title>
       {(kindLine || distance) && (
-        <p className="mt-1 text-[0.9375rem] leading-snug text-muted">
+        <p className="mt-1 text-[0.9375rem] leading-snug text-muted" data-testid="listing-kind">
           {kindLine}
           {distance && (
             <>
@@ -302,19 +308,11 @@ export default function ListingView({ item, category, color, place = null, upvot
               <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
             </span>
           ))}
-          {/* Food: the hechsher on the hours' line, "Opens Fri 4 PM ·
-              Parve · IKC" (the user, Oct 15), a line saved. */}
-          {factsWithStatus && (
-            <>
-              <span className="text-slate-500"> · </span>
-              <span className="font-semibold text-slate-900" data-testid="listing-facts">{facts.join(' · ')}</span>
-            </>
-          )}
         </p>
       )}
-      {facts.length > 0 && !factsWithStatus && (
+      {shownFacts.length > 0 && !isFood && (
         <p className="mt-1 text-[0.9375rem] font-semibold text-slate-900" data-testid="listing-facts">
-          {facts.join(' · ')}
+          {shownFacts.join(' · ')}
         </p>
       )}
       {/* The warning alone, on one line: it decides the visit. What
@@ -325,6 +323,11 @@ export default function ListingView({ item, category, color, place = null, upvot
         </p>
       )}
       {taglineText}
+      {isFood && shownFacts.length > 0 && (
+        <p className="mt-1.5 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
+          {shownFacts.join(' · ')}
+        </p>
+      )}
       {upvote && <div className="mt-3 flex justify-center">{upvote}</div>}
     </div>
   )

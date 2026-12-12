@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { lazy, Suspense, useState } from 'react'
-import MobileSheet from './MobileSheet'
+import MobileSheet, { OPEN_TO_PEEK_PX } from './MobileSheet'
 import { styleValue } from '@/test/styleValue'
 
 afterEach(cleanup)
@@ -420,6 +420,34 @@ describe('MobileSheet', () => {
 
       fireEvent.pointerUp(content, { clientY: 300 })
       expect(sheet.style.height).toBe(`${FULL_PX}px`)
+    })
+
+    // Dec 12 (the user agreed): an opened listing has its name, its facts,
+    // its own words and then the buttons, so at half the buttons were cut
+    // off. `openTo` opens it as high as that element's bottom, plus a peek
+    // of what comes next; never shorter than half, never past full.
+    it('an openTo sheet opens tall enough to show its element and a peek of the next', () => {
+      const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const bottom = this.dataset.testid === 'listing-actions' ? 400 : 0
+        return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+      })
+      render(
+        <MobileSheet isOpen onClose={vi.fn()} title="Sweet Box" draggable openTo='[data-testid="listing-actions"]'>
+          <div data-testid="listing-actions">buttons</div>
+        </MobileSheet>,
+      )
+      const sheet = document.body.querySelector('[role="dialog"]') as HTMLElement
+      expect(sheet.style.height).toBe(`${400 + OPEN_TO_PEEK_PX}px`)
+      cleanup()
+      // Short content: still half.
+      rect.mockImplementation(() => ({ top: 0, bottom: 50, left: 0, right: 0, width: 0, height: 50, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect)
+      render(
+        <MobileSheet isOpen onClose={vi.fn()} title="Sweet Box" draggable openTo='[data-testid="listing-actions"]'>
+          <div data-testid="listing-actions">buttons</div>
+        </MobileSheet>,
+      )
+      expect((document.body.querySelector('[role="dialog"]') as HTMLElement).style.height).toBe(`${HALF_PX}px`)
+      rect.mockRestore()
     })
 
     // Dec 7: a `fit` sheet whose content is taller than the screen opens

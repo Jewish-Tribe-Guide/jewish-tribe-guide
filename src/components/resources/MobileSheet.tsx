@@ -48,6 +48,12 @@ type Props = {
    *  screen's edge, and full left a third of the screen empty under it.
    *  Dragged to full, it stays full. */
   fit?: boolean
+  /** With `draggable`: a selector for what must show when it opens (an
+   *  opened listing's buttons, Dec 12, board food-top part 3). It opens
+   *  tall enough for that and a peek of what follows (`OPEN_TO_PEEK_PX`),
+   *  never shorter than half, never past full. At half, a phone shorter
+   *  than ~850px cut the buttons off under the screen's edge. */
+  openTo?: string
   /** A button at the end of the header line, across from the title (the
    *  Filters sheet's Clear all). */
   action?: ReactNode
@@ -148,6 +154,9 @@ const VELOCITY_WINDOW_MS = 80
 // Floor so a fast drag never collapses the sheet to (or past) zero height
 // before onPointerUp gets a chance to resolve the gesture into a dismiss.
 const MIN_DRAG_PX = 80
+// `openTo`: how much of what follows the element shows, so the sheet reads
+// as having more below (the first box's heading).
+export const OPEN_TO_PEEK_PX = 72
 // The one height-transition duration this file uses, for every height
 // change that isn't a raw finger drag: opening, snapping between half/full
 // on release, AND closing (height 0) — a single constant rather than a
@@ -177,7 +186,7 @@ const MOMENTUM_MIN_VELOCITY = 0.02
  *  instead of resizing/dismissing the sheet the way the map's list already
  *  does — see onContentPointerDown's own doc for why the fix is the same
  *  hand-driven-scroll takeover MobileNearbySheet uses, not a smaller one. */
-export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, action, lead }: Props) {
+export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, openTo, action, lead }: Props) {
   const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'closed')
   useBodyScrollLock(phase !== 'closed')
 
@@ -305,14 +314,39 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     return () => observer.disconnect()
   }, [fitOn])
 
+  // `openTo`: the bottom of that element, in the sheet, measured the same
+  // way and again as the content changes (a listing loads after it opens).
+  const [openToPx, setOpenToPx] = useState<number | null>(null)
+  const openToOn = !!openTo && draggable && phase === 'open'
+  useLayoutEffect(() => {
+    if (!openToOn) return
+    const panel = panelRef.current
+    const content = contentRef.current
+    const inner = fitRef.current
+    if (!panel || !content || !inner) return
+    const measure = () => {
+      const el = content.querySelector(openTo!)
+      if (!el) return setOpenToPx(null)
+      const bottom = el.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + content.scrollTop
+      setOpenToPx(Math.ceil(bottom + OPEN_TO_PEEK_PX))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(inner)
+    return () => observer.disconnect()
+  }, [openToOn, openTo])
+
   const halfPx = Math.round(viewportH * HALF_FRACTION)
   // max: on a short viewport, viewportH - TOP_INSET_PX could fall below
   // half — a fixed viewport-independent inset has no such floor built in
   // the way a fraction naturally would. Same guard MobileNearbySheet's own
   // full-height calc has (there against its own peek).
   const fullPx = Math.max(halfPx, viewportH - TOP_INSET_PX)
-  // `fit` puts its content's height where half would be, if that's taller.
-  const heights = { half: fit && fitPx !== null ? Math.min(Math.max(fitPx, halfPx), fullPx) : halfPx, full: fullPx }
+  // `fit` puts its content's height where half would be, if that's taller;
+  // `openTo` the height that shows its element.
+  const wants = fit ? fitPx : openTo ? openToPx : null
+  const heights = { half: wants !== null ? Math.min(Math.max(wants, halfPx), fullPx) : halfPx, full: fullPx }
   // Closing shrinks height to 0 rather than switching to some other
   // mechanism (a transform-based slide, say) — see close()'s own doc for
   // why: whatever height a drag-to-dismiss was ALREADY mid-shrinking
@@ -707,7 +741,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
             // listing's "Suggest an edit") would otherwise sit under it.
             className={`overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${draggable ? 'touch-none' : ''}`}
           >
-            {fit ? <div ref={fitRef}>{children}</div> : children}
+            {fit || openTo ? <div ref={fitRef}>{children}</div> : children}
           </div>
         </div>
       </div>

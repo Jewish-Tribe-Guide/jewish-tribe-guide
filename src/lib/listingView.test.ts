@@ -131,17 +131,22 @@ describe('what kind of place, and the facts that decide it', () => {
 })
 
 describe('listingDistance', () => {
+  // The way a row says it, always (the user, Dec 12: "either have distance
+  // or not… never say from central philadelphia").
   it('from the visitor when a location is set', () => {
-    expect(listingDistance(makeListing({ milesFromAddress: 3.46 }), 'Philadelphia')).toBe('3.5 mi away')
+    expect(listingDistance(makeListing({ milesFromAddress: 3.46, milesFromCenter: 9 }))).toBe('3.5 mi')
   })
-  it('in feet from somewhere on the same block, not "0 mi away"', () => {
-    expect(listingDistance(makeListing({ milesFromAddress: 0.04 }), 'Philadelphia')).toBe('200 ft away')
+  it('in feet from somewhere on the same block, not "0 mi"', () => {
+    expect(listingDistance(makeListing({ milesFromAddress: 0.04 }))).toBe('200 ft')
   })
-  it('from the centre otherwise, saying so', () => {
-    expect(listingDistance(makeListing({ milesFromCenter: 11.24 }), 'Philadelphia')).toBe('11.2 mi from central Philadelphia')
+  it('from the centre otherwise, without saying "from central"', () => {
+    expect(listingDistance(makeListing({ milesFromCenter: 11.24 }))).toBe('11.2 mi')
   })
-  it('nothing for a place in the centre itself', () => {
-    expect(listingDistance(makeListing({ milesFromCenter: 0.2 }), 'Philadelphia')).toBeNull()
+  it('for a place near the centre too: no half-mile cut-off', () => {
+    expect(listingDistance(makeListing({ milesFromCenter: 0.3 }))).toBe('0.3 mi')
+  })
+  it('nothing when there is nothing to measure', () => {
+    expect(listingDistance(makeListing())).toBeNull()
   })
 })
 
