@@ -1167,6 +1167,17 @@ old number can still be looked up. When an item is done, move it to
   `e2e/dark-mode.spec.ts`: axe colour contrast on home on a weekday,
   Friday and Shabbos, a category and a listing, and that the admin stays
   light. Not checked: the map (Google refuses the key on localhost).
+  Follow-ups Dec 12, BUILT: the computer home's map band fades to the
+  dark page; the map is remade when the device switches mode
+  (`useMapColorScheme`); Tell us's Photo, Send and dividers go dark; a
+  map-list row's icon is its pin's colour lightened in dark
+  (`categoryInk`, `--cat-ink`), and its kind and distance are plain
+  grey in both modes (the user: coloured words were "tacky"); the
+  computer's footer is a shade off the page in light too
+  (`--color-footer`). Open: the "What isn't kosher" box's yellow border
+  is light mode's in dark (`border-amber-300` isn't swapped), and the
+  map's chip-row arrow cuts the chip under it with a hard edge in both
+  modes. Not built until the user OKs.
 - **The admin on a computer gets a white background** (the user, Dec 12:
   "admin desktop doesn't have the white background. I assume we want
   that but we can see after on the ways we'd want to upgrade admin").
