@@ -69,9 +69,10 @@ export default function MapCard({ href, photo, categoryNames, onOpen }: Props) {
               fill
               sizes="100vw"
               className="object-cover"
+              data-map-photo
               {...photoProps(photo.url)}
             />
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(248,250,252,0.97)_0%,rgba(248,250,252,0.9)_36%,rgba(248,250,252,0.25)_56%,rgba(248,250,252,0)_66%)]" />
+            <div data-map-fade className="absolute inset-0 bg-[linear-gradient(90deg,rgba(248,250,252,0.97)_0%,rgba(248,250,252,0.9)_36%,rgba(248,250,252,0.25)_56%,rgba(248,250,252,0)_66%)]" />
           </>
           )
         ) : (

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { categoryWithListings, defaultCommunity, ready } from './helpers'
+import { categoryWithListings, defaultCommunity, needs, ready } from './helpers'
 import { onDay, type DAYS } from './fixedDays'
 import { listingSlug } from '../src/lib/listingSlug'
 
@@ -30,6 +30,11 @@ function luminance(rgb: string) {
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
   })
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+
+function ratio(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
 }
 
 async function contrast(page: Page) {
@@ -66,6 +71,25 @@ test.describe('dark mode', () => {
     await expect(page.getByRole('heading', { name: item.name }).first()).toBeVisible()
     await expectDark(page)
     await contrast(page)
+  })
+
+  // axe doesn't judge words over a picture or a gradient (it calls them
+  // "incomplete", not a failure), so the map band's words over its fade
+  // passed above while they were light on near-white (Dec 12). Read the
+  // fade's first colour, which sits under the words, and measure it.
+  test('the computer home map band reads in dark mode', { tag: '@desktop' }, async ({ page }) => {
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}`)
+    await ready(page)
+    const card = page.getByTestId('home-map-card')
+    await card.scrollIntoViewIfNeeded()
+    const fade = card.locator('[data-map-fade]')
+    needs(await fade.count() ? fade : null, 'the community has a map card photo')
+    const ground = await fade.evaluate((el) => getComputedStyle(el).backgroundImage.match(/rgba?\([^)]*\)/)![0])
+    for (const words of [card.locator('h2'), card.locator('h2 + p')]) {
+      const ink = await words.evaluate((el) => getComputedStyle(el).color)
+      expect(ratio(ink, ground), `${ink} on ${ground}`).toBeGreaterThan(4.5)
+    }
   })
 
   test('the admin stays light', async ({ page }) => {

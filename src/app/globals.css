@@ -342,6 +342,18 @@ html {
     filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff)
       drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
   }
+
+  /* The computer home's map band (MapCard): its picture fades into the
+     page under the words, so the fade is the dark page here, and the
+     picture is dimmed a little so a light street map doesn't glare
+     beside it (Dec 12; the board didn't draw this band). */
+  :root:has([data-public-site]) [data-map-fade] {
+    background-image: linear-gradient(90deg, rgb(11 17 27 / 0.97) 0%, rgb(11 17 27 / 0.9) 36%,
+      rgb(11 17 27 / 0.35) 56%, rgb(11 17 27 / 0) 66%);
+  }
+  :root:has([data-public-site]) [data-map-photo] {
+    filter: brightness(0.6) saturate(0.85);
+  }
 }
 
 
