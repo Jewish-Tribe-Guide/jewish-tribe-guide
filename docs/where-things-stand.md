@@ -508,6 +508,12 @@ old number can still be looked up. When an item is done, move it to
   (`src/test/lessBlue.test.ts`). (8) Previews and local dev start on
   List; choosing Cards is remembered; live still has Cards. The 3rd
   item of the four above (the screenshot) is answered by (1)-(3).
+  Then the user asked whether (2, 3, 7) were right, not just done. Claude
+  wasn't sure: WhatsApp keeps one accent on what you press. DRAWN Dec 12
+  (`docs/boards/accent-blue.html`): A, blue as it was; B, grey (built,
+  on the branch); C, Apple's softer blue on what you press, filled only
+  for a sheet's main action. Claude picks C; open with it is which blue
+  per community. Waiting on the user's pick.
   Open, Claude's view given, nothing drawn:
   - (4) A listing's top (seen on Sweet Box Bakery) is messy: the facts
     come in an odd order over three lines (Dairy · Rittenhouse · 0.5 mi
