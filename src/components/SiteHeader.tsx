@@ -178,6 +178,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
               <span
                 className="block relative h-9 w-9 shrink-0 overflow-hidden rounded-xl desktop:h-11 desktop:w-11"
                 aria-hidden="true"
+                data-community-logo
               >
                 <LogoImage src={settings.logoUrl} />
               </span>
@@ -430,7 +431,7 @@ function PhoneLogo({ src, community, draft }: { src: string; community: string; 
   const [failed, setFailed] = useState(false)
   if (draft || failed) {
     return (
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]" aria-hidden="true">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]" aria-hidden="true" data-community-logo>
         <span className="relative block h-8 w-8 overflow-hidden rounded-md">
           <LogoImage src={src} />
         </span>
@@ -444,6 +445,7 @@ function PhoneLogo({ src, community, draft }: { src: string; community: string; 
       alt=""
       aria-hidden="true"
       data-testid="header-logo"
+      data-community-logo
       className="block h-11 w-auto max-w-14 shrink-0 object-contain"
       onError={() => setFailed(true)}
     />

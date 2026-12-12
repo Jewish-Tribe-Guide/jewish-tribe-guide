@@ -188,6 +188,162 @@ html {
   }
 }
 
+/* Dark mode, the public site only (board dark-mode, the user, Dec 12:
+   "Yes, public site only"). It follows the phone's or computer's own
+   setting; there is no switch on the site. The admin stays light: it
+   carries data-admin-site, not data-public-site.
+
+   It swaps the colour variables, not the classes: about 3,300 places
+   name white, the greys and ink, and they all read these. The page goes
+   near-black, a card (bg-white) one step lighter, words light. The
+   light tints (50-200) become see-through washes of their colour, and
+   the dark words of each colour (700s) light ones. */
+@media (prefers-color-scheme: dark) {
+  :root:has([data-public-site]) {
+    color-scheme: dark;
+    --color-white: #131b28;
+    --color-surface: #0b111b;
+    --color-ink: #e8eef6;
+    --color-muted: #94a3b8;
+    --color-slate-50: #18212f;
+    --color-slate-100: #1d2736;
+    --color-slate-200: #2a3546;
+    --color-slate-300: #3b475a;
+    /* 4.5:1 on a card for small words (axe, Dec 12) */
+    --color-slate-400: #808ea3;
+    --color-slate-500: #94a3b8;
+    --color-slate-600: #b1bdcc;
+    --color-slate-700: #cbd5e1;
+    --color-slate-800: #e2e8f0;
+    --color-slate-900: #f1f5f9;
+    --color-slate-950: #f8fafc;
+    --color-amber-50: #f59e0b26;
+    --color-amber-100: #f59e0b33;
+    --color-amber-200: #f59e0b4d;
+    --color-red-50: #ef444426;
+    --color-red-100: #ef444433;
+    --color-red-200: #ef44444d;
+    --color-rose-50: #f43f5e26;
+    --color-rose-100: #f43f5e33;
+    --color-rose-200: #f43f5e4d;
+    --color-emerald-50: #10b98126;
+    --color-emerald-100: #10b98133;
+    --color-emerald-200: #10b9814d;
+    --color-green-50: #22c55e26;
+    --color-green-100: #22c55e33;
+    --color-green-200: #22c55e4d;
+    --color-blue-50: #3b82f626;
+    --color-blue-100: #3b82f633;
+    --color-blue-200: #3b82f64d;
+    --color-sky-50: #0ea5e926;
+    --color-sky-100: #0ea5e933;
+    --color-sky-200: #0ea5e94d;
+    --color-orange-50: #f9731626;
+    --color-orange-100: #f9731633;
+    --color-orange-200: #f973164d;
+    --color-amber-700: #fbbf24;
+    --color-amber-800: #fcd34d;
+    --color-red-700: #f87171;
+    --color-emerald-700: #34d399;
+    --color-green-700: #4ade80;
+    --color-gold-dark: #d8b56d;
+    /* "Still right?" and the other check-before-you-rely words: a lighter
+       orange, so it reads on near-black (the board's listing). */
+    --color-caution: #fdba74;
+  }
+  /* The community's blue, lighter, for words and links. --brand is the
+     community's own colour, set beside --color-primary in the layout.
+     !important because that one is set inline. */
+  /* :root too, for sheets and dialogs portalled outside the layout. */
+  :root:has([data-public-site]),
+  [data-public-site] {
+    --color-primary: color-mix(in oklab, var(--brand, #1d4ed8) 55%, #fff) !important;
+    /* "darker" is the stronger one: lighter here */
+    --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 40%, #fff);
+    /* a monogram tile's letters mix toward white, not black */
+    --tile-ink-mix: #fff;
+  }
+  /* What is dark in light mode too keeps exactly its light-mode colours:
+     Right now (data-own-colours), the Cards/List switch, toasts and
+     tooltips, and a button in the community's colour, whose white words
+     stay white on its own blue. Exact classes (~=), so a light wash like
+     bg-primary/10 isn't caught. */
+  :root:has([data-public-site]) :is(
+    [data-own-colours],
+    [class~='bg-primary'],
+    [class~='bg-slate-700'],
+    /* not the computer's photo hero, whose search box goes dark (board) */
+    [class~='bg-slate-800']:not(:has(input)),
+    [class~='bg-slate-800/90'],
+    [class~='bg-slate-900'],
+    [class~='bg-slate-900/85']
+  ) {
+    --color-white: #fff;
+    --color-ink: #13243a;
+    --color-muted: #64748b;
+    --color-slate-50: #f8fafc;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #90a1b9;
+    --color-slate-500: #62748e;
+    --color-slate-600: #45556c;
+    --color-slate-700: #314158;
+    --color-slate-800: #1d293d;
+    --color-slate-900: #0f172b;
+    --color-primary: var(--brand, #1d4ed8) !important;
+    --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 82%, #000);
+  }
+  /* Right now's label sits on the page, not on its dark card. */
+  :root:has([data-public-site]) [data-own-colours] [data-page-colours] {
+    --color-slate-500: #94a3b8;
+  }
+  /* White words stay white: they sit on photos, scrims and the
+     community's colour, never on the page. (--color-white is the card
+     colour now, so text-white would otherwise go dark.) */
+  :root:has([data-public-site]) [class~='text-white'],
+  :root:has([data-public-site]) [class~='hover:text-white']:hover {
+    color: #fff;
+  }
+  :root:has([data-public-site]) [class~='text-white/75'] { color: rgb(255 255 255 / 0.75); }
+  :root:has([data-public-site]) [class~='text-white/80'],
+  :root:has([data-public-site]) [class~='hover:text-white/80']:hover { color: rgb(255 255 255 / 0.8); }
+  :root:has([data-public-site]) [class~='text-white/85'] { color: rgb(255 255 255 / 0.85); }
+  :root:has([data-public-site]) [class~='text-white/90'] { color: rgb(255 255 255 / 0.9); }
+  :root:has([data-public-site]) [class~='border-white/40'] { border-color: rgb(255 255 255 / 0.4); }
+  /* A dim behind a sheet or dialog stays a dim: the slate scale turns
+     light here, so bg-slate-900/40 would wash the page out instead. */
+  :root:has([data-public-site]) [class~='bg-slate-900/40'] { background-color: rgb(15 23 42 / 0.6); }
+  :root:has([data-public-site]) [class~='bg-slate-900/60'] { background-color: rgb(15 23 42 / 0.75); }
+  /* A photo's shade keeps its dark slate (the span holds no words). */
+  :root:has([data-public-site]) [class*='from-slate-900/'] { --color-slate-900: #0f172a; }
+  /* The current tab, and the map's All chip when on: the dark blue of
+     the computer's own selected states, not a see-through wash. */
+  :root:has([data-public-site]) [data-current-tab],
+  :root:has([data-public-site]) [data-all-chip][aria-pressed='true'] {
+    background: #1e3a8a;
+    border-color: #1e3a8a;
+  }
+  /* The current tab's words, light on its navy (the brand blue was 4.1:1) */
+  :root:has([data-public-site]) [data-current-tab] { color: #dbeafe; }
+  /* A community's logo can't be assumed to read on dark, so it sits on a
+     small white tile (an admin could upload a dark version later). */
+  :root:has([data-public-site]) [data-community-logo] {
+    background: #fff;
+  }
+  :root:has([data-public-site]) img[data-community-logo] {
+    border-radius: 12px;
+    padding: 3px;
+  }
+  /* The map's pins: Food's teal sits close to the dark map's blue-teal, so
+     every pin gets the same white edge and a soft shadow. One rule for any
+     colour an admin picks. */
+  :root:has([data-public-site]) gmp-advanced-marker [data-map-pin] {
+    filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff)
+      drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  }
+}
+
 
 /* A phone's tab bar floats (board phone-layout, take 1; the user, Dec 11):
    62px tall (72 until the user, Dec 11: "match it to whatsapp"), 26px over the bottom of an iPhone with a home bar (its 34px

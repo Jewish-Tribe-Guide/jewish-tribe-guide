@@ -231,6 +231,7 @@ export default function CategoryFilter({
       <button
         onClick={onAll}
         aria-pressed={allOn}
+        data-all-chip
         className={`shrink-0 rounded-full border ${CHIP_SIZE} font-medium transition-colors cursor-pointer ${
           allOn
             ? 'border-transparent bg-slate-700 text-white'

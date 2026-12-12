@@ -82,10 +82,10 @@ export function placeholderDayScript(timezone: string): string {
 function Placeholder({ timezone, wide }: { timezone: string; wide: boolean }) {
   const hydrated = useHydrated()
   return (
-    <div aria-hidden="true" data-testid="right-now-placeholder" data-wide={wide || undefined}>
+    <div aria-hidden="true" data-testid="right-now-placeholder" data-own-colours data-wide={wide || undefined}>
       {/* The label's room too: without it the tiles moved 27px once the
           answer came (CI on PR 472, a weekday). */}
-      {!wide && <p className={HOME_LABEL}>Right now</p>}
+      {!wide && <p className={HOME_LABEL} data-page-colours>Right now</p>}
       <div
         // The script adds data-day before React hydrates it.
         suppressHydrationWarning
@@ -189,8 +189,8 @@ export default function RightNow(props: Props) {
   // No label on the computer home (the user, Nov 15: "let's actually take
   // off the right now label"); a screen reader still hears it.
   return (
-    <section data-testid="right-now" data-moment={moment.kind} data-wide={wide || undefined} aria-labelledby="right-now-title">
-      <h2 id="right-now-title" className={wide ? 'sr-only' : HOME_LABEL}>
+    <section data-testid="right-now" data-own-colours data-moment={moment.kind} data-wide={wide || undefined} aria-labelledby="right-now-title">
+      <h2 id="right-now-title" className={wide ? 'sr-only' : HOME_LABEL} data-page-colours>
         Right now
         {day && <span className="font-semibold normal-case tracking-normal"> · {day}</span>}
       </h2>

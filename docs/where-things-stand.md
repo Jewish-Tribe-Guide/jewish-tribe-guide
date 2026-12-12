@@ -1142,27 +1142,35 @@ old number can still be looked up. When an item is done, move it to
   at once, "Taken back · Undo" at the sheet's foot, and the part says
   Taken back in slate. `POST /api/updates/take-back` (by the ids the
   phone kept): a suggestion goes `withdrawn`, a post `taken_back`, kept
-  as records (migration 138 widens both status checks; NOT yet run on
-  dev or live, and must be before this deploys). An admin who decided
+  as records (migration 138 widens both status checks; run by the user
+  on dev and live, Dec 12). An admin who decided
   first wins: "Already looked at". Both leave To do on their own (it
   reads only pending and left). A post taken back mid-read has what the
   read filed withdrawn, no emails. Admins emailed about it get a short
   "Taken back" email 8s later, unless Undo came first; a post never
   emailed sends none.
-- **Dark mode, for later** (the user, Dec 11: "whether we should have a
-  dark mode option and how that would work"). DRAWN Dec 12, not built:
-  board `docs/boards/dark-mode.html` (a plain colour swap breaks Right
-  now, the logo and the map; proposed: keep already-dark parts as they
-  are, logo on a white tile, Google's dark map, follow the phone's
-  setting, no switch on the site (agreed Dec 12); Friday and a weekday
-  drawn too, Google's real dark map, a lighter orange for "Still right?").
-  Questions it raises: follow the phone's own setting, or a switch on
-  the site (and where it lives), or both; what photos, the hero images
-  and the map do (Google's map has its own dark style); whether category
-  colours and the state words (Live, Waiting) still read on dark; the
-  admin too, or the public site only; and the cost, every screen drawn
-  twice from now on. Moves none of the seven lines today; worth asking
-  visitors first.
+- **Dark mode** (the user, Dec 11: "whether we should have a dark mode
+  option and how that would work"). Drawn Dec 12 (board
+  `docs/boards/dark-mode.html`); BUILT Dec 12, public site only (the
+  user: "Yes, public site only"). It follows the phone's or computer's
+  setting, with no switch on the site. `globals.css` swaps the colour
+  variables under `:root:has([data-public-site])`, so the admin
+  (`data-admin-site`) stays light. Near-black page, cards one step
+  lighter, light words. What is dark already keeps its look (Right now
+  `data-own-colours`, Cards/List, buttons in the community's colour).
+  The logo sits on a white tile, photos are unchanged, and "Still right?"
+  is `#fdba74`. The map is Google's dark map (`mapColorScheme()`), every
+  pin has a white edge, and the All chip and the current tab are
+  `#1e3a8a`. Changes from the board: a button in the community's colour
+  keeps its dark blue fill (white words on the board's lighter blue
+  fail contrast). The sheet's dim stays a dim. Checked by
+  `e2e/dark-mode.spec.ts`: axe colour contrast on home on a weekday,
+  Friday and Shabbos, a category and a listing, and that the admin stays
+  light. Not checked: the map (Google refuses the key on localhost).
+- **The admin on a computer gets a white background** (the user, Dec 12:
+  "admin desktop doesn't have the white background. I assume we want
+  that but we can see after on the ways we'd want to upgrade admin").
+  Later, with the other admin upgrades; not started.
 - **The admin catches up with the phone site** (the user, Dec 11: "see
   the changes we did on mobile main site and see where it applies to
   admin"). BUILT Dec 11: a phone's admin pages are white

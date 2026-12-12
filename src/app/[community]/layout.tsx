@@ -125,7 +125,7 @@ export default async function CommunityLayout(props: LayoutProps<'/[community]'>
         <div
           className="contents"
           data-public-site
-          style={{ '--color-primary': community.themeColor } as React.CSSProperties}
+          style={{ '--color-primary': community.themeColor, '--brand': community.themeColor } as React.CSSProperties}
         >
           <SiteChrome year={await currentYear()}>{props.children}</SiteChrome>
         </div>

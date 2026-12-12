@@ -1,5 +1,6 @@
 'use client'
 
+import { mapColorScheme } from '@/lib/mapColorScheme'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { loadGoogleMaps, MAPS_MAP_ID, onMapsAuthFailure } from '@/lib/loadGoogleMaps'
@@ -80,6 +81,7 @@ export default function EruvMap({ eruvim, you, fallbackCenter, onSelect, highlig
           center: fallbackCenter,
           zoom: 12,
           mapId: MAPS_MAP_ID,
+          colorScheme: mapColorScheme(),
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,

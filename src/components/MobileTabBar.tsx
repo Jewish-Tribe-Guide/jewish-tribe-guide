@@ -153,7 +153,7 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
               active ? 'text-primary' : 'text-slate-600'
             }`}
           >
-            <span className={tabPillClass(active)}>
+            <span className={tabPillClass(active)} data-current-tab={active || undefined}>
               <span className="flex h-6 items-center justify-center">
               {Icon && tab.target === 'you' ? (
                 <span className="relative">

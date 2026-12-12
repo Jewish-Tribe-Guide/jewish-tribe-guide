@@ -99,13 +99,13 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
           onError={useThumb ? () => setFailedThumb(thumb) : undefined}
         />
       ) : glyph ? (
-        <span className="flex h-[55%] w-[55%] items-center justify-center" style={{ color: `color-mix(in oklab, ${color} 70%, #000)` }} data-testid="icon-glyph">
+        <span className="flex h-[55%] w-[55%] items-center justify-center" style={{ color: `color-mix(in oklab, ${color} 70%, var(--tile-ink-mix, #000))` }} data-testid="icon-glyph">
           {glyph}
         </span>
       ) : initials ? (
         // A darker shade of the category's colour: the plain colour on its
         // own light tint is too faint for small text.
-        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ color: `color-mix(in oklab, ${color} 70%, #000)` }}>
+        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ color: `color-mix(in oklab, ${color} 70%, var(--tile-ink-mix, #000))` }}>
           {initials}
         </span>
       ) : (

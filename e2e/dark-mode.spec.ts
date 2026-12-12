@@ -1,0 +1,78 @@
+import { expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { categoryWithListings, defaultCommunity, ready } from './helpers'
+import { onDay, type DAYS } from './fixedDays'
+import { listingSlug } from '../src/lib/listingSlug'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Dark mode (board dark-mode, Dec 12): the public site follows the phone's or
+// computer's setting, the admin stays light.
+//
+// Unlike accessibility.spec.ts, color-contrast is ON here: dark mode is all
+// swapped colours, and a word left in its light-mode shade is exactly what
+// it can get wrong (the first pass found five: small grey words, the current
+// tab, the monogram tiles, Right now's label, the darker brand blue). Home is
+// checked on each kind of day, because Right now and the candles card change
+// with it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+test.use({ colorScheme: 'dark', timezoneId: 'America/New_York', serviceWorkers: 'block' })
+
+/** The page really went dark, so a clean contrast pass means something. */
+async function expectDark(page: Page) {
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  expect(luminance(bg), `body background ${bg}`).toBeLessThan(0.05)
+}
+
+function luminance(rgb: string) {
+  const [r, g, b] = (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map((n) => {
+    const v = Number(n) / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+
+async function contrast(page: Page) {
+  const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+  expect(results.violations, JSON.stringify(results.violations.flatMap((v) => v.nodes.map((n) => [n.target, n.any[0]?.message])), null, 2)).toEqual([])
+}
+
+test.describe('dark mode', () => {
+  for (const day of ['tuesday', 'friday', 'shabbos'] as (keyof typeof DAYS)[]) {
+    test(`home on a ${day} reads in dark mode`, async ({ page }) => {
+      await onDay(page, day)
+      const community = await defaultCommunity(page)
+      await page.goto(`/${community}`)
+      await ready(page)
+      await expect(page.getByTestId('right-now')).toBeVisible()
+      await expectDark(page)
+      await contrast(page)
+    })
+  }
+
+  test('a category and a listing read in dark mode', async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const { category } = await categoryWithListings(request, community)
+    await page.goto(`/${community}/${category.id}`)
+    await ready(page)
+    await expect(page.getByTestId('directory-row').first()).toBeVisible()
+    await expectDark(page)
+    await contrast(page)
+
+    const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
+    const item = ((await res.json()) as { resources: { id: string; name: string }[] }).resources[0]!
+    await page.goto(`/${community}/${category.id}/${listingSlug(item)}`)
+    await ready(page)
+    await expect(page.getByRole('heading', { name: item.name }).first()).toBeVisible()
+    await expectDark(page)
+    await contrast(page)
+  })
+
+  test('the admin stays light', async ({ page }) => {
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}/admin`)
+    await expect(page.getByRole('heading', { name: 'Admin' })).toBeVisible()
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    expect(luminance(bg), `admin background ${bg}`).toBeGreaterThan(0.8)
+  })
+})

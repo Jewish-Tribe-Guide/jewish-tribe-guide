@@ -1,5 +1,6 @@
 'use client'
 
+import { mapColorScheme } from '@/lib/mapColorScheme'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { loadGoogleMaps, MAPS_API_KEY, MAPS_MAP_ID, mapsAuthFailed, onMapsAuthFailure } from '@/lib/loadGoogleMaps'
@@ -353,6 +354,8 @@ export function buildPin(p: MapPoint, isSelected: boolean, glyph: string | undef
     glyphColor: '#ffffff',
     scale: isSelected ? 1.6 : 1,
   })
+  // Dark mode gives every pin a white edge (globals.css), whatever its colour.
+  pin.setAttribute('data-map-pin', '')
   if (!isSelected && !p.pinned) return pin
 
   const wrap = document.createElement('div')
@@ -668,6 +671,7 @@ export default function ResourceMap({ points, userLocation, noDot = false, direc
           center: startCenterRef.current,
           zoom: 12,
           mapId: MAPS_MAP_ID,
+          colorScheme: mapColorScheme(),
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,
