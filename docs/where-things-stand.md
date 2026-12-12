@@ -483,7 +483,10 @@ old number can still be looked up. When an item is done, move it to
 - **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The
   user: the aim is a site nobody thinks of as designed, "it just is",
   like WhatsApp. Four things they raised, with Claude's view:
-  1. Names in rows are smaller than WhatsApp's contact names. Today a
+  1. (DRAWN Dec 12, `docs/boards/whatsapp-plain-2.html`, part 2: the
+     sizes alone barely show; Claude's pick is rows of two lines, name
+     17px and one grey 15px line, a warning line only when there is one.
+     Waiting on the user.) Names in rows are smaller than WhatsApp's contact names. Today a
      phone row's name is 16px semibold (`row-name`, GenericListingCard);
      WhatsApp's is about 17px with a 15px grey line under it. Suggested:
      name 17px, facts 15px grey. Draw before building.
@@ -531,6 +534,13 @@ old number can still be looked up. When an item is done, move it to
     the name wraps beside a bookmark and a likes pill. Claude suggests
     WhatsApp's contact page: picture, name, one grey line, then the
     round buttons, with Save and likes among them.
+  - (4) across categories DRAWN Dec 12 (the user: "intrigued", asked
+    whether it works for the others; `whatsapp-plain-2.html` part 1:
+    yes, with initials when there's no picture, at most five buttons,
+    Email down to the contact lines, a WhatsApp group's wide Join).
+    Waiting on the user.
+  - (5) the user, Dec 12: "definitely good". To build.
+  - (6) the user doesn't love it; asked for Claude's reasoning.
   - (5) Activity as WhatsApp's chat list, the time at each row's right.
     Claude agrees.
   - (6) Right now plain, the next big win (the user).
