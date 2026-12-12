@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { knownParams } from '@/lib/knownCommunity'
 import type { Metadata } from 'next'
 import MapScreen from './MapScreen'
 import { ListingsProvider } from '@/lib/listingsContext'
@@ -10,7 +11,7 @@ import { routes } from '@/lib/routes'
 // the bare /map URL regardless of query string (filters), since those are a
 // view of the same page, not a different one worth indexing separately.
 export async function generateMetadata(props: PageProps<'/[community]/map'>): Promise<Metadata> {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   return { alternates: { canonical: `${siteUrl()}${routes.map(community)}` } }
 }
 
@@ -22,7 +23,7 @@ export const instant = false
 // query string, so a shared map link reopens the map the sender was looking at.
 // Reading it needs the request, hence the boundary.
 export default async function MapPage(props: PageProps<'/[community]/map'>) {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   // Every pin on the map, so the first paint has them rather than an empty map
   // that fills in a moment later.
   const listings = await listApprovedResources(community).catch((err) => {

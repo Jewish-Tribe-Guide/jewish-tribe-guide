@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { knownParams } from '@/lib/knownCommunity'
 import YouScreen from './YouScreen'
 import { ListingsProvider } from '@/lib/listingsContext'
 import { ChangesProvider } from '@/lib/changesContext'
@@ -12,7 +13,7 @@ import { routes } from '@/lib/routes'
 // (pinned.ts, savedSearches.ts), so the page is the same for everyone and
 // says nothing a search engine should index.
 export async function generateMetadata(props: PageProps<'/[community]/you'>): Promise<Metadata> {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   return {
     title: 'You',
     alternates: { canonical: `${siteUrl()}${routes.you(community)}` },
@@ -25,7 +26,7 @@ export async function generateMetadata(props: PageProps<'/[community]/you'>): Pr
 export const instant = false
 
 export default async function YouPage(props: PageProps<'/[community]/you'>) {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   // Saves can be in any category, so every listing, as the home and the map
   // load them; and the activity log, for what changed since the last look.
   // Either failing leaves its part out, not the page.

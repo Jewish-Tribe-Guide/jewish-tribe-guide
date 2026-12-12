@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { knownParams } from '@/lib/knownCommunity'
 import { notFound } from 'next/navigation'
 import NewEventsScreen from './NewEventsScreen'
 import { ChangesProvider } from '@/lib/changesContext'
@@ -29,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const instant = false
 
 export default async function NewEventsPage(props: PageProps<'/[community]/changes/events/[day]'>) {
-  const { community, day } = await props.params
+  const { community, day } = await knownParams(props.params)
   if (!DAY.test(day) || !changesLinked(await getSiteSettings(community))) notFound()
   const rows = await listChangeLog(community).catch((err) => {
     console.error('[changes] the log failed to load:', err)
