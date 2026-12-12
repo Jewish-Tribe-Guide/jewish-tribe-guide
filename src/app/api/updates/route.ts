@@ -4,9 +4,10 @@ import { communitySlugFromRequest, resolveCommunity } from '@/lib/communityStore
 import { UUID } from '@/lib/itemMarkRoutes'
 import { getSentMessages } from '@/lib/sentMessageStore'
 import { listApprovedResources } from '@/lib/resourceStore'
+import { listCategories } from '@/lib/categoryStore'
 import { listingSlug } from '@/lib/listingSlug'
 import { routes } from '@/lib/routes'
-import { getOnSite, getSubmissionStates, messageStatus, submissionStatus, type Place, type SubmissionState } from '@/lib/yourUpdatesStatus'
+import { getOnSite, getProposed, getSubmissionStates, messageParts, messageStatus, partSaid, submissionStatus, type Place, type Said, type SubmissionState } from '@/lib/yourUpdatesStatus'
 import { KEEP_MAX, type UpdateStatus } from '@/lib/yourUpdates'
 
 // POST /api/updates   { submissions: string[], messages: string[] }
@@ -30,10 +31,18 @@ export async function POST(request: Request) {
     const messages = await getSentMessages(community.slug, ids(body.messages))
     const subIds = [...new Set([...ids(body.submissions), ...messages.flatMap((m) => m.submissionIds)])]
     const states = await getSubmissionStates(community.slug, subIds)
-    // Listings only when one could be named: a decided suggestion's.
+    // Listings only when one could be named: a decided suggestion's, or a
+    // part of a post read into several (Dec 12), which is named waiting too.
     const decided = states.filter((s) => s.status !== 'pending')
     const approved = decided.filter((s) => s.status === 'approved').map((s) => s.id)
-    const [live, onSite] = await Promise.all([decided.length ? listApprovedResources(community.slug) : [], getOnSite(community.slug, approved).catch(() => new Map())])
+    const inParts = new Set(messages.filter((m) => m.submissionIds.length > 1).flatMap((m) => m.submissionIds))
+    const unsaid = states.filter((s) => inParts.has(s.id) && s.status !== 'approved').map((s) => s.id)
+    const [live, onSite, proposed, categories] = await Promise.all([
+      decided.length || unsaid.length ? listApprovedResources(community.slug) : [],
+      getOnSite(community.slug, approved).catch(() => new Map()),
+      getProposed(community.slug, unsaid).catch(() => []),
+      unsaid.length ? listCategories(community.slug).catch(() => []) : [],
+    ])
     const byId = new Map(live.map((l) => [l.id, l]))
     const placeOf = (s: SubmissionState): Place | null => {
       if (!s.target_id) return null
@@ -46,7 +55,11 @@ export async function POST(request: Request) {
       const s = filed.get(id)
       if (s) statuses[id] = s
     }
-    for (const m of messages) statuses[m.id] = messageStatus(m, filed)
+    const said = new Map<string, Said>(proposed.map((p) => [p.id, partSaid(p, p.target_id ? byId.get(p.target_id) : undefined, categories)]))
+    for (const m of messages) {
+      const parts = messageParts(m, filed, said)
+      statuses[m.id] = { ...messageStatus(m, filed), ...(parts ? { parts } : {}) }
+    }
     return Response.json({ ok: true, statuses }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (err) {
     reportServerError('[updates] POST failed:', err)

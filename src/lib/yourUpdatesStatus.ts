@@ -1,7 +1,9 @@
 import { getAdminClient } from './supabase/admin'
 import type { SentMessage } from './sentMessageStore'
-import type { SentRow, UpdateStatus } from './yourUpdates'
-import type { ChangePart } from './changeParts'
+import type { PartStatus, SentRow, UpdateStatus } from './yourUpdates'
+import { visitorChanges, type ChangePart } from './changeParts'
+import type { CategoryConfig } from './categories'
+import type { DirectoryResource, ResourceSubmission } from '@/types'
 
 // Where each of a phone's sent updates stands, for "Your updates" on You
 // (Nov 27, board S4c). Server side of yourUpdates.ts.
@@ -83,3 +85,54 @@ export function messageStatus(m: Pick<SentMessage, 'status' | 'submissionIds'>, 
   const at = unused.map((p) => p.at).filter((x): x is string => !!x).sort().pop()
   return { state: 'not_changed', ...(first?.href ? { href: first.href } : {}), ...(at ? { at } : {}), ...(names.length ? { names } : {}) }
 }
+
+/** A post's suggestion that isn't on the site, as it was filed: what the
+ *  read made of the sender's own words, so its line can say it (Dec 12,
+ *  board take-back). Asked only for a post's parts, by the post's id,
+ *  which only the phone that sent it holds. */
+export type Proposed = { id: string; operation: string; target_id: string | null; payload: ResourceSubmission }
+
+export async function getProposed(community: string, ids: string[]): Promise<Proposed[]> {
+  if (ids.length === 0) return []
+  const { data, error } = await getAdminClient().from('submission').select('id, operation, target_id, payload').eq('community_id', community).in('id', ids)
+  if (error) throw new Error(`Failed to load the post's parts: ${error.message}`)
+  return (data ?? []) as Proposed[]
+}
+
+/** One line of what a part says: "Hours: Friday 7 AM – 6 PM". */
+const line = (rows: readonly { label: string; value: string }[]) => rows.map((r) => (r.label ? `${r.label}: ${r.value}` : r.value)).join(' · ')
+
+/** What a part proposed, said as What changed says it: the listing it's
+ *  about (or a new place's own name) and the new values. */
+export type Said = { name: string; change?: string }
+export function partSaid(p: Proposed, existing: DirectoryResource | undefined, categories: readonly CategoryConfig[]): Said {
+  const name = existing?.name ?? (p.payload?.name?.trim() || 'A place')
+  if (p.operation === 'create') return { name, change: 'New place' }
+  if (p.operation === 'delete') return { name, change: 'Taken off the site' }
+  const category = categories.find((c) => c.id === (existing?.category ?? p.payload?.category))
+  if (!category) return { name }
+  try {
+    const change = line(visitorChanges(existing ?? null, p.payload, category.detailFields))
+    return change ? { name, change } : { name }
+  } catch {
+    return { name }
+  }
+}
+
+/** A post read into more than one suggestion, one line each, so a post
+ *  that went partly on the site says which part (Dec 12): its listing,
+ *  what it changed, and where it stands. A post of one part says it all
+ *  in its own status, and gets none. */
+export function messageParts(m: Pick<SentMessage, 'submissionIds'>, filed: ReadonlyMap<string, UpdateStatus>, said: ReadonlyMap<string, Said>): PartStatus[] | undefined {
+  const parts = m.submissionIds.flatMap((id): PartStatus[] => {
+    const s = filed.get(id)
+    if (!s) return []
+    const own = said.get(id)
+    const named = s.state === 'waiting' ? undefined : s.names?.[0]
+    const shown = s.state === 'live' && s.onSite?.length ? line(s.onSite) : own?.change
+    const href = s.state === 'waiting' ? undefined : s.href
+    return [{ state: s.state, name: named ?? own?.name ?? 'A place', ...(shown ? { change: shown } : {}), ...(href ? { href } : {}) }]
+  })
+  return parts.length > 1 ? parts : undefined
+}
+

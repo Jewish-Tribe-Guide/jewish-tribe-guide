@@ -36,7 +36,7 @@ import SearchAnnouncer from '@/components/SearchAnnouncer'
 import { openSiteAdd } from '@/lib/addHere'
 import { useYourUpdates } from '@/lib/useYourUpdates'
 import { useNow } from '@/lib/useNow'
-import { markSeenLive, postName, removeUpdate, restoreUpdate, type UpdateStatus, type YourUpdate } from '@/lib/yourUpdates'
+import { markSeenLive, partlyLive, postName, removeUpdate, restoreUpdate, type PartStatus, type UpdateStatus, type YourUpdate } from '@/lib/yourUpdates'
 import { useSheetForInAddress } from '@/components/resources/useSheetInAddress'
 import { useUndoToast } from '@/components/UndoToast'
 
@@ -490,8 +490,14 @@ const UPDATE_WORDS: Record<UpdateStatus['state'], { text: string; className: str
   not_changed: { text: 'Not used', className: 'text-slate-500' },
 }
 
+/** A post some of which went on the site and some not (Dec 12). */
+const PARTLY = { text: 'Partly live', className: 'text-amber-700' }
+const wordsFor = (status: UpdateStatus | null) => (!status ? null : partlyLive(status) ? PARTLY : UPDATE_WORDS[status.state])
+
 /** Live and Not used can be taken off the list; Waiting can't (take 2). */
-const removable = (status: UpdateStatus | null) => status?.state === 'live' || status?.state === 'not_changed'
+// A post with a part still waiting stays until every part is decided
+// (Dec 12, board take-back).
+const removable = (status: UpdateStatus | null) => (status?.state === 'live' || status?.state === 'not_changed') && !status.parts?.some((p) => p.state === 'waiting')
 
 /** What a row is called (take 2): a post once read is named after the
  *  listing it changed ("Shalom Bakery and 1 more", "Post · Dec 10"); one
@@ -520,7 +526,7 @@ const dayIn = (timezone: string, at: number | string) => new Intl.DateTimeFormat
  *  corner on a computer (always showing, not on hover). */
 function UpdateRow({ update, status, since, timezone, onOpen, onRemove }: { update: YourUpdate; status: UpdateStatus | null; since: number | null; timezone: string; onOpen: () => void; onRemove: () => void }) {
   const isMobile = useIsMobile()
-  const words = status ? UPDATE_WORDS[status.state] : null
+  const words = wordsFor(status)
   const isNew = status?.state === 'live' && Date.parse(status.at) > (since ?? 0)
   const { title, sub } = updateTitle(update, status, dayIn(timezone, update.at))
   const canRemove = removable(status)
@@ -583,6 +589,49 @@ function SentRows({ rows, testId }: { rows: { label: string; value: string }[]; 
   )
 }
 
+/** "What we read from it" (Dec 12, board take-back): a post read into
+ *  several suggestions, one line each: the listing, what it changed, and
+ *  where that part stands. A Live or Not used part opens its listing. */
+function PostParts({ parts }: { parts: PartStatus[] }) {
+  return (
+    <section className="mt-5">
+      <h3 className={SHEET_HEAD}>What we read from it</h3>
+      <ul data-testid="you-update-parts" className="overflow-hidden divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4">
+        {parts.map((p, i) => {
+          const words = UPDATE_WORDS[p.state]
+          const body = (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.96875rem] font-bold text-ink">{p.name}</span>
+                {p.change && <span className="mt-0.5 block text-[0.9375rem] text-slate-600">{p.change}</span>}
+              </span>
+              <span className={`flex shrink-0 items-center gap-1 text-[0.84375rem] font-bold ${words.className}`} data-testid="you-update-part-state">
+                {words.text}
+                {p.href && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-slate-400">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                )}
+              </span>
+            </>
+          )
+          return (
+            <li key={i} data-testid="you-update-part">
+              {p.href && p.state !== 'waiting' ? (
+                <Link href={p.href} prefetch={false} className="-mx-4 flex items-start gap-3 px-4 py-3 hover:bg-slate-50">
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex items-start gap-3 py-3">{body}</div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 /** "What you sent" (take 2, Dec 11): what it was and where it stands,
  *  what was sent as it was kept on this phone, and for a post what went
  *  on the site. "See the listing" while there is one; Remove on Live and
@@ -599,11 +648,12 @@ function UpdateSheet({ update, status, timezone, onClose, onRemove }: { update: 
   const sentDay = dayIn(timezone, u.at)
   const { title, post } = updateTitle(u, st, sentDay)
   const today = now === null ? null : dayIn(timezone, now)
-  const words = st ? UPDATE_WORDS[st.state] : null
-  const when = st?.state === 'live' && st.at ? ` ${dayIn(timezone, st.at) === today ? 'today' : dayIn(timezone, st.at)}` : ''
-  const href = st && st.state !== 'waiting' ? (st.href ?? null) : null
+  const words = wordsFor(st)
+  const parts = post && st?.parts && st.parts.length > 1 ? st.parts : null
+  const when = st?.state === 'live' && st.at && !partlyLive(st) ? ` ${dayIn(timezone, st.at) === today ? 'today' : dayIn(timezone, st.at)}` : ''
+  const href = st && st.state !== 'waiting' && !parts ? (st.href ?? null) : null
   const names = st && st.state !== 'waiting' ? (st.names ?? []) : []
-  const onSite = post && st?.state === 'live' ? (st.onSite ?? []) : []
+  const onSite = post && st?.state === 'live' && !parts ? (st.onSite ?? []) : []
   const lead = (
     <span data-testid="you-update-lead">
       {post ? 'Your post' : u.what}, sent {sentDay}
@@ -633,10 +683,11 @@ function UpdateSheet({ update, status, timezone, onClose, onRemove }: { update: 
           <SentRows rows={onSite.map((r) => (names.length === 1 && r.label ? { ...r, label: `${names[0]} · ${r.label}` } : r))} testId="you-update-onsite" />
         </section>
       )}
-      {st?.state === 'not_changed' && (
+      {parts && <PostParts parts={parts} />}
+      {st?.state === 'not_changed' && !parts && (
         <p className="mt-5 text-[0.9375rem] text-slate-600">A person looked at this{st.at ? ` on ${dayIn(timezone, st.at)}` : ''} and left the listing as it was.</p>
       )}
-      {st?.state === 'waiting' && <p className="mt-5 text-[0.9375rem] text-slate-600">A person checks it before it shows.</p>}
+      {st?.state === 'waiting' && !parts && <p className="mt-5 text-[0.9375rem] text-slate-600">A person checks it before it shows.</p>}
       {href && (
         <Link href={href} prefetch={false} data-testid="you-update-see" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-[1rem] font-bold text-white hover:bg-primary/90">
           {post && names.length === 1 ? `See ${names[0]}` : 'See the listing'}

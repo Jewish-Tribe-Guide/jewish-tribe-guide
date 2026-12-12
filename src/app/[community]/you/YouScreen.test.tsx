@@ -301,6 +301,48 @@ describe('You', () => {
     expect(within(sheet).queryByTestId('you-update-sheet-remove')).not.toBeInTheDocument()
   })
 
+  // Dec 12, board take-back: a post read into several parts that ended
+  // differently says so, and its sheet shows each part.
+  it('a post partly on the site says “Partly live”, and its sheet shows each part and where it stands', async () => {
+    const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
+    const at = Date.parse('2026-12-10T15:00:00Z')
+    const text = 'Shalom Bakery now closes at 6 on Friday. Also Mekor Habracha moved Mincha to 4:15'
+    localStorage.setItem('jpc:your-updates:test-community', JSON.stringify([{ kind: 'message', id: id(1), name: 'Shalom Bakery now closes at 6', what: 'Post', at, sent: { text } }]))
+    vi.stubGlobal('fetch', async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          statuses: {
+            [id(1)]: {
+              state: 'live', href: '/test-community/bakery/shalom-bakery', at: '2026-12-11T12:00:00Z', names: ['Shalom Bakery'], onSite: [{ label: 'Hours', value: 'Friday 7 AM – 6 PM' }],
+              parts: [
+                { state: 'live', name: 'Shalom Bakery', change: 'Hours: Friday 7 AM – 6 PM', href: '/test-community/bakery/shalom-bakery' },
+                { state: 'waiting', name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' },
+                { state: 'not_changed', name: 'Mekor Habracha', change: 'Phone: 215-555-0148', href: '/test-community/shuls/mekor-habracha' },
+              ],
+            },
+          },
+        }),
+      ),
+    )
+    show()
+    const section = await screen.findByTestId('you-updates')
+    expect(await within(section).findByTestId('you-update-state')).toHaveTextContent('Partly live')
+    fireEvent.click(within(section).getByTestId('you-update-open'))
+    const sheet = await screen.findByTestId('you-update-sheet')
+    expect(screen.getByTestId('you-update-lead')).toHaveTextContent('Your post, sent Dec 10 · Partly live')
+    expect(sheet).toHaveTextContent(text)
+    const parts = within(sheet).getAllByTestId('you-update-part')
+    expect(parts.map((p) => p.textContent)).toEqual(['Shalom BakeryHours: Friday 7 AM – 6 PMLive', 'Mekor HabrachaMincha: 4:15 PMWaiting', 'Mekor HabrachaPhone: 215-555-0148Not used'])
+    expect(parts.map((p) => p.querySelector('a')?.getAttribute('href') ?? null)).toEqual(['/test-community/bakery/shalom-bakery', null, '/test-community/shuls/mekor-habracha'])
+    // The parts say it all: no second "On the site", no one listing's button.
+    expect(within(sheet).queryByTestId('you-update-onsite')).not.toBeInTheDocument()
+    expect(within(sheet).queryByTestId('you-update-see')).not.toBeInTheDocument()
+    // A part still waits, so it stays on the list until every part is decided.
+    expect(within(sheet).queryByTestId('you-update-sheet-remove')).not.toBeInTheDocument()
+    expect(within(section).queryByTestId('you-update-remove')).not.toBeInTheDocument()
+  })
+
   it('removing an update takes it off this phone only, with Undo putting it back where it was', async () => {
     const id = (n: number) => `00000000-aaaa-4aaa-8aaa-${String(n).padStart(12, '0')}`
     const at = Date.parse('2026-11-26T15:00:00Z')

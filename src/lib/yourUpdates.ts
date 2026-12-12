@@ -149,7 +149,12 @@ export function postName(text: string): string {
   return t.length > 40 ? `${t.slice(0, 39).trimEnd()}…` : t
 }
 
-export type UpdateStatus =
+/** One part of a post read into several suggestions (Dec 12): the
+ *  listing, what it changed, and where it stands. */
+export type PartStatus = { state: 'live' | 'waiting' | 'not_changed'; name: string; change?: string; href?: string | null }
+
+/** A post's `parts`, when it was read into more than one. */
+export type UpdateStatus = (
   | { state: 'waiting' }
   /** On the site: where, and when an admin approved it. */
   /** `names`: the listings it changed (a post can change several);
@@ -158,6 +163,10 @@ export type UpdateStatus =
   /** Looked at and left as it was ("Not used"): when, and the listing it
    *  was about while there is one (take 2: "See the listing"). */
   | { state: 'not_changed'; href?: string | null; at?: string | null; names?: string[] }
+) & { parts?: PartStatus[] }
+
+/** Some of a post on the site and some not: "Partly live". */
+export const partlyLive = (s: UpdateStatus | undefined) => !!s?.parts?.some((p) => p.state === 'live') && !!s?.parts?.some((p) => p.state !== 'live')
 
 /** An update that went live after You was last opened here: the dot.
  *  Unlike a saved place's change, it counts before You was ever opened:

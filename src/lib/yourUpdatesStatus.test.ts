@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { messageStatus, submissionStatus, type SubmissionState } from './yourUpdatesStatus'
+import { messageParts, messageStatus, partSaid, submissionStatus, type Proposed, type Said, type SubmissionState } from './yourUpdatesStatus'
+import type { CategoryConfig } from './categories'
+import type { DirectoryResource } from '@/types'
 import type { UpdateStatus } from './yourUpdates'
 
 // Where a phone's sent update stands (Nov 27, board S4c).
@@ -56,5 +58,41 @@ describe('messageStatus', () => {
   it('is not changed once nothing of it went on and nothing waits', () => {
     expect(messageStatus({ status: 'filed', submissionIds: ['n'] }, filed)).toEqual({ state: 'not_changed' })
     expect(messageStatus({ status: 'done', submissionIds: [] }, filed)).toEqual({ state: 'not_changed' })
+  })
+})
+
+// Dec 12, board take-back: a post read into several parts, one line each.
+describe('messageParts', () => {
+  const filed = new Map<string, UpdateStatus>([
+    ['a', { state: 'live', href: '/a', at: '2026-12-11T10:00:00Z', names: ['Shalom Bakery'], onSite: [{ label: 'Hours', value: 'Friday 7 AM – 6 PM' }] }],
+    ['w', { state: 'waiting' }],
+    ['n', { state: 'not_changed', href: '/n', at: '2026-12-11T11:00:00Z', names: ['Mekor Habracha'] }],
+  ])
+  const said = new Map<string, Said>([
+    ['w', { name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' }],
+    ['n', { name: 'Mekor Habracha', change: 'Phone: 215-555-0148' }],
+  ])
+  it('says each part’s listing, what it changed and where it stands, in the order read', () => {
+    expect(messageParts({ submissionIds: ['a', 'w', 'n'] }, filed, said)).toEqual([
+      { state: 'live', name: 'Shalom Bakery', change: 'Hours: Friday 7 AM – 6 PM', href: '/a' },
+      { state: 'waiting', name: 'Mekor Habracha', change: 'Mincha: 4:15 PM' },
+      { state: 'not_changed', name: 'Mekor Habracha', change: 'Phone: 215-555-0148', href: '/n' },
+    ])
+  })
+  it('gives a post of one part none: its own status says it', () => {
+    expect(messageParts({ submissionIds: ['a'] }, filed, said)).toBeUndefined()
+    expect(messageParts({ submissionIds: ['a', 'gone'] }, filed, said)).toBeUndefined()
+  })
+})
+
+describe('partSaid', () => {
+  const category = { id: 'bakery', detailFields: [] } as unknown as CategoryConfig
+  const listing = { id: 'l', name: 'Shalom Bakery', category: 'bakery', phone: '215-555-0100' } as unknown as DirectoryResource
+  const proposed = (operation: string, payload: object): Proposed => ({ id: 'p', operation, target_id: 'l', payload: { category: 'bakery', name: 'Shalom Bakery', details: {}, ...payload } as Proposed['payload'] })
+  it('names the listing and says the new value, as What changed does', () => {
+    expect(partSaid(proposed('update', { phone: '215-555-0148' }), listing, [category])).toEqual({ name: 'Shalom Bakery', change: 'Phone: 215-555-0148' })
+  })
+  it('names a new place by its own name', () => {
+    expect(partSaid({ ...proposed('create', { name: 'Bagel Bros' }), target_id: null }, undefined, [category])).toEqual({ name: 'Bagel Bros', change: 'New place' })
   })
 })

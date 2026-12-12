@@ -1120,7 +1120,22 @@ old number can still be looked up. When an item is done, move it to
   Later, not now (the user, Dec 11): a way to take back a Waiting
   suggestion, "so a user doesn't have to feel like it was final". It
   would pull it from the admin's queue; a post already split into
-  suggestions is the hard part.
+  suggestions is the hard part. DRAWN Dec 12 (`docs/boards/take-back.html`,
+  artifact 7ftqpy1YpqBvS6CrUaYXWG): a post shows its parts; Take back on
+  a waiting part only, at once with Undo (no "are you sure": a change to
+  what was talked about). Order agreed Dec 12: parts view, then Take
+  back, then dark mode.
+  Parts view BUILT Dec 12 (the user: "go ahead and build the parts
+  view"): a post read into more than one suggestion gets `parts` from
+  `/api/updates` (`messageParts`, one per suggestion: the listing, what
+  it changed, where it stands; a part not on the site is said from its
+  own payload through `visitorChanges`, `getProposed`/`partSaid`). The
+  row and the sheet's lead say "Partly live" when some parts are live
+  and some not; the sheet's "What we read from it" lists the parts, a
+  Live or Not used one opening its listing, in place of "On the site"
+  and "See the listing". A post with a part still waiting can't be
+  removed (the board: once every part is decided). A post of one part
+  looks as before. Take back itself is NOT built yet.
 - **Dark mode, for later** (the user, Dec 11: "whether we should have a
   dark mode option and how that would work"). DRAWN Dec 12, not built:
   board `docs/boards/dark-mode.html` (a plain colour swap breaks Right
