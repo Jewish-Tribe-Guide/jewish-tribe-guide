@@ -1787,6 +1787,10 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
     // it was 22, and the search sat on the photo's bottom edge (Nov 15).
     expect((hero.firstElementChild as HTMLElement).style.height).toBe('262px')
     expect(screen.getByTestId('category-ask-box')).toHaveClass('desktop:rounded-full')
+    // The magnifying glass is grey on a phone too, not blue (Dec 12: "search
+    // has blue magnifying glass. is that on purpose?").
+    const glass = screen.getByTestId('category-ask-box').querySelector('svg')!
+    expect(glass.getAttribute('class')).not.toMatch(/primary|blue/)
     // The round badge that sat on the old band is gone.
     expect(document.querySelector('[class*="h-16"][class*="w-16"]')).not.toBeInTheDocument()
   })

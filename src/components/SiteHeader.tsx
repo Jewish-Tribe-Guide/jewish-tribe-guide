@@ -370,7 +370,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
 /** "Tell us" (tracker 115, board D1): in the header, beside Set location,
  *  on every screen with the header, the Map included, in place of a
  *  floating button. Plain ink since Dec 12 ("Too much blue"): on a phone a
- *  44pt round icon with the speech bubble, outlined with words on a
+ *  44pt white circle with the speech bubble, the same circle as the
+ *  location pin beside it and Back (Dec 12: "one has circle around and
+ *  one doesn't"); the same pill as Set location, with words, on a
  *  computer; it was a blue circle, as WhatsApp's green + is (board phone-layout-7, Dec 11:
  *  "let's go with B"); it floated at the bottom right until then, and over
  *  an open listing's sheet until later that day.
@@ -380,6 +382,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
  *  Map, which paints over the header (the user, Nov 27: no Add on the Map).
  *  It was "+ Add or update" until Dec 6; "Tell us" is short enough to show
  *  at every computer width. */
+/** The phone header's round button: Back, the location pin, Tell us. */
+export const HEADER_CIRCLE = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]'
+
 function HeaderAddButton() {
   return (
     <button
@@ -391,7 +396,7 @@ function HeaderAddButton() {
       // 1024. The name stays "Tell us" either way.
       aria-label="Tell us"
       title="Tell us"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-slate-100 active:bg-slate-200 cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-slate-300 desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold min-[1100px]:desktop:px-4"
+      className={`${HEADER_CIRCLE} inline-flex text-ink transition-all active:bg-slate-50 cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md min-[1100px]:desktop:px-4`}
     >
       <MessageIcon className="h-6 w-6 shrink-0 desktop:h-4 desktop:w-4" />
       <span className="hidden desktop:min-[1100px]:inline">Tell us</span>

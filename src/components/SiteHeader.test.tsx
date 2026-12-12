@@ -415,6 +415,13 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       // Plain ink, not blue (Dec 12: "Too much blue").
       expect(add.className).toMatch(/\btext-ink\b/)
       expect(add.className).not.toMatch(/primary|text-white/)
+      // In the same white circle as the location pin beside it (Dec 12:
+      // "one has circle around and one doesn't").
+      const pin = screen.getByRole('button', { name: 'Set location' })
+      for (const c of ['bg-white/90', 'rounded-full', 'shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]']) {
+        expect(add).toHaveClass(c)
+        expect(pin).toHaveClass(c)
+      }
       await user.click(add)
       expect(opened).toHaveBeenCalledTimes(1)
     } finally {
