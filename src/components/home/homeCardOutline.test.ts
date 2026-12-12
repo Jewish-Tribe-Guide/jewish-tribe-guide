@@ -40,10 +40,12 @@ describe('computer home card outline', () => {
 // ends; the phone keeps the page's grey (the user: "I'm ok with how it is
 // for mobile").
 describe('the footer', () => {
-  it('is white on the computer only', () => {
+  // Dec 12: a shade off the page on the computer (--color-footer), the
+  // page's own colour on a phone.
+  it('is its own shade on the computer only', () => {
     const src = read('../SiteFooter.tsx')
     const footer = src.match(/<footer className="([^"]+)"/)![1]!.split(/\s+/)
-    expect(footer).toContain('desktop:bg-white')
-    expect(footer).not.toContain('bg-white')
+    expect(footer).toContain('desktop:bg-footer')
+    expect(footer).toContain('bg-surface')
   })
 })
