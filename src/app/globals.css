@@ -186,6 +186,24 @@ html {
    its grey. Each layout carries its own attribute. */
 :root:has([data-public-site]) {
   --color-surface: #fff;
+  /* Apple's system greys and black words, as WhatsApp on an iPhone has
+     them (board neutral-greys, the user, Dec 12: "dark and light"; "see
+     what makes these good apps good"). Tailwind's slate carries blue, 10
+     to 20 points of 255; these carry 1 to 3. The admin keeps slate. */
+  --color-ink: #000000;
+  --color-muted: #6e6e73;
+  --color-footer: #f2f2f7;
+  --color-slate-50: #f9f9fb;
+  --color-slate-100: #f2f2f7;
+  --color-slate-200: #e5e5ea;
+  --color-slate-300: #d1d1d6;
+  --color-slate-400: #8e8e93;
+  --color-slate-500: #6e6e73;
+  --color-slate-600: #48484a;
+  --color-slate-700: #3a3a3c;
+  --color-slate-800: #2c2c2e;
+  --color-slate-900: #1c1c1e;
+  --color-slate-950: #000000;
 }
 @media (max-width: 639px), (max-height: 639px) {
   :root:has([data-admin-site]) {
@@ -206,23 +224,26 @@ html {
 @media (prefers-color-scheme: dark) {
   :root:has([data-public-site]) {
     color-scheme: dark;
-    --color-white: #131b28;
-    --color-surface: #0b111b;
-    --color-footer: #131b28;
-    --color-ink: #e8eef6;
-    --color-muted: #94a3b8;
-    --color-slate-50: #18212f;
-    --color-slate-100: #1d2736;
-    --color-slate-200: #2a3546;
-    --color-slate-300: #3b475a;
+    /* Apple's dark system colours (board neutral-greys, Dec 12): a black
+       page, a card one step up, a raised thing one more; no blue in them.
+       Slate's were #0b111b and #131b28. */
+    --color-white: #1c1c1e;
+    --color-surface: #000000;
+    --color-footer: #1c1c1e;
+    --color-ink: #ffffff;
+    --color-muted: #98989f;
+    --color-slate-50: #242426;
+    --color-slate-100: #2c2c2e;
+    --color-slate-200: #38383a;
+    --color-slate-300: #48484a;
     /* 4.5:1 on a card for small words (axe, Dec 12) */
-    --color-slate-400: #808ea3;
-    --color-slate-500: #94a3b8;
-    --color-slate-600: #b1bdcc;
-    --color-slate-700: #cbd5e1;
-    --color-slate-800: #e2e8f0;
-    --color-slate-900: #f1f5f9;
-    --color-slate-950: #f8fafc;
+    --color-slate-400: #8e8e93;
+    --color-slate-500: #98989f;
+    --color-slate-600: #aeaeb2;
+    --color-slate-700: #c7c7cc;
+    --color-slate-800: #e5e5ea;
+    --color-slate-900: #f2f2f7;
+    --color-slate-950: #ffffff;
     --color-amber-50: #f59e0b26;
     --color-amber-100: #f59e0b33;
     --color-amber-200: #f59e0b4d;
@@ -288,25 +309,25 @@ html {
     [class~='bg-slate-900/85']
   ) {
     --color-white: #fff;
-    --color-ink: #13243a;
-    --color-muted: #64748b;
-    --color-slate-50: #f8fafc;
-    --color-slate-100: #f1f5f9;
-    --color-slate-200: #e2e8f0;
-    --color-slate-300: #cbd5e1;
-    --color-slate-400: #90a1b9;
-    --color-slate-500: #62748e;
-    --color-slate-600: #45556c;
-    --color-slate-700: #314158;
-    --color-slate-800: #1d293d;
-    --color-slate-900: #0f172b;
+    --color-ink: #000000;
+    --color-muted: #6e6e73;
+    --color-slate-50: #f9f9fb;
+    --color-slate-100: #f2f2f7;
+    --color-slate-200: #e5e5ea;
+    --color-slate-300: #d1d1d6;
+    --color-slate-400: #8e8e93;
+    --color-slate-500: #6e6e73;
+    --color-slate-600: #48484a;
+    --color-slate-700: #3a3a3c;
+    --color-slate-800: #2c2c2e;
+    --color-slate-900: #1c1c1e;
     --color-primary: var(--brand, #1d4ed8) !important;
     --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 82%, #000);
   }
   /* Right now's label sits on the page, not on its dark card. */
   :root:has([data-public-site]) [data-own-colours] [data-page-colours] {
-    --color-slate-500: #94a3b8;
-    --color-ink: #e8eef6;
+    --color-slate-500: #98989f;
+    --color-ink: #ffffff;
   }
   /* White words stay white: they sit on photos, scrims and the
      community's colour, never on the page. (--color-white is the card
@@ -330,10 +351,10 @@ html {
   :root:has([data-public-site]) [class~='border-white/40'] { border-color: rgb(255 255 255 / 0.4); }
   /* A dim behind a sheet or dialog stays a dim: the slate scale turns
      light here, so bg-slate-900/40 would wash the page out instead. */
-  :root:has([data-public-site]) [class~='bg-slate-900/40'] { background-color: rgb(15 23 42 / 0.6); }
-  :root:has([data-public-site]) [class~='bg-slate-900/60'] { background-color: rgb(15 23 42 / 0.75); }
+  :root:has([data-public-site]) [class~='bg-slate-900/40'] { background-color: rgb(0 0 0 / 0.6); }
+  :root:has([data-public-site]) [class~='bg-slate-900/60'] { background-color: rgb(0 0 0 / 0.75); }
   /* A photo's shade keeps its dark slate (the span holds no words). */
-  :root:has([data-public-site]) [class*='from-slate-900/'] { --color-slate-900: #0f172a; }
+  :root:has([data-public-site]) [class*='from-slate-900/'] { --color-slate-900: #1c1c1e; }
   /* The current tab, and the map's All chip when on: the dark blue of
      the computer's own selected states, not a see-through wash. */
   :root:has([data-public-site]) [data-current-tab],
@@ -365,8 +386,8 @@ html {
      picture is dimmed a little so a light street map doesn't glare
      beside it (Dec 12; the board didn't draw this band). */
   :root:has([data-public-site]) [data-map-fade] {
-    background-image: linear-gradient(90deg, rgb(11 17 27 / 0.97) 0%, rgb(11 17 27 / 0.9) 36%,
-      rgb(11 17 27 / 0.35) 56%, rgb(11 17 27 / 0) 66%);
+    background-image: linear-gradient(90deg, rgb(0 0 0 / 0.97) 0%, rgb(0 0 0 / 0.9) 36%,
+      rgb(0 0 0 / 0.35) 56%, rgb(0 0 0 / 0) 66%);
   }
   :root:has([data-public-site]) [data-map-photo] {
     filter: brightness(0.6) saturate(0.85);

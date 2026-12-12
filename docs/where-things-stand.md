@@ -1167,6 +1167,13 @@ old number can still be looked up. When an item is done, move it to
   `e2e/dark-mode.spec.ts`: axe colour contrast on home on a weekday,
   Friday and Shabbos, a category and a listing, and that the admin stays
   light. Not checked: the map (Google refuses the key on localhost).
+  Greys, BUILT Dec 12 (board `docs/boards/neutral-greys.html`; the
+  user: "dark and light"): the public site uses Apple's system greys,
+  as WhatsApp on an iPhone does, in place of Tailwind's blue-tinted
+  slate. Dark is a black page, `#1c1c1e` cards, white words. Light is
+  black words and `#f2f2f7` washes. The admin keeps slate, and so does
+  Google's dark map. `src/test/neutralGreys.test.ts` fails on a grey
+  with blue in it.
   Follow-ups Dec 12, BUILT: the computer home's map band fades to the
   dark page; the map is remade when the device switches mode
   (`useMapColorScheme`); Tell us's Photo, Send and dividers go dark; a
