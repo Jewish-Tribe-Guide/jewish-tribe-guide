@@ -1126,7 +1126,8 @@ old number can still be looked up. When an item is done, move it to
   board `docs/boards/dark-mode.html` (a plain colour swap breaks Right
   now, the logo and the map; proposed: keep already-dark parts as they
   are, logo on a white tile, Google's dark map, follow the phone's
-  setting first and maybe a Look row on You later).
+  setting, no switch on the site (agreed Dec 12); Friday and a weekday
+  drawn too, Google's real dark map, a lighter orange for "Still right?").
   Questions it raises: follow the phone's own setting, or a switch on
   the site (and where it lives), or both; what photos, the hero images
   and the map do (Google's map has its own dark style); whether category
