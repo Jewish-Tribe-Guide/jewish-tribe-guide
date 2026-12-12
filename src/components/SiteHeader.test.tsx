@@ -412,7 +412,7 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       // On a phone too, as a 44pt circle with the bubble (phone-layout-7).
       expect(add.className).not.toMatch(/(^|\s)hidden(\s|$)/)
       expect(add.className).toMatch(/(^|\s)h-11 w-11(\s|$)/)
-      // Solid blue, like a phone's + (Dec 5), not outlined in white.
+      // Plain ink, not blue (Dec 12: "Too much blue").
       expect(add.className).toMatch(/\btext-ink\b/)
       expect(add.className).not.toMatch(/primary|text-white/)
       await user.click(add)

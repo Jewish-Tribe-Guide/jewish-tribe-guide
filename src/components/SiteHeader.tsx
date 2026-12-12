@@ -369,8 +369,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
 
 /** "Tell us" (tracker 115, board D1): in the header, beside Set location,
  *  on every screen with the header, the Map included, in place of a
- *  floating button. Solid blue. On a phone it's a 44pt blue circle with the
- *  speech bubble, as WhatsApp's green + is (board phone-layout-7, Dec 11:
+ *  floating button. Plain ink since Dec 12 ("Too much blue"): on a phone a
+ *  44pt round icon with the speech bubble, outlined with words on a
+ *  computer; it was a blue circle, as WhatsApp's green + is (board phone-layout-7, Dec 11:
  *  "let's go with B"); it floated at the bottom right until then, and over
  *  an open listing's sheet until later that day.
  *  It opens the screen's own box if
