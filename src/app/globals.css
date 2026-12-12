@@ -262,6 +262,9 @@ html {
     --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 40%, #fff);
     /* a monogram tile's letters mix toward white, not black */
     --tile-ink-mix: #fff;
+    /* A category's colour as words or a glyph: 40% white, so the darkest
+       pin colour still reads 4.9:1 on a card (categoryInk). */
+    --cat-ink: 60%;
   }
   /* What is dark in light mode too keeps exactly its light-mode colours:
      Right now (data-own-colours), the Cards/List switch, toasts and

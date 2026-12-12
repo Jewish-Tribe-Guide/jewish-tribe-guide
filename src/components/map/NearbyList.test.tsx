@@ -7,6 +7,17 @@ import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
 import type { MapPoint } from './ResourceMap'
 import NearbyList from './NearbyList'
+import { categoryInk } from '@/lib/categoryColor'
+
+/** What the page computes for a category's ink (the pin colour itself in light mode). */
+function ink(color: string) {
+  const probe = document.createElement('span')
+  probe.style.color = categoryInk(color)
+  document.body.append(probe)
+  const computed = getComputedStyle(probe).color
+  probe.remove()
+  return computed
+}
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -359,7 +370,7 @@ describe('NearbyList — which kind of place', () => {
     const words = screen.getAllByTestId('nearby-category')
     expect(words.map((w) => w.textContent)).toEqual(expect.arrayContaining(['Food', 'Grocery']))
     const food = words.find((w) => w.textContent === 'Food')!
-    expect(food).toHaveStyle({ color: '#0f766e' })
+    expect(food).toHaveStyle({ color: ink('#0f766e') })
     expect(food.closest('[data-testid="nearby-facts"]')).toHaveTextContent(/^Food·Open/)
   })
 
@@ -369,7 +380,7 @@ describe('NearbyList — which kind of place', () => {
     const hotel = makePoint({ id: 'Loews', filterId: 'hotel', name: 'Loews', categoryLabel: 'Hotel', color: '#4338ca', address: '1200 Market St' } as Partial<MapPoint & { filterId: string }>)
     list([point('Judah', 'restaurant', 'Food', '#0f766e'), hotel])
     const word = screen.getAllByTestId('nearby-category').find((w) => w.textContent === 'Hotel')
-    expect(word).toHaveStyle({ color: '#4338ca' })
+    expect(word).toHaveStyle({ color: ink('#4338ca') })
     expect(word!.closest('[data-testid="nearby-facts"]')).toHaveTextContent('Hotel · 1200 Market St')
   })
 

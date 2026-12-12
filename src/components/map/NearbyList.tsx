@@ -6,7 +6,7 @@ import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
 import SwipeRow, { SwipeRowGroup, type SwipeAction } from '@/components/SwipeRow'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { categoryTint } from '@/lib/categoryColor'
+import { categoryInk, categoryTint } from '@/lib/categoryColor'
 import { PHOTO_FIELD_KEY, type CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
 import { useCategories } from '@/lib/useCategories'
@@ -261,7 +261,7 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             <span className="block truncate text-[0.84375rem] text-slate-600" data-testid="nearby-facts">
               {showCategory && p.categoryLabel && (
                 <>
-                  <span className="font-semibold" style={{ color: p.color }} data-testid="nearby-category">
+                  <span className="font-semibold" style={{ color: categoryInk(p.color) }} data-testid="nearby-category">
                     {p.categoryLabel}
                   </span>
                   <span aria-hidden="true" className="px-1 text-slate-400">·</span>
@@ -282,7 +282,7 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             // from one with them (the user, Oct 16).
             <span className="block truncate text-[0.84375rem] text-slate-500" data-testid="nearby-facts">
               {showCategory && p.categoryLabel ? (
-                <span className="font-semibold" style={{ color: p.color }} data-testid="nearby-category">
+                <span className="font-semibold" style={{ color: categoryInk(p.color) }} data-testid="nearby-category">
                   {p.categoryLabel}
                 </span>
               ) : (
@@ -311,13 +311,13 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             repeated the same fact twice on one row. */}
         <span
           className="flex h-7 w-7 items-center justify-center rounded-full text-xs"
-          style={{ backgroundColor: categoryTint(p.color), color: p.color }}
+          style={{ backgroundColor: categoryTint(p.color), color: categoryInk(p.color) }}
           aria-hidden="true"
         >
           <CategoryGlyph categoryId={p.filterId} icon={p.glyph ?? '📍'} className="h-4 w-4" />
         </span>
         {p.miles !== null && (
-          <span className="text-xs font-semibold tabular-nums" style={{ color: p.color }}>
+          <span className="text-xs font-semibold tabular-nums" style={{ color: categoryInk(p.color) }}>
             {distanceLabel(p.miles)}
           </span>
         )}

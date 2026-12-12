@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { categoryColorUsage, categoryTint, getCategoryColor, getCategoryTilePhoto, getCategoryBannerPhoto, isValidPinColor, PIN_COLORS, categoryRing } from './categoryColor'
+import { categoryColorUsage, categoryInk, categoryTint, getCategoryColor, getCategoryTilePhoto, getCategoryBannerPhoto, isValidPinColor, PIN_COLORS, categoryRing } from './categoryColor'
 import type { CategoryConfig } from './categories'
 
 // The colour is assigned by position rather than stored, so the map pin and the
@@ -327,5 +327,11 @@ describe('getCategoryTilePhoto', () => {
   it('the Eruv page’s card is found by its own id, as any', () => {
     expect(getCategoryTilePhoto(cats, 'eruv-information')).toBe('https://x/eruv.jpg')
     expect(getCategoryTilePhoto(cats, 'eruv')).toBeNull()
+  })
+})
+
+describe('categoryInk', () => {
+  it('is the pin colour itself unless dark mode sets --cat-ink', () => {
+    expect(categoryInk('#b63167')).toBe('color-mix(in oklab, #b63167 var(--cat-ink, 100%), #fff)')
   })
 })

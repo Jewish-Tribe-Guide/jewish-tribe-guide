@@ -7,7 +7,7 @@ import ResourceMap from './ResourceMap'
 import MapBoundary from './MapBoundary'
 import type { Highlight } from './highlight'
 import { PinIcon } from '@/components/icons'
-import { categoryTint } from '@/lib/categoryColor'
+import { categoryInk, categoryTint } from '@/lib/categoryColor'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { DROPPED_FILTER_ID, type SelectablePoint } from './mapViewShared'
 
@@ -68,7 +68,7 @@ export function SuggestionIcon({ point }: { point: SelectablePoint }) {
   return (
     <span
       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-      style={{ backgroundColor: categoryTint(point.color), color: point.color }}
+      style={{ backgroundColor: categoryTint(point.color), color: categoryInk(point.color) }}
       aria-hidden="true"
     >
       {point.filterId === DROPPED_FILTER_ID ? <PinIcon className="h-4 w-4" /> : <CategoryGlyph categoryId={point.filterId} className="h-4 w-4" />}

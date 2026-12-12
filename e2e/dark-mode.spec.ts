@@ -109,6 +109,38 @@ test.describe('dark mode', () => {
     await contrast(page)
   })
 
+  test('the map list reads in dark mode', { tag: '@mobile' }, async ({ page }) => {
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}/map`)
+    await ready(page)
+    await page.getByText(/^\d+ places?$/).first().click()
+    const word = page.getByTestId('nearby-category').first()
+    await expect(word).toBeVisible()
+    // Each row's kind and its icon are in its pin's colour, and most pin
+    // colours are too dark to read on the dark page as they are (Dec 12:
+    // "the food icon looks darker than the food pin").
+    // Chrome reports a mixed colour as oklab(), so both are read back as
+    // plain rgb through a canvas.
+    const [ink, card] = await word.evaluate((el) => {
+      const rgb = (css: string) => {
+        const ctx = document.createElement('canvas').getContext('2d')!
+        ctx.fillStyle = css
+        ctx.fillRect(0, 0, 1, 1)
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+        return `rgb(${r}, ${g}, ${b})`
+      }
+      let node: Element | null = el.parentElement
+      let bg = 'rgba(0, 0, 0, 0)'
+      while (node && bg === 'rgba(0, 0, 0, 0)') {
+        bg = getComputedStyle(node).backgroundColor
+        node = node.parentElement
+      }
+      return [rgb(getComputedStyle(el).color), rgb(bg)]
+    })
+    expect(ratio(ink, card), `${await word.innerText()} ${ink} on ${card}`).toBeGreaterThan(4.5)
+    await contrast(page)
+  })
+
   test('the admin stays light', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}/admin`)

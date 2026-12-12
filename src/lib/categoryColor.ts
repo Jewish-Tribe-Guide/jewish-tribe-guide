@@ -111,6 +111,15 @@ export function categoryTint(color: string): string {
   return color + '2e' // ≈18% alpha
 }
 
+/** A category's colour as words, or as the glyph on its tint: the pin's
+ *  colour as it is in light mode. Dark mode sets `--cat-ink` (globals.css)
+ *  and mixes white in, so every pin colour reads on the dark page; as they
+ *  are they were 1.8–4.8:1, and a row's icon looked darker than its pin
+ *  (Dec 12). */
+export function categoryInk(color: string): string {
+  return `color-mix(in oklab, ${color} var(--cat-ink, 100%), #fff)`
+}
+
 /** The hairline ring around a category avatar — the same color as the pin and
  *  the tint, at a higher alpha, as an inset box-shadow so it costs no layout
  *  and never fights the circle's own `overflow-hidden`.
