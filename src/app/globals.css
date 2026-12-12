@@ -297,10 +297,12 @@ html {
      Right now (data-own-colours), the Cards/List switch, toasts and
      tooltips, and a button in the community's colour, whose white words
      stay white on its own blue. Exact classes (~=), so a light wash like
-     bg-primary/10 isn't caught. */
+     bg-primary/10 isn't caught. Not a disabled button that names its own
+     grey (disabled:bg-, disabled:text-): the reset made that a pale pill
+     with white words in dark mode (Add by hand's Next, Dec 12). */
   :root:has([data-public-site]) :is(
     [data-own-colours],
-    [class~='bg-primary'],
+    [class~='bg-primary']:not(:disabled[class*='disabled:bg-']),
     [class~='bg-slate-700'],
     /* not the computer's photo hero, whose search box goes dark (board) */
     [class~='bg-slate-800']:not(:has(input)),
@@ -332,7 +334,7 @@ html {
   /* White words stay white: they sit on photos, scrims and the
      community's colour, never on the page. (--color-white is the card
      colour now, so text-white would otherwise go dark.) */
-  :root:has([data-public-site]) [class~='text-white'],
+  :root:has([data-public-site]) [class~='text-white']:not(:disabled[class*='disabled:text-']),
   :root:has([data-public-site]) [class~='hover:text-white']:hover {
     color: #fff;
   }

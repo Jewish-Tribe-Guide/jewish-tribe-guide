@@ -909,7 +909,7 @@ export function TellUsBody({
     return (
       <div className="flex min-h-[340px] flex-col p-1" data-testid="tell-us-sent">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#dcfce7]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12l5 5 9-10" />
             </svg>
@@ -1028,11 +1028,11 @@ export function TellUsBody({
             </p>
           )}
           {/* The box (board P2): its bar holds Photo and Send. */}
-          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-[#1d4ed8] bg-white p-4" data-testid="tell-us-box">
+          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-primary bg-white p-4" data-testid="tell-us-box">
             {/* What it's about, from a listing (board L2), with a way to
                 take it off. */}
             {sendsAsIs && about && (
-              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-[#eff6ff] py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-[#1e3a8a]" data-testid="tell-us-about">
+              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-blue-50 py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-primary" data-testid="tell-us-about">
                 <PinIcon className="h-[15px] w-[15px]" />
                 <span className="truncate">{about.name}</span>
                 <button type="button" aria-label="Take it off" onClick={() => setAbout(undefined)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-blue-100">
@@ -1050,7 +1050,7 @@ export function TellUsBody({
               onChange={(e) => setText(e.target.value)}
               rows={4}
               placeholder={placeholder ?? (about ? 'Closed for good, moved, new hours' : `e.g. ${TELL_US_EXAMPLES[example]}`)}
-              className="block w-full flex-1 resize-none border-0 bg-transparent p-0 text-[1.125rem] leading-snug text-[#13243a] placeholder:text-[#64748b] focus:outline-none"
+              className="block w-full flex-1 resize-none border-0 bg-transparent p-0 text-[1.125rem] leading-snug text-ink placeholder:text-slate-500 focus:outline-none"
             />
             {photos.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -1097,7 +1097,7 @@ export function TellUsBody({
                   type="button"
                   disabled={!canRead || busy === 'send'}
                   onClick={() => start('send', (token) => void sendPost(token))}
-                  className="ml-auto h-11 cursor-pointer rounded-full bg-[#1d4ed8] px-[22px] text-[1rem] font-extrabold text-white hover:bg-blue-800 disabled:cursor-default disabled:bg-slate-300"
+                  className="ml-auto h-11 cursor-pointer rounded-full bg-primary px-[22px] text-[1rem] font-extrabold text-white hover:bg-primary-dark disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
                 >
                   {busy === 'send' ? 'Sending…' : 'Send'}
                 </button>

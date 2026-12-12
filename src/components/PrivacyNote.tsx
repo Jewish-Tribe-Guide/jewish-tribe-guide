@@ -37,7 +37,7 @@ export default function PrivacyNote({ className = '', short = false }: { classNa
           href={routes.privacy(communitySlug)}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-blue-700 hover:underline"
+          className="font-semibold text-slate-600 underline underline-offset-2"
         >
           Privacy
         </Link>

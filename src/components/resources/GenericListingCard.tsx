@@ -141,6 +141,12 @@ type Props = {
 
 export type RowLook = 'cards' | 'list'
 
+/** A list row's colour. It has to be opaque, to cover the swipe actions
+ *  behind it, so on a phone it takes the page's own colour: rows sit on the
+ *  page, as WhatsApp's chat list does, with no band behind them in dark mode
+ *  (the user, Dec 12). On a computer the list is a box, so card colour. */
+export const LIST_ROW_BG = 'bg-surface desktop:bg-white'
+
 export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(function GenericListingCard({
   item,
   category,
@@ -331,7 +337,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
     // looking mismatched even though their invisible containers matched. A
     // no-op everywhere the card isn't a stretched grid item (mobile's single
     // column, the admin category preview).
-    <div className={look === 'list' ? 'h-full bg-white' : 'h-full border border-slate-200 rounded-lg bg-white shadow-sm'}>
+    <div className={look === 'list' ? `h-full ${LIST_ROW_BG}` : 'h-full border border-slate-200 rounded-lg bg-white shadow-sm'}>
       {/* Not role="button"/tabIndex any more — the row also contains real
           interactive children (UpvoteButton, an external-link <a>, the
           Open/badge Chips), and an ARIA button role can't legally contain
@@ -389,7 +395,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
         // its own (group/tip on the cert badges).
         // relative + bg-white so this row paints OVER the swipe actions
         // behind it; without an opaque background they'd show through.
-        contentClassName={`group/row relative h-full w-full ${look === 'list' ? '' : 'rounded-lg'} bg-white px-4 py-3 hover:bg-slate-50 data-pressed:bg-slate-100 [@media(hover:hover)]:active:bg-slate-100 cursor-pointer transition-colors duration-200 ease-out`}
+        contentClassName={`group/row relative h-full w-full ${look === 'list' ? LIST_ROW_BG : 'rounded-lg bg-white'} px-4 py-3 hover:bg-slate-50 data-pressed:bg-slate-100 [@media(hover:hover)]:active:bg-slate-100 cursor-pointer transition-colors duration-200 ease-out`}
       >
         {/* relative: the positioning context for the absolutely-placed
             toggle below. */}

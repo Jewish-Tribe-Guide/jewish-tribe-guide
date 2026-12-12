@@ -1176,7 +1176,16 @@ old number can still be looked up. When an item is done, move it to
   with blue in it. The same day (the user: "Yes, both"): every search
   glass is grey, and the phone's current tab is ink on a grey pill with
   a bold word (it was a blue pill), as WhatsApp's are. The admin's tab
-  bar keeps its blue.
+  bar keeps its blue. Then (the user: "Yes, both"): About and Privacy at
+  the phone home's foot and under a form are grey, as the computer's
+  footer is; in List view a phone's rows sit on the page with no card
+  band (`LIST_ROW_BG`), the computer's box keeps one. Fixed in dark the
+  same day: Tell us's typed words were navy hex on near-black (its hex
+  colours are theme colours now), and a disabled blue button that names
+  its own grey (Add by hand's Next) showed as a pale pill with white
+  words (`src/test/darkFormColours.test.ts`). Open, asked not decided:
+  whether About's and Privacy's icon circles, You's empty-state plus and
+  Tell us's box outline and Send stay blue.
   Follow-ups Dec 12, BUILT: the computer home's map band fades to the
   dark page; the map is remade when the device switches mode
   (`useMapColorScheme`); Tell us's Photo, Send and dividers go dark; a

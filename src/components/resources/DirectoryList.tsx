@@ -11,9 +11,13 @@ import type { createHighlight } from './CategoryMap'
 import type { useRowScroller } from './useRowScroller'
 import type { useListingCards } from './useListingCards'
 
-/** The flat list's frame: edge to edge on a phone, a box on a computer. */
+/** The flat list's frame: edge to edge on a phone, a box on a computer.
+ *  On a phone its rows sit on the page itself, as WhatsApp's chat list
+ *  does, with no band behind them: in dark mode the card grey read as a
+ *  tint (the user, Dec 12: "whatsapp has the same background black on its
+ *  rows"). The computer's box keeps its card colour; cards keep theirs. */
 export const FLAT_LIST_CLASS =
-  'overflow-hidden bg-white bleed-x border-b border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border'
+  'overflow-hidden bleed-x border-b border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border desktop:bg-white'
 
 type CardProps = ComponentProps<typeof GenericListingCard>
 
