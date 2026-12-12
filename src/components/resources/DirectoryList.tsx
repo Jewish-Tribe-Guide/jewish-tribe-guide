@@ -130,7 +130,7 @@ export default function DirectoryList({
                     // be cut off by the list's box.
                     `border-b border-slate-100 ${flashId === item.id ? 'outline-2 -outline-offset-2 outline-primary/60' : ''}`
                   : flashId === item.id
-                    ? 'rounded-xl ring-2 ring-primary/60 ring-offset-2 transition-shadow'
+                    ? 'rounded-xl ring-2 ring-primary/60 ring-offset-2 ring-offset-surface transition-shadow'
                     : undefined
               }
             >
