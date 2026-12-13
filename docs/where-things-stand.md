@@ -728,6 +728,12 @@ old number can still be looked up. When an item is done, move it to
     (B), and with the shul on a second line (C). Would change two Nov 15
     decisions (two rows at most; no weekday minyanim on Philly's). Not
     decided, nothing built.
+    Then drawn (`docs/boards/right-now-minyan-count-dec13.html`; the user:
+    "I like saying how many more are left", "these are the remaining open
+    minyanim"): the next tefillah and how many of it are left today, in
+    open-now green ("Mincha · 3 more today"), no shul. Mincha & Maariv
+    counts as either. Open: tomorrow's first at night, or no row. Not
+    decided, nothing built.
     Built Dec 13 (the user: "Should I make both black… and go through the
     other 120 for any more that aren't links?- Yes"): "Earlier today" on
     Minyanim and the number on Filters were blue against the colour rule.

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Right now: how many minyanim are left, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1900px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:26px 0 8px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:360px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1150px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body>
+<main><h1>Right now: how many minyanim are left</h1>
+<p>Follows the board <code>right-now-minyan-dec13</code>. The third row names the tefillah that's next and counts how many of it are left today, in the same green as "open now": the minyanim you can still make. No shul and no time; tapping it opens today's davening times. Every phone is the real home on dev with Philly's real schedule, on a Monday. A shul's "Mincha &amp; Maariv" counts as a Mincha in the afternoon and a Maariv in the evening. Nothing is built.</p>
+<h2>Light</h2><div class="row">
+<div><div class="lab">7:20 AM<small>Shacharis · 4 more today</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-morning-light.png"></div></div>
+<div><div class="lab">1:10 PM<small>Mincha · 3 more today</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-afternoon-light.png"></div></div>
+<div><div class="lab">6:10 PM<small>Maariv · 2 more tonight</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-evening-light.png"></div></div>
+<div><div class="lab">10:40 PM<small>Nothing left today: first tomorrow, not green</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-night-light.png"></div></div>
+</div>
+<h2>Dark</h2><div class="row">
+<div><div class="lab">7:20 AM<small>Shacharis · 4 more today</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-morning-dark.png"></div></div>
+<div><div class="lab">1:10 PM<small>Mincha · 3 more today</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-afternoon-dark.png"></div></div>
+<div><div class="lab">6:10 PM<small>Maariv · 2 more tonight</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-evening-dark.png"></div></div>
+<div><div class="lab">10:40 PM<small>Nothing left today: first tomorrow, not green</small></div><div class="card"><img src="right-now-minyan-count-dec13/d-night-dark.png"></div></div>
+</div>
+<div class="box"><b>What the counts are</b> (Philly's dev schedule, Monday)<ul>
+<li>7:20 AM: Shacharis at 7:45, 8:00, 8:00 and 8:15 (four shuls). Nine minyanim in all are left that day.</li>
+<li>1:10 PM: Mincha at 2:00, and Mincha &amp; Maariv at 4:26 at two shuls.</li>
+<li>6:10 PM: Maariv at 6:30 and 7:00.</li>
+<li>10:40 PM: none left; tomorrow's first Shacharis is 6:45 AM.</li>
+</ul>
+<b>Checked against the decisions</b><ul>
+<li>Changes two decisions: Right now shows two rows at most (<code>MAX_RIGHT_NOW</code>, Nov 15), and Philly's never shows weekday minyanim (Nov 15).</li>
+<li>Answer, don't list: a count, like Food's and Grocery's; the list is one tap away.</li>
+<li>Time-aware: the tefillah changes through the day.</li>
+<li>Honest with sparse data: the count is citywide, as "open now" is; it promises nothing about distance.</li>
+<li>Admin-editable, no one-category code: it's the minyan choice an admin already has on the Right now screen.</li>
+<li>Scrolling alone reaches an answer: the category circles move down 52px and stay above the fold.</li>
+</ul>
+<b>Open:</b> at night, show "first tomorrow 6:45 AM" (as drawn) or hide the row until morning.</div></main></body></html>
