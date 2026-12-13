@@ -815,6 +815,15 @@ old number can still be looked up. When an item is done, move it to
     the icon; dark makes the circle the pin's colour with a pale icon.
     Icon contrast falls from 7.2:1 to between 8.0 and 2.8:1 (Hospitals'
     gold under 3:1, Synagogues' green 3.1:1). Not decided; drawn only.
+    `docs/boards/listing-pictures-dec13.html` (the user, Dec 13: circle or
+    box? Charlie was a sinner. still shows white on dark; tab bar less
+    clear than WhatsApp's). Draws places as rounded squares everywhere,
+    the listing's own picture included (a change: it is a circle), and
+    the 21 pictures with a white band around a dark logo re-uploaded
+    cropped to the logo instead of new trimming code (the user: rather
+    "just upload the pictures again"). Replacing them is a production
+    write. Tab bar: the current tab's icon filled, keeping Dec 11-12's
+    grey pill. Not decided; drawn only.
     `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
     and glowing to the user because of the white halo dark mode adds
     (three white drop-shadows, `globals.css`), not their colour. Drawn
