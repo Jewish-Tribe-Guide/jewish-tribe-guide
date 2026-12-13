@@ -768,6 +768,13 @@ old number can still be looked up. When an item is done, move it to
     database's six "Integration Test …" categories (left by test runs
     Nov 20–25, before each suite had its own database) are switched off,
     not deleted.
+    Colour on the home (the user: "My fear is lack of color on the
+    site, mainly home page"; no chevrons): drawn in
+    `docs/boards/home-colour-dec13.html`, light and dark. A today, B a
+    tinted circle in the category's Map colour behind each grid icon, C B
+    plus Right now's icons, D the icon lines coloured (near this
+    morning's passed-over A), E C in one blue. My pick: B. Waiting on the
+    user; nothing built.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
