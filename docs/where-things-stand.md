@@ -591,6 +591,16 @@ old number can still be looked up. When an item is done, move it to
     database's Food fields (philly, baltimore, e2e-writes) were put in
     live's order the same day (the user: "Yes, reorder dev"), store type
     after the hechsher fields; only the order changed.
+    Third rows board DRAWN Dec 12 (`rows-whatsapp-height.html`; the
+    user: "make the rows like whatsapp in height", and that "some drinks
+    aren't certified" and "closing soon" share a colour, and dark mode's
+    colours are hard not to look at). Height: B (Claude's pick) is
+    WhatsApp's spacing with the same lines: a 52px logo centred, the
+    divider starting at the words, its own words grey, 79px a row (90
+    today); C is two lines, 70px, dropping hechsher and area from the row.
+    Colours: the caveat's words grey with only its ⚠ orange; dark mode's
+    open #3fb56a and closes soon amber #d9a43f instead of #4ade80 and
+    #fdba74. Not built until the user OKs it.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
