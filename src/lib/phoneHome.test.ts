@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { Eruv } from './eruv'
-import { eruvSummary, openNowRows, rightNowChosen, rightNowDay, rightNowPicks, greeting, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
+import { eruvSummary, openNowRows, rightNowChosen, rightNowPicks, greeting, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
 import { placeTime } from '@/test/placeTime'
 
 const NY = 'America/New_York'
@@ -180,28 +180,6 @@ describe('what Right now can answer, and what the admin chose', () => {
     ])
     expect(rightNowChosen(all, listings, ['deleted', 'hotels', 'grocery']).map((p) => p.category.id)).toEqual(['grocery'])
     expect(rightNowChosen(all, listings, [])).toEqual([])
-  })
-})
-
-describe('the label over Right now', () => {
-  // No Hebrew date (the user, Oct 18: the phone home read as too Jewish for
-  // everyone it serves).
-  it('just the weekday', () => {
-    expect(rightNowDay(Date.parse('2026-10-13T16:30:00Z'), NY, false)).toBe('Tuesday')
-  })
-
-  it('Saturday is Shabbos while it is Shabbos', () => {
-    expect(rightNowDay(Date.parse('2026-10-17T15:00:00Z'), NY, true)).toBe('Shabbos')
-  })
-
-  // The user, Nov 14: after havdalah Right now shows what's open, under
-  // "Shabbos". It's Saturday night.
-  it('Saturday after havdalah is Saturday', () => {
-    expect(rightNowDay(Date.parse('2026-10-18T00:30:00Z'), NY, false)).toBe('Saturday')
-  })
-
-  it('nothing before there’s a clock', () => {
-    expect(rightNowDay(null, NY, false)).toBeNull()
   })
 })
 

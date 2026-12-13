@@ -139,7 +139,7 @@ describe('Right now', () => {
     show('2026-10-13T12:30:00-04:00', week)
     const section = screen.getByTestId('right-now')
     expect(section).toHaveAttribute('data-moment', 'weekday')
-    expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now · Tuesday$/)
+    expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now$/)
     const rows = within(section).getAllByRole('link')
     expect(rows.map((r) => [r.textContent, r.getAttribute('href')])).toEqual([
       ['Food2 open now', '/test-community/restaurant?openNow=1'],
@@ -251,15 +251,17 @@ describe('Right now', () => {
     expect(screen.getByTestId('today-candles')).toHaveTextContent('Havdalah 6:59 PM')
     expect(screen.queryByTestId('shabbos-shopping')).not.toBeInTheDocument()
     expect(screen.getByTestId('right-now')).not.toHaveTextContent('open now')
-    expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now · Shabbos$/)
+    expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now$/)
   })
 
   // The user, Nov 14: after havdalah it said "Shabbos" over what's open.
-  it('Saturday night, after havdalah: what’s open, under “Saturday”', () => {
+  // The day is gone from the label now (Dec 13: the greeting above says it,
+  // and after midnight the two named different days).
+  it('Saturday night, after havdalah: what’s open, under a plain “Right now”', () => {
     at('2026-10-17T20:00:00-04:00')
     show('2026-10-17T20:00:00-04:00', { ...week, hebrewDate: '6 Cheshvan 5787', dayOfWeek: 6, isShabbos: true } as ZmanimData)
     expect(screen.getByTestId('right-now')).toHaveAttribute('data-moment', 'weekday')
-    expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now · Saturday$/)
+    expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now$/)
   })
 
   // Friday, an item no store open now lists: no button for it; none at

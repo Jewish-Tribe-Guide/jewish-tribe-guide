@@ -7,7 +7,7 @@ import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { LatLng } from '@/lib/geo'
 import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
-import { eruvSummary, openNowRow, rightNowChosen, rightNowDay } from '@/lib/phoneHome'
+import { eruvSummary, openNowRow, rightNowChosen } from '@/lib/phoneHome'
 import { nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
 import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
@@ -192,14 +192,14 @@ export default function RightNow(props: Props) {
     )
   }
 
-  const day = rightNowDay(now, timezone, moment.kind === 'shabbos')
   // No label on the computer home (the user, Nov 15: "let's actually take
-  // off the right now label"); a screen reader still hears it.
+  // off the right now label"); a screen reader still hears it. No day after
+  // it (the user, Dec 13): the greeting above says the day, and between
+  // midnight and 5am the two named different ones.
   return (
     <section data-testid="right-now" data-moment={moment.kind} data-wide={wide || undefined} aria-labelledby="right-now-title">
       <h2 id="right-now-title" className={wide ? 'sr-only' : HOME_LABEL}>
         Right now
-        {day && <span className="font-semibold normal-case tracking-normal"> · {day}</span>}
       </h2>
       {body}
     </section>

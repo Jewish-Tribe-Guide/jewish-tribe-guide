@@ -692,6 +692,11 @@ old number can still be looked up. When an item is done, move it to
     Still yours: About's two admin-written points that now repeat it
     ("Every fact says when it was checked", "Anyone can fix anything")
     are live content; trimming them is a production edit, not done.
+    Dec 13 (the user agreed): Right now's label is just "Right now", no
+    day. The greeting above says the day, and between midnight and 5am
+    the two named different ones ("Saturday night" over "Right now ·
+    Sunday"). Drawn, waiting on the user: a listing's short description
+    under its name (`docs/boards/listing-top-dec13.html`).
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
