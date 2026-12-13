@@ -895,6 +895,14 @@ describe('GenericListingCard — the row', () => {
       )
       expect(screen.queryByLabelText(/likes?$/)).not.toBeInTheDocument()
       again()
+      // Sorted by likes, a place with none keeps its distance on line two,
+      // as the liked ones do: the right is the likes' column on every row.
+      const { unmount: none } = renderWithProviders(
+        <GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes count={0} {...requiredHandlers} place="Center City" likes={0} />,
+      )
+      expect(screen.queryByTestId('row-distance')).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('0.3 mi')
+      none()
       renderWithProviders(<GenericListingCard item={item} category={category} upvotes count={3} {...requiredHandlers} place={null} />)
       expect(screen.queryByLabelText('3 likes')).not.toBeInTheDocument()
     })

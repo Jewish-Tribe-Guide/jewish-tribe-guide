@@ -243,12 +243,17 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // what it is ("Vegan Fast Food") leaves its kind ("Restaurant") off, as
   // its listing's top does. No davening line on a shul's row (the user,
   // Oct 15): the times are the Minyanim view's and the opened listing's.
-  const showsLikes = !!likes && likes > 0
+  // Sorted by most liked (likes given at all), the right is the likes'
+  // column on every row, so a place with none leaves it empty rather than
+  // putting its distance there (the user, Dec 12: a liked place's right
+  // said likes and the next one's said miles).
+  const byLikes = likes !== undefined
+  const showsLikes = byLikes && likes > 0
   const itemsF = itemsField(category)
   const ownWords = isFoodCategory(itemsF) && notes.some((n) => n.kind === 'note')
   const kindKey = ownWords ? kindField(category)?.key : undefined
   const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder, omitKeys: kindKey ? [kindKey] : undefined })
-  const distance = showsLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
+  const distance = byLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
   const ownFacts = allFacts.filter((f) => !f.ownLine && !(distance && f.distance))
   const facts: RowFact[] = [...ownFacts, ...(pageRow && place ? [{ text: place, tone: 'quiet' as const }] : [])]
   // A restaurant's dishes, on their own line; not beside what a search
