@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { isOptimizableImage, photoProps, storageThumbnailUrl } from '@/lib/imageHosts'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { categoryTint, categoryRing } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { usePictureFit } from '@/lib/pictureEdge'
 
 type Props = {
@@ -79,12 +80,17 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
   const box = fit?.box ?? null
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${shape === 'square' ? 'rounded-xl' : 'rounded-full'} ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${shape === 'square' ? 'rounded-xl' : 'rounded-full'} ${hasImage ? '' : 'category-circle '}${className}`}
       data-whole-picture={hasImage && wholePicture ? '' : undefined}
       style={
         hasImage && wholePicture
           ? { backgroundColor: fit?.fill ?? '#fff', boxShadow: 'inset 0 0 0 1px var(--color-slate-200, #e2e8f0)' }
-          : { backgroundColor: categoryTint(color), color, ...(ring ? { boxShadow: categoryRing(color) } : {}) }
+          : hasImage
+            ? { backgroundColor: categoryTint(color), color, ...(ring ? { boxShadow: categoryRing(color) } : {}) }
+            : // No picture: the home's circle, pale with a deep icon (dark
+              // mode swaps them), and no ring (board category-colour-dec13,
+              // 2; the user, Dec 13).
+              categoryCircleStyle(color)
       }
       aria-hidden="true"
     >
@@ -125,14 +131,13 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
           />
         )
       ) : glyph ? (
-        <span className="flex h-[55%] w-[55%] items-center justify-center" style={{ color: `color-mix(in oklab, ${color} 70%, var(--tile-ink-mix, #000))` }} data-testid="icon-glyph">
+        <span className="flex h-[55%] w-[55%] items-center justify-center" data-testid="icon-glyph">
           {glyph}
         </span>
       ) : initials ? (
-        // A darker shade of the category's colour: the plain colour on its
-        // own light tint is too faint for small text.
-        // A listing's own big circle (Dec 12) has them in proportion.
-        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ color: `color-mix(in oklab, ${color} 70%, var(--tile-ink-mix, #000))`, fontSize: sizePx >= 80 ? Math.round(sizePx * 0.32) : undefined }}>
+        // In the circle's deep shade, as its icon would be. A listing's own
+        // big circle (Dec 12) has them in proportion.
+        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ fontSize: sizePx >= 80 ? Math.round(sizePx * 0.32) : undefined }}>
           {initials}
         </span>
       ) : (

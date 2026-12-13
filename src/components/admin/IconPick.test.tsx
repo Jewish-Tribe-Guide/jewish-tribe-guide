@@ -10,6 +10,7 @@ import { fetchJson } from '@/lib/fetchJson'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import type { CategoryConfig } from '@/lib/categories'
 import real from './__fixtures__/realCategories.json'
+import { CIRCLE_SHADES } from '@/lib/categoryCircle'
 
 // Board J3: a page picks its own icon, on a screen of its own.
 
@@ -50,6 +51,18 @@ describe('the Icon row', () => {
     expect(screen.getByRole('heading', { name: 'Icon' })).toBeTruthy()
     expect(icons().map((b) => b.getAttribute('aria-label'))).toEqual(['Food', 'Grocery', 'Bed', 'Water', 'Star', 'Hospital', 'Baby', 'School', 'Eruv', 'Chat', 'People', 'Headstone', 'Candles', 'Calendar', 'Squares'])
     expect(ringed()).toEqual(['Food'])
+  })
+
+  // Board category-colour-dec13, 3 (the user, Dec 13): the picked icon is the
+  // home's circle, pale with a deep icon, not the colour faded over white.
+  it('draws the picked icon in the home’s circle shades', async () => {
+    const user = userEvent.setup()
+    open()
+    await user.click(screen.getByRole('button', { name: /^Icon/ }))
+    const circle = icons().find((b) => b.getAttribute('aria-pressed') === 'true')!.querySelector('span')!
+    expect(circle).toHaveClass('category-circle')
+    expect(circle.style.getPropertyValue('--circle-pale')).toBe(CIRCLE_SHADES[food.pinColor!.toLowerCase()][0])
+    expect(circle.style.boxShadow).toContain('rgb(37, 99, 235)')
   })
 
   it('a tap picks it and goes back, and the Save bar has it', async () => {

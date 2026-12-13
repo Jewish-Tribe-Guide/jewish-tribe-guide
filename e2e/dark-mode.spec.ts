@@ -153,7 +153,8 @@ test.describe('dark mode', () => {
     await expect(icon).toBeVisible()
     // Each row's icon is in its pin's colour, and most pin colours are
     // too dark to see on the dark page as they are (Dec 12: "the food icon
-    // looks darker than the food pin"). An icon needs 3:1.
+    // looks darker than the food pin"). An icon needs 3:1, on its own
+    // circle (the home's shades since Dec 13, board category-colour-dec13).
     // Chrome reports a mixed colour as oklab(), so both are read back as
     // plain rgb through a canvas.
     const [ink, card] = await icon.evaluate((el) => {
@@ -164,7 +165,7 @@ test.describe('dark mode', () => {
         const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
         return `rgb(${r}, ${g}, ${b})`
       }
-      let node: Element | null = el.parentElement
+      let node: Element | null = el
       let bg = 'rgba(0, 0, 0, 0)'
       while (node && bg === 'rgba(0, 0, 0, 0)') {
         bg = getComputedStyle(node).backgroundColor

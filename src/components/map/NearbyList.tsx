@@ -6,7 +6,7 @@ import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
 import SwipeRow, { SwipeRowGroup, type SwipeAction } from '@/components/SwipeRow'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { categoryInk, categoryTint } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { PHOTO_FIELD_KEY, type CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
 import { useCategories } from '@/lib/useCategories'
@@ -311,8 +311,8 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             it, and duplicating it on this second, smaller badge too just
             repeated the same fact twice on one row. */}
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-full text-xs"
-          style={{ backgroundColor: categoryTint(p.color), color: categoryInk(p.color) }}
+          className="category-circle flex h-7 w-7 items-center justify-center rounded-full text-xs"
+          style={categoryCircleStyle(p.color)}
           aria-hidden="true"
           data-testid="nearby-icon"
         >

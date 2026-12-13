@@ -295,8 +295,6 @@ html {
     --color-primary: color-mix(in oklab, var(--brand, #1d4ed8) 55%, #fff) !important;
     /* "darker" is the stronger one: lighter here */
     --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 40%, #fff);
-    /* a monogram tile's letters mix toward white, not black */
-    --tile-ink-mix: #fff;
     /* A category's colour as words or a glyph: 40% white, so the darkest
        pin colour still reads 4.9:1 on a card (categoryInk). */
     --cat-ink: 60%;

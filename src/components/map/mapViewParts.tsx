@@ -7,7 +7,7 @@ import ResourceMap from './ResourceMap'
 import MapBoundary from './MapBoundary'
 import type { Highlight } from './highlight'
 import { PinIcon } from '@/components/icons'
-import { categoryInk, categoryTint } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { DROPPED_FILTER_ID, type SelectablePoint } from './mapViewShared'
 
@@ -61,14 +61,15 @@ export function SearchSuggestions<P extends SelectablePoint>({ className, rowPad
   )
 }
 
-/** A search line's icon: the place's category's line icon on its tint, a
+/** A search line's icon: the place's category's line icon on its circle
+ *  (the home's shades, board category-colour-dec13), a
  *  pin for a pin of your own. Category emoji used to show here, and 📍 for
  *  the rest (Nov 18: no emoji as icons). */
 export function SuggestionIcon({ point }: { point: SelectablePoint }) {
   return (
     <span
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-      style={{ backgroundColor: categoryTint(point.color), color: categoryInk(point.color) }}
+      className="category-circle flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+      style={categoryCircleStyle(point.color)}
       aria-hidden="true"
     >
       {point.filterId === DROPPED_FILTER_ID ? <PinIcon className="h-4 w-4" /> : <CategoryGlyph categoryId={point.filterId} className="h-4 w-4" />}

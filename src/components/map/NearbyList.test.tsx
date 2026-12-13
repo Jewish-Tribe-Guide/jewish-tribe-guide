@@ -7,17 +7,7 @@ import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
 import type { MapPoint } from './ResourceMap'
 import NearbyList from './NearbyList'
-import { categoryInk } from '@/lib/categoryColor'
-
-/** What the page computes for a category's ink (the pin colour itself in light mode). */
-function ink(color: string) {
-  const probe = document.createElement('span')
-  probe.style.color = categoryInk(color)
-  document.body.append(probe)
-  const computed = getComputedStyle(probe).color
-  probe.remove()
-  return computed
-}
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -373,7 +363,11 @@ describe('NearbyList — which kind of place', () => {
     // Dec 12: the word is plain grey; the pin's colour is the icon's.
     expect(food).toHaveClass('text-slate-500')
     expect(food.getAttribute('style')).toBeNull()
-    expect(screen.getAllByTestId('nearby-icon').some((i) => getComputedStyle(i).color === ink('#0f766e'))).toBe(true)
+    // The home's circle, in the category's shades (board
+    // category-colour-dec13, 1): globals.css draws .category-circle from them.
+    const icon = screen.getAllByTestId('nearby-icon')[0]
+    expect(icon).toHaveClass('category-circle')
+    expect(screen.getAllByTestId('nearby-icon').map((i) => i.style.getPropertyValue('--circle-deep'))).toContain((categoryCircleStyle('#0f766e') as Record<string, string>)['--circle-deep'])
     expect(food.closest('[data-testid="nearby-facts"]')).toHaveTextContent(/^Food·Open/)
   })
 

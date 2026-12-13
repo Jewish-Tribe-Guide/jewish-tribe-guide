@@ -74,18 +74,17 @@ describe('CompactCard — the browse index row', () => {
       />,
     )
 
-    // The avatars are the only elements carrying an inline background here.
-    const tints = [...container.querySelectorAll<HTMLElement>('[style*="background-color"]')]
-      .map((el) => el.style.backgroundColor)
-    expect(tints.length).toBe(2)
+    // The avatars are the home's circles: a pale and a deep shade of the
+    // category's colour (board category-colour-dec13, Dec 13).
+    const circles = [...container.querySelectorAll<HTMLElement>('.category-circle')]
+    expect(circles.length).toBe(2)
     // Distinct — the whole point. Against the old photo path both were the
     // slate-100 placeholder behind an <img> and this was one repeated value.
-    expect(new Set(tints).size).toBe(2)
+    expect(new Set(circles.map((el) => el.style.getPropertyValue('--circle-pale'))).size).toBe(2)
+    expect(circles[1].style.getPropertyValue('--circle-deep')).toBe('#2e4f00')
 
-    // And the ring, which is what survives a white logo covering the tint.
-    const rings = [...container.querySelectorAll<HTMLElement>('[style*="box-shadow"]')]
-    expect(rings.length).toBe(2)
-    expect(rings[0].style.boxShadow).toContain('inset')
+    // No ring with no picture: that was for a white logo over the tint.
+    expect(container.querySelectorAll('[style*="box-shadow"]').length).toBe(0)
   })
 
   it('shows how many listings are behind a category, and nothing when it does not know', () => {

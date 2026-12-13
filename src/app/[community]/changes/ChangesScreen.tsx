@@ -10,6 +10,7 @@ import { useNow } from '@/lib/useNow'
 import { CHANGES_PAGE_DAYS, chatWhen, changesWithin, newEventDays, whatChanged, type Change, type NewEventsDay } from '@/lib/whatChanged'
 import { whenFieldOf } from '@/lib/whenField'
 import NewEventsRow from '@/components/changes/NewEventsRow'
+import { getCategoryColor } from '@/lib/categoryColor'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import PhotoHeader from '@/components/PhotoHeader'
 import ValidatedRow from '@/components/changes/ValidatedRow'
@@ -83,6 +84,7 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
                       day={item.events.day}
                       count={item.events.changes.length}
                       page={eventPages.find((c) => c.id === item.events.changes[0].listing.category) ?? null}
+                      color={getCategoryColor(categories, item.events.changes[0].listing.category)}
                       communitySlug={community.slug}
                       when={when}
                     />

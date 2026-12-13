@@ -794,14 +794,20 @@ old number can still be looked up. When an item is done, move it to
     Icon screen), and the Map's pins in dark mode in Material's light
     shade. My pick: the shades for the three, keep today's pins (not dim
     on the dark map; the light ones run the blues and teals together).
-    Waiting on the user; nothing built.
+    Built (Dec 13, the user: "build the circle shades for 1–3 and the
+    events row"): all three use `categoryCircleStyle`, a listing's icon
+    loses its ring when it has no picture (a picture keeps it), and the
+    pins stay as they are.
     `docs/boards/home-solid-dec13.html` draws the home the other way
     round, following the Map: each circle the pin's exact colour with a
     white icon, beside the Map. Asked for after the user found the
     home's shades and the pins confusingly different. Activity's grouped
-    "N new events" row is still a white circle with a blue icon
-    (`NewEventsRow.tsx`), not its category's colour; it belongs with
-    whichever way is chosen. Waiting on the user; nothing built.
+    "N new events" row was a white circle with a blue icon; it is now
+    the Events page's colour in the home's shades, as a single event's
+    is (built Dec 13). Pale-vs-solid on the home: the user asked what is
+    common practice (Dec 13) rather than choosing; I said pins and list
+    icons differ in most apps (a solid pin with a white glyph on a map,
+    a tonal circle in a list), so I'd keep the shades. Not decided.
     `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
     and glowing to the user because of the white halo dark mode adds
     (three white drop-shadows, `globals.css`), not their colour. Drawn

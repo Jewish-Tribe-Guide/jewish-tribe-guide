@@ -128,3 +128,29 @@ describe('initials in proportion', () => {
     expect((row.getByText('KI') as HTMLElement).style.fontSize).toBe('')
   })
 })
+
+// Board category-colour-dec13, 2 (the user, Dec 13): an icon with no picture
+// is the home's circle, a pale and a deep shade of the colour, with no ring;
+// a picture keeps its ring, which is what survives a white logo.
+describe('CategoryIcon’s colour', () => {
+  const circle = (c: HTMLElement) => c.firstElementChild as HTMLElement
+
+  it('draws an icon with no picture in the home’s circle shades, with no ring', () => {
+    const { container } = render(<CategoryIcon icon="" categoryId="restaurant" color="#076c64" />)
+    expect(circle(container)).toHaveClass('category-circle')
+    expect(circle(container).style.getPropertyValue('--circle-pale')).toBe('#a0f1e7')
+    expect(circle(container).style.getPropertyValue('--circle-deep')).toBe('#00504a')
+    expect(circle(container).style.boxShadow).toBe('')
+  })
+
+  it('draws initials in the circle’s deep shade, not a colour of their own', () => {
+    const { getByText } = render(<CategoryIcon icon="" color="#076c64" initials="KI" />)
+    expect((getByText('KI') as HTMLElement).style.color).toBe('')
+  })
+
+  it('keeps the ring round a picture', () => {
+    const { container } = render(<CategoryIcon icon="" color="#076c64" iconImageUrl={PHOTO} />)
+    expect(circle(container)).not.toHaveClass('category-circle')
+    expect(circle(container).style.boxShadow).not.toBe('')
+  })
+})
