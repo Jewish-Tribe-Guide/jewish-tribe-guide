@@ -778,8 +778,16 @@ old number can still be looked up. When an item is done, move it to
     Dark mode looked muddy there (each colour faded over black), so
     `docs/boards/home-colour-dec13b.html` redraws A, B, C and E with
     Google's Material colour tool: a pale and a deep shade of each Map
-    colour, swapped between light and dark. Waiting on the user;
-    nothing built.
+    colour, swapped between light and dark. The user chose C ("Yes,
+    build C") and it is built (Dec 13): a round circle behind each grid
+    icon (52px) and each Right now icon (36px), on the phone home only
+    (the computer home keeps its photos). The shades are a table in
+    `categoryCircle.ts`, checked against the tool by its test, so phones
+    don't download the tool; dark mode swaps them in `globals.css`
+    (`.category-circle`). They come from the same lookup as the Map's
+    pins (`getCategoryColor`), so a category is the same hue on both.
+    Events has no colour saved and gets orange from the palette, on the
+    Map too; giving it one in the admin changes both.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

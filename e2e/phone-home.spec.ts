@@ -130,11 +130,15 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
       expect(Math.abs(line!.gap), `the line starts ${line!.gap}px from the name`).toBeLessThanOrEqual(1)
     }
     expect(look.lines.at(-1), 'no line under the last row').toBeNull()
+    // Each icon on a round circle of its colour (board home-colour-dec13b,
+    // C), and Right now's circle starts where the first category's does.
     const tile = page.getByTestId('tile-icon').first()
-    expect(await tile.evaluate((el) => getComputedStyle(el).backgroundColor), 'no square behind a category').toBe('rgba(0, 0, 0, 0)')
-    const tileGlyph = await tile.locator('svg').boundingBox()
-    const rowGlyph = await list.locator('a svg').first().boundingBox()
-    expect(Math.abs((rowGlyph?.x ?? 0) - (tileGlyph?.x ?? 99)), `Right now's icon at ${rowGlyph?.x}, the first category's at ${tileGlyph?.x}`).toBeLessThanOrEqual(1)
+    const circle = await tile.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius }))
+    expect(circle.bg, 'a circle behind a category').not.toBe('rgba(0, 0, 0, 0)')
+    expect(parseFloat(circle.radius), 'round').toBeGreaterThanOrEqual(26)
+    const tileCircle = await tile.boundingBox()
+    const rowCircle = await list.getByTestId('right-now-icon').first().boundingBox()
+    expect(Math.abs((rowCircle?.x ?? 0) - (tileCircle?.x ?? 99)), `Right now's circle at ${rowCircle?.x}, the first category's at ${tileCircle?.x}`).toBeLessThanOrEqual(1)
   })
 
   // The user, Dec 13: "Explore by Category might be too close". Both
@@ -151,11 +155,13 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
       const i = await icon.boundingBox()
       return Math.round((i?.y ?? 0) - ((h?.y ?? 0) + (h?.height ?? 0)))
     }
-    const underNow = await gapUnder(now, now.getByRole('list').locator('a svg').first())
-    const underTiles = await gapUnder(tiles, page.getByTestId('tile-icon').first().locator('svg'))
+    const underNow = await gapUnder(now, now.getByTestId('right-now-icon').first())
+    const underTiles = await gapUnder(tiles, page.getByTestId('tile-icon').first())
     expect(Math.abs(underNow - underTiles), `under Right now ${underNow}px, under Explore by Category ${underTiles}px`).toBeLessThanOrEqual(2)
     expect(underNow, 'not loose').toBeLessThanOrEqual(22)
-    expect(underTiles, 'not cramped').toBeGreaterThanOrEqual(16)
+    // Measured to the circle since board home-colour-dec13b (C, Dec 13):
+    // its edge is 12px under each heading, where the bare icon was 16px.
+    expect(underTiles, 'not cramped').toBeGreaterThanOrEqual(10)
   })
 
   // Board K1c (Nov 11): Right now sits close under the search. The

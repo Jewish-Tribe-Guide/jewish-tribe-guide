@@ -3,6 +3,9 @@
 import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
 import { CategoryGlyph } from '@/lib/categoryIcons'
+import { useCategoriesIfAny } from '@/lib/contentContext'
+import { getCategoryColor } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { BrowseFoot, useBrowseCards } from './BrowseAll'
 import type { CardDef } from './sections'
 
@@ -68,6 +71,13 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
 // The user, Dec 13 ("Let's do no boxes, no chevron"; board
 // home-aligned-dec13): a tile is its line icon alone, in its colour, with
 // no tinted square behind it, so it doesn't read as a button.
+//
+// Board home-colour-dec13b, C (the user, Dec 13: "My fear is lack of color
+// on the site, mainly home page", then "Yes, build C"): each icon on a
+// round circle in its category's colour, a pale and a deep shade of the
+// pin's colour on the Map, swapped in dark mode (categoryCircle.ts).
+// Round, not the earlier square, and bigger, so it reads as colour rather
+// than as a button.
 
 /** The phone home's label over a box (Right now, Explore by Category):
  *  small, grey, capitals. */
@@ -76,13 +86,13 @@ export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-i
  *  apart (TILE_GAP_PX). */
 export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
 const TILE_GAP_PX = 6
-/** A tile's icon, 32px, centred in its column. */
-const TILE_GLYPH_PX = 32
-/** How far in Right now's rows start their icon, so it begins where the
- *  first column's icon does (the user, Dec 13: "have the beginning of the
+/** A tile's circle, 52px, centred in its column; its icon is 28px. */
+const TILE_CIRCLE_PX = 52
+/** How far in Right now's rows start their circle, so it begins where the
+ *  first column's circle does (the user, Dec 13: "have the beginning of the
  *  icon on right now start at beginning of icon on categories"): half a
- *  column, less half the icon. Right now's list is as wide as the grid. */
-export const FIRST_TILE_ICON_INSET = `calc((100% - ${3 * TILE_GAP_PX}px) / 8 - ${TILE_GLYPH_PX / 2}px)`
+ *  column, less half the circle. Right now's list is as wide as the grid. */
+export const FIRST_TILE_ICON_INSET = `calc((100% - ${3 * TILE_GAP_PX}px) / 8 - ${TILE_CIRCLE_PX / 2}px)`
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
   const { sections, counts } = useBrowseCards(communitySlug, listings)
@@ -91,7 +101,7 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
       <div aria-hidden="true" className={TILE_GRID}>
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="flex flex-col items-center gap-1.5">
-            <span className="my-1 h-8 w-8 animate-pulse rounded-lg bg-slate-100" />
+            <span className="h-[52px] w-[52px] animate-pulse rounded-full bg-slate-100" />
             <span className="h-3 w-14 animate-pulse rounded bg-slate-100" />
           </div>
         ))}
@@ -117,9 +127,11 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   )
 }
 
-/** One tile (board H2b, Dec 12): the category's line icon in ink with no
- *  square behind it (Dec 13), and its name under it, centred. */
+/** One tile (board H2b, Dec 12): the category's line icon on its circle
+ *  (board home-colour-dec13b, Dec 13), and its name under it, centred. */
 export function CategoryTile({ card }: { card: CardDef }) {
+  // A card that isn't a category (a form, a page) gets the slate fallback.
+  const color = getCategoryColor(useCategoriesIfAny() as Parameters<typeof getCategoryColor>[0], card.id ?? '')
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
     // page can take a moment to draw.
@@ -127,9 +139,10 @@ export function CategoryTile({ card }: { card: CardDef }) {
       <span
         aria-hidden="true"
         data-testid="tile-icon"
-        className="flex h-10 w-10 shrink-0 items-center justify-center text-ink"
+        className="category-circle flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full"
+        style={categoryCircleStyle(color)}
       >
-        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-8 w-8" />
+        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-7 w-7" />
       </span>
       <span data-testid="tile-name" className="w-full break-words text-[0.8125rem] font-medium leading-tight text-ink [hyphens:auto]">
         {card.title}

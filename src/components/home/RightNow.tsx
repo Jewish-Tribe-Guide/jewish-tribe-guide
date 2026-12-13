@@ -14,6 +14,9 @@ import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
 import { FIRST_TILE_ICON_INSET, HOME_LABEL } from './CategoryTiles'
 import { CategoryGlyph } from '@/lib/categoryIcons'
+import { getCategoryColor } from '@/lib/categoryColor'
+import { useCategoriesIfAny } from '@/lib/contentContext'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
 import { usePreviewDay } from '@/lib/contentContext'
@@ -242,18 +245,25 @@ function PhotoRow({ category, href, big, small, button, wide, name, answer, tone
     )
   }
   const answerColour = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-red-700' : 'text-muted'
+  return <NowRow category={category} href={href} name={name} answer={answer} answerColour={answerColour} />
+}
+
+/** A phone's row: the icon on its category's circle, as the tiles under it
+ *  (board home-colour-dec13b, C, Dec 13), the name and the answer. */
+function NowRow({ category, href, name, answer, answerColour }: { category: CategoryConfig; href: string; name: string; answer: string; answerColour: string }) {
+  const color = getCategoryColor(useCategoriesIfAny() as Parameters<typeof getCategoryColor>[0], category.id)
   return (
     // A category page's line under each row (DirectoryList): 1px in its
     // grey, from where the words start, between the rows only (the user,
     // Dec 13: "the landing pages have lines… Home page feeling so bare").
-    // The words start past the inset, the 24px icon and the 12px gap.
+    // The words start past the inset, the 36px circle and the 12px gap.
     <li
       className="group/row relative min-w-0 after:pointer-events-none after:absolute after:bottom-0 after:left-[var(--row-line-left)] after:right-0 after:h-px after:bg-slate-100 last:after:hidden"
-      style={{ '--row-line-left': `calc(${FIRST_TILE_ICON_INSET} + 36px)` } as React.CSSProperties}
+      style={{ '--row-line-left': `calc(${FIRST_TILE_ICON_INSET} + 48px)` } as React.CSSProperties}
     >
       <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-11 items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
-        <span aria-hidden="true" className="flex shrink-0 text-ink">
-          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-6 w-6" />
+        <span aria-hidden="true" data-testid="right-now-icon" className="category-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={categoryCircleStyle(color)}>
+          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1 truncate">
           <span data-testid="right-now-name" className="text-base font-semibold text-ink">{name}</span>

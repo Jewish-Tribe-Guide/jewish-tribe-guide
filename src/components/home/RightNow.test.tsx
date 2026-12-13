@@ -211,19 +211,22 @@ describe('Right now', () => {
     expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
   })
 
-  // Dec 13, the matched set: a row's icon is ink like the tiles', not its colour.
-  it('draws each row’s icon in ink', () => {
+  // Dec 13, board home-colour-dec13b C: a row's icon on its category's
+  // circle, as the tiles'.
+  it('draws each row’s icon on its category’s circle', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week, ['grocery'])
     const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
-    const icon = row.querySelector('span[aria-hidden]') as HTMLElement
+    const icon = within(row).getByTestId('right-now-icon')
     expect(icon.querySelector('svg')).not.toBeNull()
-    expect(icon.style.color).toBe('')
-    expect(icon).toHaveClass('text-ink')
+    expect(icon).toHaveClass('category-circle', 'rounded-full', 'h-9', 'w-9')
+    expect(icon.style.getPropertyValue('--circle-pale')).toMatch(/^#[0-9a-f]{6}$/)
+    expect(icon.style.getPropertyValue('--circle-deep')).toMatch(/^#[0-9a-f]{6}$/)
     // A Right now row reads as a category page's row does (Dec 13, "an even
-    // experience"): a 24px icon, the name 16px semibold as GenericListingCard's
-    // row-name, the answer 14px medium as its "Open until".
-    expect(icon.querySelector('svg')).toHaveClass('h-6', 'w-6')
+    // experience"): the name 16px semibold as GenericListingCard's
+    // row-name, the answer 14px medium as its "Open until". The icon is
+    // 20px on its 36px circle.
+    expect(icon.querySelector('svg')).toHaveClass('h-5', 'w-5')
     expect(within(row).getByTestId('right-now-name')).toHaveClass('text-base', 'font-semibold')
     expect(within(row).getByTestId('right-now-answer')).toHaveClass('text-sm', 'font-medium')
   })

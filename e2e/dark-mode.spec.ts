@@ -69,6 +69,27 @@ test.describe('dark mode', () => {
     expect(card).toBe('rgba(0, 0, 0, 0)')
   })
 
+  // Board home-colour-dec13b, C (the user, Dec 13: "Yes, build C"): each
+  // category's circle swaps its shades in dark mode, the deep one behind
+  // the pale one, so it is still its colour on black, not a pale disc.
+  test('the home’s category circles swap to their deep shade', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await onDay(page, 'tuesday')
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}`)
+    await ready(page)
+    for (const circle of [page.getByTestId('tile-icon').first(), page.getByTestId('right-now-icon').first()]) {
+      await expect(circle).toBeVisible()
+      const got = await circle.evaluate((el) => {
+        const css = getComputedStyle(el)
+        const swatch = (v: string) => { const s = document.createElement('span'); s.style.color = v; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c }
+        return { bg: css.backgroundColor, fg: css.color, deep: swatch(css.getPropertyValue('--circle-deep')), pale: swatch(css.getPropertyValue('--circle-pale')) }
+      })
+      expect(got.bg, 'the deep shade behind').toBe(got.deep)
+      expect(got.fg, 'the pale shade for the icon').toBe(got.pale)
+    }
+  })
+
   test('a category and a listing read in dark mode', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const { category } = await categoryWithListings(request, community)

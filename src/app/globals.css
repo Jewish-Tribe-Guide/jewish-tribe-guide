@@ -811,3 +811,17 @@ body {
     overflow: visible;
   }
 }
+
+/* A category's circle on the home (categoryCircle.ts, board
+   home-colour-dec13b): the pale shade behind the deep one in light mode,
+   swapped in dark mode, so the circle is still its colour on black. */
+.category-circle {
+  background-color: var(--circle-pale);
+  color: var(--circle-deep);
+}
+@media (prefers-color-scheme: dark) {
+  :root:has([data-public-site]) .category-circle {
+    background-color: var(--circle-deep);
+    color: var(--circle-pale);
+  }
+}
