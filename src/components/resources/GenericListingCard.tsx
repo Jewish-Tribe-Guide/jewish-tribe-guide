@@ -52,7 +52,10 @@ const CARD_ACTION_IDS: ListingAction['id'][] = ['save', 'share']
 
 
 const NOTE_TONE: Record<RowNote['tone'], string> = {
-  caution: 'font-medium text-caution',
+  // The words grey and only the ⚠ orange (board rows-whatsapp-height):
+  // the colour on a row is open or closed's, what people scan for, and
+  // "Closes soon" was the same orange (the user, Dec 12).
+  caution: 'font-medium text-slate-600',
   quiet: 'text-slate-500',
   quote: 'text-slate-500',
 }
@@ -246,13 +249,20 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const kindKey = ownWords ? kindField(category)?.key : undefined
   const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder, omitKeys: kindKey ? [kindKey] : undefined })
   const distance = showsLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
-  const facts: RowFact[] = [
-    ...allFacts.filter((f) => !f.ownLine && !(distance && f.distance)),
-    ...(pageRow && place ? [{ text: place, tone: 'quiet' as const }] : []),
-  ]
+  const ownFacts = allFacts.filter((f) => !f.ownLine && !(distance && f.distance))
+  const facts: RowFact[] = [...ownFacts, ...(pageRow && place ? [{ text: place, tone: 'quiet' as const }] : [])]
   // A restaurant's dishes, on their own line; not beside what a search
   // matched here, which names the dish asked for.
   const itemsLine = found?.items.length ? null : (allFacts.find((f) => f.ownLine)?.text ?? null)
+  // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
+  // Dec 12): the name, then the status and what the place is in its own
+  // words, or a grocery's items. With neither, the second line is the
+  // facts (kind · hechsher · area). A third line only for a warning, said
+  // in full (the user: "let's have the third line be the full warning if
+  // it's there").
+  const words = notes.find((n) => n.kind === 'note')?.text ?? itemsLine
+  const warnings = notes.filter((n) => n.kind === 'exception')
+  const lineTwo = words ? ownFacts.filter((f) => !f.badge) : facts
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.
@@ -407,19 +417,19 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
         // its own (group/tip on the cert badges).
         // relative + bg-white so this row paints OVER the swipe actions
         // behind it; without an opaque background they'd show through.
-        contentClassName={`group/row relative h-full w-full ${look === 'list' ? LIST_ROW_BG : 'rounded-lg bg-white'} px-4 py-3 hover:bg-slate-50 data-pressed:bg-slate-100 [@media(hover:hover)]:active:bg-slate-100 cursor-pointer transition-colors duration-200 ease-out`}
+        contentClassName={`group/row relative h-full w-full ${look === 'list' ? LIST_ROW_BG : 'rounded-lg bg-white'} px-4 py-[9px] hover:bg-slate-50 data-pressed:bg-slate-100 [@media(hover:hover)]:active:bg-slate-100 cursor-pointer transition-colors duration-200 ease-out`}
       >
         {/* relative: the positioning context for the absolutely-placed
             toggle below. */}
         <div className="relative">
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           {/* The place's own photo, or its initials in a rounded square in
               its category's colour. Not the category's icon: down a list of
               one category that's the same picture on every row, and tells
               the places apart not at all. The opened listing and the map
               keep the category's icon, where it says what kind of place
               this is. */}
-          <span className="relative shrink-0 mt-0.5">
+          <span className="relative shrink-0">
             <CategoryIcon
               icon={category.icon}
               categoryId={category.id}
@@ -429,7 +439,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               color={color}
               // A step bigger on a computer (board H4, Nov 11), to sit with
               // the home's bigger cards.
-              className="h-10 w-10 text-xl desktop:h-12 desktop:w-12"
+              className="h-13 w-13 text-xl desktop:h-12 desktop:w-12"
             />
             {pinned && <SavedBadge />}
           </span>
@@ -476,13 +486,13 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             )}
             </div>
             {hasStatus && <StatusRowLines itemId={item.id} />}
-            {facts.length > 0 && (
+            {(lineTwo.length > 0 || words) && (
               // One line, of whole facts: each fact is a nowrap piece of a
               // wrapping line one line tall, so one that doesn't fit wraps
               // out of sight, its dot with it, and everything after it too.
               // listingRowFacts puts the facts that matter least last.
-              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.84375rem] text-slate-600" data-testid="row-facts">
-                {facts.map((fact, i) => (
+              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.875rem] text-slate-600" data-testid="row-facts">
+                {lineTwo.map((fact, i) => (
                   <span key={`${fact.text}:${i}`} className="whitespace-nowrap" data-row-fact>
                     {i > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
                     <span className={FACT_TONE[fact.tone]} title={fact.title}>
@@ -490,24 +500,24 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                     </span>
                   </span>
                 ))}
-              </p>
-            )}
-            {itemsLine && (
-              <p className="truncate text-[0.84375rem] text-slate-700" data-testid="row-items">
-                {itemsLine}
+                {/* Its own words take what's left of the line, cut with
+                    "…" if they're longer: the opened listing has them whole. */}
+                {words && (
+                  <span className="min-w-0 flex-[1_1_0%] truncate" data-testid={words === itemsLine ? 'row-items' : 'row-words'} title={words}>
+                    {lineTwo.length > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
+                    {words}
+                  </span>
+                )}
               </p>
             )}
             {!pageRow && subtitle && <p className="truncate text-[0.8125rem] text-muted">{subtitle}</p>}
-            {notes.map((note) => (
-              // The place's own description ("Vegan Fast Food") stands out a
-              // little from the lines around it: the opened listing's dark
-              // ink, a touch bigger and heavier, not the grey of where it is.
-              // It says what the place is (the user, Oct 16: "sticks out but
-              // not too much"). A grey note is the quiet kind ("Times not
-              // confirmed by anyone yet").
-              <p key={note.kind} className={`truncate ${note.kind === 'note' ? 'text-[0.875rem] font-medium text-slate-800' : `text-[0.8125rem] ${NOTE_TONE[note.tone]}`}`} title={note.title} data-testid="row-note">
+            {warnings.map((note) => (
+              // The third line: a warning, whole ("Some drinks not
+              // certified"), or the quiet kind ("Times not confirmed by
+              // anyone yet"). A long one wraps rather than being cut.
+              <p key={note.kind} className={`text-[0.8125rem] ${NOTE_TONE[note.tone]}`} title={note.title} data-testid="row-note">
                 {note.tone === 'caution' && (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 -translate-y-px">
+                  <svg aria-hidden="true" data-testid="row-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-caution">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
                     <path d="M12 9v4" />
                     <path d="M12 17h.01" />

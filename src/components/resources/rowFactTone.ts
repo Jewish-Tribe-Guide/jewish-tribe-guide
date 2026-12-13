@@ -5,7 +5,7 @@ import type { RowFactTone } from '@/lib/listingRow'
  *  reads the same in both. */
 export const FACT_TONE: Record<RowFactTone, string> = {
   open: 'font-medium text-green-700',
-  caution: 'font-medium text-caution',
+  caution: 'font-medium text-soon',
   closed: 'font-medium text-red-700',
   minyan: 'font-semibold text-ink',
   opens: 'font-medium text-slate-700',

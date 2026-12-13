@@ -109,7 +109,7 @@ describe('GenericListingCard — collapsed', () => {
     expect(name).not.toHaveClass('text-[1.125rem]')
     const picture = document.querySelector('.desktop\\:h-12.desktop\\:w-12')
     expect(picture).not.toBeNull()
-    expect(picture).toHaveClass('h-10', 'w-10')
+    expect(picture).toHaveClass('h-13', 'w-13')
   })
 
   it('starts collapsed (aria-expanded=false) and expands on click', async () => {
@@ -528,8 +528,9 @@ describe('GenericListingCard — items on the row', () => {
     const item = makeListing({ items: ['Milk', 'Bread'], items_sometimes: ['Cheese'] })
     renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
 
+    // Line two, WhatsApp's (board rows-whatsapp-height, Dec 12).
     expect(screen.getByTestId('row-items')).toHaveTextContent('Milk, bread, cheese (sometimes)')
-    expect(screen.queryByTestId('row-facts')).not.toBeInTheDocument()
+    expect(screen.getByTestId('row-facts')).toContainElement(screen.getByTestId('row-items'))
     expect(screen.queryByText(/kosher items?$/)).not.toBeInTheDocument()
   })
 
@@ -772,7 +773,11 @@ describe('GenericListingCard — the row', () => {
     // was never seen there.
     const note = screen.getByTestId('row-note')
     expect(note).toHaveTextContent('Some items not certified')
-    expect(note).toHaveClass('text-caution')
+    // Dec 12: the words grey, only the ⚠ orange, so it isn't "Closes
+    // soon"'s colour and the row's one colour is open or closed.
+    expect(note).not.toHaveClass('text-caution')
+    expect(note).toHaveClass('text-slate-600')
+    expect(screen.getByTestId('row-note-icon')).toHaveClass('text-caution')
     expect(note).toHaveAttribute('title', 'Only the bakery case')
     expect(within(screen.getByTestId('row-facts')).getByText('IKC')).not.toHaveClass('text-caution')
   })
@@ -798,9 +803,17 @@ describe('GenericListingCard — the row', () => {
     it('says where it is last on the facts line, in place of the address line', () => {
       renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
       expect(screen.getByTestId('row-name')).toHaveTextContent(/^Cambria$/)
-      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Center City$/)
+      // Its own words take the second line, so the area goes to the listing.
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/^·?“Reception will open the door”$/)
       expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
       expect(screen.queryByText(/219 S Broad St/)).not.toBeInTheDocument()
+    })
+
+    // With no words of its own, line two is the facts, the area last.
+    it('ends line two with the area when the place has no words of its own', () => {
+      renderWithProviders(<GenericListingCard item={{ ...item, notes: undefined, milesFromAddress: 0.3 }} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Center City$/)
+      expect(screen.queryByTestId('row-words')).not.toBeInTheDocument()
     })
 
     // Sorted by most liked, the likes take the right; the distance stays
@@ -824,8 +837,11 @@ describe('GenericListingCard — the row', () => {
         ],
       })
       const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', kind: 'Restaurant', tagline: 'Vegan Fast Food' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
-      expect(screen.getByTestId('row-facts')).toHaveTextContent('Parve·Rittenhouse')
-      expect(screen.getByTestId('row-note')).toHaveTextContent('Vegan Fast Food')
+      // Dec 12, WhatsApp's two lines: the status and its own words; Parve,
+      // the kind and the area are the listing's.
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/^·?Vegan Fast Food$/)
+      expect(screen.getByTestId('row-words')).toHaveTextContent('Vegan Fast Food')
+      expect(screen.queryByTestId('row-note')).not.toBeInTheDocument()
       unmount()
       renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', kind: 'Restaurant' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
       expect(screen.getByTestId('row-facts')).toHaveTextContent('Restaurant')
@@ -835,11 +851,11 @@ describe('GenericListingCard — the row', () => {
       const { unmount } = renderWithProviders(
         <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
       )
-      expect(screen.getByTestId('row-note')).toHaveTextContent('“Reception will open the door”')
-      // Oct 16: in the opened listing's ink, not the grey of where it is,
-      // and a little heavier and bigger than the lines around it.
-      expect(screen.getByTestId('row-note')).toHaveClass('text-slate-800', 'font-medium', 'text-[0.875rem]')
-      expect(screen.getByTestId('row-note')).not.toHaveClass('text-slate-500')
+      // Dec 12: on the second line, after the status, as WhatsApp's last
+      // message (board rows-whatsapp-height).
+      expect(screen.getByTestId('row-words')).toHaveTextContent('“Reception will open the door”')
+      expect(screen.getByTestId('row-facts')).toContainElement(screen.getByTestId('row-words'))
+      expect(screen.queryByTestId('row-note')).not.toBeInTheDocument()
       unmount()
 
       renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
@@ -861,9 +877,9 @@ describe('GenericListingCard — the row', () => {
       renderWithProviders(
         <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, s: 'Coffee bar', confirmedAt: '2026-09-01T00:00:00Z' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
       )
-      const lines = screen.getAllByTestId('row-note')
-      expect(lines.map((l) => l.textContent)).toEqual(['Coffee bar', 'Some items not certified'])
-      expect(lines[1]).toHaveClass('text-caution')
+      // Dec 12: its words on line two, the warning whole on line three.
+      expect(screen.getByTestId('row-words')).toHaveTextContent('Coffee bar')
+      expect(screen.getAllByTestId('row-note').map((l) => l.textContent)).toEqual(['Some items not certified'])
     })
 
     it('shows likes beside the name only when given, and never zero', () => {

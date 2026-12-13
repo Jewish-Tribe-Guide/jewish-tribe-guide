@@ -600,7 +600,16 @@ old number can still be looked up. When an item is done, move it to
     today); C is two lines, 70px, dropping hechsher and area from the row.
     Colours: the caveat's words grey with only its ⚠ orange; dark mode's
     open #3fb56a and closes soon amber #d9a43f instead of #4ade80 and
-    #fdba74. Not built until the user OKs it.
+    #fdba74. BUILT Dec 12 as C with a third line (the user: "let's try
+    calmer and whastapp exact except let's have the third line be the
+    full warning if it's there"): line 1 the name and distance, line 2
+    the status and the place's own words (or a grocery's items; with
+    neither, the facts, area last), line 3 only a warning or "not
+    confirmed", whole. 70px a row on a phone, 83px with a warning. Own
+    words too long for the line end in "…" (2 of Food's 24 on a computer,
+    the stadium ones), whole on hover and in the listing. Parve/Meat, the
+    hechsher and the area leave a row with its own words. "Closes soon"
+    has its own colour, `--color-soon`, apart from `--color-caution`.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.

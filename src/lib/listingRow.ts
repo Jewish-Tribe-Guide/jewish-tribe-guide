@@ -48,6 +48,10 @@ export type RowFact = {
   /** How far it is: a row says it at the right of the name (board
    *  rows-distance-right, Dec 12), the list being nearest first. */
   distance?: boolean
+  /** A yes/no or choice field's value ("Parve", "IKC"): a row whose own
+   *  words say what the place is leaves these to the listing (board
+   *  rows-whatsapp-height, C). */
+  badge?: boolean
 }
 
 /** The yes/no and choice fields on the row's second line, as the admin
@@ -158,7 +162,7 @@ export function listingRowFacts(
       if (repeats(f, text)) continue
       // A hechsher's caveat is the row's third line now (listingRowNote),
       // where a phone can read it; a hover title was all it had.
-      facts.push({ text, tone: 'plain' })
+      facts.push({ text, tone: 'plain', badge: true })
     }
   }
 

@@ -126,9 +126,12 @@ export default function DirectoryList({
               {...(mapBeside ? pointerHover(() => highlight.set(item.id), () => highlight.set(null)) : {})}
               className={
                 flat
-                  ? // An outline, drawn over the row: a ring outside it would
-                    // be cut off by the list's box.
-                    `border-b border-slate-100 ${flashId === item.id ? 'outline-2 -outline-offset-2 outline-primary/60' : ''}`
+                  ? // The divider starts where the words do, as WhatsApp's
+                    // chat list (board rows-whatsapp-height): 16px edge, the
+                    // 52px logo (48 on a computer), 12px gap. An outline,
+                    // drawn over the row: a ring outside it would be cut off
+                    // by the list's box.
+                    `relative after:pointer-events-none after:absolute after:bottom-0 after:left-[80px] after:right-0 after:h-px after:bg-slate-100 desktop:after:left-[76px] ${flashId === item.id ? 'outline-2 -outline-offset-2 outline-primary/60' : ''}`
                   : flashId === item.id
                     ? 'rounded-xl ring-2 ring-primary/60 ring-offset-2 ring-offset-surface transition-shadow'
                     : undefined

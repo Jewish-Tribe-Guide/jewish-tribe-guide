@@ -47,8 +47,8 @@ describe('listingRowFacts', () => {
     expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([
       { text: 'Open until 7 PM', tone: 'open' },
       { text: '1.2 mi', tone: 'plain', distance: true },
-      { text: 'Parve', tone: 'plain' },
-      { text: 'IKC', tone: 'plain' },
+      { text: 'Parve', tone: 'plain', badge: true },
+      { text: 'IKC', tone: 'plain', badge: true },
     ])
   })
 
@@ -150,7 +150,7 @@ describe('listingRowFacts', () => {
   it('says a hechsher plainly even with a caveat: the caveat is the third line', () => {
     const category = makeCategory({ detailFields: [cert] })
     const item = makeListing({ cert: 'IKC', partial: true, partialNote: 'Only the bakery case' })
-    expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([{ text: 'IKC', tone: 'plain' }])
+    expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([{ text: 'IKC', tone: 'plain', badge: true }])
   })
 
   it('says the badge fields in the order it is given, the admin’s when none is', () => {

@@ -152,7 +152,7 @@ const CONTACT_SECTION = 'contact'
 
 const TONE: Record<RowFact['tone'], string> = {
   open: 'text-emerald-700',
-  caution: 'text-caution',
+  caution: 'text-soon',
   closed: 'text-red-700',
   minyan: 'text-slate-900',
   opens: 'text-slate-700',

@@ -146,6 +146,9 @@ html {
      notes and from this app's real error/closed red (red-700, #b91c1c): the
      one colour that says "check before you rely on it". */
   --color-caution: #9a3412;
+  /* "Closes soon · 8 PM": a deadline, not a caveat, so its own amber, not
+     caution's rust (the user, Dec 12: the two were the same colour). */
+  --color-soon: #b45309;
   /* The computer's footer: a shade off the white page, so the page plainly
      ends (Dec 12, the user: dark mode's footer is "a subtly different
      color… kind of wish we had an equivalent on light mode"). Slate-100;
@@ -271,12 +274,17 @@ html {
     --color-amber-700: #fbbf24;
     --color-amber-800: #fcd34d;
     --color-red-700: #f87171;
-    --color-emerald-700: #34d399;
-    --color-green-700: #4ade80;
+    /* Open, calmer than the pastel #4ade80/#34d399 that glowed on black
+       (the user, Dec 12: "it feels like I can't not look at it"; board
+       rows-whatsapp-height). Still 8:1 on black. */
+    --color-emerald-700: #3fb56a;
+    --color-green-700: #3fb56a;
     --color-gold-dark: #d8b56d;
     /* "Still right?" and the other check-before-you-rely words: a lighter
-       orange, so it reads on near-black (the board's listing). */
-    --color-caution: #fdba74;
+       orange, so it reads on near-black, but not the pastel #fdba74 that
+       glowed (Dec 12). 7.4:1 on black. */
+    --color-caution: #d4884f;
+    --color-soon: #d9a43f;
   }
   /* The community's blue, lighter, for words and links. --brand is the
      community's own colour, set beside --color-primary in the layout.
