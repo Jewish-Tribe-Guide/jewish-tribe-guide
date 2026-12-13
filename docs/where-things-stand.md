@@ -742,6 +742,10 @@ old number can still be looked up. When an item is done, move it to
     hospital a building rather than an "H" (on the map too), and the
     home's tile and Right now icons in ink. The icon picker's names follow
     (Baby, Eruv, Candles).
+    Lighter, Dec 13 (the user, beside the Claude app's sidebar: "Yes,
+    make it lighter"): every icon's line at 1.5, the home's tile icons
+    28px and Right now's 20px, and the tile and Right now names (and
+    Right now's answer) in regular weight. The section headings stay bold.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

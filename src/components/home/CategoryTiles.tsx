@@ -76,8 +76,8 @@ export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-i
  *  apart (TILE_GAP_PX). */
 export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
 const TILE_GAP_PX = 6
-/** A tile's icon, 32px, centred in its column. */
-const TILE_GLYPH_PX = 32
+/** A tile's icon, 28px, centred in its column. */
+const TILE_GLYPH_PX = 28
 /** How far in Right now's rows start their icon, so it begins where the
  *  first column's icon does (the user, Dec 13: "have the beginning of the
  *  icon on right now start at beginning of icon on categories"): half a
@@ -91,7 +91,7 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
       <div aria-hidden="true" className={TILE_GRID}>
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="flex flex-col items-center gap-1.5">
-            <span className="my-1 h-8 w-8 animate-pulse rounded-lg bg-slate-100" />
+            <span className="my-1 h-7 w-7 animate-pulse rounded-lg bg-slate-100" />
             <span className="h-3 w-14 animate-pulse rounded bg-slate-100" />
           </div>
         ))}
@@ -126,9 +126,9 @@ export function CategoryTile({ card }: { card: CardDef }) {
         data-testid="tile-icon"
         className="flex h-10 w-10 shrink-0 items-center justify-center text-ink"
       >
-        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-8 w-8" />
+        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-7 w-7" />
       </span>
-      <span data-testid="tile-name" className="w-full break-words text-[0.78125rem] font-semibold leading-tight text-ink [hyphens:auto]">
+      <span data-testid="tile-name" className="w-full break-words text-[0.78125rem] font-normal leading-tight text-ink [hyphens:auto]">
         {card.title}
       </span>
       <LinkPending />

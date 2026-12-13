@@ -18,7 +18,9 @@ describe('the page icons', () => {
     const { container } = render(<CategoryGlyph categoryId={key} />)
     const svg = container.querySelector('svg')!
     expect(svg.querySelector('text')).toBeNull()
-    expect(svg.getAttribute('stroke-width')).toBe('1.75')
+    // Lighter (Dec 13, the user: "Yes, make it lighter"), nearer the thin
+    // lines of the Claude app's own icons.
+    expect(svg.getAttribute('stroke-width')).toBe('1.5')
     expect(svg.getAttribute('fill')).toBe('none')
     // No part sets a weight of its own (the headstone's star once did).
     expect(svg.querySelector('[stroke-width]')).toBeNull()

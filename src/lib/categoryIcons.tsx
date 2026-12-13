@@ -22,8 +22,9 @@
 import { useCategoriesIfAny } from './contentContext'
 import { glyphKeyById, isPageIcon } from './pageIcon'
 
-/** The one stroke every icon in the set is drawn at. */
-const STROKE = 1.75
+/** The one stroke every icon in the set is drawn at: thin, as the Claude
+ *  app's own icons are (Dec 13, the user: "Yes, make it lighter"). */
+const STROKE = 1.5
 
 // Inner SVG markup (no outer <svg> tag) for each category — shared by the
 // React component below (CategoryGlyph, via dangerouslySetInnerHTML) and

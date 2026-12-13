@@ -31,6 +31,10 @@ describe('a phone home category tile (board H2b, Dec 12)', () => {
     // The icon comes first, then the name.
     expect(icon.compareDocumentPosition(screen.getByTestId('tile-name')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByTestId('tile-name')).toHaveClass('text-ink')
+    // Lighter (Dec 13, "Yes, make it lighter"): a regular-weight name under a
+    // 28px icon, as the Claude app's own list reads, not bold.
+    expect(screen.getByTestId('tile-name')).toHaveClass('font-normal')
+    expect(icon.querySelector('svg')).toHaveClass('h-7', 'w-7')
     expect(icon.className).not.toMatch(/\brounded|\bbg-/)
     expect(link).toHaveClass('flex-col')
     // The icon only: no chevron.

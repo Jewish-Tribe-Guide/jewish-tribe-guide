@@ -220,6 +220,10 @@ describe('Right now', () => {
     expect(icon.querySelector('svg')).not.toBeNull()
     expect(icon.style.color).toBe('')
     expect(icon).toHaveClass('text-ink')
+    // Lighter (Dec 13): a 20px icon and a regular-weight name and answer.
+    expect(icon.querySelector('svg')).toHaveClass('h-5', 'w-5')
+    expect(within(row).getByTestId('right-now-name')).toHaveClass('font-normal')
+    expect(within(row).getByTestId('right-now-answer')).toHaveClass('font-normal')
   })
 
   it('an admin who chose nothing gets nothing; a choice that’s gone is left out', () => {
