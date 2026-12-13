@@ -722,6 +722,12 @@ old number can still be looked up. When an item is done, move it to
     now's circles start at the edge, under the heading, as a category
     page's rows do, no longer under the first tile's circle (36px against
     52px, so only their left edges matched). Rows 52px tall.
+    Drawn Dec 13 (`docs/boards/right-now-minyan-dec13.html`; the user: "can
+    we draw what minyan will look like"): a third row, the next minyan, as
+    the site draws it today (A, long shul names cut), without "next at"
+    (B), and with the shul on a second line (C). Would change two Nov 15
+    decisions (two rows at most; no weekday minyanim on Philly's). Not
+    decided, nothing built.
     Built Dec 13 (the user: "Should I make both black… and go through the
     other 120 for any more that aren't links?- Yes"): "Earlier today" on
     Minyanim and the number on Filters were blue against the colour rule.
