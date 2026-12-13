@@ -22,7 +22,7 @@ export function CandlesCard({ moment, now, nowMinutes, links, children }: { mome
       ? [until(moment.candles.iso), moment.ends ? `${moment.yomTov ? 'ends' : 'havdalah'} ${whenEnds(moment.ends)}` : null]
       : [until(moment.ends?.iso)?.replace(/^In/, moment.yomTov ? 'Yom Tov ends in' : 'Shabbos ends in') ?? null]
   return (
-    <section data-testid="today-candles" data-wide className="relative overflow-hidden rounded-2xl bg-[#13243a] px-4 py-3.5 text-white desktop:px-6 desktop:py-5">
+    <section data-testid="today-candles" data-wide data-own-colours className="relative overflow-hidden rounded-2xl bg-[#13243a] px-4 py-3.5 text-white desktop:px-6 desktop:py-5">
       <div aria-hidden="true" className="pointer-events-none absolute -right-9 -top-9 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(201,164,92,0.35),transparent_70%)]" />
       <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-slate-300">
         <CandleIcon className="h-4 w-4 text-[#c9a45c]" />

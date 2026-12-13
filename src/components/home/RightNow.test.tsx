@@ -148,33 +148,25 @@ describe('Right now', () => {
     expect(section).not.toHaveTextContent(/minyan|Mincha|Candles/i)
   })
 
-  // Board K1c (Nov 11): each row shows its category's picture, the same as
-  // its tile below, not an icon ("It feels childish"); none when it has no
-  // picture.
-  it('a weekday row shows its category’s picture, never an icon or emoji', () => {
+  // The user, Dec 12: "keep the style card but remove the background…
+  // so the screen is just calm". No picture, no icon, the page's own
+  // colours in light and dark (it was a photo row, boards K1c and Q1).
+  it('a weekday row is a plain card: no picture or icon, the page’s colours, a chevron', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week)
-    const [foodRow, groceryRow] = within(screen.getByTestId('right-now')).getAllByRole('link')
-    const img = foodRow!.querySelector('[data-testid="right-now-photo"] img')
-    expect(decodeURIComponent(img?.getAttribute('src') ?? '')).toContain('category-band/food-pic')
-    expect(groceryRow!.querySelector('[data-testid="right-now-photo"]')).toBeNull()
-    // No drawing at all in either row: no icon, and no chevron (Nov 14:
-    // the photo row is the button).
-    expect(foodRow!.querySelectorAll('svg')).toHaveLength(0)
-    expect(groceryRow!.querySelectorAll('svg')).toHaveLength(0)
-    expect(screen.getByTestId('right-now')).not.toHaveTextContent(/🍽️|🛒/u)
-  })
-
-  // Board Q1 (Nov 14): a row is its picture, full width, the words white
-  // over a dark fade; no picture, plain slate under the same white words.
-  it('a weekday row is a photo row: the picture fills it, the words white on it', () => {
-    at('2026-10-13T12:30:00-04:00')
-    show('2026-10-13T12:30:00-04:00', week)
-    const [foodRow, groceryRow] = within(screen.getByTestId('right-now')).getAllByRole('link')
+    const section = screen.getByTestId('right-now')
+    const [foodRow, groceryRow] = within(section).getAllByRole('link')
     for (const row of [foodRow!, groceryRow!]) {
-      expect(row).toHaveClass('h-[84px]', 'rounded-2xl', 'text-white', 'bg-slate-700')
+      expect(row.querySelector('img')).toBeNull()
+      expect(row.className).not.toMatch(/text-white|bg-slate-7|bg-slate-9/)
+      expect(row).toHaveClass('bg-white')
+      // Only the chevron is drawn.
+      expect(row.querySelectorAll('svg')).toHaveLength(1)
     }
-    expect(foodRow!.querySelector('[data-testid="right-now-photo"]')).toHaveClass('absolute', 'inset-0')
+    // Dark mode reaches it: nothing keeps light mode's colours.
+    expect(section).not.toHaveAttribute('data-own-colours')
+    expect(section.querySelector('[data-own-colours]')).toBeNull()
+    expect(section).not.toHaveTextContent(/🍽️|🛒/u)
   })
 
   // Board V3 (the user, Nov 15): the card used to go overnight. Each row

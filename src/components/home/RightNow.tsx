@@ -5,7 +5,6 @@ import type { DirectoryResource, ZmanimData } from '@/types'
 import { statusPages, type CategoryConfig } from '@/lib/categories'
 import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { LatLng } from '@/lib/geo'
-import { getCategoryBannerPhoto } from '@/lib/categoryColor'
 import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
 import { eruvSummary, openNowRow, rightNowChosen, rightNowDay } from '@/lib/phoneHome'
@@ -13,7 +12,7 @@ import { nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
 import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
-import { TilePhoto } from './sections'
+import { ChevronRightIcon } from '@/components/icons'
 import { HOME_LABEL } from './CategoryTiles'
 import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
@@ -82,10 +81,10 @@ export function placeholderDayScript(timezone: string): string {
 function Placeholder({ timezone, wide }: { timezone: string; wide: boolean }) {
   const hydrated = useHydrated()
   return (
-    <div aria-hidden="true" data-testid="right-now-placeholder" data-own-colours data-wide={wide || undefined}>
+    <div aria-hidden="true" data-testid="right-now-placeholder" data-wide={wide || undefined}>
       {/* The label's room too: without it the tiles moved 27px once the
           answer came (CI on PR 472, a weekday). */}
-      {!wide && <p className={HOME_LABEL} data-page-colours>Right now</p>}
+      {!wide && <p className={HOME_LABEL}>Right now</p>}
       <div
         // The script adds data-day before React hydrates it.
         suppressHydrationWarning
@@ -189,8 +188,8 @@ export default function RightNow(props: Props) {
   // No label on the computer home (the user, Nov 15: "let's actually take
   // off the right now label"); a screen reader still hears it.
   return (
-    <section data-testid="right-now" data-own-colours data-moment={moment.kind} data-wide={wide || undefined} aria-labelledby="right-now-title">
-      <h2 id="right-now-title" className={wide ? 'sr-only' : HOME_LABEL} data-page-colours>
+    <section data-testid="right-now" data-moment={moment.kind} data-wide={wide || undefined} aria-labelledby="right-now-title">
+      <h2 id="right-now-title" className={wide ? 'sr-only' : HOME_LABEL}>
         Right now
         {day && <span className="font-semibold normal-case tracking-normal"> · {day}</span>}
       </h2>
@@ -199,8 +198,10 @@ export default function RightNow(props: Props) {
   )
 }
 
-/** One row: the category's picture under a dark fade, its name, the answer
- *  big, a line under it. A category with no picture: plain slate. On the
+/** One row: a plain card in the page's own colours, its name small, the
+ *  answer big, a line under it, a chevron (the user, Dec 12: "keep the
+ *  style card but remove the background… so the screen is just calm";
+ *  it was the category's picture under a dark fade, board Q1). On the
  *  computer, a plain white card instead, drawn like the sign-off cards at
  *  the bottom of the page (board W8, the user, Nov 15: the photo band
  *  repeated "more of the same pictures when we just passed a row or two of
@@ -229,26 +230,20 @@ function PhotoRow({ category, categories, href, big, small, button, wide }: { ca
       </li>
     )
   }
-  const photo = getCategoryBannerPhoto(categories as CategoryConfig[], category.id)
   return (
     <li>
       <Link
         href={href}
         prefetch={false}
         data-testid="right-now-row"
-        className="relative flex h-[84px] items-center gap-3 overflow-hidden rounded-2xl bg-slate-700 px-4 text-white"
+        className="flex h-[72px] items-center gap-3 rounded-2xl bg-white px-4 ring-1 ring-slate-200"
       >
-        {photo && (
-          <span aria-hidden="true" data-testid="right-now-photo" className="absolute inset-0">
-            <TilePhoto src={photo} px={400} sizes="100vw" />
-          </span>
-        )}
-        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-slate-900/65 to-slate-900/25" />
-        <span className="relative min-w-0 flex-1">
-          <span className="block text-[0.8125rem] font-semibold text-white/90">{category.pluralLabel}</span>
-          <span className="block text-[1.1875rem] font-extrabold leading-tight">{big}</span>
-          {small && <span className="block truncate text-[0.78125rem] text-white/85">{small}</span>}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.8125rem] font-semibold text-muted">{category.pluralLabel}</span>
+          <span className="block text-[1.0625rem] font-extrabold leading-tight text-ink">{big}</span>
+          {small && <span className="block truncate text-[0.78125rem] text-muted">{small}</span>}
         </span>
+        <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
       </Link>
     </li>
   )

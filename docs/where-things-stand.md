@@ -636,6 +636,12 @@ old number can still be looked up. When an item is done, move it to
   - (5) Activity as WhatsApp's chat list, the time at each row's right.
     Claude agrees.
   - (6) Right now plain, the next big win (the user).
+    BUILT Dec 12 (the user: "keep the style card but remove the
+    background… so the screen is just calm"; no board, "you can just do
+    it"): a phone's Right now row is a plain card in the page's own
+    colours, light and dark, its words as before, a chevron. No photo
+    (a change to boards K1c and Q1). Only the Friday candles card keeps
+    its own dark colours.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
