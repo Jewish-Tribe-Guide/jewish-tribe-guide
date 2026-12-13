@@ -381,12 +381,13 @@ html {
     border-radius: 12px;
     padding: 3px;
   }
-  /* The map's pins: Food's teal sits close to the dark map's blue-teal, so
-     every pin gets the same white edge and a soft shadow. One rule for any
-     colour an admin picks. */
+  /* The map's pins: a soft dark shadow lifts them off the dark map. No
+     white halo: three white shadows here made every pin look light and
+     glowing beside the home's circles (board map-halo-dec13, C). Google's
+     own white border is enough, as in light mode. One rule for any colour
+     an admin picks. */
   :root:has([data-public-site]) gmp-advanced-marker [data-map-pin] {
-    filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff)
-      drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
   }
 
   /* The computer home's map band (MapCard): its picture fades into the

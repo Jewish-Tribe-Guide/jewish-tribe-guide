@@ -805,8 +805,11 @@ old number can still be looked up. When an item is done, move it to
     `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
     and glowing to the user because of the white halo dark mode adds
     (three white drop-shadows, `globals.css`), not their colour. Drawn
-    today, thinner and none; the user likes none (the same as light
-    mode), and so do I. Waiting on a go-ahead to build.
+    today, thinner and none. The user chose none ("Yes, remove it") and
+    it is built (Dec 13): dark mode keeps only the soft dark shadow, and
+    Google's own white border does the rest, as in light mode
+    (`mapPinDarkEdge.test.ts` reads the rule; CI draws no pins, since
+    Google refuses the Maps key on localhost).
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
