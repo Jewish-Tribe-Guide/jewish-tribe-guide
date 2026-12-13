@@ -727,7 +727,9 @@ old number can still be looked up. When an item is done, move it to
     buttons and a link in a sentence. `lessBlue.test.ts` fails on a new
     one. Found on the way: `minyanim-view.spec.ts` failed every phone run
     since Nov 17 (it waited for the count heading a phone hides); fixed.
-    Drawn next: a listing's Phone and Website underlined or with icons.
+    Drawn Dec 13 (`docs/boards/contacts-underline-dec13.html`): a
+    listing's details and a hospital's contacts, underlined (today) or
+    the icon alone. Waiting on the user.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
