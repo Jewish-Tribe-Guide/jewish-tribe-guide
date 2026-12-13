@@ -1833,6 +1833,8 @@ old number can still be looked up. When an item is done, move it to
   eruvim's status on it and Before candles; on Shabbos, the card with the
   eruvim. Never weekday minyanim on Philly's (Nov 15: an admin can choose
   the next minyan or the eruv instead, boards V1/V2).
+  Its rows are 52px tall (were 44, the tap minimum, with the circles 8px
+  apart; the user, Dec 13: "Yes, make them 52px").
 - **Trust sheet ("How this guide stays right"):** the idea in three lines,
   naming only the checks that ran that week, by what they check, never by
   source (Oct 23). No reading

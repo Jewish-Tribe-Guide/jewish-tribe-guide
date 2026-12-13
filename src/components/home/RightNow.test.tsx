@@ -211,6 +211,16 @@ describe('Right now', () => {
     expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
   })
 
+  // Dec 13: 52px rows, so the circles aren't squeezed (at 44px, the tap
+  // minimum, they sat 8px apart; the user: "Yes, make them 52px").
+  it('each row is 52px tall', () => {
+    at('2026-10-13T12:30:00-04:00')
+    show('2026-10-13T12:30:00-04:00', week, ['grocery'])
+    const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(row).toHaveClass('min-h-[52px]')
+    expect(row).not.toHaveClass('min-h-11')
+  })
+
   // Dec 13, board home-colour-dec13b C: a row's icon on its category's
   // circle, as the tiles'.
   it('draws each row’s icon on its category’s circle', () => {
