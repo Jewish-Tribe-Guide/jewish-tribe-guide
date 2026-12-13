@@ -795,6 +795,13 @@ old number can still be looked up. When an item is done, move it to
     shade. My pick: the shades for the three, keep today's pins (not dim
     on the dark map; the light ones run the blues and teals together).
     Waiting on the user; nothing built.
+    `docs/boards/home-solid-dec13.html` draws the home the other way
+    round, following the Map: each circle the pin's exact colour with a
+    white icon, beside the Map. Asked for after the user found the
+    home's shades and the pins confusingly different. Activity's grouped
+    "N new events" row is still a white circle with a blue icon
+    (`NewEventsRow.tsx`), not its category's colour; it belongs with
+    whichever way is chosen. Waiting on the user; nothing built.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
