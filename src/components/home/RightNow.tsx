@@ -90,8 +90,9 @@ function Placeholder({ timezone, wide }: { timezone: string; wide: boolean }) {
         suppressHydrationWarning
         // A weekday's two lines in one card; Friday's candles card with
         // Shabbos shopping under it (measured on a phone, tracker 104;
-        // again for board H2b's one card, Dec 12).
-        className="h-[112px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[390px]"
+        // again for board H2b's one card, Dec 12). Two 44px rows since
+        // Dec 13 (was 56px each: "even them out").
+        className="h-[88px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[390px]"
       />
       {!hydrated && <script dangerouslySetInnerHTML={{ __html: placeholderDayScript(timezone) }} />}
     </div>
@@ -243,7 +244,7 @@ function PhotoRow({ category, href, big, small, button, wide, name, answer, tone
   const answerColour = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-red-700' : 'text-muted'
   return (
     <li className="group/row min-w-0">
-      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-14 items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
+      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-11 items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
         <span aria-hidden="true" className="flex shrink-0 text-ink">
           <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-6 w-6" />
         </span>

@@ -99,7 +99,7 @@ describe('a category’s one picture on the home', () => {
     expect(container.textContent).not.toMatch(/🛒|🍽️/u)
     const heading = within(section).getByRole('heading', { name: 'Explore by Category' })
     expect(heading.className).toBe(HOME_LABEL)
-    expect(within(section).getByRole('list').className).toBe(TILE_GRID)
+    expect(within(section).getByRole('list').className).toBe(`mt-0.5 ${TILE_GRID}`)
     expect(within(section).getByRole('list')).toHaveClass('grid', 'grid-cols-4')
   })
 })

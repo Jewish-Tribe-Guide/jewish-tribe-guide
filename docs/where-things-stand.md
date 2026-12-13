@@ -753,6 +753,10 @@ old number can still be looked up. When an item is done, move it to
     to 2.2), tile icons 32px with 13px medium names, and Right now's rows
     in a Food row's own type: name 16px semibold, answer 14px medium,
     24px icon, text starting where Food's does.
+    Gaps evened the same day (the user: "Explore by Category might be
+    too close… even them out"): Right now's rows 44px (were 56), 2px
+    more under Explore by Category, so each heading has 18px to its
+    first icon; phone-home.spec.ts measures both.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

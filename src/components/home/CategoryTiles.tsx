@@ -102,7 +102,10 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   return (
     <section data-testid="category-tiles" aria-labelledby="category-tiles-title">
       <h2 id="category-tiles-title" className={HOME_LABEL}>Explore by Category</h2>
-      <ul className={TILE_GRID}>
+      {/* 2px more under the heading, so the first icons start as far below
+          it as Right now's do below its own (the user, Dec 13: "even them
+          out"; phone-home.spec.ts measures both). */}
+      <ul className={`mt-0.5 ${TILE_GRID}`}>
         {cards.map((card) => (
           <li key={card.id ?? card.title} className="min-w-0">
             <CategoryTile card={card} />

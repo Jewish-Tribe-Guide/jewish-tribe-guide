@@ -122,6 +122,27 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     expect(Math.abs((rowGlyph?.x ?? 0) - (tileGlyph?.x ?? 99)), `Right now's icon at ${rowGlyph?.x}, the first category's at ${tileGlyph?.x}`).toBeLessThanOrEqual(1)
   })
 
+  // The user, Dec 13: "Explore by Category might be too close". Both
+  // headings had the same 8px under them, but Right now's tall rows centred
+  // their icon 24px down and the tiles started theirs 16px down. Now one
+  // rhythm: each heading, the same gap, then its first icon.
+  test('Right now and Explore by Category have the same gap under their headings', async ({ page }) => {
+    await openHome(page, 'tuesday')
+    const now = page.getByTestId('right-now')
+    await expect(now.getByRole('list')).toBeVisible()
+    const tiles = page.getByTestId('category-tiles')
+    const gapUnder = async (section: import('@playwright/test').Locator, icon: import('@playwright/test').Locator) => {
+      const h = await section.getByRole('heading', { level: 2 }).boundingBox()
+      const i = await icon.boundingBox()
+      return Math.round((i?.y ?? 0) - ((h?.y ?? 0) + (h?.height ?? 0)))
+    }
+    const underNow = await gapUnder(now, now.getByRole('list').locator('a svg').first())
+    const underTiles = await gapUnder(tiles, page.getByTestId('tile-icon').first().locator('svg'))
+    expect(Math.abs(underNow - underTiles), `under Right now ${underNow}px, under Explore by Category ${underTiles}px`).toBeLessThanOrEqual(2)
+    expect(underNow, 'not loose').toBeLessThanOrEqual(22)
+    expect(underTiles, 'not cramped').toBeGreaterThanOrEqual(16)
+  })
+
   // Board K1c (Nov 11): Right now sits close under the search. The
   // computer's spacing between its card rows used to collapse through the
   // phone's empty copies of them into 72px of nothing here. Board Q1
