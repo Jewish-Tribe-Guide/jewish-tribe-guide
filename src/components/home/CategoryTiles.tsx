@@ -3,9 +3,11 @@
 import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
-import { categoryTint, getCategoryColor, getCategoryTilePhoto } from '@/lib/categoryColor'
+import { categoryInk, categoryTint, getCategoryColor } from '@/lib/categoryColor'
+import { CategoryGlyph } from '@/lib/categoryIcons'
+import { ChevronRightIcon } from '@/components/icons'
 import { BrowseFoot, useBrowseCards } from './BrowseAll'
-import { TilePhoto, type CardDef } from './sections'
+import type { CardDef } from './sections'
 
 /** Most places first. A card that counts nothing (a form, a page) after
  *  those that do, and ties, in the admin's order. Until the places load,
@@ -52,12 +54,20 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
 // on them (Q1), and tiles the same made the page one run of pictures; a
 // picture with its name under it reads as a menu, apart from the answer
 // above it. A category with no picture keeps its tint as the picture.
+//
+// The user, Dec 12 ("dude I'm now even wondering if the categories on
+// homepage don't need pictures", then "I'm open to trying dropping
+// category pictures"): a list, like a phone's settings. Each row is the
+// category's line icon on its tint, its name and a chevron, in one card,
+// the divider starting at the name. A change to K1c's "no icons on the
+// home": the photos it chose them over are gone, and the line icons are
+// the ones every listing row already wears.
 
 /** The phone home's label over a box (Right now, Explore by Category):
  *  small, grey, capitals. */
 export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
-/** The phone home's tiles: three across, straight on the page (M1). */
-export const TILE_GRID = 'grid grid-cols-3 gap-x-2.5 gap-y-3.5'
+/** The phone home's categories: one card, a row each (Dec 12). */
+export const TILE_GRID = 'overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200'
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
   const { categories, sections, counts } = useBrowseCards(communitySlug, listings)
@@ -65,7 +75,10 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
     return (
       <div aria-hidden="true" className={TILE_GRID}>
         {Array.from({ length: 9 }, (_, i) => (
-          <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-slate-100" />
+          <div key={i} className="flex h-12 items-center gap-3 px-4">
+            <span className="h-7 w-7 animate-pulse rounded-lg bg-slate-100" />
+            <span className="h-3 w-28 animate-pulse rounded bg-slate-100" />
+          </div>
         ))}
       </div>
     )
@@ -77,11 +90,10 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
       <ul className={TILE_GRID}>
         {cards.map((card) => {
           const cats = (categories ?? []) as CategoryConfig[]
-          const photo = getCategoryTilePhoto(cats, card.id)
           const color = getCategoryColor(cats, card.id ?? '')
           return (
-            <li key={card.id ?? card.title} className="min-w-0">
-              <CategoryTile card={card} photo={photo} color={color} />
+            <li key={card.id ?? card.title} className="group/row min-w-0">
+              <CategoryTile card={card} color={color} />
             </li>
           )
         })}
@@ -91,27 +103,29 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   )
 }
 
-/** One tile (board R3): the category's picture, or its tint when it has
- *  none, and its name under it in dark text. */
-export function CategoryTile({ card, photo, color }: { card: CardDef; photo: string | null | undefined; color: string }) {
+/** One row (Dec 12): the category's line icon on its tint, its name, a
+ *  chevron. The divider under it starts at the name, as a phone's lists
+ *  draw it, and the last row has none. */
+export function CategoryTile({ card, color }: { card: CardDef; color: string }) {
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
     // page can take a moment to draw.
-    <IntentLink href={card.href} className="block min-w-0">
+    <IntentLink href={card.href} className="relative flex min-h-12 items-center gap-3 pl-4 hover:bg-slate-50">
       <span
         aria-hidden="true"
-        data-testid="tile-picture"
-        className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl"
-        style={{ backgroundColor: photo ? '#e2e8f0' : categoryTint(color) }}
+        data-testid="tile-icon"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+        style={{ backgroundColor: categoryTint(color), color: categoryInk(color) }}
       >
-        {photo && <TilePhoto src={photo} px={160} sizes="120px" />}
-        <LinkPending />
+        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-[18px] w-[18px]" />
       </span>
-      {/* In flow under the picture: a long name ("Candle Lighting &
-          Zmanim") takes a second line rather than being cut off. */}
-      <span data-testid="tile-name" className="mt-1.5 block text-[0.84375rem] font-bold leading-tight text-ink">
-        {card.title}
+      <span className="flex min-h-12 min-w-0 flex-1 items-center gap-2 border-b border-slate-200 py-2.5 pr-4 group-last/row:border-b-0">
+        <span data-testid="tile-name" className="min-w-0 flex-1 text-[0.96875rem] font-semibold leading-tight text-ink">
+          {card.title}
+        </span>
+        <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
       </span>
+      <LinkPending />
     </IntentLink>
   )
 }

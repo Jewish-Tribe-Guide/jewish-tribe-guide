@@ -204,7 +204,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     expect(cut, 'tiles whose name is cut off').toEqual([])
   })
 
-  test('the categories as one grid of tiles, each a link to its page, none left out, no headings', async ({ page, request }) => {
+  test('the categories as one list, each a link to its page, none left out, no headings', async ({ page, request }) => {
     const community = await openHome(page, 'tuesday')
     const tiles = page.getByTestId('category-tiles')
     await expect(tiles.getByRole('listitem').first()).toBeVisible()
@@ -217,9 +217,9 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     for (const href of hrefs) expect(href).toMatch(new RegExp(`^/${community}/`))
     const listing = (await categories(request, community)).filter((c) => c.kind === 'listing')
     for (const c of listing) expect(hrefs).toContain(`/${community}/${c.id}`)
-    // Three to a row.
+    // One to a row (the user, Dec 12: a list, not tiles).
     const tops = await tiles.getByRole('listitem').evaluateAll((lis) => lis.slice(0, 3).map((li) => Math.round(li.getBoundingClientRect().top)))
-    if (tops.length === 3) expect(new Set(tops).size).toBe(1)
+    expect(new Set(tops).size).toBe(tops.length)
     // Most places first, as the computer's grid (the user, Oct 17), by the
     // API's own counts, since a tile shows no number (the user, Oct 17).
     // The first tile is the biggest category: its name, and no number.

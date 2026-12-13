@@ -642,6 +642,12 @@ old number can still be looked up. When an item is done, move it to
     colours, light and dark, its words as before, a chevron. No photo
     (a change to boards K1c and Q1). Only the Friday candles card keeps
     its own dark colours.
+    Same day (the user: "I'm open to trying dropping category
+    pictures"): the phone home's Explore by Category is a list, like a
+    phone's settings: each category's line icon on its tint, its name, a
+    chevron, in one card, most places first as before. No photos. A
+    change to boards J2b, K1c ("no icons on the home") and R3. The
+    computer home's tiles keep their photos for now.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

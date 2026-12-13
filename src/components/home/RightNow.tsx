@@ -208,7 +208,7 @@ export default function RightNow(props: Props) {
  *  pictures"): the category as a small grey label, the answer big, one
  *  line, and a blue button. The whole card opens it; the button is drawn,
  *  not a second control inside the link. */
-function PhotoRow({ category, categories, href, big, small, button, wide }: { category: CategoryConfig; categories: readonly CategoryConfig[]; href: string; big: string; small: string; button: string; wide: boolean }) {
+function PhotoRow({ category, href, big, small, button, wide }: { category: CategoryConfig; categories: readonly CategoryConfig[]; href: string; big: string; small: string; button: string; wide: boolean }) {
   if (wide) {
     return (
       <li>

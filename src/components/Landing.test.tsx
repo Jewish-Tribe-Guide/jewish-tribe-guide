@@ -152,7 +152,7 @@ describe('Landing', () => {
   // every category is a tile, none in an "Also:" line.
   // Most places first (the user, Oct 17), the rest in the admin's order, and
   // no count under a tile.
-  it('mobile: browsing is one grid of tiles, most places first, every category, no headings, no counts', () => {
+  it('mobile: browsing is one list of categories, most places first, every category, no headings, no counts', () => {
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n']
     const cats = ids.map((id) => makeCategory({ id, pluralLabel: `Cat ${id}`, cardImageUrl: `https://images.unsplash.com/photo-${id}` }))
     const section = (n: number, cardIds: string[]) => ({
@@ -175,7 +175,7 @@ describe('Landing', () => {
     )
 
     const tiles = within(screen.getByTestId('category-tiles'))
-    // Each tile: its picture and its name, nothing after it.
+    // Each row: its name, nothing after it.
     const order = ['n', 'm', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']
     expect(tiles.getAllByRole('listitem').map((li) => li.textContent)).toEqual(order.map((id) => expect.stringMatching(new RegExp(`Cat ${id}$`))))
     expect(tiles.getAllByRole('list')).toHaveLength(1)
@@ -184,8 +184,9 @@ describe('Landing', () => {
     expect(tiles.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Explore by Category'])
     expect(screen.queryByText('Also:')).not.toBeInTheDocument()
     expect(tiles.getByRole('link', { name: 'Cat m' })).toHaveAttribute('href', '/test-community/m')
-    // Board J2b (Nov 11): each tile is the category's picture, one per tile.
-    expect(screen.getByTestId('home-browse-list').closest('section')!.querySelectorAll('img')).toHaveLength(order.length)
+    // No pictures (the user, Dec 12): a line icon each.
+    expect(screen.getByTestId('home-browse-list').closest('section')!.querySelectorAll('img')).toHaveLength(0)
+    expect(screen.getAllByTestId('tile-icon')).toHaveLength(order.length)
   })
 
   // Search takes you to the page (Oct 13): typing shows where it could go,
