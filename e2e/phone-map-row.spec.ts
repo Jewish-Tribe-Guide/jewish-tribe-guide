@@ -141,7 +141,11 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
     await page.getByRole('button', { name: 'Expand nearby list' }).click()
     const list = page.getByTestId('sheet-scroll')
     await list.getByTestId('nearby-name').first().click()
-    await expect(page.getByRole('button', { name: 'Back to list' })).toBeVisible()
+    // The listing covers the screen now (Dec 13), ‹ included; closed,
+    // its entry goes with it, so ‹ still goes back to the category.
+    await expect(page.getByTestId('map-listing')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('map-listing')).toHaveCount(0)
 
     await page.getByTestId('map-back').click()
     await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))

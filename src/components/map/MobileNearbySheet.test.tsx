@@ -27,6 +27,17 @@ vi.mock('./NearbyList', () => ({
     </div>
   ),
 }))
+// The listing's own sheet, as far as this file cares: open or not, and its
+// close, which is what a drag down, the backdrop or Escape all call.
+vi.mock('@/components/resources/MobileSheet', () => ({
+  default: ({ isOpen, onClose, title, children }: { isOpen: boolean; onClose: () => void; title: string; children: React.ReactNode }) =>
+    isOpen ? (
+      <div role="dialog" aria-label={title}>
+        {children}
+        <button onClick={onClose}>Close sheet</button>
+      </div>
+    ) : null,
+}))
 vi.mock('./MapPlaceDetail', () => ({
   default: ({ item, onBack, found }: { item: Point; onBack: () => void; found?: { items: { tag: string }[] } | null }) => (
     <div>
@@ -38,6 +49,9 @@ vi.mock('./MapPlaceDetail', () => ({
 }))
 
 const category = makeCategory({ id: 'grocery' })
+// What still opens inside the map's own sheet: anything not a listing (an
+// eruv), drawn by renderOther.
+const renderOther = (p: { name: string }) => <p>other for {p.name}</p>
 const point: Point = {
   id: 'p1',
   lat: 0,
@@ -47,6 +61,8 @@ const point: Point = {
   filterId: 'grocery',
   raw: makeListing({ id: 'p1', name: 'Goldi Market' }),
 }
+
+const eruvPoint: Point = { id: 'e1', lat: 0, lng: 0, name: 'North Eruv', color: '#000', filterId: 'eruv' }
 
 afterEach(() => {
   cleanup()
@@ -395,14 +411,14 @@ describe('MobileNearbySheet', () => {
     vi.unstubAllGlobals()
   })
 
-  it('closes via history.back(), not a direct state reset, when "Back to list" is tapped', async () => {
+  it('closes via history.back(), not a direct state reset, when the listing\'s sheet is closed', async () => {
     const user = userEvent.setup()
     const backSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
 
     render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
 
     await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
-    await user.click(screen.getByRole('button', { name: 'Back to list' }))
+    await user.click(screen.getByRole('button', { name: 'Close sheet' }))
 
     expect(backSpy).toHaveBeenCalled()
     // Mocked no-op above, so no popstate actually fired — the detail
@@ -425,17 +441,37 @@ describe('MobileNearbySheet', () => {
     expect(screen.getByText('marked Wine')).toBeInTheDocument()
   })
 
-  // as the list does. Its edit bar is the last thing in that content (see
-  // MapPlaceDetail), no longer docked below the region.
-  it('renders the place detail inside the scroll region the list uses', async () => {
+  // A listing opens as a category page opens one (the user, Dec 13: "Yes,
+  // full sheet"): a sheet of its own over everything, the tab bar
+  // included, not half of this one, where only its top showed. The list
+  // stays under it, and this sheet isn't raised for it.
+  it('opens a listing in a sheet of its own, leaving the list in the map\'s', async () => {
     const user = userEvent.setup()
     const { container } = render(
       <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
     )
     await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
 
+    const dialog = screen.getByRole('dialog', { name: 'Goldi Market' })
+    expect(dialog).toContainElement(screen.getByText('detail for Goldi Market'))
     const region = container.querySelector('.overscroll-contain')!
-    expect(region).toContainElement(screen.getByText('detail for Goldi Market'))
+    expect(region).not.toContainElement(screen.getByText('detail for Goldi Market'))
+    expect(region).toContainElement(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(screen.getByRole('button', { name: /Expand nearby list$/ }), 'the map sheet stays lowered').toBeInTheDocument()
+  })
+
+  // Anything that isn't a listing (an eruv) still opens in this sheet, in
+  // the same hand-driven scroll region the list uses.
+  it('renders a place that is not a listing inside the scroll region the list uses', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />,
+    )
+    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
+
+    const region = container.querySelector('.overscroll-contain')!
+    expect(region).toContainElement(screen.getByText('other for North Eruv'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   // Its own element, not the list's: a shared one kept the list's scroll
@@ -443,10 +479,10 @@ describe('MobileNearbySheet', () => {
   it('gives the place detail a fresh scroll region, not the list\'s', async () => {
     const user = userEvent.setup()
     const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
+      <MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />,
     )
     const listRegion = container.querySelector('.overscroll-contain')
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
     expect(container.querySelector('.overscroll-contain')).not.toBe(listRegion)
   })
 
@@ -454,29 +490,29 @@ describe('MobileNearbySheet', () => {
   // it ("that feels like a bad experience").
   it('puts the list back where it was scrolled when you come back from a place', async () => {
     const user = userEvent.setup()
-    const { container } = render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const { container } = render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
     const list = container.querySelector('.overscroll-contain')!
     list.scrollTop = 340
     fireEvent.scroll(list)
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
     expect(container.querySelector('.overscroll-contain')!.scrollTop, 'the place opens at its own top').toBe(0)
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
     })
-    expect(screen.getByRole('button', { name: /select Goldi Market/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /select North Eruv/ })).toBeInTheDocument()
     expect(container.querySelector('.overscroll-contain')!.scrollTop).toBe(340)
   })
 
   // A new search or category is a different list: it starts at its top.
   it('starts a different list at its top', async () => {
     const user = userEvent.setup()
-    const other: Point = { ...point, id: 'p2', name: 'Acme', raw: makeListing({ id: 'p2', name: 'Acme' }) }
-    const { container, rerender } = render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const other: Point = { ...eruvPoint, id: 'e2', name: 'South Eruv' }
+    const { container, rerender } = render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
     const list = container.querySelector('.overscroll-contain')!
     list.scrollTop = 340
     fireEvent.scroll(list)
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
-    rerender(<MobileNearbySheet points={[other]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
+    rerender(<MobileNearbySheet points={[other]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
     })
@@ -489,9 +525,9 @@ describe('MobileNearbySheet', () => {
   // names the place, since none of it shows.
   it('lowered, is only its line, and names an open place in it', async () => {
     const user = userEvent.setup()
-    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
     expect(screen.getByRole('button', { name: /Expand nearby list$/ })).toHaveStyle({ minHeight: '64px' })
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
     const handle = screen.getByRole('button', { name: 'Drag to resize nearby list' })
     expect(handle.style.minHeight, 'raised, the list shows under it').toBe('')
     for (let i = 0; i < 2; i++) {
@@ -499,7 +535,7 @@ describe('MobileNearbySheet', () => {
       fireEvent.pointerDown(screen.getByRole('button', { name: /nearby list/ }), { clientY: 300 })
       fireEvent.pointerUp(screen.getByRole('button', { name: /nearby list/ }))
     }
-    expect(screen.getByTestId('sheet-peek-line')).toHaveTextContent(/^Goldi Market$/)
+    expect(screen.getByTestId('sheet-peek-line')).toHaveTextContent(/^North Eruv$/)
   })
 
   // The Eruv chip from everything (Oct 15): the lines alone, no places. The

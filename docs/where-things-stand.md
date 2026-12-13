@@ -807,6 +807,10 @@ old number can still be looked up. When an item is done, move it to
     longer show under it in the home-bar gap. The phone sheet title being
     smaller than the section names (16px semibold, the computer's 18px
     extrabold) is not deliberate; asked the user.
+    Map listing as a full sheet (the user, Dec 13: "Yes, full sheet"): a
+    place opened from the Map comes up as the category page's full sheet,
+    over the tab bar, rather than half the map's list sheet. The map, its
+    peek and its list keep the floating bar.
     Dark mode looked muddy there (each colour faded over black), so
     `docs/boards/home-colour-dec13b.html` redraws A, B, C and E with
     Google's Material colour tool: a pale and a deep shade of each Map

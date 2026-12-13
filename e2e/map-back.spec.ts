@@ -43,7 +43,7 @@ test('phone: after a reload with a place open, one Back closes it', { tag: '@mob
   await page.getByRole('button', { name: 'Expand nearby list' }).click()
   const list = page.getByTestId('sheet-scroll')
   await list.getByTestId('nearby-name').first().click()
-  const backToList = page.getByRole('button', { name: 'Back to list' })
+  const backToList = page.getByTestId('map-listing')
   await expect(backToList).toBeVisible()
   await expect.poll(() => new URL(page.url()).searchParams.get('place')).not.toBeNull()
 
@@ -103,7 +103,7 @@ test('phone: the place’s editor in the sheet is an address of its own, through
   await ready(page)
   await page.getByRole('button', { name: 'Expand nearby list' }).click()
   await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().click()
-  const backToList = page.getByRole('button', { name: 'Back to list' })
+  const backToList = page.getByTestId('map-listing')
   await expect(backToList).toBeVisible()
   const edit = page.getByRole('button', { name: 'Edit listing' }).filter({ visible: true })
   needs((await edit.count()) > 0, 'the first place can’t be edited')
@@ -123,4 +123,33 @@ test('phone: the place’s editor in the sheet is an address of its own, through
   await page.goBack()
   await expect(backToList).toHaveCount(0)
   expect(new URL(page.url()).pathname).toBe(`/${community}/map`)
+})
+
+// A listing opened on the phone's map is the category page's sheet, over
+// the tab bar, not half of the map's own sheet under it, where it seemed
+// to be all there was (the user, Dec 13: "Yes, full sheet"). Closed, the
+// map and its bar are back. Positional, so a real browser.
+test('phone: a listing opened on the map covers the tab bar, and closing it brings the bar back', { tag: '@mobile' }, async ({ page }) => {
+  const community = await defaultCommunity(page)
+  await page.goto(`/${community}/map`)
+  await ready(page)
+  await page.getByRole('button', { name: 'Expand nearby list' }).click()
+  await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().click()
+  const listing = page.getByTestId('map-listing')
+  await expect(listing).toBeVisible()
+
+  const bar = page.getByRole('navigation', { name: 'Primary' })
+  const onTop = () =>
+    bar.evaluate((nav) => {
+      const r = nav.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return !!hit && nav.contains(hit)
+    })
+  await expect.poll(onTop, 'the listing’s sheet is over the bar').toBe(false)
+  expect(await page.getByTestId('map-sheet').evaluate((sheet) => !!sheet.querySelector('[data-testid="map-listing"]')), 'not inside the map’s own sheet').toBe(false)
+
+  await page.keyboard.press('Escape')
+  await expect(listing).toHaveCount(0)
+  await expect.poll(onTop, 'the bar is back').toBe(true)
+  expect(new URL(page.url()).searchParams.get('place')).toBeNull()
 })
