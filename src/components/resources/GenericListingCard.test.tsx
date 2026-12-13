@@ -809,12 +809,6 @@ describe('GenericListingCard — the row', () => {
       expect(screen.queryByText(/219 S Broad St/)).not.toBeInTheDocument()
     })
 
-    // With no words of its own, line two is the facts, the area last.
-    it('ends line two with the area when the place has no words of its own', () => {
-      renderWithProviders(<GenericListingCard item={{ ...item, notes: undefined, milesFromAddress: 0.3 }} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
-      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Center City$/)
-      expect(screen.queryByTestId('row-words')).not.toBeInTheDocument()
-    })
 
     // Sorted by most liked, the likes take the right; the distance stays
     // on the facts line.
@@ -825,26 +819,25 @@ describe('GenericListingCard — the row', () => {
       expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
     })
 
-    // A food place whose own words say what it is leaves "Restaurant" off,
-    // as its listing's top does; with no words of its own, it keeps it.
-    it('leaves a food place’s kind off when its own words say what it is', () => {
+    // Dec 12, the user: "I think we want consistency". Line two is the
+    // same pieces on every row, the status and its own words; the badges
+    // and the area are the listing's, words or not.
+    it('says the status and its own words on line two, never the badges or the area', () => {
       const food = makeCategory({
         detailFields: [
-          { key: 'diet', label: 'Type', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Parve', label: 'Parve' }] },
-          { key: 'kind', label: 'Kind', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Restaurant', label: 'Restaurant' }] },
+          { key: 'hours', label: 'Hours', type: 'hours' },
+          { key: 'diet', label: 'Type', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Parve', label: 'Parve' }, { value: 'Meat', label: 'Meat' }] },
+          { key: 'cert', label: 'Hechsher', type: 'select', renderAs: 'badge', filterable: true },
           { key: 'tagline', label: 'Tagline', type: 'text', showInHeader: true, headerMaxLength: 40 },
-          { key: 'dishes', label: 'Dishes', type: 'tags', countLabel: 'dish', showCountInHeader: true },
         ],
       })
-      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', kind: 'Restaurant', tagline: 'Vegan Fast Food' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
-      // Dec 12, WhatsApp's two lines: the status and its own words; Parve,
-      // the kind and the area are the listing's.
-      expect(screen.getByTestId('row-facts')).toHaveTextContent(/^·?Vegan Fast Food$/)
-      expect(screen.getByTestId('row-words')).toHaveTextContent('Vegan Fast Food')
-      expect(screen.queryByTestId('row-note')).not.toBeInTheDocument()
+      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', cert: 'IKC', tagline: 'Vegan Fast Food', milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/^.*Vegan Fast Food$/)
+      expect(screen.getByTestId('row-facts')).not.toHaveTextContent(/Parve|IKC|Rittenhouse/)
       unmount()
-      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', kind: 'Restaurant' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
-      expect(screen.getByTestId('row-facts')).toHaveTextContent('Restaurant')
+      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Bala Cynwyd" />)
+      expect(screen.queryByText(/Meat|IKC|Bala Cynwyd/)).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
     })
 
     it('quotes the admin’s note on the third line; elsewhere the note keeps its own place', () => {

@@ -5,8 +5,8 @@ import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
-import { isFoodCategory, itemDateFor, itemDateText } from '@/lib/itemMarks'
-import { isStale, itemsField, kindField, LISTING_BUTTONS } from '@/lib/listingView'
+import { itemDateFor, itemDateText } from '@/lib/itemMarks'
+import { isStale, LISTING_BUTTONS } from '@/lib/listingView'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
@@ -116,9 +116,9 @@ type Props = {
    *  items"; with no item, the field it matched ("Hechsher: OU"). Opened,
    *  the listing names them at the top and marks them in its item list. */
   found?: SearchFound | null
-  /** A category page's row (see listingRow.ts): where the place is, beside
-   *  its name ("Goldie · Rittenhouse"), in place of the address line, and a
-   *  third line only for an exception. Left unset (undefined), as the home
+  /** Set (even to null) for a category page's row: two lines, WhatsApp's,
+   *  with no address line and no badges, and a third only for a warning.
+   *  The area itself is the listing's now (Dec 12). Left unset, as the home
    *  search's mixed results do, the row keeps its address line. */
   place?: string | null
   /** A field the row's group heading already says, left off the row. */
@@ -235,39 +235,31 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const hasStatus = !!statusFieldOf(category)
   // Other lists show the admin's note their own way (headerTextFields).
   const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed })).filter((n) => pageRow || n.kind === 'exception')
-  // The row on the listing's pattern (board rows-distance-right, Dec 12):
-  // the name with how far it is at the right, the list being nearest
-  // first; then the status and what kind of place, and where it is; then
-  // its own words. Sorted by most liked, the likes take the right and the
-  // distance stays on the second line. A food place whose own words say
-  // what it is ("Vegan Fast Food") leaves its kind ("Restaurant") off, as
-  // its listing's top does. No davening line on a shul's row (the user,
-  // Oct 15): the times are the Minyanim view's and the opened listing's.
-  // Sorted by most liked (likes given at all), the right is the likes'
-  // column on every row, so a place with none leaves it empty rather than
-  // putting its distance there (the user, Dec 12: a liked place's right
-  // said likes and the next one's said miles).
+  // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
+  // Dec 12): the name with how far it is at the right, then the status
+  // and what the place is in its own words, or a grocery's items. The
+  // same pieces on every row (the user: "I think we want consistency"):
+  // the badges (Meat, the hechsher) and the area are the listing's, never
+  // the row's, whether or not the place has words of its own. Sorted by
+  // most liked (likes given at all), the right is the likes' column on
+  // every row, a place with none leaving it empty, and the distance goes
+  // after the status (the user, Dec 12: a liked place's right said likes
+  // and the next one's said miles). A third line only for a warning, said
+  // in full ("let's have the third line be the full warning if it's
+  // there"). No davening line on a shul's row (the user, Oct 15): the
+  // times are the Minyanim view's and the opened listing's.
   const byLikes = likes !== undefined
   const showsLikes = byLikes && likes > 0
-  const itemsF = itemsField(category)
-  const ownWords = isFoodCategory(itemsF) && notes.some((n) => n.kind === 'note')
-  const kindKey = ownWords ? kindField(category)?.key : undefined
-  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder, omitKeys: kindKey ? [kindKey] : undefined })
+  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder })
   const distance = byLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
-  const ownFacts = allFacts.filter((f) => !f.ownLine && !(distance && f.distance))
-  const facts: RowFact[] = [...ownFacts, ...(pageRow && place ? [{ text: place, tone: 'quiet' as const }] : [])]
   // A restaurant's dishes, on their own line; not beside what a search
   // matched here, which names the dish asked for.
   const itemsLine = found?.items.length ? null : (allFacts.find((f) => f.ownLine)?.text ?? null)
-  // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
-  // Dec 12): the name, then the status and what the place is in its own
-  // words, or a grocery's items. With neither, the second line is the
-  // facts (kind · hechsher · area). A third line only for a warning, said
-  // in full (the user: "let's have the third line be the full warning if
-  // it's there").
   const words = notes.find((n) => n.kind === 'note')?.text ?? itemsLine
   const warnings = notes.filter((n) => n.kind === 'exception')
-  const lineTwo = words ? ownFacts.filter((f) => !f.badge) : facts
+  // Elsewhere (the home search's mixed results, the map's lists) a row has
+  // no words of its own and keeps its address line, so its badges stay.
+  const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(pageRow && f.badge) && !(distance && f.distance))
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.

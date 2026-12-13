@@ -607,9 +607,17 @@ old number can still be looked up. When an item is done, move it to
     neither, the facts, area last), line 3 only a warning or "not
     confirmed", whole. 70px a row on a phone, 83px with a warning. Own
     words too long for the line end in "…" (2 of Food's 24 on a computer,
-    the stadium ones), whole on hover and in the listing. Parve/Meat, the
-    hechsher and the area leave a row with its own words. "Closes soon"
+    the stadium ones), whole on hover and in the listing. "Closes soon"
     has its own colour, `--color-soon`, apart from `--color-caution`.
+    Same day, the user: "I think we want consistency", then "I want
+    number 2 except that we put distance there when we have popularity
+    sorted": line 2 is the status, then the distance when sorted by
+    likes, then its own words, on every category-page row. Meat/Dairy/
+    Parve, the hechsher and the area are the listing's, words or not (a
+    place with none reads just "Closed"). Sorted by likes, the right is
+    the likes' column on every row, empty for a place with none. The home
+    search's mixed results and the map's lists keep their badges and
+    address line.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
