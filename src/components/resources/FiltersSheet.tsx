@@ -191,7 +191,10 @@ function FiltersBody({
  *  you need to scroll for"). The one blue button in the sheet. */
 function ShowButton({ count, onClose, units = ['listing', 'listings'] }: { count: number; onClose: () => void; units?: [string, string] }) {
   return (
-    <div data-testid="show-foot" className="sticky -bottom-5 z-10 -mx-5 -mb-5 border-t border-slate-200 bg-white px-5 pt-3 pb-5">
+    // It reaches over the sheet's bottom padding (--sheet-pb), which on an
+    // iPhone includes the home bar's space: it used to reach 20px, and the
+    // chips scrolled into view under the button (the user, Dec 13).
+    <div data-testid="show-foot" className="sticky bottom-[calc(var(--sheet-pb,1.25rem)*-1)] z-10 -mx-5 mb-[calc(var(--sheet-pb,1.25rem)*-1)] border-t border-slate-200 bg-white px-5 pt-3 pb-(--sheet-pb,1.25rem)">
       <button
         type="button"
         onClick={onClose}
@@ -378,7 +381,7 @@ export function FiltersDialog({
             </svg>
           </button>
         </div>
-        <div className="overflow-y-auto overscroll-contain px-5 pt-4 pb-5">{children}</div>
+        <div className="overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:1.25rem] pb-(--sheet-pb)">{children}</div>
       </div>
     </div>
   )

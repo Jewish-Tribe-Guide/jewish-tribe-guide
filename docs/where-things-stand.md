@@ -798,6 +798,15 @@ old number can still be looked up. When an item is done, move it to
     plus Right now's icons, D the icon lines coloured (near this
     morning's passed-over A), E C in one blue. My pick: B. Waiting on the
     user; nothing built.
+    Filters notes (the user, Dec 13: "choosing something in filter on
+    dark mode looks weird"; the Show button "you can see under it when
+    you scroll"). Built Dec 13: in dark mode a chosen chip is Apple's
+    raised grey (#636366, white words) rather than a white pill; light
+    keeps the colour rule's ink (the `chosen` class, globals.css). On an
+    iPhone the Show foot reaches the sheet's bottom edge, so chips no
+    longer show under it in the home-bar gap. The phone sheet title being
+    smaller than the section names (16px semibold, the computer's 18px
+    extrabold) is not deliberate; asked the user.
     Dark mode looked muddy there (each colour faded over black), so
     `docs/boards/home-colour-dec13b.html` redraws A, B, C and E with
     Google's Material colour tool: a pale and a deep shade of each Map

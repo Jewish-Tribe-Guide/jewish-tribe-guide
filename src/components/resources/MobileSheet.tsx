@@ -739,7 +739,9 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
             // map's sheet already does: this panel runs to the screen's bottom
             // edge, and whatever ends its content (a form's Submit, a
             // listing's "Suggest an edit") would otherwise sit under it.
-            className={`overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${draggable ? 'touch-none' : ''}`}
+            // --sheet-pb is that padding, so a foot pinned to the bottom (Show
+            // N listings) can cover it too, or the list shows through under it.
+            className={`overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:calc(1rem+env(safe-area-inset-bottom))] pb-(--sheet-pb) ${draggable ? 'touch-none' : ''}`}
           >
             {fit || openTo ? <div ref={fitRef}>{children}</div> : children}
           </div>

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { categoryWithListings, defaultCommunity, needs, ready } from './helpers'
+import { categoryWithHoursField, categoryWithListings, defaultCommunity, needs, ready } from './helpers'
 import { onDay, type DAYS } from './fixedDays'
 import { listingSlug } from '../src/lib/listingSlug'
 
@@ -125,6 +125,25 @@ test.describe('dark mode', () => {
       const ink = await words.evaluate((el) => getComputedStyle(el).color)
       expect(ratio(ink, ground), `${ink} on ${ground}`).toBeGreaterThan(4.5)
     }
+  })
+
+  // A chosen filter was a white pill, the brightest thing on the dark
+  // sheet (the user, Dec 13: "choosing something in filter on dark mode
+  // looks weird"). It is Apple's raised grey now.
+  test('a chosen filter is grey, not a white pill, in dark mode', async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    // One with a pick-list (Food's Kosher Cert) and hours, as Food has.
+    const { category } = await categoryWithHoursField(request, community, { also: 'select' })
+    await page.goto(`/${community}/${category.id}`)
+    await ready(page)
+    await page.getByRole('button', { name: /^Filters/ }).filter({ visible: true }).first().click()
+    const chip = page.getByRole('dialog', { name: 'Filters' }).locator('button[aria-pressed]').first()
+    needs((await chip.count()) ? chip : null, 'the category has a pick-list to filter on')
+    await chip.click()
+    await expect(chip).toHaveAttribute('aria-pressed', 'true')
+    const bg = await chip.evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(luminance(bg), `chosen chip background ${bg}`).toBeLessThan(0.2)
+    expect(ratio(await chip.evaluate((el) => getComputedStyle(el).color), bg)).toBeGreaterThan(4.5)
   })
 
   test('the Tell us box is dark in dark mode', async ({ page }) => {

@@ -345,6 +345,15 @@ html {
     color: #fff;
   }
   :root:has([data-public-site]) [class~='text-white/75'] { color: rgb(255 255 255 / 0.75); }
+  /* What's chosen (CHOSEN, src/lib/chosen.ts): Apple's raised grey with
+     white words, as a chosen segment is in dark mode, not a white pill
+     (the user, Dec 13: "choosing something in filter on dark mode looks
+     weird"). 5.9:1. */
+  :root:has([data-public-site]) .chosen {
+    background-color: #636366;
+    border-color: #636366;
+    color: #fff;
+  }
   /* An amber outline (the "What isn't kosher" box, a note's chips) was
      light mode's bright yellow on the dark wash, the loudest thing on a
      listing (the user, Dec 12: "is this too light?"). A muted amber, the

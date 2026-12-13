@@ -44,3 +44,28 @@ for (const where of ['category page', 'Map'] as const) {
     await expect(page).toHaveURL(/open/i)
   })
 }
+
+// Show N listings is pinned to the sheet's foot, and its white reaches the
+// bottom of the sheet. On an iPhone the sheet keeps the home bar's space
+// clear below its last line, and the foot only reached 20px into it, so
+// the chips scrolled into view under the button (the user, Dec 13). Chromium
+// has no home bar, so the test gives the sheet that space (--sheet-pb, as
+// env(safe-area-inset-bottom) does on an iPhone) and scrolls partway.
+test('the Show foot covers the sheet to its bottom edge', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const { category } = await categoryWithHoursField(request, community)
+  await page.goto(`/${community}/${category.id}`)
+  await ready(page)
+  await page.getByRole('button', { name: /^Filters/ }).filter({ visible: true }).first().click()
+  const foot = page.getByTestId('show-foot')
+  await expect(foot).toBeVisible()
+  const [footBottom, sheetBottom] = await foot.evaluate((el) => {
+    const scroller = el.closest('.overflow-y-auto') as HTMLElement
+    scroller.style.setProperty('--sheet-pb', 'calc(1rem + 34px)')
+    scroller.style.paddingBottom = 'calc(1rem + 34px)'
+    scroller.scrollTop = 120
+    return [el.getBoundingClientRect().bottom, scroller.getBoundingClientRect().bottom]
+  })
+  expect(footBottom).toBeGreaterThanOrEqual(sheetBottom - 1)
+})
+
