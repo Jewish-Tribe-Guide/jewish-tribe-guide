@@ -667,6 +667,12 @@ old number can still be looked up. When an item is done, move it to
     Same day, a listing's small map is Google's map drawn dark when the
     phone or computer is set to dark, as the Map tab's map already was
     (`staticMapUrl`'s `scheme`, `ListingMapTile.tsx`).
+    Same day, the home screen drawn again (`docs/boards/home-dec12.html`),
+    the user open to moving the trust band and to rethinking the home:
+    H1 (the band as the header's second line), H2 (a greeting that knows
+    the day, Right now as one card of answers, the categories as a grid,
+    the trust line at the foot; my pick), H3 (your saved places first).
+    Waiting on the user; nothing built.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
