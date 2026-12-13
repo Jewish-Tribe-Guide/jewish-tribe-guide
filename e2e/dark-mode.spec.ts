@@ -55,6 +55,21 @@ test.describe('dark mode', () => {
     })
   }
 
+  // The user, Dec 13 ("can we take gray out from dark mode"): Right now's
+  // card is the page's black with its thin outline, as the categories
+  // under it sit on the page, not a grey box.
+  test('Right now on a phone is the page’s black with an outline, not grey', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await onDay(page, 'tuesday')
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}`)
+    await ready(page)
+    const list = page.locator('[data-testid="right-now"]:visible ul').first()
+    await expect(list).toBeVisible()
+    const [card, body] = await list.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(document.body).backgroundColor])
+    expect(card, `card ${card}, page ${body}`).toBe(body)
+  })
+
   test('a category and a listing read in dark mode', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const { category } = await categoryWithListings(request, community)

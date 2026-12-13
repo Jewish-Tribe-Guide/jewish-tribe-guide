@@ -71,8 +71,10 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
  *  small, grey, capitals. */
 export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
 /** The phone home's one card of lines (Right now's answers; the
- *  categories' list until board H2b). */
-export const ANSWER_CARD = 'overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200'
+ *  categories' list until board H2b). The page's own colour inside a thin
+ *  outline: white in light mode, black in dark, never dark mode's grey
+ *  card (the user, Dec 13: "can we take gray out from dark mode"). */
+export const ANSWER_CARD = 'overflow-hidden rounded-2xl bg-surface ring-1 ring-slate-200'
 /** The phone home's categories (board H2b, Dec 12): four across. */
 export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
 
