@@ -733,8 +733,9 @@ old number can still be looked up. When an item is done, move it to
     underline on any phone, website or email; the icon beside it says it.
     Drawn Dec 13 (`docs/boards/home-icons-dec13.html`): the phone home's
     category and Right now icons in colour (today), black or grey; the Map
-    keeps the colours. Waiting on the user, as is whether to redraw the
-    icons as one even set.
+    keeps the colours. And (`home-icons-matched-dec13.html`) one matched
+    set of icons (Lucide's, plus eruv, candles and cemetery drawn to
+    match), in black and in grey. Waiting on the user.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

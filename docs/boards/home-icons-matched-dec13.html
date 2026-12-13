@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home icons: one matched set, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1200px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:940px}
+.row{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:10px}.card img{display:block;width:340px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:18px;max-width:1100px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>The phone home: one matched set of icons, in black or grey</h1>
+<p>Follows the colour board. Every icon is drawn on one 24-unit grid with the same line width and fills the same space. The ordinary ones are Lucide's (a free set); the ones no set has (eruv, candles, cemetery; and the Star of David, redrawn to fit) are drawn to match. Swapped in on the dev site for the picture; nothing is built.</p>
+<div class="row">
+ <div><div class="lab">B · today's icons, black<small>From the colour board, for comparison</small></div><div class="card"><img src="home-icons-dec13/phone-black.png"></div></div>
+ <div><div class="lab">D · matched set, black<small>The same ink as the words</small></div><div class="card"><img src="home-icons-dec13/phone-matched-black.png"></div></div>
+ <div><div class="lab">E · matched set, grey<small>Slate, a step lighter than the words</small></div><div class="card"><img src="home-icons-dec13/phone-matched-grey.png"></div></div>
+</div>
+<div class="box"><b>Checked against the decisions</b><ul>
+<li>Changes the icons everywhere a category shows one (Map pins, the picker, the tab bar), not just the home; the Map keeps each category's colour behind its icon.</li>
+<li>Changes: Hospitals becomes a building, not a letter "H" (the Map's "H" pin is the Google convention it was chosen for); Childcare a baby's face, not a pacifier; the eruv two poles and a wire, not two rings; candle lighting two candles; the cemetery a headstone.</li>
+<li>No emoji as icons: unchanged, all line glyphs. Admin-made categories with no icon still fall back to theirs.</li>
+<li>Answer, don't list: "42 open now" stays the only colour.</li>
+<li>Building it adds one library (Lucide) and replaces <code>src/lib/categoryIcons.tsx</code>'s drawings.</li>
+</ul></div>
+</main></body></html>
