@@ -746,6 +746,13 @@ old number can still be looked up. When an item is done, move it to
     make it lighter"): every icon's line at 1.5, the home's tile icons
     28px and Right now's 20px, and the tile and Right now names (and
     Right now's answer) in regular weight. The section headings stay bold.
+    Then evened with a category page the same day (the user: "I would
+    love for the homepage to feel the same as the category landing
+    page… an even experience"): the lighter home read too small beside
+    Food. Lines back to 1.75 (the header, search and tab bar icons are 1.8
+    to 2.2), tile icons 32px with 13px medium names, and Right now's rows
+    in a Food row's own type: name 16px semibold, answer 14px medium,
+    24px icon, text starting where Food's does.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

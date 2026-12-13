@@ -245,11 +245,11 @@ function PhotoRow({ category, href, big, small, button, wide, name, answer, tone
     <li className="group/row min-w-0">
       <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-14 items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
         <span aria-hidden="true" className="flex shrink-0 text-ink">
-          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-5 w-5" />
+          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-6 w-6" />
         </span>
         <span className="min-w-0 flex-1 truncate">
-          <span data-testid="right-now-name" className="text-[1.03125rem] font-normal text-ink">{name}</span>
-          <span data-testid="right-now-answer" className={`ml-1.5 text-[0.84375rem] font-normal ${answerColour}`}>{answer}</span>
+          <span data-testid="right-now-name" className="text-base font-semibold text-ink">{name}</span>
+          <span data-testid="right-now-answer" className={`ml-1.5 text-sm font-medium ${answerColour}`}>{answer}</span>
         </span>
       </Link>
     </li>

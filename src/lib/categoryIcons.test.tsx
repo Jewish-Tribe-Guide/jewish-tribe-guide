@@ -18,9 +18,10 @@ describe('the page icons', () => {
     const { container } = render(<CategoryGlyph categoryId={key} />)
     const svg = container.querySelector('svg')!
     expect(svg.querySelector('text')).toBeNull()
-    // Lighter (Dec 13, the user: "Yes, make it lighter"), nearer the thin
-    // lines of the Claude app's own icons.
-    expect(svg.getAttribute('stroke-width')).toBe('1.5')
+    // As heavy as the rest of the site's line icons (header, search, tab
+    // bar: 1.8 to 2.2), so the home weighs what a category page does
+    // (Dec 13, the user: "I want it to be an even experience").
+    expect(svg.getAttribute('stroke-width')).toBe('1.75')
     expect(svg.getAttribute('fill')).toBe('none')
     // No part sets a weight of its own (the headstone's star once did).
     expect(svg.querySelector('[stroke-width]')).toBeNull()
