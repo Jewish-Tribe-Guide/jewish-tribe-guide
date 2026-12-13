@@ -43,8 +43,8 @@ type Props = {
    *  Enter. */
   searchPrompts?: string[]
   onPickPrompt?: (prompt: string) => void
-  /** The phone's top line, who keeps the guide right (TrustBand). */
-  trust?: ReactNode
+  /** The phone's top line, a plain greeting (HomeGreeting, board H2b). */
+  greeting?: ReactNode
 }
 
 // The home screen's heading, mission, and the filter box + "View Map" button
@@ -54,7 +54,8 @@ type Props = {
 //
 // Desktop gets a full-bleed photo band instead of mobile's plain block —
 // mobile has to stay practical in a narrow, scroll-cost-sensitive space, so
-// it leads with who keeps the guide right (TrustBand) and the search box
+// it leads with a plain greeting (HomeGreeting, board H2b, Dec 12; until
+// then who keeps the guide right, now on About) and the search box
 // directly under it (Oct 17; it used to lead with `heroTitle` and the
 // mission, which a returning visitor reads past every time). The site's
 // actual name is already one small line in the sticky header above it.
@@ -93,7 +94,7 @@ export default function HeroHeading({
   onSearchDismissedChange,
   searchPrompts = [],
   onPickPrompt,
-  trust = null,
+  greeting = null,
 }: Props) {
   const { desktopHeroHeadline: headline, desktopHeroImage: heroImage } = settings
 
@@ -170,7 +171,8 @@ export default function HeroHeading({
 
   return (
     <>
-      {/* Mobile: who keeps the guide right (TrustBand), then the search
+      {/* Mobile: a plain greeting (HomeGreeting; until Dec 12 the trust
+          band, now on About), then the search
           and what to try. No headline and no mission (the user, Oct 17):
           the header already names the guide, and a returning visitor came
           to find something, not to be told what this is. The big line stays
@@ -178,9 +180,9 @@ export default function HeroHeading({
           admin's separate Title for it went, Nov 4). */}
       <section className="pt-4 desktop:hidden" data-testid="phone-hero" data-spot="top">
         <h1 className="sr-only">{headline || settings.heroTitle}</h1>
-        {trust}
+        {greeting}
         {ui.search.landing && (
-          <div ref={phoneShellRef} className={trust ? 'mt-3' : undefined} {...phoneFocus}>
+          <div ref={phoneShellRef} className={greeting ? 'mt-3' : undefined} {...phoneFocus}>
             <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={reopen} look="box" />
             {phonePanel}
             <SearchPrompts prompts={phonePrompts} onPick={pickPrompt} className="mt-2.5" oneLine />

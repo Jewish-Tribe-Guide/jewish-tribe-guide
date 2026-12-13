@@ -5,7 +5,6 @@ import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import { categoryInk, categoryTint, getCategoryColor } from '@/lib/categoryColor'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { ChevronRightIcon } from '@/components/icons'
 import { BrowseFoot, useBrowseCards } from './BrowseAll'
 import type { CardDef } from './sections'
 
@@ -62,22 +61,30 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
 // the divider starting at the name. A change to K1c's "no icons on the
 // home": the photos it chose them over are gone, and the line icons are
 // the ones every listing row already wears.
+//
+// Board H2b (the user, Dec 12, "Yes, build both", and "icons over
+// pictures"): a grid of four across, each the line icon on a bigger tint
+// with the name under it, so the categories read as a menu, apart from
+// Right now's answers above, which took over the list's card of lines.
 
 /** The phone home's label over a box (Right now, Explore by Category):
  *  small, grey, capitals. */
 export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
-/** The phone home's categories: one card, a row each (Dec 12). */
-export const TILE_GRID = 'overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200'
+/** The phone home's one card of lines (Right now's answers; the
+ *  categories' list until board H2b). */
+export const ANSWER_CARD = 'overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200'
+/** The phone home's categories (board H2b, Dec 12): four across. */
+export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
   const { categories, sections, counts } = useBrowseCards(communitySlug, listings)
   if (sections === null) {
     return (
       <div aria-hidden="true" className={TILE_GRID}>
-        {Array.from({ length: 9 }, (_, i) => (
-          <div key={i} className="flex h-12 items-center gap-3 px-4">
-            <span className="h-7 w-7 animate-pulse rounded-lg bg-slate-100" />
-            <span className="h-3 w-28 animate-pulse rounded bg-slate-100" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <div key={i} className="flex flex-col items-center gap-1.5">
+            <span className="h-[54px] w-[54px] animate-pulse rounded-[15px] bg-slate-100" />
+            <span className="h-3 w-14 animate-pulse rounded bg-slate-100" />
           </div>
         ))}
       </div>
@@ -92,7 +99,7 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
           const cats = (categories ?? []) as CategoryConfig[]
           const color = getCategoryColor(cats, card.id ?? '')
           return (
-            <li key={card.id ?? card.title} className="group/row min-w-0">
+            <li key={card.id ?? card.title} className="min-w-0">
               <CategoryTile card={card} color={color} />
             </li>
           )
@@ -103,27 +110,23 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   )
 }
 
-/** One row (Dec 12): the category's line icon on its tint, its name, a
- *  chevron. The divider under it starts at the name, as a phone's lists
- *  draw it, and the last row has none. */
+/** One tile (board H2b, Dec 12): the category's line icon on its tint,
+ *  in a 54px square, and its name under it, centred. */
 export function CategoryTile({ card, color }: { card: CardDef; color: string }) {
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
     // page can take a moment to draw.
-    <IntentLink href={card.href} className="relative flex min-h-12 items-center gap-3 pl-4 hover:bg-slate-50">
+    <IntentLink href={card.href} className="relative flex flex-col items-center gap-1.5 rounded-xl py-1 text-center">
       <span
         aria-hidden="true"
         data-testid="tile-icon"
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+        className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-[15px]"
         style={{ backgroundColor: categoryTint(color), color: categoryInk(color) }}
       >
-        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-[18px] w-[18px]" />
+        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-6 w-6" />
       </span>
-      <span className="flex min-h-12 min-w-0 flex-1 items-center gap-2 border-b border-slate-200 py-2.5 pr-4 group-last/row:border-b-0">
-        <span data-testid="tile-name" className="min-w-0 flex-1 text-[0.96875rem] font-semibold leading-tight text-ink">
-          {card.title}
-        </span>
-        <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
+      <span data-testid="tile-name" className="w-full break-words text-[0.78125rem] font-semibold leading-tight text-ink [hyphens:auto]">
+        {card.title}
       </span>
       <LinkPending />
     </IntentLink>

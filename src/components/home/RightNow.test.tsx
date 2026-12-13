@@ -142,29 +142,31 @@ describe('Right now', () => {
     expect(screen.getByRole('heading', { name: /Right now/ })).toHaveTextContent(/^Right now · Tuesday$/)
     const rows = within(section).getAllByRole('link')
     expect(rows.map((r) => [r.textContent, r.getAttribute('href')])).toEqual([
-      ['Food2 open now1 meat · 1 parve', '/test-community/restaurant?openNow=1'],
-      ['Grocery2 open now3 kosher items tracked', '/test-community/grocery?openNow=1'],
+      ['Food2 open now', '/test-community/restaurant?openNow=1'],
+      ['Grocery2 open now', '/test-community/grocery?openNow=1'],
     ])
     expect(section).not.toHaveTextContent(/minyan|Mincha|Candles/i)
   })
 
-  // The user, Dec 12: "keep the style card but remove the background…
-  // so the screen is just calm". No picture, no icon, the page's own
-  // colours in light and dark (it was a photo row, boards K1c and Q1).
-  it('a weekday row is a plain card: no picture or icon, the page’s colours, a chevron', () => {
+  // Board H2b (the user, Dec 12, "Yes, build both"): one card of lines,
+  // each the category's line icon on its tint, its name, the answer beside
+  // it in green when something is open, and a chevron. It was a white card
+  // a row with no icon (that morning), before that a photo row (K1c, Q1).
+  it('on a phone, one card of lines: icon, name, the answer in green, a chevron', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week)
     const section = screen.getByTestId('right-now')
+    const list = within(section).getByRole('list')
+    expect(list).toHaveClass('overflow-hidden', 'rounded-2xl')
     const [foodRow, groceryRow] = within(section).getAllByRole('link')
     for (const row of [foodRow!, groceryRow!]) {
       expect(row.querySelector('img')).toBeNull()
-      expect(row.className).not.toMatch(/text-white|bg-slate-7|bg-slate-9/)
-      expect(row).toHaveClass('bg-white')
-      // Only the chevron is drawn.
-      expect(row.querySelectorAll('svg')).toHaveLength(1)
+      expect(row).not.toHaveClass('bg-white')
+      // The line icon and the chevron, no emoji.
+      expect(row.querySelectorAll('svg')).toHaveLength(2)
+      expect(within(row).getByTestId('right-now-answer')).toHaveClass('text-emerald-700')
     }
     // Dark mode reaches it: nothing keeps light mode's colours.
-    expect(section).not.toHaveAttribute('data-own-colours')
     expect(section.querySelector('[data-own-colours]')).toBeNull()
     expect(section).not.toHaveTextContent(/🍽️|🛒/u)
   })
@@ -177,8 +179,8 @@ describe('Right now', () => {
     show('2026-10-13T23:30:00-04:00', week)
     const rows = within(screen.getByTestId('right-now')).getAllByRole('link')
     expect(rows.map((r) => [r.textContent, r.getAttribute('href')])).toEqual([
-      [expect.stringMatching(/^FoodOpens Wed \d+(:\d\d)? [AP]MNothing open now · first: HipCityVeg$/), '/test-community/restaurant'],
-      [expect.stringMatching(/^GroceryOpens Wed \d+(:\d\d)? [AP]MNothing open now · first: House of Kosher$/), '/test-community/grocery'],
+      [expect.stringMatching(/^Foodopens Wed \d+(:\d\d)? [AP]M$/), '/test-community/restaurant'],
+      [expect.stringMatching(/^Groceryopens Wed \d+(:\d\d)? [AP]M$/), '/test-community/grocery'],
     ])
   })
 
@@ -192,8 +194,8 @@ describe('Right now', () => {
     const section = screen.getByTestId('right-now')
     await within(section).findByText('1 up')
     expect(within(section).getAllByTestId('right-now-row').map((r) => [r.textContent, r.getAttribute('href')])).toEqual([
-      ['SynagoguesMincha 1:45 PMMekor Habracha', '/test-community/synagogue?davening=1'],
-      ['Eruv Information1 up1 by phone', '/test-community/eruv-information'],
+      ['Minchanext at 1:45 PM · Mekor Habracha', '/test-community/synagogue?davening=1'],
+      ['Eruv Information1 up', '/test-community/eruv-information'],
     ])
     expect(section).not.toHaveTextContent('open now')
   })
@@ -203,14 +205,14 @@ describe('Right now', () => {
     const minyanim = { shuls: [{ id: 'mekor', name: 'Mekor Habracha', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['wed'], time: '7:00am' }] }], todayDayKeys: ['tue'], tomorrowDayKeys: ['wed'], tomorrowKey: 'wed', anchors: {}, season: null } as Partial<MinyanSchedule>
     show('2026-10-13T22:30:00-04:00', week, ['synagogue'], minyanim)
     const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
-    expect(row).toHaveTextContent(/Shacharis 7 AMMekor Habracha · tomorrow$/)
+    expect(row).toHaveTextContent(/^Shacharistomorrow 7 AM · Mekor Habracha$/)
     expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
   })
 
   it('an admin who chose nothing gets nothing; a choice that’s gone is left out', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week, ['deleted', 'grocery'])
-    expect(within(screen.getByTestId('right-now')).getAllByTestId('right-now-row').map((r) => r.textContent)).toEqual(['Grocery2 open now3 kosher items tracked'])
+    expect(within(screen.getByTestId('right-now')).getAllByTestId('right-now-row').map((r) => r.textContent)).toEqual(['Grocery2 open now'])
     cleanup()
     show('2026-10-13T12:30:00-04:00', week, [])
     expect(screen.queryByTestId('right-now')).not.toBeInTheDocument()

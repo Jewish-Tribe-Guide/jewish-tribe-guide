@@ -44,28 +44,35 @@ async function openHome(page: Page, day: keyof typeof DAYS) {
 
 test.describe('on a phone', { tag: '@mobile' }, () => {
 
-  test('who keeps it right, at the top, opening how it’s kept up', async ({ page }) => {
-    const community = await openHome(page, 'tuesday')
-    const band = page.getByTestId('trust-band')
-    await expect(band).toBeVisible()
-    await expect(band).toContainText('Kept up by the community')
-    await expect(band).toContainText(/\d+ places?/)
+  // Board H2b (Dec 12): a plain greeting at the top, by the clock; the
+  // trust band it replaced is a section of About now.
+  test('a plain greeting at the top, by the clock, the search right under it', async ({ page }) => {
+    await openHome(page, 'tuesday')
+    const greeting = page.getByTestId('home-greeting')
+    await expect(greeting).toContainText('Good afternoon')
+    await expect(greeting).toContainText('Tuesday afternoon')
+    await expect(page.getByText(/Kept up by the community/)).toHaveCount(0)
     // No headline and no mission on show; the search right under it.
     // (The title is still the page's heading, for screen readers: a 1px box.)
     const title = await page.getByTestId('phone-hero').getByRole('heading', { level: 1 }).boundingBox()
     expect(title?.height ?? 0).toBeLessThanOrEqual(1)
-    await expect(page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })).toBeVisible()
+    const search = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
+    await expect(search).toBeVisible()
+    const g = await greeting.boundingBox()
+    const sb = await search.boundingBox()
+    expect((sb?.y ?? 0) - ((g?.y ?? 0) + (g?.height ?? 0))).toBeLessThan(30)
+  })
 
-    await band.click()
-    const sheet = page.getByRole('dialog', { name: 'How this guide stays right' })
-    await expect(sheet).toBeVisible()
-    // One title now, dated or not (Oct 23): each box carries its own date.
-    await expect(sheet).toContainText('Every listing says when it was last checked')
-    await expect(sheet).toContainText('Something wrong? Open the place and tap Edit listing.')
-    await expect(sheet).toContainText('A person reviews every change before it shows')
-    await expect(sheet.getByRole('link', { name: 'About the guide' })).toHaveAttribute('href', `/${community}/about`)
-    await page.keyboard.press('Escape')
-    await expect(sheet).toHaveCount(0)
+  test('About says how the guide stays right, in the contents too', async ({ page }) => {
+    const community = await openHome(page, 'tuesday')
+    await page.goto(`/${community}/about`)
+    // The visible copy: until React swaps in the streamed page, a hidden
+    // one is there too.
+    const section = page.getByTestId('stays-right').filter({ visible: true })
+    await expect(section.getByRole('heading', { name: 'How the guide stays right' })).toBeVisible()
+    await expect(section).toContainText('Every listing says when it was last checked')
+    await expect(section).toContainText('Something wrong? Open the place and tap Edit listing.')
+    await expect(section).toContainText('A person reviews every change before it shows')
   })
 
   test('a Tuesday at lunchtime: what’s open, each to its page with Open now on; no candles, no minyan', async ({ page }) => {
@@ -119,15 +126,6 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
       expect(gap, `the footer's last link ends ${gap}px above the tab bar`).toBeLessThanOrEqual(16)
       expect(gap).toBeGreaterThanOrEqual(0)
     }).toPass({ timeout: 5_000 })
-  })
-
-  // One line, as tall as the search box (the user, Nov 14).
-  test('Kept up is as tall as the search box', async ({ page }) => {
-    await openHome(page, 'tuesday')
-    const band = await page.getByTestId('trust-band').boundingBox()
-    // The box the input sits in; the input itself is one line of text.
-    const box = await page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true }).first().locator('xpath=..').boundingBox()
-    expect(Math.abs(Math.round(band?.height ?? 0) - Math.round(box?.height ?? 0)), `Kept up ${band?.height}px, the search box ${box?.height}px`).toBeLessThanOrEqual(2)
   })
 
   test('Try asking shows once the box is tapped, and a chip keeps it open', async ({ page }) => {
@@ -204,7 +202,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     expect(cut, 'tiles whose name is cut off').toEqual([])
   })
 
-  test('the categories as one list, each a link to its page, none left out, no headings', async ({ page, request }) => {
+  test('the categories four across, each a link to its page, none left out, no headings', async ({ page, request }) => {
     const community = await openHome(page, 'tuesday')
     const tiles = page.getByTestId('category-tiles')
     await expect(tiles.getByRole('listitem').first()).toBeVisible()
@@ -217,9 +215,10 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     for (const href of hrefs) expect(href).toMatch(new RegExp(`^/${community}/`))
     const listing = (await categories(request, community)).filter((c) => c.kind === 'listing')
     for (const c of listing) expect(hrefs).toContain(`/${community}/${c.id}`)
-    // One to a row (the user, Dec 12: a list, not tiles).
-    const tops = await tiles.getByRole('listitem').evaluateAll((lis) => lis.slice(0, 3).map((li) => Math.round(li.getBoundingClientRect().top)))
-    expect(new Set(tops).size).toBe(tops.length)
+    // Four to a row (board H2b, Dec 12; one to a row that morning).
+    const tops = await tiles.getByRole('listitem').evaluateAll((lis) => lis.slice(0, 5).map((li) => Math.round(li.getBoundingClientRect().top)))
+    expect(new Set(tops.slice(0, 4)).size).toBe(1)
+    expect(tops[4]).toBeGreaterThan(tops[0]!)
     // Most places first, as the computer's grid (the user, Oct 17), by the
     // API's own counts, since a tile shows no number (the user, Oct 17).
     // The first tile is the biggest category: its name, and no number.
@@ -253,7 +252,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
 // under Explore; the phone's stays hidden.
 test('on a computer, none of the phone’s: the photo band home, Right now its own wide one', { tag: '@desktop' }, async ({ page }) => {
   await openHome(page, 'tuesday')
-  await expect(page.getByTestId('trust-band')).toBeHidden()
+  await expect(page.getByTestId('home-greeting')).toBeHidden()
   await expect(page.getByTestId('category-tiles')).toBeHidden()
   await expect(page.locator('[data-testid="right-now"]:not([data-wide])')).toBeHidden()
   await expect(page.locator('[data-testid="right-now"][data-wide]')).toBeVisible()

@@ -13,7 +13,9 @@ import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
 import { ChevronRightIcon } from '@/components/icons'
-import { HOME_LABEL } from './CategoryTiles'
+import { ANSWER_CARD, HOME_LABEL } from './CategoryTiles'
+import { categoryInk, categoryTint, getCategoryColor } from '@/lib/categoryColor'
+import { CategoryGlyph } from '@/lib/categoryIcons'
 import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
 import { usePreviewDay } from '@/lib/contentContext'
@@ -88,9 +90,10 @@ function Placeholder({ timezone, wide }: { timezone: string; wide: boolean }) {
       <div
         // The script adds data-day before React hydrates it.
         suppressHydrationWarning
-        // A weekday's rows; Friday's candles card with Shabbos shopping
-        // under it (measured on a phone, tracker 104).
-        className="h-[176px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[410px]"
+        // A weekday's two lines in one card; Friday's candles card with
+        // Shabbos shopping under it (measured on a phone, tracker 104;
+        // again for board H2b's one card, Dec 12).
+        className="h-[112px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[390px]"
       />
       {!hydrated && <script dangerouslySetInnerHTML={{ __html: placeholderDayScript(timezone) }} />}
     </div>
@@ -137,6 +140,8 @@ export default function RightNow(props: Props) {
             small={small}
             button="See all times"
             wide={wide}
+            name={next ? next.label : category.pluralLabel}
+            answer={next ? `${next.isTomorrow ? 'tomorrow' : 'next at'} ${clockTime(next.minutes)} · ${next.shul ? next.shul.name : `${next.shulCount} shuls`}` : 'Every shul in the guide'}
           />,
         ]
       }
@@ -153,6 +158,9 @@ export default function RightNow(props: Props) {
           small={row.opens ? `Nothing open now · first: ${row.opens.first}` : row.parts.join(' · ')}
           button={row.opens ? `See ${category.pluralLabel}` : 'See what’s open'}
           wide={wide}
+          name={category.pluralLabel}
+          answer={row.opens ? `opens ${row.opens.at}` : `${row.open} open now`}
+          tone={row.opens ? undefined : 'good'}
         />,
       ]
     })
@@ -160,7 +168,7 @@ export default function RightNow(props: Props) {
     // Board Q1 (Nov 14): each row its category's picture, full width, the
     // words in white over a dark fade, so the top of the phone home carries
     // the same colour as the tiles under it.
-    body = <ul className={wide ? 'grid grid-cols-2 gap-5' : 'space-y-2'}>{rows}</ul>
+    body = <ul className={wide ? 'grid grid-cols-2 gap-5' : ANSWER_CARD}>{rows}</ul>
   } else {
     // Friday (board U3f, Nov 14): the candles card, and Shabbos shopping
     // beside it on the computer, under it on the phone.
@@ -198,17 +206,20 @@ export default function RightNow(props: Props) {
   )
 }
 
-/** One row: a plain card in the page's own colours, its name small, the
- *  answer big, a line under it, a chevron (the user, Dec 12: "keep the
- *  style card but remove the background… so the screen is just calm";
- *  it was the category's picture under a dark fade, board Q1). On the
- *  computer, a plain white card instead, drawn like the sign-off cards at
- *  the bottom of the page (board W8, the user, Nov 15: the photo band
- *  repeated "more of the same pictures when we just passed a row or two of
- *  pictures"): the category as a small grey label, the answer big, one
- *  line, and a blue button. The whole card opens it; the button is drawn,
- *  not a second control inside the link. */
-function PhotoRow({ category, href, big, small, button, wide }: { category: CategoryConfig; categories: readonly CategoryConfig[]; href: string; big: string; small: string; button: string; wide: boolean }) {
+/** On a phone (board H2b, Dec 12), one card of lines: the category's
+ *  line icon on its tint, its name, the answer beside it (green when
+ *  something is open), a chevron; the divider starts at the name, as the
+ *  categories' list drew it. It was a card a row (the user, Dec 12: "keep
+ *  the style card but remove the background"), and before that the
+ *  category's picture under a dark fade (board Q1). On the computer, a
+ *  plain white card instead, drawn like the sign-off cards at the bottom
+ *  of the page (board W8, the user, Nov 15: the photo band repeated "more
+ *  of the same pictures when we just passed a row or two of pictures"):
+ *  the category as a small grey label, the answer big, one line, and a
+ *  blue button. The whole card opens it; the button is drawn, not a
+ *  second control inside the link. */
+type RowTone = 'good' | 'bad'
+function PhotoRow({ category, categories, href, big, small, button, wide, name, answer, tone }: { category: CategoryConfig; categories: readonly CategoryConfig[]; href: string; big: string; small: string; button: string; wide: boolean; name: string; answer: string; tone?: RowTone }) {
   if (wide) {
     return (
       <li>
@@ -230,20 +241,25 @@ function PhotoRow({ category, href, big, small, button, wide }: { category: Cate
       </li>
     )
   }
+  const color = getCategoryColor(categories as CategoryConfig[], category.id)
+  const answerColour = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-red-700' : 'text-muted'
   return (
-    <li>
-      <Link
-        href={href}
-        prefetch={false}
-        data-testid="right-now-row"
-        className="flex h-[72px] items-center gap-3 rounded-2xl bg-white px-4 ring-1 ring-slate-200"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[0.8125rem] font-semibold text-muted">{category.pluralLabel}</span>
-          <span className="block text-[1.0625rem] font-extrabold leading-tight text-ink">{big}</span>
-          {small && <span className="block truncate text-[0.78125rem] text-muted">{small}</span>}
+    <li className="group/row min-w-0">
+      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-14 items-center gap-3 pl-3.5 hover:bg-slate-50">
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]"
+          style={{ backgroundColor: categoryTint(color), color: categoryInk(color) }}
+        >
+          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-[18px] w-[18px]" />
         </span>
-        <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
+        <span className="flex min-h-14 min-w-0 flex-1 items-center gap-2 self-stretch border-b border-slate-200 pr-3 group-last/row:border-b-0">
+          <span className="min-w-0 flex-1 truncate">
+            <span data-testid="right-now-name" className="text-[1.03125rem] font-bold text-ink">{name}</span>
+            <span data-testid="right-now-answer" className={`ml-1.5 text-[0.84375rem] font-medium ${answerColour}`}>{answer}</span>
+          </span>
+          <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
+        </span>
       </Link>
     </li>
   )
@@ -260,9 +276,11 @@ function EruvRow({ category, categories, communitySlug, now, wide }: { category:
   let big = 'Eruv status'
   let small = ''
   let to = href
+  let tone: RowTone | undefined
   if (loaded && one) {
     const view = eruvView(one, at, loaded.timezone, loaded.candles)
     big = view.label
+    tone = view.tone === 'green' ? 'good' : view.tone === 'red' ? 'bad' : undefined
     small = [one.name, view.checked?.split(' · ')[0]].filter(Boolean).join(' · ')
     to = `${href}?item=${encodeURIComponent(one.id)}`
   } else if (loaded) {
@@ -270,11 +288,13 @@ function EruvRow({ category, categories, communitySlug, now, wide }: { category:
     const texts = summary?.parts.map((p) => p.text) ?? []
     if (summary?.down) {
       big = summary.down
+      tone = 'bad'
       small = texts.join(' · ')
     } else if (texts.length > 0) {
       big = texts[0]!
+      tone = summary?.parts[0]?.tone === 'green' ? 'good' : undefined
       small = texts.slice(1).join(' · ')
     }
   }
-  return <PhotoRow category={category} categories={categories} href={to} big={big} small={small} button="See the eruv" wide={wide} />
+  return <PhotoRow category={category} categories={categories} href={to} big={big} small={small} button="See the eruv" wide={wide} name={category.pluralLabel} answer={big} tone={tone} />
 }

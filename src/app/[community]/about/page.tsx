@@ -11,6 +11,8 @@ import { siteUrl } from '@/lib/siteUrl'
 import { routes } from '@/lib/routes'
 import { getPage } from '@/lib/pagesStore'
 import { aboutCount } from '@/lib/pageSections'
+import { lastChecks } from '@/lib/phoneHome'
+import HowItStaysRight from '@/components/pages/HowItStaysRight'
 
 // Self-referencing canonical — see [community]/page.tsx's comment on why
 // every screen under [community] needs one.
@@ -50,7 +52,24 @@ export default async function AboutPage(props: PageProps<'/[community]/about'>) 
       <AboutCount params={props.params} />
     </Suspense>
   )
-  return <AboutDocument title={page?.title ?? 'About'} eyebrow={count} body={page?.body} />
+  const staysRight = (
+    <Suspense fallback={null}>
+      <StaysRight params={props.params} />
+    </Suspense>
+  )
+  return <AboutDocument title={page?.title ?? 'About'} eyebrow={count} body={page?.body} staysRight={staysRight} />
+}
+
+/** How the guide stays right: the community's places, boiled down to when
+ *  each check last dated one (a few dates, not every listing). The week is
+ *  judged in the browser, by its clock. */
+async function StaysRight({ params }: Pick<PageProps<'/[community]/about'>, 'params'>) {
+  const { community } = await knownParams(params)
+  const [categories, listings] = await Promise.all([
+    listCategories(community).catch(() => []),
+    listApprovedResources(community).catch(() => []),
+  ])
+  return <HowItStaysRight last={lastChecks(listings, categories)} />
 }
 
 async function AboutCount({ params }: Pick<PageProps<'/[community]/about'>, 'params'>) {

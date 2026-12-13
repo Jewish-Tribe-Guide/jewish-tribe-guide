@@ -50,10 +50,11 @@ describe('HeroHeading — desktop headline vs. mobile heroTitle', () => {
 
   // The phone home (the user, Oct 17): no headline and no mission on show.
   // The big line is the page's <h1> for screen readers and search engines,
-  // and the trust line takes the top. (It was the separate heroTitle until
-  // that field left the admin, Nov 4.)
-  it('mobile: the big line is the page heading for screen readers only; no mission; the trust line on top', () => {
-    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} trust={<div data-testid="trust-stub" />} />)
+  // and the greeting takes the top (board H2b, Dec 12; the trust line
+  // before it). (It was the separate heroTitle until that field left the
+  // admin, Nov 4.)
+  it('mobile: the big line is the page heading for screen readers only; no mission; the greeting on top', () => {
+    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} greeting={<div data-testid="greeting-stub" />} />)
 
     const phoneHeading = within(screen.getByTestId('phone-hero')).getByRole('heading', { level: 1 })
     expect(phoneHeading).toHaveTextContent(settings.desktopHeroHeadline)
@@ -61,7 +62,7 @@ describe('HeroHeading — desktop headline vs. mobile heroTitle', () => {
     expect(screen.queryByText(settings.heroTitle)).not.toBeInTheDocument()
     expect(screen.queryByText(settings.mission)).not.toBeInTheDocument()
     const hero = screen.getByTestId('phone-hero')
-    expect(hero.firstElementChild?.nextElementSibling).toBe(screen.getByTestId('trust-stub'))
+    expect(hero.firstElementChild?.nextElementSibling).toBe(screen.getByTestId('greeting-stub'))
   })
 })
 

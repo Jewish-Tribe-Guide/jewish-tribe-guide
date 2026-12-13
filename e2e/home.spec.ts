@@ -53,6 +53,5 @@ test.describe('home — Browse everything grid', { tag: '@desktop' }, () => {
   })
 })
 
-// The "Kept by the Community" card is gone (Nov 11): the computer home says
-// how it stays right in the trust band under the photo instead (TrustBand's
-// DesktopTrustBand; Landing.test covers it).
+// The "Kept by the Community" card is gone (Nov 11), and the trust band
+// that replaced it too (Dec 12): About says how the guide stays right.

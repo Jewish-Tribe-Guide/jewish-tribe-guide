@@ -126,9 +126,10 @@ function renderLanding(
 
 describe('Landing', () => {
   // The phone home (the user, Oct 17): no headline and no mission at the
-  // top, but who keeps the guide right. The title stays as the page's
+  // top, but a plain greeting (board H2b, Dec 12; who keeps the guide
+  // right until then, now on About). The title stays as the page's
   // heading, for screen readers and search engines.
-  it('mobile: leads with who keeps the guide right, not the headline and mission', () => {
+  it('mobile: leads with the greeting, not the headline and mission', () => {
     const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
     renderLanding(
       undefined,
@@ -136,7 +137,9 @@ describe('Landing', () => {
       [makeListing({ id: 'g1', category: 'grocery' }), makeListing({ id: 'g2', category: 'grocery' })],
     )
     const hero = screen.getByTestId('phone-hero')
-    expect(within(hero).getByTestId('trust-band')).toHaveTextContent('Kept up by the community · 2 places')
+    // The clock isn't there yet in a test, so the greeting holds its room.
+    expect(within(hero).getByTestId('home-greeting')).toBeInTheDocument()
+    expect(within(hero).queryByText(/Kept up by the community/)).not.toBeInTheDocument()
     // The page's heading is the big line, as on a computer (heroTitle is no
     // longer edited in the admin, Nov 4); hidden, for screen readers.
     expect(within(hero).getByRole('heading', { level: 1, name: 'Welcome to the directory' })).toHaveClass('sr-only')
@@ -526,42 +529,19 @@ describe('Landing', () => {
     expect(screen.getByTestId('davening-stub')).toBeInTheDocument()
   })
 
-  // Nov 11 (board F1b): the computer home says how it stays right in a band
-  // under the photo, the phone's trust line grown to the width, and the
-  // "Kept by the Community" card it replaces is gone.
-  describe('the computer trust band', () => {
+  // Dec 12: no trust band on either home. How the guide stays right is a
+  // section of About (HowItStaysRight); a listing's own dates carry the
+  // rest (the user: "we want listings and the about to be the trust").
+  it('no trust band on a computer or a phone', () => {
     const groc = makeCategory({ id: 'grocery', kind: 'listing', pluralLabel: 'Grocery Stores' })
     const place = makeListing({ id: 'g1', name: 'Test Grocery', category: 'grocery' })
-
-    it('shows under the hero on a computer, with its three points, and opens the sheet', async () => {
-      vi.stubGlobal('fetch', () => Promise.resolve(new Response(JSON.stringify({ ok: true, eruvim: [], checks: [] }))))
-      mockViewport(false)
+    for (const phone of [false, true]) {
+      mockViewport(phone)
       renderLanding(undefined, { content: { categories: [groc], homeSections: [] } }, [place])
-
-      const band = screen.getByTestId('desktop-trust-band')
-      expect(band).toHaveTextContent('Kept up by the community')
-      expect(band).toHaveTextContent('People fill in the rest')
-      expect(band).toHaveTextContent('Every listing is dated')
-      // Each point's line stops at two lines. `block` beside line-clamp-2
-      // undid the clamp (it needs display: -webkit-box), and the first
-      // point ran to three, pushing the categories below a laptop's fold.
-      const subs = band.querySelectorAll('.line-clamp-2')
-      expect(subs.length).toBeGreaterThan(0)
-      for (const el of subs) expect(el).not.toHaveClass('block')
-      expect(screen.getByTestId('desktop-hero').compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-      expect(screen.queryByText('Kept by the Community')).not.toBeInTheDocument()
-
-      await userEvent.setup().click(band)
-      expect(await screen.findByRole('dialog')).toHaveTextContent('How this guide stays right')
-      vi.unstubAllGlobals()
-    })
-
-    it('is not drawn on a phone, which keeps its own trust line', () => {
-      mockViewport(true)
-      renderLanding(undefined, { content: { categories: [groc], homeSections: [] } }, [place])
-      expect(screen.queryByTestId('desktop-trust-band')).not.toBeInTheDocument()
-      mockViewport(false)
-    })
+      expect(screen.queryByText(/Kept up by the community/)).not.toBeInTheDocument()
+      cleanup()
+    }
+    mockViewport(false)
   })
 
   // The admin sets the cards in rows (the user, Nov 4; artifact

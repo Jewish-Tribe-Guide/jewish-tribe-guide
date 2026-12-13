@@ -83,7 +83,7 @@ describe('a category’s one picture on the home', () => {
   // The user, Dec 12: the phone home's categories have no pictures. Each
   // is a row: its line icon (never an emoji), its name, a chevron, in one
   // card under Right now's small label.
-  it('phone home: no category picture, each a row with its line icon and name, in one card under the small label', () => {
+  it('phone home: no category picture, each a tile with its line icon and name, four across under the small label (board H2b)', () => {
     vi.stubGlobal('fetch', () => Promise.resolve(new Response(JSON.stringify({ ok: true, eruvim: [] }))))
     const { container } = renderWithProviders(
       <CategoryTiles communitySlug="philly" listings={[makeListing({ id: 'a', category: 'restaurant' }), makeListing({ id: 'b', category: 'grocery' })]} />,
@@ -100,5 +100,6 @@ describe('a category’s one picture on the home', () => {
     const heading = within(section).getByRole('heading', { name: 'Explore by Category' })
     expect(heading.className).toBe(HOME_LABEL)
     expect(within(section).getByRole('list').className).toBe(TILE_GRID)
+    expect(within(section).getByRole('list')).toHaveClass('grid', 'grid-cols-4')
   })
 })

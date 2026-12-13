@@ -677,6 +677,21 @@ old number can still be looked up. When an item is done, move it to
     band went: H2b (`docs/boards/home-dec12b.html`) says "Good evening" by
     the clock and puts the band as one line under Right now, opening the
     same sheet. Waiting on the user; nothing built.
+    Built Dec 12 ("Yes, build both"), without the band: the user wants
+    the listings and About to carry the trust. The phone home says
+    "Good evening" and "Saturday night in Philadelphia" by the clock
+    (`greeting`, `phoneHome.ts`; `HomeGreeting.tsx`), Right now is one
+    card of lines (an icon, the name, the answer in green or red, a
+    chevron), and the categories are four across, a big tinted icon
+    over the name (`CategoryTiles.tsx`). The trust line and its sheet
+    are gone from the home on both phone and computer (`TrustBand.tsx`
+    deleted); what the sheet said is About's new "How the guide stays
+    right" section, live from the listings (`HowItStaysRight.tsx`, after
+    the short version). My calls: the computer's band went too, and the
+    label stays "Explore by Category" (the board said "Categories").
+    Still yours: About's two admin-written points that now repeat it
+    ("Every fact says when it was checked", "Anyone can fix anything")
+    are live content; trimming them is a production edit, not done.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

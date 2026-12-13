@@ -18,8 +18,7 @@ import { PHONE_MOST } from '@/components/home/SearchPrompts'
 import HeroHeading from '@/components/home/HeroHeading'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
-import TrustBand, { DesktopTrustBand } from '@/components/home/TrustBand'
-import { trustFacts } from '@/lib/phoneHome'
+import HomeGreeting from '@/components/home/HomeGreeting'
 import DaveningTimesCard from '@/components/home/DaveningTimesCard'
 import SuggestListingCard from '@/components/home/SuggestListingCard'
 import MapCard from '@/components/home/MapCard'
@@ -69,7 +68,7 @@ export type LandingProps = {
 // Desktop and mobile deliberately differ here (see the desktop-redesign notes):
 //
 //   Desktop — the hero (headline + search over a dimmed photo, see
-//   HeroHeading) → the trust band (DesktopTrustBand, Nov 11) → the
+//   HeroHeading) → the
 //   admin-orderable cards (see builtInOrder): Categories & Search (a flat
 //   "Browse everything" grid, full weight — every card, always visible, no
 //   hover needed), Davening Times, Suggest a Listing, Email Signup (Stay in
@@ -350,11 +349,10 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     </>
   )
 
-  // Who keeps the guide right, at the top of the phone's home (TrustBand):
-  // how many places, and whether Google checks them. This week's count
-  // waits for the clock.
+  // A plain greeting at the top of the phone's home (board H2b, Dec 12).
+  // How the guide stays right went to About, and the listings say it
+  // themselves (the user, Dec 12).
   const { community: activeCommunity } = useActiveCommunity()
-  const trust = useMemo(() => (listings ? trustFacts(listings, categories ?? [], schedule?.now ?? null) : null), [listings, categories, schedule?.now])
 
   // Tapping the tab bar's Home button, or the header logo, while already on
   // home doesn't remount this component — see goHome's own note — so it fires
@@ -464,19 +462,10 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           onSearchDismissedChange={setSearchDismissed}
           searchPrompts={prompts}
           onPickPrompt={pickPrompt}
-          trust={trust ? <TrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} /> : null}
+          greeting={<HomeGreeting now={schedule?.now ?? null} timezone={timezone} region={activeCommunity.region} />}
         />
         {/* What the lines under the box found, for a screen reader. */}
         <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />
-
-        {/* ── How it stays right, on a computer (F1b, Nov 11): its own
-                band under the photo, before the cards. It took over from
-                the "Kept by the Community" card ('listings' below). */}
-        {!isMobile && trust && (
-          <div className="mt-10 hidden desktop:block">
-            <DesktopTrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} />
-          </div>
-        )}
 
         {/* ── Seasonal campaign banner ─────────────────────────────────────────
                 Renders nothing outside its own admin-set date range (see the
@@ -646,9 +635,9 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
               )
             )
           }
-          // 'listings' (the "Kept by the Community" card) is retired: the
-          // trust band under the hero says it, with its evidence (Nov 11).
-          // A community's leftover row draws nothing, as 'map' below.
+          // 'listings' (the "Kept by the Community" card) is retired: About
+          // says how the guide stays right (Dec 12; a band under the hero
+          // said it from Nov 11). A leftover row draws nothing, as 'map'.
           if (kind === 'suggest') return !isMobile && <SuggestListingCard />
           if (kind === 'subscribe') {
             // Also unconditional — SubscribeSection doesn't read zmanim

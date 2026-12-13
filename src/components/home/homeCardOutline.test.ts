@@ -23,7 +23,6 @@ describe('computer home card outline', () => {
 
   it.each([
     ['AnswerCard.tsx'],
-    ['TrustBand.tsx'],
     ['SuggestListingCard.tsx'],
     // Not Landing.tsx or MapCard.tsx: Explore and the map are bands from
     // edge to edge since board W7l (Nov 15), with a line above and below

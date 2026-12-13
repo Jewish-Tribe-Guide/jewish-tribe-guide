@@ -3,8 +3,8 @@ import { defaultCommunity, ready } from './helpers'
 
 // The computer home sizes each section by its own box, not by the window
 // (the user, Nov 12: "our desktop homepage is [not] so great at shrinking").
-// At 820px the trust strip used to squeeze four columns into unreadable
-// slivers, Suggest a listing and Stay in the Loop kept their side-by-side
+// At 820px the trust strip (gone Dec 12) used to squeeze four columns into
+// unreadable slivers, Suggest a listing and Stay in the Loop kept their side-by-side
 // layout until the words were a column one word wide, and the times broke
 // mid-answer. Container queries, so only a real browser can say.
 
@@ -43,13 +43,6 @@ test.describe('computer home at a narrow window', { tag: '@desktop' }, () => {
       expect(heading.height, `${id}: heading on at most two lines`).toBeLessThan(90)
     }
 
-    // The trust strip: its heading on a row of its own, the points under it.
-    const band = page.getByTestId('desktop-trust-band')
-    const title = await box(band.getByText('Kept up by the community', { exact: true }))
-    const point = await box(band.getByText('Every listing is dated'))
-    expect(point.y).toBeGreaterThan(title.y + title.height)
-    expect(point.width, 'a point is wide enough to read').toBeGreaterThan(150)
-
     // The two time cards: whichever answers are showing stay on one line.
     for (const answer of await page.locator('[data-testid$="-answer"]:visible').all()) {
       const lineHeight = await answer.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
@@ -73,10 +66,5 @@ test.describe('computer home at a narrow window', { tag: '@desktop' }, () => {
       // Quiet (board W7l): no taller than the words and one small control need.
       if ((await box(card)).width >= 540) expect((await box(card)).height, `${id}: a short card`).toBeLessThan(170)
     }
-
-    const band = page.getByTestId('desktop-trust-band')
-    const title = await box(band.getByText('Kept up by the community', { exact: true }))
-    const point = await box(band.getByText('Every listing is dated'))
-    expect(point.x).toBeGreaterThan(title.x + title.width)
   })
 })
