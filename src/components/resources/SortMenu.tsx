@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { CHOSEN } from '@/lib/chosen'
 
 // ── Sort, in the list's heading: "Sort Popularity ▾" ────────────────────────
 // A small menu of the site's own, the two choices with a check by the one in
@@ -30,10 +31,7 @@ export const ROW_TEXT = 'text-[0.8125rem] min-[390px]:text-[0.875rem]'
  *  with filters on). */
 /** A hairline drawn as a shadow, so it adds nothing to the chip's 32px. */
 export const CHIP_LINE = 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]'
-/** What's chosen: filled with the words' own colour, black in light mode
- *  and white in dark, its words the page's (the user, Dec 12: blue only for
- *  a link or the one main button; chosen is the Cards/List switch's fill). */
-export const CHOSEN = 'bg-ink text-(--color-white)'
+export { CHOSEN } from '@/lib/chosen'
 export const HEADING_CHIP = `tap-44 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 ${ROW_TEXT} lg:px-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400`
 export function headingButton(on = false): string {
   return `${HEADING_CHIP} ${on ? `${CHOSEN} hover:opacity-90` : `bg-white text-ink hover:bg-slate-50 ${CHIP_LINE}`}`

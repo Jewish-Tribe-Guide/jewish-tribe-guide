@@ -861,6 +861,10 @@ describe('Saw something? Tell us', () => {
       expect(screen.getByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
       expect(screen.getByLabelText('Your message')).toHaveAttribute('placeholder', 'Closed for good, moved, new hours')
       expect(screen.getByTestId('tell-us-about')).toHaveTextContent('Trader Joe’s')
+      // Blue is for Send alone (the user, Dec 12): the box is outlined grey
+      // and what it's about is a grey chip.
+      expect(screen.getByTestId('tell-us-box').className).not.toMatch(/primary/)
+      expect(screen.getByTestId('tell-us-about').className).not.toMatch(/primary|blue/)
       // Photo and Send are the box's bar; then the other path.
       expect(screen.getByRole('button', { name: 'Photo' })).toBeInTheDocument()
       const go = screen.getByRole('button', { name: 'Send' })

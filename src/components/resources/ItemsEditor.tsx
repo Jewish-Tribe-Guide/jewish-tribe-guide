@@ -79,9 +79,9 @@ export default function ItemsEditor({
               add()
             }
           }}
-          className="h-11.5 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none"
+          className="h-11.5 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
         />
-        <button type="button" onClick={add} className="h-11.5 shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white px-4.5 text-[0.9375rem] font-bold text-primary hover:bg-slate-50">
+        <button type="button" onClick={add} className="h-11.5 shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white px-4.5 text-[0.9375rem] font-bold text-ink hover:bg-slate-50">
           Add
         </button>
       </div>

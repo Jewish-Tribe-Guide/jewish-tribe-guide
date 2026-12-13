@@ -14,6 +14,7 @@ import TurnstileWidget from '@/components/TurnstileWidget'
 import ActionDialog from './ActionDialog'
 import MobileSheet from './MobileSheet'
 import { useTurnstileActive } from './useListingSubmit'
+import { CHOSEN } from '@/lib/chosen'
 
 // "+ Add a minyan" on the Minyanim tab (the user's note 2, agreed Oct 2):
 // adding a minyan where the minyanim are, rather than going to the shul.
@@ -30,7 +31,7 @@ import { useTurnstileActive } from './useListingSubmit'
 // screen is for one minyan, and a whole schedule has its ways in already,
 // the shul's Suggest an edit and its "Add this week's schedule".
 
-const inputClass = 'rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary focus:outline-none'
+const inputClass = 'rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-slate-500 focus:outline-none'
 
 const dayName = (d: DayKey) => (d === 'sat' ? 'Shabbos' : dayLabel(d).slice(0, 3))
 
@@ -233,7 +234,7 @@ function MinyanTime({
     if (!turnstileActive) void send('')
   }
   const chip = (on: boolean) =>
-    `cursor-pointer rounded-full border-[1.5px] px-3 py-1.5 text-[0.8125rem] font-semibold ${on ? 'border-primary bg-primary/10 text-primary' : 'border-slate-300 bg-white text-slate-600'}`
+    `cursor-pointer rounded-full border-[1.5px] px-3 py-1.5 text-[0.8125rem] font-semibold ${on ? `border-ink ${CHOSEN}` : 'border-slate-300 bg-white text-slate-600'}`
 
   return (
     <div className="space-y-4" data-testid="add-minyan-time">

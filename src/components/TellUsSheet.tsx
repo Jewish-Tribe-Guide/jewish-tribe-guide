@@ -42,6 +42,7 @@ import { countAddOpened, countAddSent, countAddWay, type AddWay } from '@/lib/ad
 import { askMessage } from '@/lib/shareAnswer'
 import { useShareLink } from '@/lib/useShareLink'
 import { PREVIEW_READ_ERROR, PREVIEW_SEND_ERROR, useFetchOrPreview } from '@/lib/previewSend'
+import { CHOSEN } from '@/lib/chosen'
 
 // "Saw something? Tell us" (agreed Oct 5, canvas TellSheet, TellAsk,
 // TellResult, TellSent; changes agreed on v83/v84). One box: type it, paste
@@ -111,7 +112,7 @@ function fieldsReadingOf(p: FieldsProposal, picked: string | null): (FieldsReadi
   const c = p.ask?.choices.find((x) => x.listingId === picked)
   return c ? { ...c, listing: c.listing } : null
 }
-const inputClass = 'w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
+const inputClass = 'w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-slate-500 focus:outline-none'
 
 export default function TellUsSheet({
   isOpen,
@@ -929,7 +930,7 @@ export function TellUsBody({
               setSentPost(null)
               setStep('write', WRITE_TITLE)
             }}
-            className="h-12 w-full cursor-pointer rounded-full border border-slate-300 bg-white px-4 text-[1rem] font-bold text-primary hover:bg-blue-50"
+            className="h-12 w-full cursor-pointer rounded-full border border-slate-300 bg-white px-4 text-[1rem] font-bold text-ink hover:bg-slate-50"
           >
             Tell us something else
           </button>
@@ -984,8 +985,8 @@ export function TellUsBody({
       }}
     >
       {writing && dragging > 0 && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl border-[3px] border-dashed border-primary bg-blue-50/90" data-testid="tell-us-drop">
-          <p className="text-[1.0625rem] font-extrabold text-primary">{photos.length >= MAX_PHOTOS ? `Up to ${MAX_PHOTOS} photos` : 'Drop to add the photo'}</p>
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl border-[3px] border-dashed border-slate-400 bg-slate-50/90" data-testid="tell-us-drop">
+          <p className="text-[1.0625rem] font-extrabold text-ink">{photos.length >= MAX_PHOTOS ? `Up to ${MAX_PHOTOS} photos` : 'Drop to add the photo'}</p>
         </div>
       )}
       {/* The photo picker, kept mounted: a "can't use it" screen's "Add a
@@ -1028,14 +1029,14 @@ export function TellUsBody({
             </p>
           )}
           {/* The box (board P2): its bar holds Photo and Send. */}
-          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-primary bg-white p-4" data-testid="tell-us-box">
+          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-slate-300 bg-white p-4 focus-within:border-slate-500" data-testid="tell-us-box">
             {/* What it's about, from a listing (board L2), with a way to
                 take it off. */}
             {sendsAsIs && about && (
-              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-blue-50 py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-primary" data-testid="tell-us-about">
+              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-slate-100 py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-ink" data-testid="tell-us-about">
                 <PinIcon className="h-[15px] w-[15px]" />
                 <span className="truncate">{about.name}</span>
-                <button type="button" aria-label="Take it off" onClick={() => setAbout(undefined)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-blue-100">
+                <button type="button" aria-label="Take it off" onClick={() => setAbout(undefined)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-slate-200">
                   <CloseIcon className="h-3.5 w-3.5" />
                 </button>
               </span>
@@ -1448,7 +1449,7 @@ function ResultCard({
                   type="button"
                   aria-pressed={picked === c.listingId}
                   onClick={() => onPick(picked === c.listingId ? null : c.listingId)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? 'border-primary bg-primary text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? `border-ink ${CHOSEN}` : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
                 >
                   {c.label || short(c.listing.address)}
                 </button>
@@ -1502,7 +1503,7 @@ function ResultCard({
                   type="button"
                   aria-pressed={picked === c.listingId}
                   onClick={() => onPick(picked === c.listingId ? null : c.listingId)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? 'border-primary bg-primary text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? `border-ink ${CHOSEN}` : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
                 >
                   {c.label || short(c.listing.address)}
                 </button>
@@ -1525,7 +1526,7 @@ function ResultCard({
                   type="button"
                   aria-pressed={when === w}
                   onClick={() => onWhen(w)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${when === w ? 'border-primary bg-primary text-white' : 'border-amber-300 bg-white text-slate-800 hover:bg-amber-100'}`}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${when === w ? `border-ink ${CHOSEN}` : 'border-amber-300 bg-white text-slate-800 hover:bg-amber-100'}`}
                 >
                   {label}
                 </button>
@@ -1638,7 +1639,7 @@ function ResultCard({
             <button
               type="button"
               onClick={onFill}
-              className="mt-2.5 w-full cursor-pointer rounded-lg border-[1.5px] border-primary px-4 py-2 text-[0.90625rem] font-bold text-primary hover:bg-primary/5"
+              className="mt-2.5 w-full cursor-pointer rounded-lg border-[1.5px] border-slate-300 px-4 py-2 text-[0.90625rem] font-bold text-ink hover:bg-slate-50"
             >
               Find it and fill it in
             </button>

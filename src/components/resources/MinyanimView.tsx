@@ -24,6 +24,7 @@ import { SignUpMark } from './SignUp'
 import { tappedMinyanParam } from './TappedMinyan'
 import { shortDate } from './listingParts'
 import { usualCheckedAt } from '@/lib/usualChecked'
+import { CHOSEN } from '@/lib/chosen'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
@@ -296,12 +297,12 @@ export default function MinyanimView({
           {canAdd && (
             <li>
               <button type="button" onClick={() => setAdding(true)} className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-50" data-testid="add-minyan">
-                <span className="flex w-[4.5rem] shrink-0 text-primary" aria-hidden="true">
+                <span className="flex w-[4.5rem] shrink-0 text-ink" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-[18px] w-[18px]">
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </span>
-                <span className="text-[0.9375rem] font-bold text-primary">{addLabel}</span>
+                <span className="text-[0.9375rem] font-bold text-ink">{addLabel}</span>
               </button>
             </li>
           )}
@@ -528,7 +529,7 @@ function DayTabs({ days, index, onPick }: { days: readonly DateFacts[]; index: n
               aria-selected={on}
               title={date}
               onClick={() => onPick(i)}
-              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold ${on ? 'border-primary bg-primary text-white' : 'border-slate-300 bg-white text-ink hover:bg-slate-50'}`}
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold ${on ? `border-ink ${CHOSEN}` : 'border-slate-300 bg-white text-ink hover:bg-slate-50'}`}
             >
               {day}
               {name && <span className={`font-medium ${on ? 'text-white/80' : 'text-slate-500'}`}> · {name}</span>}

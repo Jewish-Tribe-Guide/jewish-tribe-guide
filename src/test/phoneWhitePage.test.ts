@@ -65,7 +65,7 @@ describe('Filters, Map and Sort above a list', () => {
     const off = headingButton().split(' ')
     expect(off).toEqual(expect.arrayContaining(['h-8', 'tap-44', 'bg-white', 'text-ink', 'shadow-[0_0_0_1px_rgba(15,23,42,0.12)]']))
     expect(off.filter((c) => c === 'border' || c.startsWith('border-') || c === 'h-10')).toEqual([])
-    expect(headingButton(true).split(' ')).toEqual(expect.arrayContaining(['h-8', 'bg-primary', 'text-white']))
+    expect(headingButton(true).split(' ')).toEqual(expect.arrayContaining(['h-8', 'bg-ink', 'text-(--color-white)']))
     const src = readFileSync('src/components/resources/MinyanSwitch.tsx', 'utf8')
     expect(src).toMatch(/tap-44 h-8 /)
     expect(src).not.toMatch(/h-\[38px\]|border-slate-300|bg-slate-100/)

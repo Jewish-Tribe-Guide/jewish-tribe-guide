@@ -651,13 +651,22 @@ old number can still be looked up. When an item is done, move it to
     Same day, the colour rule (the user: "with you on color rules. I'm
     open to trying it"). BUILT: blue is for a link or the one main button
     only. What's chosen is filled with the words' colour, black in light
-    and white in dark, like Cards/List (`CHOSEN` in `SortMenu.tsx`): a
+    and white in dark, like Cards/List (`CHOSEN` in `src/lib/chosen.ts`): a
     filter chip, Sort and Filters once on, Synagogue/Minyan, the Open now
     switch, a ticked box in Has. The search boxes' focus is a slightly
     darker grey outline, not a blue ring. Show, with its count, is pinned
-    to the foot of the Filters sheet and of Has, and stays blue. Not done
-    yet (the user's "possibly"): the Tell us box, the "not on the listing
-    yet" fields, the store-type editor's Done and its option bubbles.
+    to the foot of the Filters sheet and of Has, and stays blue. Then
+    (the user: "Yes, apply it") the editors too: Edit listing's Done,
+    its "Not on the listing yet" lines, the store type's bubbles, the
+    minyan editor's chips and Add a minyan, the minyanim's day pills,
+    and the Tell us box (grey outline, a grey chip for what it's about,
+    chosen chips filled). Typing boxes everywhere there are outlined grey.
+    Still blue: Send and each sheet's main button, links in a sentence,
+    and the Tell us why-box's outlined action (pinned blue earlier that
+    day, `lessBlue.test.ts`).
+    Same day, a listing's small map is Google's map drawn dark when the
+    phone or computer is set to dark, as the Map tab's map already was
+    (`staticMapUrl`'s `scheme`, `ListingMapTile.tsx`).
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

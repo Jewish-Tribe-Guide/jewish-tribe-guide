@@ -12,7 +12,7 @@ import { SUBMIT_PILL } from './submitPill'
 // on the listing yet"; Send counts the changes; then Sent. ListingEditor
 // draws it from here.
 
-export const editorInputClass = 'h-11.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none'
+export const editorInputClass = 'h-11.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none'
 export const editorFieldLabel = 'mb-1.5 block text-[0.875rem] font-bold text-slate-700'
 
 // ── How a change is marked, everywhere (board T3c, Dec 4) ──────────────────
@@ -170,7 +170,7 @@ export function EditorOpenCard({
     <div ref={cardRef} data-testid={testId} className={`scroll-my-4 ${card}`}>
       {inside}
       {!doneHidden && (
-        <button type="button" disabled={finishing} onClick={onDone ?? onClose} className="h-11 w-full cursor-pointer rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary">
+        <button type="button" disabled={finishing} onClick={onDone ?? onClose} className="h-11 w-full cursor-pointer rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink">
           {finishing ? 'Saving…' : 'Done'}
         </button>
       )}
@@ -205,7 +205,7 @@ export function EditorEmptyRows({ children }: { children: ReactNode }) {
 /** A box the listing doesn't have yet, to add. */
 export function EditorAddLine({ title, onOpen, testId, opens }: { title: ReactNode; onOpen: () => void; testId: string; opens: 'here' | 'screen' }) {
   return (
-    <button type="button" onClick={onOpen} data-testid={testId} data-opens={opens} className="flex min-h-11 w-full cursor-pointer items-center gap-2 text-left text-[0.9375rem] font-bold text-primary">
+    <button type="button" onClick={onOpen} data-testid={testId} data-opens={opens} className="flex min-h-11 w-full cursor-pointer items-center gap-2 text-left text-[0.9375rem] font-bold text-ink">
       <PlusIcon className="h-4 w-4 shrink-0" />
       {title}
     </button>

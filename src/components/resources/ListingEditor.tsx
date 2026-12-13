@@ -38,6 +38,7 @@ import { useListingSubmit, useTurnstileActive, type SendVia } from './useListing
 import { PlusIcon } from '@/components/icons'
 import { ASK_REMOVE_PILL, SUBMIT_PILL } from './submitPill'
 import { ChangedTag, EditorAddLine, EditorEmptyRows, EditorOpenCard, EditorRowCard, EditorSent, RowSourceFoot, editorFieldLabel, editorInputClass } from './editorParts'
+import { CHOSEN } from '@/lib/chosen'
 
 // ── Suggest an edit, the whole listing (agreed Oct 11, canvas page "editor") ─
 // The listing's own boxes, in the listing's order, one row each: its
@@ -268,7 +269,7 @@ export function ChoiceButtons({ field, value, onChange, labelHidden = false }: {
               // Picked, filled blue with a tick, as a picked filter is
               // (FilterChip; the user, Nov 9: "align that with blue of
               // filter select").
-              className={`flex h-10 cursor-pointer items-center gap-1 rounded-full border-[1.5px] text-[0.90625rem] font-bold ${on ? 'border-primary bg-primary pl-3 pr-4 text-white' : 'border-slate-300 bg-white px-4 text-slate-600'}`}
+              className={`flex h-10 cursor-pointer items-center gap-1 rounded-full border-[1.5px] text-[0.90625rem] font-bold ${on ? `border-ink ${CHOSEN} pl-3 pr-4` : 'border-slate-300 bg-white px-4 text-slate-600'}`}
             >
               {on && (
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
@@ -1005,7 +1006,7 @@ export default function ListingEditor({
               {off.map((f) => {
                 const word = (f.shortLabel ?? f.label).toLowerCase()
                 return (
-                  <button key={f.key} type="button" onClick={() => setRevealed((x) => ({ ...x, [f.key]: true }))} className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-[0.9375rem] font-bold text-primary">
+                  <button key={f.key} type="button" onClick={() => setRevealed((x) => ({ ...x, [f.key]: true }))} className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-[0.9375rem] font-bold text-ink">
                     <PlusIcon className="h-4 w-4" />
                     Add {article(word)} {word}
                   </button>
