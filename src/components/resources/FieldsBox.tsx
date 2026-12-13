@@ -54,7 +54,7 @@ function ContactLines({ entry }: { entry: ContactEntry }) {
               key={r.key}
               href={r.href}
               {...(r.web ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className={`flex min-h-11 items-center gap-2.5 break-all font-semibold text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current ${r.small ? 'text-[0.90625rem]' : 'text-[0.9375rem]'}`}
+              className={`flex min-h-11 items-center gap-2.5 break-all font-semibold text-ink ${r.small ? 'text-[0.90625rem]' : 'text-[0.9375rem]'}`}
             >
               {r.icon}
               {r.text}
@@ -99,14 +99,14 @@ export function BoxField({ field: f, item }: { field: CategoryField; item: Direc
   const text = fieldText(f, item[f.key])
   if (f.type === 'url') {
     return (
-      <a href={text} target="_blank" rel="noopener noreferrer" className="tap-44 block py-2 text-[0.9375rem] font-semibold text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
+      <a href={text} target="_blank" rel="noopener noreferrer" className="tap-44 block py-2 text-[0.9375rem] font-semibold text-ink">
         {f.linkLabel ?? f.label}
       </a>
     )
   }
   if (f.type === 'tel') {
     return (
-      <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="tap-44 block py-2 text-[0.9375rem] font-semibold text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
+      <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="tap-44 block py-2 text-[0.9375rem] font-semibold text-ink">
         {text}
       </a>
     )

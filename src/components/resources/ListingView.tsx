@@ -740,14 +740,14 @@ export default function ListingView({ item, category, color, place = null, upvot
       {showSetLocation && <SetLocationRow item={item} />}
       {showPhone && (
         <Row icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
-          <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
+          <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink">
             {item.phone}
           </a>
         </Row>
       )}
       {website && websiteName && (
         <Row icon={<GlobeIcon className="h-[17px] w-[17px]" />}>
-          <a href={website.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block break-all text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
+          <a href={website.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block break-all text-ink">
             {websiteName}
           </a>
         </Row>
@@ -772,9 +772,9 @@ export default function ListingView({ item, category, color, place = null, upvot
           }
         >
           {a.kind === 'email' ? (
-            <a href={`mailto:${a.address}`} className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{a.address}</a>
+            <a href={`mailto:${a.address}`} className="tap-44 inline-block text-ink">{a.address}</a>
           ) : a.kind === 'link' ? (
-            <a href={a.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{(isWebsite(a.field) && siteName(a.href)) || a.field.linkLabel || a.field.label}</a>
+            <a href={a.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block text-ink">{(isWebsite(a.field) && siteName(a.href)) || a.field.linkLabel || a.field.label}</a>
           ) : null}
         </Row>
       ))}
@@ -782,7 +782,7 @@ export default function ListingView({ item, category, color, place = null, upvot
         <Row key={f.key}>
           {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
           {f.type === 'tel' ? (
-            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{phoneAsWritten(String(item[f.key]))}</a>
+            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-ink">{phoneAsWritten(String(item[f.key]))}</a>
           ) : (
             <span dir="auto" className={f.type === 'textarea' ? 'whitespace-pre-line' : undefined}>{String(item[f.key]).trim()}</span>
           )}
@@ -842,9 +842,9 @@ export default function ListingView({ item, category, color, place = null, upvot
             <div key={f.key} data-testid="about-field" className="text-[0.9375rem] text-slate-800">
               {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
               {f.type === 'tel' ? (
-                <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{fieldText(f, item[f.key])}</a>
+                <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="text-ink">{fieldText(f, item[f.key])}</a>
               ) : f.type === 'url' ? (
-                <a href={String(item[f.key]).trim()} target="_blank" rel="noopener noreferrer" className="break-all text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">{(isWebsite(f) && siteName(String(item[f.key]))) || f.linkLabel || f.label}</a>
+                <a href={String(item[f.key]).trim()} target="_blank" rel="noopener noreferrer" className="break-all text-ink">{(isWebsite(f) && siteName(String(item[f.key]))) || f.linkLabel || f.label}</a>
               ) : f.type === 'hours' ? (
                 <HoursRow value={item[f.key]} now={now} candlesAt={candlesAt} />
               ) : (
@@ -1361,7 +1361,7 @@ function ItemsCard({
       }
       action={
         menuUrl && (
-          <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[0.875rem] font-bold text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current" data-testid="full-menu">
+          <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[0.875rem] font-bold text-ink" data-testid="full-menu">
             Full menu
           </a>
         )
@@ -1559,13 +1559,13 @@ function GroupBox({
           const v = String(item[f.key]).trim()
           return f.type === 'tel' ? (
             <Row key={f.key} icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
-              <a href={`tel:${v.replace(/\D/g, '')}`} className="text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
+              <a href={`tel:${v.replace(/\D/g, '')}`} className="text-ink">
                 {formatPhone(v)}
               </a>
             </Row>
           ) : (
             <Row key={f.key} icon={<MailIcon className="h-[17px] w-[17px]" />}>
-              <a href={`mailto:${v}`} className="text-ink underline decoration-slate-300 underline-offset-[3px] hover:decoration-current">
+              <a href={`mailto:${v}`} className="text-ink">
                 {v}
               </a>
             </Row>

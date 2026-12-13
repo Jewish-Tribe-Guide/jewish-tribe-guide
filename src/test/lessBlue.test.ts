@@ -9,10 +9,12 @@ import { describe, expect, it } from 'vitest'
 const read = (p: string) => readFileSync(p, 'utf-8')
 
 describe('less blue', () => {
-  it('a listing’s links are underlined ink, not blue', () => {
+  // No underline either (the user, Dec 13, board contacts-underline-dec13:
+  // "Off everywhere"): the icon beside each says it's a phone or a site.
+  it('a listing’s links are ink with no underline, not blue', () => {
     for (const p of ['src/components/resources/ListingView.tsx', 'src/components/resources/FieldsBox.tsx']) {
       expect(read(p), p).not.toMatch(/text-primary hover:underline/)
-      expect(read(p), p).toMatch(/text-ink underline decoration-slate-300/)
+      expect(read(p), p).not.toMatch(/\bunderline decoration-slate-300/)
     }
   })
 
