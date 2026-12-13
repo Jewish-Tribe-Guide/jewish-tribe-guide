@@ -775,6 +775,11 @@ old number can still be looked up. When an item is done, move it to
     plus Right now's icons, D the icon lines coloured (near this
     morning's passed-over A), E C in one blue. My pick: B. Waiting on the
     user; nothing built.
+    Dark mode looked muddy there (each colour faded over black), so
+    `docs/boards/home-colour-dec13b.html` redraws A, B, C and E with
+    Google's Material colour tool: a pale and a deep shade of each Map
+    colour, swapped between light and dark. Waiting on the user;
+    nothing built.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

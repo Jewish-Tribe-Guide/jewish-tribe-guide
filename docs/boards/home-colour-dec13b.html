@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home colour with Material colours, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1900px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:22px 0 8px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:340px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1300px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main><h1>The phone home's colour, redrawn with Material's colours</h1>
+<p>The first board (home-colour-dec13) faded each Map colour over the page, which went muddy in dark mode. Here each colour goes through Google's Material colour tool (material-color-utilities): it makes a pale and a deep shade of the same hue. In light mode the circle is the pale one and the icon the deep one; in dark mode they swap. D (coloured lines) is left out, as it was near what the user passed over this morning. Nothing is built.</p>
+<h2>Light</h2><div class="row"><div><div class="lab">A · today<small>Black icons</small></div><div class="card"><img src="home-colour-dec13b/today-light.png"></div></div><div><div class="lab">B · circles, categories<small>Right now stays black</small></div><div class="card"><img src="home-colour-dec13b/tint-light.png"></div></div><div><div class="lab">C · circles, both<small>Right now too</small></div><div class="card"><img src="home-colour-dec13b/tintboth-light.png"></div></div><div><div class="lab">E · one colour<small>C, in the site's blue</small></div><div class="card"><img src="home-colour-dec13b/onetint-light.png"></div></div></div><h2>Dark</h2><div class="row"><div><div class="lab">A · today<small>Black icons</small></div><div class="card"><img src="home-colour-dec13b/today-dark.png"></div></div><div><div class="lab">B · circles, categories<small>Right now stays black</small></div><div class="card"><img src="home-colour-dec13b/tint-dark.png"></div></div><div><div class="lab">C · circles, both<small>Right now too</small></div><div class="card"><img src="home-colour-dec13b/tintboth-dark.png"></div></div><div><div class="lab">E · one colour<small>C, in the site's blue</small></div><div class="card"><img src="home-colour-dec13b/onetint-dark.png"></div></div></div>
+<div class="box"><b>Checked against the decisions</b><ul>
+<li>Changes two of today's decisions, as on the first board: the black icons (ee9060c6) and no shape behind them (home-nobox-dec13).</li>
+<li>Admin-editable and multi-community: each pair is worked out from the Map colour the admin already picks, so a new category gets its pair with nothing tuned by hand. Events has no Map colour, so it's slate here.</li>
+<li>Answer, don't list: in B the green "open now" is still Right now's only colour; in C and E the icons there are coloured too.</li>
+<li>Light mode is stronger than on the first board (Material's standard pale shade). It can be paler if B looks loud.</li>
+<li>Search first, scrolling reaches an answer: the circles make the grid taller, so its last row moves under the tab bar on a phone this size.</li>
+</ul></div>
+</main></body></html>
