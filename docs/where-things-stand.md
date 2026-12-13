@@ -628,8 +628,8 @@ old number can still be looked up. When an item is done, move it to
     `holds`). Hours split by who they're for (a mikvah's) give no Open
     or Closed on the row. No "No hours listed" on any row; the listing's
     top still says it. An eruv's check time is on its status line ("Up
-    for this Shabbos · Checked 8:21 PM"). Not yet: the Minyan switch
-    going white (part of the colour rule below).
+    for this Shabbos · Checked 8:21 PM"). The Minyan switch is no longer
+    blue (the colour rule below).
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
@@ -648,6 +648,16 @@ old number can still be looked up. When an item is done, move it to
     chevron, in one card, most places first as before. No photos. A
     change to boards J2b, K1c ("no icons on the home") and R3. The
     computer home's tiles keep their photos for now.
+    Same day, the colour rule (the user: "with you on color rules. I'm
+    open to trying it"). BUILT: blue is for a link or the one main button
+    only. What's chosen is filled with the words' colour, black in light
+    and white in dark, like Cards/List (`CHOSEN` in `SortMenu.tsx`): a
+    filter chip, Sort and Filters once on, Synagogue/Minyan, the Open now
+    switch, a ticked box in Has. The search boxes' focus is a slightly
+    darker grey outline, not a blue ring. Show, with its count, is pinned
+    to the foot of the Filters sheet and of Has, and stays blue. Not done
+    yet (the user's "possibly"): the Tell us box, the "not on the listing
+    yet" fields, the store-type editor's Done and its option bubbles.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

@@ -142,3 +142,36 @@ describe('Open now first, then the choices, every filter named the same size', (
     expect(openNow.className).toBe(legend.className.replace('mb-2 ', ''))
   })
 })
+
+// The user, Dec 12: blue is for a link or the one main button. A chosen
+// chip and a switch that's on are filled with the words' colour (black in
+// light, white in dark), like Cards/List; Show, the one main button, stays
+// blue and is pinned to the sheet's foot ("The show button is something
+// you need to scroll for").
+describe('the colour rule in Filters', () => {
+  it('chosen is the words’ colour, never blue, and Show is pinned at the foot with its count', () => {
+    render(
+      <FiltersSheet
+        isOpen
+        onClose={() => {}}
+        hasOpenNow
+        openNow
+        onOpenNow={() => {}}
+        booleans={[]}
+        onBoolean={() => {}}
+        selects={[{ key: 'k', label: 'Kosher', values: ['Meat', 'Dairy'], chosen: ['Meat'] }]}
+        onSelect={() => {}}
+        onClearAll={() => {}}
+        count={3}
+      />,
+    )
+    const meat = screen.getByRole('button', { name: 'Meat' })
+    expect(meat).toHaveAttribute('aria-pressed', 'true')
+    expect(meat.className).toMatch(/\bbg-ink\b/)
+    expect(meat.className).not.toMatch(/primary/)
+    expect(screen.getByRole('switch', { name: 'Open now' }).className).not.toMatch(/primary/)
+    const foot = screen.getByTestId('show-foot')
+    expect(foot.className).toMatch(/\bsticky\b/)
+    expect(within(foot).getByRole('button', { name: 'Show 3 listings' }).className).toMatch(/\bbg-primary\b/)
+  })
+})

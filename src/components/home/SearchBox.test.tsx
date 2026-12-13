@@ -13,4 +13,13 @@ describe('the home search box', () => {
     expect(glass).toContain('text-slate-600')
     expect(glass).not.toMatch(/primary|blue/)
   })
+
+  // Dec 12: focused, the box is a slightly darker grey outline, not a blue
+  // ring; blue is for links and the one main button.
+  it('outlines itself grey, not blue, while you type', () => {
+    const { container } = render(<SearchBox look="box" query="" onQueryChange={() => {}} onSubmit={() => {}} placeholder="Ask" />)
+    const box = (container.firstElementChild as HTMLElement).className
+    expect(box).toMatch(/focus-within:ring-slate-400/)
+    expect(box).not.toMatch(/primary/)
+  })
 })

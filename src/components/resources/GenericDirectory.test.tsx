@@ -1334,19 +1334,21 @@ describe('GenericDirectory — the list heading', () => {
   it('shows no chip line: Filters turns solid with how many are on, and the sheet switches them off (the user, Oct 10)', async () => {
     const user = userEvent.setup()
     renderWithProviders(<GenericDirectory category={food} items={items} {...handlers} />)
-    expect(screen.getByRole('button', { name: /^Filters/ })).not.toHaveClass('bg-primary')
+    expect(screen.getByRole('button', { name: /^Filters/ })).not.toHaveClass('bg-ink')
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
     await user.click(screen.getByRole('switch', { name: 'Shabbat friendly' }))
     await user.click(screen.getByRole('button', { name: 'Show 1 listing' }))
 
     expect(screen.queryByTestId('active-filters')).not.toBeInTheDocument()
     const filters = screen.getByRole('button', { name: /^Filters\s*1$/ })
-    expect(filters).toHaveClass('bg-primary')
+    // On is filled with the words' colour, never blue (the user, Dec 12).
+    expect(filters).toHaveClass('bg-ink')
+    expect(filters).not.toHaveClass('bg-primary')
     await user.click(filters)
     await user.click(screen.getByRole('switch', { name: 'Shabbat friendly', checked: true }))
     await user.click(screen.getByRole('button', { name: 'Show 3 listings' }))
     expect(screen.getByText('Cafe')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Filters$/ })).not.toHaveClass('bg-primary')
+    expect(screen.getByRole('button', { name: /^Filters$/ })).not.toHaveClass('bg-ink')
   })
 
   it('adds no Open now switch once something is typed: Open now lives in Filters (the user, Oct 10)', async () => {
@@ -2168,8 +2170,10 @@ describe('GenericDirectory — each shul’s next minyan', () => {
 
       expect(listButton()).toHaveTextContent(new RegExp(`^${shulCategory.label}$`))
       expect(byTimeButton()).toHaveTextContent(/^Minyan$/)
-      // Picked is the site's blue, as Sort's and the filters' choices are (Nov 11).
-      expect(listButton().className).toMatch(/\bbg-primary\b/)
+      // Picked is filled with the words' colour, as Cards/List is, never the
+      // site's blue (the user, Dec 12: "a good amount of blue on minyan tab").
+      expect(listButton().className).toMatch(/\bbg-ink\b/)
+      expect(listButton().className).not.toMatch(/\bbg-primary\b/)
       await user.click(byTimeButton())
       const viewHeading = within(screen.getByTestId('minyanim-view')).getByTestId('list-heading')
       expect(viewHeading).not.toHaveTextContent(/minyan|left today/)
