@@ -807,7 +807,9 @@ old number can still be looked up. When an item is done, move it to
     is (built Dec 13). Pale-vs-solid on the home: the user asked what is
     common practice (Dec 13) rather than choosing; I said pins and list
     icons differ in most apps (a solid pin with a white glyph on a map,
-    a tonal circle in a list), so I'd keep the shades. Not decided.
+    a tonal circle in a list), so I'd keep the shades. Decided (Dec 13,
+    the user: "keep the shades on the home"): the home keeps them, and
+    home-solid-dec13 is not built.
     `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
     and glowing to the user because of the white halo dark mode adds
     (three white drop-shadows, `globals.css`), not their colour. Drawn
