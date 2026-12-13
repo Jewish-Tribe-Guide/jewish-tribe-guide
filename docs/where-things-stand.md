@@ -757,6 +757,11 @@ old number can still be looked up. When an item is done, move it to
     too close… even them out"): Right now's rows 44px (were 56), 2px
     more under Explore by Category, so each heading has 18px to its
     first icon; phone-home.spec.ts measures both.
+    And a category page's line between Right now's rows (the user: "the
+    landing pages have lines… Home page feeling so bare", then "Yes, add
+    the line"): 1px, from where the names start, none under the last.
+    Reverses the boxes-off pass's "no lines between the rows". No line
+    between sections or in the category grid.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

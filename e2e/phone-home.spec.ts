@@ -97,7 +97,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
   // with no card, no lines between and no chevron; a category is its icon,
   // with no square behind it; and Right now's icons start where the first
   // column's do. Positional, so here and not in jsdom.
-  test('no boxes, no chevron, and Right now’s icons start where the categories’ do', async ({ page }) => {
+  test('no boxes, no chevron, Food’s line between the rows, and Right now’s icons start where the categories’ do', async ({ page }) => {
     await openHome(page, 'tuesday')
     const list = page.getByTestId('right-now').getByRole('list')
     await expect(list).toBeVisible()
@@ -108,13 +108,28 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
         background: css.backgroundColor,
         outline: css.boxShadow,
         svgs: rows.map((a) => a.querySelectorAll('svg').length),
-        lines: rows.map((a) => [...a.querySelectorAll('*')].map((el) => getComputedStyle(el).borderBottomWidth).filter((w) => w !== '0px')),
+        // The line a category page draws under each row (DirectoryList):
+        // 1px, from where the words start (the user, Dec 13: "the landing
+        // pages have lines… Home page feeling so bare"), between the rows
+        // only, none under the last.
+        lines: [...ul.children].map((li) => {
+          const after = getComputedStyle(li, '::after')
+          const name = li.querySelector('[data-testid=right-now-name]')!.getBoundingClientRect()
+          return after.content === 'none' || after.display === 'none' ? null : { height: after.height, gap: Math.round(parseFloat(after.left) + li.getBoundingClientRect().left - name.left), colour: after.backgroundColor }
+        }),
       }
     })
     expect(look.background, 'no card behind Right now').toBe('rgba(0, 0, 0, 0)')
     expect(look.outline, 'no outline round Right now').toBe('none')
     expect(look.svgs.every((n) => n === 1), `the icon only, no chevron: ${look.svgs}`).toBe(true)
-    expect(look.lines.flat(), 'no lines between the rows').toEqual([])
+    const between = look.lines.slice(0, -1)
+    expect(between.length, 'two rows or more on a Tuesday').toBeGreaterThan(0)
+    for (const line of between) {
+      expect(line, 'a line under every row but the last').not.toBeNull()
+      expect(line!.height).toBe('1px')
+      expect(Math.abs(line!.gap), `the line starts ${line!.gap}px from the name`).toBeLessThanOrEqual(1)
+    }
+    expect(look.lines.at(-1), 'no line under the last row').toBeNull()
     const tile = page.getByTestId('tile-icon').first()
     expect(await tile.evaluate((el) => getComputedStyle(el).backgroundColor), 'no square behind a category').toBe('rgba(0, 0, 0, 0)')
     const tileGlyph = await tile.locator('svg').boundingBox()
