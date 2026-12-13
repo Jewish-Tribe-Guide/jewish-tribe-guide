@@ -4,7 +4,7 @@ import { defaultCommunitySlug, largestCategory, needs, ready } from './helpers'
 // A category page's rows on a phone never cut a word off with "…" (the
 // user, Dec 8: on Food most rows ended in "…", and what it hid was Meat,
 // Dairy or Parve). The facts line shows only the facts that fit whole; a
-// long name wraps and leaves out the place beside it. Checked in a real
+// long name wraps, with how far it is at its right. Checked in a real
 // browser because it is all layout.
 
 test('a phone’s category rows show whole facts and whole names, never “…”', { tag: '@mobile' }, async ({ page, request }) => {
@@ -36,10 +36,14 @@ test('a phone’s category rows show whole facts and whole names, never “…�
         if (r.right > box.right + 1 || r.bottom > box.bottom + 1) cut.push(`fact cut: ${fact.textContent} in ${line.textContent}`)
       }
     }
-    for (const place of document.querySelectorAll<HTMLElement>('[data-testid=row-place]')) {
-      if (place.offsetParent === null) continue
-      const name = place.previousElementSibling as HTMLElement
-      if (place.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1) cut.push(`place under the name: ${place.textContent}`)
+    // How far it is sits at the right of the name's first line, whole
+    // (board rows-distance-right, Dec 12).
+    for (const distance of document.querySelectorAll<HTMLElement>('[data-testid=row-distance]')) {
+      const name = distance.parentElement!.querySelector<HTMLElement>('[data-testid=row-name]')!
+      const d = distance.getBoundingClientRect()
+      const n = name.getBoundingClientRect()
+      if (d.top > n.top + 8) cut.push(`distance under the name’s first line: ${distance.textContent}`)
+      if (d.left < n.right - 1 || distance.scrollWidth > distance.clientWidth + 1) cut.push(`distance cut or over the name: ${distance.textContent}`)
     }
     return { cut, dropped }
   })

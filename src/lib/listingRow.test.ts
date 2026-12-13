@@ -46,7 +46,7 @@ describe('listingRowFacts', () => {
     const item = makeListing({ hours: openFriday('09:00', '19:00'), milesFromAddress: 1.24, type: 'parve', cert: 'IKC' })
     expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([
       { text: 'Open until 7 PM', tone: 'open' },
-      { text: '1.2 mi', tone: 'plain' },
+      { text: '1.2 mi', tone: 'plain', distance: true },
       { text: 'Parve', tone: 'plain' },
       { text: 'IKC', tone: 'plain' },
     ])
@@ -73,13 +73,29 @@ describe('listingRowFacts', () => {
     expect(texts(listingRowFacts(makeListing({ hours: openFriday('09:00', '23:59') }), category, FRIDAY_2PM))).toEqual(['Open'])
   })
 
-  it('says when a place that isn’t open opens next: later today, or the day', () => {
+  it('says when a place that isn’t open opens next, for the listing’s top: later today, or the day', () => {
     const category = makeCategory({ detailFields: [hours] })
-    expect(listingRowFacts(makeListing({ hours: openFriday('16:00', '20:00') }), category, FRIDAY_2PM)).toEqual([
+    const top = { whenOpens: true }
+    expect(listingRowFacts(makeListing({ hours: openFriday('16:00', '20:00') }), category, FRIDAY_2PM, top)).toEqual([
       { text: 'Opens 4 PM', tone: 'opens' },
     ])
     const sunday = { fri: { open: '08:00', close: '12:00' }, sun: { open: '10:30', close: '17:00' } }
-    expect(texts(listingRowFacts(makeListing({ hours: sunday }), category, FRIDAY_2PM))).toEqual(['Opens Sun 10:30 AM'])
+    expect(texts(listingRowFacts(makeListing({ hours: sunday }), category, FRIDAY_2PM, top))).toEqual(['Opens Sun 10:30 AM'])
+  })
+
+  // The user, Dec 12: "people are usually looking to see if it's open or
+  // closed". A row says Closed; when it opens is its hover title.
+  it('says just "Closed" on a row, with when it opens as the title', () => {
+    const category = makeCategory({ detailFields: [hours] })
+    const sunday = { fri: { open: '08:00', close: '12:00' }, sun: { open: '10:30', close: '17:00' } }
+    expect(listingRowFacts(makeListing({ hours: sunday }), category, FRIDAY_2PM)).toEqual([
+      { text: 'Closed', tone: 'opens', title: 'Opens Sun 10:30 AM' },
+    ])
+  })
+
+  it('leaves out the badge fields a row says elsewhere', () => {
+    const category = makeCategory({ detailFields: [type, cert] })
+    expect(texts(listingRowFacts(makeListing({ type: 'parve', cert: 'IKC' }), category, FRIDAY_2PM, { omitKeys: ['type'] }))).toEqual(['IKC'])
   })
 
   it('says "No hours listed" for no hours, or hours closed every day, and nothing for hours it can’t read', () => {
@@ -119,7 +135,7 @@ describe('listingRowFacts', () => {
     const facts = listingRowFacts(makeListing({ milesFromAddress: 0.4 }), makeCategory(), FRIDAY_2PM, { shul: { text: 'Mincha 6:34 PM', tone: 'minyan' } })
     expect(facts).toEqual([
       { text: 'Mincha 6:34 PM', tone: 'minyan' },
-      { text: '0.4 mi', tone: 'plain' },
+      { text: '0.4 mi', tone: 'plain', distance: true },
     ])
   })
 
@@ -127,7 +143,7 @@ describe('listingRowFacts', () => {
     const facts = listingRowFacts(makeListing({ milesFromAddress: 2.1 }), makeCategory(), FRIDAY_2PM, { shul: { text: 'Shabbos only', tone: 'quiet' } })
     expect(facts).toEqual([
       { text: 'Shabbos only', tone: 'quiet' },
-      { text: '2.1 mi', tone: 'plain' },
+      { text: '2.1 mi', tone: 'plain', distance: true },
     ])
   })
 

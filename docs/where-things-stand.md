@@ -574,8 +574,22 @@ old number can still be looked up. When an item is done, move it to
     user: "if someone filters by open now they'll just get all opens"):
     distance at the right of the name instead (the list is nearest
     first), the status back at the start of line 2 in full, then kind ·
-    hechsher · area. Keeps "Opens Sun 8 AM" rather than "Closed". Not
-    built until the user picks.
+    hechsher · area. BUILT Dec 12 (the user: "Distance at right"; then
+    "I still think just saying closed when closed is shorter and
+    easier… people are usually looking to see if it's open or closed"):
+    a closed place's row says "Closed" in grey, "Opens Sun 8 AM" its
+    hover title, on every row (a category page, the map's list, You,
+    "More … near here"). The listing's own top still says "Opens Sun 8
+    AM" (open question for the user). Sorted by most liked, the likes
+    take the right and the distance stays on line 2. Found while
+    building: Food's top grey line took the kind field (the last select
+    badge), which on the live field order is "Restaurant", so live would
+    have read "Restaurant · IKC · Rittenhouse" and lost Parve; it read
+    right only on the dev database, whose Food fields are in the order
+    before Sep 30's (store type first). Fixed: the grey line is every
+    badge but the kind, so "Parve · IKC · Rittenhouse" on live. The dev
+    database still has the old order, so dev and the previews show
+    "Restaurant · IKC" on Food until its fields are reordered there.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.

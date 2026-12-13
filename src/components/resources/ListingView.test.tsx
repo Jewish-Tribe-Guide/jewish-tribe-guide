@@ -75,7 +75,7 @@ describe('ListingView — who and whether', () => {
 
   // Dec 12 (board food-top, the user: "yeah gray line. you can just do
   // it"): on Food the grey line is what doesn't change, the hechsher
-  // beside the kind, then the area and the distance; the next line says
+  // beside meat, dairy or parve, then the area and the distance; the next line says
   // only whether it's open; then its own words, or what kind of place it
   // is when it has none. Replaces Oct 15's "Opens Fri 4 PM · Parve · IKC".
   it('on Food, the hechsher is on the grey line, the status alone, then its own words or else its kind; elsewhere each keeps its own line', () => {
@@ -85,7 +85,10 @@ describe('ListingView — who and whether', () => {
     const item = { ...judah, hours: everyDay, tagline: 'Vegan Dine In' }
     const withDishes = makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] })
     view({ item, category: withDishes, place: 'Bustleton' })
-    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Keystone-K · Bustleton · 11\.2 mi$/)
+    // Meat or dairy and the hechsher, not the kind: "Restaurant · Keystone-K"
+    // is what this said until the kind came off it (on the dev database
+    // Food's fields are in an older order, and it read right there).
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Keystone-K · Bustleton · 11\.2 mi$/)
     const status = screen.getByTestId('listing-status')
     expect(status).not.toHaveTextContent(/Keystone-K|Meat/)
     // Its own words are the top's last line; no kind beside them.
@@ -98,7 +101,7 @@ describe('ListingView — who and whether', () => {
     cleanup()
     view({ item: { ...item, tagline: '' }, category: withDishes, place: 'Bustleton' })
     const kind = screen.getByTestId('listing-facts')
-    expect(kind).toHaveTextContent(/^Meat$/)
+    expect(kind).toHaveTextContent(/^Restaurant$/)
     expect(screen.getByTestId('listing-status').nextElementSibling).toBe(kind)
 
     // A grocery: its facts on their own line, the description under them.

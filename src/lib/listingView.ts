@@ -1,4 +1,4 @@
-import { fieldIsVisible, hechsherFieldOf, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from './categories'
+import { fieldIsVisible, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { ui } from './uiConfig'
 import { dayRangesText, placeClock, fmt12, getOpenStatus, hasAnyHours, isStructuredHours, DAY_KEYS, dayLabel, type DayKey, type DayHours } from './hours'
 
@@ -103,14 +103,6 @@ export function listingDistance(item: DirectoryResource): string | null {
 /** What on an opened listing has to show when its sheet opens: the buttons
  *  (Dec 12), or a group's Join row. */
 export const LISTING_BUTTONS = '[data-testid="listing-actions"],[data-testid="listing-join-row"]'
-
-/** A food place's hechsher, for the top's grey line beside meat, dairy or
- *  parve (Dec 12, board food-top): the two facts that say whether you can
- *  eat there, together. */
-export function hechsherFacts(item: DirectoryResource, category: CategoryConfig): string[] {
-  const f = hechsherFieldOf(category)
-  return f ? optionLabels(f, item[f.key]) : []
-}
 
 // ── The main thing ───────────────────────────────────────────────────────────
 

@@ -1,12 +1,12 @@
 'use client'
 
-import { forwardRef, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
-import { itemDateFor, itemDateText } from '@/lib/itemMarks'
-import { isStale, LISTING_BUTTONS } from '@/lib/listingView'
+import { isFoodCategory, itemDateFor, itemDateText } from '@/lib/itemMarks'
+import { isStale, itemsField, kindField, LISTING_BUTTONS } from '@/lib/listingView'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
@@ -23,7 +23,7 @@ import type { SearchFound } from '@/lib/askSearch'
 import { useListingActions, type ListingAction } from './useListingActions'
 import SwipeRow, { type SwipeAction } from '@/components/SwipeRow'
 import Chip from './Chip'
-import { initialsOf, listingRowFacts, listingRowNotes, type RowNote } from '@/lib/listingRow'
+import { initialsOf, listingRowFacts, listingRowNotes, type RowFact, type RowNote } from '@/lib/listingRow'
 import { StatusRowLines } from './EruvStatus'
 import { photoOnCard, thirdLineFields } from '@/lib/cardLines'
 import { FACT_TONE } from './rowFactTone'
@@ -222,15 +222,6 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const clock = useNow()
   const timezone = useCommunityTimezone()
   const now = clock === null ? null : new Date(clock)
-  // The row's second line: open status, distance, what kind of place, how
-  // many items. See lib/listingRow.ts. No davening line on a shul's row
-  // (the user, Oct 15): shuls list like everything else, and the times are
-  // the Minyanim view's and the opened listing's.
-  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder })
-  const facts = allFacts.filter((f) => !f.ownLine)
-  // A restaurant's dishes, on their own line; not beside what a search
-  // matched here, which names the dish asked for.
-  const itemsLine = found?.items.length ? null : (allFacts.find((f) => f.ownLine)?.text ?? null)
   // A category page's row: see the `place` prop.
   const pageRow = place !== undefined
   useEffect(() => {
@@ -241,6 +232,27 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const hasStatus = !!statusFieldOf(category)
   // Other lists show the admin's note their own way (headerTextFields).
   const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed })).filter((n) => pageRow || n.kind === 'exception')
+  // The row on the listing's pattern (board rows-distance-right, Dec 12):
+  // the name with how far it is at the right, the list being nearest
+  // first; then the status and what kind of place, and where it is; then
+  // its own words. Sorted by most liked, the likes take the right and the
+  // distance stays on the second line. A food place whose own words say
+  // what it is ("Vegan Fast Food") leaves its kind ("Restaurant") off, as
+  // its listing's top does. No davening line on a shul's row (the user,
+  // Oct 15): the times are the Minyanim view's and the opened listing's.
+  const showsLikes = !!likes && likes > 0
+  const itemsF = itemsField(category)
+  const ownWords = isFoodCategory(itemsF) && notes.some((n) => n.kind === 'note')
+  const kindKey = ownWords ? kindField(category)?.key : undefined
+  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder, omitKeys: kindKey ? [kindKey] : undefined })
+  const distance = showsLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
+  const facts: RowFact[] = [
+    ...allFacts.filter((f) => !f.ownLine && !(distance && f.distance)),
+    ...(pageRow && place ? [{ text: place, tone: 'quiet' as const }] : []),
+  ]
+  // A restaurant's dishes, on their own line; not beside what a search
+  // matched here, which names the dish asked for.
+  const itemsLine = found?.items.length ? null : (allFacts.find((f) => f.ownLine)?.text ?? null)
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.
@@ -422,15 +434,15 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             {pinned && <SavedBadge />}
           </span>
 
-          {/* Name, then the facts line, then where it is. Nothing is cut
-              off with "…" (the user, Dec 8): a name too long for the line
-              wraps, and drops the place beside it first (NameAndPlace); the
-              facts line shows only the facts that fit whole. */}
+          {/* Name, with how far at the right, then the facts line. Nothing
+              is cut off with "…" (the user, Dec 8): a name too long for the
+              line wraps; the facts line shows only the facts that fit
+              whole. */}
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
             <p className="min-w-0 flex-1 font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
               {pageRow ? (
-                <NameAndPlace name={item.name} place={place} />
+                <bdi>{item.name}</bdi>
               ) : onNameClick ? (
                 // A span, not the whole <p>, carries the click/hover — the <p>
                 // is block-level and stretches to fill the row, which would
@@ -446,7 +458,12 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 item.name
               )}
             </p>
-            {!!likes && likes > 0 && (
+            {distance && (
+              <span className="shrink-0 whitespace-nowrap text-[0.8125rem] text-slate-500" data-testid="row-distance">
+                {distance}
+              </span>
+            )}
+            {showsLikes && (
               <span className="flex shrink-0 items-center gap-1 text-[0.8125rem] font-semibold text-slate-500" aria-label={`${likes} like${likes === 1 ? '' : 's'}`}>
                 {/* The canvas's grey outline thumb, not the 👍 emoji: an
                     emoji's own colours shouted over the row's facts. */}
@@ -711,42 +728,3 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
     </div>
   )
 })
-
-/** A category page's row name, "Goldie · Rittenhouse". The place shows
- *  only beside the name on its first line; a name that leaves no room
- *  for it wraps without it, never cut off. It starts hidden and is shown
- *  once measured, so the row never grows a line and loses it again. */
-function NameAndPlace({ name, place }: { name: string; place: string | null | undefined }) {
-  const nameRef = useRef<HTMLElement>(null)
-  const placeRef = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => {
-    const nameEl = nameRef.current
-    const placeEl = placeRef.current
-    if (!nameEl || !placeEl) return
-    const fit = () => {
-      placeEl.style.display = 'inline'
-      // Beside the name: the name kept to one line, and the place is on it.
-      const nameRects = nameEl.getClientRects()
-      const besideName = nameRects.length === 1
-        && placeEl.getBoundingClientRect().top < nameRects[0].bottom - 1
-      placeEl.style.display = besideName ? 'inline' : ''
-      placeEl.dataset.shown = besideName ? 'true' : 'false'
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(nameEl.parentElement!)
-    return () => observer.disconnect()
-  }, [name, place])
-  return (
-    // Inline, not flex: the name and its place read as one line of text
-    // (copied, or read out), the way they show.
-    <span>
-      <bdi ref={nameRef}>{name}</bdi>
-      {place && (
-        <span ref={placeRef} className="hidden whitespace-nowrap font-normal text-[0.84375rem] text-slate-500" data-testid="row-place">
-          &nbsp;· {place}
-        </span>
-      )}
-    </span>
-  )
-}

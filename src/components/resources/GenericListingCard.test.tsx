@@ -234,8 +234,9 @@ describe('GenericListingCard — collapsed', () => {
       act(() => document.dispatchEvent(new Event('visibilitychange')))
 
       expect(screen.queryByText('Open until 5 PM')).not.toBeInTheDocument()
-      // Friday's hours are the only ones, so next week's.
-      expect(screen.getByText('Opens Fri 9 AM')).toBeInTheDocument()
+      // A row says Closed (the user, Dec 12); when it opens, Friday's hours
+      // being the only ones, next week's, is its title.
+      expect(screen.getByText('Closed')).toHaveAttribute('title', 'Opens Fri 9 AM')
     } finally {
       Object.defineProperty(document, 'hidden', { value: false, configurable: true })
       vi.useRealTimers()
@@ -746,7 +747,12 @@ describe('GenericListingCard — the row', () => {
     )
 
     const line = screen.getByTestId('row-facts')
-    expect(line).toHaveTextContent('0.4 mi·Parve')
+    expect(line).toHaveTextContent('Parve')
+    // How far is at the right of the name, the list being nearest first
+    // (board rows-distance-right, Dec 12), not on the facts line.
+    expect(line).not.toHaveTextContent('mi')
+    expect(screen.getByTestId('row-name').parentElement).toContainElement(screen.getByTestId('row-distance'))
+    expect(screen.getByTestId('row-distance')).toHaveTextContent('0.4 mi')
     // Not a filter chip any more: the row itself is what you tap.
     expect(within(line).queryByRole('button')).not.toBeInTheDocument()
   })
@@ -787,10 +793,42 @@ describe('GenericListingCard — the row', () => {
       expect(row.className.split(' ')).not.toContain('active:bg-slate-100')
     })
 
-    it('says where it is beside the name, in place of the address line', () => {
-      renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
-      expect(screen.getByText('· Center City', { exact: false })).toBeInTheDocument()
+    // Dec 12, board rows-distance-right: the area is on the facts line,
+    // last, as on the listing's top, not beside the name.
+    it('says where it is last on the facts line, in place of the address line', () => {
+      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      expect(screen.getByTestId('row-name')).toHaveTextContent(/^Cambria$/)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Center City$/)
+      expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
       expect(screen.queryByText(/219 S Broad St/)).not.toBeInTheDocument()
+    })
+
+    // Sorted by most liked, the likes take the right; the distance stays
+    // on the facts line.
+    it('keeps the distance on the facts line while the likes are at the right', () => {
+      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes count={2} {...requiredHandlers} place="Center City" likes={2} />)
+      expect(screen.queryByTestId('row-distance')).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('0.3 mi')
+      expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
+    })
+
+    // A food place whose own words say what it is leaves "Restaurant" off,
+    // as its listing's top does; with no words of its own, it keeps it.
+    it('leaves a food place’s kind off when its own words say what it is', () => {
+      const food = makeCategory({
+        detailFields: [
+          { key: 'diet', label: 'Type', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Parve', label: 'Parve' }] },
+          { key: 'kind', label: 'Kind', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Restaurant', label: 'Restaurant' }] },
+          { key: 'tagline', label: 'Tagline', type: 'text', showInHeader: true, headerMaxLength: 40 },
+          { key: 'dishes', label: 'Dishes', type: 'tags', countLabel: 'dish', showCountInHeader: true },
+        ],
+      })
+      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', kind: 'Restaurant', tagline: 'Vegan Fast Food' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('Parve·Rittenhouse')
+      expect(screen.getByTestId('row-note')).toHaveTextContent('Vegan Fast Food')
+      unmount()
+      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', kind: 'Restaurant' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('Restaurant')
     })
 
     it('quotes the admin’s note on the third line; elsewhere the note keeps its own place', () => {
@@ -863,8 +901,8 @@ describe('GenericListingCard — the row', () => {
       renderWithProviders(
         <GenericListingCard item={shul} category={shuls} upvotes={false} count={0} {...requiredHandlers} place={null} omitKey="denomination" />,
       )
-      expect(screen.getByTestId('row-facts')).toHaveTextContent('1 mi')
-      expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Reform')
+      expect(screen.getByTestId('row-distance')).toHaveTextContent('1 mi')
+      expect(screen.queryByText('Reform')).not.toBeInTheDocument()
     })
   })
 
@@ -878,7 +916,7 @@ describe('GenericListingCard — the row', () => {
       </NextMinyansContext.Provider>,
     )
 
-    expect(screen.getByTestId('row-facts')).toHaveTextContent('1 mi')
+    expect(screen.getByTestId('row-distance')).toHaveTextContent('1 mi')
     expect(screen.queryByText('Mincha 6:34 PM')).not.toBeInTheDocument()
     expect(screen.queryByText('On Zoom')).not.toBeInTheDocument()
   })

@@ -29,7 +29,6 @@ import {
   itemsField,
   listingActions,
   listingDistance,
-  hechsherFacts,
   listingFacts,
   listingKind,
   leadBox,
@@ -87,7 +86,7 @@ import FreshnessFooter from './FreshnessFooter'
 import QuestionCard from './QuestionCard'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { useItemMarks, type ItemMarksApi } from './useItemMarks'
-import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
+import { dayText, isFoodCategory, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
 import { TappedMinyanBox } from './TappedMinyan'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
@@ -243,7 +242,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // user's note 9, agreed Oct 10): the one fact that does harm if missed.
   // Said there in full, so not again under the name or in the details. A
   // grocery's items are kosher items in a regular store: it stays as it was.
-  const isFood = !!itemsF && itemWording(itemsF).noun === 'dish'
+  const isFood = isFoodCategory(itemsF)
   const caveatFirst = !!caveat && isFood
   // A short description the admin put in the row ("Sit-down glatt kosher
   // steakhouse"): one line, under the header.
@@ -253,9 +252,14 @@ export default function ListingView({ item, category, color, place = null, upvot
   // change, "Dairy · IKC · Rittenhouse · 0.5 mi"; the next says only
   // whether it's open; then its own words, or, when it has none, what kind
   // of place it is ("Restaurant · Catering").
-  const hechsher = isFood ? hechsherFacts(item, category) : []
-  const kindLine = [listingKind(item, category), ...hechsher, category.hasAddress === false ? null : place].filter(Boolean).join(' · ')
-  const shownFacts = isFood ? (tagline ? [] : facts.filter((f) => !hechsher.includes(f))) : facts
+  // A food place's grey line is its deciding facts (meat, dairy or parve,
+  // and the hechsher), every badge but the kind (listingFacts), then where.
+  // It took the kind first until Dec 12, which read "Parve" only on the dev
+  // database, whose Food fields are in the order before Sep 30's; on the
+  // live order it read "Restaurant · IKC" and lost Parve.
+  const where = category.hasAddress === false ? null : place
+  const kindLine = (isFood ? [...facts, where] : [listingKind(item, category), where]).filter(Boolean).join(' · ')
+  const shownFacts = isFood ? (tagline ? [] : [listingKind(item, category)]) : facts
   // The admin's short description, the top's last line.
   const taglineText = tagline && (
     <p className="mt-1.5 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-tagline">
@@ -1022,7 +1026,7 @@ function statusLine(
     return shul.tone === 'minyan' ? [{ prefix: 'Next: ', text: shul.text, tone: 'minyan', strong: true }] : [{ text: shul.text, tone: 'quiet', strong: true }]
   }
 
-  const first = listingRowFacts(item, category, now)[0]
+  const first = listingRowFacts(item, category, now, { whenOpens: true })[0]
   if (!first || first.tone === 'plain') return []
   return [{ text: first.text, tone: first.tone, strong: first.tone !== 'quiet' }]
 }

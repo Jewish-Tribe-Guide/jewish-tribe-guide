@@ -270,7 +270,8 @@ test.describe('mobile', { tag: '@mobile' }, () => {
 
   // With no location set, rows used to show a "Distance" chip with no number
   // and the page a rust banner that read as an error. Each row's facts line
-  // has a real distance, measured from the community's centre. A phone no
+  // has a real distance, measured from the community's centre, at the
+  // right of its name (board rows-distance-right, Dec 12). A phone no
   // longer says so in a line above the list (the user, Dec 11): the header's
   // pin opens the location sheet, whose address box says where from.
   test('shows distances from the centre, and the pin’s sheet says where from', async ({ page, request }) => {
@@ -280,7 +281,7 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
 
-    await expect(page.getByTestId('row-facts').filter({ hasText: / mi(?:\b|$)/ }).first()).toBeVisible()
+    await expect(page.getByTestId('row-distance').filter({ hasText: / mi$/ }).first()).toBeVisible()
     // The computer's copy under the title is in the page, hidden; no other.
     await expect(page.getByText(/^Distances from central /).locator('visible=true')).toHaveCount(0)
 

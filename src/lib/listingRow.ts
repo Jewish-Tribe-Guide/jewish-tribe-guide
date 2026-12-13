@@ -45,6 +45,9 @@ export type RowFact = {
   title?: string
   /** The items, said on a line of their own (see listingRowFacts). */
   ownLine?: boolean
+  /** How far it is: a row says it at the right of the name (board
+   *  rows-distance-right, Dec 12), the list being nearest first. */
+  distance?: boolean
 }
 
 /** The yes/no and choice fields on the row's second line, as the admin
@@ -75,6 +78,14 @@ export function listingRowFacts(
      *  a phone's line drops whole facts from its end, so the one most
      *  places on the page share goes last. Unset: the admin's order. */
     badgeOrder?: string[] | null
+    /** Badge fields the row says elsewhere: a food place's kind
+     *  ("Restaurant") when its own words say what it is. */
+    omitKeys?: string[]
+    /** A closed place says when it opens ("Opens Sun 8 AM"), as the
+     *  listing's own top does. Unset, a row says "Closed": people look
+     *  at a row to see open or closed (the user, Dec 12), and the time
+     *  is its hover title. */
+    whenOpens?: boolean
   } = {},
 ): RowFact[] {
   const facts: RowFact[] = []
@@ -116,14 +127,14 @@ export function listingRowFacts(
     // (from before hours had a shape) say nothing: they can't be read.
     const next = hoursKeys.map((k) => hoursNextOpening(item[k], now)).find((n) => n !== null)
     const unreadable = hoursKeys.some((k) => typeof item[k] === 'string' && (item[k] as string).trim())
-    if (next) facts.push({ text: `Opens ${next}`, tone: 'opens' })
+    if (next) facts.push(opts.whenOpens ? { text: `Opens ${next}`, tone: 'opens' } : { text: 'Closed', tone: 'opens', title: `Opens ${next}` })
     else if (!unreadable) facts.push({ text: 'No hours listed', tone: 'quiet' })
   }
 
   if (opts.shul) facts.push({ text: opts.shul.text, tone: opts.shul.tone })
 
   const travel = travelParts(item)
-  if (travel.length > 0) facts.push({ text: travel[0].text, tone: 'plain' })
+  if (travel.length > 0) facts.push({ text: travel[0].text, tone: 'plain', distance: true })
 
   // The items themselves, for a tags field the admin opted in
   // (showCountInHeader): "Wine, challah, deli, cheese", or "Pretzel buns,
@@ -137,7 +148,7 @@ export function listingRowFacts(
     !!items && field.key === itemsField?.countReplacesKey && saysTheSame(label, itemsField)
 
   for (const f of orderedBadgeFields(category, opts.badgeOrder)) {
-    if (f.key === opts.omitKey) continue
+    if (f.key === opts.omitKey || opts.omitKeys?.includes(f.key)) continue
     const present = f.type === 'boolean' ? !!item[f.key] : selectValues(item[f.key]).length > 0
     if (!present) continue
     const values = f.type === 'select' ? selectValues(item[f.key]) : [f.filterLabel ?? f.label]
