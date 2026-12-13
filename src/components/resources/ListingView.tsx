@@ -274,9 +274,12 @@ export default function ListingView({ item, category, color, place = null, upvot
     main === 'join' ? category.detailFields.filter((f) => f.type === 'textarea' && !f.audienceKey && String(item[f.key] ?? '').trim()) : []
 
   // The top, centred like a contact's page in WhatsApp (board
-  // whatsapp-plain-2, approved Dec 12): the round picture, the name, what
+  // whatsapp-plain-2, approved Dec 12): the picture, the name, what
   // it is and where, whether it's open, and its thumbs-up under them.
   // Save is a tile with the others now, not a bookmark beside the name.
+  // The picture is the rows' rounded square, not a circle: a place is a
+  // square everywhere, a category a circle (board listing-pictures-dec13;
+  // the user, Dec 13: "build the rounded square").
   const longName = item.name.length > 30
   const who = (
     <div className="text-center" data-testid="listing-top">
@@ -285,7 +288,7 @@ export default function ListingView({ item, category, color, place = null, upvot
         categoryId={category.id}
         iconImageUrl={photo}
         initials={initialsOf(item.name)}
-        shape="circle"
+        shape="big-square"
         color={color}
         wholePicture={!!photo}
         className="mx-auto h-28 w-28 text-4xl"

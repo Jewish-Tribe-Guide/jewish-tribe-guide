@@ -236,11 +236,14 @@ describe('ListingView — actions', () => {
     expect(within(screen.getByTestId('listing-top')).queryByTestId('save-button')).toBeNull()
   })
 
-  it('the top is centred: a round picture over the name', () => {
+  it('the top is centred: the rows’ rounded square over the name', () => {
     view()
     const top = screen.getByTestId('listing-top')
     expect(top.className).toMatch(/\btext-center\b/)
-    expect(top.firstElementChild!.className).toMatch(/\brounded-full\b/)
+    // A place is a rounded square everywhere, its listing too; a circle is
+    // a category's (board listing-pictures-dec13; the user, Dec 13).
+    expect(top.firstElementChild!.className).toMatch(/(^|\s)rounded-\[26px\](\s|$)/)
+    expect(top.firstElementChild!.className).not.toMatch(/\brounded-full\b/)
     expect(top.firstElementChild!.className).toMatch(/\bmx-auto\b/)
   })
 })

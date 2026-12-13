@@ -43,7 +43,10 @@ type Props = {
   ring?: boolean
   /** 'square' for a place in a directory row (rounded corners, as in the
    *  redesign's mockups); 'circle', the default, everywhere else. */
-  shape?: 'circle' | 'square'
+  /** 'square' is a row's rounded square; 'big-square' the same shape at a
+   *  listing's 112px, its corners scaled with it (board
+   *  listing-pictures-dec13; the user, Dec 13). */
+  shape?: 'circle' | 'square' | 'big-square'
   /** Shown instead of the category's icon when there's no picture: a
    *  listing's initials, so a row of one category's places isn't the same
    *  icon repeated down the page. */
@@ -80,7 +83,7 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
   const box = fit?.box ?? null
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${shape === 'square' ? 'rounded-xl' : 'rounded-full'} ${hasImage ? '' : 'category-circle '}${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${shape === 'square' ? 'rounded-xl' : shape === 'big-square' ? 'rounded-[26px]' : 'rounded-full'} ${hasImage ? '' : 'category-circle '}${className}`}
       data-whole-picture={hasImage && wholePicture ? '' : undefined}
       style={
         hasImage && wholePicture

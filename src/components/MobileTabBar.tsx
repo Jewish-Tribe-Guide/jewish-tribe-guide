@@ -29,7 +29,7 @@ const BUILT_IN_MODES: Record<string, AppMode[]> = {
   changes: ['changes'],
 }
 
-const BUILT_IN_ICONS: Record<string, typeof GridIcon> = {
+const BUILT_IN_ICONS: Record<string, typeof GridIcon | typeof BookmarkIcon> = {
   categories: GridIcon,
   map: MapFoldIcon,
   feedback: MessageIcon,
@@ -159,11 +159,11 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
               <span className="flex h-6 items-center justify-center">
               {Icon && tab.target === 'you' ? (
                 <span className="relative">
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-6 w-6" filled={active} />
                   {youDot && <YouDot className="-right-1 -top-0.5" />}
                 </span>
               ) : Icon ? (
-                <Icon className="h-6 w-6" />
+                <Icon className="h-6 w-6" filled={active} />
               ) : hasLineIcon ? (
                 <CategoryGlyph categoryId={tab.target} icon={emoji ?? ''} className="h-6 w-6" />
               ) : (

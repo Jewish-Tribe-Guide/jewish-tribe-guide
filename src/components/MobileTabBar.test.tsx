@@ -59,6 +59,39 @@ describe('the bar’s look', () => {
   })
 })
 
+describe('the current tab’s icon', () => {
+  // Filled on the tab you're on, outlined on the others, as WhatsApp's are
+  // (board listing-pictures-dec13; the user, Dec 13). Still ink, not blue.
+  const filled = (name: string) => {
+    const svg = screen.getByRole('button', { name }).querySelector('svg')!
+    return [svg, ...Array.from(svg.querySelectorAll('*'))].some((e) => e.getAttribute('fill') === 'currentColor')
+  }
+  it('is filled on Home, Map and You, and only there', () => {
+    const tabs: MobileTabConfig[] = [
+      { id: 'categories', label: 'Home', target: 'categories' },
+      { id: 'map', label: 'Map', target: 'map' },
+      { id: 'you', label: 'You', target: 'you' },
+      { id: 'changes', label: 'Activity', target: 'changes' },
+    ]
+    for (const [mode, name] of [['home', 'Home'], ['map', 'Map'], ['you', 'You']] as const) {
+      render(<MobileTabBar mode={mode} tabs={tabs} onSelect={vi.fn()} />)
+      for (const other of ['Home', 'Map', 'You', 'Activity']) expect(filled(other), `${other} on ${mode}`).toBe(other === name)
+      cleanup()
+    }
+  })
+  it('a house when Browse has the grid, filled too', () => {
+    render(<MobileTabBar mode="home" tabs={[{ id: 'categories', label: 'Home', target: 'categories' }, ...todayTabs.slice(1)]} onSelect={vi.fn()} />)
+    expect(filled('Home')).toBe(true)
+    expect(filled('Browse')).toBe(false)
+  })
+  it('Activity, a line, is drawn heavier on its own tab', () => {
+    const tabs: MobileTabConfig[] = [{ id: 'categories', label: 'Home', target: 'categories' }, { id: 'changes', label: 'Activity', target: 'changes' }]
+    render(<MobileTabBar mode="changes" tabs={tabs} onSelect={vi.fn()} />)
+    const width = (name: string) => Number(screen.getByRole('button', { name }).querySelector('svg')!.getAttribute('stroke-width'))
+    expect(width('Activity')).toBeGreaterThan(width('Home'))
+  })
+})
+
 describe('the phone tabs with Browse', () => {
   it('Browse is lit on the Browse page, and the home tab isn’t', () => {
     render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
