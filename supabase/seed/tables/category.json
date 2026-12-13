@@ -137,8 +137,8 @@
  },
  {
   "id": "eruv-information",
-  "label": "Eruv Information",
-  "plural_label": "Eruv Information",
+  "label": "Eruv",
+  "plural_label": "Eruv",
   "icon": "eruv",
   "description": "",
   "fields": [
@@ -1448,8 +1448,8 @@
  },
  {
   "id": "zmanim",
-  "label": "Candle Lighting & Zmanim",
-  "plural_label": "Candle Lighting & Zmanim",
+  "label": "Zmanim",
+  "plural_label": "Zmanim",
   "icon": "zmanim",
   "description": "Candle lighting, Havdalah and daily zmanim",
   "fields": [],
