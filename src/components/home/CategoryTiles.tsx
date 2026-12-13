@@ -2,8 +2,6 @@
 
 import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
-import type { CategoryConfig } from '@/lib/categories'
-import { categoryInk, getCategoryColor } from '@/lib/categoryColor'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { BrowseFoot, useBrowseCards } from './BrowseAll'
 import type { CardDef } from './sections'
@@ -87,7 +85,7 @@ const TILE_GLYPH_PX = 32
 export const FIRST_TILE_ICON_INSET = `calc((100% - ${3 * TILE_GAP_PX}px) / 8 - ${TILE_GLYPH_PX / 2}px)`
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
-  const { categories, sections, counts } = useBrowseCards(communitySlug, listings)
+  const { sections, counts } = useBrowseCards(communitySlug, listings)
   if (sections === null) {
     return (
       <div aria-hidden="true" className={TILE_GRID}>
@@ -105,24 +103,20 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
     <section data-testid="category-tiles" aria-labelledby="category-tiles-title">
       <h2 id="category-tiles-title" className={HOME_LABEL}>Explore by Category</h2>
       <ul className={TILE_GRID}>
-        {cards.map((card) => {
-          const cats = (categories ?? []) as CategoryConfig[]
-          const color = getCategoryColor(cats, card.id ?? '')
-          return (
-            <li key={card.id ?? card.title} className="min-w-0">
-              <CategoryTile card={card} color={color} />
-            </li>
-          )
-        })}
+        {cards.map((card) => (
+          <li key={card.id ?? card.title} className="min-w-0">
+            <CategoryTile card={card} />
+          </li>
+        ))}
       </ul>
       <BrowseFoot communitySlug={communitySlug} />
     </section>
   )
 }
 
-/** One tile (board H2b, Dec 12): the category's line icon, in its colour
- *  with no square behind it (Dec 13), and its name under it, centred. */
-export function CategoryTile({ card, color }: { card: CardDef; color: string }) {
+/** One tile (board H2b, Dec 12): the category's line icon in ink with no
+ *  square behind it (Dec 13), and its name under it, centred. */
+export function CategoryTile({ card }: { card: CardDef }) {
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
     // page can take a moment to draw.
@@ -130,8 +124,7 @@ export function CategoryTile({ card, color }: { card: CardDef; color: string }) 
       <span
         aria-hidden="true"
         data-testid="tile-icon"
-        className="flex h-10 w-10 shrink-0 items-center justify-center"
-        style={{ color: categoryInk(color) }}
+        className="flex h-10 w-10 shrink-0 items-center justify-center text-ink"
       >
         <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-8 w-8" />
       </span>

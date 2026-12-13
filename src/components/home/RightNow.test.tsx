@@ -211,6 +211,17 @@ describe('Right now', () => {
     expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
   })
 
+  // Dec 13, the matched set: a row's icon is ink like the tiles', not its colour.
+  it('draws each row’s icon in ink', () => {
+    at('2026-10-13T12:30:00-04:00')
+    show('2026-10-13T12:30:00-04:00', week, ['grocery'])
+    const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    const icon = row.querySelector('span[aria-hidden]') as HTMLElement
+    expect(icon.querySelector('svg')).not.toBeNull()
+    expect(icon.style.color).toBe('')
+    expect(icon).toHaveClass('text-ink')
+  })
+
   it('an admin who chose nothing gets nothing; a choice that’s gone is left out', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week, ['deleted', 'grocery'])

@@ -13,7 +13,6 @@ import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
 import { FIRST_TILE_ICON_INSET, HOME_LABEL } from './CategoryTiles'
-import { categoryInk, getCategoryColor } from '@/lib/categoryColor'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
@@ -124,7 +123,7 @@ export default function RightNow(props: Props) {
     const rows = picks.flatMap((pick) => {
       const { category } = pick
       const key = category.id
-      if (pick.answer === 'eruv') return [<EruvRow key={key} category={category} communitySlug={communitySlug} now={now} wide={wide} categories={categories} />]
+      if (pick.answer === 'eruv') return [<EruvRow key={key} category={category} communitySlug={communitySlug} now={now} wide={wide} />]
       if (pick.answer === 'minyan') {
         // Board V2: the next minyan anywhere, to all davening times on its day.
         const next = nextMinyan(schedule)
@@ -133,7 +132,6 @@ export default function RightNow(props: Props) {
           <PhotoRow
             key={key}
             category={category}
-            categories={categories}
             href={nextMinyanHref(communitySlug, category.id, next, schedule, timezone)}
             big={next ? `${next.label} ${clockTime(next.minutes)}` : 'Minyan times'}
             small={small}
@@ -150,7 +148,6 @@ export default function RightNow(props: Props) {
         <PhotoRow
           key={key}
           category={category}
-          categories={categories}
           // Overnight (board V3), the category itself: Open now would be an empty list.
           href={row.opens ? routes.slug(communitySlug, category.id) : `${routes.slug(communitySlug, category.id)}?openNow=1`}
           big={row.opens ? `Opens ${row.opens.at}` : `${row.open} open now`}
@@ -221,7 +218,7 @@ export default function RightNow(props: Props) {
  *  blue button. The whole card opens it; the button is drawn, not a
  *  second control inside the link. */
 type RowTone = 'good' | 'bad'
-function PhotoRow({ category, categories, href, big, small, button, wide, name, answer, tone }: { category: CategoryConfig; categories: readonly CategoryConfig[]; href: string; big: string; small: string; button: string; wide: boolean; name: string; answer: string; tone?: RowTone }) {
+function PhotoRow({ category, href, big, small, button, wide, name, answer, tone }: { category: CategoryConfig; href: string; big: string; small: string; button: string; wide: boolean; name: string; answer: string; tone?: RowTone }) {
   if (wide) {
     return (
       <li>
@@ -243,12 +240,11 @@ function PhotoRow({ category, categories, href, big, small, button, wide, name, 
       </li>
     )
   }
-  const color = getCategoryColor(categories as CategoryConfig[], category.id)
   const answerColour = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-red-700' : 'text-muted'
   return (
     <li className="group/row min-w-0">
       <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-14 items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
-        <span aria-hidden="true" className="flex shrink-0" style={{ color: categoryInk(color) }}>
+        <span aria-hidden="true" className="flex shrink-0 text-ink">
           <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-6 w-6" />
         </span>
         <span className="min-w-0 flex-1 truncate">
@@ -262,7 +258,7 @@ function PhotoRow({ category, categories, href, big, small, button, wide, name, 
 
 /** The eruv's row: the nearest (or only) eruv's status, or all of them
  *  counted, as the Friday card's eruv line says it (FridayEruv). */
-function EruvRow({ category, categories, communitySlug, now, wide }: { category: CategoryConfig; categories: readonly CategoryConfig[]; communitySlug: string; now: number; wide: boolean }) {
+function EruvRow({ category, communitySlug, now, wide }: { category: CategoryConfig; communitySlug: string; now: number; wide: boolean }) {
   const { loaded, nearest } = useNearestEruv(communitySlug)
   const href = routes.slug(communitySlug, category.id)
   const at = new Date(now)
@@ -291,5 +287,5 @@ function EruvRow({ category, categories, communitySlug, now, wide }: { category:
       small = texts.slice(1).join(' · ')
     }
   }
-  return <PhotoRow category={category} categories={categories} href={to} big={big} small={small} button="See the eruv" wide={wide} name={category.pluralLabel} answer={big} tone={tone} />
+  return <PhotoRow category={category} href={to} big={big} small={small} button="See the eruv" wide={wide} name={category.pluralLabel} answer={big} tone={tone} />
 }

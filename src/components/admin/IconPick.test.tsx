@@ -48,7 +48,7 @@ describe('the Icon row', () => {
     await user.click(screen.getByRole('button', { name: /^Icon/ }))
     expect(new URLSearchParams(location.search).get('icon')).toBe('1')
     expect(screen.getByRole('heading', { name: 'Icon' })).toBeTruthy()
-    expect(icons().map((b) => b.getAttribute('aria-label'))).toEqual(['Food', 'Grocery', 'Bed', 'Water', 'Star', 'Hospital', 'Pacifier', 'School', 'Rings', 'Chat', 'People', 'Headstone', 'Candle', 'Calendar', 'Squares'])
+    expect(icons().map((b) => b.getAttribute('aria-label'))).toEqual(['Food', 'Grocery', 'Bed', 'Water', 'Star', 'Hospital', 'Baby', 'School', 'Eruv', 'Chat', 'People', 'Headstone', 'Candles', 'Calendar', 'Squares'])
     expect(ringed()).toEqual(['Food'])
   })
 
@@ -57,12 +57,12 @@ describe('the Icon row', () => {
     open()
     expect(bar()).toBeNull()
     await user.click(screen.getByRole('button', { name: /^Icon/ }))
-    await user.click(screen.getByRole('button', { name: 'Candle' }))
+    await user.click(screen.getByRole('button', { name: 'Candles' }))
     await vi.waitFor(() => expect(screen.queryByRole('list', { name: 'Icons' })).toBeNull())
     expect(new URLSearchParams(location.search).get('icon')).toBeNull()
     expect(bar()).toMatch(/1 change/)
     // The row draws the pick.
-    expect(screen.getByTestId('category-icon-preview').innerHTML).toContain('M9 21.5h6')
+    expect(screen.getByTestId('category-icon-preview').innerHTML).toContain('M4 22h16')
   })
 
   it('a reload on the screen lands on it', () => {
@@ -82,6 +82,6 @@ describe('the Icon row', () => {
 describe('CategoryGlyph', () => {
   it('draws the page’s pick over its kind’s', () => {
     const { container } = render(<CategoryGlyph categoryId="restaurant" icon="zmanim" />)
-    expect(container.innerHTML).toContain('M9 21.5h6')
+    expect(container.innerHTML).toContain('M4 22h16')
   })
 })

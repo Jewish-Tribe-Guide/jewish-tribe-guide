@@ -735,7 +735,13 @@ old number can still be looked up. When an item is done, move it to
     category and Right now icons in colour (today), black or grey; the Map
     keeps the colours. And (`home-icons-matched-dec13.html`) one matched
     set of icons (Lucide's, plus eruv, candles and cemetery drawn to
-    match), in black and in grey. Waiting on the user.
+    match), in black and in grey. Built Dec 13 (the user: "let's just use
+    what your suggesting"): the matched set everywhere a category icon
+    shows (Lucide's, copied with its ISC notice; our fork and knife, star,
+    eruv poles, headstone and candles drawn to match, at one stroke), the
+    hospital a building rather than an "H" (on the map too), and the
+    home's tile and Right now icons in ink. The icon picker's names follow
+    (Baby, Eruv, Candles).
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

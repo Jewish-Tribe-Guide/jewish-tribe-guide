@@ -8,7 +8,7 @@ import { destinationQuery, directionsUrl, type LatLng } from '@/lib/googleMapsLi
 import { haversineMiles } from '@/lib/geo'
 import { useCommunityPlace } from '@/lib/communityContext'
 import type { DirectoryResource } from '@/types'
-import { glyphSrcFor, glyphTextFor } from '@/lib/categoryIcons'
+import { glyphSrcFor } from '@/lib/categoryIcons'
 import { useCategoriesIfAny } from '@/lib/contentContext'
 import { glyphKeyById } from '@/lib/pageIcon'
 import { BookmarkIcon } from '@/components/icons'
@@ -339,19 +339,16 @@ export function buildPin(p: MapPoint, isSelected: boolean, glyph: string | undef
     document.head.appendChild(style)
   }
 
-  // A hand-built glyph (see lib/categoryIcons.tsx): an "H" for hospitals,
-  // the category's line icon as an image for everything else, the plain
-  // four-squares one for a category with none of its own. Never the emoji.
+  // The category's line icon as an image (see lib/categoryIcons.tsx), the
+  // plain four-squares one for a category with none of its own. Never the
+  // emoji, and never text: the hospital's "H" became a line icon (Dec 13).
   // Not PinElement's `glyph` or `.element`: both are deprecated, and Google
   // warned about them on every map load (Nov 18, review item 47). The pin
   // is an element itself.
-  const text = glyphTextFor(glyph)
   const pin = new google.maps.marker.PinElement({
     background: p.color,
     borderColor: '#ffffff',
-    ...(text ? { glyphText: text } : { glyphSrc: glyphSrcFor(glyph) }),
-    // Colors the "H"; the line icon's image is white already.
-    glyphColor: '#ffffff',
+    glyphSrc: glyphSrcFor(glyph),
     scale: isSelected ? 1.6 : 1,
   })
   // Dark mode gives every pin a white edge (globals.css), whatever its colour.
