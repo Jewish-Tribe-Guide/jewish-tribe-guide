@@ -707,7 +707,9 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
                     <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-600">{lead}</p>
                   </div>
                 ) : (
-                  <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
+                  // 18px bold, every phone sheet alike (the user, Dec 13: "Yes, 18px
+                  // bold"); 16px semibold read as smaller than the computer's.
+                  <h2 className="truncate text-[1.125rem] leading-tight font-bold text-slate-900">{title}</h2>
                 )}
               </div>
               {action}

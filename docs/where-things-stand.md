@@ -811,6 +811,10 @@ old number can still be looked up. When an item is done, move it to
     place opened from the Map comes up as the category page's full sheet,
     over the tab bar, rather than half the map's list sheet. The map, its
     peek and its list keep the floating bar.
+    Sheet titles (the user, Dec 13: "Yes, 18px bold"): every phone
+    sheet's plain title (Filters, Has, Edit and the rest, one MobileSheet)
+    is 18px bold, from 16px semibold. Titles with a line under them stay
+    24px.
     Dark mode looked muddy there (each colour faded over black), so
     `docs/boards/home-colour-dec13b.html` redraws A, B, C and E with
     Google's Material colour tool: a pale and a deep shade of each Map

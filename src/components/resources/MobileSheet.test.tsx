@@ -33,6 +33,18 @@ describe('MobileSheet', () => {
     expect(screen.getByText('form contents')).toBeInTheDocument()
   })
 
+  // Every phone sheet's title is 18px bold (Dec 13); it was 16px semibold,
+  // small beside the computer's. Classes, since jsdom computes no font.
+  it('draws its title 18px bold', () => {
+    render(
+      <MobileSheet isOpen onClose={vi.fn()} title="Filters">
+        <p>form contents</p>
+      </MobileSheet>,
+    )
+    const heading = screen.getByRole('heading', { name: 'Filters' })
+    expect(heading).toHaveClass('text-[1.125rem]', 'font-bold')
+  })
+
   it('closes on the header close button', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
