@@ -242,7 +242,10 @@ describe('ListingView — actions', () => {
     expect(top.className).toMatch(/\btext-center\b/)
     // A place is a rounded square everywhere, its listing too; a circle is
     // a category's (board listing-pictures-dec13; the user, Dec 13).
-    expect(top.firstElementChild!.className).toMatch(/(^|\s)rounded-\[26px\](\s|$)/)
+    expect(top.firstElementChild!.className).toMatch(/(^|\s)rounded-\[22px\](\s|$)/)
+    // 96px, so a bold logo's square weighs what the 112px circle did
+    // (the user, Dec 13: "Yes, make it 96px").
+    expect(top.firstElementChild).toHaveClass('h-24', 'w-24')
     expect(top.firstElementChild!.className).not.toMatch(/\brounded-full\b/)
     expect(top.firstElementChild!.className).toMatch(/\bmx-auto\b/)
   })

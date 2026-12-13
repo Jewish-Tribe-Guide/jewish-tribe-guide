@@ -279,7 +279,9 @@ export default function ListingView({ item, category, color, place = null, upvot
   // Save is a tile with the others now, not a bookmark beside the name.
   // The picture is the rows' rounded square, not a circle: a place is a
   // square everywhere, a category a circle (board listing-pictures-dec13;
-  // the user, Dec 13: "build the rounded square").
+  // the user, Dec 13: "build the rounded square"). 96px, not the
+  // circle's 112: a square shows about as much picture as that circle did
+  // (the user, Dec 13: "Yes, make it 96px").
   const longName = item.name.length > 30
   const who = (
     <div className="text-center" data-testid="listing-top">
@@ -291,8 +293,8 @@ export default function ListingView({ item, category, color, place = null, upvot
         shape="big-square"
         color={color}
         wholePicture={!!photo}
-        className="mx-auto h-28 w-28 text-4xl"
-        sizePx={112}
+        className="mx-auto h-24 w-24 text-4xl"
+        sizePx={96}
       />
       <Title className={`mt-3 font-extrabold leading-tight tracking-tight text-balance text-slate-900 ${longName ? 'text-[1.375rem]' : 'text-[1.625rem]'}`}>
         <bdi>{item.name}</bdi>

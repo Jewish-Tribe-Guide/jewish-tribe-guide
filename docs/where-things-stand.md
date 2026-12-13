@@ -827,7 +827,8 @@ old number can still be looked up. When an item is done, move it to
     Decided (Dec 13, the user: "I think I might just need to upload
     better pictures"): pictures with a band or the wrong background get
     a better upload by the user, not trimming code. The listing's picture
-    is the rows' rounded square (`shape="big-square"`, 26px corners), and
+    is the rows' rounded square (`shape="big-square"`, 96px with 22px
+    corners, down from the circle's 112; the user: "Yes, make it 96px"), and
     the current tab's icon is filled (Activity's line drawn heavier); the
     admin's bar keeps its own icons. BUILT Dec 13 (the user: "build the
     rounded square and filled tab icon").
