@@ -762,6 +762,12 @@ old number can still be looked up. When an item is done, move it to
     the line"): 1px, from where the names start, none under the last.
     Reverses the boxes-off pass's "no lines between the rows". No line
     between sections or in the category grid.
+    Names (Dec 13): "Candle Lighting & Zmanim" is "Zmanim" on live (an
+    approved one-off write), dev and the seed; "Eruv Information" is
+    "Eruv" on dev and the seed, as live already had it. The dev
+    database's six "Integration Test …" categories (left by test runs
+    Nov 20–25, before each suite had its own database) are switched off,
+    not deleted.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
