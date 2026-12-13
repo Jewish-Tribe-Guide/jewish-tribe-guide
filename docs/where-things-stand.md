@@ -788,6 +788,13 @@ old number can still be looked up. When an item is done, move it to
     pins (`getCategoryColor`), so a category is the same hue on both.
     Events has no colour saved and gets orange from the palette, on the
     Map too; giving it one in the admin changes both.
+    `docs/boards/category-colour-dec13.html` draws the same shades in
+    the three places still on the old 18% fade (the Map's Nearby list
+    and search suggestions, a listing's icon with no photo, the admin's
+    Icon screen), and the Map's pins in dark mode in Material's light
+    shade. My pick: the shades for the three, keep today's pins (not dim
+    on the dark map; the light ones run the blues and teals together).
+    Waiting on the user; nothing built.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
