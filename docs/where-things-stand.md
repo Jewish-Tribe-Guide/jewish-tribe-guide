@@ -588,8 +588,9 @@ old number can still be looked up. When an item is done, move it to
     right only on the dev database, whose Food fields are in the order
     before Sep 30's (store type first). Fixed: the grey line is every
     badge but the kind, so "Parve · IKC · Rittenhouse" on live. The dev
-    database still has the old order, so dev and the previews show
-    "Restaurant · IKC" on Food until its fields are reordered there.
+    database's Food fields (philly, baltimore, e2e-writes) were put in
+    live's order the same day (the user: "Yes, reorder dev"), store type
+    after the hechsher fields; only the order changed.
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.
