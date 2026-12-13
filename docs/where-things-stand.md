@@ -673,6 +673,10 @@ old number can still be looked up. When an item is done, move it to
     the day, Right now as one card of answers, the categories as a grid,
     the trust line at the foot; my pick), H3 (your saved places first).
     Waiting on the user; nothing built.
+    The user liked H2 but not a Jewish greeting, and couldn't see where the
+    band went: H2b (`docs/boards/home-dec12b.html`) says "Good evening" by
+    the clock and puts the band as one line under Right now, opening the
+    same sheet. Waiting on the user; nothing built.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
