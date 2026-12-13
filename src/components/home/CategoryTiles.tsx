@@ -85,14 +85,6 @@ export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-i
 /** The phone home's categories (board H2b, Dec 12): four across, 6px
  *  apart (TILE_GAP_PX). */
 export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
-const TILE_GAP_PX = 6
-/** A tile's circle, 52px, centred in its column; its icon is 28px. */
-const TILE_CIRCLE_PX = 52
-/** How far in Right now's rows start their circle, so it begins where the
- *  first column's circle does (the user, Dec 13: "have the beginning of the
- *  icon on right now start at beginning of icon on categories"): half a
- *  column, less half the circle. Right now's list is as wide as the grid. */
-export const FIRST_TILE_ICON_INSET = `calc((100% - ${3 * TILE_GAP_PX}px) / 8 - ${TILE_CIRCLE_PX / 2}px)`
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
   const { sections, counts } = useBrowseCards(communitySlug, listings)

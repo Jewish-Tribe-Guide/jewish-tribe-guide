@@ -221,6 +221,18 @@ describe('Right now', () => {
     expect(row).not.toHaveClass('min-h-11')
   })
 
+  // Dec 13: the rows start at the edge, under their heading, as a
+  // category page's rows do; the line between them starts under the words
+  // (the user: "Just move them to 16px").
+  it('starts each row’s circle at the edge, under the heading', () => {
+    at('2026-10-13T12:30:00-04:00')
+    show('2026-10-13T12:30:00-04:00', week, ['grocery'])
+    const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(row.style.paddingLeft).toBe('')
+    expect(row.className).not.toMatch(/(^|\s)p[lx]-/)
+    expect(row.parentElement).toHaveClass('after:left-12')
+  })
+
   // Dec 13, board home-colour-dec13b C: a row's icon on its category's
   // circle, as the tiles'.
   it('draws each row’s icon on its category’s circle', () => {

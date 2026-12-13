@@ -12,7 +12,7 @@ import { nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
 import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
-import { FIRST_TILE_ICON_INSET, HOME_LABEL } from './CategoryTiles'
+import { HOME_LABEL } from './CategoryTiles'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategoriesIfAny } from '@/lib/contentContext'
@@ -256,14 +256,16 @@ function NowRow({ category, href, name, answer, answerColour }: { category: Cate
     // A category page's line under each row (DirectoryList): 1px in its
     // grey, from where the words start, between the rows only (the user,
     // Dec 13: "the landing pages have lines… Home page feeling so bare").
-    // The words start past the inset, the 36px circle and the 12px gap.
+    // The words start past the 36px circle and the 12px gap. The circle
+    // starts at the edge, under the heading, as a category page's rows do
+    // (the user, Dec 13: "Just move them to 16px"; it had lined up with
+    // the first tile's circle).
     // 52px tall, 8px over and under its circle: at 44 the two circles sat
     // 8px apart (the user, Dec 13: "Yes, make them 52px").
     <li
-      className="group/row relative min-w-0 after:pointer-events-none after:absolute after:bottom-0 after:left-[var(--row-line-left)] after:right-0 after:h-px after:bg-slate-100 last:after:hidden"
-      style={{ '--row-line-left': `calc(${FIRST_TILE_ICON_INSET} + 48px)` } as React.CSSProperties}
+      className="group/row relative min-w-0 after:pointer-events-none after:absolute after:bottom-0 after:left-12 after:right-0 after:h-px after:bg-slate-100 last:after:hidden"
     >
-      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-[52px] items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
+      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-[52px] items-center gap-3 rounded-xl hover:bg-slate-50">
         <span aria-hidden="true" data-testid="right-now-icon" className="category-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={categoryCircleStyle(color)}>
           <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-5 w-5" />
         </span>

@@ -718,6 +718,10 @@ old number can still be looked up. When an item is done, move it to
     the first column's do. Still drawn only: Friday and Shabbos as rows
     (today's candles card stays), and dark mode's colours ("let's go with
     light for now").
+    Changed Dec 13 (the user: "Just move them to 16px, keep 52"): Right
+    now's circles start at the edge, under the heading, as a category
+    page's rows do, no longer under the first tile's circle (36px against
+    52px, so only their left edges matched). Rows 52px tall.
     Built Dec 13 (the user: "Should I make both black… and go through the
     other 120 for any more that aren't links?- Yes"): "Earlier today" on
     Minyanim and the number on Filters were blue against the colour rule.
