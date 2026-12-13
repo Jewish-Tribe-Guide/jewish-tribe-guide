@@ -802,6 +802,11 @@ old number can still be looked up. When an item is done, move it to
     "N new events" row is still a white circle with a blue icon
     (`NewEventsRow.tsx`), not its category's colour; it belongs with
     whichever way is chosen. Waiting on the user; nothing built.
+    `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
+    and glowing to the user because of the white halo dark mode adds
+    (three white drop-shadows, `globals.css`), not their colour. Drawn
+    today, thinner and none; the user likes none (the same as light
+    mode), and so do I. Waiting on a go-ahead to build.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
