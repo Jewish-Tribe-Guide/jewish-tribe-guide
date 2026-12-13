@@ -810,6 +810,11 @@ old number can still be looked up. When an item is done, move it to
     a tonal circle in a list), so I'd keep the shades. Decided (Dec 13,
     the user: "keep the shades on the home"): the home keeps them, and
     home-solid-dec13 is not built.
+    `docs/boards/home-pin-icon-dec13.html` draws the in-between
+    (Dec 13): light keeps the pale circle with the pin's exact colour as
+    the icon; dark makes the circle the pin's colour with a pale icon.
+    Icon contrast falls from 7.2:1 to between 8.0 and 2.8:1 (Hospitals'
+    gold under 3:1, Synagogues' green 3.1:1). Not decided; drawn only.
     `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
     and glowing to the user because of the white halo dark mode adds
     (three white drop-shadows, `globals.css`), not their colour. Drawn
