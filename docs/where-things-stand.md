@@ -618,6 +618,18 @@ old number can still be looked up. When an item is done, move it to
     the likes' column on every row, empty for a place with none. The home
     search's mixed results and the map's lists keep their badges and
     address line.
+    Later Dec 12, one fact per kind of place (the user: "yes let's do
+    it", no board). BUILT: a page whose rows have no words of their own
+    shows its under-the-name choices again (606ec54d had dropped them:
+    shuls' denomination, schools', childcare's After School / Early
+    Childhood, a mikvah's Women's · Men's · Keilim, Kosher store). A
+    grocery's items are a count ("10 kosher items"), not names. A
+    hospital with bikur cholim listed says "Bikur cholim" (by the field's
+    `holds`). Hours split by who they're for (a mikvah's) give no Open
+    or Closed on the row. No "No hours listed" on any row; the listing's
+    top still says it. An eruv's check time is on its status line ("Up
+    for this Shabbos · Checked 8:21 PM"). Not yet: the Minyan switch
+    going white (part of the colour rule below).
   - (5) the user, Dec 12: "definitely good". BUILT Dec 12: Activity is a
     chat list (`ChatRow`), no day headings or count, when at the right.
   - (6) the user doesn't love it; asked for Claude's reasoning.

@@ -519,19 +519,19 @@ describe('GenericListingCard — the field a search matched, when no item did', 
 })
 
 describe('GenericListingCard — items on the row', () => {
-  // The items themselves, not a count (see rowItems in lib/listingRow.ts):
-  // "Challah, milk, chicken +5" says what "8 kosher items" didn't.
+  // How many, not their names (the user, Dec 12: names get cut off and
+  // are a lot to take in).
   const itemsField = { key: 'items', label: 'Kosher items available', type: 'tags' as const, showCountInHeader: true, countLabel: 'kosher item' }
 
-  it('names the items on a line of their own, sometimes ones after, marked (the user, Oct 10)', () => {
+  it('counts the items on line two, sometimes ones included (the user, Dec 12)', () => {
     const category = makeCategory({ detailFields: [itemsField] })
     const item = makeListing({ items: ['Milk', 'Bread'], items_sometimes: ['Cheese'] })
     renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
 
     // Line two, WhatsApp's (board rows-whatsapp-height, Dec 12).
-    expect(screen.getByTestId('row-items')).toHaveTextContent('Milk, bread, cheese (sometimes)')
+    expect(screen.getByTestId('row-items')).toHaveTextContent('3 kosher items')
     expect(screen.getByTestId('row-facts')).toContainElement(screen.getByTestId('row-items'))
-    expect(screen.queryByText(/kosher items?$/)).not.toBeInTheDocument()
+    expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Milk')
   })
 
   it('shows nothing extra when the tags field has no items, but keeps the replaced badge', () => {
@@ -563,7 +563,7 @@ describe('GenericListingCard — items on the row', () => {
       <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
     )
 
-    expect(screen.getByText('Milk, bread')).toBeInTheDocument()
+    expect(screen.getByText('2 kosher items')).toBeInTheDocument()
     expect(screen.queryByText('Kosher')).not.toBeInTheDocument()
   })
 
@@ -838,6 +838,17 @@ describe('GenericListingCard — the row', () => {
       renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Bala Cynwyd" />)
       expect(screen.queryByText(/Meat|IKC|Bala Cynwyd/)).not.toBeInTheDocument()
       expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
+    })
+
+    // Dec 12, the user: one fact per kind of place. A page with no words of
+    // its own on the row (shuls, schools, a mikvah) says what the admin put
+    // under the name instead: a denomination, which mikvahs it has.
+    it('says the choices put under the name on a page whose rows have no words of their own', () => {
+      const shuls = makeCategory({
+        detailFields: [{ key: 'denomination', label: 'Denomination', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Orthodox', label: 'Orthodox' }] }],
+      })
+      renderWithProviders(<GenericListingCard item={makeListing({ denomination: 'Orthodox' })} category={shuls} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('Orthodox')
     })
 
     it('quotes the admin’s note on the third line; elsewhere the note keeps its own place', () => {

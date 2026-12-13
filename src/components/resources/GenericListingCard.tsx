@@ -259,7 +259,13 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const warnings = notes.filter((n) => n.kind === 'exception')
   // Elsewhere (the home search's mixed results, the map's lists) a row has
   // no words of its own and keeps its address line, so its badges stay.
-  const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(pageRow && f.badge) && !(distance && f.distance))
+  // On a page whose rows have words of their own (food's "Vegan Fast
+  // Food"), those say what the place is and the badges are the listing's.
+  // A page without (shuls, schools, a mikvah) says the choices the admin
+  // put under the name instead: one fact per kind of place (the user,
+  // Dec 12), the same pieces on every row of the page.
+  const rowsHaveWords = thirdLineFields(fields).length > 0
+  const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(pageRow && rowsHaveWords && f.badge) && !(distance && f.distance))
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.

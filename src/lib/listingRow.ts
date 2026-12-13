@@ -1,4 +1,4 @@
-import { selectValues, type CategoryConfig, type CategoryField } from './categories'
+import { isBikurCholimField, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { CLOSURE_LABELS, dayAndMinutesInTimezone, getOpenStatus, HOURS_TIMEZONE, hoursNextOpening } from './hours'
 import { zmanimDate } from './zmanimRequest'
 import { travelParts } from './listingTravel'
@@ -110,7 +110,11 @@ export function listingRowFacts(
     if (host) facts.push({ text: host.name, tone: 'plain' })
   }
 
-  const { isOpen, closing, closure } = getOpenStatus(item, hoursKeys, now)
+  // Hours split by who they're for (a mikvah's women's, men's and keilim
+  // hours): open or closed depends on which, so a row says neither (the
+  // user, Dec 12). The opened listing's top still says it.
+  const splitHours = !opts.whenOpens && fields.some((f) => f.type === 'hours' && f.audienceKey)
+  const { isOpen, closing, closure } = splitHours ? { isOpen: false, closing: null, closure: null } : getOpenStatus(item, hoursKeys, now)
   if (closure) {
     facts.push({ text: CLOSURE_LABELS[closure], tone: closure === 'permanent' ? 'closed' : 'caution' })
   } else if (isOpen) {
@@ -124,7 +128,7 @@ export function listingRowFacts(
     // the deadline that matters, on any day.
     if (closing?.closesSoon && until) facts.push({ text: `Closes soon · ${until}`, tone: 'caution' })
     else facts.push({ text: until ? `Open until ${until}` : 'Open', tone: 'open' })
-  } else if (now && hoursKeys.length > 0) {
+  } else if (now && hoursKeys.length > 0 && !splitHours) {
     // When it opens next, which is what someone deciding where to go wants
     // from a closed place. A place with no hours, or saved as closed every
     // day, says so rather than looking closed. Hours written as free text
@@ -132,7 +136,9 @@ export function listingRowFacts(
     const next = hoursKeys.map((k) => hoursNextOpening(item[k], now)).find((n) => n !== null)
     const unreadable = hoursKeys.some((k) => typeof item[k] === 'string' && (item[k] as string).trim())
     if (next) facts.push(opts.whenOpens ? { text: `Opens ${next}`, tone: 'opens' } : { text: 'Closed', tone: 'opens', title: `Opens ${next}` })
-    else if (!unreadable) facts.push({ text: 'No hours listed', tone: 'quiet' })
+    // No hours: a row says nothing (the user, Dec 12); the listing's top
+    // says so.
+    else if (!unreadable && opts.whenOpens) facts.push({ text: 'No hours listed', tone: 'quiet' })
   }
 
   if (opts.shul) facts.push({ text: opts.shul.text, tone: opts.shul.tone })
@@ -166,12 +172,20 @@ export function listingRowFacts(
     }
   }
 
+  // A hospital with bikur cholim help listed says so (the user, Dec 12);
+  // one without says nothing.
+  if (fields.some((f) => isBikurCholimField(f) && Array.isArray(item[f.key]) && (item[f.key] as unknown[]).length > 0)) {
+    facts.push({ text: 'Bikur cholim', tone: 'plain', badge: true })
+  }
+
   // A store's items on a line of their own, "Wine, challah, deli, cheese",
   // where a phone can read them: they're why anyone opens a grocery (the
   // user, Oct 10). A restaurant's dishes aren't on the row at all: a few
   // dishes say little about a menu, and the facts line is full already. A
   // search that finds a dish still names it on the row (see `found`).
-  if (items && !isDishes(itemsField!)) facts.push({ text: items, tone: 'plain', ownLine: true })
+  // How many, not their names (the user, Dec 12: names get cut off and are
+  // a lot to take in): "10 kosher items".
+  if (items && !isDishes(itemsField!)) facts.push({ text: itemCount(item, itemsField!), tone: 'plain', ownLine: true })
 
   return facts
 }
@@ -213,6 +227,14 @@ export function saysTheSame(label: string, itemsField: CategoryField): boolean {
 }
 
 const wordsOf = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g)?.map((w) => w.replace(/s$/, '')) ?? []
+
+/** "10 kosher items", sometimes ones included; the noun is the field's
+ *  countLabel. */
+export function itemCount(item: DirectoryResource, field: CategoryField): string {
+  const n = selectValues(item[field.key]).filter((v) => v.trim()).length + selectValues(item[`${field.key}_sometimes`]).filter((v) => v.trim()).length
+  const noun = (field.countLabel ?? 'item').trim() || 'item'
+  return `${n} ${n === 1 ? noun : `${noun}s`}`
+}
 
 /** "Wine, challah, deli, cheese" or "Pretzel buns, donuts, brie +3": up to
  *  four named, or three and how many more. Items a place has only sometimes
