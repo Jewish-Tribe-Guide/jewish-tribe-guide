@@ -196,10 +196,28 @@ describe('Right now', () => {
     const section = screen.getByTestId('right-now')
     await within(section).findByText('1 up')
     expect(within(section).getAllByTestId('right-now-row').map((r) => [r.textContent, r.getAttribute('href')])).toEqual([
-      ['Minchanext at 1:45 PM · Mekor Habracha', '/test-community/synagogue?davening=1'],
+      ['Mincha1 more today', '/test-community/synagogue?davening=1'],
       ['Eruv Information1 up', '/test-community/eruv-information'],
     ])
     expect(section).not.toHaveTextContent('open now')
+  })
+
+  // Dec 13 (board right-now-minyan-count-dec13; the user: "these are the
+  // remaining open minyanim"): the next tefillah and how many of it are
+  // left today, green like "open now", no shul and no time.
+  it('the minyan line counts what’s left of the next tefillah, green', () => {
+    at('2026-10-13T12:30:00-04:00')
+    const minyanim = {
+      shuls: [
+        { id: 'mekor', name: 'Mekor Habracha', minyanim: [{ id: 'm1', tefillah: 'mincha', days: ['tue'], time: '1:45pm' }, { id: 'm2', tefillah: 'maariv', days: ['tue'], time: '8:00pm' }] },
+        { id: 'sh', name: 'Society Hill Synagogue', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['tue'], time: '7:00am' }, { id: 'm2', tefillah: 'mincha_maariv', days: ['tue'], time: '4:30pm' }] },
+      ],
+      todayDayKeys: ['tue'], tomorrowDayKeys: ['wed'], tomorrowKey: 'wed', anchors: {}, season: null,
+    } as Partial<MinyanSchedule>
+    show('2026-10-13T12:30:00-04:00', week, ['synagogue'], minyanim)
+    const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(row).toHaveTextContent(/^Mincha2 more today$/)
+    expect(within(row).getByTestId('right-now-answer')).toHaveClass('text-emerald-700')
   })
 
   it('the next minyan is tomorrow’s first: it says so, and opens tomorrow', () => {
@@ -207,7 +225,8 @@ describe('Right now', () => {
     const minyanim = { shuls: [{ id: 'mekor', name: 'Mekor Habracha', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['wed'], time: '7:00am' }] }], todayDayKeys: ['tue'], tomorrowDayKeys: ['wed'], tomorrowKey: 'wed', anchors: {}, season: null } as Partial<MinyanSchedule>
     show('2026-10-13T22:30:00-04:00', week, ['synagogue'], minyanim)
     const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
-    expect(row).toHaveTextContent(/^Shacharistomorrow 7 AM · Mekor Habracha$/)
+    expect(row).toHaveTextContent(/^Shacharis1 tomorrow$/)
+    expect(within(row).getByTestId('right-now-answer')).not.toHaveClass('text-emerald-700')
     expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
   })
 

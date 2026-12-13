@@ -353,11 +353,11 @@ describe('what Right now shows (migration 098)', () => {
     return writeBuilder
   }
 
-  it('no choice (null) on a row from before 098; a saved one tidied: ids only, once each, at most two', async () => {
+  it('no choice (null) on a row from before 098; a saved one tidied: ids only, once each, at most three', async () => {
     mockFrom.mockReturnValue(chainable({ data: rawRow, error: null }))
     expect((await getSiteSettingsUncached('philly')).rightNowCategories).toBeNull()
-    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, right_now_categories: ['shuls', 7, '', 'shuls', 'eruv', 'food'] }, error: null }))
-    expect((await getSiteSettingsUncached('philly')).rightNowCategories).toEqual(['shuls', 'eruv'])
+    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, right_now_categories: ['shuls', 7, '', 'shuls', 'eruv', 'food', 'grocery'] }, error: null }))
+    expect((await getSiteSettingsUncached('philly')).rightNowCategories).toEqual(['shuls', 'eruv', 'food'])
     mockFrom.mockReturnValue(chainable({ data: { ...rawRow, right_now_categories: [] }, error: null }))
     expect((await getSiteSettingsUncached('philly')).rightNowCategories).toEqual([])
   })

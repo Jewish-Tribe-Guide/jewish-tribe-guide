@@ -732,8 +732,15 @@ old number can still be looked up. When an item is done, move it to
     "I like saying how many more are left", "these are the remaining open
     minyanim"): the next tefillah and how many of it are left today, in
     open-now green ("Mincha · 3 more today"), no shul. Mincha & Maariv
-    counts as either. Open: tomorrow's first at night, or no row. Not
-    decided, nothing built.
+    counts as either. Built Dec 13 (the user: "build it"): the phone line
+    is "Mincha · 3 more today" in green ("tonight" for Maariv); with
+    nothing left today, tomorrow's count of its first tefillah,
+    "Shacharis · 11 tomorrow", in grey (the user: "Show tomorrow's
+    count", over hiding the row or "no more today"). The computer card
+    says "3 more today", with "Mincha next 2 PM · the shul" under it
+    ("11 tomorrow", "Shacharis first 6:45 AM" at night), three across. Right now takes three at most (`MAX_RIGHT_NOW`, two before).
+    Philly on dev chooses Food, Grocery, Synagogues; live is unchanged
+    until the user says (a production write).
     Built Dec 13 (the user: "Should I make both black… and go through the
     other 120 for any more that aren't links?- Yes"): "Earlier today" on
     Minyanim and the number on Filters were blue against the colour rule.
@@ -1848,8 +1855,11 @@ old number can still be looked up. When an item is done, move it to
 - **Right now:** on a weekday, what's open in Food and Grocery (Grocery says
   how many kosher items are tracked); on Friday, the candles card with the
   eruvim's status on it and Before candles; on Shabbos, the card with the
-  eruvim. Never weekday minyanim on Philly's (Nov 15: an admin can choose
-  the next minyan or the eruv instead, boards V1/V2).
+  eruvim. An admin chooses up to three (two until Dec 13): what's open,
+  the minyanim left for the next tefillah ("Mincha · 3 more today",
+  board right-now-minyan-count-dec13), or the eruv. Changed Dec 13: was
+  "never weekday minyanim on Philly's" (Nov 15); the user, Dec 13,
+  "build it", for Food, Grocery and the minyanim.
   Its rows are 52px tall (were 44, the tap minimum, with the circles 8px
   apart; the user, Dec 13: "Yes, make them 52px").
 - **Trust sheet ("How this guide stays right"):** the idea in three lines,

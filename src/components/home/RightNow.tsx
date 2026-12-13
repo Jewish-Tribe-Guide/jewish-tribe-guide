@@ -8,7 +8,8 @@ import type { LatLng } from '@/lib/geo'
 import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
 import { eruvSummary, openNowRow, rightNowChosen } from '@/lib/phoneHome'
-import { nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
+import { minyanimLeft, nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
+import { TEFILLAH_LABELS } from '@/lib/davening'
 import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
@@ -129,20 +130,29 @@ export default function RightNow(props: Props) {
       const key = category.id
       if (pick.answer === 'eruv') return [<EruvRow key={key} category={category} communitySlug={communitySlug} now={now} wide={wide} />]
       if (pick.answer === 'minyan') {
-        // Board V2: the next minyan anywhere, to all davening times on its day.
+        // Board V2: the next minyan anywhere, to all davening times on its
+        // day. Since Dec 13 (board right-now-minyan-count-dec13; the user:
+        // "these are the remaining open minyanim") the line counts what's
+        // left of the next tefillah today, green like "open now", and names
+        // no shul. With nothing left today, tomorrow's count of its first
+        // tefillah, grey (the user: "Show tomorrow's count").
         const next = nextMinyan(schedule)
-        const small = next ? [next.shul ? next.shul.name : `${next.shulCount} shuls`, ...(next.isTomorrow ? ['tomorrow'] : [])].join(' · ') : 'Every shul in the guide'
+        const left = next ? minyanimLeft(schedule, next.isTomorrow) : null
+        const more = left && (next?.isTomorrow ? `${left.count} tomorrow` : `${left.count} more ${left.tefillah === 'maariv' ? 'tonight' : 'today'}`)
+        const where = next ? (next.shul ? next.shul.name : `${next.shulCount} shuls`) : null
+        const label = left ? TEFILLAH_LABELS[left.tefillah] : next?.label
         return [
           <PhotoRow
             key={key}
             category={category}
             href={nextMinyanHref(communitySlug, category.id, next, schedule, timezone)}
-            big={next ? `${next.label} ${clockTime(next.minutes)}` : 'Minyan times'}
-            small={small}
+            big={more ?? (next ? `${next.label} ${clockTime(next.minutes)}` : 'Minyan times')}
+            small={next ? [`${label} ${next.isTomorrow ? 'first' : 'next'} ${clockTime(next.minutes)}`, where].join(' · ') : 'Every shul in the guide'}
             button="See all times"
             wide={wide}
-            name={next ? next.label : category.pluralLabel}
-            answer={next ? `${next.isTomorrow ? 'tomorrow' : 'next at'} ${clockTime(next.minutes)} · ${next.shul ? next.shul.name : `${next.shulCount} shuls`}` : 'Every shul in the guide'}
+            name={label ?? category.pluralLabel}
+            answer={more ?? 'Every shul in the guide'}
+            tone={more && !next?.isTomorrow ? 'good' : undefined}
           />,
         ]
       }
@@ -169,7 +179,7 @@ export default function RightNow(props: Props) {
     // words in white over a dark fade, so the top of the phone home carries
     // the same colour as the tiles under it.
     // The user, Dec 13 ("Let's do no boxes"): on a phone, lines on the page.
-    body = <ul className={wide ? 'grid grid-cols-2 gap-5' : undefined}>{rows}</ul>
+    body = <ul className={wide ? `grid ${rows.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-5` : undefined}>{rows}</ul>
   } else {
     // Friday (board U3f, Nov 14): the candles card, and Shabbos shopping
     // beside it on the computer, under it on the phone.

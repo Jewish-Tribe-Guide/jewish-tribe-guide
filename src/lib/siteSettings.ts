@@ -84,8 +84,10 @@ export type SiteSettings = {
   mapZoomRadiusMiles: number | null
 }
 
-/** How many answers Right now shows on a weekday. */
-export const MAX_RIGHT_NOW = 2
+/** How many answers Right now shows on a weekday. Three since Dec 13, so
+ *  a community can show the minyanim left beside Food and Grocery (board
+ *  right-now-minyan-count-dec13); two before. */
+export const MAX_RIGHT_NOW = 3
 
 /** Where Before candles starts until an admin changes it. */
 export const DEFAULT_BEFORE_CANDLE_ITEMS = ['Challah', 'Wine', 'Chicken']

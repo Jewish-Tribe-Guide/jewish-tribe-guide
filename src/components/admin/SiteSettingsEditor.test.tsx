@@ -488,16 +488,22 @@ describe('SiteSettingsEditor — Right now’s own screen', () => {
     expect(boxes.map((b) => [b.closest('label')!.textContent, (b as HTMLInputElement).checked, (b as HTMLInputElement).disabled])).toEqual([
       ['FoodOpen now', true, false],
       ['GroceryOpen now', true, false],
+      ['MikvahOpen now', false, false],
+      ['SynagoguesNext minyan', false, false],
+      ['Eruv InformationUp or down', false, false],
+    ])
+    // Three at most (two until Dec 13): a third on, and the rest wait.
+    expect(within(rn).getByText('Three at most')).toBeInTheDocument()
+    await user.click(within(rn).getByRole('checkbox', { name: /Synagogues/ }))
+    expect(within(rn).getAllByRole('checkbox').map((b) => [b.closest('label')!.textContent, (b as HTMLInputElement).checked, (b as HTMLInputElement).disabled])).toEqual([
+      ['FoodOpen now', true, false],
+      ['GroceryOpen now', true, false],
+      ['SynagoguesNext minyan', true, false],
       ['MikvahOpen now', false, true],
-      ['SynagoguesNext minyan', false, true],
       ['Eruv InformationUp or down', false, true],
     ])
-    // Two at most: one off, then another on.
-    await user.click(within(rn).getByRole('checkbox', { name: /Grocery/ }))
-    await user.click(within(rn).getByRole('checkbox', { name: /Synagogues/ }))
-    expect(within(rn).getAllByRole('checkbox').filter((b) => (b as HTMLInputElement).checked).map((b) => b.closest('label')!.textContent)).toEqual(['FoodOpen now', 'SynagoguesNext minyan'])
-    await saveWith(user, { ...SITE_SETTINGS_DEFAULTS, rightNowCategories: ['restaurant', 'synagogue'] })
-    expect(sentBody().rightNowCategories).toEqual(['restaurant', 'synagogue'])
+    await saveWith(user, { ...SITE_SETTINGS_DEFAULTS, rightNowCategories: ['restaurant', 'grocery', 'synagogue'] })
+    expect(sentBody().rightNowCategories).toEqual(['restaurant', 'grocery', 'synagogue'])
   })
 
   it('a reload on its address opens it again, and Back closes it', async () => {

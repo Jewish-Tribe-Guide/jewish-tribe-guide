@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatStartsIn, nextMinyansAcross, nextUpcomingDavening, shulRowByShul, type ShulMinyanim } from './upcomingDavening'
+import { formatStartsIn, minyanimLeftToday, nextMinyansAcross, nextUpcomingDavening, shulRowByShul, type ShulMinyanim } from './upcomingDavening'
 import type { Minyan } from './davening'
 import { geoKey } from './useZmanAnchors'
 
@@ -432,5 +432,30 @@ describe('nextMinyansAcross: the Synagogues page’s Next minyan card', () => {
 
   it('is an empty list, not null, when nothing is left today or tomorrow', () => {
     expect(nextMinyansAcross([shul('near', [m({ days: ['sat'] })])], opts(17 * 60), milesOf)).toEqual([])
+  })
+})
+
+describe('minyanimLeftToday: Right now’s count of what’s left', () => {
+  const at = (h: number, m = 0) => minyanimLeftToday(ALL, { today: ['mon'], nowMinutes: h * 60 + m, season: 'summer', anchors: ANCHORS })
+
+  it('counts only the next tefillah, the next one included', () => {
+    // Monday 6:30 AM: Shacharis at 6:45 (three shuls) and 7:15.
+    expect(at(6, 30)).toEqual({ tefillah: 'shacharis', count: 4 })
+    expect(at(7, 0)).toEqual({ tefillah: 'shacharis', count: 1 })
+  })
+
+  it('counts a combined Mincha & Maariv as a Mincha', () => {
+    // 1:15 PM: Mincha at 2:00, and Mincha & Maariv at 7:09, 7:14, 7:14.
+    expect(at(13, 15)).toEqual({ tefillah: 'mincha', count: 4 })
+    expect(at(15, 0)).toEqual({ tefillah: 'mincha', count: 3 })
+  })
+
+  it('counts a combined one as a Maariv when Maariv is next', () => {
+    const maariv: ShulMinyanim = { name: 'Maariv shul', minyanim: [{ id: 'x', tefillah: 'maariv', days: ['mon'], time: '7:00pm' }] }
+    expect(minyanimLeftToday([...ALL, maariv], { today: ['mon'], nowMinutes: 18 * 60 + 50, season: 'summer', anchors: ANCHORS })).toEqual({ tefillah: 'maariv', count: 4 })
+  })
+
+  it('is null once nothing is left today', () => {
+    expect(at(20, 0)).toBeNull()
   })
 })

@@ -233,6 +233,29 @@ export function minyanimOn(shuls: ShulMinyanim[], day: MinyanDayKey[], season: S
   return collectCandidates(shuls, day, season, anchors).sort((a, b) => a.minutes - b.minutes || a.shulName.localeCompare(b.shulName))
 }
 
+/** The tefillah a minyan counts as on Right now: a shul's combined
+ *  "Mincha & Maariv" starts with Mincha, so it is one. */
+function countsAs(t: Tefillah): Tefillah {
+  return t === 'mincha_maariv' ? 'mincha' : t
+}
+
+/** Right now's minyan row (board right-now-minyan-count-dec13; the user,
+ *  Dec 13: "these are the remaining open minyanim"): the tefillah that's
+ *  next today, and how many of it are still to come, the next one
+ *  included ("Mincha · 3 more today"). A combined Mincha & Maariv counts
+ *  as a Mincha, and as a Maariv too when Maariv is what's next. Null when
+ *  nothing is left today. */
+export function minyanimLeftToday(
+  shuls: ShulMinyanim[],
+  opts: { today: MinyanDayKey[]; nowMinutes: number; season: Season | null; anchors: Record<string, AnchorTimes> },
+): { tefillah: Tefillah; count: number } | null {
+  const left = minyanimOn(shuls, opts.today, opts.season, opts.anchors).filter((m) => m.minutes >= opts.nowMinutes)
+  if (left.length === 0) return null
+  const tefillah = countsAs(left[0].tefillah)
+  const count = left.filter((m) => countsAs(m.tefillah) === tefillah || (tefillah === 'maariv' && m.tefillah === 'mincha_maariv')).length
+  return { tefillah, count }
+}
+
 export function listMinyanim(
   shuls: ShulMinyanim[],
   opts: { today: MinyanDayKey[]; tomorrow: MinyanDayKey[]; season: Season | null; anchors: Record<string, AnchorTimes> },
