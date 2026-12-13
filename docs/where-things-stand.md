@@ -718,6 +718,16 @@ old number can still be looked up. When an item is done, move it to
     the first column's do. Still drawn only: Friday and Shabbos as rows
     (today's candles card stays), and dark mode's colours ("let's go with
     light for now").
+    Built Dec 13 (the user: "Should I make both black… and go through the
+    other 120 for any more that aren't links?- Yes"): "Earlier today" on
+    Minyanim and the number on Filters were blue against the colour rule.
+    Every public button of words alone, every show-more and every chosen
+    or open state is ink now (about 60, Map's Filters chip, the saved
+    bookmark, a vote, a chosen day included). Blue stays on Send, main
+    buttons and a link in a sentence. `lessBlue.test.ts` fails on a new
+    one. Found on the way: `minyanim-view.spec.ts` failed every phone run
+    since Nov 17 (it waited for the count heading a phone hides); fixed.
+    Drawn next: a listing's Phone and Website underlined or with icons.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

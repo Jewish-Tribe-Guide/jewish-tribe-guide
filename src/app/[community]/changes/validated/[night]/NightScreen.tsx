@@ -58,7 +58,7 @@ function Group({ title, names }: { title: string; names: string[] }) {
         ))}
         {names.length > shown.length && (
           <li className="border-t border-slate-100 py-2.5">
-            <button type="button" onClick={() => setAll(true)} className="text-[0.9375rem] font-bold text-primary hover:underline">
+            <button type="button" onClick={() => setAll(true)} className="text-[0.9375rem] font-bold text-ink hover:underline">
               Show all {names.length}
             </button>
           </li>

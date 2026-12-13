@@ -146,7 +146,7 @@ export function TimeModeToggle({ relative, label, onClock, onRelative }: { relat
           onClick={isRelative ? onRelative : onClock}
           className={[
             'px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-            relative === isRelative ? 'bg-primary text-white' : 'bg-white text-slate-600 hover:bg-slate-50',
+            relative === isRelative ? 'bg-ink text-(--color-white)' : 'bg-white text-slate-600 hover:bg-slate-50',
           ].join(' ')}
         >
           {lbl}

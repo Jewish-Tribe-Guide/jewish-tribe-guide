@@ -2126,14 +2126,14 @@ describe('ResourceMapView — the Filters sheet', () => {
   it('a filter chosen in the sheet shows on Filters, not as a line of chips', async () => {
     const user = userEvent.setup()
     renderMap(<ResourceMapView />, listings, [food, grocery, cemetery])
-    expect(screen.getByTestId('map-filters-button')).not.toHaveClass('bg-primary')
+    expect(screen.getByTestId('map-filters-button')).not.toHaveClass('bg-ink')
     await user.click(screen.getByTestId('map-filters-button'))
     await user.click(within(screen.getByTestId('map-filters-restaurant')).getByRole('button', { name: 'Meat' }))
     await user.click(screen.getByRole('button', { name: 'Show 3 places' }))
 
     expect(screen.queryByTestId('map-active-filters')).not.toBeInTheDocument()
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
-    expect(screen.getByTestId('map-filters-button')).toHaveClass('bg-primary')
+    expect(screen.getByTestId('map-filters-button')).toHaveClass('bg-ink')
 
     // Off again from the sheet.
     await user.click(screen.getByTestId('map-filters-button'))

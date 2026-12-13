@@ -776,7 +776,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         type="button"
         onClick={() => onParamsChange?.({ host: null }, { replace: true, router: true })}
         aria-label={`${hostName ?? 'One place'}'s only, show all`}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-ink hover:bg-slate-200"
         data-testid="host-filter"
       >
         {hostName ? `At ${hostName}` : 'At one place'}

@@ -143,7 +143,7 @@ export default function SortMenu({ byPopular, onSelect }: { byPopular: boolean; 
                 if (i !== current) onSelect(c.byPopular)
               }}
               className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none ${
-                i === current ? 'font-semibold text-primary' : 'font-medium text-slate-800'
+                i === current ? 'font-semibold text-ink' : 'font-medium text-slate-800'
               }`}
             >
               {c.label}

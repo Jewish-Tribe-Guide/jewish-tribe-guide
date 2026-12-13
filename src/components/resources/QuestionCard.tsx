@@ -207,7 +207,7 @@ export default function QuestionCard({ category, shown = [], all = [], place = (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
           <span className="text-[0.875rem] text-green-700">{phase.text}</span>
           {picked && !listing && (
-            <button type="button" onClick={next} className="cursor-pointer text-[0.875rem] font-bold text-primary hover:underline">
+            <button type="button" onClick={next} className="cursor-pointer text-[0.875rem] font-bold text-ink hover:underline">
               Next question
             </button>
           )}

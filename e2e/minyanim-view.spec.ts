@@ -17,8 +17,10 @@ test('the Minyanim view is a step: Back returns to the shuls, Forward and a relo
   for (const c of candidates) {
     await page.goto(`/${community}/${c.id}`)
     await ready(page)
-    // The switch takes the count heading's place; wait for one or the other.
-    await expect(switchEl.or(page.getByRole('heading', { level: 2 })).first()).toBeVisible()
+    // The switch sits in the list's heading row; wait for the row. Not the
+    // count heading: a phone hides a bare count to fit Filters, Map and
+    // Sort (Nov 17), so waiting for it failed every phone run.
+    await expect(page.getByTestId('list-heading').filter({ visible: true }).first()).toBeVisible()
     if ((await switchEl.count()) > 0) {
       shuls = c
       break

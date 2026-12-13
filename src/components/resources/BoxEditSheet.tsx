@@ -190,7 +190,7 @@ export function BoxEditor({
           Done
         </button>
         {onEditElse && (
-          <button type="button" onClick={onEditElse} className="min-h-11 cursor-pointer text-[0.9375rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={onEditElse} className="min-h-11 cursor-pointer text-[0.9375rem] font-bold text-ink hover:underline">
             Edit something else here
           </button>
         )}

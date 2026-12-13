@@ -176,7 +176,7 @@ export default function UpvoteButton({
       className={[
         'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm font-bold transition-colors cursor-pointer disabled:opacity-60',
         count > 0 ? 'px-3' : 'w-9',
-        voted ? 'border-primary bg-primary/10 text-primary' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400',
+        voted ? 'border-ink bg-ink text-(--color-white)' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400',
       ].join(' ')}
     >
       <ThumbIcon className="h-4 w-4" />

@@ -41,7 +41,7 @@ export default function SaveButton({
       className={[
         `inline-flex ${round ? 'h-11 w-11' : 'h-9 w-9'} shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors`,
         saved
-          ? 'bg-primary text-white hover:bg-primary-dark'
+          ? 'bg-ink text-(--color-white) hover:opacity-90'
           : round
             ? 'bg-slate-100 text-ink hover:bg-slate-200'
             : plain

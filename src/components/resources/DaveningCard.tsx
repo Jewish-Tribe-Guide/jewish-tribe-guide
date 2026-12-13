@@ -217,7 +217,7 @@ export default function DaveningCard({
       <div className="flex flex-wrap items-baseline gap-x-1.5">
         <FreshnessFooter resourceId={item.id} {...boxDate(item, section)} section={section} />
         {canAdd && updatingIn !== key && updated?.in !== key && (
-          <button type="button" onClick={() => open(key)} className="cursor-pointer text-[0.84375rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={() => open(key)} className="cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
             Update their times
           </button>
         )}
@@ -357,7 +357,7 @@ export default function DaveningCard({
       <div className="flex flex-wrap items-baseline gap-x-1.5">
         <FreshnessFooter resourceId={item.id} {...postDate} ask={false} />
         {canAdd && updatingIn !== key && updated?.in !== key && (
-          <button type="button" onClick={() => open(key)} className="cursor-pointer text-[0.84375rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={() => open(key)} className="cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
             Update their times
           </button>
         )}
@@ -488,7 +488,7 @@ export default function DaveningCard({
         <Card title="Davening times" testId="davening-none">
           <p className="pt-0.5 text-[0.90625rem] text-slate-700">No davening times listed yet.</p>
           {canAdd && updatingIn !== 'none' && updated?.in !== 'none' && (
-            <button type="button" onClick={() => open('none')} className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 py-1 text-[0.90625rem] font-bold text-primary">
+            <button type="button" onClick={() => open('none')} className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 py-1 text-[0.90625rem] font-bold text-ink">
               <PlusIcon className="h-4 w-4" />
               Add their times
             </button>

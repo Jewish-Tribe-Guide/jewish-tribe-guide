@@ -44,7 +44,7 @@ const genId = () => crypto.randomUUID()
 const fieldClass = 'rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary focus:outline-none'
 const inputClass = `w-full ${fieldClass}`
 const chip = (on: boolean) =>
-  `cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${on ? 'border-primary bg-primary/10 text-primary' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`
+  `cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${on ? 'border-ink bg-ink text-(--color-white)' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`
 
 /** The festivals from now on, once (see /api/festivals), on this
  *  community's calendar days. */
@@ -177,7 +177,7 @@ export default function SchedulesInput({ value, onChange, startWith, readFrom }:
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setChoosing(true)} className="cursor-pointer text-sm font-semibold text-primary hover:underline">
+        <button type="button" onClick={() => setChoosing(true)} className="cursor-pointer text-sm font-semibold text-ink hover:underline">
           + Special times for a Yom Tov
         </button>
       )}
@@ -321,7 +321,7 @@ function ScheduleForm({
         <button
           type="button"
           onClick={() => onChange({ minyanim: [...s.minyanim, { id: genId(), tefillah: 'mincha', on: [], time: '' }] })}
-          className="cursor-pointer font-semibold text-primary hover:underline"
+          className="cursor-pointer font-semibold text-ink hover:underline"
         >
           + Add a time
         </button>

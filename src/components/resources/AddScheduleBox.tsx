@@ -120,7 +120,7 @@ export default function AddScheduleBox({ item, festival, onSent, onClose }: { it
               start('read', (token) => void read(token, { file: f }))
             }}
           />
-          <button type="button" onClick={() => setStep('type')} className="cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={() => setStep('type')} className="cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline">
             Or type them in ›
           </button>
         </div>

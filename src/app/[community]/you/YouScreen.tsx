@@ -347,7 +347,7 @@ function AddCard({ onClick, title, sub }: { onClick: () => void; title: string; 
 function AddToYou({ isOpen, onClose, query, onQueryChange, onSubmit, body }: { isOpen: boolean; onClose: () => void; query: string; onQueryChange: (q: string) => void; onSubmit: () => void; body: React.ReactNode }) {
   const isMobile = useIsMobile()
   const done = (
-    <button type="button" onClick={onClose} className="-my-2 -mr-2 cursor-pointer rounded-full px-3 py-2 text-[0.9375rem] font-bold text-primary hover:bg-primary/10">
+    <button type="button" onClick={onClose} className="-my-2 -mr-2 cursor-pointer rounded-full px-3 py-2 text-[0.9375rem] font-bold text-ink hover:bg-slate-100">
       Done
     </button>
   )

@@ -75,7 +75,7 @@ export default function TellUsItems({
                 <span className="text-[0.9375rem] font-semibold text-slate-500 line-through">{i.name}</span>
                 <span className="text-[0.78125rem] font-bold text-red-700">No longer here</span>
               </div>
-              <button type="button" onClick={() => set(i.name, null)} className="mt-0.5 cursor-pointer text-[0.8125rem] font-bold text-primary">
+              <button type="button" onClick={() => set(i.name, null)} className="mt-0.5 cursor-pointer text-[0.8125rem] font-bold text-ink">
                 Keep it
               </button>
             </li>
@@ -96,7 +96,7 @@ export default function TellUsItems({
                   Change
                 </button>{' '}
                 ·{' '}
-                <button type="button" aria-label={`Remove ${i.name}`} onClick={() => set(i.name, null)} className="cursor-pointer font-bold text-primary">
+                <button type="button" aria-label={`Remove ${i.name}`} onClick={() => set(i.name, null)} className="cursor-pointer font-bold text-ink">
                   Remove
                 </button>
               </p>

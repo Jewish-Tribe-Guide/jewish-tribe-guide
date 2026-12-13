@@ -74,13 +74,13 @@ export default function CommunitySwitcher({
                 active ? 'bg-primary/5' : 'hover:bg-slate-50'
               } cursor-pointer`}
             >
-              <span className={`mt-0.5 h-4 w-4 shrink-0 ${active ? 'text-primary' : 'text-transparent'}`}>
+              <span className={`mt-0.5 h-4 w-4 shrink-0 ${active ? 'text-ink' : 'text-transparent'}`}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               </span>
               <span className="min-w-0">
-                <span className={`block truncate text-sm font-medium ${active ? 'text-primary' : 'text-slate-900'}`}>
+                <span className={`block truncate text-sm font-medium ${active ? 'text-ink' : 'text-slate-900'}`}>
                   {c.name}
                 </span>
                 {c.region && <span className="block truncate text-xs text-muted">{c.region}</span>}

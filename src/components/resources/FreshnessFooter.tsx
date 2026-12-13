@@ -155,7 +155,7 @@ function FreshnessStatus({ resourceId, confirmedAt: initialConfirmedAt, lead, su
   const lower = giver ? giver[0].toLowerCase() + giver.slice(1) : null
   const leadText = lead ? `${lead}. ` : ''
   const button = (label: string) => (
-    <button onClick={confirm} disabled={loading} className="cursor-pointer font-bold text-primary hover:underline disabled:opacity-50">
+    <button onClick={confirm} disabled={loading} className="cursor-pointer font-bold text-ink hover:underline disabled:opacity-50">
       {loading ? 'Saving…' : label}
     </button>
   )
@@ -164,7 +164,7 @@ function FreshnessStatus({ resourceId, confirmedAt: initialConfirmedAt, lead, su
     const asking = !confirmedAt || isStale(confirmedAt, now)
     const pill = 'flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-[0.90625rem] font-bold transition-colors hover:bg-slate-50 disabled:opacity-50'
     const edit = asking ? (
-      <button type="button" onClick={onEdit} className={`${pill} text-primary`}>
+      <button type="button" onClick={onEdit} className={`${pill} text-ink`}>
         <PencilIcon className="h-3.5 w-3.5" />
         Edit
       </button>

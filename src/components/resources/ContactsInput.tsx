@@ -85,7 +85,7 @@ export default function ContactsInput({ field, label, value, onChange }: { field
         <button
           type="button"
           onClick={() => onChange([...entries, { name: '' }])}
-          className="mt-2 flex min-h-10 cursor-pointer items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+          className="mt-2 flex min-h-10 cursor-pointer items-center gap-1.5 text-sm font-bold text-ink hover:underline"
         >
           <PlusIcon className="h-4 w-4" />
           {entries.length ? 'Add another' : 'Add one'}

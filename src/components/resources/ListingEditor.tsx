@@ -1060,7 +1060,7 @@ export default function ListingEditor({
           setDetail(sk, withNoMinyan(readSchedules(details[sk]), r.week!, { id: crypto.randomUUID(), now: new Date().toISOString() }))
           setOpenId(null)
         }}
-        className="min-h-11 w-full cursor-pointer text-center text-[0.9375rem] font-bold text-primary hover:underline"
+        className="min-h-11 w-full cursor-pointer text-center text-[0.9375rem] font-bold text-ink hover:underline"
       >
         {noMinyanText(r)}
       </button>

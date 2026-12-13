@@ -59,7 +59,7 @@ export default function CategoriesPickerScreen({
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 pb-3">
         <button
           onClick={toggleDraftShowAll}
-          className="text-sm font-medium text-primary cursor-pointer"
+          className="text-sm font-medium text-ink cursor-pointer"
         >
           {draftAllOn ? 'Deselect all' : 'Show all'}
         </button>

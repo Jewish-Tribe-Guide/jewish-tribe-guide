@@ -553,7 +553,7 @@ function MultiSelectField({
                 <button
                   type="button"
                   onClick={commitOther}
-                  className="shrink-0 text-xs font-medium text-primary hover:underline cursor-pointer"
+                  className="shrink-0 text-xs font-medium text-ink hover:underline cursor-pointer"
                 >
                   Add
                 </button>

@@ -1351,7 +1351,7 @@ function ContactsPreview({ field, item, children }: { field: CategoryField; item
   return (
     <div className="rounded-2xl bg-slate-100 p-2" data-testid="contacts-preview">
       <FieldsBox item={item} title={field.label} fields={[field]} />
-      <button type="button" aria-expanded={fixing} onClick={() => setFixing((v) => !v)} className="mt-1 cursor-pointer px-2 py-1.5 text-[0.875rem] font-bold text-primary hover:underline">
+      <button type="button" aria-expanded={fixing} onClick={() => setFixing((v) => !v)} className="mt-1 cursor-pointer px-2 py-1.5 text-[0.875rem] font-bold text-ink hover:underline">
         {fixing ? 'Done' : `Change something in ${field.label.toLowerCase()}`}
       </button>
       {fixing && <div className="mt-1 rounded-xl bg-white p-2.5">{children}</div>}
@@ -1720,7 +1720,7 @@ function HoursFix({ label, children }: { label: string; children: React.ReactNod
   return open ? (
     <>{children}</>
   ) : (
-    <button type="button" onClick={() => setOpen(true)} className="cursor-pointer text-[0.84375rem] font-semibold text-primary hover:underline">
+    <button type="button" onClick={() => setOpen(true)} className="cursor-pointer text-[0.84375rem] font-semibold text-ink hover:underline">
       Change the {label.toLowerCase()}
     </button>
   )
@@ -1741,7 +1741,7 @@ function PlaceHead({ name, sub }: { name: string; sub: string }) {
 /** The rest of a listing, one tap away: you came to say one thing. */
 function ChangeSomethingElse({ name, onClick }: { name: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="mt-2.5 cursor-pointer text-left text-[0.875rem] font-bold text-primary hover:underline">
+    <button type="button" onClick={onClick} className="mt-2.5 cursor-pointer text-left text-[0.875rem] font-bold text-ink hover:underline">
       Change something else about {name} ›
     </button>
   )

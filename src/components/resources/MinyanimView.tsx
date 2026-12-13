@@ -322,7 +322,7 @@ export default function MinyanimView({
       )}
       {past.length > 0 && (
         <div className="mt-1">
-          <button type="button" onClick={() => setEarlier((v) => !v)} aria-expanded={earlier} className="flex min-h-11 w-full cursor-pointer items-center gap-1 text-[0.875rem] font-bold text-primary">
+          <button type="button" onClick={() => setEarlier((v) => !v)} aria-expanded={earlier} className="flex min-h-11 w-full cursor-pointer items-center gap-1 text-[0.875rem] font-bold text-ink">
             Earlier today · {past.length}
             <ChevronRightIcon className={`h-4 w-4 transition-transform ${earlier ? '-rotate-90' : 'rotate-90'}`} />
           </button>
@@ -359,7 +359,7 @@ export default function MinyanimView({
                           <span className="shrink-0 text-[0.8125rem] font-semibold text-emerald-700">✓ Sent</span>
                         ) : (
                           addingTimes !== id && (
-                            <button type="button" onClick={() => setAddingTimes(id)} className="shrink-0 cursor-pointer text-[0.84375rem] font-bold text-primary hover:underline">
+                            <button type="button" onClick={() => setAddingTimes(id)} className="shrink-0 cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
                               Add their times
                             </button>
                           )
@@ -387,7 +387,7 @@ export default function MinyanimView({
               {notPostedShuls.length > 3 && !notPostedOpen ? `, +${notPostedShuls.length - 3}` : ''}
             </p>
           )}
-          <button type="button" onClick={() => setNotPostedOpen((v) => !v)} className="mt-1 cursor-pointer text-[0.84375rem] font-bold text-primary">
+          <button type="button" onClick={() => setNotPostedOpen((v) => !v)} className="mt-1 cursor-pointer text-[0.84375rem] font-bold text-ink">
             {notPostedOpen ? 'Hide their regular times' : canAdd && notPostedIds.length > 4 ? `+${notPostedIds.length - 4} more shuls · their regular times` : 'Their regular times'}
           </button>
           {notPostedOpen && (

@@ -198,7 +198,7 @@ export default function HeaderNav() {
                 onFocus={() => openWith(item.id)}
                 aria-expanded={open === item.id}
                 className={`flex cursor-pointer items-center gap-1 whitespace-nowrap text-sm font-semibold transition-colors ${
-                  open === item.id ? 'text-primary' : 'text-slate-700 hover:text-slate-900'
+                  open === item.id ? 'text-ink' : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {item.label}
@@ -295,7 +295,7 @@ export default function HeaderNav() {
               onFocus={() => openWith(item.id)}
               aria-expanded={open === item.id}
               className={`flex cursor-pointer items-center gap-1 whitespace-nowrap text-sm font-semibold transition-colors ${
-                open === item.id ? 'text-primary' : 'text-slate-700 hover:text-slate-900'
+                open === item.id ? 'text-ink' : 'text-slate-700 hover:text-slate-900'
               }`}
             >
               {item.label}

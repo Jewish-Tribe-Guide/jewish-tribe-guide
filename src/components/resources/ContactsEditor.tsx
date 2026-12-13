@@ -109,7 +109,7 @@ export default function ContactsEditor({
       <button
         type="button"
         onClick={() => setOpen('new')}
-        className="mt-2 flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+        className="mt-2 flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
       >
         <PlusIcon className="h-4 w-4" />
         Add a person
@@ -184,7 +184,7 @@ function Sections({ field, entries, was, onOpen }: { field: CategoryField; entri
       <button
         type="button"
         onClick={() => onOpen('new')}
-        className="flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+        className="flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
       >
         <PlusIcon className="h-4 w-4" />
         Add an entry

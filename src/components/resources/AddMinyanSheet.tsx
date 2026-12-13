@@ -149,7 +149,7 @@ function PickShul({ shuls, dayLine, shulText, onPick }: { shuls: readonly Direct
         ))}
       </ul>
       {!typed && !all && found.length > shown.length && (
-        <button type="button" onClick={() => setAll(true)} className="cursor-pointer text-[0.875rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => setAll(true)} className="cursor-pointer text-[0.875rem] font-bold text-ink hover:underline">
           Nearest first, all {found.length} ›
         </button>
       )}
@@ -282,7 +282,7 @@ function MinyanTime({
         {oneOff && oneOffName ? (
           <p className="mt-1.5 text-[0.875rem] text-slate-700">
             Only {oneOffName}, {dateText(day.date, { weekday: true })}.{' '}
-            <button type="button" onClick={() => setOneOff(false)} className="cursor-pointer font-bold text-primary hover:underline">
+            <button type="button" onClick={() => setOneOff(false)} className="cursor-pointer font-bold text-ink hover:underline">
               Every week instead
             </button>
           </p>

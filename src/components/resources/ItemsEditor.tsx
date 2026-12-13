@@ -144,7 +144,7 @@ export default function ItemsEditor({
             <li key={name} className={`-mx-2.5 my-1 flex min-h-11.5 items-center gap-2.5 rounded-xl px-2.5 ${MARK_ROW['Taken off']}`}>
               <span className="flex-1 text-[0.96875rem] text-muted line-through">{name}</span>
               <MarkTag mark="Taken off" />
-              <button type="button" onClick={() => keep(name)} className="cursor-pointer text-[0.90625rem] font-bold text-primary">
+              <button type="button" onClick={() => keep(name)} className="cursor-pointer text-[0.90625rem] font-bold text-ink">
                 Keep
               </button>
             </li>

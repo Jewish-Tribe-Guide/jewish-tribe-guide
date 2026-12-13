@@ -77,7 +77,7 @@ export default function DirectoryHeader({ title, count, anchorLabel, addressProm
           component's own test). */}
       {up ? (
         <div className="hidden desktop:flex h-5 mb-[0.5rem] items-center" data-testid="directory-up">
-          <button type="button" onClick={up.onClick} className="-ml-1 flex cursor-pointer items-center gap-0.5 rounded-md px-1 text-sm font-bold text-primary hover:underline">
+          <button type="button" onClick={up.onClick} className="-ml-1 flex cursor-pointer items-center gap-0.5 rounded-md px-1 text-sm font-bold text-ink hover:underline">
             <ChevronLeftIcon className="h-4 w-4" />
             {up.label}
           </button>

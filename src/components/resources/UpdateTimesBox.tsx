@@ -210,7 +210,7 @@ export default function UpdateTimesBox({
               setAddFirst(true)
               setStep('result')
             }}
-            className="cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline"
+            className="cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline"
           >
             Or add one time ›
           </button>
@@ -327,7 +327,7 @@ function TimesResult({
         <div className="rounded-[10px] bg-slate-100 px-3 py-2 text-[0.84375rem]">
           <button type="button" onClick={() => setShowSource((v) => !v)} aria-expanded={showSource} className="flex w-full cursor-pointer justify-between text-left">
             <span className="text-slate-700">From the message you pasted</span>
-            <b className="text-primary">{showSource ? 'Hide' : 'Show'}</b>
+            <b className="text-ink">{showSource ? 'Hide' : 'Show'}</b>
           </button>
           {showSource && <p className="mt-1.5 text-[0.78125rem] leading-relaxed whitespace-pre-line text-slate-700">{source.text}</p>}
         </div>
@@ -346,7 +346,7 @@ function TimesResult({
           <p className="mt-0.5 text-[0.84375rem] leading-snug text-slate-700">
             {aLink ? 'A link isn’t opened here. Paste the times themselves, or add a photo of them.' : 'Paste the times themselves, or add a photo of them.'}
           </p>
-          <button type="button" onClick={onAgain} className="mt-1.5 cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={onAgain} className="mt-1.5 cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline">
             Try again
           </button>
         </div>
@@ -396,7 +396,7 @@ function TimesResult({
           onCancel={() => setEditing(null)}
         />
       ) : (
-        <button type="button" onClick={() => setEditing('new')} className="mt-3 cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => setEditing('new')} className="mt-3 cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline">
           + Add a time
         </button>
       )}
@@ -459,7 +459,7 @@ function ResultRow({ row: r, week, onEdit, onPatch }: { row: UpdateRow; week: bo
         <span className="text-[0.9375rem] text-muted line-through">
           {label} · {shownTime(r.time)}
         </span>
-        <button type="button" onClick={() => onPatch({ keep: true })} className="cursor-pointer text-[0.84375rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => onPatch({ keep: true })} className="cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
           Keep
         </button>
       </div>
@@ -487,7 +487,7 @@ function ResultRow({ row: r, week, onEdit, onPatch }: { row: UpdateRow; week: bo
         </button>
       )}
       {week && r.status === 'changed' && r.rowId && (
-        <button type="button" onClick={() => onPatch({ everyWeek: !r.everyWeek })} aria-pressed={!!r.everyWeek} className="mt-0.5 block cursor-pointer text-left text-[0.8125rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => onPatch({ everyWeek: !r.everyWeek })} aria-pressed={!!r.everyWeek} className="mt-0.5 block cursor-pointer text-left text-[0.8125rem] font-bold text-ink hover:underline">
           {r.everyWeek ? '✓ Their usual time from now on · undo' : 'Their usual time now? Change it every week'}
         </button>
       )}

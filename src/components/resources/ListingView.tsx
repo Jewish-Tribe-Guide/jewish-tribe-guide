@@ -1085,7 +1085,7 @@ function SaveTile({ saved, onToggle, name, wide }: { saved: boolean; onToggle: (
       data-testid="save-button"
       className={wide ? `${WIDE_TILE} bg-slate-100 text-ink hover:bg-slate-200` : TILE}
     >
-      <BookmarkIcon filled={saved} className={`h-5 w-5 shrink-0 ${saved ? 'text-primary' : ''}`} />
+      <BookmarkIcon filled={saved} className={`h-5 w-5 shrink-0 ${saved ? 'text-ink' : ''}`} />
       <span className="truncate">{saved ? 'Saved' : 'Save'}</span>
     </button>
   )

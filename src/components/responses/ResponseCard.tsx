@@ -195,7 +195,7 @@ export default function ResponseCard({
               <div className="flex gap-3 pt-2 border-t border-slate-100">
                 <button
                   onClick={startEdit}
-                  className="text-xs font-medium text-primary hover:underline cursor-pointer"
+                  className="text-xs font-medium text-ink hover:underline cursor-pointer"
                 >
                   Edit
                 </button>
