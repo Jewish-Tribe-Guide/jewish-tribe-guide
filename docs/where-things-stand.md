@@ -824,6 +824,10 @@ old number can still be looked up. When an item is done, move it to
     "just upload the pictures again"). Replacing them is a production
     write. Tab bar: the current tab's icon filled, keeping Dec 11-12's
     grey pill. Not decided; drawn only.
+    Decided (Dec 13, the user: "I think I might just need to upload
+    better pictures"): pictures with a band or the wrong background get
+    a better upload by the user, not trimming code. The rounded square
+    on the listing and the filled tab icon are still drawn only.
     `docs/boards/map-halo-dec13.html`: the dark Map's pins looked light
     and glowing to the user because of the white halo dark mode adds
     (three white drop-shadows, `globals.css`), not their colour. Drawn
