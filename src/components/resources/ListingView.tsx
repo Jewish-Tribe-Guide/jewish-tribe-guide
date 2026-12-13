@@ -260,9 +260,11 @@ export default function ListingView({ item, category, color, place = null, upvot
   const where = category.hasAddress === false ? null : place
   const kindLine = (isFood ? [...facts, where] : [listingKind(item, category), where]).filter(Boolean).join(' · ')
   const shownFacts = isFood ? (tagline ? [] : [listingKind(item, category)]) : facts
-  // The admin's short description, the top's last line.
+  // The admin's short description, straight under the name: what the place
+  // is, then the details, then whether it's open, last over the buttons
+  // (board listing-top-dec13, B; the user, Dec 13: "we can do B").
   const taglineText = tagline && (
-    <p className="mt-1.5 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-tagline">
+    <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-tagline">
       {String(item[tagline.key]).trim()}
     </p>
   )
@@ -292,6 +294,13 @@ export default function ListingView({ item, category, color, place = null, upvot
       <Title className={`mt-3 font-extrabold leading-tight tracking-tight text-balance text-slate-900 ${longName ? 'text-[1.375rem]' : 'text-[1.625rem]'}`}>
         <bdi>{item.name}</bdi>
       </Title>
+      {taglineText}
+      {/* A food place with no words of its own: its kind, in their place. */}
+      {isFood && shownFacts.length > 0 && (
+        <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
+          {shownFacts.join(' · ')}
+        </p>
+      )}
       {(kindLine || distance) && (
         <p className="mt-1 text-[0.9375rem] leading-snug text-muted" data-testid="listing-kind">
           {kindLine}
@@ -324,12 +333,6 @@ export default function ListingView({ item, category, color, place = null, upvot
       {caveat && !caveatFirst && (
         <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
           {caveat.text}
-        </p>
-      )}
-      {taglineText}
-      {isFood && shownFacts.length > 0 && (
-        <p className="mt-1.5 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
         </p>
       )}
       {upvote && <div className="mt-3 flex justify-center">{upvote}</div>}

@@ -695,8 +695,11 @@ old number can still be looked up. When an item is done, move it to
     Dec 13 (the user agreed): Right now's label is just "Right now", no
     day. The greeting above says the day, and between midnight and 5am
     the two named different ones ("Saturday night" over "Right now ·
-    Sunday"). Drawn, waiting on the user: a listing's short description
-    under its name (`docs/boards/listing-top-dec13.html`).
+    Sunday"). Built Dec 13 (the user: "we can do B"): a listing's short
+    description sits right under its name, then the grey details, then
+    whether it's open, last over the buttons
+    (`docs/boards/listing-top-dec13.html`, B). A food place with no
+    description shows its kind ("Restaurant") in that spot instead.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

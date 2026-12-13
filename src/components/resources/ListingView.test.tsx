@@ -78,7 +78,7 @@ describe('ListingView — who and whether', () => {
   // beside meat, dairy or parve, then the area and the distance; the next line says
   // only whether it's open; then its own words, or what kind of place it
   // is when it has none. Replaces Oct 15's "Opens Fri 4 PM · Parve · IKC".
-  it('on Food, the hechsher is on the grey line, the status alone, then its own words or else its kind; elsewhere each keeps its own line', () => {
+  it('on Food, its own words or else its kind under the name, the hechsher on the grey line, the status alone and last; elsewhere each keeps its own line', () => {
     const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '11:00', close: '15:00' }]))
     const tagline: CategoryField = { key: 'tagline', label: 'Short description', type: 'text', renderAs: 'row', showInHeader: true, headerMaxLength: 60 }
     const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', renderAs: 'badge', showCountInHeader: true, countLabel: 'main dish' }
@@ -91,18 +91,23 @@ describe('ListingView — who and whether', () => {
     expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Keystone-K · Bustleton · 11\.2 mi$/)
     const status = screen.getByTestId('listing-status')
     expect(status).not.toHaveTextContent(/Keystone-K|Meat/)
-    // Its own words are the top's last line; no kind beside them.
+    // Its own words come straight under the name (board listing-top-dec13,
+    // B, the user Dec 13: "we can do B"), so whether it's open is the top's
+    // last line, over the buttons. No kind beside them.
     expect(screen.queryByTestId('listing-facts')).toBeNull()
     const said = screen.getByTestId('listing-tagline')
     expect(said).toHaveTextContent('Vegan Dine In')
-    expect(status.nextElementSibling).toBe(said)
+    const name = screen.getByTestId('listing-top').querySelector('h2')!
+    expect(name.nextElementSibling).toBe(said)
+    expect(said.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
+    expect(screen.getByTestId('listing-kind').nextElementSibling).toBe(status)
 
     // No words of its own: what kind of place it is takes their line.
     cleanup()
     view({ item: { ...item, tagline: '' }, category: withDishes, place: 'Bustleton' })
     const kind = screen.getByTestId('listing-facts')
     expect(kind).toHaveTextContent(/^Restaurant$/)
-    expect(screen.getByTestId('listing-status').nextElementSibling).toBe(kind)
+    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(kind)
 
     // A grocery: its facts on their own line, the description under them.
     cleanup()
@@ -110,7 +115,7 @@ describe('ListingView — who and whether', () => {
     view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, m] }) })
     expect(screen.getByTestId('listing-status')).not.toHaveTextContent('Keystone-K')
     expect(screen.getByTestId('listing-facts').parentElement).toBe(screen.getByTestId('listing-status').parentElement)
-    expect(screen.getByTestId('listing-facts').nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
+    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
   })
 
   it('says a hechsher’s caveat under the facts, on its own; what isn’t kosher, in full, in the details', () => {
