@@ -148,22 +148,24 @@ describe('Right now', () => {
     expect(section).not.toHaveTextContent(/minyan|Mincha|Candles/i)
   })
 
-  // Board H2b (the user, Dec 12, "Yes, build both"): one card of lines,
-  // each the category's line icon on its tint, its name, the answer beside
-  // it in green when something is open, and a chevron. It was a white card
-  // a row with no icon (that morning), before that a photo row (K1c, Q1).
-  it('on a phone, one card of lines: icon, name, the answer in green, a chevron', () => {
+  // Board H2b (the user, Dec 12, "Yes, build both"): lines, each the
+  // category's line icon, its name, the answer beside it in green when
+  // something is open. The user, Dec 13 ("Let's do no boxes, no
+  // chevron"): no card round them, no lines between, no chevron, no tint
+  // behind the icon.
+  it('on a phone, lines on the page: icon, name, the answer in green; no card, no chevron', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week)
     const section = screen.getByTestId('right-now')
     const list = within(section).getByRole('list')
-    expect(list).toHaveClass('overflow-hidden', 'rounded-2xl')
+    expect(list.className).not.toMatch(/\b(ring-|rounded|bg-)/)
     const [foodRow, groceryRow] = within(section).getAllByRole('link')
     for (const row of [foodRow!, groceryRow!]) {
       expect(row.querySelector('img')).toBeNull()
       expect(row).not.toHaveClass('bg-white')
-      // The line icon and the chevron, no emoji.
-      expect(row.querySelectorAll('svg')).toHaveLength(2)
+      // The line icon alone: no chevron, no emoji.
+      expect(row.querySelectorAll('svg')).toHaveLength(1)
+      expect(row.innerHTML).not.toMatch(/border-b|background-color/)
       expect(within(row).getByTestId('right-now-answer')).toHaveClass('text-emerald-700')
     }
     // Dark mode reaches it: nothing keeps light mode's colours.

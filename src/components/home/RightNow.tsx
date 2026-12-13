@@ -12,9 +12,8 @@ import { nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
 import { clockTime } from '@/lib/upcomingDavening'
 import { eruvView } from '@/lib/eruv'
 import { useNearestEruv } from './YourEruv'
-import { ChevronRightIcon } from '@/components/icons'
-import { ANSWER_CARD, HOME_LABEL } from './CategoryTiles'
-import { categoryInk, categoryTint, getCategoryColor } from '@/lib/categoryColor'
+import { FIRST_TILE_ICON_INSET, HOME_LABEL } from './CategoryTiles'
+import { categoryInk, getCategoryColor } from '@/lib/categoryColor'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
@@ -168,7 +167,8 @@ export default function RightNow(props: Props) {
     // Board Q1 (Nov 14): each row its category's picture, full width, the
     // words in white over a dark fade, so the top of the phone home carries
     // the same colour as the tiles under it.
-    body = <ul className={wide ? 'grid grid-cols-2 gap-5' : ANSWER_CARD}>{rows}</ul>
+    // The user, Dec 13 ("Let's do no boxes"): on a phone, lines on the page.
+    body = <ul className={wide ? 'grid grid-cols-2 gap-5' : undefined}>{rows}</ul>
   } else {
     // Friday (board U3f, Nov 14): the candles card, and Shabbos shopping
     // beside it on the computer, under it on the phone.
@@ -206,10 +206,12 @@ export default function RightNow(props: Props) {
   )
 }
 
-/** On a phone (board H2b, Dec 12), one card of lines: the category's
- *  line icon on its tint, its name, the answer beside it (green when
- *  something is open), a chevron; the divider starts at the name, as the
- *  categories' list drew it. It was a card a row (the user, Dec 12: "keep
+/** On a phone (board H2b, Dec 12), a line: the category's line icon, its
+ *  name, the answer beside it (green when something is open). Since Dec 13
+ *  (the user: "Let's do no boxes, no chevron"; board home-aligned-dec13)
+ *  with no card round the lines, no divider, no chevron and no tint behind
+ *  the icon, which starts where the first category's does. It was one
+ *  card of lines with chevrons (H2b), a card a row (the user, Dec 12: "keep
  *  the style card but remove the background"), and before that the
  *  category's picture under a dark fade (board Q1). On the computer, a
  *  plain white card instead, drawn like the sign-off cards at the bottom
@@ -245,20 +247,13 @@ function PhotoRow({ category, categories, href, big, small, button, wide, name, 
   const answerColour = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-red-700' : 'text-muted'
   return (
     <li className="group/row min-w-0">
-      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-14 items-center gap-3 pl-3.5 hover:bg-slate-50">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]"
-          style={{ backgroundColor: categoryTint(color), color: categoryInk(color) }}
-        >
-          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-[18px] w-[18px]" />
+      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-14 items-center gap-3 rounded-xl hover:bg-slate-50" style={{ paddingLeft: FIRST_TILE_ICON_INSET }}>
+        <span aria-hidden="true" className="flex shrink-0" style={{ color: categoryInk(color) }}>
+          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-6 w-6" />
         </span>
-        <span className="flex min-h-14 min-w-0 flex-1 items-center gap-2 self-stretch border-b border-slate-200 pr-3 group-last/row:border-b-0">
-          <span className="min-w-0 flex-1 truncate">
-            <span data-testid="right-now-name" className="text-[1.03125rem] font-bold text-ink">{name}</span>
-            <span data-testid="right-now-answer" className={`ml-1.5 text-[0.84375rem] font-medium ${answerColour}`}>{answer}</span>
-          </span>
-          <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
+        <span className="min-w-0 flex-1 truncate">
+          <span data-testid="right-now-name" className="text-[1.03125rem] font-bold text-ink">{name}</span>
+          <span data-testid="right-now-answer" className={`ml-1.5 text-[0.84375rem] font-medium ${answerColour}`}>{answer}</span>
         </span>
       </Link>
     </li>

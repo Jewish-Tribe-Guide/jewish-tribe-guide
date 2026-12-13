@@ -91,6 +91,37 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     await expect(now).not.toContainText(/minyan|Mincha/i)
   })
 
+  // The user, Dec 13 ("Let's do no boxes, no chevron. Let's have the
+  // beginning of the icon on right now start at beginning of icon on
+  // categories"; board home-aligned-dec13): Right now is lines on the page,
+  // with no card, no lines between and no chevron; a category is its icon,
+  // with no square behind it; and Right now's icons start where the first
+  // column's do. Positional, so here and not in jsdom.
+  test('no boxes, no chevron, and Right now’s icons start where the categories’ do', async ({ page }) => {
+    await openHome(page, 'tuesday')
+    const list = page.getByTestId('right-now').getByRole('list')
+    await expect(list).toBeVisible()
+    const look = await list.evaluate((ul) => {
+      const css = getComputedStyle(ul)
+      const rows = [...ul.querySelectorAll('a')]
+      return {
+        background: css.backgroundColor,
+        outline: css.boxShadow,
+        svgs: rows.map((a) => a.querySelectorAll('svg').length),
+        lines: rows.map((a) => [...a.querySelectorAll('*')].map((el) => getComputedStyle(el).borderBottomWidth).filter((w) => w !== '0px')),
+      }
+    })
+    expect(look.background, 'no card behind Right now').toBe('rgba(0, 0, 0, 0)')
+    expect(look.outline, 'no outline round Right now').toBe('none')
+    expect(look.svgs.every((n) => n === 1), `the icon only, no chevron: ${look.svgs}`).toBe(true)
+    expect(look.lines.flat(), 'no lines between the rows').toEqual([])
+    const tile = page.getByTestId('tile-icon').first()
+    expect(await tile.evaluate((el) => getComputedStyle(el).backgroundColor), 'no square behind a category').toBe('rgba(0, 0, 0, 0)')
+    const tileGlyph = await tile.locator('svg').boundingBox()
+    const rowGlyph = await list.locator('a svg').first().boundingBox()
+    expect(Math.abs((rowGlyph?.x ?? 0) - (tileGlyph?.x ?? 99)), `Right now's icon at ${rowGlyph?.x}, the first category's at ${tileGlyph?.x}`).toBeLessThanOrEqual(1)
+  })
+
   // Board K1c (Nov 11): Right now sits close under the search. The
   // computer's spacing between its card rows used to collapse through the
   // phone's empty copies of them into 72px of nothing here. Board Q1

@@ -710,8 +710,14 @@ old number can still be looked up. When an item is done, move it to
     Also drawn Dec 13 (`docs/boards/home-nobox-dec13.html`): the category
     icons with no square behind them, coloured or plain white/black, and
     Right now with no box and no lines, spacing only.
-    And (`docs/boards/home-aligned-dec13.html`): Right now with no chevron,
-    each row's icon over the first column's, Tuesday and Friday.
+    Built Dec 13 (the user: "Let's do no boxes, no chevron. Let's have the
+    beginning of the icon on right now start at beginning of icon on
+    cateogries"; board `home-aligned-dec13`): a category tile is its icon
+    alone, in its colour, no square; Right now on a phone is lines on the
+    page, no card, no lines between, no chevron, its icons starting where
+    the first column's do. Still drawn only: Friday and Shabbos as rows
+    (today's candles card stays), and dark mode's colours ("let's go with
+    light for now").
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

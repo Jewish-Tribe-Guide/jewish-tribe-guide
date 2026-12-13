@@ -3,7 +3,7 @@
 import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
-import { categoryInk, categoryTint, getCategoryColor } from '@/lib/categoryColor'
+import { categoryInk, getCategoryColor } from '@/lib/categoryColor'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { BrowseFoot, useBrowseCards } from './BrowseAll'
 import type { CardDef } from './sections'
@@ -66,17 +66,25 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
 // pictures"): a grid of four across, each the line icon on a bigger tint
 // with the name under it, so the categories read as a menu, apart from
 // Right now's answers above, which took over the list's card of lines.
+//
+// The user, Dec 13 ("Let's do no boxes, no chevron"; board
+// home-aligned-dec13): a tile is its line icon alone, in its colour, with
+// no tinted square behind it, so it doesn't read as a button.
 
 /** The phone home's label over a box (Right now, Explore by Category):
  *  small, grey, capitals. */
 export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
-/** The phone home's one card of lines (Right now's answers; the
- *  categories' list until board H2b). The page's own colour inside a thin
- *  outline: white in light mode, black in dark, never dark mode's grey
- *  card (the user, Dec 13: "can we take gray out from dark mode"). */
-export const ANSWER_CARD = 'overflow-hidden rounded-2xl bg-surface ring-1 ring-slate-200'
-/** The phone home's categories (board H2b, Dec 12): four across. */
+/** The phone home's categories (board H2b, Dec 12): four across, 6px
+ *  apart (TILE_GAP_PX). */
 export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
+const TILE_GAP_PX = 6
+/** A tile's icon, 32px, centred in its column. */
+const TILE_GLYPH_PX = 32
+/** How far in Right now's rows start their icon, so it begins where the
+ *  first column's icon does (the user, Dec 13: "have the beginning of the
+ *  icon on right now start at beginning of icon on categories"): half a
+ *  column, less half the icon. Right now's list is as wide as the grid. */
+export const FIRST_TILE_ICON_INSET = `calc((100% - ${3 * TILE_GAP_PX}px) / 8 - ${TILE_GLYPH_PX / 2}px)`
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
   const { categories, sections, counts } = useBrowseCards(communitySlug, listings)
@@ -85,7 +93,7 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
       <div aria-hidden="true" className={TILE_GRID}>
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="flex flex-col items-center gap-1.5">
-            <span className="h-[54px] w-[54px] animate-pulse rounded-[15px] bg-slate-100" />
+            <span className="my-1 h-8 w-8 animate-pulse rounded-lg bg-slate-100" />
             <span className="h-3 w-14 animate-pulse rounded bg-slate-100" />
           </div>
         ))}
@@ -112,8 +120,8 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   )
 }
 
-/** One tile (board H2b, Dec 12): the category's line icon on its tint,
- *  in a 54px square, and its name under it, centred. */
+/** One tile (board H2b, Dec 12): the category's line icon, in its colour
+ *  with no square behind it (Dec 13), and its name under it, centred. */
 export function CategoryTile({ card, color }: { card: CardDef; color: string }) {
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
@@ -122,10 +130,10 @@ export function CategoryTile({ card, color }: { card: CardDef; color: string }) 
       <span
         aria-hidden="true"
         data-testid="tile-icon"
-        className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-[15px]"
-        style={{ backgroundColor: categoryTint(color), color: categoryInk(color) }}
+        className="flex h-10 w-10 shrink-0 items-center justify-center"
+        style={{ color: categoryInk(color) }}
       >
-        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-6 w-6" />
+        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-8 w-8" />
       </span>
       <span data-testid="tile-name" className="w-full break-words text-[0.78125rem] font-semibold leading-tight text-ink [hyphens:auto]">
         {card.title}
