@@ -505,7 +505,13 @@ old number can still be looked up. When an item is done, move it to
   asked to try lines (Dec 14): drawn E3, a hairline above and below the
   numbers, and E4, the same with Right now's row lines taken out.
   Claude's pick: E4 (in E3 the top line reads as a fourth Right now
-  row). Waiting on the user; not built until they OK one. Note the home
+  row). Then (Dec 14) the user: "all buttons should be clickable to
+  somewhere", no green dot, a middle dot between them, numbers centred
+  over their words; and yes to a new page so places opens something.
+  Drawn F: centred, all three blue, inside E4's lines; F1 middle dots,
+  F2 thin upright lines; and All places, every place A to Z with its
+  category and street and a search by name. Waiting on the user's pick
+  of F1 or F2; none of F is built until they OK it. Note the home
   once had "155 places · …" under "Kept up by the community" (Oct 17),
   replaced Dec 13.
 - **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The
