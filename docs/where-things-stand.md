@@ -522,6 +522,10 @@ old number can still be looked up. When an item is done, move it to
   Ask in a WhatsApp group and Add as pills), not in a card.
   Typing clears the category tiles, as WhatsApp does.
   S5: no answer card when typing; the rows are the answer.
+  S6: other searches show the rows of the page they'd open today:
+  minyan time rows for "mincha tonight", eruv rows with status, a
+  Hospitals row for "patient support". Reverses Oct 13's "nothing is
+  answered on home" (home showed only lines to pages); the user's call.
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this
