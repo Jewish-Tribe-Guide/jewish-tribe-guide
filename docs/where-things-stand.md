@@ -511,7 +511,9 @@ old number can still be looked up. When an item is done, move it to
   Drawn F: centred, all three blue, inside E4's lines; F1 middle dots,
   F2 thin upright lines; and All places, every place A to Z with its
   category and street and a search by name. Waiting on the user's pick
-  of F1 or F2; none of F is built until they OK it. Note the home
+  of F1 or F2; none of F is built until they OK it. The user didn't
+  like F2's lines and wondered about bigger dots or none: drawn F3 (6px
+  round dots) and F4 (nothing between). Waiting on their pick. Note the home
   once had "155 places · …" under "Kept up by the community" (Oct 17),
   replaced Dec 13.
 - **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The
