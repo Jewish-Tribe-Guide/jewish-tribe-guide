@@ -37,7 +37,7 @@ import { useIsMobile } from '@/lib/useIsMobile'
 import { useNavTransitionProps } from '@/lib/navTransitions'
 import { consumeHomeReveal } from '@/lib/homeRevealSignal'
 import { useLocation } from '@/lib/locationContext'
-import { useActiveCommunity, useCommunityPlace, useCommunitySlug, useContributions } from '@/lib/communityContext'
+import { useCommunityPlace, useCommunitySlug, useContributions } from '@/lib/communityContext'
 import { openSiteAdd } from '@/lib/addHere'
 import { countEvent } from '@/lib/countEvent'
 import type { NavigateFn } from '@/types'
@@ -349,11 +349,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     </>
   )
 
-  // The guide's name, large, at the top of the phone's home, with who
-  // started it and how it stays current (board home-current-dec13, Dec 13;
-  // until then a greeting, board H2b).
-  const { community: activeCommunity } = useActiveCommunity()
-
   // Tapping the tab bar's Home button, or the header logo, while already on
   // home doesn't remount this component — see goHome's own note — so it fires
   // this event instead to get the same "back to a clean home" result by hand:
@@ -462,7 +457,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           onSearchDismissedChange={setSearchDismissed}
           searchPrompts={prompts}
           onPickPrompt={pickPrompt}
-          greeting={<HomeTitle name={settings.name} region={activeCommunity.region} communitySlug={communitySlug} listings={listings} categories={categories} />}
+          greeting={<HomeTitle name={settings.name} communitySlug={communitySlug} listings={listings} categories={categories} />}
         />
         {/* What the lines under the box found, for a screen reader. */}
         <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />

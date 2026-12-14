@@ -56,13 +56,14 @@ export function StaysRightPoints({ last, wanted = true }: { last: LastChecks; wa
             </Point>
           )
         )}
-        <Point icon="people" title={sentence ? 'People fill in the rest' : `People in ${community.region} keep it up`}>
-          {sentence ? 'New places, kosher items at grocery stores, and Shabbos-friendly hotels.' : 'Everything here is added and fixed by people in the community.'} A person reviews every change before it shows.
-        </Point>
+        {/* Before "People fill in the rest" (the user, Dec 14). */}
         {/* Each listing dates what was checked, box by box (boxDates.ts);
             one nobody has checked yet says so, which is its "when". */}
         <Point icon="clock" title="Every listing says when it was last checked">
           Something wrong? Open the place and tap <strong className="font-bold text-ink">{EDIT_LISTING_LABEL}</strong>.
+        </Point>
+        <Point icon="people" title={sentence ? 'People fill in the rest' : `People in ${community.region} keep it up`}>
+          {sentence ? 'New places, kosher items at grocery stores, and Shabbos-friendly hotels.' : 'Everything here is added and fixed by people in the community.'} A person reviews every change before it shows.
         </Point>
       </ul>
   )

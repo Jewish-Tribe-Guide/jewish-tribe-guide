@@ -26,13 +26,12 @@ export const SHEET_TITLE = 'How we keep it current'
 
 type Props = {
   name: string
-  region: string
   communitySlug: string
   listings: readonly DirectoryResource[] | null
   categories: readonly CategoryConfig[] | null
 }
 
-export default function HomeTitle({ name, region, communitySlug, listings, categories }: Props) {
+export default function HomeTitle({ name, communitySlug, listings, categories }: Props) {
   const [open, setOpen] = useState(false)
   const title = useRef<HTMLParagraphElement>(null)
   const shown = useShownUnderHeader(title)
@@ -74,7 +73,7 @@ export default function HomeTitle({ name, region, communitySlug, listings, categ
           </span>
         </div>
       </div>
-      <KeepItCurrentSheet open={open} onClose={() => setOpen(false)} region={region} communitySlug={communitySlug} listings={listings} categories={categories} />
+      <KeepItCurrentSheet open={open} onClose={() => setOpen(false)} communitySlug={communitySlug} listings={listings} categories={categories} />
     </div>
   )
 }
@@ -123,7 +122,7 @@ function usePrefetchWhenIdle(communitySlug: string) {
   }, [communitySlug])
 }
 
-function KeepItCurrentSheet({ open, onClose, region, communitySlug, listings, categories }: { open: boolean; onClose: () => void; region: string; communitySlug: string; listings: readonly DirectoryResource[] | null; categories: readonly CategoryConfig[] | null }) {
+function KeepItCurrentSheet({ open, onClose, communitySlug, listings, categories }: { open: boolean; onClose: () => void; communitySlug: string; listings: readonly DirectoryResource[] | null; categories: readonly CategoryConfig[] | null }) {
   const last = useMemo(() => lastChecks(listings ?? [], categories ?? []), [listings, categories])
   return (
     <MobileSheet isOpen={open} onClose={onClose} title={SHEET_TITLE}>
@@ -139,13 +138,10 @@ function KeepItCurrentSheet({ open, onClose, region, communitySlug, listings, ca
               </span>
             ))}
           </span>
-          <div className="min-w-0">
-            <p className="text-base font-bold text-ink">{FOUNDERS.map((f) => f.name).join(' and ')}</p>
-            <p className="text-sm text-muted">two friends, with neighbours across {region}</p>
-          </div>
+          <p className="min-w-0 text-base font-bold text-ink">{FOUNDERS.map((f) => f.name).join(' and ')}</p>
         </div>
         <p className="mt-3 mb-4 text-[0.9375rem] leading-[1.45] text-muted">
-          We&rsquo;ve each been the new family in more than one community. So we built the guide we kept wishing for.
+          We&rsquo;ve each been the new person in more than one community. So we built the guide we kept wishing for.
         </p>
         <div className="border-t border-slate-200 pt-4">
           <StaysRightPoints last={last} wanted={open} />

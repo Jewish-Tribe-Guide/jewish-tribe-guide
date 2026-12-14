@@ -57,14 +57,15 @@ describe('how the guide stays right, on About', () => {
     expect(screen.getByTestId('stays-right')).toHaveAttribute('id', 'stays-right')
   })
 
-  // The user, Oct 23, word for word.
-  it('the idea in three lines: everything checked this week, people for the rest, every listing dated', async () => {
+  // The user, Oct 23, word for word; every listing dated before people
+  // for the rest since Dec 14 (the user).
+  it('the idea in three lines: everything checked this week, every listing dated, people for the rest', async () => {
     eruvChecked = [hoursAgo(1), null]
     show({ google: hoursAgo(5), checks: every(5) })
     expect(await rows()).toEqual([
       'We check it every dayMinyan times, mikvah hours, kosher certifications, menus, hospitals and eruv status. Places on Google Maps are checked against Google.',
-      'People fill in the restNew places, kosher items at grocery stores, and Shabbos-friendly hotels. A person reviews every change before it shows.',
       'Every listing says when it was last checkedSomething wrong? Open the place and tap Edit listing.',
+      'People fill in the restNew places, kosher items at grocery stores, and Shabbos-friendly hotels. A person reviews every change before it shows.',
     ])
   })
 
@@ -100,7 +101,7 @@ describe('how the guide stays right, on About', () => {
   it('no source at all: people keep everything, and nothing about Google', async () => {
     show({ google: null, checks: {} })
     const r = await rows()
-    expect(r[0]).toBe('People in Philadelphia keep it upEverything here is added and fixed by people in the community. A person reviews every change before it shows.')
+    expect(r[1]).toBe('People in Philadelphia keep it upEverything here is added and fixed by people in the community. A person reviews every change before it shows.')
     expect(screen.getByTestId('stays-right')).not.toHaveTextContent('Google')
   })
 })
