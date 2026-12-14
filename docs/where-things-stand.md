@@ -509,7 +509,10 @@ old number can still be looked up. When an item is done, move it to
   one-tap shortcuts, then this phone's recent searches. B: only the
   shortcuts, in place of Filters · Map · Sort. "Frequently searched" left
   out (needs logged searches; data too sparse). Moves none of the seven
-  health lines. Not built until the user picks one.
+  health lines. A4 (Dec 14, after the user's Spotify and WhatsApp screenshots): A
+  with Cancel beside the box; while typing, Filters · Map · Sort stay
+  away, a matching recent sits on top, then the places. Not built until
+  the user picks one.
 - **Counts that show the site is alive (BUILT Dec 14, board E of
   `docs/boards/site-alive-dec14.html`).** The user asked for how many
   places, how many validated today and how many changes in 30 days, on the
