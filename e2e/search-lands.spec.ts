@@ -1,5 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { categories, categoryWithDistances, categoryWithListings, defaultCommunity, minyanimCategory, ready, needs, statusPage } from './helpers'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+import { categories, categoryWithDistances, categoryWithListings, defaultCommunity, homeSearchBox, homeSearchShown, minyanimCategory, ready, needs, statusPage } from './helpers'
 import { fixedViewSlug } from '../src/lib/routes'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -15,16 +15,16 @@ type Cat = Awaited<ReturnType<typeof categories>>[number] & { detailFields?: Fie
 async function homeBox(page: Page, community: string) {
   await page.goto(`/${community}`)
   await ready(page)
-  return page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
+  return homeSearchBox(page)
 }
 
-/** Types into the home box and waits for its lines: the page is running,
- *  and has worked out where Enter goes. */
-async function typeAndWait(page: Page, box: ReturnType<Page['getByRole']>, text: string) {
+/** Types into the home box and waits for what it shows: the page is
+ *  running, and has worked out where Enter goes. A computer's lines are
+ *  returned; a phone's search screen has rows instead (boards S4–S7). */
+async function typeAndWait(page: Page, box: Locator, text: string) {
   await box.fill(text)
-  const lines = page.getByTestId('search-lines').filter({ visible: true })
-  await expect(lines).toBeVisible()
-  return lines
+  await expect(homeSearchShown(page)).toBeVisible()
+  return page.getByTestId('search-lines').filter({ visible: true })
 }
 
 async function itemOnAListing(request: APIRequestContext, community: string): Promise<{ category: Cat; item: string } | null> {
@@ -44,7 +44,9 @@ async function itemOnAListing(request: APIRequestContext, community: string): Pr
   return null
 }
 
-test('a place’s name: its line opens its listing', async ({ page, request }) => {
+// The lines under the box are a computer's: a phone's search screen has
+// rows (search-screen.spec.ts).
+test('a place’s name: its line opens its listing', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`, { timeout: 45_000 })).json()
@@ -58,7 +60,9 @@ test('a place’s name: its line opens its listing', async ({ page, request }) =
   await expect(page.getByText(place.name).filter({ visible: true }).first()).toBeVisible()
 })
 
-test('an item: Enter goes where its first line says, the item in that page’s box and ticked in its Filters', async ({ page, request }) => {
+// The lines under the box are a computer's: a phone's search screen has
+// rows (search-screen.spec.ts).
+test('an item: Enter goes where its first line says, the item in that page’s box and ticked in its Filters', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const found = await itemOnAListing(request, community)
   needs(found, 'no listing has an item')
@@ -88,7 +92,9 @@ test('an item: Enter goes where its first line says, the item in that page’s b
 // The user, Oct 13: a search from home to a category page already
 // visited showed the whole list, the box empty. The page is kept alive
 // between visits, and only its first took the address's search.
-test('a second search to a page already visited lands on that search, not the whole list', async ({ page, request }) => {
+// The lines under the box are a computer's: a phone's search screen has
+// rows (search-screen.spec.ts).
+test('a second search to a page already visited lands on that search, not the whole list', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const found = await itemOnAListing(request, community)
   needs(found, 'no listing has an item')
@@ -127,7 +133,8 @@ test('Back to home, then a search to another page: that page has the search', as
   const { category, item } = found!
   // A kind of place no prompt goes to, so the search's page is a new one,
   // and one the home links to (not every page has a card there).
-  await homeBox(page, community)
+  await page.goto(`/${community}`)
+  await ready(page)
   const others = ((await categories(request, community)) as Cat[]).filter((c) => c.kind === 'listing' && c.id !== category.id && !['restaurant', 'synagogue'].includes(c.id))
   const cardOf = (c: Cat) => page.locator(`a[href="/${community}/${c.id}"]`).filter({ visible: true }).first()
   let other: Cat | undefined
@@ -140,10 +147,9 @@ test('Back to home, then a search to another page: that page has the search', as
   await page.goBack()
   await page.waitForURL((url) => url.pathname === `/${community}`)
   // Straight from Back: a "Try asking" tapped (nothing typed first), or
-  // the item typed and Enter at once.
-  // On a phone, Try asking shows only once the box has focus (board Q1).
-  const box = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true }).first()
-  if (!(await page.getByTestId('search-prompts').filter({ visible: true }).count()) && (await box.count())) await box.click()
+  // the item typed and Enter at once. A phone's search screen has no
+  // prompts (board S7): Right now instead.
+  const box = await homeSearchBox(page)
   const prompt = page.getByTestId('search-prompts').filter({ visible: true }).getByRole('button').first()
   if (await prompt.count()) {
     await prompt.click()
@@ -154,9 +160,8 @@ test('Back to home, then a search to another page: that page has the search', as
     expect(new URL(page.url()).searchParams.get('q')).toBe(q)
     return
   }
-  const again = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
-  await again.fill(item)
-  await again.press('Enter')
+  await box.fill(item)
+  await box.press('Enter')
   await page.waitForURL((url) => url.pathname !== `/${community}`)
   needs(page.url().includes(`/${category.id}?`), `"${item}" goes elsewhere first`)
   await expect(page.getByRole('searchbox').filter({ visible: true }).first()).toHaveValue(item)
@@ -213,14 +218,16 @@ test('the eruv: its page', async ({ page, request }) => {
 test('nothing anywhere: Enter stays on home and says so, with where to ask', async ({ page }) => {
   const community = await defaultCommunity(page)
   const box = await homeBox(page, community)
+  // A phone's search screen says it in place of its rows (search-nothing).
+  const nothing = page.getByTestId('ask-the-group').or(page.getByTestId('search-screen').getByTestId('search-nothing')).filter({ visible: true }).first()
   await box.fill('xqzvplk wobblefrump')
   // Nothing to wait on but the page running: Enter is pressed until it
   // takes (before hydration the box has no handler).
   await expect(async () => {
     await box.press('Enter')
-    await expect(page.getByTestId('ask-the-group').filter({ visible: true })).toBeVisible({ timeout: 1_000 })
+    await expect(nothing).toBeVisible({ timeout: 1_000 })
   }).toPass({ timeout: 15_000 })
-  await expect(page.getByTestId('ask-the-group').filter({ visible: true })).toContainText('Nothing in the guide for “xqzvplk wobblefrump”.')
+  await expect(nothing).toContainText('Nothing in the guide for “xqzvplk wobblefrump”.')
   expect(new URL(page.url()).pathname).toBe(`/${community}`)
 })
 

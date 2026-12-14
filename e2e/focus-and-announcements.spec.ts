@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryAddButton, categoryWithListings, defaultCommunity, ready } from './helpers'
+import { categoryAddButton, categoryWithListings, defaultCommunity, homeSearchBox, ready } from './helpers'
 
 // ── A keyboard and a screen reader can use the dialogs and the search (Nov 20) ──
 // The health sweep found that no dialog or sheet moved the focus: Add opened
@@ -49,11 +49,15 @@ test('a search on the home tells a screen reader what it found', async ({ page, 
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}`)
   await ready(page)
+  // A phone's search screen says it inside itself: a modal dialog hides
+  // the page under it from a screen reader.
+  const box = await homeSearchBox(page)
   const said = page.getByTestId('search-announcer')
+  await expect(said).toHaveCount(1)
+  if (await page.getByTestId('search-screen').isVisible()) await expect(page.getByTestId('search-screen').getByTestId('search-announcer')).toHaveCount(1)
   await expect(said).toHaveAttribute('role', 'status')
   await expect(said).toHaveText('')
 
-  const box = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
   await box.fill(category.pluralLabel)
   await expect(said).toHaveText(/^\d+ results?$/)
   await box.fill(NOTHING)

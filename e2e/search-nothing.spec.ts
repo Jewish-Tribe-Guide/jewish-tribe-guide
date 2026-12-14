@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categoryWithListings, defaultCommunity, ready } from './helpers'
+import { categoryWithListings, defaultCommunity, ready, homeSearchBox, homeSearchShown } from './helpers'
 
 // A search that finds nothing says so, with where to ask, as a category
 // page's does, as it's typed: not only on Enter, which most people never
@@ -13,10 +13,10 @@ test('the home says it found nothing as it is typed', async ({ page, request }) 
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}`)
   await ready(page)
-  const box = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
+  const box = await homeSearchBox(page)
   // Once the page is running: a kind of place's name shows its line.
   await box.fill(category.pluralLabel)
-  await expect(page.getByTestId('search-lines').filter({ visible: true })).toBeVisible()
+  await expect(homeSearchShown(page)).toBeVisible()
   await expect(page.getByTestId('search-nothing')).toHaveCount(0)
 
   await box.fill(NOTHING)

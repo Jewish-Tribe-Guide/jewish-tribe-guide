@@ -46,6 +46,9 @@ type Props = {
   /** The phone's top: the guide's name, large, and how it stays current
    *  (HomeTitle, board home-current-dec13). */
   greeting?: ReactNode
+  /** On a phone, the search takes the screen (SearchScreen, boards S4–S7):
+   *  a tap on the box opens it, and nothing opens under the box. */
+  onPhoneOpen?: () => void
 }
 
 // The home screen's heading, mission, and the filter box + "View Map" button
@@ -96,6 +99,7 @@ export default function HeroHeading({
   searchPrompts = [],
   onPickPrompt,
   greeting = null,
+  onPhoneOpen,
 }: Props) {
   const { desktopHeroHeadline: headline, desktopHeroImage: heroImage } = settings
 
@@ -154,7 +158,7 @@ export default function HeroHeading({
   const prompts = interactive && !trimmedQuery ? searchPrompts : []
   const pickPrompt = (p: string) => onPickPrompt?.(p)
   // On a phone, right under the box, in the page's flow.
-  const phonePanel = dropdownOpen ? <div className="mt-2 text-left">{searchPanel}</div> : null
+  const phonePanel = dropdownOpen && !onPhoneOpen ? <div className="mt-2 text-left">{searchPanel}</div> : null
   const reopen = () => setDismissed(false)
   // Board Q1 (Nov 14): on a phone, Try asking shows only while the box is
   // being used, so at rest Right now sits straight under the search. The
@@ -185,7 +189,7 @@ export default function HeroHeading({
         {greeting}
         {ui.search.landing && (
           <div ref={phoneShellRef} className={greeting ? 'mt-3' : undefined} {...phoneFocus}>
-            <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={reopen} look="box" />
+            <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={onPhoneOpen ?? reopen} look="box" />
             {phonePanel}
             <SearchPrompts prompts={phonePrompts} onPick={pickPrompt} className="mt-2.5" oneLine />
           </div>

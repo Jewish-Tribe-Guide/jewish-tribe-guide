@@ -409,6 +409,28 @@ export async function ready(page: Page): Promise<void> {
   })
 }
 
+/** The home's search box, to type in. On a phone, tapping it opens the
+ *  search screen (boards S4–S7, Dec 14), whose own box is the one typed in;
+ *  on a computer it is the hero's box. */
+export async function homeSearchBox(page: Page): Promise<Locator> {
+  const phone = page.getByTestId('phone-hero')
+  if (!(await phone.isVisible())) return page.getByTestId('desktop-hero').getByRole('textbox', { name: 'Search resources' })
+  await phone.getByRole('textbox', { name: 'Search resources' }).click()
+  const screen = page.getByTestId('search-screen')
+  await expect(screen).toBeVisible()
+  return screen.getByRole('textbox', { name: 'Search resources' })
+}
+
+/** What the home search shows once it has read what's typed: the lines
+ *  under a computer's box, or the phone screen's rows, its lines, or that
+ *  it found nothing. */
+export function homeSearchShown(page: Page): Locator {
+  // The body's own children: Right now's rows, before typing, are in a
+  // section of their own.
+  const typed = page.locator(['search-screen-rows', 'search-screen-minyanim', 'search-screen-minyanim-none', 'search-nothing'].map((id) => `[data-testid="search-screen-body"] > [data-testid="${id}"]`).join(', '))
+  return page.getByTestId('search-lines').or(typed).filter({ visible: true }).first()
+}
+
 /** Waits for every animation on the page that ends to have ended. A
  *  screen arrives moving (fadeIn: rising 6px over 180ms), so a position
  *  read straight after `ready` can be mid-rise (Nov 20, the search read up

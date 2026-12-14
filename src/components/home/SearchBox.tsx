@@ -22,6 +22,7 @@ export default function SearchBox({
   look = 'pill',
   label = 'Search resources',
   onPhoto = false,
+  onBand = false,
   autoFocus = false,
 }: {
   query: string
@@ -51,6 +52,9 @@ export default function SearchBox({
   /** With look 'box': on a computer it sits on a page's photo, white and
    *  round, as a category page's search does (CategoryAsk's onPhoto). */
   onPhoto?: boolean
+  /** With look 'box': in the phone's search screen's grey band, it stays
+   *  grey while typed in, as boards S4–S7 draw it (no white, no ring). */
+  onBand?: boolean
   /** Takes the focus as it appears: You's "Add to You" sheet, opened to
    *  type in (Dec 11). */
   autoFocus?: boolean
@@ -60,7 +64,7 @@ export default function SearchBox({
     <div
       className={
         box
-          ? `flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-400 ${
+          ? `flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 ${onBand ? '' : 'focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-400'} ${
               onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
             }`
           : `flex items-center rounded-full border border-slate-200 bg-white shadow-[0_6px_20px_rgb(0,0,0,0.06)] transition-shadow focus-within:shadow-[0_6px_24px_rgb(0,0,0,0.12)] ${className}`

@@ -47,9 +47,13 @@ import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useCommunityTimezone } from '@/lib/communityContext'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
+import { screenCount, typedRows } from '@/lib/searchScreen'
 
 // Only after a search finds nothing; it carries the anti-spam check, which
 // the home shouldn't load for everyone (see GenericListingCard).
+const SearchScreen = dynamic(() => import('@/components/home/SearchScreen'), { loading: () => null })
+const SearchNothing = dynamic(() => import('@/components/home/SearchNothing'), { loading: () => null })
 const AskTheGroup = dynamic(() => import('@/components/home/AskTheGroup'), { loading: () => null })
 
 export type LandingProps = {
@@ -327,6 +331,19 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     countEvent(communitySlug, 'listing_view', item.id)
     onNavigate('patient', 'find', { findView: item.category, findItemId: item.id })
   }
+  // On a phone, search takes the screen (boards S4–S7), in the address
+  // (?sheet=search), so Back closes it. Closed, the box is empty again.
+  const { open: searchOpen, setOpen: setSearchOpen } = useSheetInAddress('search')
+  const wasOpen = useRef(searchOpen)
+  useEffect(() => {
+    if (wasOpen.current && !searchOpen) setQuery('')
+    wasOpen.current = searchOpen
+  }, [searchOpen])
+  const screenRows =
+    searchOpen && q && listings && asked && !foundNothing
+      ? typedRows(lines, miss ? miss.result : asked.result, { listings, categories: categories ?? [], schedule, text: miss ? miss.kept : q, from: coords ?? center })
+      : null
+  const screenNothing = searchOpen && askGroup ? <SearchNothing query={q} sharePath={askGroup.sharePath} onAdd={askGroup.onAdd} /> : null
   const mobileResultsNode = (
     <>
       {!searching && (
@@ -460,9 +477,39 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           searchPrompts={prompts}
           onPickPrompt={pickPrompt}
           greeting={<HomeTitle name={settings.name} communitySlug={communitySlug} listings={listings} categories={categories} />}
+          onPhoneOpen={() => {
+            // Closing gives the focus back to the home box (useDialogFocus),
+            // which would open the screen again: this render still has it
+            // open, so that focus is the screen closing, not a tap.
+            if (!wasOpen.current) setSearchOpen(true)
+          }}
         />
+        {searchOpen && (
+          <SearchScreen
+            query={query}
+            onQueryChange={changeQuery}
+            onSubmit={submit}
+            onClose={() => setSearchOpen(false)}
+            placeholder={settings.searchPlaceholder}
+            listings={listings}
+            categories={orderedCategories}
+            schedule={schedule}
+            zmanim={zmanim.data}
+            zmanimLoading={zmanim.status === 'loading'}
+            timezone={timezone}
+            coords={coords}
+            center={center}
+            choice={settings.rightNowCategories}
+            beforeCandleItems={settings.beforeCandleItems}
+            onOpenListing={openListing}
+            rows={screenRows ?? (q && listings && asked ? { kind: 'lines' } : null)}
+            lines={linesNode}
+            nothing={screenNothing}
+            announcer={<SearchAnnouncer query={q} count={searching && asked ? (screenRows ? screenCount(screenRows, lines.length) : lines.length) : null} />}
+          />
+        )}
         {/* What the lines under the box found, for a screen reader. */}
-        <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />
+        {!searchOpen && <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />}
 
         {/* ── Seasonal campaign banner ─────────────────────────────────────────
                 Renders nothing outside its own admin-set date range (see the

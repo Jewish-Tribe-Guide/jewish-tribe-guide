@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryWithHoursField, defaultCommunity, ready } from './helpers'
+import { categoryWithHoursField, defaultCommunity, ready, homeSearchBox, homeSearchShown } from './helpers'
 
 // The AI isn't part of the search (the user, Oct 27: "trader joes" on
 // Synagogues found nothing, then the reading showed every shul; "feels weird
@@ -100,11 +100,11 @@ test('the home: Enter reads it in the background and says it found nothing', asy
 
   await page.goto(`/${community}`)
   await ready(page)
-  const box = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
+  const box = await homeSearchBox(page)
   // Enter only once the page is running (no clock until hydration): a
   // kind of place's name shows its line once it is.
   await box.fill(category.pluralLabel)
-  await expect(page.getByTestId('search-lines').filter({ visible: true })).toBeVisible()
+  await expect(homeSearchShown(page)).toBeVisible()
   await typeThenEnter(page, box, asked)
 
   await expect(page.getByTestId('search-nothing').filter({ visible: true })).toBeVisible()
@@ -155,10 +155,10 @@ test('typed and left, without Enter: read once the typing stops, on every page',
 
   await page.goto(`/${community}`)
   await ready(page)
-  const home = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
+  const home = await homeSearchBox(page)
   // Words that find something are never read, however long they're left.
   await home.fill(category.pluralLabel)
-  await expect(page.getByTestId('search-lines').filter({ visible: true })).toBeVisible()
+  await expect(homeSearchShown(page)).toBeVisible()
   await stopClock(page)
   await after(page, PAUSE_MS + 1000)
   expect(asked).toEqual([])

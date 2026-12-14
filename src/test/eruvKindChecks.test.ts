@@ -33,6 +33,7 @@ const ALLOWED: Record<string, [number, string]> = {
   'src/components/admin/todoWaiting.ts': [2, 'a look-again item’s own kind, not a page'],
   'src/lib/lookAgain.ts': [1, 'a look-again item’s own kind, not a page'],
   'src/lib/lookAgainRun.ts': [1, 'a look-again item’s own kind, not a page'],
+  'src/lib/searchScreen.ts': [1, 'a search line’s own kind (an eruv’s status asked), as searchLines makes it, not a page'],
 }
 
 function sourceFiles(dir: string): string[] {

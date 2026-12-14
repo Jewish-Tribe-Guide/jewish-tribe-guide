@@ -343,7 +343,9 @@ describe('Landing', () => {
     mockRouter.push.mockClear()
     renderLanding(undefined, { content: { categories: [makeCategory()] } }, [])
 
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'xyznotreal{Enter}')
+    // The computer's box: a phone's opens the search screen, an address of
+    // its own (search-screen.spec.ts).
+    await user.type(within(screen.getByTestId('desktop-hero')).getByLabelText('Search resources'), 'xyznotreal{Enter}')
 
     expect(await screen.findAllByText('Nothing in the guide for “xyznotreal”.')).not.toHaveLength(0)
     expect(screen.getAllByRole('button', { name: 'Ask in a WhatsApp group' }).length).toBeGreaterThan(0)
@@ -486,7 +488,8 @@ describe('Landing', () => {
         makeListing({ id: 'm', category: 'restaurant', name: 'Grill', t: 'Meat' }),
         makeListing({ id: 'd', category: 'restaurant', name: 'Cafe', t: 'Dairy' }),
       ])
-      await user.type(screen.getAllByLabelText('Search resources')[0]!, 'somewhere fleishig')
+      // The computer's box: a phone's opens the search screen (search-screen.spec.ts).
+      await user.type(within(screen.getByTestId('desktop-hero')).getByLabelText('Search resources'), 'somewhere fleishig')
       await new Promise((r) => setTimeout(r, 1200))
       expect(askReader).not.toHaveBeenCalled()
       expect(learnFrom).not.toHaveBeenCalled()
@@ -1128,8 +1131,8 @@ describe('Landing — a shared question', () => {
     window.history.replaceState(null, '', '/test-community/ask/dentist')
     const user = userEvent.setup()
     renderLanding({ initialQuery: 'dentist' }, { content: { categories: [grocery] } }, [store])
-    await user.clear(screen.getAllByLabelText('Search resources')[0]!)
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'wine')
+    await user.clear(within(screen.getByTestId('desktop-hero')).getByLabelText('Search resources'))
+    await user.type(within(screen.getByTestId('desktop-hero')).getByLabelText('Search resources'), 'wine')
     expect(window.location.pathname).toBe('/test-community')
   })
 })

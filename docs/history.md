@@ -4,6 +4,52 @@ Finished work, moved out of `docs/where-things-stand.md` on Nov 21, 2026,
 in the order it was there (newest first, mostly). What's still open is in
 that file.
 
+## The phone's home search takes the screen (built Dec 14, boards S4–S7)
+
+Tapping home's search box on a phone opens a screen of its own
+(`?sheet=search`, so Back closes it; `SearchScreen.tsx`, rows from
+`src/lib/searchScreen.ts`). A grey band with a back chevron and the box.
+Before typing: the category tiles (kept from S4; S7 had dropped them by
+accident), Right now's heading and its rows in Right now's order, three
+each. Typed: the rows of the page the search would land on, drawn as that
+page draws them, with no answer card and no "Dairy" match chips (the Food
+page shows none). An eruv in general lists every eruv, as the Eruv page
+does. A minyan search with none left says "No more Mincha today.", as
+Minyanim by time does. Nothing found: grey words, Ask in a WhatsApp group
+and Add as pills (`SearchNothing.tsx`). Closing it empties the box and
+gives focus back to the home box without reopening the screen; the screen
+reader's count is read inside the screen. Desktop is unchanged. Tests:
+`e2e/search-screen.spec.ts`; the older search specs open the screen on a
+phone through `homeSearchBox()` in `e2e/helpers.ts`. Not decided: three
+rows each before typing.
+
+How it was drawn (Dec 14):
+The user (Dec 14): home staying under the box "feels weird", "not part of
+the search"; most apps switch into a search screen. S: tapping the box
+hides home and puts Cancel beside it; a sliding row of categories
+across; open-near-you rows down (the category page's own rows); typing
+shows the answer line and matching rows. No recent searches, so it
+replaces H. Also fixed while drawing: a day's row hours said "11:59
+PM" for till midnight; now "midnight" (`listingRow.ts`).
+S2 (same day): Back on the left in place of Cancel, at the user's ask.
+The user also wondered about one list of everything near you instead
+of the per-category groups. S3 (same day, the user: "just follow what
+we have"): only pieces the site already has (home's tiles, Right now
+heading and answer card, a category page's Back and rows), one list.
+S and S2's answer line ("15 Dairy places open on Sunday") was invented.
+S4: a plain chevron on a shaded top band, as WhatsApp has it, and
+"nothing found" on the screen itself (today's words, grey, centred;
+Ask in a WhatsApp group and Add as pills), not in a card.
+Typing clears the category tiles, as WhatsApp does.
+S5: no answer card when typing; the rows are the answer.
+S6: other searches show the rows of the page they'd open today:
+minyan time rows for "mincha tonight", eruv rows with status, a
+Hospitals row for "patient support". Reverses Oct 13's "nothing is
+answered on home" (home showed only lines to pages); the user's call.
+S7: before typing, Right now's rows in Right now's order (the admin's
+picks; Food, Grocery, Mincha on dev), each kind using its page's own
+row, so a change to the minyan row reaches search too.
+
 ## The shul weeks after Nov 29 come from the new watch (item 52, checked Dec 3)
 
 Read on live, writing nothing. Of the 22 weeks from Nov 29 on, across 9 shuls,
