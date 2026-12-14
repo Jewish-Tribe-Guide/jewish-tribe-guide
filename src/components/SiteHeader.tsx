@@ -197,15 +197,18 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             // setting itself is gone too.
             // The site's name on a phone is 20 bold (SITE_NAME_STEPS, Dec 11);
             // a tab's name keeps its size.
-            const titleOf = (text: string, tab = false) => (
+            const titleOf = (text: string, tab = false, tucks = !tab) => (
               <FitTitle
                 text={text}
                 testId={tab ? 'header-tab-title' : undefined}
                 steps={tab ? undefined : SITE_NAME_STEPS}
                 guess={tab ? undefined : siteNameSize}
-                className={`min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink`}
+                className={`min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink${tucks ? ' site-name-tucks' : ''}`}
               />
             )
+            // The phone home's large name hides this one while it shows
+            // (HomeTitle, `site-name-tucks` in globals.css). Not as the
+            // community switcher, which has to stay findable.
             const title = titleOf(settings.name)
   
             // A real <Link>, not a <button onClick> — is what makes cmd/ctrl/
@@ -271,7 +274,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
                   activeSlug={community?.slug ?? null}
                   onSelect={setCommunity}
                 >
-                  {title}
+                  {titleOf(settings.name, false, false)}
                 </CommunitySwitcher>
               </div>
             )

@@ -2,29 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { Eruv } from './eruv'
-import { eruvSummary, openNowRows, rightNowChosen, rightNowPicks, greeting, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
+import { eruvSummary, openNowRows, rightNowChosen, rightNowPicks, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
 import { placeTime } from '@/test/placeTime'
 
 const NY = 'America/New_York'
 const DAY = 24 * 60 * 60 * 1000
-
-describe('the greeting at the top', () => {
-  // Philadelphia in December is UTC-5.
-  const at = (iso: string) => Date.parse(iso)
-  it('morning, afternoon, evening and night, by the community’s clock', () => {
-    expect(greeting(at('2026-12-13T14:00:00Z'), NY)).toEqual({ hello: 'Good morning', when: 'Sunday morning' })
-    expect(greeting(at('2026-12-13T18:30:00Z'), NY)).toEqual({ hello: 'Good afternoon', when: 'Sunday afternoon' })
-    expect(greeting(at('2026-12-13T23:00:00Z'), NY)).toEqual({ hello: 'Good evening', when: 'Sunday evening' })
-    expect(greeting(at('2026-12-14T03:00:00Z'), NY)).toEqual({ hello: 'Good evening', when: 'Sunday night' })
-  })
-  it('after midnight it is still the night before, until 5am', () => {
-    expect(greeting(at('2026-12-14T06:30:00Z'), NY)).toEqual({ hello: 'Good evening', when: 'Sunday night' })
-    expect(greeting(at('2026-12-14T10:00:00Z'), NY)).toEqual({ hello: 'Good morning', when: 'Monday morning' })
-  })
-  it('nothing before there’s a clock', () => {
-    expect(greeting(null, NY)).toBeNull()
-  })
-})
 
 describe('right now, on a weekday: what’s open', () => {
   const hours: CategoryField = { key: 'hours', label: 'Hours', type: 'hours' }

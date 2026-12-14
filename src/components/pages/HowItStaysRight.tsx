@@ -25,16 +25,27 @@ export const STAYS_RIGHT_HEADING = 'How the guide stays right'
  * judged by the visitor's clock.
  */
 export default function HowItStaysRight({ last }: { last: LastChecks }) {
+  return (
+    <section id={STAYS_RIGHT_ID} aria-labelledby={`${STAYS_RIGHT_ID}-h`} data-testid="stays-right" className={`${BOX} px-4 py-[18px] desktop:scroll-mt-24 desktop:px-9 desktop:py-[30px]`}>
+      <h2 id={`${STAYS_RIGHT_ID}-h`} className="mb-4 text-[1.1875rem] font-bold text-slate-900">{STAYS_RIGHT_HEADING}</h2>
+      <StaysRightPoints last={last} />
+    </section>
+  )
+}
+
+/** The three points, About's and the home's sheet's alike (Dec 13, board
+ *  home-current-dec13), so the two never say different things. `wanted`:
+ *  false holds off asking for the eruv statuses and the checks that ran
+ *  (a sheet not open yet). */
+export function StaysRightPoints({ last, wanted = true }: { last: LastChecks; wanted?: boolean }) {
   const communitySlug = useCommunitySlug()
   const { community } = useActiveCommunity()
-  const eruv = useEruvStatuses(communitySlug, true)
-  const ran = useChecksRun(communitySlug, true)
+  const eruv = useEruvStatuses(communitySlug, wanted)
+  const ran = useChecksRun(communitySlug, wanted)
   const now = useNow()
   const sentence = !eruv || !ran || now === null ? undefined : sourcesSentence(sourcesRead(last, eruv.available ? eruv.eruvim.map((e) => e.statusCheckedAt) : [], now, ran))
 
   return (
-    <section id={STAYS_RIGHT_ID} aria-labelledby={`${STAYS_RIGHT_ID}-h`} data-testid="stays-right" className={`${BOX} px-4 py-[18px] desktop:scroll-mt-24 desktop:px-9 desktop:py-[30px]`}>
-      <h2 id={`${STAYS_RIGHT_ID}-h`} className="mb-4 text-[1.1875rem] font-bold text-slate-900">{STAYS_RIGHT_HEADING}</h2>
       <ul className="flex flex-col gap-3.5 text-[0.96875rem] leading-[1.5] text-slate-700 desktop:gap-4 desktop:text-[1rem]">
         {sentence === undefined ? (
           <li aria-hidden="true" data-testid="stays-right-loading" className="h-12 animate-pulse rounded-xl bg-slate-100" />
@@ -54,7 +65,6 @@ export default function HowItStaysRight({ last }: { last: LastChecks }) {
           Something wrong? Open the place and tap <strong className="font-bold text-ink">{EDIT_LISTING_LABEL}</strong>.
         </Point>
       </ul>
-    </section>
   )
 }
 

@@ -833,3 +833,20 @@ body {
     color: var(--circle-pale);
   }
 }
+
+/* The header's name on a phone home, while the home's large name is on
+   screen under it (HomeTitle, board home-current-dec13, Dec 13): hidden,
+   then slid in once the large one goes under the header, as iOS's large
+   titles do. A computer keeps its name. */
+.site-name-tucks {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+@media (max-width: 639px), (max-height: 639px) {
+  :root:has([data-home-title-shown]) .site-name-tucks {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-name-tucks { transition: none; }
+}

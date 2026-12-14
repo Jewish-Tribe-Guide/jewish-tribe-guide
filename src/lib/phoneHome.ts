@@ -7,7 +7,7 @@ import { KOSHER_SECTION } from '@/lib/boxDates'
 import type { CheckRan } from '@/lib/checksRun'
 
 // ── The phone home (the user, Oct 17) ───────────────────────────────────────
-// No headline and no mission: a greeting, the
+// No headline and no mission: the guide's name, large, the
 // search, then "Right now" (what's open, or Shabbos), then the categories as
 // tiles. What those say is worked out here, so it can be tested with a fixed
 // clock.
@@ -259,26 +259,6 @@ function openParts(category: CategoryConfig, open: readonly DirectoryResource[])
     .filter(([, n]) => n > 0)
     .slice(0, 3)
     .map(([label, n]) => `${n} ${label.toLowerCase()}`)
-}
-
-// ── The greeting at the top (board H2b, Dec 12) ─────────────────────────────
-
-export type Greeting = {
-  /** "Good evening". Plain, not a Jewish greeting (the user, Dec 12: "maybe
-   *  just a hello or something regular"). */
-  hello: string
-  /** "Saturday night", for "Saturday night in Philadelphia". Before 5am it
-   *  is still the night before. */
-  when: string
-}
-
-export function greeting(now: number | null, timezone: string): Greeting | null {
-  if (now === null) return null
-  const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: timezone }).format(new Date(now))) % 24
-  const day = new Date(hour < 5 ? now - 6 * 60 * 60 * 1000 : now).toLocaleDateString('en-US', { weekday: 'long', timeZone: timezone })
-  if (hour >= 5 && hour < 12) return { hello: 'Good morning', when: `${day} morning` }
-  if (hour >= 12 && hour < 17) return { hello: 'Good afternoon', when: `${day} afternoon` }
-  return { hello: 'Good evening', when: `${day} ${hour >= 17 && hour < 21 ? 'evening' : 'night'}` }
 }
 
 // ── The eruvim, on the Friday card ──────────────────────────────────────────

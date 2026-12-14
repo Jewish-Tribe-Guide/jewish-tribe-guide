@@ -126,10 +126,10 @@ function renderLanding(
 
 describe('Landing', () => {
   // The phone home (the user, Oct 17): no headline and no mission at the
-  // top, but a plain greeting (board H2b, Dec 12; who keeps the guide
-  // right until then, now on About). The title stays as the page's
-  // heading, for screen readers and search engines.
-  it('mobile: leads with the greeting, not the headline and mission', () => {
+  // top, but the guide's name, large, and who started it (board
+  // home-current-dec13, Dec 13; a greeting before). The headline stays as
+  // the page's heading, for screen readers and search engines.
+  it('mobile: leads with the guide\'s name and who started it, not the headline and mission', () => {
     const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
     renderLanding(
       undefined,
@@ -137,8 +137,11 @@ describe('Landing', () => {
       [makeListing({ id: 'g1', category: 'grocery' }), makeListing({ id: 'g2', category: 'grocery' })],
     )
     const hero = screen.getByTestId('phone-hero')
-    // The clock isn't there yet in a test, so the greeting holds its room.
-    expect(within(hero).getByTestId('home-greeting')).toBeInTheDocument()
+    const top = within(hero).getByTestId('home-title')
+    expect(top).toHaveTextContent(SITE_SETTINGS_DEFAULTS.name)
+    expect(top).toHaveTextContent('Started by two friends')
+    expect(within(top).getByRole('button', { name: 'how we keep it current' })).toBeInTheDocument()
+    expect(within(hero).queryByText(/Good (morning|afternoon|evening)/)).not.toBeInTheDocument()
     expect(within(hero).queryByText(/Kept up by the community/)).not.toBeInTheDocument()
     // The page's heading is the big line, as on a computer (heroTitle is no
     // longer edited in the admin, Nov 4); hidden, for screen readers.

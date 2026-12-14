@@ -64,6 +64,18 @@ describe('SiteHeader — a single community', () => {
     await user.click(screen.getByText('Test Directory'))
     expect(onGoHome).toHaveBeenCalledTimes(1)
   })
+
+  // The phone home's large name hides this one while it shows (HomeTitle,
+  // Dec 13); globals.css keys that off the class.
+  it('marks the site name as the one the home\'s large name tucks away', () => {
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>,
+      { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Test Directory' } } },
+    )
+    expect(screen.getByText('Test Directory')).toHaveClass('site-name-tucks')
+  })
 })
 
 describe('SiteHeader — several communities', () => {
@@ -83,6 +95,19 @@ describe('SiteHeader — several communities', () => {
     await user.click(switcher)
 
     expect(screen.getByRole('button', { name: /Baltimore/ })).toBeInTheDocument()
+  })
+
+  // The switcher is how you get to another community: it stays, large
+  // name or not (Dec 13).
+  it('never tucks the switcher away', () => {
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>,
+      { community: philly, communities: [philly, baltimore] },
+    )
+    const switcher = screen.getByRole('button', { name: /switch community/i })
+    expect(switcher.querySelector('.site-name-tucks')).toBeNull()
   })
 
   it('switching community calls router.push with the new community’s path', async () => {

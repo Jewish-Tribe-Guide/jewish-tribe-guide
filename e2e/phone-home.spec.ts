@@ -44,23 +44,79 @@ async function openHome(page: Page, day: keyof typeof DAYS) {
 
 test.describe('on a phone', { tag: '@mobile' }, () => {
 
-  // Board H2b (Dec 12): a plain greeting at the top, by the clock; the
-  // trust band it replaced is a section of About now.
-  test('a plain greeting at the top, by the clock, the search right under it', async ({ page }) => {
+  // Board home-current-dec13 (Dec 13): the guide's name, large, who
+  // started it, and how it stays current; it replaced a greeting.
+  test('the guide’s name, large, who started it, the search right under it', async ({ page }) => {
     await openHome(page, 'tuesday')
-    const greeting = page.getByTestId('home-greeting')
-    await expect(greeting).toContainText('Good afternoon')
-    await expect(greeting).toContainText('Tuesday afternoon')
-    await expect(page.getByText(/Kept up by the community/)).toHaveCount(0)
+    const top = page.getByTestId('home-title')
+    // the same name the header carries
+    const name = (await top.locator('[data-home-title]').textContent())?.trim() ?? ''
+    expect(name).not.toBe('')
+    await expect(page.locator('header')).toContainText(name)
+    await expect(top).toContainText('Started by two friends')
+    await expect(page.getByText(/Good (morning|afternoon|evening)/)).toHaveCount(0)
     // No headline and no mission on show; the search right under it.
-    // (The title is still the page's heading, for screen readers: a 1px box.)
+    // (The headline is still the page's heading, for screen readers: a 1px box.)
     const title = await page.getByTestId('phone-hero').getByRole('heading', { level: 1 }).boundingBox()
     expect(title?.height ?? 0).toBeLessThanOrEqual(1)
     const search = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
     await expect(search).toBeVisible()
-    const g = await greeting.boundingBox()
+    const g = await top.boundingBox()
     const sb = await search.boundingBox()
     expect((sb?.y ?? 0) - ((g?.y ?? 0) + (g?.height ?? 0))).toBeLessThan(30)
+  })
+
+  // The header's own name hides while the large one shows, and comes back
+  // once it has gone under the header (the user, Dec 13: iOS's large title).
+  // Not the community switcher, which the seed has (it shows UES too): it is
+  // how you get to another community. Live Philly has one, so its header
+  // has the plain name; this puts one in the header to see it tuck, as the
+  // site's rule and its observer would.
+  test('the header’s name waits until the large name has scrolled under it; the switcher stays', async ({ page }) => {
+    await openHome(page, 'tuesday')
+    await expect(page.locator('header').getByRole('button', { name: /switch community/ })).toHaveCSS('opacity', '1')
+    await page.locator('header').evaluate((h) => {
+      const s = document.createElement('span')
+      s.className = 'site-name-tucks'
+      s.id = 'probe-name'
+      s.textContent = 'name'
+      h.appendChild(s)
+    })
+    const inBar = page.locator('#probe-name')
+    await expect(inBar).toHaveCSS('opacity', '0')
+    await page.mouse.wheel(0, 200)
+    await expect(inBar).toHaveCSS('opacity', '1')
+    await page.evaluate(() => scrollTo(0, 0))
+    await expect(inBar).toHaveCSS('opacity', '0')
+  })
+
+  // It breaks only between its two parts, and drops the dot when it does
+  // (the user, Dec 13): one line at 390, the second part whole on its own
+  // line when the text is larger.
+  test('the line under the name breaks only between its two parts', async ({ page }) => {
+    await openHome(page, 'tuesday')
+    const row = page.getByTestId('home-title').locator('.flex-wrap')
+    const parts = row.locator(':scope > span')
+    const lines = async () => (await parts.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
+    await expect.poll(async () => (await row.boundingBox())?.height).toBeLessThanOrEqual(24)
+    await page.evaluate(() => { document.documentElement.style.fontSize = '26px' })
+    await expect.poll(async () => (await row.boundingBox())?.height ?? 0).toBeGreaterThan(40)
+    // each part is still one line on its own
+    for (const h of await lines()) expect(h).toBeLessThan(40)
+    // the second part's dot starts the line, so it is clipped out of view
+    const link = await page.getByTestId('how-we-keep-it-current').boundingBox()
+    const box = await row.locator('..').boundingBox()
+    expect((link?.x ?? 0) - (box?.x ?? 0)).toBeLessThan(2)
+  })
+
+  test('How we keep it current names who started it, and how it stays right', async ({ page }) => {
+    await openHome(page, 'tuesday')
+    await page.getByTestId('how-we-keep-it-current').click()
+    const sheet = page.getByRole('dialog', { name: 'How we keep it current' })
+    await expect(sheet).toContainText('Yaakov Hagler and Aviv Maman')
+    // the points About has; the first, the daily check, only once one has run
+    await expect(sheet).toContainText('Every listing says when it was last checked')
+    await expect(sheet.getByRole('link', { name: 'Our story, on About' })).toBeVisible()
   })
 
   test('About says how the guide stays right, in the contents too', async ({ page }) => {
@@ -325,7 +381,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
 // under Explore; the phone's stays hidden.
 test('on a computer, none of the phone’s: the photo band home, Right now its own wide one', { tag: '@desktop' }, async ({ page }) => {
   await openHome(page, 'tuesday')
-  await expect(page.getByTestId('home-greeting')).toBeHidden()
+  await expect(page.getByTestId('home-title')).toBeHidden()
   await expect(page.getByTestId('category-tiles')).toBeHidden()
   await expect(page.locator('[data-testid="right-now"]:not([data-wide])')).toBeHidden()
   await expect(page.locator('[data-testid="right-now"][data-wide]')).toBeVisible()

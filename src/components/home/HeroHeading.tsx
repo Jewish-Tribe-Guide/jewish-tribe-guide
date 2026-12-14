@@ -43,7 +43,8 @@ type Props = {
    *  Enter. */
   searchPrompts?: string[]
   onPickPrompt?: (prompt: string) => void
-  /** The phone's top line, a plain greeting (HomeGreeting, board H2b). */
+  /** The phone's top: the guide's name, large, and how it stays current
+   *  (HomeTitle, board home-current-dec13). */
   greeting?: ReactNode
 }
 
@@ -54,8 +55,8 @@ type Props = {
 //
 // Desktop gets a full-bleed photo band instead of mobile's plain block —
 // mobile has to stay practical in a narrow, scroll-cost-sensitive space, so
-// it leads with a plain greeting (HomeGreeting, board H2b, Dec 12; until
-// then who keeps the guide right, now on About) and the search box
+// it leads with the guide's name, large (HomeTitle, Dec 13; a greeting
+// and the trust band before) and the search box
 // directly under it (Oct 17; it used to lead with `heroTitle` and the
 // mission, which a returning visitor reads past every time). The site's
 // actual name is already one small line in the sticky header above it.
@@ -171,8 +172,9 @@ export default function HeroHeading({
 
   return (
     <>
-      {/* Mobile: a plain greeting (HomeGreeting; until Dec 12 the trust
-          band, now on About), then the search
+      {/* Mobile: the guide's name, large, and who started it (HomeTitle,
+          Dec 13; a greeting before, and the trust band before that), then
+          the search
           and what to try. No headline and no mission (the user, Oct 17):
           the header already names the guide, and a returning visitor came
           to find something, not to be told what this is. The big line stays

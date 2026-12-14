@@ -886,6 +886,33 @@ old number can still be looked up. When an item is done, move it to
     Google's own white border does the rest, as in light mode
     (`mapPinDarkEdge.test.ts` reads the rule; CI draws no pins, since
     Google refuses the Maps key on localhost).
+    Built Dec 14 (board `home-current-dec13`; the user: "Do Yaakov Hagler
+    and Aviv Maman. I think we're good without where the lists come
+    from"): the phone home leads with the guide's name, large, and under
+    it "Started by two friends · how we keep it current", the second part
+    blue with no chevron (`HomeTitle.tsx`). It breaks only between the
+    two parts and drops the dot when it does. The blue words open "How we
+    keep it current": the two faces (initials, YH and AM, until there are
+    photos; `founders.ts`), "Yaakov Hagler and Aviv Maman", why we built
+    it, the three points About has (`StaysRightPoints`, shared with
+    `HowItStaysRight.tsx`), and a link to About. The header's own name
+    hides on the phone home while the large one shows and fades in once
+    it scrolls under the header (`site-name-tucks`, `globals.css`); not
+    the community switcher. Changes to earlier decisions: the greeting
+    is gone (`HomeGreeting.tsx`, `greeting()` deleted), and a trust line
+    and its sheet are back on the home, undoing Dec 12's removal (phone
+    only; the computer's home is unchanged). Still yours: photos of the
+    two of you, to replace the initials.
+    Found on the way (Dec 14), failing on the seed before this change
+    too (a baseline run of the last commit): 10 e2e tests. Phone home's
+    "icons start where the categories' do" and "same gap under their
+    headings" (both written before Dec 13's 16px move);
+    layout-shift's tiles on Tuesday and Friday (16 and 20px);
+    phone-list-spacing (both); phone-map-row's second map tile;
+    row-whole-words (the seed has no row too long for a phone);
+    server-rendering's "says nothing about what's open" on both sizes
+    (a closed childcare row says "Closed", which its pattern lacks). Not
+    fixed yet.
 
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The

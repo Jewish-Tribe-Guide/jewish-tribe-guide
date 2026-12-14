@@ -18,7 +18,7 @@ import { PHONE_MOST } from '@/components/home/SearchPrompts'
 import HeroHeading from '@/components/home/HeroHeading'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
-import HomeGreeting from '@/components/home/HomeGreeting'
+import HomeTitle from '@/components/home/HomeTitle'
 import DaveningTimesCard from '@/components/home/DaveningTimesCard'
 import SuggestListingCard from '@/components/home/SuggestListingCard'
 import MapCard from '@/components/home/MapCard'
@@ -349,9 +349,9 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     </>
   )
 
-  // A plain greeting at the top of the phone's home (board H2b, Dec 12).
-  // How the guide stays right went to About, and the listings say it
-  // themselves (the user, Dec 12).
+  // The guide's name, large, at the top of the phone's home, with who
+  // started it and how it stays current (board home-current-dec13, Dec 13;
+  // until then a greeting, board H2b).
   const { community: activeCommunity } = useActiveCommunity()
 
   // Tapping the tab bar's Home button, or the header logo, while already on
@@ -462,7 +462,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           onSearchDismissedChange={setSearchDismissed}
           searchPrompts={prompts}
           onPickPrompt={pickPrompt}
-          greeting={<HomeGreeting now={schedule?.now ?? null} timezone={timezone} region={activeCommunity.region} />}
+          greeting={<HomeTitle name={settings.name} region={activeCommunity.region} communitySlug={communitySlug} listings={listings} categories={categories} />}
         />
         {/* What the lines under the box found, for a screen reader. */}
         <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />
