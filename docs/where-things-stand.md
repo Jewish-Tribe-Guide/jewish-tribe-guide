@@ -502,6 +502,16 @@ old number can still be looked up. When an item is done, move it to
   (globals.css). "How it works" and "Explore by category" take sentence
   case. Not done: Back inside Tell us's own steps (Add a place, the form)
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
+- **The map's search is home's search screen, with Saved on top**
+  (DRAWN Dec 14, board S8 on `docs/boards/search-shortcuts-dec14.html`;
+  waiting on the user). From the user's Google Maps screenshots. The
+  map's box opens the same full screen home's does; tapping a row there
+  shows the place on the map with today's card, Enter shows every match
+  as pins. On that screen, home and map alike: a sideways row of what
+  this phone has saved (places and searches, newest first), only when
+  something is; typed letters in grey in each name. Left out: Recent
+  (board H) and Google's fill-in arrow. Next after this: the back
+  chevron going one step back rather than out (the user, Dec 14).
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this
