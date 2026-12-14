@@ -501,7 +501,9 @@ old number can still be looked up. When an item is done, move it to
   own under Right now, 163 places · 81 checked today · 71 changes in 30
   days (live, read Dec 14), D2 with the 30 days as bars.
   The user picked D over D2, without the chevron and with "changes in
-  30 days" on one line: drawn as D3. Not built until they OK it. On dev the strip
+  30 days" on one line: drawn as D3. Then E, the same counts flat on
+  the page (the rest of the first screen is flat), E2 with a hairline
+  above. Claude's pick: E, not tappable. Not built until they OK it. On dev the strip
   shows a busy week a month ago and almost nothing since, so it reads
   "quiet" until changes are steady. "Changes" counts what was approved in
   To do; Google's refreshes aren't logged, so they can't be counted
