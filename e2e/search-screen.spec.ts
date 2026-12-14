@@ -221,3 +221,20 @@ test('a saved search opens its page', { tag: '@mobile' }, async ({ page, request
   await screen.getByTestId('search-screen-saved-item').click()
   await expect.poll(() => { const u = new URL(page.url()); return `${u.pathname}?q=${u.searchParams.get('q')}` }).toBe(href)
 })
+
+// Board S8: in each row's name, the letters typed are grey.
+test('typed, the letters typed are grey in each row’s name (S8)', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const { category } = await categoryWithDistances(request, community)
+  const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`, { timeout: 45_000 })).json()
+  const place = (body.resources as { name: string }[]).find((r) => /^[A-Za-z]{4,}/.test(r.name))
+  needs(place, `a ${category.id} listing whose name starts with a word`)
+  const word = place!.name.match(/^[A-Za-z]+/)![0]
+  const { screen } = await openScreen(page)
+  await screen.getByRole('textbox', { name: 'Search resources' }).fill(place!.name.toLowerCase())
+  const row = screen.getByTestId('search-screen-row').filter({ hasText: place!.name }).first()
+  await expect(row.getByTestId('row-name-typed').first()).toHaveText(word)
+  await expect(row.getByTestId('row-name')).toHaveText(place!.name)
+  const [grey, ink] = await row.getByTestId('row-name').evaluate((el) => [getComputedStyle(el.querySelector('mark')!).color, getComputedStyle(el).color])
+  expect(grey).not.toBe(ink)
+})

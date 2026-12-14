@@ -113,7 +113,7 @@ export default function SearchScreen(props: Props) {
         ) : rows === null ? null : props.nothing ? (
           props.nothing
         ) : rows.kind === 'listings' ? (
-          <ListingRows rows={rows.rows} coords={props.coords} center={props.center} listings={props.listings ?? []} />
+          <ListingRows rows={rows.rows} coords={props.coords} center={props.center} listings={props.listings ?? []} typed={query} />
         ) : rows.kind === 'minyanim' ? (
           <MinyanRows minyanim={rows.minyanim} schedule={props.schedule} listings={props.listings ?? []} categories={props.categories} coords={props.coords} center={props.center} />
         ) : (
@@ -243,7 +243,7 @@ function Saved() {
 
 /** Listings, drawn as a category page's rows: its picture, its name and how
  *  far, then whether it's open and what it is. A tap opens its page. */
-function ListingRows({ rows, coords, center, listings }: { rows: readonly ScreenListing[]; coords: LatLng | null; center: LatLng; listings: readonly DirectoryResource[] }) {
+function ListingRows({ rows, coords, center, listings, typed }: { rows: readonly ScreenListing[]; coords: LatLng | null; center: LatLng; listings: readonly DirectoryResource[]; typed?: string }) {
   const router = useRouter()
   const community = useCommunitySlug()
   const hoods = neighborhoodsFor(community)
@@ -262,6 +262,7 @@ function ListingRows({ rows, coords, center, listings }: { rows: readonly Screen
               found={found ?? undefined}
               look="list"
               inColumn
+              typed={typed}
               upvotes={false}
               count={0}
               onVote={() => {}}

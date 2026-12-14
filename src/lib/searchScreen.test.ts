@@ -3,6 +3,7 @@ import { makeCategory } from '@/test/providerFixtures'
 import type { DirectoryResource } from '@/types'
 import { searchAsk } from './askSearch'
 import type { SearchLine } from './searchLands'
+import { typedParts } from './typedParts'
 import { nearestFirst, noMinyanim, openNearest, rowFound, screenCount, typedRows } from './searchScreen'
 
 // The phone's search screen (boards S4–S7, Dec 14): what its rows are.
@@ -110,5 +111,28 @@ describe('noMinyanim', () => {
     expect(noMinyanim('mincha tonight', day, true)).toBe('No more Mincha today.')
     expect(noMinyanim('minyan', day, true)).toBe('No more minyanim today.')
     expect(noMinyanim('maariv tuesday', { ...day, weekday: 'tue' }, false)).toBe('No Maariv listed on Tuesday.')
+  })
+})
+
+// Board S8: the letters typed are grey in each row's name.
+describe('typedParts', () => {
+  const typed = (name: string, q: string) => typedParts(name, q).filter((p) => p.typed).map((p) => p.text)
+  it('marks the start of each word the typed word begins', () => {
+    expect(typedParts('NY Bagel & Deli Shop', 'bagel')).toEqual([
+      { text: 'NY ', typed: false },
+      { text: 'Bagel', typed: true },
+      { text: ' & Deli Shop', typed: false },
+    ])
+    expect(typed('The Bagel Spot', 'bag')).toEqual(['Bag'])
+  })
+  it('only at a word’s start, every typed word', () => {
+    expect(typed('Roling’s Bakery', 'kery')).toEqual([])
+    expect(typed('NY Bagel & Deli Shop', 'deli bagel')).toEqual(['Bagel', 'Deli'])
+  })
+  it('ignores accents and case', () => {
+    expect(typed('Bar Bombón', 'BOMBON')).toEqual(['Bombón'])
+  })
+  it('nothing typed, nothing marked', () => {
+    expect(typedParts('Chalavita', '')).toEqual([{ text: 'Chalavita', typed: false }])
   })
 })

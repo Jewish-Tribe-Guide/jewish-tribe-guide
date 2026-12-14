@@ -19,6 +19,7 @@ import MobileSheet from './MobileSheet'
 import { useListingOnward } from './listingOnward'
 import type { Onward } from './ListingView'
 import Highlight from './Highlight'
+import { typedParts } from '@/lib/typedParts'
 import type { SearchFound } from '@/lib/askSearch'
 import { useListingActions, type ListingAction } from './useListingActions'
 import SwipeRow, { type SwipeAction } from '@/components/SwipeRow'
@@ -140,6 +141,9 @@ type Props = {
    *  column on desktop, or as the page on a phone that arrived from a link.
    *  The card then opens no sheet of its own. */
   inColumn?: boolean
+  /** What's typed in the search screen's box: those letters of the name in
+   *  grey, as Google's list does (board S8). */
+  typed?: string
 }
 
 export type RowLook = 'cards' | 'list'
@@ -168,6 +172,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   likes,
   look = 'cards',
   inColumn = false,
+  typed,
 }, ref) {
   const [expanded, setExpanded] = useState(!!defaultExpanded)
   // Once opened, the sheet keeps its content while it slides closed.
@@ -459,7 +464,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             <div className="flex items-baseline gap-2">
             <p className="min-w-0 flex-1 text-[1.0625rem] font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
               {pageRow ? (
-                <bdi>{item.name}</bdi>
+                <bdi>{typed ? typedParts(item.name, typed).map((p, i) => (p.typed ? <mark key={i} data-testid="row-name-typed" className="bg-transparent text-muted">{p.text}</mark> : p.text)) : item.name}</bdi>
               ) : onNameClick ? (
                 // A span, not the whole <p>, carries the click/hover — the <p>
                 // is block-level and stretches to fill the row, which would
