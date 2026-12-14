@@ -517,6 +517,9 @@ old number can still be looked up. When an item is done, move it to
   we have"): only pieces the site already has (home's tiles, Right now
   heading and answer card, a category page's Back and rows), one list.
   S and S2's answer line ("15 Dairy places open on Sunday") was invented.
+  S4: a plain chevron on a shaded top band, as WhatsApp has it, and
+  "nothing found" on the screen itself (today's words, grey, centred;
+  Ask in a WhatsApp group and Add as pills), not in a card.
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this
