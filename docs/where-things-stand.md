@@ -495,7 +495,12 @@ old number can still be looked up. When an item is done, move it to
   (the user's idea), one line under the search, "● 162 places · 62
   checked today", opening the sheet; and
   a 30-day strip with "62 places checked today" at the top of the sheet.
-  Claude's pick: C on the home, the strip in the sheet. On dev the strip
+  Then D (the user: the title is for what stays still; the numbers are
+  "our most alive and trust building thing" and should be on the home,
+  answering a friend who found the site dull and static): a box of its
+  own under Right now, 163 places · 81 checked today · 71 changes in 30
+  days (live, read Dec 14), D2 with the 30 days as bars.
+  Claude's pick: D. On dev the strip
   shows a busy week a month ago and almost nothing since, so it reads
   "quiet" until changes are steady. "Changes" counts what was approved in
   To do; Google's refreshes aren't logged, so they can't be counted
