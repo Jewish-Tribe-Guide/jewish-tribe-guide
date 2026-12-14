@@ -1,5 +1,5 @@
 /** The two people who started the guide (the user, Dec 13), named in the
- *  home's "How we keep it current" sheet. The site's, not a community's:
+ *  home's "How it works" sheet. The site's, not a community's:
  *  they started the guide every community runs on. `face`: the colours of
  *  the circle with their initials, until there are photos. */
 export const FOUNDERS: readonly { name: string; face: string }[] = [

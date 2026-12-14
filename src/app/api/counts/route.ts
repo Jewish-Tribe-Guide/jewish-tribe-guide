@@ -1,7 +1,13 @@
 import { reportServerError } from '@/lib/serverError'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { enforceRateLimit } from '@/lib/rateLimit'
-import { listCommunities } from '@/lib/communityStore'
+import { communitySlugFromRequest, listCommunities, resolveCommunity } from '@/lib/communityStore'
+import { listApprovedResources } from '@/lib/resourceStore'
+import { listNights } from '@/lib/nightsStore'
+import { listChangeLog } from '@/lib/changesStore'
+import { getSiteSettings } from '@/lib/siteSettingsStore'
+import { changesLinked } from '@/lib/siteSettings'
+import { siteCounts } from '@/lib/siteCounts'
 import { dayInTimezone, normalizeSearchMiss } from '@/lib/activity'
 
 // POST /api/counts   body: { community, kind: 'listing_view' | 'search_miss', key }
@@ -46,4 +52,34 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 502 })
   }
   return new Response(null, { status: 204 })
+}
+
+// GET /api/counts?community= — the phone home's three numbers (siteCounts.ts):
+// places, the places tonight's checks validated, and the changes in What
+// changed's 30 days. `linked` says whether Activity is on a tab or a link,
+// so the numbers can open their pages there. Every read is cached; shared at
+// the CDN for ten minutes, as /api/checks is.
+export async function GET(request: Request) {
+  // Every phone home asks once, and every read behind it is cached, so the
+  // ceiling is higher than /api/checks': at 60, one machine running the
+  // e2e suite (every home it opens asks) was refused (Dec 14).
+  const limited = await enforceRateLimit(request, 'counts-read', { limit: 240, windowSec: 60 })
+  if (limited) return limited
+  try {
+    const community = await resolveCommunity(communitySlugFromRequest(request))
+    const [listings, nights, log, settings] = await Promise.all([
+      listApprovedResources(community.slug),
+      listNights(community.slug).catch(() => []),
+      listChangeLog(community.slug).catch(() => []),
+      getSiteSettings(community.slug),
+    ])
+    const counts = siteCounts({ places: listings.length, nights, log, now: Date.now(), timezone: community.timezone })
+    return Response.json(
+      { ok: true, ...counts, linked: changesLinked(settings) },
+      { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=600' } },
+    )
+  } catch (err) {
+    reportServerError('[counts] GET failed:', err)
+    return Response.json({ ok: false }, { status: 502 })
+  }
 }

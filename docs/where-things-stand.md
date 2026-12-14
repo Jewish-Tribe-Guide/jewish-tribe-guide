@@ -485,30 +485,29 @@ old number can still be looked up. When an item is done, move it to
   the map's tabs, tapping a place opens a new sheet on top of the open
   one. The user isn't sure that's wanted, or what it did before. Look at
   what it did before the change, then decide: replace the sheet, or stack.
-- **Counts that show the site is alive (DRAWN Dec 14,
-  `docs/boards/site-alive-dec14.html`; waiting on the user).** The user
-  asked for how many places, how many checked today and how many changes
-  in 30 days. Claude looked at Wikipedia (one small line of two totals),
-  GitHub (newest change and total; a grid of days) and a status page (a
-  strip of 60 day-bars). Drawn: A, one line under the name ("162 places ·
-  155 changes this month"); B, all three in a box above the search; C
-  (the user's idea), one line under the search, "● 162 places · 62
-  checked today", opening the sheet; and
-  a 30-day strip with "62 places checked today" at the top of the sheet.
-  Then D (the user: the title is for what stays still; the numbers are
-  "our most alive and trust building thing" and should be on the home,
-  answering a friend who found the site dull and static): a box of its
-  own under Right now, 163 places · 81 checked today · 71 changes in 30
-  days (live, read Dec 14), D2 with the 30 days as bars.
-  The user picked D over D2, without the chevron and with "changes in
-  30 days" on one line: drawn as D3. Then E, the same counts flat on
-  the page (the rest of the first screen is flat), E2 with a hairline
-  above. Claude's pick: E, not tappable. Not built until they OK it. On dev the strip
-  shows a busy week a month ago and almost nothing since, so it reads
-  "quiet" until changes are steady. "Changes" counts what was approved in
-  To do; Google's refreshes aren't logged, so they can't be counted
-  without new work. Note the home once had "155 places · …" under "Kept
-  up by the community" (Oct 17), replaced Dec 13.
+- **Counts that show the site is alive (BUILT Dec 14, board E of
+  `docs/boards/site-alive-dec14.html`).** The user asked for how many
+  places, how many checked today and how many changes in 30 days, on the
+  home, answering a friend who found the site dull and static. After A–D3
+  (in the title, above or under the search, a box under Right now), they
+  chose E: the three numbers flat on the phone home, under Right now
+  (`SiteCounts.tsx`, numbers from `GET /api/counts`, `siteCounts.ts`).
+  Then they asked for proof (Dec 14: "checked today can lead you to what
+  was checked today… last 30 days can take you to activity tab"):
+  **checked today** opens that night's "What was validated" page and
+  **changes in 30 days** opens What changed, each counted from what its
+  page lists, with blue words (not drawn on the board). **places** has
+  no one page and is just the number. Without Activity on a tab or link
+  they aren't links; before tonight's checks have run, "checked today"
+  isn't shown rather than a low number. The title's link and its sheet
+  are now **How it works** (was "how we keep it current"; the user,
+  Dec 14). Phone only; the computer home has none yet. Then the user
+  asked to try lines (Dec 14): drawn E3, a hairline above and below the
+  numbers, and E4, the same with Right now's row lines taken out.
+  Claude's pick: E4 (in E3 the top line reads as a fourth Right now
+  row). Waiting on the user; not built until they OK one. Note the home
+  once had "155 places · …" under "Kept up by the community" (Oct 17),
+  replaced Dec 13.
 - **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The
   user: the aim is a site nobody thinks of as designed, "it just is",
   like WhatsApp. Four things they raised, with Claude's view:

@@ -85,6 +85,7 @@ const BARE_FETCH_ALLOWED: Record<string, string> = {
   'src/components/home/SubscribeSection.tsx': 'the home page, not in the preview',
   'src/components/auth/MagicLinkLogin.tsx': 'sign-in, not in the preview',
   'src/components/RefreshContentOnReturn.tsx': 'reads the content version, a GET that changes nothing',
+  'src/components/home/SiteCounts.tsx': 'reads the home’s numbers, a GET that changes nothing',
 }
 
 function sourceFiles(dir: string): string[] {

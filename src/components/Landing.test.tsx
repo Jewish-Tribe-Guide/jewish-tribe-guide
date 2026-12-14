@@ -140,7 +140,7 @@ describe('Landing', () => {
     const top = within(hero).getByTestId('home-title')
     expect(top).toHaveTextContent(SITE_SETTINGS_DEFAULTS.name)
     expect(top).toHaveTextContent('Started by two friends')
-    expect(within(top).getByRole('button', { name: 'how we keep it current' })).toBeInTheDocument()
+    expect(within(top).getByRole('button', { name: 'how it works' })).toBeInTheDocument()
     expect(within(hero).queryByText(/Good (morning|afternoon|evening)/)).not.toBeInTheDocument()
     expect(within(hero).queryByText(/Kept up by the community/)).not.toBeInTheDocument()
     // The page's heading is the big line, as on a computer (heroTitle is no

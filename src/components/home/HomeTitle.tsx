@@ -22,7 +22,9 @@ import type { DirectoryResource } from '@/types'
 // The header's own name hides while this one shows (`data-home-title`,
 // globals.css) and comes back once it scrolls under the header.
 
-export const SHEET_TITLE = 'How we keep it current'
+// "How it works" (the user, Dec 14): a first visitor's question is how
+// the site works, and the sheet's answer, who keeps it and how, is that.
+export const SHEET_TITLE = 'How it works'
 
 type Props = {
   name: string
@@ -68,7 +70,7 @@ export default function HomeTitle({ name, communitySlug, listings, categories }:
               // Taller than its line to the finger, not to the eye.
               className="-my-2.5 cursor-pointer py-2.5 font-medium text-primary hover:underline"
             >
-              how we keep it current
+              how it works
             </button>
           </span>
         </div>
