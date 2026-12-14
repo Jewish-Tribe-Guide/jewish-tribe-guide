@@ -502,6 +502,14 @@ old number can still be looked up. When an item is done, move it to
   (globals.css). "How it works" and "Explore by category" take sentence
   case. Not done: Back inside Tell us's own steps (Add a place, the form)
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
+- **Say how a category search was read** (DRAWN Dec 14, board R on
+  `docs/boards/search-shortcuts-dec14.html`; waiting on the user). A
+  search that turns on Filters shows them as chips under the box, each
+  with an ✕, instead of only a count on Filters. Found while drawing it:
+  "dairy open sunday" reads as Dairy + Open now and drops "sunday", here
+  and on the home search's answer ("14 Dairy open now"). The user leaned
+  against the tap panel (A–A4) on Dec 14: the list under the box already
+  answers.
 - **Tapping a category's search box (DRAWN Dec 14,
   `docs/boards/search-shortcuts-dec14.html`; waiting on the user).** The
   user asked whether to follow WhatsApp/iMessage/Spotify in showing things
