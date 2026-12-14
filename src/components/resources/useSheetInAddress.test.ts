@@ -24,7 +24,7 @@ describe('useSheetInAddress', () => {
     const { result } = renderHook(() => useSheetInAddress('filters'))
     expect(result.current.open).toBe(false)
 
-    act(() => result.current.setOpen(true))
+    act(() => void result.current.setOpen(true))
     expect(result.current.open).toBe(true)
     await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&sheet=filters'))
     expect(router.push).toHaveBeenCalledTimes(1)
@@ -38,12 +38,27 @@ describe('useSheetInAddress', () => {
     await waitFor(() => expect(result.current.open).toBe(true))
   })
 
+  // The map writes its own address in place (Dec 14): it waits for the
+  // sheet's entry to go first, or its write would land on that entry and
+  // go with it.
+  it('setOpen settles once the address has moved', async () => {
+    const { result } = renderHook(() => useSheetInAddress('search'))
+    let opened!: Promise<void>
+    act(() => { opened = result.current.setOpen(true) })
+    await act(() => opened)
+    expect(here()).toBe('/philly/food?q=pizza&sheet=search')
+    let closed!: Promise<void>
+    act(() => { closed = result.current.setOpen(false) })
+    await act(() => closed)
+    expect(here()).toBe('/philly/food?q=pizza')
+  })
+
   it('closed on the page, steps back over its entry rather than writing a new one', async () => {
     const { result } = renderHook(() => useSheetInAddress('filters'))
-    act(() => result.current.setOpen(true))
+    act(() => void result.current.setOpen(true))
     await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&sheet=filters'))
 
-    act(() => result.current.setOpen(false))
+    act(() => void result.current.setOpen(false))
     expect(result.current.open).toBe(false)
     await waitFor(() => expect(here()).toBe('/philly/food?q=pizza'))
     expect(router.push).toHaveBeenCalledTimes(1)
@@ -54,12 +69,12 @@ describe('useSheetInAddress', () => {
 
   it('keeps a filter chosen while it was open when it closes', async () => {
     const { result } = renderHook(() => useSheetInAddress('filters'))
-    act(() => result.current.setOpen(true))
+    act(() => void result.current.setOpen(true))
     await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&sheet=filters'))
     // The filters write themselves into the address in place (replace).
     window.history.replaceState(NEXT_STATE, '', '/philly/food?q=pizza&sheet=filters&openNow=1')
 
-    act(() => result.current.setOpen(false))
+    act(() => void result.current.setOpen(false))
     await waitFor(() => expect(here()).toBe('/philly/food?q=pizza&openNow=1'))
   })
 
@@ -77,7 +92,7 @@ describe('useSheetForInAddress', () => {
     const { result } = renderHook(() => useSheetForInAddress('update'))
     expect(result.current.which).toBe(null)
 
-    act(() => result.current.setWhich(id))
+    act(() => void result.current.setWhich(id))
     await waitFor(() => expect(here()).toBe(`/philly/you?sheet=update%2F${id}`))
     window.history.back()
     await waitFor(() => expect(result.current.which).toBe(null))

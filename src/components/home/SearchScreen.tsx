@@ -84,6 +84,9 @@ type Props = {
   /** What it found, for a screen reader: in the dialog, since a modal
    *  dialog hides the page under it from one. */
   announcer: ReactNode
+  /** A place's row tapped, in place of opening its page: the map shows it
+   *  where it is, with today's card (board S8, map). */
+  onPickListing?: (item: DirectoryResource, category: CategoryConfig) => void
 }
 
 export default function SearchScreen(props: Props) {
@@ -113,7 +116,7 @@ export default function SearchScreen(props: Props) {
         ) : rows === null ? null : props.nothing ? (
           props.nothing
         ) : rows.kind === 'listings' ? (
-          <ListingRows rows={rows.rows} coords={props.coords} center={props.center} listings={props.listings ?? []} typed={query} />
+          <ListingRows rows={rows.rows} coords={props.coords} center={props.center} listings={props.listings ?? []} typed={query} onPick={props.onPickListing} />
         ) : rows.kind === 'minyanim' ? (
           <MinyanRows minyanim={rows.minyanim} schedule={props.schedule} listings={props.listings ?? []} categories={props.categories} coords={props.coords} center={props.center} />
         ) : (
@@ -159,10 +162,10 @@ function BeforeTyping(props: Props) {
       }
       if (pick.answer === 'eruv') {
         const eruvim = listings.filter((l) => l.category === category.id).slice(0, ROWS_EACH)
-        return eruvim.length ? [<ListingRows key={category.id} rows={eruvim.map((item) => ({ item, category }))} coords={props.coords} center={props.center} listings={listings} />] : []
+        return eruvim.length ? [<ListingRows key={category.id} rows={eruvim.map((item) => ({ item, category }))} coords={props.coords} center={props.center} listings={listings} onPick={props.onPickListing} />] : []
       }
       const open = openNearest(category, listings, now, from)
-      return open.length ? [<ListingRows key={category.id} rows={open.map((item) => ({ item, category }))} coords={props.coords} center={props.center} listings={listings} />] : []
+      return open.length ? [<ListingRows key={category.id} rows={open.map((item) => ({ item, category }))} coords={props.coords} center={props.center} listings={listings} onPick={props.onPickListing} />] : []
     })
     rightNow = parts.length ? (
       <section data-testid="search-screen-right-now" aria-labelledby="search-right-now-title">
@@ -243,7 +246,7 @@ function Saved() {
 
 /** Listings, drawn as a category page's rows: its picture, its name and how
  *  far, then whether it's open and what it is. A tap opens its page. */
-function ListingRows({ rows, coords, center, listings, typed }: { rows: readonly ScreenListing[]; coords: LatLng | null; center: LatLng; listings: readonly DirectoryResource[]; typed?: string }) {
+function ListingRows({ rows, coords, center, listings, typed, onPick }: { rows: readonly ScreenListing[]; coords: LatLng | null; center: LatLng; listings: readonly DirectoryResource[]; typed?: string; onPick?: Props['onPickListing'] }) {
   const router = useRouter()
   const community = useCommunitySlug()
   const hoods = neighborhoodsFor(community)
@@ -269,6 +272,7 @@ function ListingRows({ rows, coords, center, listings, typed }: { rows: readonly
               onExpandedChange={(open) => {
                 if (!open) return
                 track('listing_opened', { listing: item.name, category: category.id, source: 'search' })
+                if (onPick) return onPick(item, category)
                 countEvent(community, 'listing_view', item.id)
                 router.push(routes.listing(community, category.id, listingSlug(item)))
               }}

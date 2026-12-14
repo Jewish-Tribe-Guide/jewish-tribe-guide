@@ -1,12 +1,12 @@
 'use client'
 // The phone's search over the map (split out of ResourceMapView Nov 21, no
 // behaviour change): ‹ back, the search box, Set location, then the category
-// chips or the box's suggestions. The view's comment above where it mounts
-// it says why it floats on the map.
+// chips. The view's comment above where it mounts
+// it says why it floats on the map. Since Dec 14 the box opens the
+// search screen (MapSearchScreen, board S8) in place of its own dropdown.
 import type { ReactNode, RefObject } from 'react'
 import LocationPinButton from '@/components/LocationPinButton'
 import type { LatLng } from '@/lib/googleMapsLinks'
-import type { MobileNearbySheetHandle } from './MobileNearbySheet'
 import type { ResourceMapViewProps } from './mapViewShared'
 
 /* ── Floating search + filters (mobile) — laid directly over the
@@ -20,36 +20,31 @@ export default function MobileMapSearch({
   inputRef,
   input,
   setInput,
-  setSearchFocused,
   submitSearch,
   clearSearch,
-  nearbySheetRef,
   locationButtonRef,
   activeLocation,
   tracking,
   hasOptions,
-  dropdownShown,
   chips,
-  suggestions,
+  onOpenScreen,
 }: {
   overlayRef: (el: HTMLDivElement | null) => void
   backTo: ResourceMapViewProps['backTo']
   inputRef: RefObject<HTMLInputElement | null>
   input: string
   setInput: (v: string) => void
-  setSearchFocused: (focused: boolean) => void
   submitSearch: () => void
   clearSearch: () => void
-  nearbySheetRef: RefObject<MobileNearbySheetHandle | null>
   locationButtonRef: RefObject<HTMLButtonElement | null>
   activeLocation: LatLng | null
   tracking: boolean
   hasOptions: boolean
-  dropdownShown: boolean
-  /** The category chips, shown while the dropdown isn't. */
+  /** The category chips. */
   chips: ReactNode
-  /** The box's dropdown, shown while it's open. */
-  suggestions: ReactNode
+  /** Opens the search screen (board S8): the box takes no typing of its
+   *  own, the screen does. */
+  onOpenScreen: (box: HTMLInputElement) => void
 }) {
   return (
     <div
@@ -91,22 +86,8 @@ export default function MobileMapSearch({
             placeholder="Search name, address, 'open now'…"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onFocus={() => {
-              setSearchFocused(true)
-              // Drop the sheet out of the way while actively
-              // searching — at half or full it sits over the
-              // search box/dropdown. Keeps any selected place
-              // (lower, not collapse), so dismissing the keyboard
-              // brings it right back to where it was.
-              nearbySheetRef.current?.lower()
-            }}
-            onBlur={() => setSearchFocused(false)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                setSearchFocused(false)
-                ;(e.target as HTMLInputElement).blur()
-              }
-            }}
+            // The screen takes the typing; the box shows what's searched.
+            onFocus={(e) => onOpenScreen(e.currentTarget)}
             className="min-w-0 flex-1 bg-transparent px-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           {input && (
@@ -163,19 +144,13 @@ export default function MobileMapSearch({
       {/* ── Category filter chips — Google-Maps-style: a always-
               visible horizontal-scroll row of pill toggles right
               under the search bar, floating directly on the map
-              (no separate "Filters" button/sheet). Ducks out of the
-              way while the autocomplete dropdown below is showing,
-              same as Google Maps swapping chips for suggestions. ── */}
-      {hasOptions && !dropdownShown && (
+              (no separate "Filters" button/sheet). ── */}
+      {hasOptions && (
         <div className="mt-2">
           {chips}
         </div>
       )}
 
-      {/* ── Autocomplete dropdown — Google-Maps-style: matching
-              places while typing, tap one to jump straight to its
-              card instead of just narrowing the list. ─────────── */}
-      {dropdownShown && suggestions}
     </div>
   )
 }

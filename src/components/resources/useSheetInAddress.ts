@@ -30,7 +30,10 @@ export const sheetOpenIn = (search: string, name: string) => {
   return path.length === 1 && path[0] === name
 }
 
-export function useSheetInAddress(name: string): { open: boolean; setOpen: (open: boolean) => void } {
+/** setOpen's promise settles once the address has moved: a page that writes
+ *  its own address next waits for it, or its write lands on the sheet's
+ *  entry and goes with it. */
+export function useSheetInAddress(name: string): { open: boolean; setOpen: (open: boolean) => Promise<void> } {
   const { which, setWhich } = useSheetPath(name, false)
   return { open: which !== null, setOpen: useMemo(() => (to: boolean) => setWhich(to ? name : null), [setWhich, name]) }
 }
@@ -41,7 +44,7 @@ export function useSheetForInAddress(kind: string): { which: string | null; setW
   return useSheetPath(kind, true)
 }
 
-function useSheetPath(kind: string, withId: boolean): { which: string | null; setWhich: (to: string | null) => void } {
+function useSheetPath(kind: string, withId: boolean): { which: string | null; setWhich: (to: string | null) => Promise<void> } {
   const router = useRouter()
   const [which, setWhichState] = useState<string | null>(null)
   // As of the last move, for a second one before the next render.
@@ -68,7 +71,7 @@ function useSheetPath(kind: string, withId: boolean): { which: string | null; se
   const setWhich = useMemo(() => {
     const at = (path: string[]) => () => withSteps(window.location.pathname, window.location.search, 'sheet', path)
     const pathOf = (to: string) => (withId ? [kind, to] : [kind])
-    return (to: string | null) => {
+    return async (to: string | null): Promise<void> => {
       const was = now.current
       if (was === to) return
       now.current = to
@@ -76,10 +79,10 @@ function useSheetPath(kind: string, withId: boolean): { which: string | null; se
       if (to !== null) {
         // One sheet over another (none does today): written in its place.
         if (was !== null) {
-          void moveTo(router, 'replace', at(pathOf(to)), { keepState: true })
+          await moveTo(router, 'replace', at(pathOf(to)), { keepState: true })
           return
         }
-        void moveTo(router, 'push', () => {
+        await moveTo(router, 'push', () => {
           openedFrom.current = at([])()
           return at(pathOf(to))()
         }, { keepState: true })
@@ -92,7 +95,7 @@ function useSheetPath(kind: string, withId: boolean): { which: string | null; se
       const from = openedFrom.current
       openedFrom.current = null
       ownBacks.current++
-      void moveBackTo(router, () => (from !== null && at([])() === from ? 1 : 0), at([]), { keepState: true }).finally(() => ownBacks.current--)
+      await moveBackTo(router, () => (from !== null && at([])() === from ? 1 : 0), at([]), { keepState: true }).finally(() => ownBacks.current--)
     }
   }, [router, kind, withId])
 

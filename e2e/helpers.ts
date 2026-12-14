@@ -421,6 +421,19 @@ export async function homeSearchBox(page: Page): Promise<Locator> {
   return screen.getByRole('textbox', { name: 'Search resources' })
 }
 
+/** The map's search box to type in: a computer's own, or on a phone the
+ *  search screen its box opens (board S8, map, Dec 14). */
+export async function mapSearchBox(page: Page): Promise<Locator> {
+  const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
+  await box.click()
+  const screen = page.getByTestId('search-screen')
+  if (!(await screen.isVisible().catch(() => false))) {
+    // A phone's screen arrives a moment after the tap.
+    await screen.waitFor({ state: 'visible', timeout: 1500 }).catch(() => {})
+  }
+  return (await screen.isVisible()) ? screen.getByRole('textbox', { name: 'Search resources' }) : box
+}
+
 /** What the home search shows once it has read what's typed: the lines
  *  under a computer's box, or the phone screen's rows, its lines, or that
  *  it found nothing. */

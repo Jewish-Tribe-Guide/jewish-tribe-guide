@@ -279,12 +279,11 @@ describe('ResourceMapView — search autocomplete', () => {
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
   })
 
-  // The phone's list and the computer's were two copies of the same 40 lines
-  // (Nov 18, review item 42). They are one list now; this holds both screens
-  // to what it shows and does.
+  // The computer's box drops a list of places. A phone's box opens the
+  // search screen instead (board S8, map, Dec 14):
+  // e2e/map-search-screen.spec.ts, in a real browser for its address.
   it.each([
     ['computer', renderMap],
-    ['phone', renderMobileMap],
   ])('on the %s, a place’s line names its page and address, and picking it fills the box', async (_, render) => {
     const user = userEvent.setup()
     render(<ResourceMapView />, [listingWithGeo({ category: 'grocery', name: 'Acme Grocery', address: '1 Main St' })])

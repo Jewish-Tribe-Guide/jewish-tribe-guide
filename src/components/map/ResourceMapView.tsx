@@ -27,7 +27,11 @@ import { ui } from '@/lib/uiConfig'
 import { usePinned } from '@/lib/pinnedContext'
 import { CURRENT_LOCATION_LABEL } from '@/lib/useLiveLocation'
 import { useMapSidebar } from './useMapSidebar'
-import { mapQueryString } from '@/lib/routes'
+import { mapQueryString, routes } from '@/lib/routes'
+import { listingSlug } from '@/lib/listingSlug'
+import type { CategoryConfig } from '@/lib/categories'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
+import MapSearchScreen from './MapSearchScreen'
 import { countEvent } from '@/lib/countEvent'
 import { useOptionalCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
 import type { DirectoryResource } from '@/types'
@@ -49,7 +53,7 @@ import {
   type ResourceMapViewProps,
   type SelectablePoint,
 } from './mapViewShared'
-import { MapWithHover, SearchSuggestions } from './mapViewParts'
+import { MapWithHover } from './mapViewParts'
 import { useMapPoints } from './useMapPoints'
 import { useDesktopSelection } from './useDesktopSelection'
 import { useCampaignOption, useDroppedMapPins, useFilterSections } from './useMapViewParts'
@@ -486,6 +490,43 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     nearbySheetRef,
     setDesktopSelected,
   })
+  // On a phone the box opens the home's search screen (MapSearchScreen,
+  // board S8, Dec 14), in the address (?sheet=search), so Back closes it.
+  // A place's row shows it here with today's card; Enter, every match as
+  // pins. Closed any other way (its ‹, the phone's Back), the box goes back
+  // to what's searched.
+  const { open: searchScreenOpen, setOpen: setSearchScreenOpen } = useSheetInAddress('search')
+  const searchScreenWasOpen = useRef(searchScreenOpen)
+  // Its row or Enter is closing it: the box keeps what they put there.
+  const searchScreenChosen = useRef(false)
+  const searchScreenClosed = useEffectEvent(() => {
+    if (!searchScreenChosen.current) setInput(committedQuery)
+    searchScreenChosen.current = false
+  })
+  useEffect(() => {
+    if (searchScreenWasOpen.current && !searchScreenOpen) searchScreenClosed()
+    searchScreenWasOpen.current = searchScreenOpen
+  }, [searchScreenOpen])
+  const openSearchScreen = (box: HTMLInputElement) => {
+    // The focus coming back to the box as the screen closes: not a tap.
+    if (searchScreenWasOpen.current) return box.blur()
+    void setSearchScreenOpen(true)
+  }
+  // The map writes its own address (writeAddress); it waits for the
+  // screen's entry to go, or its write would go with it.
+  const pickFromSearchScreen = async (item: DirectoryResource, category: CategoryConfig) => {
+    searchScreenChosen.current = true
+    await setSearchScreenOpen(false)
+    const point = allPoints.find((p) => p.raw?.id === item.id)
+    if (point) selectSuggestion(point)
+    // A place the map can't plot: its page.
+    else if (countCommunity) router.push(routes.listing(countCommunity, category.id, listingSlug(item)))
+  }
+  const submitFromSearchScreen = async () => {
+    searchScreenChosen.current = true
+    await setSearchScreenOpen(false)
+    submitSearch()
+  }
   const {
     initialFiltersQuery,
     filtersForCategory,
@@ -603,6 +644,9 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     const params = new URLSearchParams(qs)
     const editing = new URLSearchParams(window.location.search).get('editing')
     if (editing) params.set('editing', editing)
+    // So does the search screen open over it (?sheet=search).
+    const sheet = new URLSearchParams(window.location.search).get('sheet')
+    if (sheet) params.set('sheet', sheet)
     const search = params.toString()
     const url = `${window.location.pathname}${search ? `?${search}` : ''}`
     if (url === `${window.location.pathname}${window.location.search}`) return
@@ -1067,15 +1111,13 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
                   inputRef={mobileSearchInputRef}
                   input={input}
                   setInput={setInput}
-                  setSearchFocused={setSearchFocused}
                   submitSearch={submitSearch}
                   clearSearch={clearSearch}
-                  nearbySheetRef={nearbySheetRef}
+                  onOpenScreen={openSearchScreen}
                   locationButtonRef={locationButtonRef}
                   activeLocation={activeLocation}
                   tracking={tracking}
                   hasOptions={options.length > 0}
-                  dropdownShown={dropdownShown}
                   chips={
                     <CategoryFilter
                       options={optionsWithFilters}
@@ -1090,17 +1132,17 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
                       pinnedChip={pinnedChip}
                     />
                   }
-                  suggestions={
-                    <SearchSuggestions
-                      className="mt-2 overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-slate-900/5"
-                      rowPadding="px-4"
-                      openNow={showOpenNowSuggestion}
-                      onOpenNow={selectOpenNow}
-                      places={searchSuggestions}
-                      onPick={selectSuggestion}
-                      nothing={typedNothing && nothingBox(input, 'rounded-none border-0')}
-                    />
-                  }
+                />
+              )}
+
+              {ui.search.map && isMobile && searchScreenOpen && (
+                <MapSearchScreen
+                  query={input}
+                  onQueryChange={setInput}
+                  onSubmit={() => void submitFromSearchScreen()}
+                  onClose={() => void setSearchScreenOpen(false)}
+                  onPick={(item, category) => void pickFromSearchScreen(item, category)}
+                  coords={activeLocation}
                 />
               )}
 

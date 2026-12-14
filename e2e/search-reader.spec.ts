@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryWithHoursField, defaultCommunity, ready, homeSearchBox, homeSearchShown } from './helpers'
+import { categoryWithHoursField, defaultCommunity, ready, homeSearchBox, homeSearchShown, mapSearchBox } from './helpers'
 
 // The AI isn't part of the search (the user, Oct 27: "trader joes" on
 // Synagogues found nothing, then the reading showed every shul; "feels weird
@@ -137,8 +137,7 @@ test('the map: Enter reads it in the background, and nothing says "Read as"', as
 
   await page.goto(`/${community}/map`)
   await ready(page)
-  const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
-  await typeThenEnter(page, box, asked)
+  await typeThenEnter(page, await mapSearchBox(page), asked)
 
   await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(QUESTION)
   await page.waitForTimeout(300)
@@ -174,5 +173,5 @@ test('typed and left, without Enter: read once the typing stops, on every page',
   asked.length = 0
   await page.goto(`/${community}/map`)
   await ready(page)
-  await typeAndLeave(page, page.getByPlaceholder(/Search name, address/).filter({ visible: true }), asked)
+  await typeAndLeave(page, await mapSearchBox(page), asked)
 })

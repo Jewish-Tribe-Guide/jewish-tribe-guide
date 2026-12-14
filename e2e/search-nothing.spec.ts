@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categoryWithListings, defaultCommunity, ready, homeSearchBox, homeSearchShown } from './helpers'
+import { categoryWithListings, defaultCommunity, ready, homeSearchBox, homeSearchShown, mapSearchBox } from './helpers'
 
 // A search that finds nothing says so, with where to ask, as a category
 // page's does, as it's typed: not only on Enter, which most people never
@@ -28,11 +28,12 @@ test('the map says it found nothing as it is typed, and in the list once searche
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}/map`)
   await ready(page)
-  const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
-  const nothing = page.getByTestId('ask-the-group').filter({ visible: true })
+  // On a phone the box opens the search screen (board S8), which says it
+  // the home's way; a computer's box drops its own card.
+  const box = await mapSearchBox(page)
+  const nothing = page.getByTestId('ask-the-group').or(page.getByTestId('search-nothing')).filter({ visible: true })
 
   // Words the search answers say nothing of the kind.
-  await box.click()
   await box.fill(category.pluralLabel)
   await page.waitForTimeout(300)
   await expect(nothing).toHaveCount(0)
@@ -56,10 +57,9 @@ test('the map’s nothing-found card adds the place, through Add a place', async
   // site's Tell us button listens for, and a click before it hydrates is
   // lost (CI, PR 499, desktop: no dialog).
   await ready(page)
-  const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
-  await box.click()
+  const box = await mapSearchBox(page)
   await box.fill(NOTHING)
-  const nothing = page.getByTestId('ask-the-group').filter({ visible: true })
+  const nothing = page.getByTestId('ask-the-group').or(page.getByTestId('search-nothing')).filter({ visible: true })
   await nothing.getByRole('button', { name: `Add ${NOTHING}` }).click()
   await expect(page.getByRole('dialog', { name: 'Add a place' })).toBeVisible()
 })
