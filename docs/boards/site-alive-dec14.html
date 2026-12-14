@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Is the site alive: counts on the home and in the sheet, Dec 14</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1500px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:300px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1240px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Is the site alive? The counts, three ways</h1>
+<p>Monday 2:10 PM, Philly, with dev's real numbers: 162 places, 62 of them read from their own page today, 155 changes approved in the last 30 days. Drawn only: nothing here is built.</p>
+<div class="row">
+<div><div class="lab">Today<small>for comparison</small></div><div class="card"><img src="site-alive-dec14/today-light.png"></div></div>
+<div><div class="lab">A · Wikipedia's line<small>two numbers, small, under the name</small></div><div class="card"><img src="site-alive-dec14/home-A-light.png"></div></div>
+<div><div class="lab">A · dark</div><div class="card"><img src="site-alive-dec14/home-A-dark.png"></div></div>
+<div><div class="lab">B · all three on the home<small>a strip above the search</small></div><div class="card"><img src="site-alive-dec14/home-B-light.png"></div></div>
+</div>
+<div class="row" style="margin-top:20px">
+<div><div class="lab">The sheet · GitHub's strip<small>one bar a day, and today's checks</small></div><div class="card"><img src="site-alive-dec14/sheet-strip-light.png"></div></div>
+<div><div class="lab">The sheet · dark</div><div class="card"><img src="site-alive-dec14/sheet-strip-dark.png"></div></div>
+<div class="box" style="margin-top:48px;flex:1"><b>What the three sites really do (looked at Dec 14)</b>
+<ul>
+<li><b>Wikipedia:</b> under "Welcome to Wikipedia", one small line: "248,306 active editors · 7,278,966 articles in English". Both numbers link to a statistics page. No chart, no "today".</li>
+<li><b>GitHub, a project:</b> the newest change leads the file list ("27 minutes ago", and who), beside the total ("37,378 Commits"). Every row says when it last changed.</li>
+<li><b>GitHub, a person:</b> "3,914 contributions in the last year" over a grid of squares, one per day, greener on busier days.</li>
+<li><b>A status page (GitHub's):</b> a green bar, "All Systems Operational", then a strip of 60 day-bars per part, "60 days ago … Today" under it, and "99.99 % uptime".</li>
+</ul>
+<b>Checked against the decisions</b>
+<ul>
+<li>Less reading: A adds one short line; B adds a box of three above the search. "The search box first" is pushed down 70px in B.</li>
+<li>Honest with sparse data: the strip shows dev as it is. A busy week a month ago (Nov 14–20, the move to the new watches), then 7 changes in the last 3 weeks and none for 6 days. A visitor reads that as "it went quiet". Today has none.</li>
+<li>Visible trust: "checked today" counts only places whose own page was read today (the watches). Google's morning refresh isn't counted, and isn't logged as changes either, so "changes" is what a person approved in To do.</li>
+<li>Admin-editable and multi-community: all three are counted per community; nothing is Philly-only.</li>
+<li>Changes to earlier decisions: none in A or the sheet. B makes the home a small dashboard.</li>
+</ul></div>
+</div>
+</main></body></html>
