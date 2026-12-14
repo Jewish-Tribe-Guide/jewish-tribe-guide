@@ -122,7 +122,7 @@ export function listingRowFacts(
   if (closure) {
     facts.push({ text: CLOSURE_LABELS[closure], tone: closure === 'permanent' ? 'closed' : 'caution' })
   } else if (opts.day) {
-    const when = opts.day.windows.map((w) => `${w.label ? `${w.label} ` : ''}${shortTime(w.opens)}–${shortTime(w.closes)}`).join(', ')
+    const when = opts.day.windows.map((w) => `${w.label ? `${w.label} ` : ''}${shortTime(w.opens)}–${w.closes === '11:59 PM' ? 'midnight' : shortTime(w.closes)}`).join(', ')
     facts.push({ text: `${opts.day.label.slice(0, 3)} ${when}`, tone: 'open' })
   } else if (isOpen) {
     // 11:59 PM is how "open till midnight" is stored; it isn't a time anyone

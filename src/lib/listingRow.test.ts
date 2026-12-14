@@ -514,4 +514,10 @@ describe('listingRowFacts — a search asked of a day (Dec 14)', () => {
     expect(texts(listingRowFacts(item, category, FRIDAY_2PM, { day }))).toEqual(['Sun 10 AM–3 PM'])
     expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Closed'])
   })
+
+  it('says till midnight as midnight, not 11:59 PM', () => {
+    const category = makeCategory({ detailFields: [hours] })
+    const day = { label: 'Sunday', windows: [{ label: '', opens: '12:00 PM', closes: '11:59 PM' }] }
+    expect(texts(listingRowFacts(makeListing({ hours: {} }), category, FRIDAY_2PM, { day }))).toEqual(['Sun 12 PM–midnight'])
+  })
 })

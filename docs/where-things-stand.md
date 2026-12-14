@@ -502,6 +502,15 @@ old number can still be looked up. When an item is done, move it to
   (globals.css). "How it works" and "Explore by category" take sentence
   case. Not done: Back inside Tell us's own steps (Add a place, the form)
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
+- **The home search takes the screen** (DRAWN Dec 14, phone only, board S
+  on `docs/boards/search-shortcuts-dec14.html`; waiting on the user). The
+  user (Dec 14): home staying under the box "feels weird", "not part of
+  the search"; most apps switch into a search screen. S: tapping the box
+  hides home and puts Cancel beside it; a sliding row of categories
+  across; open-near-you rows down (the category page's own rows); typing
+  shows the answer line and matching rows. No recent searches, so it
+  replaces H. Also fixed while drawing: a day's row hours said "11:59
+  PM" for till midnight; now "midnight" (`listingRow.ts`).
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this
