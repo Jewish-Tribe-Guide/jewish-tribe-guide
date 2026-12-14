@@ -537,16 +537,20 @@ old number can still be looked up. When an item is done, move it to
 - **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The
   user: the aim is a site nobody thinks of as designed, "it just is",
   like WhatsApp. Four things they raised, with Claude's view:
-  1. (DRAWN Dec 12, `docs/boards/whatsapp-plain-2.html`, part 2: the
-     sizes alone barely show; Claude's pick is rows of two lines, name
-     17px and one grey 15px line, a warning line only when there is one.
-     Waiting on the user.) Names in rows are smaller than WhatsApp's contact names. Today a
+  1. (BUILT. The two lines, 52px picture and warning-only third line
+     went in Dec 12 (f926cc16); the sizes, Dec 14 (the user: "If bigger
+     name rows follows whatsapp then we can do it"): on a phone the name
+     17px, the line under it and a warning 15px, how far 14px; a
+     computer keeps 18/14. `e2e/row-sizes.spec.ts`, the phone test red
+     against the old code.) Names in rows are smaller than WhatsApp's contact names. Today a
      phone row's name is 16px semibold (`row-name`, GenericListingCard);
      WhatsApp's is about 17px with a 15px grey line under it. Suggested:
      name 17px, facts 15px grey. Draw before building.
   2. Right now (Shabbos etc.) has its own photo backgrounds. The user
      wonders if it should be one plain, standard screen whose content
      changes by day. Claude agrees: draw the plain version first.
+     CLOSED Dec 14: the user likes Right now as it is after the Dec 14
+     home changes; nothing to draw.
   3. A screenshot (dark mode, a listing): the blue filled bookmark with
      a light ring, the outlined blue thumbs-up pill, and a round icon
      top right with a small triangle badge. Claude's unverified read:

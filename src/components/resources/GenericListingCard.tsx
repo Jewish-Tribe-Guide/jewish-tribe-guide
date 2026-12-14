@@ -447,13 +447,17 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             {pinned && <SavedBadge />}
           </span>
 
+          {/* WhatsApp's sizes on a phone (board whatsapp-plain-2, part 2;
+              the user, Dec 14: "If bigger name rows follows whatsapp then we
+              can do it"): the name 17px, the lines under it 15px, how far
+              14px as its time is. A computer keeps its own. */}
           {/* Name, with how far at the right, then the facts line. Nothing
               is cut off with "…" (the user, Dec 8): a name too long for the
               line wraps; the facts line shows only the facts that fit
               whole. */}
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-            <p className="min-w-0 flex-1 font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
+            <p className="min-w-0 flex-1 text-[1.0625rem] font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
               {pageRow ? (
                 <bdi>{item.name}</bdi>
               ) : onNameClick ? (
@@ -472,7 +476,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               )}
             </p>
             {distance && (
-              <span className="shrink-0 whitespace-nowrap text-[0.8125rem] text-slate-500" data-testid="row-distance">
+              <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500 desktop:text-[0.8125rem]" data-testid="row-distance">
                 {distance}
               </span>
             )}
@@ -494,7 +498,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               // wrapping line one line tall, so one that doesn't fit wraps
               // out of sight, its dot with it, and everything after it too.
               // listingRowFacts puts the facts that matter least last.
-              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.875rem] text-slate-600" data-testid="row-facts">
+              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.9375rem] text-slate-600 desktop:text-[0.875rem]" data-testid="row-facts">
                 {lineTwo.map((fact, i) => (
                   <span key={`${fact.text}:${i}`} className="whitespace-nowrap" data-row-fact>
                     {i > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
@@ -518,7 +522,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               // The third line: a warning, whole ("Some drinks not
               // certified"), or the quiet kind ("Times not confirmed by
               // anyone yet"). A long one wraps rather than being cut.
-              <p key={note.kind} className={`text-[0.8125rem] ${NOTE_TONE[note.tone]}`} title={note.title} data-testid="row-note">
+              <p key={note.kind} className={`text-[0.9375rem] desktop:text-[0.8125rem] ${NOTE_TONE[note.tone]}`} title={note.title} data-testid="row-note">
                 {note.tone === 'caution' && (
                   <svg aria-hidden="true" data-testid="row-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-caution">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
