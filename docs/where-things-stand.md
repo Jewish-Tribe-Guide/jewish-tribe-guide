@@ -510,7 +510,10 @@ old number can still be looked up. When an item is done, move it to
   as pins. On that screen, home and map alike: a sideways row of what
   this phone has saved (places and searches, newest first), only when
   something is; typed letters in grey in each name. Left out: Recent
-  (board H) and Google's fill-in arrow. Next after this: the back
+  (board H) and Google's fill-in arrow. S8b (Dec 14, after the user
+  found S8's two sideways rows cluttered): the tiles leave the search
+  screen; Saved sits under the box when something is saved, nothing
+  when not, and Right now stays below. Next after this: the back
   chevron going one step back rather than out (the user, Dec 14).
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
