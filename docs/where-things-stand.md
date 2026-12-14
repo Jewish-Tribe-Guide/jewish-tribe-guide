@@ -502,6 +502,13 @@ old number can still be looked up. When an item is done, move it to
   (globals.css). "How it works" and "Explore by category" take sentence
   case. Not done: Back inside Tell us's own steps (Add a place, the form)
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
+- **Home search remembers; a category's filters slide** (DRAWN Dec 14,
+  boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
+  the user). H: tapping the home box shows Cancel, recent searches (this
+  phone only) and Try asking. F: Filters · Map · Sort become one sliding
+  row of the category's filters, ticked ones first, Sort and Map at the
+  end; it also shows what a search turned on, in place of R (the user
+  didn't like R). "sunday" still dropped by the reader (below).
 - **Say how a category search was read** (DRAWN Dec 14, board R on
   `docs/boards/search-shortcuts-dec14.html`; waiting on the user). A
   search that turns on Filters shows them as chips under the box, each
