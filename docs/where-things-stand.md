@@ -538,7 +538,8 @@ old number can still be looked up. When an item is done, move it to
   approved place in a visible listing category). The label says
   **updates** (still the last 30 days, with no "in 30 days"), and the
   middle one **validated today** (Dec 14: "validated today", then "just
-  saying Updated, not in 30 days", then "actually say Updates"); the page it opens is still titled What changed. Search on All places is
+  saying Updated, not in 30 days", then "actually say Updates"); What changed's list ends with
+  "That's the last 30 days." (Dec 14), unless its top already says it; the page it opens is still titled What changed. Search on All places is
   not in the address. Note the home
   once had "155 places · …" under "Kept up by the community" (Oct 17),
   replaced Dec 13.

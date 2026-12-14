@@ -188,6 +188,22 @@ describe('the What changed page', () => {
     expect(within(change).queryByRole('link')).not.toBeInTheDocument()
   })
 
+  // The user, Dec 14: the list ends by saying it's the last 30 days, where
+  // someone asking "is that all?" has scrolled to. Not twice when the top
+  // already says it.
+  it('the list ends with “That’s the last 30 days.”, after the last row', () => {
+    show([row('2026-10-01T22:00:00Z'), row('2026-09-15T16:00:00Z')])
+    const end = screen.getByTestId('changes-window')
+    expect(end).toHaveTextContent('That’s the last 30 days.')
+    const box = screen.getByTestId('changes-box')
+    expect(box.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(box.contains(end)).toBe(false)
+    cleanup()
+    show([row('2026-08-01T22:00:00Z')], [{ key: '2026-10-02', at: '2026-10-02T05:00:00Z', google: 3, own: 0 }])
+    expect(screen.getByText('Nothing’s changed in the last 30 days.')).toBeInTheDocument()
+    expect(screen.queryByTestId('changes-window')).not.toBeInTheDocument()
+  })
+
   it('nothing in 30 days says so; a failed read says that, not “nothing changed”', () => {
     show([row('2026-08-01T22:00:00Z')])
     expect(screen.getByText('Nothing’s changed in the last 30 days.')).toBeInTheDocument()

@@ -73,6 +73,7 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
             // first, no day headings, each row saying when at its right. A
             // computer: in a white box, Suggest a listing beside it.
             <div className="desktop:grid desktop:grid-cols-[minmax(0,1fr)_340px] desktop:items-start desktop:gap-8">
+              <div>
               <ul data-testid="changes-box" className="-mx-4 pl-4 sm:-mx-6 sm:pl-6 desktop:mx-0 desktop:rounded-2xl desktop:bg-white desktop:border desktop:border-slate-200 desktop:py-1 desktop:pl-5">
                 {items.map((item) => {
                   const when = chatWhen(item.at, now!, timezone)
@@ -93,6 +94,14 @@ export default function ChangesScreen({ failed, nights = [] }: { failed: boolean
                   )
                 })}
               </ul>
+              {/* Where someone asking "is that all?" has scrolled to (the
+                  user, Dec 14). Not when the top already says the 30 days. */}
+              {!message && (
+                <p data-testid="changes-window" className="mt-4 text-center text-[0.9375rem] text-slate-500 desktop:text-sm">
+                  That’s the last {CHANGES_PAGE_DAYS} days.
+                </p>
+              )}
+              </div>
               <aside data-testid="changes-suggest" className="sticky top-24 hidden desktop:block">
                 <SuggestListingCard line={false} />
               </aside>
