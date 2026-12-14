@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tapping a category's search box: shortcuts and recent searches, Dec 14</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1500px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:300px}h2{color:#1c1c1e;font-size:20px;margin:28px 0 4px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1240px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Tapping a category's search box</h1>
+<p>Today, tapping the box on a category page shows the keyboard and nothing else. WhatsApp, iMessage and Spotify fill that moment with shortcuts and recent searches. Two ways to do it here, both drawn over the real Food and Synagogues pages on dev, phone size. The keyboard is drawn in so the real space shows. Drawn only: nothing here is built.</p>
+
+<h2>Today</h2>
+<div class="row">
+<div><div class="lab">Food<small>before tapping; after, only the keyboard comes up</small></div><div class="card"><img src="search-shortcuts-dec14/restaurant-today-dark.png"></div></div>
+<div><div class="lab">Synagogues</div><div class="card"><img src="search-shortcuts-dec14/synagogue-today-dark.png"></div></div>
+</div>
+
+<h2>A · a panel over the list: shortcuts, then Recent</h2>
+<p>Tapping the box covers the list. One swiping row of shortcuts: the category's own filters (Open now, then each filter's choices, as the Filters sheet has them). Under it, Recent: the last few searches typed here, kept on this phone only, each with an ✕ and Clear for all. Typing replaces the panel with answers, as today. Scrolling or tapping off closes it. With nothing searched yet, only the shortcuts show.</p>
+<div class="row">
+<div><div class="lab">Food · light</div><div class="card"><img src="search-shortcuts-dec14/restaurant-A-light.png"></div></div>
+<div><div class="lab">Food · dark</div><div class="card"><img src="search-shortcuts-dec14/restaurant-A-dark.png"></div></div>
+<div><div class="lab">Synagogues · light<small>its own filters: the denominations</small></div><div class="card"><img src="search-shortcuts-dec14/synagogue-A-light.png"></div></div>
+<div><div class="lab">Synagogues · dark</div><div class="card"><img src="search-shortcuts-dec14/synagogue-A-dark.png"></div></div>
+</div>
+
+<h2>B · lighter: the shortcuts take Filters · Map · Sort's place, the list stays</h2>
+<p>Tapping the box swaps the row under it for the shortcuts; the list stays where it was. No Recent. Smaller change, and nothing covers the list, but the shortcuts are only what Filters already holds, one tap closer.</p>
+<div class="row">
+<div><div class="lab">Food · light</div><div class="card"><img src="search-shortcuts-dec14/restaurant-B-light.png"></div></div>
+<div><div class="lab">Food · dark</div><div class="card"><img src="search-shortcuts-dec14/restaurant-B-dark.png"></div></div>
+<div><div class="lab">Synagogues · light</div><div class="card"><img src="search-shortcuts-dec14/synagogue-B-light.png"></div></div>
+<div><div class="lab">Synagogues · dark</div><div class="card"><img src="search-shortcuts-dec14/synagogue-B-dark.png"></div></div>
+</div>
+
+<div class="box"><b>Not drawn yet</b>
+<ul>
+<li>What a tapped shortcut does: it would apply that filter, close the keyboard and show the filtered list with the filter as a removable chip, as the Filters sheet does today.</li>
+<li>Which shortcuts come first when a category has many (Food has 25: types, certifiers, dishes). Drawn: the order the Filters sheet uses, Open now first. Could instead lead with the most-used, once there's data.</li>
+<li>"Frequently searched": left out. It needs searches logged, and with today's visitor numbers it would show little.</li>
+</ul></div>
+
+<div class="box"><b>Checked against the decisions</b>
+<ul>
+<li>Search box first: yes, unchanged; this only adds to the moment after tapping it.</li>
+<li>Scrolling alone reaches an answer: yes. A closes on scroll; B keeps the list.</li>
+<li>Answer, don't list: shortcuts are one-tap answers ("Dairy" → dairy places).</li>
+<li>Visible trust: no change; the rows keep their checked dates.</li>
+<li>Contributing is cheap: not touched.</li>
+<li>Time-aware: Open now leads Food's row. Not drawn: leading with Shabbos-ready places on a Friday.</li>
+<li>Honest with sparse data: no "popular" or "frequently searched"; recents are only this phone's own.</li>
+<li>Admin-editable, multi-community, no one-category code: the shortcuts are read from each category's own filter fields (Food's food types, Synagogues' denominations). Nothing names a category.</li>
+<li>Pages for browsing, sheets for moments: A is a panel for the moment of typing, not a page; it has no address of its own, as today's typing doesn't.</li>
+<li>Moves none of the seven health lines in docs/checks.md. It saves a tap or two for someone who'd otherwise open Filters.</li>
+</ul></div>
+</main></body></html>

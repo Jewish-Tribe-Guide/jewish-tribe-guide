@@ -502,6 +502,14 @@ old number can still be looked up. When an item is done, move it to
   (globals.css). "How it works" and "Explore by category" take sentence
   case. Not done: Back inside Tell us's own steps (Add a place, the form)
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
+- **Tapping a category's search box (DRAWN Dec 14,
+  `docs/boards/search-shortcuts-dec14.html`; waiting on the user).** The
+  user asked whether to follow WhatsApp/iMessage/Spotify in showing things
+  when search is tapped. A: a panel with the category's own filters as
+  one-tap shortcuts, then this phone's recent searches. B: only the
+  shortcuts, in place of Filters · Map · Sort. "Frequently searched" left
+  out (needs logged searches; data too sparse). Moves none of the seven
+  health lines. Not built until the user picks one.
 - **Counts that show the site is alive (BUILT Dec 14, board E of
   `docs/boards/site-alive-dec14.html`).** The user asked for how many
   places, how many validated today and how many changes in 30 days, on the
