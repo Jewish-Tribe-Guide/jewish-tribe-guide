@@ -456,8 +456,32 @@ describe('MobileNearbySheet', () => {
     expect(dialog).toContainElement(screen.getByText('detail for Goldi Market'))
     const region = container.querySelector('.overscroll-contain')!
     expect(region).not.toContainElement(screen.getByText('detail for Goldi Market'))
-    expect(region).toContainElement(screen.getByRole('button', { name: /select Goldi Market/ }))
-    expect(screen.getByRole('button', { name: /Expand nearby list$/ }), 'the map sheet stays lowered').toBeInTheDocument()
+    expect(region).toContainElement(screen.getByRole('button', { name: /select Goldi Market/, hidden: true }))
+    expect(screen.getByRole('button', { name: /Expand nearby list$/, hidden: true }), 'the map sheet stays lowered').toBeInTheDocument()
+  })
+
+  // One sheet at a time (the user, Dec 14, on the listing coming up over
+  // the raised list): while a listing is open, the list's sheet goes down
+  // out of sight behind it, and out of reach, and comes back as it was,
+  // at the same height, when the listing closes.
+  it('takes the list sheet out of sight while a listing is open, and brings it back', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window.history, 'back').mockImplementation(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    await user.click(screen.getByRole('button', { name: /Expand nearby list$/ }))
+    const raised = sheet.style.height
+    expect(sheet.style.transform, 'shown with no listing').not.toContain('translateY(100%)')
+
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(sheet.style.transform, 'out of sight under the listing').toContain('translateY(100%)')
+    expect(sheet).toHaveAttribute('aria-hidden', 'true')
+    expect(sheet).toHaveAttribute('inert')
+
+    await user.click(screen.getByRole('button', { name: 'Close sheet' }))
+    expect(sheet.style.transform, 'back when the listing closes').not.toContain('translateY(100%)')
+    expect(sheet).not.toHaveAttribute('inert')
+    expect(sheet.style.height, 'at the height it was').toBe(raised)
   })
 
   // Anything that isn't a listing (an eruv) still opens in this sheet, in

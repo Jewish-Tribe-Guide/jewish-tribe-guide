@@ -480,11 +480,18 @@ old number can still be looked up. When an item is done, move it to
 
 ### You decide
 
-- **Map: a listing opens as a second sheet over the first (raised Dec 14,
-  parked by the user: "not for now").** Since the listing sheet goes over
-  the map's tabs, tapping a place opens a new sheet on top of the open
-  one. The user isn't sure that's wanted, or what it did before. Look at
-  what it did before the change, then decide: replace the sheet, or stack.
+- **Map: one sheet at a time (BUILT Dec 14; the user: "then we can do
+  Map listing sheet opening over the open sheet").** Before Dec 13 a
+  place opened inside the map's list sheet, in place of the list; since
+  c90809b9 it opens in the category page's full sheet over the tab bar,
+  and with the list pulled up the list showed dimmed behind it, two
+  sheets. Now the list's sheet goes down out of sight (and out of reach)
+  while a listing is open, and comes back at the height and scroll it
+  had when the listing closes; the full sheet stays. Red on the old
+  sheet: 1 unit test, 1 @mobile e2e (`map-back.spec.ts`).
+  `phone-map-row.spec.ts:157` (a known failure on the seed) looked for
+  the listing in the list sheet, stale since Dec 13; it now reads the
+  listing's own sheet and closes it before the map's back arrow.
 - **Sheets: Back closes them, How it works swipes, no blue edge (BUILT
   Dec 14; the user: "Yes, fix them").** How it works, Tell us (the site's,
   a category page's, the help card's), Add a minyan and a box's Edit are

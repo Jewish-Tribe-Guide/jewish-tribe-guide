@@ -179,7 +179,12 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
       await tile.scrollIntoViewIfNeeded()
       await tile.click()
       await expect(page).toHaveURL(new RegExp(`/${community}/map\\?`))
-      await expect(page.getByTestId('map-sheet').getByRole('heading').first()).toHaveText(name)
+      // The listing opens in a sheet of its own over the map (Dec 13),
+      // not in the map's list sheet, which goes out of sight under it.
+      await expect(page.getByTestId('map-listing').getByRole('heading').first()).toHaveText(name)
+      // Closed first: the map's own back arrow is under the listing's sheet.
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('map-listing')).toHaveCount(0)
       await page.getByTestId('map-back').click()
       await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))
       await page.keyboard.press('Escape')

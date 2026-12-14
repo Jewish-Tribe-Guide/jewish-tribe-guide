@@ -153,3 +153,33 @@ test('phone: a listing opened on the map covers the tab bar, and closing it brin
   await expect.poll(onTop, 'the bar is back').toBe(true)
   expect(new URL(page.url()).searchParams.get('place')).toBeNull()
 })
+
+// One sheet at a time (the user, Dec 14): with the list pulled all the
+// way up, a listing opened from it showed as a second sheet over the
+// first, the list dimmed behind it. Now the list's sheet goes down out of
+// sight while the listing is open and comes back where it was.
+test('phone: the raised list goes out of sight under a listing, and comes back as it was', { tag: '@mobile' }, async ({ page }) => {
+  const community = await defaultCommunity(page)
+  await page.goto(`/${community}/map`)
+  await ready(page)
+  const handle = page.getByRole('button', { name: 'Expand nearby list' })
+  await handle.click()
+  await page.getByRole('button', { name: 'Drag to resize nearby list' }).click()
+  const sheet = page.getByTestId('map-sheet')
+  const top = () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'settled').toBe(0)
+  const raised = await top()
+  const height = page.viewportSize()!.height
+  expect(raised, 'pulled up past half').toBeLessThan(height / 2)
+
+  await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().click()
+  await expect(page.getByTestId('map-listing')).toBeVisible()
+  // Below the bottom of the map's box (which ends at the tab bar), so
+  // none of it shows.
+  const boxBottom = await sheet.evaluate((el) => Math.round(((el as HTMLElement).offsetParent as HTMLElement).getBoundingClientRect().bottom))
+  await expect.poll(top, 'the list is below the map').toBeGreaterThanOrEqual(boxBottom)
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('map-listing')).toHaveCount(0)
+  await expect.poll(top, 'the list is back where it was').toBe(raised)
+})

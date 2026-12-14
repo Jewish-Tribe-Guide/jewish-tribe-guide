@@ -614,12 +614,20 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
     // overflow-hidden: lowered, the list's element is squeezed to nothing
     // under the handle, but its bottom padding would still poke out below.
     <>
+    {/* One sheet at a time (the user, Dec 14): while a listing is open in
+        its own sheet, this one goes down out of sight behind it, and out
+        of reach, rather than showing as a second sheet under it. It keeps
+        its height and scroll, so closing the listing brings it back as
+        it was. */}
     <div
       data-testid="map-sheet"
       className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] desktop:hidden"
+      aria-hidden={listing ? true : undefined}
+      inert={listing ? true : undefined}
       style={{
         height: currentHeight,
-        transition: dragHeight === null ? 'height 280ms cubic-bezier(0.32, 0.72, 0, 1)' : 'none',
+        transform: listing ? 'translateY(100%)' : undefined,
+        transition: dragHeight === null ? 'height 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 280ms cubic-bezier(0.32, 0.72, 0, 1)' : 'none',
       }}
     >
       <div
