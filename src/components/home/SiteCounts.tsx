@@ -91,7 +91,7 @@ export default function SiteCounts({ communitySlug }: { communitySlug: string })
           )}
           <Cell
             n={counts.changes}
-            label="updated"
+            label={counts.changes === 1 ? 'update' : 'updates'}
             href={counts.linked ? routes.changes(communitySlug) : null}
           />
         </div>
