@@ -480,6 +480,11 @@ old number can still be looked up. When an item is done, move it to
 
 ### You decide
 
+- **Map: a listing opens as a second sheet over the first (raised Dec 14,
+  parked by the user: "not for now").** Since the listing sheet goes over
+  the map's tabs, tapping a place opens a new sheet on top of the open
+  one. The user isn't sure that's wanted, or what it did before. Look at
+  what it did before the change, then decide: replace the sheet, or stack.
 - **Counts that show the site is alive (DRAWN Dec 14,
   `docs/boards/site-alive-dec14.html`; waiting on the user).** The user
   asked for how many places, how many checked today and how many changes
