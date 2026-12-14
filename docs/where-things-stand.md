@@ -491,9 +491,11 @@ old number can still be looked up. When an item is done, move it to
   in 30 days. Claude looked at Wikipedia (one small line of two totals),
   GitHub (newest change and total; a grid of days) and a status page (a
   strip of 60 day-bars). Drawn: A, one line under the name ("162 places ·
-  155 changes this month"); B, all three in a box above the search; and
+  155 changes this month"); B, all three in a box above the search; C
+  (the user's idea), one line under the search, "● 162 places · 62
+  checked today", opening the sheet; and
   a 30-day strip with "62 places checked today" at the top of the sheet.
-  Claude's pick: A on the home, the strip in the sheet. On dev the strip
+  Claude's pick: C on the home, the strip in the sheet. On dev the strip
   shows a busy week a month ago and almost nothing since, so it reads
   "quiet" until changes are steady. "Changes" counts what was approved in
   To do; Google's refreshes aren't logged, so they can't be counted
