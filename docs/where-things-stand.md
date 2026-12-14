@@ -511,6 +511,9 @@ old number can still be looked up. When an item is done, move it to
   shows the answer line and matching rows. No recent searches, so it
   replaces H. Also fixed while drawing: a day's row hours said "11:59
   PM" for till midnight; now "midnight" (`listingRow.ts`).
+  S2 (same day): Back on the left in place of Cancel, at the user's ask.
+  The user also wondered about one list of everything near you instead
+  of the per-category groups (not drawn yet).
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this
