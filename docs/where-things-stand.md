@@ -1900,6 +1900,9 @@ old number can still be looked up. When an item is done, move it to
   right under the trust line.
 - **Trust line stays two lines** ("Kept up by the community" over "155
   places · …"); the one-line version was tried and not taken (Oct 17).
+- **The founders' faces are in the sheet only** (the user, Dec 14, after
+  board home-faces-dec14): the home keeps "Started by two friends" with
+  no faces. The sheet's initials become photos once the user sends two.
 - **No "checked 3 hours ago" on the home's line.** Claude has suggested
   a when-it-was-last-checked time there three times, most recently Dec 14,
   and it was not taken. Don't suggest it again; the dates live on each
