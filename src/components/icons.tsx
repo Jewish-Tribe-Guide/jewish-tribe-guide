@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 // Small shared line icons (1.8 stroke) so UI actions read consistently instead
 // of relying on emoji, which render differently across platforms. Match the
 // inline-SVG style already used in SiteHeader / LocationControl.
@@ -153,12 +155,29 @@ export function HomeIcon({ className, filled }: TabIconProps) {
 }
 
 // Folded map — the mobile tab bar's "Map" tab.
+// Filled, its folds are cut out of the shape rather than drawn over it:
+// drawn in the fill's own colour they vanished (the user, Dec 14: "when
+// it's clicked and filled in it loses those lines"). A cut shows whatever
+// is behind it, so it holds on the grey pill and in dark mode alike.
 export function MapFoldIcon({ className, filled }: TabIconProps) {
+  const id = useId()
+  const sheet = 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'
+  if (!filled) {
+    return (
+      <svg {...base} className={className}>
+        <path d={sheet} />
+        <path d="M9 4v14" />
+        <path d="M15 6v14" />
+      </svg>
+    )
+  }
   return (
     <svg {...base} className={className}>
-      <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill={filled ? 'currentColor' : 'none'} />
-      <path d="M9 4v14" />
-      <path d="M15 6v14" />
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="white" />
+        <path d="M9 2v20M15 2v20" stroke="black" strokeWidth={1.6} strokeLinecap="butt" data-fold />
+      </mask>
+      <path d={sheet} fill="currentColor" mask={`url(#${id})`} />
     </svg>
   )
 }

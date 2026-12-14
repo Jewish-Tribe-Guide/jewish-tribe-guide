@@ -51,7 +51,8 @@ export function StaysRightPoints({ last, wanted = true }: { last: LastChecks; wa
           <li aria-hidden="true" data-testid="stays-right-loading" className="h-12 animate-pulse rounded-xl bg-slate-100" />
         ) : (
           sentence && (
-            <Point icon="check" title="We check it every day">
+            <Point icon="check" title="The site checks it every day">
+              {/* "The site", not "we": "we" read as the two of us checking by hand (the user, Dec 14). */}
               {sentence}
             </Point>
           )

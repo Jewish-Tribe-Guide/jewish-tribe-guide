@@ -63,7 +63,7 @@ describe('how the guide stays right, on About', () => {
     eruvChecked = [hoursAgo(1), null]
     show({ google: hoursAgo(5), checks: every(5) })
     expect(await rows()).toEqual([
-      'We check it every dayMinyan times, mikvah hours, kosher certifications, menus, hospitals and eruv status. Places on Google Maps are checked against Google.',
+      'The site checks it every dayMinyan times, mikvah hours, kosher certifications, menus, hospitals and eruv status. Places on Google Maps are checked against Google.',
       'Every listing says when it was last checkedSomething wrong? Open the place and tap Edit listing.',
       'People fill in the restNew places, kosher items at grocery stores, and Shabbos-friendly hotels. A person reviews every change before it shows.',
     ])
@@ -80,13 +80,13 @@ describe('how the guide stays right, on About', () => {
       { kind: 'kosher', at: hoursAgo(30) },
     ]
     show({ google: hoursAgo(5), checks: { menus: hoursAgo(5) } })
-    expect((await rows())[0]).toBe('We check it every dayMinyan times, mikvah hours, kosher certifications, menus and hospitals. Places on Google Maps are checked against Google.')
+    expect((await rows())[0]).toBe('The site checks it every dayMinyan times, mikvah hours, kosher certifications, menus and hospitals. Places on Google Maps are checked against Google.')
   })
 
   it('when the checks can’t be fetched, it says what the places show', async () => {
     ran = null
     show({ google: hoursAgo(5), checks: { menus: hoursAgo(5) } })
-    expect((await rows())[0]).toBe('We check it every dayMenus. Places on Google Maps are checked against Google.')
+    expect((await rows())[0]).toBe('The site checks it every dayMenus. Places on Google Maps are checked against Google.')
   })
 
   // A check that's set up but hasn't dated anything this week, and no eruv
@@ -94,7 +94,7 @@ describe('how the guide stays right, on About', () => {
   it('a check that hasn’t run this week claims nothing', async () => {
     eruvChecked = [null]
     show({ google: hoursAgo(5), checks: { kosher: hoursAgo(24 * 9) } })
-    expect((await rows())[0]).toBe('We check it every dayPlaces on Google Maps are checked against Google.')
+    expect((await rows())[0]).toBe('The site checks it every dayPlaces on Google Maps are checked against Google.')
   })
 
   // A community that doesn't sync with Google and reads nothing else.
