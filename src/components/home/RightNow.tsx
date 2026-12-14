@@ -288,9 +288,9 @@ function NowRow({ category, href, name, answer, answerColour, face, more = 0 }: 
     // the first tile's circle).
     // 52px tall, 8px over and under its circle: at 44 the two circles sat
     // 8px apart (the user, Dec 13: "Yes, make them 52px").
-    <li
-      className="group/row relative min-w-0 after:pointer-events-none after:absolute after:bottom-0 after:left-[80px] after:right-0 after:h-px after:bg-slate-100 last:after:hidden"
-    >
+    // No lines between the rows: the counts under them carry a line above
+    // and below instead (board site-alive-dec14, E4 and F).
+    <li className="group/row relative min-w-0">
       <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-[52px] items-center gap-3 rounded-xl hover:bg-slate-50">
         {/* Board right-now-photos-dec14 C (the user, Dec 14): an open
             place's own picture, and how many more are open as a circle

@@ -513,7 +513,15 @@ old number can still be looked up. When an item is done, move it to
   category and street and a search by name. Waiting on the user's pick
   of F1 or F2; none of F is built until they OK it. The user didn't
   like F2's lines and wondered about bigger dots or none: drawn F3 (6px
-  round dots) and F4 (nothing between). Waiting on their pick. Note the home
+  round dots) and F4 (nothing between). **F4 BUILT Dec 14** (the user:
+  "Yes, build it"): the numbers centred over their words, all three blue
+  links, a line above and below and none between Right now's rows.
+  **places** opens **All places** (`/philly/all`, `src/app/[community]/
+  all/`, `allPlaces.ts`), and counts exactly what that page lists (every
+  approved place in a visible listing category). The label says
+  **updates in 30 days** (the user: "i agree updates on home page"); the
+  page it opens is still titled What changed. Search on All places is
+  not in the address. Note the home
   once had "155 places · …" under "Kept up by the community" (Oct 17),
   replaced Dec 13.
 - **WhatsApp as the standard, raised Dec 12 (open, nothing drawn).** The

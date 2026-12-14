@@ -5,7 +5,8 @@ import { CHANGES_PAGE_DAYS, changesWithin, whatChanged, type ChangeLogRow } from
 // ── The phone home's three numbers (board site-alive-dec14, E; the user,
 // Dec 14: "our most alive and trust building thing we have that we don't
 // really flex much today") ─────────────────────────────────────────────────
-// Places, checked today, changes in 30 days. Each of the last two is the
+// Places, checked today, updates in 30 days ("changes" here). Places is
+// what All places lists (allPlaces.ts). Each of the last two is the
 // count of what its page on Activity lists, read the same way, so a visitor
 // who taps it finds that many there (the user: "people would like to see
 // proof of numbers"):

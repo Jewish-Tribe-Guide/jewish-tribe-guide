@@ -272,15 +272,16 @@ describe('Right now', () => {
 
   // Dec 13: the rows start at the edge, under their heading, as a
   // category page's rows do; the line between them starts under the words
-  // (the user: "Just move them to 16px").
-  it('starts each row’s circle at the edge, under the heading', () => {
+  // (the user: "Just move them to 16px"). Since board site-alive-dec14 F
+  // there is no line between them: the counts under them have one above
+  // and below instead.
+  it('starts each row’s circle at the edge, under the heading, with no line between rows', () => {
     at('2026-10-13T12:30:00-04:00')
     show('2026-10-13T12:30:00-04:00', week, ['grocery'])
     const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
     expect(row.style.paddingLeft).toBe('')
     expect(row.className).not.toMatch(/(^|\s)p[lx]-/)
-    // The line starts where the words do, past the picture's lead and gap.
-    expect(row.parentElement).toHaveClass('after:left-[80px]')
+    expect(row.parentElement!.className).not.toMatch(/after:h-px|border-/)
   })
 
   // Board right-now-photos-dec14 C (the user, Dec 14): an open row shows

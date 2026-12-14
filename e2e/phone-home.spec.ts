@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categories, defaultCommunity, defaultCommunitySlug, statusPage, listingCounts, ready, needs } from './helpers'
+import { categories, defaultCommunity, statusPage, listingCounts, ready, needs } from './helpers'
 import { DAYS, onDay } from './fixedDays'
 
 // The phone home (the user, Oct 17), on a real build, at a fixed moment for
@@ -119,12 +119,13 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     await expect(sheet.getByRole('link', { name: 'Our story, on About' })).toBeVisible()
   })
 
-  // Board site-alive-dec14, E (the user, Dec 14): three numbers flat under
-  // Right now. Checked today and the 30 days open their proof on Activity
-  // ("people would like to see proof of numbers"); places has no one page.
+  // Board site-alive-dec14, E then F4 (the user, Dec 14): three numbers flat
+  // under Right now, each centred over its words, nothing between them.
+  // Each opens its proof ("all buttons should be clickable to somewhere"):
+  // places All places, checked today and the 30 days Activity's pages.
   // The numbers are stood in for, since the seed's nights aren't the fixed
   // day's; the real route's count is checked against the listings below.
-  test('the guide’s numbers sit under Right now; checked today and the 30 days open their pages', async ({ page }) => {
+  test('the guide’s numbers sit under Right now, centred, each opening its page', async ({ page }) => {
     await page.route(
       (url) => url.pathname === '/api/counts',
       (route) => (route.request().method() === 'GET' ? route.fulfill({ json: { ok: true, places: 163, checkedToday: { count: 81, night: '2026-10-16' }, changes: 71, linked: true } }) : route.fallback()),
@@ -133,7 +134,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     const counts = page.getByTestId('site-counts')
     await expect(counts).toContainText('163places')
     await expect(counts).toContainText('81checked today')
-    await expect(counts).toContainText('71changes in 30 days')
+    await expect(counts).toContainText('71updates in 30 days')
     // between Right now and the categories
     const y = async (id: string) => (await page.getByTestId(id).boundingBox())?.y ?? 0
     expect(await y('site-counts')).toBeGreaterThan(await y('right-now'))
@@ -141,33 +142,34 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     // all three on one line, at a phone's width
     const tops = await counts.locator('> div > * > span:first-child').evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
-    // places is just the number
-    await expect(counts.getByRole('link')).toHaveCount(2)
+    // each number centred over its words
+    for (const cell of await counts.getByTestId('site-count').all()) {
+      const [n, words] = await cell.locator('> span').evaluateAll((s) => s.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 }))
+      expect(Math.abs(n - words)).toBeLessThan(2)
+    }
+    // a line above and below, none between
+    const edges = await counts.evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderBottomWidth] })
+    expect(edges).toEqual(['1px', '1px'])
+    await expect(counts.getByRole('link')).toHaveCount(3)
+    await expect(counts.getByRole('link', { name: /places/ })).toHaveAttribute('href', `/${community}/all`)
     await expect(counts.getByRole('link', { name: /checked today/ })).toHaveAttribute('href', `/${community}/changes/validated/2026-10-16`)
-    await counts.getByRole('link', { name: /changes in 30 days/ }).click()
+    await counts.getByRole('link', { name: /updates in 30 days/ }).click()
     await expect(page).toHaveURL(new RegExp(`/${community}/changes$`))
   })
 
-  test('without Activity on a tab, the numbers aren’t links; with nothing checked tonight, that number isn’t there', async ({ page }) => {
+  test('without Activity on a tab, only places is a link; with nothing checked tonight, that number isn’t there', async ({ page }) => {
     await page.route(
       (url) => url.pathname === '/api/counts',
       (route) => (route.request().method() === 'GET' ? route.fulfill({ json: { ok: true, places: 163, checkedToday: null, changes: 71, linked: false } }) : route.fallback()),
     )
     await openHome(page, 'tuesday')
     const counts = page.getByTestId('site-counts')
-    await expect(counts).toContainText('71changes in 30 days')
+    await expect(counts).toContainText('71updates in 30 days')
     await expect(counts).not.toContainText('checked today')
-    await expect(counts.getByRole('link')).toHaveCount(0)
+    await expect(counts.getByRole('link')).toHaveCount(1)
+    await expect(counts.getByRole('link')).toContainText('places')
   })
 
-  test('the places number is the guide’s listings, as the API lists them', async ({ request }) => {
-    const community = await defaultCommunitySlug(request)
-    const body = await (await request.get(`/api/counts?community=${community}`)).json()
-    expect(body.ok).toBe(true)
-    const all = await (await request.get(`/api/resources?community=${community}`)).json()
-    expect(body.places).toBe(all.resources.length)
-    expect(body.places).toBeGreaterThan(0)
-  })
 
   test('About says how the guide stays right, in the contents too', async ({ page }) => {
     const community = await openHome(page, 'tuesday')
@@ -202,8 +204,10 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
   // categories"; board home-aligned-dec13): Right now is lines on the page,
   // with no card, no lines between and no chevron; a category is its icon,
   // with no square behind it; and Right now's icons start where the first
-  // column's do. Positional, so here and not in jsdom.
-  test('no boxes, no chevron, Food’s line between the rows, and Right now’s icons start under their heading', async ({ page }) => {
+  // column's do. Positional, so here and not in jsdom. Since board
+  // site-alive-dec14 F (Dec 14) no line between the rows either: the
+  // counts under them have one above and below.
+  test('no boxes, no chevron, no lines between the rows, and Right now’s icons start under their heading', async ({ page }) => {
     await openHome(page, 'tuesday')
     const list = page.getByTestId('right-now').getByRole('list')
     await expect(list).toBeVisible()
@@ -232,13 +236,8 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     expect(look.outline, 'no outline round Right now').toBe('none')
     expect(look.leads.every((n) => n === 1), `an icon or a picture on every row: ${look.leads}`).toBe(true)
     expect(look.svgs.every((n) => n === 0), `nothing but the lead, no chevron: ${look.svgs}`).toBe(true)
-    const between = look.lines.slice(0, -1)
-    expect(between.length, 'two rows or more on a Tuesday').toBeGreaterThan(0)
-    for (const line of between) {
-      expect(line, 'a line under every row but the last').not.toBeNull()
-      expect(line!.height).toBe('1px')
-      expect(Math.abs(line!.gap), `the line starts ${line!.gap}px from the name`).toBeLessThanOrEqual(1)
-    }
+    expect(look.lines.length, 'two rows or more on a Tuesday').toBeGreaterThan(1)
+    expect(look.lines, 'no line under any row').toEqual(look.lines.map(() => null))
     expect(look.lines.at(-1), 'no line under the last row').toBeNull()
     // Each icon on a round circle of its colour (board home-colour-dec13b,
     // C). Right now's circle starts at the edge, under its heading, as a

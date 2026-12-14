@@ -3,6 +3,8 @@ import { getAdminClient } from '@/lib/supabase/admin'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { communitySlugFromRequest, listCommunities, resolveCommunity } from '@/lib/communityStore'
 import { listApprovedResources } from '@/lib/resourceStore'
+import { listCategories } from '@/lib/categoryStore'
+import { placesShown } from '@/lib/allPlaces'
 import { listNights } from '@/lib/nightsStore'
 import { listChangeLog } from '@/lib/changesStore'
 import { getSiteSettings } from '@/lib/siteSettingsStore'
@@ -55,7 +57,7 @@ export async function POST(request: Request) {
 }
 
 // GET /api/counts?community= — the phone home's three numbers (siteCounts.ts):
-// places, the places tonight's checks validated, and the changes in What
+// places (as All places lists them: allPlaces.ts), the places tonight's checks validated, and the changes in What
 // changed's 30 days. `linked` says whether Activity is on a tab or a link,
 // so the numbers can open their pages there. Every read is cached; shared at
 // the CDN for ten minutes, as /api/checks is.
@@ -67,13 +69,14 @@ export async function GET(request: Request) {
   if (limited) return limited
   try {
     const community = await resolveCommunity(communitySlugFromRequest(request))
-    const [listings, nights, log, settings] = await Promise.all([
+    const [listings, categories, nights, log, settings] = await Promise.all([
       listApprovedResources(community.slug),
+      listCategories(community.slug),
       listNights(community.slug).catch(() => []),
       listChangeLog(community.slug).catch(() => []),
       getSiteSettings(community.slug),
     ])
-    const counts = siteCounts({ places: listings.length, nights, log, now: Date.now(), timezone: community.timezone })
+    const counts = siteCounts({ places: placesShown(listings, categories).length, nights, log, now: Date.now(), timezone: community.timezone })
     return Response.json(
       { ok: true, ...counts, linked: changesLinked(settings) },
       { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=600' } },
