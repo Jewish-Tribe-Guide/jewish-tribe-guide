@@ -230,6 +230,36 @@ describe('Right now', () => {
     expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
   })
 
+  // Board right-now-photos-dec14, C (the user, Dec 14: "Yes, next minyan's
+  // shul"): the minyan row pictures the next minyan's shul, with the rest
+  // of that tefillah left today behind it; tomorrow's first, alone.
+  it('the minyan row shows the next minyan’s shul, and how many more are left behind it', () => {
+    at('2026-10-13T12:30:00-04:00')
+    const minyanim = {
+      shuls: [
+        { id: 'mekor', name: 'Mekor Habracha', minyanim: [{ id: 'm1', tefillah: 'mincha', days: ['tue'], time: '1:45pm' }, { id: 'm2', tefillah: 'maariv', days: ['tue'], time: '8:00pm' }] },
+        { id: 'sh', name: 'Society Hill Synagogue', minyanim: [{ id: 'm1', tefillah: 'mincha_maariv', days: ['tue', 'wed'], time: '4:30pm' }] },
+      ],
+      todayDayKeys: ['tue'], tomorrowDayKeys: ['wed'], tomorrowKey: 'wed', anchors: {}, season: null,
+    } as Partial<MinyanSchedule>
+    const pictured = [
+      ...listings.map((l) => (l.id === 'mekor' ? { ...l, photo: 'https://example.org/mekor.jpg' } : l)),
+      makeListing({ id: 'sh', name: 'Society Hill Synagogue', category: 'synagogue', photo: 'https://example.org/sh.jpg' }),
+    ]
+    show('2026-10-13T12:30:00-04:00', week, ['synagogue'], minyanim, pictured)
+    let [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(within(row).getByTestId('right-now-face')).toHaveAttribute('title', 'Mekor Habracha')
+    expect(within(row).getByTestId('right-now-more')).toHaveTextContent('+1')
+    expect(within(row).queryByTestId('right-now-icon')).toBeNull()
+    cleanup()
+    // Tomorrow's first (Society Hill's 4:30): its shul alone.
+    at('2026-10-13T22:30:00-04:00')
+    show('2026-10-13T22:30:00-04:00', week, ['synagogue'], minyanim, pictured)
+    ;[row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(within(row).getByTestId('right-now-face')).toHaveAttribute('title', 'Society Hill Synagogue')
+    expect(within(row).queryByTestId('right-now-more')).toBeNull()
+  })
+
   // Dec 13: 52px rows, so the circles aren't squeezed (at 44px, the tap
   // minimum, they sat 8px apart; the user: "Yes, make them 52px").
   it('each row is 52px tall', () => {

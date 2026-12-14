@@ -7,7 +7,7 @@ import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { LatLng } from '@/lib/geo'
 import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
-import { eruvSummary, openNowRow, rightNowChosen } from '@/lib/phoneHome'
+import { eruvSummary, minyanFace, openNowRow, rightNowChosen } from '@/lib/phoneHome'
 import { minyanimLeft, nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
 import { TEFILLAH_LABELS } from '@/lib/davening'
 import { clockTime } from '@/lib/upcomingDavening'
@@ -143,6 +143,11 @@ export default function RightNow(props: Props) {
         const more = left && (next?.isTomorrow ? `${left.count} tomorrow` : `${left.count} more ${left.tefillah === 'maariv' ? 'tonight' : 'today'}`)
         const where = next ? (next.shul ? next.shul.name : `${next.shulCount} shuls`) : null
         const label = left ? TEFILLAH_LABELS[left.tefillah] : next?.label
+        // The next minyan's shul's own picture, the rest left today as "+N"
+        // behind it; tomorrow's first, alone, as a closed row's (board
+        // right-now-photos-dec14, C; the user, Dec 14: "Yes, next minyan's
+        // shul").
+        const face = next ? minyanFace(next.shulIds, listings, props.from) : null
         return [
           <PhotoRow
             key={key}
@@ -155,6 +160,8 @@ export default function RightNow(props: Props) {
             name={label ?? category.pluralLabel}
             answer={more ?? 'Every shul in the guide'}
             tone={more && !next?.isTomorrow ? 'good' : undefined}
+            face={face ?? undefined}
+            more={face && left && !next?.isTomorrow ? left.count - 1 : 0}
           />,
         ]
       }

@@ -45,6 +45,10 @@ export type UpcomingDavening = {
    *  one if it wants to show a distance — this function has no visitor
    *  location to do that itself. */
   shulGeos: Array<LatLng | null | undefined>
+  /** The listing ids of the shuls in the tied group, once each, in the
+   *  order the shuls were given (the admin's): Right now pictures one of
+   *  them (board right-now-photos-dec14, C, for the minyan row). */
+  shulIds: string[]
 }
 
 type Candidate = {
@@ -191,6 +195,7 @@ function buildResult(candidates: Candidate[], isTomorrow: boolean): UpcomingDave
     shul: shulNames.length === 1 ? { name: shulNames[0], geo: group[0].shulGeo } : null,
     shulCount: shulNames.length,
     shulGeos: group.map((c) => c.shulGeo),
+    shulIds: [...new Set(group.flatMap((c) => (c.shulId ? [c.shulId] : [])))],
   }
 }
 

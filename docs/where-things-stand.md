@@ -1925,6 +1925,9 @@ old number can still be looked up. When an item is done, move it to
   pictures, keeps its icon (board right-now-photos-dec14, C; the user,
   Dec 14: "Yes, build C"). Built; try it on the preview and take it out
   if it feels busy. Most pictures are logos, not photographs.
+  The minyan row the same since Dec 14 (the user: "Yes, next minyan's
+  shul"): the next minyan's shul, the rest of that tefillah left today
+  as "+N"; tomorrow's first, alone. Shuls' pictures are mostly logos too.
 - **Trust sheet ("How this guide stays right"):** the idea in three lines,
   naming only the checks that ran that week, by what they check, never by
   source (Oct 23). No reading

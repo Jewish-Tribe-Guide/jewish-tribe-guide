@@ -106,6 +106,7 @@ describe('nextUpcomingDavening', () => {
       shul: { name: 'Kahal Kadosh Mikveh Israel', geo: kahalKadosh.geo },
       shulCount: 1,
       shulGeos: [kahalKadosh.geo],
+      shulIds: [],
     })
   })
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { Eruv } from './eruv'
-import { eruvSummary, openNowRow, openNowRows, rightNowChosen, rightNowPicks, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
+import { eruvSummary, minyanFace, openNowRow, openNowRows, rightNowChosen, rightNowPicks, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
 import { placeTime } from '@/test/placeTime'
 
 const NY = 'America/New_York'
@@ -132,6 +132,22 @@ describe('right now, on a weekday: what’s open', () => {
     expect(openNowRow(food, listings, three, here)).toEqual(expect.objectContaining({ open: 0, opens: { at: '6 AM', first: 'Shut' }, face: { name: 'Shut', photo: 'https://x/shut.png' } }))
     // No picture anywhere: no face, and the row keeps its icon.
     expect(openNowRow(food, [place('a', 'food', open)], lunch, here)?.face).toBeUndefined()
+  })
+
+  it('pictures the next minyan’s shul; of several at that minute, the nearest with a picture', () => {
+    const here = { lat: 39.95, lng: -75.16 }
+    const shuls = [
+      makeListing({ id: 'far', category: 'shuls', name: 'Far', photo: 'https://x/far.jpg', geo: { lat: 40.1, lng: -75.3 } }),
+      makeListing({ id: 'near', category: 'shuls', name: 'Near', photo: 'https://x/near.jpg', geo: { lat: 39.951, lng: -75.161 } }),
+      makeListing({ id: 'bare', category: 'shuls', name: 'Bare', geo: here }),
+      makeListing({ id: 'other', category: 'shuls', name: 'Not davening then', photo: 'https://x/other.jpg', geo: here }),
+    ]
+    expect(minyanFace(['far'], shuls, here)).toEqual({ name: 'Far', photo: 'https://x/far.jpg' })
+    expect(minyanFace(['far', 'near', 'bare'], shuls, here)).toEqual({ name: 'Near', photo: 'https://x/near.jpg' })
+    expect(minyanFace(['near', 'far'], shuls)).toEqual({ name: 'Near', photo: 'https://x/near.jpg' })
+    // A shul with no picture, or none at all: the row keeps its icon.
+    expect(minyanFace(['bare'], shuls, here)).toBeNull()
+    expect(minyanFace([], shuls, here)).toBeNull()
   })
 
   it('at most three parts', () => {

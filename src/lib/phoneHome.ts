@@ -179,6 +179,14 @@ const faceOf = (p: DirectoryResource) => {
 
 /** The open place nearest `from` that has a picture; without a location, or
  *  with no place placed, the first in the admin's order. */
+/** The minyan row's picture (board right-now-photos-dec14, C; the user,
+ *  Dec 14: "Yes, next minyan's shul"): the shul of the next minyan, or
+ *  where several share its minute, the nearest of them with a picture. */
+export function minyanFace(shulIds: readonly string[], listings: readonly DirectoryResource[], from?: LatLng): { name: string; photo: string } | null {
+  const shuls = shulIds.flatMap((id) => listings.filter((l) => l.id === id))
+  return nearestFace(shuls, from)
+}
+
 function nearestFace(open: readonly DirectoryResource[], from?: LatLng): { name: string; photo: string } | null {
   const pictured = open.filter((p) => photoOf(p))
   if (pictured.length === 0) return null
