@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@vercel/analytics'
 import MobileSheet from '@/components/resources/MobileSheet'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
 import { StaysRightPoints } from '@/components/pages/HowItStaysRight'
 import { ChevronRightIcon } from '@/components/icons'
 import { lastChecks } from '@/lib/phoneHome'
@@ -34,7 +35,9 @@ type Props = {
 }
 
 export default function HomeTitle({ name, communitySlug, listings, categories }: Props) {
-  const [open, setOpen] = useState(false)
+  // In the address (?sheet=how-it-works), so the phone's Back closes it and
+  // stays on the home, as every other sheet does (the user, Dec 14).
+  const { open, setOpen } = useSheetInAddress('how-it-works')
   const title = useRef<HTMLParagraphElement>(null)
   const shown = useShownUnderHeader(title)
   usePrefetchWhenIdle(communitySlug)
@@ -70,7 +73,7 @@ export default function HomeTitle({ name, communitySlug, listings, categories }:
               // Taller than its line to the finger, not to the eye.
               className="-my-2.5 cursor-pointer py-2.5 font-medium text-primary hover:underline"
             >
-              how it works
+              How it works
             </button>
           </span>
         </div>
@@ -127,7 +130,7 @@ function usePrefetchWhenIdle(communitySlug: string) {
 function KeepItCurrentSheet({ open, onClose, communitySlug, listings, categories }: { open: boolean; onClose: () => void; communitySlug: string; listings: readonly DirectoryResource[] | null; categories: readonly CategoryConfig[] | null }) {
   const last = useMemo(() => lastChecks(listings ?? [], categories ?? []), [listings, categories])
   return (
-    <MobileSheet isOpen={open} onClose={onClose} title={SHEET_TITLE}>
+    <MobileSheet isOpen={open} onClose={onClose} title={SHEET_TITLE} draggable>
       <div data-testid="keep-it-current-sheet">
         <div className="flex items-center gap-3.5">
           <span className="flex flex-none" aria-hidden="true">

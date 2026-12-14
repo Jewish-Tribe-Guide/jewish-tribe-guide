@@ -103,7 +103,7 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   const cards = mostListedFirst(sections.flatMap((s) => s.cards), counts)
   return (
     <section data-testid="category-tiles" aria-labelledby="category-tiles-title">
-      <h2 id="category-tiles-title" className={HOME_LABEL}>Explore by Category</h2>
+      <h2 id="category-tiles-title" className={HOME_LABEL}>Explore by category</h2>
       {/* 2px more under the heading, so the first icons start as far below
           it as Right now's do below its own (the user, Dec 13: "even them
           out"; phone-home.spec.ts measures both). */}

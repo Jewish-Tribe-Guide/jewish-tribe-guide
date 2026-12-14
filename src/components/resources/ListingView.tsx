@@ -1,6 +1,7 @@
 'use client'
 
-import { Fragment, Suspense, useContext, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useSheetInAddress } from './useSheetInAddress'
 import dynamic from 'next/dynamic'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
@@ -195,8 +196,21 @@ export default function ListingView({ item, category, color, place = null, upvot
   // Edit under each main box (agreed Oct 10): a sheet with only that box's
   // fields (BoxEditSheet), where the category takes edits.
   const canEdit = contributions.edit && resolveCapabilities(category.capabilities).edit
+  // Open in the address (?sheet=edit-box), so the phone's Back closes it and
+  // stays on the listing (the user, Dec 14). Which box stays here, so
+  // Forward opens the same one again.
   const [boxEdit, setBoxEdit] = useState<BoxEdit | null>(null)
-  const editBox = canEdit ? (edit: BoxEdit) => setBoxEdit(edit) : undefined
+  const { open: boxOpen, setOpen: setBoxOpen } = useSheetInAddress('edit-box')
+  const editBox = canEdit
+    ? (edit: BoxEdit) => {
+        setBoxEdit(edit)
+        setBoxOpen(true)
+      }
+    : undefined
+  // Reloaded with the sheet in the address: which box is gone, so out of it.
+  useEffect(() => {
+    if (boxOpen && !boxEdit) setBoxOpen(false)
+  }, [boxOpen, boxEdit, setBoxOpen])
   // The whole-listing editor's rows this listing has (editorRows): a box
   // whose Edit is one of those opens it, narrowed to that box (Oct 15).
   const editorRowsHere = editorRows(category, item as Record<string, unknown>)
@@ -223,7 +237,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       : undefined
   const editElse = tellAbout
     ? () => {
-        setBoxEdit(null)
+        setBoxOpen(false)
         tellAbout(item)
       }
     : undefined
@@ -961,7 +975,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       {/* Its own boundary: loading it the first time otherwise hid the
           listing for a moment, and the listing came back at its top. */}
       <Suspense fallback={null}>
-        {boxEdit && <BoxEditSheet item={item} category={category} edit={boxEdit} onClose={() => setBoxEdit(null)} onEditElse={editElse} />}
+        {boxEdit && boxOpen && <BoxEditSheet item={item} category={category} edit={boxEdit} onClose={() => setBoxOpen(false)} onEditElse={editElse} />}
       </Suspense>
     </div>
   )

@@ -25,6 +25,7 @@ import { tappedMinyanParam } from './TappedMinyan'
 import { shortDate } from './listingParts'
 import { usualCheckedAt } from '@/lib/usualChecked'
 import { CHOSEN } from '@/lib/chosen'
+import { useSheetInAddress } from './useSheetInAddress'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
@@ -140,7 +141,8 @@ export default function MinyanimView({
   const [picked, setPicked] = useState<{ index: number; search: string } | null>(null)
   const [earlier, setEarlier] = useState(false)
   const [notPostedOpen, setNotPostedOpen] = useState(false)
-  const [adding, setAdding] = useState(false)
+  // In the address (?sheet=add-minyan): Back closes it (the user, Dec 14).
+  const { open: adding, setOpen: setAdding } = useSheetInAddress('add-minyan')
   const [addingTimes, setAddingTimes] = useState<string | null>(null)
   const [sentTimes, setSentTimes] = useState<string[]>([])
   const sought = readMinyanimSearch(search)

@@ -583,7 +583,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
                       user's own call, moving it back from below the grid
                       (where the "More" tile it collapses used to be). */}
                   <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-2xl font-extrabold text-ink">Explore by Category</h2>
+                    <h2 className="text-2xl font-extrabold text-ink">Explore by category</h2>
                     {browseExpanded && (
                       <button
                         type="button"

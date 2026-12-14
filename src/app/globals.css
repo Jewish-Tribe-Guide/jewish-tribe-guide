@@ -850,3 +850,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .site-name-tucks { transition: none; }
 }
+/* A sheet or dialog takes focus itself when it opens (useDialogFocus), so
+   a screen reader starts in it. Safari on an iPhone drew its blue focus
+   ring round the whole sheet for that, a blue curve along its top edge
+   (the user, Dec 14). The box itself never shows a ring; the buttons and
+   fields inside it keep theirs. */
+[role='dialog'][tabindex='-1']:focus,
+[role='alertdialog'][tabindex='-1']:focus {
+  outline: none;
+}

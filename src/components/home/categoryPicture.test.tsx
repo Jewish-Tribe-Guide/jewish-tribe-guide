@@ -97,7 +97,7 @@ describe('a category’s one picture on the home', () => {
     }
     expect(container.querySelector('a[href="/philly/restaurant"] [data-testid="tile-name"]')).toHaveTextContent('Food')
     expect(container.textContent).not.toMatch(/🛒|🍽️/u)
-    const heading = within(section).getByRole('heading', { name: 'Explore by Category' })
+    const heading = within(section).getByRole('heading', { name: 'Explore by category' })
     expect(heading.className).toBe(HOME_LABEL)
     expect(within(section).getByRole('list').className).toBe(`mt-0.5 ${TILE_GRID}`)
     expect(within(section).getByRole('list')).toHaveClass('grid', 'grid-cols-4')

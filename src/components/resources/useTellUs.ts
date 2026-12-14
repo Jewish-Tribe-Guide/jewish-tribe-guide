@@ -1,12 +1,17 @@
 import { useRef, useState } from 'react'
 import type { DirectoryResource } from '@/types'
+import { useSheetInAddress } from './useSheetInAddress'
 
 // The "+ Add" box (TellUsSheet) on a category page: whether it's open, and
 // which listing it's about (moved out of GenericDirectory whole).
 export function useTellUs() {
   // "+" opens "Saw something? Tell us" (agreed Oct 5); today's Add form is
   // one tap inside it, "Add a place".
-  const [tellOpen, setTellOpen] = useState(false)
+  // In the address (?sheet=tell-us-here), so the phone's Back closes the box
+  // and stays on the page, or on the listing it's about (the user, Dec 14).
+  // Its own name: the site's box (SiteAddButton, ?sheet=tell-us) is on this
+  // page too.
+  const { open: tellOpen, setOpen: setTellOpen } = useSheetInAddress('tell-us-here')
   // Kept on the page once opened, so it slides and fades away when closed
   // (SiteAddButton's note).
   const [tellMounted, setTellMounted] = useState(false)

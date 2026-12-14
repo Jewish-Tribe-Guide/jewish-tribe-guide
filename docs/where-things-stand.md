@@ -485,6 +485,16 @@ old number can still be looked up. When an item is done, move it to
   the map's tabs, tapping a place opens a new sheet on top of the open
   one. The user isn't sure that's wanted, or what it did before. Look at
   what it did before the change, then decide: replace the sheet, or stack.
+- **Sheets: Back closes them, How it works swipes, no blue edge (BUILT
+  Dec 14; the user: "Yes, fix them").** How it works, Tell us (the site's,
+  a category page's, the help card's), Add a minyan and a box's Edit are
+  in the address now (`?sheet=how-it-works`, `tell-us`, `tell-us-here`,
+  `tell-us-card`, `add-minyan`, `edit-box`), so a phone's Back closes the
+  sheet and stays on the page. How it works has the handle and swipes
+  down. A sheet that takes focus itself no longer gets Safari's blue ring
+  (globals.css). "How it works" and "Explore by category" take sentence
+  case. Not done: Back inside Tell us's own steps (Add a place, the form)
+  closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
 - **Counts that show the site is alive (BUILT Dec 14, board E of
   `docs/boards/site-alive-dec14.html`).** The user asked for how many
   places, how many checked today and how many changes in 30 days, on the

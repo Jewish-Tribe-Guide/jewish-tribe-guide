@@ -140,7 +140,7 @@ describe('Landing', () => {
     const top = within(hero).getByTestId('home-title')
     expect(top).toHaveTextContent(SITE_SETTINGS_DEFAULTS.name)
     expect(top).toHaveTextContent('Started by two friends')
-    expect(within(top).getByRole('button', { name: 'how it works' })).toBeInTheDocument()
+    expect(within(top).getByRole('button', { name: 'How it works' })).toBeInTheDocument()
     expect(within(hero).queryByText(/Good (morning|afternoon|evening)/)).not.toBeInTheDocument()
     expect(within(hero).queryByText(/Kept up by the community/)).not.toBeInTheDocument()
     // The page's heading is the big line, as on a computer (heroTitle is no
@@ -187,7 +187,7 @@ describe('Landing', () => {
     expect(tiles.getAllByRole('list')).toHaveLength(1)
     // One heading, the small label over the box (board K1c, Nov 11); no
     // group headings among the tiles.
-    expect(tiles.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Explore by Category'])
+    expect(tiles.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Explore by category'])
     expect(screen.queryByText('Also:')).not.toBeInTheDocument()
     expect(tiles.getByRole('link', { name: 'Cat m' })).toHaveAttribute('href', '/test-community/m')
     // No pictures (the user, Dec 12): a line icon each.
@@ -322,7 +322,7 @@ describe('Landing', () => {
     expect(card).toHaveClass('w-page', 'bg-white', 'border-y')
     expect(card.className).not.toMatch(/\b(ring-1|rounded-2xl)\b/)
     expect(card.firstElementChild).toHaveClass('max-w-7xl', 'mx-auto')
-    expect(within(card).getByRole('heading', { level: 2, name: 'Explore by Category' })).toBeInTheDocument()
+    expect(within(card).getByRole('heading', { level: 2, name: 'Explore by category' })).toBeInTheDocument()
   })
 
   it("desktop: the category index doesn't narrow when typing — only the hero's own search dropdown does", async () => {
@@ -763,7 +763,7 @@ describe('Landing', () => {
       // The card's heading is a hardcoded "Explore by Category" now (the
       // user's own reference image), not settings.desktopBrowseHeading —
       // see Landing.tsx's own comment on why.
-      expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by Category' })).toBeInTheDocument()
+      expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by category' })).toBeInTheDocument()
       // Both cards render as siblings under the ONE "Browse everything"
       // card — not under their own admin-configured section titles ("Food
       // and Hospitality", etc.), which is what "flat" means here.
@@ -794,9 +794,9 @@ describe('Landing', () => {
       const user = userEvent.setup()
       renderLanding(undefined, { content: { categories: [makeCategory({ pluralLabel: 'Grocery Stores' })] } })
 
-      expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by Category' })).toBeInTheDocument()
+      expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by category' })).toBeInTheDocument()
       await user.type(screen.getAllByLabelText('Search resources')[0]!, 'grocery')
-      expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by Category' })).toBeInTheDocument()
+      expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by category' })).toBeInTheDocument()
     })
 
     it('tracks category_opened with source "grid" on a card click', async () => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
 import { createPortal } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { GlyphDot, PageGlyph, type PageGlyphName } from './PageGlyph'
@@ -37,7 +38,9 @@ export function HelpCardBody({ icon, title, text }: { icon: PageGlyphName; title
  *  trap a fixed sheet inside it. `onOpenChange` lets that dialog step aside
  *  while the box is up. */
 export default function TellUsCard({ onOpenChange, className = HELP_CARD }: { onOpenChange?: (open: boolean) => void; className?: string }) {
-  const [open, setOpen] = useState(false)
+  // In the address, as the site's own box is (SiteAddButton), under a name
+  // of its own: that box is on this page too.
+  const { open, setOpen } = useSheetInAddress('tell-us-card')
   // Kept mounted once opened so it slides away when closed (SiteAddButton).
   const [mounted, setMounted] = useState(false)
   if (open && !mounted) setMounted(true)
