@@ -504,3 +504,14 @@ describe('badgeOrderByShare', () => {
     expect(badgeOrderByShare(category, items)).toEqual(['type', 'cert', 'kosher'])
   })
 })
+
+describe('listingRowFacts — a search asked of a day (Dec 14)', () => {
+  it('says that day’s hours, not whether it’s open now', () => {
+    const category = makeCategory({ detailFields: [hours] })
+    const item = makeListing({ hours: { ...openFriday('09:00', '13:00'), sun: { open: '10:00', close: '15:00' } } })
+    // Friday 2 PM: closed now, but the question was Sunday.
+    const day = { label: 'Sunday', windows: [{ label: '', opens: '10:00 AM', closes: '3:00 PM' }] }
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM, { day }))).toEqual(['Sun 10 AM–3 PM'])
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Closed'])
+  })
+})

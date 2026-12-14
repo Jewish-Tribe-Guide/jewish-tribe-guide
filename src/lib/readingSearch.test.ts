@@ -123,6 +123,12 @@ describe('our own parser keeps what it’s sure of, whatever the reading says', 
     expect(readingChips(asked(meat, 'meat places open now'), categories, { reach: null }).map((c) => c.label)).toContain('Open now')
   })
 
+  it('a day asked of is a tag of its own, not open now (Dec 14)', () => {
+    const labels = readingChips(asked(meat, 'meat places open sunday'), categories, { reach: null }).map((c) => c.label)
+    expect(labels).toContain('Open Sunday')
+    expect(labels).not.toContain('Open now')
+  })
+
   it('but where the reading said now of some kinds and not others, the reading’s is kept', () => {
     const r = ask({ categories: [{ id: 'restaurant', openNow: true }, { id: 'synagogue' }] }, 'food open now and all the shuls regardless')
     expect(names(r).sort()).toEqual(['Dairy Cafe', 'Late Grill', 'Mekor'])

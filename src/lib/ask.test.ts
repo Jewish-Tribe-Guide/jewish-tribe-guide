@@ -82,6 +82,31 @@ describe('parseAsk', () => {
     expect(parseAsk('is there a place open that sells cheese').openNow).toBe(true)
   })
 
+  it('reads a weekday after "open" as that day, not as now (Dec 14)', () => {
+    // "dairy open sunday" asked on a Monday was read as open right now,
+    // and "sunday" dropped as a word no listing has: a confident wrong
+    // answer.
+    const cases: [string, string][] = [
+      ['dairy open sunday', 'sun'],
+      ["what's open on sunday", 'sun'],
+      ['pizza open this friday', 'fri'],
+      ['bakery open sundays', 'sun'],
+      ['is the mikvah open on Tuesday', 'tue'],
+    ]
+    for (const [input, day] of cases) {
+      const q = parseAsk(input)
+      expect(q.openOn?.day, input).toBe(day)
+      expect(q.openNow, input).toBe(false)
+      expect(q.openToday, input).toBe(false)
+      expect(q.terms.join(' '), input).not.toMatch(/open|sunday|friday|tuesday/)
+    }
+    expect(parseAsk('dairy open sunday').openOn).toEqual({ day: 'sun', label: 'Sunday' })
+    expect(parseAsk('dairy open sunday').terms).toEqual(['dairy'])
+    expect(parseAsk('food open now').openOn).toBeNull()
+    // A minyan's day is when it is, not opening hours.
+    expect(parseAsk('mincha sunday').openOn).toBeNull()
+  })
+
   it('gives the same answer every time it is asked', () => {
     // Both patterns are global regexes; `.test()` on one keeps its place
     // between calls, which would make every second "near me" come out false.

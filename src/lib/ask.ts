@@ -259,6 +259,12 @@ export type AskQuery = {
    *  time today the place has to be open around. Never set together with
    *  `openNow` or `openToday`. */
   openAt: OpenAt | null
+  /** "open sunday", "what's open on Friday": a weekday the place has to be
+   *  open on at some point, rather than now (Dec 14: "dairy open sunday"
+   *  was read as open right now). Never set with `openNow` or `openToday`;
+   *  with `openAt`, the time is on that day. The day it is today is read
+   *  as today by the search, which knows the clock. */
+  openOn: OpenOn | null
   /** "best", "better", "top", "favorite", "most popular", "recommend": a
    *  ranking, which the guide can only give from neighbors' upvotes. */
   best: boolean
@@ -436,6 +442,25 @@ export type OpenAt = {
 
 const OPEN_AT =
   /\b(?:(?:whats|what's|what is|anything|something|who is|whos|who's|is there anything|still)\s+)*open(?:s|ed)?\s+(past|after|later than|until|till|til|at|by|around|before)\s+(?:(midnight|noon)|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?)(?:\s+(?:today|tonight|this evening))?\b/i
+
+export type OpenOn = { day: DayKey; label: string }
+
+const WEEKDAY = '(sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?'
+// "open sunday", "open on sundays", "open this friday", "sunday open".
+// Only beside "open": "mincha sunday" is a minyan's day, not hours.
+const OPEN_ON = new RegExp(`\\b(?:open (?:on |this |next )*${WEEKDAY}|(?:on )?${WEEKDAY} open)\\b`)
+
+const ON_DAY = new RegExp(`\\b(?:on |this |next )*${WEEKDAY}\\b`)
+
+/** The weekday in "open sunday", read off the plain words. */
+function readOpenOn(input: string, timeSaid = false): { openOn: OpenOn | null; rest: string } {
+  // With a time already read ("open after 6 on sunday"), the day needs no
+  // "open" of its own.
+  const m = input.match(OPEN_ON) ?? (timeSaid ? input.match(ON_DAY) : null)
+  if (!m) return { openOn: null, rest: input }
+  const name = m[1] ?? m[2]
+  return { openOn: { day: WEEKDAYS[name], label: capital(name) }, rest: input.replace(m[0], ' ') }
+}
 
 const OPEN_HOW: Record<string, OpenAt['how']> = {
   past: 'after', after: 'after', 'later than': 'after',
@@ -645,12 +670,12 @@ const SORT_POPULAR =
 const BEST_WORDS = /\b(?:most popular|highest rated|highly rated|top rated|best|better|top|favou?rite|recommend(?:ed|ation|ations)?)\b/g
 export const NEAR_ME = /\b(?:(?:near|close to|closest to|nearest to|around|by|next to) (?:me|here|us)|nearby|near by|close by)\b/g
 const OPEN_TODAY = /\b(?:open (?:today|tonight|later(?: today| tonight)?|this (?:evening|afternoon))|still open (?:today|tonight))\b/g
-const OPEN_NOW = /\b(?:open (?:right now|now|late|on sunday|on friday)|(?:whats|what is|anything|something|who is|whos) open|open)\b/g
+const OPEN_NOW = /\b(?:open (?:right now|now|late)|(?:whats|what is|anything|something|who is|whos) open|open)\b/g
 
 /** The question with "open now" / "open today" taken out, for judging it
  *  without the clock: what the guide has, whatever the hour. */
 export function withoutOpenWords(input: string): string {
-  return plainWords(readOpenAt(input).rest).join(' ').replace(OPEN_TODAY, ' ').replace(OPEN_NOW, ' ').replace(/\s+/g, ' ').trim()
+  return readOpenOn(plainWords(readOpenAt(input).rest).join(' ')).rest.replace(OPEN_TODAY, ' ').replace(OPEN_NOW, ' ').replace(/\s+/g, ' ').trim()
 }
 
 /** The question without the words that set its order, for when the Sort
@@ -688,10 +713,11 @@ export function parseAsk(input: string): AskQuery {
   const asksPopular = unsorted !== sortedNear
   const withoutNear = unsorted.replace(NEAR_ME, ' ').replace(NEAREST, ' ')
   const nearMe = sortedNear !== typed || withoutNear !== unsorted
-  const withoutToday = withoutNear.replace(OPEN_TODAY, ' ')
-  const openToday = !openAt && withoutToday !== withoutNear
+  const { openOn, rest: withoutDay } = readOpenOn(withoutNear, !!openAt)
+  const withoutToday = withoutDay.replace(OPEN_TODAY, ' ')
+  const openToday = !openAt && !openOn && withoutToday !== withoutDay
   const withoutOpen = withoutToday.replace(OPEN_NOW, ' ')
-  const openNow = !openAt && !openToday && withoutOpen !== withoutToday
+  const openNow = !openAt && !openOn && !openToday && withoutOpen !== withoutToday
   const { excluding, rest: excludedOut } = readExcluding(withoutOpen.replace(/\s+/g, ' ').trim())
   // "A date restaurant", "for a date", "date night": a kind of outing, not
   // the fruit, and nothing a listing says — "date" alone is still dates.
@@ -755,13 +781,13 @@ export function parseAsk(input: string): AskQuery {
   const last = plainWords(raw).at(-1)
   // "Best", "sort by popularity" on its own: every place, in that order,
   // as "near me" on its own already was.
-  if (terms.length === 0 && concepts.length === 0 && !nearMe && !best && !openNow && !openToday && !openAt && !eruv && !times && !meta) {
+  if (terms.length === 0 && concepts.length === 0 && !nearMe && !best && !openNow && !openToday && !openAt && !openOn && !eruv && !times && !meta) {
     const all = words(raw)
-    return { raw, terms: all, concepts, nearMe, openNow, openToday, openAt, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial: typing && all.length > 1 ? (all.at(-1) ?? null) : null }
+    return { raw, terms: all, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial: typing && all.length > 1 ? (all.at(-1) ?? null) : null }
   }
   // Only the word under the cursor, and only if it survived as a term.
   const partial = typing && last !== undefined && terms.at(-1) === fold(last) && terms.length > 1 ? (terms.at(-1) ?? null) : null
-  return { raw, terms, concepts, nearMe, openNow, openToday, openAt, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial }
+  return { raw, terms, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial }
 }
 
 /** The categories a concept stands for in this community: those whose

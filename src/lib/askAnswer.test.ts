@@ -515,6 +515,50 @@ describe('answerFor — "open after 6"', () => {
   })
 })
 
+describe('answerFor — "open sunday" (Dec 14)', () => {
+  const food = makeCategory({
+    id: 'restaurant',
+    label: 'Food',
+    pluralLabel: 'Food',
+    detailFields: [
+      { key: 't', label: 'Items', type: 'tags' },
+      { key: 'hours', label: 'Hours', type: 'hours' },
+    ],
+  })
+  const weekdays = (open: string, close: string) =>
+    Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, { open, close }]))
+  // Closed Sundays, but open right now on a Monday: what "open sunday" used
+  // to answer with.
+  const weekday = listing('restaurant', 'w', 'Weekday Dairy', 39.95, { t: ['Dairy'], hours: weekdays('08:00', '20:00') })
+  const sunday = listing('restaurant', 's', 'Sunday Dairy', 39.96, { t: ['Dairy'], hours: { sun: { open: '10:00', close: '15:00' } } })
+  const monday = placeTime(2026, 8, 28, 12, 0)
+  const say = (q: string, places = [weekday, sunday]) => answerFor(searchAsk(places, [food], q, { now: monday }))?.text
+
+  it('answers for the day asked, not for now', () => {
+    expect(say('food open sunday with dairy')).toBe("Sunday Dairy has Dairy, open 10:00 AM–3:00 PM. 1 more isn't open then.")
+    expect(say('food open sunday')).toBe('Sunday Dairy: open 10:00 AM–3:00 PM.')
+  })
+
+  it('says the day when nothing is open on it', () => {
+    expect(say('food open sunday', [weekday])).toBe("Nothing open on Sunday. 1 place matches, but it isn't open then.")
+  })
+
+  it('shows each result’s hours on that day', () => {
+    const result = searchAsk([weekday, sunday], [food], 'food open on sunday', { now: monday })
+    expect(result.hits.map((h) => h.item.name)).toEqual(['Sunday Dairy'])
+    expect(hitHoursNote(result.hits[0], result.query)).toEqual({ text: 'Open 10:00 AM–3:00 PM', known: true })
+  })
+
+  it('reads a time on that day', () => {
+    expect(say('food open after 11am on sunday')).toBe('Sunday Dairy: open 10:00 AM–3:00 PM.')
+    expect(say('food open after 4 on sunday')).toBe("Nothing open after 4:00 PM on Sunday. 2 places match, but none are open then.")
+  })
+
+  it('reads today’s own weekday as today', () => {
+    expect(say('food open monday')).toBe(say('food open today'))
+  })
+})
+
 describe('nearMissAnswer — shown as close, not found', () => {
   it('is marked as the closest question’s answer', () => {
     const grocery = makeCategory({ id: 'grocery', detailFields: [{ key: 'm', label: 'Items', type: 'tags' }] })

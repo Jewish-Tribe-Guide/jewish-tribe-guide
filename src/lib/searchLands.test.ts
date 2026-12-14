@@ -85,6 +85,10 @@ describe('searchLines — where Enter goes', () => {
     expect(brief('grocery with challah open now')).toEqual(['Grocery · 2 open now with Challah → /philly/grocery?q=challah+open+now'])
   })
 
+  it('a day asked of: the line says the day, not open now (Dec 14)', () => {
+    expect(brief('grocery with challah open sunday')).toEqual(['Grocery · 2 open Sunday with Challah → /philly/grocery?q=challah+open+sunday'])
+  })
+
   it('something in more than one category: the one with the most first, the other a line (board 4)', () => {
     expect(brief('challah')).toEqual([
       'Grocery · 2 with Challah → /philly/grocery?q=challah',

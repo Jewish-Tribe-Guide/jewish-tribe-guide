@@ -3,6 +3,7 @@ import { CLOSURE_LABELS, dayAndMinutesInTimezone, getOpenStatus, HOURS_TIMEZONE,
 import { zmanimDate } from './zmanimRequest'
 import { travelParts } from './listingTravel'
 import type { DirectoryResource, ZmanimData } from '@/types'
+import type { SearchFound } from './askSearch'
 import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
@@ -90,6 +91,9 @@ export function listingRowFacts(
      *  at a row to see open or closed (the user, Dec 12), and the time
      *  is its hover title. */
     whenOpens?: boolean
+    /** A search asked of a day ("open sunday", see SearchFound): that
+     *  day's hours, said in place of open or closed now. */
+    day?: SearchFound['day']
   } = {},
 ): RowFact[] {
   const facts: RowFact[] = []
@@ -117,6 +121,9 @@ export function listingRowFacts(
   const { isOpen, closing, closure } = splitHours ? { isOpen: false, closing: null, closure: null } : getOpenStatus(item, hoursKeys, now)
   if (closure) {
     facts.push({ text: CLOSURE_LABELS[closure], tone: closure === 'permanent' ? 'closed' : 'caution' })
+  } else if (opts.day) {
+    const when = opts.day.windows.map((w) => `${w.label ? `${w.label} ` : ''}${shortTime(w.opens)}–${shortTime(w.closes)}`).join(', ')
+    facts.push({ text: `${opts.day.label.slice(0, 3)} ${when}`, tone: 'open' })
   } else if (isOpen) {
     // 11:59 PM is how "open till midnight" is stored; it isn't a time anyone
     // would say. Overnight hours give no closing label at all.

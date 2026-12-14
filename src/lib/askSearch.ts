@@ -3,7 +3,7 @@ import { selectValues, type CategoryConfig } from '@/lib/categories'
 import { listingSearchText } from '@/lib/searchListing'
 import { haversineMiles, type LatLng } from '@/lib/geo'
 import { findPlace, townsFrom, type Place } from '@/lib/places'
-import { DAY_KEYS, businessClosure, fmt12, placeClock, getOpenStatus, hasAnyHours, isStructuredHours, type DayHours } from '@/lib/hours'
+import { DAY_KEYS, businessClosure, fmt12, placeClock, getOpenStatus, hasAnyHours, isStructuredHours, type DayHours, type DayKey } from '@/lib/hours'
 import { filterWords, readTaught, type AskWord, type TaughtWord } from '@/lib/askWords'
 import { itemWords } from '@/lib/itemNames'
 import { NEAR_ME, conceptCategories, initialisms, parseAsk, termMatches, termsRequired, typedWords, wordMatches, words, type AskQuery, type OpenAt, withoutOpenAt } from '@/lib/ask'
@@ -70,6 +70,9 @@ export type SearchFound = {
   terms: string[]
   items: { tag: string; sometimes: boolean }[]
   fields: MatchedField[]
+  /** Asked of a day ("open sunday"): that day's hours, which the row says
+   *  in place of whether it's open now. */
+  day?: { label: string; windows: DayWindow[] }
 }
 
 export type HoursWindow = {
@@ -261,8 +264,10 @@ function snippetAround(text: string, terms: string[], room = 90): string | null 
 /** What a result carries into the listing it opens: see SearchFound. Null
  *  when nothing beyond the name matched. */
 export function foundFor(hit: AskHit, result: AskResult): SearchFound | null {
-  if (!hit.matched.length && !hit.matchedFields.length) return null
-  return { terms: result.terms, items: hit.matched, fields: hit.matchedFields }
+  const openOn = result.query.openOn
+  const day = openOn && hit.atTime?.length ? { label: openOn.label, windows: hit.atTime } : undefined
+  if (!hit.matched.length && !hit.matchedFields.length && !day) return null
+  return { terms: result.terms, items: hit.matched, fields: hit.matchedFields, ...(day ? { day } : {}) }
 }
 
 // The towns a set of listings' addresses name, worked out once per set.
@@ -335,18 +340,20 @@ const endOf = (p: { open: string; close: string }) => {
 /** Today's hours that answer "open after 6", "open until 10", "open at
  *  8am". A place that closes after midnight ("11:00 AM to 1:00 AM") is open
  *  after 10 PM, not closed before it opened. */
-function hoursAt(item: DirectoryResource, category: CategoryConfig, now: Date, at: OpenAt): DayWindow[] {
+function hoursAt(item: DirectoryResource, category: CategoryConfig, day: DayKey, at: OpenAt | null): DayWindow[] {
   if (businessClosure(item as Record<string, unknown>)) return []
   const out: DayWindow[] = []
   for (const f of category.detailFields) {
     const v = item[f.key]
     if (f.type !== 'hours' || !isStructuredHours(v)) continue
-    const t = at.minutes
-    for (const p of periodsOf((v as Record<string, DayHours>)[placeClock(now).day])) {
+    for (const p of periodsOf((v as Record<string, DayHours>)[day])) {
       const opens = toMinutes(p.open)
       const closes = endOf(p)
+      // No time asked ("open sunday"): the day's first stretch.
+      const t = at?.minutes ?? 0
       const fits =
-        at.how === 'after' ? closes > t
+        !at ? true
+        : at.how === 'after' ? closes > t
         : at.how === 'until' ? opens < t && closes >= t
         : at.how === 'at' ? opens <= t && closes > t
         : opens < t
@@ -429,7 +436,7 @@ function findAnchor(
  *  what's still to come today: the same reading for every search, so a
  *  place is never "open" in one answer and closed in another. `open` is
  *  null when it has no hours saved (see AskHit). */
-export function openState(item: DirectoryResource, category: CategoryConfig, now: Date, at: OpenAt | null = null): Pick<AskHit, 'open' | 'closesAt' | 'today' | 'atTime'> & { known: boolean } {
+export function openState(item: DirectoryResource, category: CategoryConfig, now: Date, at: OpenAt | null = null, day: DayKey | null = null): Pick<AskHit, 'open' | 'closesAt' | 'today' | 'atTime'> & { known: boolean } {
   const keys = hoursKeys(category)
   const status = keys.length > 0 ? getOpenStatus(item as Record<string, unknown>, keys, now) : null
   const known = hasHours(item, category)
@@ -439,7 +446,7 @@ export function openState(item: DirectoryResource, category: CategoryConfig, now
     open,
     closesAt: status?.closing?.closeLabel ?? null,
     today: known ? hoursToday(item, category, now) : [],
-    atTime: at ? (known ? hoursAt(item, category, now, at) : []) : null,
+    atTime: at || day ? (known ? hoursAt(item, category, day ?? placeClock(now).day, at) : []) : null,
     known,
   }
 }
@@ -460,13 +467,20 @@ export type AskOptions = {
   places?: readonly Place[]
 }
 
+/** "Open monday" asked on a Monday is "open today", or with a time ("open
+ *  monday after 6") that time today: today's own hours, still ahead. */
+export function onTheDay(query: AskQuery, now: Date): AskQuery {
+  if (!query.openOn || query.openOn.day !== placeClock(now).day) return query
+  return { ...query, openOn: null, openToday: !query.openAt }
+}
+
 export function searchAsk(
   listings: readonly DirectoryResource[],
   categories: readonly CategoryConfig[],
   input: string,
   { coords = null, now = new Date(), categoryId, limit, places = [] }: AskOptions = {},
 ): AskResult {
-  const query = parseAsk(input)
+  const query = onTheDay(parseAsk(input), now)
   const empty: AskResult = { query, hits: [], categoryIds: null, anchor: null, closedCount: 0, noHours: [], terms: [], excluded: [], place: null }
   if (!query.raw) return empty
 
@@ -537,7 +551,7 @@ export function searchAsk(
   // ("kosher food", "shul near me"): every listing of that kind answers it.
   // "What's open after 10" asks about every kind of place, though: the
   // hours are what's being looked for.
-  const asksHours = query.openNow || query.openToday || !!query.openAt
+  const asksHours = query.openNow || query.openToday || !!query.openAt || !!query.openOn
   if (searchTerms.length === 0 && !categoryIds && !categoryId && !named && !asksHours) return empty
 
   // The word still being typed is scored but not required (see AskQuery's
@@ -599,7 +613,7 @@ export function searchAsk(
       : []
     const matchedTags = matchedItems.map((m) => m.tag)
     const miles = origin && p.item.geo && p.category.hasAddress !== false ? haversineMiles(origin, p.item.geo) : null
-    const { open, closesAt, today, atTime } = openState(p.item, p.category, now, query.openAt)
+    const { open, closesAt, today, atTime } = openState(p.item, p.category, now, query.openAt, query.openOn?.day ?? null)
     hits.push({
       item: p.item,
       category: p.category,
@@ -628,8 +642,8 @@ export function searchAsk(
     (!query.within || !origin || (h.miles !== null && h.miles <= query.within.miles)) &&
     (!inside || (!!h.item.geo && haversineMiles(inside.geo, h.item.geo) <= inside.radius))
   const openEnough = (h: AskHit) =>
-    query.openAt ? !!h.atTime?.length : query.openNow ? h.open === true : query.openToday ? h.today.length > 0 : true
-  const asksOpen = query.openNow || query.openToday || !!query.openAt
+    query.openAt || query.openOn ? !!h.atTime?.length : query.openNow ? h.open === true : query.openToday ? h.today.length > 0 : true
+  const asksOpen = query.openNow || query.openToday || !!query.openAt || !!query.openOn
   const answering = hits.filter((h) => openEnough(h) && inReach(h))
   const noHours = asksOpen ? hits.filter((h) => h.open === null && inReach(h)) : []
   // "Best pizza": neighbors' upvotes first, the only ranking the guide has.

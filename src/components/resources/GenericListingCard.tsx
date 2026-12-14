@@ -250,7 +250,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // times are the Minyanim view's and the opened listing's.
   const byLikes = likes !== undefined
   const showsLikes = byLikes && likes > 0
-  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder })
+  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder, day: found?.day })
   const distance = byLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
   // A restaurant's dishes, on their own line; not beside what a search
   // matched here, which names the dish asked for.

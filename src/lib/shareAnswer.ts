@@ -79,9 +79,10 @@ export function shareSummary(
     return 'Whether each eruv is up this Shabbos, as its own site says.'
   }
   const at = asked.openAt
-  const hoursAsked = asked.openNow || asked.openToday || !!at
+  const on = asked.openOn ? ` on ${asked.openOn.label}` : ''
+  const hoursAsked = asked.openNow || asked.openToday || !!at || !!asked.openOn
   const timeless = hoursAsked ? withoutOpenWords(question) : question
-  const when = at ? `${at.how} ${formatOpenAtTime(at.minutes)}` : asked.openNow ? 'now' : 'today'
+  const when = at ? `${at.how} ${formatOpenAtTime(at.minutes)}${on}` : asked.openOn ? on.trim() : asked.openNow ? 'now' : 'today'
   // "What's open after 10": nothing to look for but the hours themselves.
   if (hoursAsked && !timeless) return `Open to see what's open ${when}, from the hours in the guide.`
   const result = searchAsk(listings, categories, hoursAsked ? `${timeless} ` : question, options)

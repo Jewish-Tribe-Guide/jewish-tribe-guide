@@ -508,13 +508,18 @@ old number can still be looked up. When an item is done, move it to
   phone only) and Try asking. F: Filters · Map · Sort become one sliding
   row of the category's filters, ticked ones first, Sort and Map at the
   end; it also shows what a search turned on, in place of R (the user
-  didn't like R). "sunday" still dropped by the reader (below).
+  didn't like R). The user doesn't like F either (Dec 14), nor Filters
+  naming what's on ("Dairy · Open now"); the Filters button stays.
 - **Say how a category search was read** (DRAWN Dec 14, board R on
   `docs/boards/search-shortcuts-dec14.html`; waiting on the user). A
   search that turns on Filters shows them as chips under the box, each
-  with an ✕, instead of only a count on Filters. Found while drawing it:
-  "dairy open sunday" reads as Dairy + Open now and drops "sunday", here
-  and on the home search's answer ("14 Dairy open now"). The user leaned
+  with an ✕, instead of only a count on Filters. Found while drawing it,
+  and fixed Dec 14: "dairy open sunday" read as Dairy + Open now and
+  dropped "sunday". A weekday after "open" (or after a time, "open after
+  6 on sunday") is now that day: the list is what's open then, each row
+  says that day's hours ("Sun 10 AM–3 PM"), home's line says "open
+  Sunday", and the AI reader's tag is "Open Sunday". Today's own weekday
+  is today. The user leaned
   against the tap panel (A–A4) on Dec 14: the list under the box already
   answers.
 - **Tapping a category's search box (DRAWN Dec 14,
