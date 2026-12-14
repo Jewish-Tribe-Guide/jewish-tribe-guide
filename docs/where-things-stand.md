@@ -815,6 +815,12 @@ old number can still be looked up. When an item is done, move it to
     sheet's plain title (Filters, Has, Edit and the rest, one MobileSheet)
     is 18px bold, from 16px semibold. Titles with a line under them stay
     24px.
+    Add a place's icons back (the user, Dec 13: "I definitely want to
+    bring back… the icons next to the categories in add a place"; board
+    `add-icons-dec13`, "Yes, build it"): each kind of place in Tell us ›
+    Add a place yourself sits beside its category's own 36px circle, as
+    on the home and the Map; "Not sure" an outlined one with a speech
+    bubble. Still no chevrons (Dec 10).
     Dark mode looked muddy there (each colour faded over black), so
     `docs/boards/home-colour-dec13b.html` redraws A, B, C and E with
     Google's Material colour tool: a pale and a deep shade of each Map

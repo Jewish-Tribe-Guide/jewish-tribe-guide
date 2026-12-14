@@ -575,11 +575,24 @@ describe('Saw something? Tell us', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     }
 
-    // Dec 10: "no icons… and maybe no chevrons". Each kind is its name.
-    it('lists each kind by its name alone, with no icon or chevron', () => {
+    // Dec 13 (board add-icons-dec13): each kind beside its own coloured
+    // circle, as on the home; "Not sure" an outlined one; no chevrons (Dec 10).
+    it('lists each kind beside its category circle, with no chevron', () => {
       yourself()
-      for (const row of within(screen.getByTestId('pick-kind')).getAllByRole('button')) expect(row.querySelector('svg')).toBeNull()
-      expect(within(screen.getByTestId('pick-kind')).queryByText('?')).not.toBeInTheDocument()
+      const rows = within(screen.getByTestId('pick-kind')).getAllByRole('button')
+      expect(rows.map((r) => r.textContent)).toEqual(['Grocery', 'Synagogue', 'Not sureTell us in your own words'])
+      for (const row of rows) {
+        const icon = within(row).getByTestId('kind-icon')
+        expect(icon.querySelectorAll('svg')).toHaveLength(1)
+        expect(row.querySelectorAll('svg')).toHaveLength(1)
+      }
+      const [grocery, shul, notSure] = rows.map((r) => within(r).getByTestId('kind-icon'))
+      for (const c of [grocery, shul]) {
+        expect(c).toHaveClass('category-circle')
+        expect(c.style.getPropertyValue('--circle-pale')).not.toBe('')
+      }
+      expect(grocery.style.getPropertyValue('--circle-deep')).not.toBe(shul.style.getPropertyValue('--circle-deep'))
+      expect(notSure).not.toHaveClass('category-circle')
     })
 
     it('picks the kind, finds a place the guide has and opens its edit, Back stepping out to the box', async () => {

@@ -7,6 +7,9 @@ import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
 import { useCategories } from '@/lib/useCategories'
+import { CategoryGlyph } from '@/lib/categoryIcons'
+import { getCategoryColor } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
 import { comingUp, whenFieldOf } from '@/lib/whenField'
 import { dayInTimezone } from '@/lib/isoDay'
@@ -1254,9 +1257,14 @@ export function TellUsBody({
               })
               .map((c) => (
                 <li key={c.id}>
-                  {/* The name alone (the user, Dec 10: "no icons… and
-                      maybe no chevrons"): a list of words to tap. */}
-                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center border-t border-slate-100 px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                  {/* The category's own circle, as on the home and the
+                      Map (the user, Dec 13: "I definitely want to bring
+                      back… the icons", board add-icons-dec13); still no
+                      chevrons (Dec 10). */}
+                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                    <span aria-hidden="true" data-testid="kind-icon" className="category-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={categoryCircleStyle(getCategoryColor(categories, c.id))}>
+                      <CategoryGlyph categoryId={c.id} icon={c.icon} className="h-5 w-5" />
+                    </span>
                     {c.label}
                   </button>
                 </li>
@@ -1268,9 +1276,17 @@ export function TellUsBody({
                   takeWay('post')
                   setStep('write', WRITE_TITLE)
                 }}
-                className="block min-h-12 w-full cursor-pointer border-t border-slate-100 px-4 py-3 text-left hover:bg-slate-50">
-                <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
-                <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
+                className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-t border-slate-100 px-4 py-3 text-left hover:bg-slate-50">
+                {/* Not a category, so no colour: an outlined circle. */}
+                <span aria-hidden="true" data-testid="kind-icon" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-900 ring-[1.5px] ring-slate-300 ring-inset">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                    <path d="M4 5h16v11H8l-4 4V5z" />
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
+                  <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
+                </span>
               </button>
             </li>
           </ul>
