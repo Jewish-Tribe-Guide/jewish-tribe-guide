@@ -515,7 +515,9 @@ old number can still be looked up. When an item is done, move it to
   screen; Saved sits under the box when something is saved, nothing
   when not, and Right now stays below. S8c: the same, shaded as Google's
   (box and Saved in one white or dark grey section, a strip under it,
-  quiet grey circles). Next after this: the back
+  quiet grey circles). S8d: a saved place shows its own picture
+  in the rows' rounded square, grey with its glyph when it has none; a
+  saved search is a grey circle. Next after this: the back
   chevron going one step back rather than out (the user, Dec 14).
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
