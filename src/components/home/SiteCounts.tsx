@@ -85,13 +85,13 @@ export default function SiteCounts({ communitySlug }: { communitySlug: string })
           {counts.checkedToday && (
             <Cell
               n={counts.checkedToday.count}
-              label="checked today"
+              label="validated today"
               href={counts.linked ? routes.validatedNight(communitySlug, counts.checkedToday.night) : null}
             />
           )}
           <Cell
             n={counts.changes}
-            label={`${counts.changes === 1 ? 'update' : 'updates'} in 30 days`}
+            label="updated in 30 days"
             href={counts.linked ? routes.changes(communitySlug) : null}
           />
         </div>

@@ -133,8 +133,8 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     const community = await openHome(page, 'tuesday')
     const counts = page.getByTestId('site-counts')
     await expect(counts).toContainText('163places')
-    await expect(counts).toContainText('81checked today')
-    await expect(counts).toContainText('71updates in 30 days')
+    await expect(counts).toContainText('81validated today')
+    await expect(counts).toContainText('71updated in 30 days')
     // between Right now and the categories
     const y = async (id: string) => (await page.getByTestId(id).boundingBox())?.y ?? 0
     expect(await y('site-counts')).toBeGreaterThan(await y('right-now'))
@@ -152,8 +152,8 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     expect(edges).toEqual(['1px', '1px'])
     await expect(counts.getByRole('link')).toHaveCount(3)
     await expect(counts.getByRole('link', { name: /places/ })).toHaveAttribute('href', `/${community}/all`)
-    await expect(counts.getByRole('link', { name: /checked today/ })).toHaveAttribute('href', `/${community}/changes/validated/2026-10-16`)
-    await counts.getByRole('link', { name: /updates in 30 days/ }).click()
+    await expect(counts.getByRole('link', { name: /validated today/ })).toHaveAttribute('href', `/${community}/changes/validated/2026-10-16`)
+    await counts.getByRole('link', { name: /updated in 30 days/ }).click()
     await expect(page).toHaveURL(new RegExp(`/${community}/changes$`))
   })
 
@@ -164,8 +164,8 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     )
     await openHome(page, 'tuesday')
     const counts = page.getByTestId('site-counts')
-    await expect(counts).toContainText('71updates in 30 days')
-    await expect(counts).not.toContainText('checked today')
+    await expect(counts).toContainText('71updated in 30 days')
+    await expect(counts).not.toContainText('validated today')
     await expect(counts.getByRole('link')).toHaveCount(1)
     await expect(counts.getByRole('link')).toContainText('places')
   })

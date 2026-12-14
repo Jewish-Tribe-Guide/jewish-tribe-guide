@@ -504,7 +504,7 @@ old number can still be looked up. When an item is done, move it to
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
 - **Counts that show the site is alive (BUILT Dec 14, board E of
   `docs/boards/site-alive-dec14.html`).** The user asked for how many
-  places, how many checked today and how many changes in 30 days, on the
+  places, how many validated today and how many changes in 30 days, on the
   home, answering a friend who found the site dull and static. After A–D3
   (in the title, above or under the search, a box under Right now), they
   chose E: the three numbers flat on the phone home, under Right now
@@ -536,8 +536,9 @@ old number can still be looked up. When an item is done, move it to
   **places** opens **All places** (`/philly/all`, `src/app/[community]/
   all/`, `allPlaces.ts`), and counts exactly what that page lists (every
   approved place in a visible listing category). The label says
-  **updates in 30 days** (the user: "i agree updates on home page"); the
-  page it opens is still titled What changed. Search on All places is
+  **updated in 30 days**, and the middle one **validated today** (Dec 14,
+  the user chose "validated today and Updated" over "checked today" and
+  "updates"); the page it opens is still titled What changed. Search on All places is
   not in the address. Note the home
   once had "155 places · …" under "Kept up by the community" (Oct 17),
   replaced Dec 13.
