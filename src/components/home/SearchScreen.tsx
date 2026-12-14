@@ -25,21 +25,30 @@ import { GenericListingCard } from '@/components/resources/GenericListingCard'
 import { MinyanRow } from '@/components/resources/MinyanimView'
 import { tappedMinyanParam } from '@/components/resources/TappedMinyan'
 import SearchBox from './SearchBox'
-import { CategoryTile, HOME_LABEL, mostListedFirst } from './CategoryTiles'
-import { useBrowseCards } from './BrowseAll'
+import { HOME_LABEL } from './CategoryTiles'
+import { PlaceIcon, photoOf, placeHref, usePinnedPlaces } from './PinnedPlaces'
+import { useSavedSearches } from '@/lib/savedSearchesContext'
+import { useCategories } from '@/lib/useCategories'
+import { CategoryGlyph } from '@/lib/categoryIcons'
+import { getCategoryColor } from '@/lib/categoryColor'
 import RightNow from './RightNow'
 
 // ── Search, on a phone, takes the screen (boards S4–S7, Dec 14) ─────────────
 // As WhatsApp's: tapping home's search box opens a screen of its own, in the
 // address (?sheet=search), so Back closes it. A back chevron and the box on
-// a grey band at the top.
+// the top section.
 //
-// Before anything is typed: the categories in one row that slides, then
-// Right now's rows in Right now's order (the user: "it's just something to
+// Shaded as Google Maps' (board S8c, Dec 14: "see the shading/coloring
+// difference"): the box, a round grey pill, and Saved share one section,
+// white (a card's grey in dark), with a thick strip under it.
+//
+// Before anything is typed: Saved under the box when something is saved,
+// nothing there when not (board S8b: "most people are searching for a
+// thing, not a category"; the categories stay on home). Then Right now's rows in Right now's order (the user: "it's just something to
 // show while someone is deciding what to search"). On Friday and Shabbos,
 // Right now itself, as the home shows it.
 //
-// Typed: the tiles go, and the rows of the page the search goes to start
+// Typed: Saved goes, and the rows of the page the search goes to start
 // right under the box, drawn as that page draws them. No answer card (the
 // user: "The results below are the answer"). Nothing found: the guide says
 // so in the middle of the screen, with the way to ask and the way to add.
@@ -86,7 +95,7 @@ export default function SearchScreen(props: Props) {
   // inside a transformed box is placed in that box, under the header.
   return createPortal(
     <div ref={dialogRef} data-testid="search-screen" role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-50 flex flex-col bg-surface desktop:hidden">
-      <div data-testid="search-screen-band" className="flex bg-[#f6f6f7] dark:bg-[#1f1f1f] shrink-0 items-center gap-2 pb-2.5 pl-2 pr-4 pt-[max(0.625rem,env(safe-area-inset-top))]">
+      <div data-testid="search-screen-band" className="flex shrink-0 flex-wrap items-center gap-x-2 border-b-8 border-slate-100 bg-white pb-2.5 pl-2 pr-4 pt-[max(0.625rem,env(safe-area-inset-top))] dark:border-black">
         <button type="button" onClick={props.onClose} aria-label="Back" data-testid="search-screen-back" className="flex h-11 w-9 shrink-0 cursor-pointer items-center justify-center text-ink">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
             <path d="M15 5l-7 7 7 7" />
@@ -95,6 +104,7 @@ export default function SearchScreen(props: Props) {
         <div className="min-w-0 flex-1">
           <SearchBox query={query} onQueryChange={props.onQueryChange} onSubmit={props.onSubmit} placeholder={props.placeholder} look="box" onBand autoFocus />
         </div>
+        {!typed && <Saved />}
       </div>
       {props.announcer}
       <div data-testid="search-screen-body" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10">
@@ -115,7 +125,7 @@ export default function SearchScreen(props: Props) {
   )
 }
 
-/** Before anything is typed: the categories, then Right now's rows. */
+/** Before anything is typed: Right now's rows. */
 function BeforeTyping(props: Props) {
   const community = useCommunitySlug()
   const { listings, schedule, categories } = props
@@ -163,25 +173,68 @@ function BeforeTyping(props: Props) {
       </section>
     ) : null
   }
-  return (
-    <>
-      <TileRow listings={listings} />
-      <div className="mt-5">{rightNow}</div>
-    </>
-  )
+  return <div className="mt-4">{rightNow}</div>
 }
 
-/** Home's categories, one row that slides (board S4). */
-function TileRow({ listings }: { listings: readonly DirectoryResource[] | null }) {
+/** What this phone saved, one row that slides under the box (boards S8b–
+ *  S8d): places, the most recently saved first, then searches the same
+ *  way. Two lists with no shared clock (pinned.ts keeps no time), so they
+ *  can't be merged by when. A place shows its own picture, as its row
+ *  does, else its category's line glyph on quiet grey: no category
+ *  colours here (the user, Dec 14, on S8c). A search is a grey circle, so
+ *  it doesn't read as a place. Nothing saved: nothing. */
+function Saved() {
+  const router = useRouter()
   const community = useCommunitySlug()
-  const { sections, counts } = useBrowseCards(community, listings)
-  if (sections === null) return <div aria-hidden="true" className="mt-3 h-[84px]" />
-  const cards = mostListedFirst(sections.flatMap((s) => s.cards), counts)
+  const places = usePinnedPlaces()
+  const searches = useSavedSearches()?.searches ?? []
+  const categories = useCategories()
+  if (!places?.length && !searches.length) return null
+  const items: { key: string; href: string; name: string; sub: string; icon: ReactNode }[] = [
+    ...(places ?? []).map((p) => {
+      const photo = photoOf(p.item)
+      return {
+        key: `place:${p.id}`,
+        href: placeHref(community, p),
+        name: p.item.name,
+        sub: p.item.address?.split(',')[0].trim() || p.category.label,
+        icon: photo ? (
+          <PlaceIcon place={p} color={getCategoryColor(categories ?? [], p.category.id)} className="h-11 w-11 text-base" />
+        ) : (
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-ink">
+            <CategoryGlyph categoryId={p.category.id} icon={p.category.icon} className="h-[22px] w-[22px]" />
+          </span>
+        ),
+      }
+    }),
+    ...[...searches].reverse().map((s) => {
+      const category = categories?.find((c) => c.id === s.categoryId)
+      return {
+        key: `search:${s.key}`,
+        href: s.href,
+        name: `“${s.words}”`,
+        sub: s.kind === 'category' ? (category?.pluralLabel ?? '') : s.kind === 'minyanim' ? 'Minyanim' : 'Times',
+        icon: (
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-200 text-ink">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-[22px] w-[22px]">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+          </span>
+        ),
+      }
+    }),
+  ]
   return (
-    <ul data-testid="search-screen-tiles" aria-label="Categories" className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none]">
-      {cards.map((card) => (
-        <li key={card.id ?? card.title} className="w-[80px] shrink-0">
-          <CategoryTile card={card} />
+    <ul data-testid="search-screen-saved" aria-label="Saved" className="-mr-4 mt-3.5 flex basis-full gap-7 overflow-x-auto pb-1 pl-2 pr-4 [scrollbar-width:none]">
+      {items.map((it) => (
+        <li key={it.key} className="shrink-0">
+          <button type="button" data-testid="search-screen-saved-item" onClick={() => router.push(it.href)} className="flex cursor-pointer items-center gap-3 text-left">
+            {it.icon}
+            <span className="block whitespace-nowrap">
+              <span className="block text-[1.0625rem] leading-snug text-ink">{it.name}</span>
+              <span className="block text-[0.9375rem] leading-snug text-muted">{it.sub}</span>
+            </span>
+          </button>
         </li>
       ))}
     </ul>

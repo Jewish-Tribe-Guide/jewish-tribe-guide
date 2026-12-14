@@ -28,7 +28,8 @@ describe('less blue', () => {
   it('the search boxes are grey fills, not blue outlines', () => {
     for (const p of ['src/components/home/SearchBox.tsx', 'src/components/resources/CategoryAsk.tsx']) {
       expect(read(p), p).not.toMatch(/border-\[1\.5px\] border-primary/)
-      expect(read(p), p).toMatch(/rounded-xl bg-slate-100/)
+      // A grey fill; the search screen's band rounds it into a pill (S8c).
+      expect(read(p), p).toMatch(/rounded-xl bg-slate-100|bg-slate-100 pl-3/)
     }
   })
 })

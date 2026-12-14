@@ -504,7 +504,10 @@ old number can still be looked up. When an item is done, move it to
   closes the whole box rather than stepping back one. `e2e/sheets-back.spec.ts`.
 - **The map's search is home's search screen, with Saved on top**
   (DRAWN Dec 14, board S8 on `docs/boards/search-shortcuts-dec14.html`;
-  waiting on the user). From the user's Google Maps screenshots. The
+  the user OK'd building it in three steps. Step 1 BUILT Dec 14: the
+  search screen loses its tiles, takes S8c's shading and S8d's Saved
+  row; `e2e/search-screen.spec.ts`. Step 2, typed letters in grey, and
+  step 3, the map's box opening this screen, not built yet). From the user's Google Maps screenshots. The
   map's box opens the same full screen home's does; tapping a row there
   shows the place on the map with today's card, Enter shows every match
   as pins. On that screen, home and map alike: a sideways row of what

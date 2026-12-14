@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { categoryWithDistances, defaultCommunity, ready } from './helpers'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { categories, categoryWithDistances, defaultCommunity, needs, ready, type Category } from './helpers'
 import { DAYS } from './fixedDays'
 
 // A phone's home search takes the whole screen (boards S4–S7, Dec 14), as
@@ -26,8 +26,10 @@ test('tapping the home box opens the search screen, and Back closes it on the ho
   const box = (await screen.boundingBox())!
   expect(box.y).toBe(0)
   expect(box.height).toBe(page.viewportSize()!.height)
-  // Before typing: the kinds of place, in a row, and Right now.
-  await expect(screen.getByTestId('search-screen-tiles')).toBeVisible()
+  // Before typing: Right now, and nothing between it and the box when
+  // nothing is saved (board S8b): the categories aren't on this screen.
+  await expect(screen.getByTestId('search-screen-tiles')).toHaveCount(0)
+  await expect(screen.getByTestId('search-screen-saved')).toHaveCount(0)
   await expect(screen.getByRole('heading', { name: 'Right now' })).toBeVisible()
   await expect(screen.getByRole('textbox', { name: 'Search resources' })).toBeFocused()
 
@@ -62,13 +64,12 @@ test('a reload on ?sheet=search opens the screen over everything', { tag: '@mobi
   expect(band.y).toBe(0)
 })
 
-test('typed, the tiles go and the rows are the page’s, nearest first', { tag: '@mobile' }, async ({ page, request }) => {
+test('typed, the rows are the page’s, nearest first', { tag: '@mobile' }, async ({ page, request }) => {
   const { category } = await categoryWithDistances(request, await defaultCommunity(page))
   const { screen } = await openScreen(page)
   await screen.getByRole('textbox', { name: 'Search resources' }).fill(category.pluralLabel)
   const rows = screen.getByTestId('search-screen-row')
   await expect(rows.first()).toBeVisible()
-  await expect(screen.getByTestId('search-screen-tiles')).toHaveCount(0)
   await expect(screen.getByRole('heading', { name: 'Right now' })).toHaveCount(0)
   // No answer card above them (S5).
   await expect(screen.getByTestId('search-lines')).toHaveCount(0)
@@ -144,4 +145,79 @@ test('Enter goes to the rows’ page, and a second search there lands on it', { 
   await box2.press('Enter')
   await page.waitForURL((url) => url.pathname === `/${community}/${category.id}` && url.searchParams.has('q'))
   await expect(page.getByRole('searchbox').filter({ visible: true }).first()).not.toHaveValue('')
+})
+
+type Listing = { id: string; name: string; category: string; photo?: unknown; address?: string | null }
+
+/** A saved place with a picture, one without, and a category to save a
+ *  search in, from the community's real listings. */
+async function toSave(request: APIRequestContext, community: string) {
+  let pictured: Listing | undefined
+  let plain: Listing | undefined
+  let category: Category | undefined
+  for (const c of (await categories(request, community)).filter((c) => c.kind === 'listing')) {
+    const body = await (await request.get(`/api/resources?category=${c.id}&community=${community}`)).json()
+    for (const r of (body.resources ?? []) as Listing[]) {
+      const has = typeof r.photo === 'string' && r.photo.trim() !== ''
+      if (has && !pictured) pictured = r
+      if (!has && !plain) plain = r
+    }
+    category ??= c
+    if (pictured && plain) break
+  }
+  needs(pictured, 'a listing with a picture')
+  needs(plain, 'a listing without one')
+  needs(category, 'a listing category')
+  return { pictured, plain, category }
+}
+
+test('something saved: Saved sits under the box, newest first, each place its own picture (S8d)', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const { pictured, plain, category } = await toSave(request, community)
+  const href = `/${community}/${category.id}?q=challah`
+  await page.addInitScript(
+    ([pins, searches]) => {
+      localStorage.setItem('jpc:pinned-listings', pins)
+      localStorage.setItem('jpc:saved-searches', searches)
+    },
+    [
+      JSON.stringify([plain, pictured].map((l) => ({ id: l.id, categoryId: l.category }))),
+      JSON.stringify([{ key: href, words: 'challah', kind: 'category', categoryId: category.id, href, filtered: false }]),
+    ] as const,
+  )
+  const { screen } = await openScreen(page)
+  const saved = screen.getByTestId('search-screen-saved')
+  await expect(saved).toBeVisible()
+  const items = saved.getByTestId('search-screen-saved-item')
+  await expect(items).toHaveCount(3)
+  // Places newest first, then the search.
+  await expect(items.nth(0)).toContainText(pictured.name)
+  await expect(items.nth(1)).toContainText(plain.name)
+  await expect(items.nth(2)).toContainText('“challah”')
+  await expect(items.nth(2)).toContainText(category.pluralLabel)
+  // A place's own picture; one without gets its category's line glyph in
+  // grey, not the category's colour.
+  await expect(items.nth(0).locator('img')).toHaveCount(1)
+  await expect(items.nth(1).locator('img')).toHaveCount(0)
+  await expect(items.nth(1).locator('svg')).toHaveCount(1)
+  // It sits in the band with the box, above Right now.
+  const band = (await screen.getByTestId('search-screen-band').boundingBox())!
+  const row = (await saved.boundingBox())!
+  expect(row.y).toBeGreaterThan(band.y)
+  expect(row.y + row.height).toBeLessThanOrEqual(band.y + band.height)
+
+  // A tap opens the place.
+  await items.nth(0).click()
+  await expect(page.getByTestId('search-screen')).toBeHidden()
+  await expect.poll(() => new URL(page.url()).pathname).toContain(`/${community}/${pictured.category}/`)
+})
+
+test('a saved search opens its page', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const { category } = await toSave(request, community)
+  const href = `/${community}/${category.id}?q=challah`
+  await page.addInitScript((searches) => localStorage.setItem('jpc:saved-searches', searches), JSON.stringify([{ key: href, words: 'challah', kind: 'category', categoryId: category.id, href, filtered: false }]))
+  const { screen } = await openScreen(page)
+  await screen.getByTestId('search-screen-saved-item').click()
+  await expect.poll(() => { const u = new URL(page.url()); return `${u.pathname}?q=${u.searchParams.get('q')}` }).toBe(href)
 })
