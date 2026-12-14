@@ -18,6 +18,7 @@ import { CategoryGlyph } from '@/lib/categoryIcons'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategoriesIfAny } from '@/lib/contentContext'
 import { categoryCircleStyle } from '@/lib/categoryCircle'
+import CategoryIcon from '@/components/CategoryIcon'
 import { CandlesCard } from './CandlesCard'
 import { HOME_CARD_OUTLINE, LIFT_ON_HOVER, SIGN_OFF_BUTTON, SIGN_OFF_EYEBROW, SIGN_OFF_HEADING, SIGN_OFF_LINE } from './AnswerCard'
 import { usePreviewDay } from '@/lib/contentContext'
@@ -95,8 +96,9 @@ function Placeholder({ timezone, wide }: { timezone: string; wide: boolean }) {
         // A weekday's two lines in one card; Friday's candles card with
         // Shabbos shopping under it (measured on a phone, tracker 104;
         // again for board H2b's one card, Dec 12). Two 44px rows since
-        // Dec 13 (was 56px each: "even them out").
-        className="h-[88px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[390px]"
+        // Dec 13 (was 56px each: "even them out"), 52px since later that
+        // day, less the list's 4px pull up under its heading.
+        className="h-[100px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[390px]"
       />
       {!hydrated && <script dangerouslySetInnerHTML={{ __html: placeholderDayScript(timezone) }} />}
     </div>
@@ -156,7 +158,7 @@ export default function RightNow(props: Props) {
           />,
         ]
       }
-      const row = openNowRow(category, listings, at)
+      const row = openNowRow(category, listings, at, props.from)
       if (!row) return []
       return [
         <PhotoRow
@@ -171,6 +173,8 @@ export default function RightNow(props: Props) {
           name={category.pluralLabel}
           answer={row.opens ? `opens ${row.opens.at}` : `${row.open} open now`}
           tone={row.opens ? undefined : 'good'}
+          face={row.face}
+          more={row.open - 1}
         />,
       ]
     })
@@ -179,7 +183,10 @@ export default function RightNow(props: Props) {
     // words in white over a dark fade, so the top of the phone home carries
     // the same colour as the tiles under it.
     // The user, Dec 13 ("Let's do no boxes"): on a phone, lines on the page.
-    body = <ul className={wide ? `grid ${rows.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-5` : undefined}>{rows}</ul>
+    // 4px up on a phone: a 52px row puts its circle 8px down, so the gap
+    // under the heading matches Explore by Category's 12px ("even them
+    // out"; phone-home.spec.ts measures both).
+    body = <ul className={wide ? `grid ${rows.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-5` : '-mt-1'}>{rows}</ul>
   } else {
     // Friday (board U3f, Nov 14): the candles card, and Shabbos shopping
     // beside it on the computer, under it on the phone.
@@ -232,7 +239,7 @@ export default function RightNow(props: Props) {
  *  blue button. The whole card opens it; the button is drawn, not a
  *  second control inside the link. */
 type RowTone = 'good' | 'bad'
-function PhotoRow({ category, href, big, small, button, wide, name, answer, tone }: { category: CategoryConfig; href: string; big: string; small: string; button: string; wide: boolean; name: string; answer: string; tone?: RowTone }) {
+function PhotoRow({ category, href, big, small, button, wide, name, answer, tone, face, more = 0 }: { category: CategoryConfig; href: string; big: string; small: string; button: string; wide: boolean; name: string; answer: string; tone?: RowTone; face?: Face; more?: number }) {
   if (wide) {
     return (
       <li>
@@ -255,12 +262,14 @@ function PhotoRow({ category, href, big, small, button, wide, name, answer, tone
     )
   }
   const answerColour = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-red-700' : 'text-muted'
-  return <NowRow category={category} href={href} name={name} answer={answer} answerColour={answerColour} />
+  return <NowRow category={category} href={href} name={name} answer={answer} answerColour={answerColour} face={face} more={more} />
 }
+
+type Face = { name: string; photo: string }
 
 /** A phone's row: the icon on its category's circle, as the tiles under it
  *  (board home-colour-dec13b, C, Dec 13), the name and the answer. */
-function NowRow({ category, href, name, answer, answerColour }: { category: CategoryConfig; href: string; name: string; answer: string; answerColour: string }) {
+function NowRow({ category, href, name, answer, answerColour, face, more = 0 }: { category: CategoryConfig; href: string; name: string; answer: string; answerColour: string; face?: Face; more?: number }) {
   const color = getCategoryColor(useCategoriesIfAny() as Parameters<typeof getCategoryColor>[0], category.id)
   return (
     // A category page's line under each row (DirectoryList): 1px in its
@@ -273,11 +282,33 @@ function NowRow({ category, href, name, answer, answerColour }: { category: Cate
     // 52px tall, 8px over and under its circle: at 44 the two circles sat
     // 8px apart (the user, Dec 13: "Yes, make them 52px").
     <li
-      className="group/row relative min-w-0 after:pointer-events-none after:absolute after:bottom-0 after:left-12 after:right-0 after:h-px after:bg-slate-100 last:after:hidden"
+      className="group/row relative min-w-0 after:pointer-events-none after:absolute after:bottom-0 after:left-[80px] after:right-0 after:h-px after:bg-slate-100 last:after:hidden"
     >
       <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-[52px] items-center gap-3 rounded-xl hover:bg-slate-50">
-        <span aria-hidden="true" data-testid="right-now-icon" className="category-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={categoryCircleStyle(color)}>
-          <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-5 w-5" />
+        {/* Board right-now-photos-dec14 C (the user, Dec 14): an open
+            place's own picture, and how many more are open as a circle
+            behind it, as a social app stacks faces. Every row's words start
+            past the widest lead (the picture and its +N), so they line up. */}
+        <span aria-hidden="true" className="flex min-w-[68px] shrink-0 items-center">
+          {face ? (
+            <>
+              <span data-testid="right-now-face" title={face.name} className="relative z-10 rounded-full shadow-[0_0_0_1px_var(--color-slate-200),0_0_0_3px_var(--color-surface)]">
+                {/* White under a logo in dark mode too: most are drawn for
+                    white. A hairline keeps a white logo off a white page,
+                    and the page's colour round it cuts it out of the +N. */}
+                <CategoryIcon icon={category.icon} categoryId={category.id} iconImageUrl={face.photo} color={color} ring={false} sizePx={36} className="h-9 w-9 !bg-[#fff]" />
+              </span>
+              {more > 0 && (
+                <span data-testid="right-now-more" className="-ml-3 flex h-9 items-center rounded-full bg-slate-100 pl-[14px] pr-1.5 text-[0.78125rem] font-semibold text-slate-700">
+                  +{more}
+                </span>
+              )}
+            </>
+          ) : (
+            <span data-testid="right-now-icon" className="category-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={categoryCircleStyle(color)}>
+              <CategoryGlyph categoryId={category.id} icon={category.icon} className="h-5 w-5" />
+            </span>
+          )}
         </span>
         <span className="min-w-0 flex-1 truncate">
           <span data-testid="right-now-name" className="text-base font-semibold text-ink">{name}</span>

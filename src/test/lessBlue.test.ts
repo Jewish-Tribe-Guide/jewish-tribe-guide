@@ -82,6 +82,9 @@ describe('the colour rule on the public site', () => {
     'src/components/resources/QuestionCard.tsx: api.undo',
     'src/components/TellUsItems.tsx: ml-1 cursor-pointer',
     'src/components/changes/ChangeRow.tsx: and {more',
+    // "Started by two friends · how we keep it current" (the user, Dec 13:
+    // "Blue words are the link").
+    'src/components/home/HomeTitle.tsx: how-we-keep-it-current',
   ]
   // The tag up to the end of the class string that has the blue in it.
   const classes = (text: string) => {

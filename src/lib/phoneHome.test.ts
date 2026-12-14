@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { Eruv } from './eruv'
-import { eruvSummary, openNowRows, rightNowChosen, rightNowPicks, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
+import { eruvSummary, openNowRow, openNowRows, rightNowChosen, rightNowPicks, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
 import { placeTime } from '@/test/placeTime'
 
 const NY = 'America/New_York'
@@ -111,6 +111,27 @@ describe('right now, on a weekday: what’s open', () => {
     expect(openNowRows([place('a', 'grocery', open, { m: ['Pizza'] }), place('b', 'grocery', open, { m: ['Falafel'] })], [dishes], lunch)[0].parts).toEqual(['2 dishes tracked'])
     // None listed yet: the pick-list's breakdown, as before.
     expect(openNowRows([place('a', 'grocery', open, { isKosher: 'Kosher Store' })], [stores], lunch)[0].parts).toEqual(['1 kosher store'])
+  })
+
+  // Board right-now-photos-dec14 C (the user, Dec 14): the row shows one
+  // real place's picture, the nearest open one that has a picture, with the
+  // rest as "+N" behind it; overnight, the first to open.
+  it('pictures the nearest open place that has a picture; overnight, the first to open', () => {
+    const here = { lat: 39.95, lng: -75.16 }
+    const listings = [
+      place('far', 'food', open, { name: 'Far', photo: 'https://x/far.png', geo: { lat: 40.1, lng: -75.3 } }),
+      place('near', 'food', open, { name: 'Near', photo: 'https://x/near.png', geo: { lat: 39.951, lng: -75.161 } }),
+      place('nearest', 'food', open, { name: 'Nearest, no picture', geo: { lat: 39.95, lng: -75.16 } }),
+      place('shut', 'food', shut, { name: 'Shut', photo: 'https://x/shut.png', geo: { lat: 39.95, lng: -75.16 } }),
+    ]
+    expect(openNowRow(food, listings, lunch, here)?.face).toEqual({ name: 'Near', photo: 'https://x/near.png' })
+    // No location: the first with a picture, in the admin's order.
+    expect(openNowRow(food, listings, lunch)?.face).toEqual({ name: 'Far', photo: 'https://x/far.png' })
+    // None open: the one that opens first, even without a location.
+    const three = placeTime(2026, 9, 13, 3, 0)
+    expect(openNowRow(food, listings, three, here)).toEqual(expect.objectContaining({ open: 0, opens: { at: '6 AM', first: 'Shut' }, face: { name: 'Shut', photo: 'https://x/shut.png' } }))
+    // No picture anywhere: no face, and the row keeps its icon.
+    expect(openNowRow(food, [place('a', 'food', open)], lunch, here)?.face).toBeUndefined()
   })
 
   it('at most three parts', () => {

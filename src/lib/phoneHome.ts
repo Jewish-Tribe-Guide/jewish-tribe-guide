@@ -5,6 +5,7 @@ import { minyanimPage } from '@/lib/davening'
 import { eruvView, type Eruv, type EruvTone } from '@/lib/eruv'
 import { KOSHER_SECTION } from '@/lib/boxDates'
 import type { CheckRan } from '@/lib/checksRun'
+import { haversineMiles, type LatLng } from '@/lib/geo'
 
 // ── The phone home (the user, Oct 17) ───────────────────────────────────────
 // No headline and no mission: the guide's name, large, the
@@ -137,6 +138,11 @@ export type OpenNowRow = {
   /** With nothing open (board V3, Nov 15): when the first place opens and
    *  which, so overnight the row says "Opens 7 AM" instead of going. */
   opens?: { at: string; first: string }
+  /** Whose picture the phone's row shows (board right-now-photos-dec14 C,
+   *  the user, Dec 14): the nearest open place that has one, the rest as
+   *  "+N" behind it; with nothing open, the first to open. Absent when that
+   *  place has no picture, and the row keeps the category's icon. */
+  face?: { name: string; photo: string }
 }
 
 /** What's open now, in the first `limit` categories (the admin's order)
@@ -150,16 +156,35 @@ export function openNowRows(listings: readonly DirectoryResource[], categories: 
 
 /** One category's row: how many places are open, or, with none, when the
  *  first opens. Null when nothing in it says its hours. */
-export function openNowRow(category: CategoryConfig, listings: readonly DirectoryResource[], now: Date): OpenNowRow | null {
+export function openNowRow(category: CategoryConfig, listings: readonly DirectoryResource[], now: Date, from?: LatLng): OpenNowRow | null {
   const hoursKeys = hoursKeysOf(category)
   const places = listings.filter((l) => l.category === category.id)
   const open = places.filter((p) => getOpenStatus(p as Record<string, unknown>, hoursKeys, now).isOpen)
   if (open.length === 0) {
-    const opens = firstToOpen(places, hoursKeys, now)
-    return opens ? { category, open: 0, parts: [], opens } : null
+    const first = firstToOpen(places, hoursKeys, now)
+    if (!first) return null
+    const face = faceOf(first.place)
+    return { category, open: 0, parts: [], opens: { at: first.at, first: first.first }, ...(face && { face }) }
   }
   const tracked = itemsTracked(category, places)
-  return { category, open: open.length, parts: tracked ? [tracked] : openParts(category, open) }
+  const face = nearestFace(open, from)
+  return { category, open: open.length, parts: tracked ? [tracked] : openParts(category, open), ...(face && { face }) }
+}
+
+const photoOf = (p: DirectoryResource): string | null => (typeof p.photo === 'string' && p.photo.trim() ? p.photo.trim() : null)
+const faceOf = (p: DirectoryResource) => {
+  const photo = photoOf(p)
+  return photo ? { name: p.name, photo } : null
+}
+
+/** The open place nearest `from` that has a picture; without a location, or
+ *  with no place placed, the first in the admin's order. */
+function nearestFace(open: readonly DirectoryResource[], from?: LatLng): { name: string; photo: string } | null {
+  const pictured = open.filter((p) => photoOf(p))
+  if (pictured.length === 0) return null
+  const miles = (p: DirectoryResource) => (from && p.geo ? haversineMiles(from, p.geo) : Infinity)
+  const best = pictured.reduce((a, b) => (miles(b) < miles(a) ? b : a))
+  return faceOf(best)
 }
 
 const hoursKeysOf = (category: CategoryConfig) => category.detailFields.filter((f) => f.type === 'hours').map((f) => f.key)
@@ -216,16 +241,16 @@ function readyMadeRightNow(categories: readonly CategoryConfig[], listings: read
 
 /** The place that opens soonest, and when: "7 AM", or "Mon 7 AM" on
  *  another day. A place Google says is closed doesn't count. */
-function firstToOpen(places: readonly DirectoryResource[], hoursKeys: string[], now: Date): { at: string; first: string } | null {
-  let best: { minutes: number; label: string; name: string } | null = null
+function firstToOpen(places: readonly DirectoryResource[], hoursKeys: string[], now: Date): { at: string; first: string; place: DirectoryResource } | null {
+  let best: { minutes: number; label: string; place: DirectoryResource } | null = null
   for (const p of places) {
     if (businessClosure(p as Record<string, unknown>)) continue
     for (const k of hoursKeys) {
       const next = hoursNextOpeningAt(p[k], now)
-      if (next && (!best || next.minutes < best.minutes)) best = { ...next, name: p.name }
+      if (next && (!best || next.minutes < best.minutes)) best = { ...next, place: p }
     }
   }
-  return best && { at: best.label, first: best.name }
+  return best && { at: best.label, first: best.place.name, place: best.place }
 }
 
 /** "44 kosher items tracked": how many different things the category's

@@ -79,10 +79,10 @@ function scheduleAt(nyIso: string): MinyanSchedule {
   return { now: Date.parse(nyIso), nowMinutes: h * 60 + m, linkCategoryId: 'synagogue', shuls: [] } as unknown as MinyanSchedule
 }
 
-function show(nyIso: string | null, zmanim: ZmanimData | null, choice: readonly string[] | null = null, schedule?: Partial<MinyanSchedule>) {
+function show(nyIso: string | null, zmanim: ZmanimData | null, choice: readonly string[] | null = null, schedule?: Partial<MinyanSchedule>, places: typeof listings = listings) {
   return renderWithProviders(
     <RightNow
-      listings={listings}
+      listings={places}
       categories={categories}
       communitySlug="test-community"
       timezone={NY}
@@ -249,7 +249,26 @@ describe('Right now', () => {
     const [row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
     expect(row.style.paddingLeft).toBe('')
     expect(row.className).not.toMatch(/(^|\s)p[lx]-/)
-    expect(row.parentElement).toHaveClass('after:left-12')
+    // The line starts where the words do, past the picture's lead and gap.
+    expect(row.parentElement).toHaveClass('after:left-[80px]')
+  })
+
+  // Board right-now-photos-dec14 C (the user, Dec 14): an open row shows
+  // the nearest open place's own picture, and the rest open as "+N" behind
+  // it, as a social app stacks faces.
+  it('shows the nearest open place’s picture, and how many more are open behind it', () => {
+    at('2026-10-13T12:30:00-04:00')
+    const pictured = listings.map((l) => (l.category === 'grocery' ? { ...l, photo: `https://example.org/${l.id}.png` } : l))
+    show('2026-10-13T12:30:00-04:00', week, ['grocery', 'restaurant'], undefined, pictured)
+    const [grocery, food] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    // Trader Joe's is placed and nearby; House of Kosher isn't placed.
+    expect(within(grocery).getByTestId('right-now-face')).toHaveAttribute('title', 'Trader Joe’s')
+    expect(within(grocery).getByTestId('right-now-face').querySelector('img')?.getAttribute('src')).toContain('tj.png')
+    expect(within(grocery).getByTestId('right-now-more')).toHaveTextContent('+1')
+    expect(within(grocery).queryByTestId('right-now-icon')).toBeNull()
+    // No place in Food has a picture: its icon, as before.
+    expect(within(food).queryByTestId('right-now-face')).toBeNull()
+    expect(within(food).getByTestId('right-now-icon')).toBeInTheDocument()
   })
 
   // Dec 13, board home-colour-dec13b C: a row's icon on its category's

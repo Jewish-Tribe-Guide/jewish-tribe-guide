@@ -153,7 +153,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
   // with no card, no lines between and no chevron; a category is its icon,
   // with no square behind it; and Right now's icons start where the first
   // column's do. Positional, so here and not in jsdom.
-  test('no boxes, no chevron, Food’s line between the rows, and Right now’s icons start where the categories’ do', async ({ page }) => {
+  test('no boxes, no chevron, Food’s line between the rows, and Right now’s icons start under their heading', async ({ page }) => {
     await openHome(page, 'tuesday')
     const list = page.getByTestId('right-now').getByRole('list')
     await expect(list).toBeVisible()
@@ -163,7 +163,10 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
       return {
         background: css.backgroundColor,
         outline: css.boxShadow,
-        svgs: rows.map((a) => a.querySelectorAll('svg').length),
+        // Each row's lead is its icon or, since board right-now-photos-dec14
+        // C (Dec 14), an open place's picture; nothing else is drawn.
+        leads: rows.map((a) => a.querySelectorAll('[data-testid=right-now-icon], [data-testid=right-now-face]').length),
+        svgs: rows.map((a) => a.querySelectorAll('svg').length - a.querySelectorAll('[data-testid=right-now-icon] svg').length),
         // The line a category page draws under each row (DirectoryList):
         // 1px, from where the words start (the user, Dec 13: "the landing
         // pages have lines… Home page feeling so bare"), between the rows
@@ -177,7 +180,8 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     })
     expect(look.background, 'no card behind Right now').toBe('rgba(0, 0, 0, 0)')
     expect(look.outline, 'no outline round Right now').toBe('none')
-    expect(look.svgs.every((n) => n === 1), `the icon only, no chevron: ${look.svgs}`).toBe(true)
+    expect(look.leads.every((n) => n === 1), `an icon or a picture on every row: ${look.leads}`).toBe(true)
+    expect(look.svgs.every((n) => n === 0), `nothing but the lead, no chevron: ${look.svgs}`).toBe(true)
     const between = look.lines.slice(0, -1)
     expect(between.length, 'two rows or more on a Tuesday').toBeGreaterThan(0)
     for (const line of between) {
@@ -187,14 +191,16 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     }
     expect(look.lines.at(-1), 'no line under the last row').toBeNull()
     // Each icon on a round circle of its colour (board home-colour-dec13b,
-    // C), and Right now's circle starts where the first category's does.
+    // C). Right now's circle starts at the edge, under its heading, as a
+    // category page's rows do (the user, Dec 13: "Just move them to 16px,
+    // keep 52"); it had started where the first category's circle does.
     const tile = page.getByTestId('tile-icon').first()
     const circle = await tile.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius }))
     expect(circle.bg, 'a circle behind a category').not.toBe('rgba(0, 0, 0, 0)')
     expect(parseFloat(circle.radius), 'round').toBeGreaterThanOrEqual(26)
-    const tileCircle = await tile.boundingBox()
-    const rowCircle = await list.getByTestId('right-now-icon').first().boundingBox()
-    expect(Math.abs((rowCircle?.x ?? 0) - (tileCircle?.x ?? 99)), `Right now's circle at ${rowCircle?.x}, the first category's at ${tileCircle?.x}`).toBeLessThanOrEqual(1)
+    const heading = await page.getByTestId('right-now').getByRole('heading', { level: 2 }).boundingBox()
+    const rowCircle = await list.locator('[data-testid=right-now-icon], [data-testid=right-now-face]').first().boundingBox()
+    expect(Math.abs((rowCircle?.x ?? 0) - (heading?.x ?? 99)), `Right now's circle at ${rowCircle?.x}, its heading at ${heading?.x}`).toBeLessThanOrEqual(1)
   })
 
   // The user, Dec 13: "Explore by Category might be too close". Both
@@ -211,7 +217,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
       const i = await icon.boundingBox()
       return Math.round((i?.y ?? 0) - ((h?.y ?? 0) + (h?.height ?? 0)))
     }
-    const underNow = await gapUnder(now, now.getByTestId('right-now-icon').first())
+    const underNow = await gapUnder(now, now.locator('[data-testid=right-now-icon], [data-testid=right-now-face]').first())
     const underTiles = await gapUnder(tiles, page.getByTestId('tile-icon').first())
     expect(Math.abs(underNow - underTiles), `under Right now ${underNow}px, under Explore by Category ${underTiles}px`).toBeLessThanOrEqual(2)
     expect(underNow, 'not loose').toBeLessThanOrEqual(22)
