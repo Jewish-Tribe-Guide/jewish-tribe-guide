@@ -48,7 +48,7 @@ export default function AllPlacesScreen() {
         <p className="mt-2 text-[0.9375rem] text-slate-600">The places couldn’t be loaded. Try again in a moment.</p>
       ) : (
         <>
-          <label className="mt-1 flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-400 desktop:mt-4">
+          <label className="mt-1 flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 desktop:mt-4">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-5 w-5 shrink-0 text-slate-600">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />

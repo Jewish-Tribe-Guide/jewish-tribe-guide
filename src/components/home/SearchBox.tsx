@@ -64,8 +64,8 @@ export default function SearchBox({
     <div
       className={
         box
-          ? `flex h-12 items-center gap-2 bg-slate-100 pl-3 pr-1.5 ${onBand ? 'rounded-full dark:bg-[#303030]' : 'rounded-xl focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-400'} ${
-              onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
+          ? `flex h-12 items-center gap-2 bg-slate-100 pl-3 pr-1.5 ${onBand ? 'rounded-full dark:bg-[#303030]' : 'rounded-xl'} ${
+              onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)]' : ''
             }`
           : `flex items-center rounded-full border border-slate-200 bg-white shadow-[0_6px_20px_rgb(0,0,0,0.06)] transition-shadow focus-within:shadow-[0_6px_24px_rgb(0,0,0,0.12)] ${className}`
       }

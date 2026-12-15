@@ -81,8 +81,8 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
     <div className="space-y-3">
       <label
         data-testid="category-ask-box"
-        className={`flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-400 ${
-          onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
+        className={`flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 ${
+          onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)]' : ''
         }`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-5 w-5 shrink-0 text-slate-600">
