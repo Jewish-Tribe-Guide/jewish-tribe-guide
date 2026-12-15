@@ -26,8 +26,8 @@ import { PlusIcon } from '@/components/icons'
 // One look on every search (the user, Dec 15): board S5's, no card, the
 // line in grey and the two buttons under it. Always stacked, the same
 // width, Ask on top: side by side they fitted a short search and not a
-// long one, so the layout changed with what was typed. Ask is ink, as S5
-// drew it, not the blue the card had kept (Dec 12).
+// long one, so the layout changed with what was typed. Ask stays blue
+// (Dec 12, and Dec 15: "I think blue is better" than S5's ink).
 
 export type AskGroupProps = {
   /** The question's own page (routes.ask), sent with the question. */
@@ -50,7 +50,7 @@ export default function AskTheGroup({ query, sharePath, scope, onAdd, className 
             track('asked_group')
             void share()
           }}
-          className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-4 text-[0.875rem] font-semibold text-surface"
+          className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
             <path d="M10 3v10M6 7l4-4 4 4M4 12v3a2 2 0 002 2h8a2 2 0 002-2v-3" strokeLinecap="round" strokeLinejoin="round" />

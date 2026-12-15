@@ -579,7 +579,7 @@ old number can still be looked up. When an item is done, move it to
   Dec 15, one "nothing found" on every search (the user: Right now stays
   three a kind with no headings, "rest I'm fine with"): a category
   page's, the computer home's and map's dropdowns take the search
-  screen's look (`AskTheGroup`, no card, Ask ink not blue), the buttons
+  screen's look (`AskTheGroup`, no card, Ask blue: "I think blue is better" than the drawing's ink), the buttons
   always stacked the same width, Ask on top, whatever was typed. The
   computer home's sits on a white panel like its lines;
   `e2e/search-nothing.spec.ts`.

@@ -51,12 +51,12 @@ describe('blue buttons, plain words, Dec 12', () => {
     expect(src).not.toMatch(/font-bold text-primary hover:underline/)
   })
 
-  // Ask went ink on Dec 15, with every search taking board S5's look (the
-  // user: one look, "rest I'm fine with"); the Add under it stays ink.
-  it('Ask in a WhatsApp group is ink, and the Add under it ink', () => {
+  // Ask went ink on Dec 15 with board S5's look, and back to blue the same
+  // day (the user: "I think blue is better"); the Add under it stays ink.
+  it('Ask in a WhatsApp group is blue, and the Add under it ink', () => {
     const ask = read('src/components/home/AskTheGroup.tsx')
-    expect(ask).toMatch(/rounded-full bg-ink px-4 text-\[0\.875rem\] font-semibold text-surface/)
-    expect(ask).not.toMatch(/bg-primary|text-primary/)
+    expect(ask).toMatch(/rounded-full bg-primary px-4 text-\[0\.875rem\] font-semibold text-white/)
+    expect(ask).not.toMatch(/bg-ink|text-primary/)
     expect(read('src/components/TellUsSheet.tsx')).toMatch(/border-\[1\.5px\] border-primary text-\[0\.9375rem\] font-bold text-primary/)
   })
 
