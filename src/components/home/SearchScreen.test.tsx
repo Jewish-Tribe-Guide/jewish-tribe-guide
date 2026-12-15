@@ -9,6 +9,8 @@ import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { ZmanimData } from '@/types'
 import { minyanimFor } from '@/lib/searchScreen'
 import SearchScreen from './SearchScreen'
+// The page-wide rule every search box goes by, as the root layout loads it.
+import '@/lib/letGoOnDrag'
 import { dynamicLoaded } from '@/test/eagerDynamic'
 
 // A row's listing sheet loads ahead (preloadable), and pieces inside it load

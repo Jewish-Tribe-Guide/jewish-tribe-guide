@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogFocus } from '@/lib/useDialogFocus'
+import { letGo } from '@/lib/letGoOnDrag'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource, ZmanimData } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
@@ -56,6 +57,8 @@ import SearchNothing from './SearchNothing'
 type Props = {
   /** Where home's box was when it was tapped, for the box to glide from. */
   from?: DOMRect | null
+  /** The glide has run: from then on the screen is simply there. */
+  onGlided?: () => void
   query: string
   onQueryChange: (query: string) => void
   /** The search key. Left out on home's screen: there it puts the keyboard
@@ -103,8 +106,7 @@ export default function SearchScreen(props: Props) {
   // The box takes the focus first (autoFocus), so the dialog keeps it there.
   const dialogRef = useDialogFocus()
   const boxRef = useRef<HTMLDivElement>(null)
-  useGlideFrom(props.from ?? null, boxRef)
-  const lettingGo = useLetGoOnDrag()
+  useGlideFrom(props.from ?? null, boxRef, props.onGlided)
   const putAway = () => {
     props.onSearchKey?.()
     const active = document.activeElement
@@ -126,7 +128,7 @@ export default function SearchScreen(props: Props) {
         {!typed && <Saved />}
       </div>
       {props.announcer}
-      <div data-testid="search-screen-body" {...lettingGo} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10">
+      <div data-testid="search-screen-body" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10">
         {!typed ? (
           <BeforeTyping {...props} />
         ) : rows === null ? null : props.nothing ? (
@@ -144,37 +146,6 @@ export default function SearchScreen(props: Props) {
   )
 }
 
-/** How far a finger moves on the rows before it's a drag, not a tap. */
-export const DRAG_PX = 10
-
-/** As an iPhone app's search does: a finger dragging the rows lets go of
- *  the box, so the keyboard goes down and more rows show (the user, Dec
- *  15). The words, the rows and the screen stay; a tap on the box types
- *  again. A tap on a row isn't a drag, so it still opens the row. */
-function useLetGoOnDrag() {
-  const startY = useRef<number | null>(null)
-  return {
-    onTouchStart: (e: React.TouchEvent) => {
-      startY.current = e.touches[0]?.clientY ?? null
-    },
-    onTouchMove: (e: React.TouchEvent) => {
-      const y = e.touches[0]?.clientY
-      if (startY.current === null || y === undefined || Math.abs(y - startY.current) < DRAG_PX) return
-      startY.current = null
-      const active = document.activeElement
-      if (active instanceof HTMLInputElement) letGo(active)
-    },
-  }
-}
-
-/** The box lets go and the keyboard goes down; the focus goes to the
- *  screen, not the page under it, so a screen reader stays in it. */
-function letGo(box: HTMLElement) {
-  const screen = box.closest<HTMLElement>('[data-testid="search-screen"]')
-  if (!screen) return
-  if (!screen.hasAttribute('tabindex')) screen.setAttribute('tabindex', '-1')
-  screen.focus({ preventScroll: true })
-}
 
 export const GLIDE_MS = 300
 
@@ -184,18 +155,23 @@ export const GLIDE_MS = 300
  *  around it. A transform, a margin and a fade, run once the screen is
  *  drawn: the box already has the focus (autoFocus), so the keyboard comes
  *  up from the tap as before. No motion when the phone asks for less. */
-function useGlideFrom(from: DOMRect | null, boxRef: React.RefObject<HTMLDivElement | null>) {
+function useGlideFrom(from: DOMRect | null, boxRef: React.RefObject<HTMLDivElement | null>, onGlided?: () => void) {
+  const glided = useRef(onGlided)
+  useLayoutEffect(() => {
+    glided.current = onGlided
+  })
   useLayoutEffect(() => {
     const box = boxRef.current
     const screen = box?.closest<HTMLElement>('[data-testid="search-screen"]')
     if (!from || !box || !screen || typeof box.animate !== 'function') return
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const input = box.querySelector('input')
-    if (!input) return
-    const to = input.getBoundingClientRect()
-    const dx = from.left - to.left
-    const dy = from.top - to.top
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+    const to = input?.getBoundingClientRect()
+    const dx = to ? from.left - to.left : 0
+    const dy = to ? from.top - to.top : 0
+    if (!to || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || (Math.abs(dx) < 1 && Math.abs(dy) < 1)) {
+      glided.current?.()
+      return
+    }
     const timing: KeyframeAnimationOptions = { duration: GLIDE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
     const running: Animation[] = []
     const animate = (el: HTMLElement, frames: Keyframe[]) => running.push(el.animate(frames, timing))
@@ -212,6 +188,8 @@ function useGlideFrom(from: DOMRect | null, boxRef: React.RefObject<HTMLDivEleme
     for (const el of Array.from(screen.querySelectorAll<HTMLElement>('[data-testid="search-screen-back"], [data-testid="search-screen-saved"], [data-testid="search-screen-body"]'))) {
       animate(el, [{ opacity: 0 }, { opacity: 1 }])
     }
+    // Spent once it has run: a cancelled one (React's dev check) hasn't.
+    running[0]!.onfinish = () => glided.current?.()
     // Measured untransformed: a second run (React's dev check) starts over.
     return () => running.forEach((a) => a.cancel())
   }, [from, boxRef])

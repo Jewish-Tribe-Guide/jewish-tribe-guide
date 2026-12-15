@@ -127,6 +127,27 @@ describe('searchAsk — the questions people actually typed', () => {
     expect(names('trader jo')).toEqual(["Trader Joe's"])
   })
 
+  // Dec 15: "sa" said nothing was found while Say She Ate was the answer,
+  // and "PS" found nothing for P.S. & Co.
+  it('finds a name from its first letters, before a third is typed', () => {
+    const sayShe = listing('restaurant', 'Say She Ate', 39.95, -75.16)
+    const ps = listing('restaurant', 'P.S. & Co.', 39.95, -75.17)
+    const more = [...listings, sayShe, ps]
+    const found = (input: string) => searchAsk(more, categories, input).hits.map((h) => h.item.name)
+    expect(found('sa')).toContain('Say She Ate')
+    expect(found('Say')).toContain('Say She Ate')
+    // Once a space ends it, two letters are a word of their own, as before.
+    expect(found('sa ')).not.toContain('Say She Ate')
+  })
+
+  it('reads a name written with periods as the letters', () => {
+    const ps = listing('restaurant', 'P.S. & Co.', 39.95, -75.17)
+    const found = (input: string) => searchAsk([...listings, ps], categories, input).hits.map((h) => h.item.name)
+    expect(found('ps')).toEqual(['P.S. & Co.'])
+    expect(found('PS ')).toEqual(['P.S. & Co.'])
+    expect(found('p.s.')).toEqual(['P.S. & Co.'])
+  })
+
   it('never loses results to a word that is still being typed', () => {
     // "th" on its way to "the": not yet a filler word, and not in any listing.
     expect(names('challah th').sort()).toEqual(['GIANT', 'ShopRite of Garden State Pavilion', "Trader Joe's"])

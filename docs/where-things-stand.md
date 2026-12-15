@@ -535,9 +535,20 @@ old number can still be looked up. When an item is done, move it to
     tomorrow" in the box, a new search. Minyanim by time keeps its
     Tomorrow heading. Also Dec 15 (the user: scrolling "didn't seem to
     apply to category searches"): a category page's box lets go when
-    the page is dragged, as the search screen's rows do
-    (`useLetGoOnPageDrag`). Next, not drawn on a board: the Minyanim by
-    time page in the same tile rows.
+    the page is dragged, as the search screen's rows do. Later Dec 15
+    (the user's search notes): every search box on the site lets go on
+    a drag, You's, Add's, Filters', the map's and the admin's included,
+    by one page-wide rule (`src/lib/letGoOnDrag.ts`, loaded with
+    `BackGuardFirst`), so a new box can't miss it. A lone word finds a
+    name from two letters ("sa", Say She Ate; never an address), and
+    initials written with periods are the letters ("ps" finds P.S. &
+    Co.). A category page's "Nothing in Food for …" sits in the middle
+    of what's above the keyboard, as home's and WhatsApp's do (it sat
+    under the box). Back to home's search from a place, the box is
+    simply there: the glide is the opening tap's alone. Flagged only,
+    to look at later (the user): how Google Maps handles "food open
+    now", when its sheet shows. Next, not drawn on a board: the
+    Minyanim by time page in the same tile rows.
     Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
     dashed "Add X · Not in the list?" row under a search's results;

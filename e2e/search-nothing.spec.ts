@@ -110,3 +110,25 @@ test('the computer home’s nothing-found sits on a panel, not the photo', { tag
   await expect(nothing).toContainText(`Nothing in the guide for “${NOTHING}”.`)
   expect(await nothing.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/)
 })
+
+// Nothing found sits in the middle of what's left above the keyboard, as
+// WhatsApp's does, on a category page as on the home's search screen (the
+// user, Dec 15). A category page's sat straight under its box.
+test('a category page’s nothing-found sits as low as the home search’s', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const { category } = await categoryWithListings(request, community)
+  const said = (where: string) => page.getByText(`Nothing in ${where} for “${NOTHING}”.`).filter({ visible: true })
+
+  await page.goto(`/${community}`)
+  await ready(page)
+  await (await homeSearchBox(page)).fill(NOTHING)
+  await expect(said('the guide')).toBeVisible()
+  const onHome = (await said('the guide').boundingBox())!.y
+
+  await page.goto(`/${community}/${category.id}`)
+  await ready(page)
+  await page.getByRole('searchbox', { name: `Search ${category.pluralLabel}` }).fill(NOTHING)
+  await expect(said(category.pluralLabel)).toBeVisible()
+  const onCategory = (await said(category.pluralLabel).boundingBox())!.y
+  expect(Math.abs(onCategory - onHome), `home ${onHome}, category ${onCategory}`).toBeLessThan(40)
+})

@@ -7,7 +7,6 @@ import { routes } from '@/lib/routes'
 import AskTheGroup from '@/components/home/AskTheGroup'
 import { categoryQuestion } from '@/lib/shareAnswer'
 import type { CategoryConfig } from '@/lib/categories'
-import { useLetGoOnPageDrag } from '@/lib/useLetGoOnPageDrag'
 
 // ── A category page's search: asking comes first ─────────────────────────────
 // The one search box on the page, limited to this category and saying so
@@ -77,7 +76,6 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
       : null
   const scopeLabel = onMinyanim ? 'Minyanim' : category.pluralLabel
   const placeholder = onMinyanim ? 'Ask: mincha tonight' : askPlaceholder(category)
-  const lettingGo = useLetGoOnPageDrag<HTMLInputElement>()
 
   return (
     <div className="space-y-3">
@@ -107,7 +105,6 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
           </Link>
         </span>
         <input
-          {...lettingGo}
           type="search"
           aria-label={`Search ${scopeLabel}`}
           placeholder={placeholder}
@@ -133,7 +130,14 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
         )}
       </label>
 
-      {askGroup && <AskTheGroup query={q} {...askGroup} />}
+      {/* On a phone, in the middle of what's left above the keyboard, as
+          the home's search screen (SearchNothing) and WhatsApp put it
+          (Dec 15). It sat straight under the box. */}
+      {askGroup && (
+        <div className="flex min-h-[40dvh] flex-col justify-center desktop:block desktop:min-h-0">
+          <AskTheGroup query={q} {...askGroup} />
+        </div>
+      )}
     </div>
   )
 }

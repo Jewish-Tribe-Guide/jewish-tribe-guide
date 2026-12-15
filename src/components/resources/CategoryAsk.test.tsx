@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory } from '@/test/providerFixtures'
 import CategoryAsk from './CategoryAsk'
+// The page-wide rule every search box goes by, as the root layout loads it.
+import '@/lib/letGoOnDrag'
 
 afterEach(() => cleanup())
 

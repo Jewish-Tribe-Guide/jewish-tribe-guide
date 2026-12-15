@@ -168,6 +168,9 @@ function plainWords(text: string): string[] {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/['’‘`]/g, '')
+    // Initials written with periods are the letters: "P.S. & Co." is
+    // "ps co", so "ps" finds it (Dec 15).
+    .replace(/\b(?:[a-z]\.){2,}/g, (m) => `${m.replace(/\./g, '')} `)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
   return plain ? plain.split(' ') : []
@@ -299,6 +302,9 @@ export type AskQuery = {
    *  must not lose Trader Joe's for want of three letters, and "challah th"
    *  (on its way to "the") must not lose every store with challah. */
   partial: string | null
+  /** The last term while it's still being typed, alone or not: a lone word
+   *  still being typed finds names from two letters ("sa", Say She Ate). */
+  typing?: string | null
 }
 
 export type MinyanAsk = {
@@ -783,11 +789,12 @@ export function parseAsk(input: string): AskQuery {
   // as "near me" on its own already was.
   if (terms.length === 0 && concepts.length === 0 && !nearMe && !best && !openNow && !openToday && !openAt && !openOn && !eruv && !times && !meta) {
     const all = words(raw)
-    return { raw, terms: all, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial: typing && all.length > 1 ? (all.at(-1) ?? null) : null }
+    return { raw, terms: all, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial: typing && all.length > 1 ? (all.at(-1) ?? null) : null, typing: typing && last !== undefined && all.at(-1) === fold(last) ? fold(last) : null }
   }
   // Only the word under the cursor, and only if it survived as a term.
-  const partial = typing && last !== undefined && terms.at(-1) === fold(last) && terms.length > 1 ? (terms.at(-1) ?? null) : null
-  return { raw, terms, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial }
+  const stillTyping = typing && last !== undefined && terms.at(-1) === fold(last) ? fold(last) : null
+  const partial = stillTyping && terms.length > 1 ? stillTyping : null
+  return { raw, terms, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial, typing: stillTyping }
 }
 
 /** The categories a concept stands for in this community: those whose

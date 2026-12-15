@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { defaultCommunitySlug, ready } from './helpers'
+import { defaultCommunitySlug, listingWithFullActions, ready } from './helpers'
 
 // Tapping home's search box on a phone: the box glides up to the search
 // screen's, as an iPhone's search does, rather than the screen appearing
@@ -60,4 +60,42 @@ test('home: no glide when the phone asks for less motion', { tag: '@mobile' }, a
   // At its place from the first frame.
   expect(new Set(frames.map(([, top]) => Math.round(top!))).size).toBe(1)
   expect(frames[0]![1]!).toBeLessThan(from.y - 40)
+})
+
+// Back from a place opened from search, the search is simply there, as
+// WhatsApp's is (the user, Dec 15): the glide is for the tap that opened
+// it, and it played again on the way back.
+test('home: back to the search from a place, the box doesn’t glide again', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunitySlug(request)
+  const { item } = await listingWithFullActions(request, community)
+  await page.goto(`/${community}`)
+  await ready(page)
+  await framesAfterTap(page)
+  await page.getByTestId('search-screen-box').getByRole('textbox').fill(item.name)
+  await page.getByTestId('search-screen-row').first().click()
+  await expect(page.getByTestId('search-screen')).toBeHidden()
+
+  // Every frame from the Back on: where the box is and how faded the rows.
+  await page.evaluate(() => {
+    const w = window as unknown as { __back: number[][] }
+    w.__back = []
+    const tick = () => {
+      const input = document.querySelector('[data-testid="search-screen-box"] input')
+      const body = document.querySelector('[data-testid="search-screen-body"]')
+      if (input && body && input.getBoundingClientRect().width > 0) {
+        w.__back.push([input.getBoundingClientRect().top, Number(getComputedStyle(body).opacity)])
+      }
+      if (w.__back.length < 30) requestAnimationFrame(tick)
+    }
+    tick()
+  })
+  await page.goBack()
+  await expect(page.getByTestId('search-screen')).toBeVisible()
+  await page.waitForFunction(() => (window as unknown as { __back: number[][] }).__back.length >= 30)
+  const frames = await page.evaluate(() => (window as unknown as { __back: number[][] }).__back)
+  const last = frames[frames.length - 1]!
+  for (const [top, opacity] of frames) {
+    expect(Math.abs(top! - last[0]!), 'the box is in its place from the first frame').toBeLessThan(1)
+    expect(opacity, 'the rows are there, not fading in').toBe(1)
+  }
 })

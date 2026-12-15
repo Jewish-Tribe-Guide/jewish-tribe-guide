@@ -590,7 +590,9 @@ export function searchAsk(
           ? 7
           : 0
     for (const t of required) {
-      const s = scoreTerm(t)
+      // A lone word still being typed finds a name or item from two letters
+      // ("sa" is Say She Ate); never an address from two.
+      const s = scoreTerm(t) || (t === query.typing && t.length === 2 && termMatches(t, p.ownWords, 2, false) ? 10 : 0)
       if (!s) continue
       matched++
       score += s

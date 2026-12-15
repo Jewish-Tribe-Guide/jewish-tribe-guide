@@ -340,8 +340,9 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   const { open: searchOpen, setOpen: setSearchOpen } = useSheetInAddress('search')
   const wasOpen = useRef(searchOpen)
   // Where home's box was when tapped, for the screen's box to glide from;
-  // none on a reload. Back then Forward glides from the last tap's, which
-  // is where home's box still is.
+  // none on a reload. Spent once the glide has run: back to the search from
+  // a place, or Forward to it, it's simply there, as WhatsApp's is (the
+  // user, Dec 15). It glided again on the way back.
   const [openFrom, setOpenFrom] = useState<DOMRect | null>(null)
   useEffect(() => {
     if (wasOpen.current && !searchOpen) setQuery('')
@@ -503,6 +504,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
         {searchOpen && (
           <SearchScreen
             from={openFrom}
+            onGlided={() => setOpenFrom(null)}
             query={query}
             onQueryChange={changeQuery}
             // No onSubmit: its search key puts the keyboard away (board T3),
