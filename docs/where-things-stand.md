@@ -545,9 +545,14 @@ old number can still be looked up. When an item is done, move it to
     Co.). A category page's "Nothing in Food for …" sits in the middle
     of what's above the keyboard, as home's and WhatsApp's do (it sat
     under the box). Back to home's search from a place, the box is
-    simply there: the glide is the opening tap's alone. Flagged only,
-    to look at later (the user): how Google Maps handles "food open
-    now", when its sheet shows. Next, not drawn on a board: the
+    simply there: the glide is the opening tap's alone. Saved for later
+    (the user, Dec 15: "we'll get back to it"): how Google Maps handles
+    "food open now", when its sheet shows; and how search answers a
+    category whose answer is a map (the eruv), thought about broadly,
+    not for the eruv alone. My suggestion when it comes back: as map
+    apps do with a layer (Google's transit, Apple's, Citymapper), one
+    answer row with its status, opening the map with that layer on,
+    keyed off the map field type. Next, not drawn on a board: the
     Minyanim by time page in the same tile rows.
     Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
