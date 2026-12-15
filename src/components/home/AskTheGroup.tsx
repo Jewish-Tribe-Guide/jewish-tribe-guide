@@ -2,6 +2,7 @@
 
 import { track } from '@vercel/analytics'
 import { askMessage } from '@/lib/shareAnswer'
+import type { ReactNode } from 'react'
 import { useShareLink } from '@/lib/useShareLink'
 import { PlusIcon } from '@/components/icons'
 
@@ -28,6 +29,10 @@ import { PlusIcon } from '@/components/icons'
 // width, Ask on top: side by side they fitted a short search and not a
 // long one, so the layout changed with what was typed. Ask stays blue
 // (Dec 12, and Dec 15: "I think blue is better" than S5's ink).
+//
+// Search's minyanim once today's are over use it too (board T4, Dec 15):
+// their own sentence ("No more Mincha today."), the ask worded for tonight,
+// and a search for tomorrow's where Add usually sits.
 
 export type AskGroupProps = {
   /** The question's own page (routes.ask), sent with the question. */
@@ -38,11 +43,19 @@ export type AskGroupProps = {
   onAdd?: () => void
 }
 
-export default function AskTheGroup({ query, sharePath, scope, onAdd, className = '' }: AskGroupProps & { query: string; className?: string }) {
-  const { share, copied } = useShareLink(sharePath, query, () => askMessage(query))
+/** Another sentence, ask and second button, for a screen with something
+ *  of its own to say (board T4). The second button takes Add's place. */
+export type AskTheGroupWords = {
+  said?: string
+  askText?: string
+  second?: { label: string; icon: ReactNode; onClick: () => void }
+}
+
+export default function AskTheGroup({ query, sharePath, scope, onAdd, said, askText, second, className = '' }: AskGroupProps & AskTheGroupWords & { query: string; className?: string }) {
+  const { share, copied } = useShareLink(sharePath, query, () => askText ?? askMessage(query))
   return (
     <div className={`flex flex-col items-center px-4 py-5 text-center ${className}`} data-testid="ask-the-group">
-      <p className="text-[0.9375rem] leading-snug text-muted">{`Nothing in ${scope ? scope.label : 'the guide'} for “${query}”.`}</p>
+      <p className="text-[0.9375rem] leading-snug text-muted">{said ?? `Nothing in ${scope ? scope.label : 'the guide'} for “${query}”.`}</p>
       <div data-testid="ask-the-group-buttons" className="mt-4 flex w-full max-w-[18rem] flex-col gap-2">
         <button
           type="button"
@@ -57,7 +70,17 @@ export default function AskTheGroup({ query, sharePath, scope, onAdd, className 
           </svg>
           {copied ? 'Question copied' : 'Ask in a WhatsApp group'}
         </button>
-        {onAdd && (
+        {second ? (
+          <button
+            type="button"
+            onClick={second.onClick}
+            data-testid="ask-the-group-second"
+            className="flex h-11 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-300 px-4 text-[0.875rem] font-semibold text-ink"
+          >
+            {second.icon}
+            <span className="truncate">{second.label}</span>
+          </button>
+        ) : onAdd && (
           <button
             type="button"
             onClick={onAdd}

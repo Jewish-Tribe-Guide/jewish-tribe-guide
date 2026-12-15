@@ -6,7 +6,9 @@ import { fixedViewSlug } from '../src/lib/routes'
 // Search takes you to the page (Oct 13, canvas page "lands"): typing on the
 // home screen shows where it could go, and Enter goes to the first, a real
 // page with the words in its box. One test per row of "where Enter goes"
-// (src/lib/searchLands.ts), against whatever the data holds.
+// (src/lib/searchLands.ts), against whatever the data holds. A computer's
+// box: a phone's search key puts the keyboard away instead (board T3, Dec
+// 15; search-screen.spec.ts).
 // ─────────────────────────────────────────────────────────────────────────────
 
 type Field = { key: string; type: string }
@@ -126,7 +128,7 @@ test('a second search to a page already visited lands on that search, not the wh
 // The user, Oct 13: "going in and out … seems to break it". Back to home,
 // then a search to a page not yet opened, and it came up blank: the page
 // took the Back just before for its own arrival.
-test('Back to home, then a search to another page: that page has the search', async ({ page, request }) => {
+test('Back to home, then a search to another page: that page has the search', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const found = await itemOnAListing(request, community)
   needs(found, 'no listing has an item')
@@ -169,7 +171,7 @@ test('Back to home, then a search to another page: that page has the search', as
   expect(new URL(page.url()).searchParams.get('q')).toBe(item)
 })
 
-test('a minyan: Minyanim by time, the words in its box, no sentence over the list', async ({ page, request }) => {
+test('a minyan: Minyanim by time, the words in its box, no sentence over the list', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const shuls = await minyanimCategory(request, community)
   needs(shuls, 'no category with minyanim')
@@ -186,7 +188,7 @@ test('a minyan: Minyanim by time, the words in its box, no sentence over the lis
   if ((await rows.count()) > 0) await expect(page.getByTestId('minyanim-answer')).toHaveCount(0)
 })
 
-test('a zman: the times page, with the time asked for picked out', async ({ page, request }) => {
+test('a zman: the times page, with the time asked for picked out', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const zmanim = ((await categories(request, community)) as Cat[]).find((c) => c.kind === 'zmanim')
   needs(zmanim, 'no zmanim page')
@@ -202,7 +204,7 @@ test('a zman: the times page, with the time asked for picked out', async ({ page
   await expect(page.locator('[data-picked="true"]').filter({ visible: true }).first()).toContainText(/Candle|Candles/)
 })
 
-test('the eruv: its page', async ({ page, request }) => {
+test('the eruv: its page', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const eruv = await statusPage(request, community)
   needs(eruv, 'no eruv page')

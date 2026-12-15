@@ -7,6 +7,7 @@ import { routes } from '@/lib/routes'
 import AskTheGroup from '@/components/home/AskTheGroup'
 import { categoryQuestion } from '@/lib/shareAnswer'
 import type { CategoryConfig } from '@/lib/categories'
+import { useLetGoOnPageDrag } from '@/lib/useLetGoOnPageDrag'
 
 // ── A category page's search: asking comes first ─────────────────────────────
 // The one search box on the page, limited to this category and saying so
@@ -76,6 +77,7 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
       : null
   const scopeLabel = onMinyanim ? 'Minyanim' : category.pluralLabel
   const placeholder = onMinyanim ? 'Ask: mincha tonight' : askPlaceholder(category)
+  const lettingGo = useLetGoOnPageDrag<HTMLInputElement>()
 
   return (
     <div className="space-y-3">
@@ -105,6 +107,7 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
           </Link>
         </span>
         <input
+          {...lettingGo}
           type="search"
           aria-label={`Search ${scopeLabel}`}
           placeholder={placeholder}

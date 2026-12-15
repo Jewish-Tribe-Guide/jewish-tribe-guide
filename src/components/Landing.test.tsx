@@ -57,6 +57,11 @@ vi.mock('@/lib/askReader', () => ({ askReader: vi.fn(async () => readerMock.answ
 /** The lines under the home box (SearchLines), each as its text. jsdom
  *  applies no CSS, so the phone's and the desktop's copies are both there:
  *  the first is enough. */
+/** The computer's box. Tapping the phone's opens the search screen, whose
+ *  search key puts the keyboard away rather than going (board T3). */
+function heroBox(): HTMLElement {
+  return within(screen.getByTestId('desktop-hero')).getByLabelText('Search resources')
+}
 function lineTexts(): string[] {
   const lists = screen.queryAllByTestId('search-lines')
   return lists.length ? within(lists[0]!).getAllByRole('option').map((o) => o.textContent ?? '') : []
@@ -204,7 +209,7 @@ describe('Landing', () => {
     // a category's label to know what kind of place it is (see ask.ts).
     const synagogue = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues' })
     renderLanding(undefined, { content: { categories: [grocery, synagogue] } }, [makeListing({ id: 'g', category: 'grocery', name: 'Corner Store' })])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'grocery')
+    await user.type(heroBox(), 'grocery')
 
     expect(lineTexts()).toEqual(['Grocery Stores1 listing'])
     expect(screen.getAllByTestId('home-browse-list')[0]).toHaveClass('opacity-40')
@@ -230,7 +235,7 @@ describe('Landing', () => {
       makeListing({ id: 'f1', category: 'restaurant', name: 'Some Cafe' }),
     ]
     renderLanding(undefined, { content: { categories: [grocery, food] } }, listings)
-    const box = screen.getAllByLabelText('Search resources')[0]!
+    const box = heroBox()
 
     await user.type(box, 'where can I buy cholov yisroel milk')
     // Chalav Yisroel Milk, an item in three words, is understood: the line
@@ -270,7 +275,7 @@ describe('Landing', () => {
       </ForcedViewport>,
       { content: { categories: [makeCategory()] } },
     )
-    const search = screen.getAllByLabelText('Search resources')[0]!
+    const search = heroBox()
 
     expect(screen.getByTestId('campaign-banner-stub')).toBeInTheDocument()
 
@@ -301,7 +306,7 @@ describe('Landing', () => {
       { content: { categories: [makeCategory()] } },
     )
 
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'grocery')
+    await user.type(heroBox(), 'grocery')
 
     expect(screen.getByTestId('campaign-banner-stub')).toBeInTheDocument()
   })
@@ -332,7 +337,7 @@ describe('Landing', () => {
     renderLanding(undefined, { content: { categories: [grocery, synagogue] } })
 
     const card = screen.getByTestId('browse-everything-card')
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'grocery')
+    await user.type(heroBox(), 'grocery')
 
     expect(within(card).getByText('Grocery Stores')).toBeInTheDocument()
     expect(within(card).getByText('Synagogues')).toBeInTheDocument()
@@ -362,7 +367,7 @@ describe('Landing', () => {
     document.addEventListener('jpc:open-add', take)
     try {
       renderLanding(undefined, { content: { categories: [makeCategory()] } }, [])
-      await user.type(screen.getAllByLabelText('Search resources')[0]!, 'Bagel Factory')
+      await user.type(heroBox(), 'Bagel Factory')
       await user.click(screen.getAllByRole('button', { name: 'Add Bagel Factory' })[0]!)
       expect(opened).toEqual([{ add: true, query: 'Bagel Factory' }])
     } finally {
@@ -373,7 +378,7 @@ describe('Landing', () => {
   it('offers no Add where the community takes no additions', async () => {
     const user = userEvent.setup()
     renderLanding(undefined, { content: { categories: [makeCategory()] }, community: { ui: { contributions: { add: false } } } as never }, [])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'Bagel Factory')
+    await user.type(heroBox(), 'Bagel Factory')
     expect(screen.getAllByRole('button', { name: 'Ask in a WhatsApp group' }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Add Bagel Factory' })).not.toBeInTheDocument()
   })
@@ -383,7 +388,7 @@ describe('Landing', () => {
     const user = userEvent.setup()
     const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Grocery Stores' })
     renderLanding(undefined, { content: { categories: [grocery] } }, [makeListing({ id: 'l1', category: 'grocery', name: 'Test Grocery' })])
-    const box = screen.getAllByLabelText('Search resources')[0]!
+    const box = heroBox()
 
     await user.type(box, 'xyznotreal')
     expect(screen.getAllByText('Nothing in the guide for “xyznotreal”.').length).toBeGreaterThan(0)
@@ -407,7 +412,7 @@ describe('Landing', () => {
       [makeListing({ id: 'l1', category: 'grocery', name: 'Test Grocery' })],
     )
 
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'test gro')
+    await user.type(heroBox(), 'test gro')
     expect(lineTexts()[0]).toMatch(/^TGTest GroceryGrocery/)
     await user.keyboard('{Enter}')
 
@@ -427,7 +432,7 @@ describe('Landing', () => {
       [makeListing({ id: 'l1', category: 'grocery', name: 'Test Grocery', m: ['Cheddar Cheese'] })],
     )
 
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'cheddar')
+    await user.type(heroBox(), 'cheddar')
     expect(lineTexts()).toEqual(['Grocery Stores1 with Cheddar Cheese'])
     await user.keyboard('{Enter}')
 
@@ -458,7 +463,7 @@ describe('Landing', () => {
         makeListing({ id: 'g2', category: 'grocery', name: 'Acme', m: ['Wine'] }),
         makeListing({ id: 'f1', category: 'restaurant', name: 'Bistro', t: 'Wine Bar' }),
       ])
-      await user.type(screen.getAllByLabelText('Search resources')[0]!, 'kosher wine')
+      await user.type(heroBox(), 'kosher wine')
       expect(lineTexts()[0]).toBe('Grocery2 with Wine')
       await user.keyboard('{Enter}')
       expect(mockRouter.push).toHaveBeenCalledWith('/test-community/grocery?q=wine')
@@ -475,6 +480,24 @@ describe('Landing', () => {
   // answer"). A question our own search found nothing for is read in the
   // background on Enter, for the admin's Read questions tab; the page never
   // waits for it or uses it, and typing alone reads nothing.
+  // Board T3: a phone's search key puts the keyboard away, and still reads
+  // the search in the background, as Enter does on a computer.
+  it('the phone screen’s search key reads it in the background, and stays', async () => {
+    const user = userEvent.setup()
+    mockRouter.push.mockClear()
+    const { learnFrom } = await import('@/lib/askReader')
+    vi.mocked(learnFrom).mockClear()
+    renderLanding(undefined, undefined, [makeListing({ id: 'g1', category: 'grocery', name: 'Grill' })])
+    await user.click(within(screen.getByTestId('phone-hero')).getByLabelText('Search resources'))
+    const box = within(await screen.findByTestId('search-screen')).getByLabelText('Search resources')
+    mockRouter.push.mockClear() // opening the screen writes its own address
+    await user.type(box, 'somewhere fleishig{Enter}')
+    expect(vi.mocked(learnFrom).mock.calls).toEqual([['somewhere fleishig', 'test-community']])
+    expect(box).not.toHaveFocus()
+    expect(box).toHaveValue('somewhere fleishig')
+    expect(mockRouter.push).not.toHaveBeenCalled()
+  })
+
   it('a question our own search found nothing for is read in the background on Enter, and never answers', async () => {
     const user = userEvent.setup()
     mockRouter.push.mockClear()
@@ -798,7 +821,7 @@ describe('Landing', () => {
       renderLanding(undefined, { content: { categories: [makeCategory({ pluralLabel: 'Grocery Stores' })] } })
 
       expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by category' })).toBeInTheDocument()
-      await user.type(screen.getAllByLabelText('Search resources')[0]!, 'grocery')
+      await user.type(heroBox(), 'grocery')
       expect(within(screen.getByTestId('browse-everything-card')).getByRole('heading', { level: 2, name: 'Explore by category' })).toBeInTheDocument()
     })
 
@@ -1038,7 +1061,7 @@ describe('Landing — when nothing matches', () => {
   it('offers the closest search as such, and logs the question as a miss', async () => {
     const user = userEvent.setup()
     renderLanding(undefined, { content: { categories: [grocery, whatsapp] } }, [store])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'packaged pretzels')
+    await user.type(heroBox(), 'packaged pretzels')
 
     expect(lineTexts()).toEqual(['Grocery Stores1 for “pretzels” · nothing for “packaged”'])
     const lastCall = vi.mocked(useLogSearchMiss).mock.calls.at(-1)![0]
@@ -1048,7 +1071,7 @@ describe('Landing — when nothing matches', () => {
   it('with nothing close either, Enter says so and offers only to ask (the user, Oct 10)', async () => {
     const user = userEvent.setup()
     renderLanding(undefined, { content: { categories: [grocery] } }, [store])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'dentist{Enter}')
+    await user.type(heroBox(), 'dentist{Enter}')
 
     expect(await screen.findAllByText('Nothing in the guide for “dentist”.')).not.toHaveLength(0)
     expect(screen.queryByRole('link', { name: /Add it to the guide/ })).not.toBeInTheDocument()
@@ -1065,7 +1088,7 @@ describe('Landing — neighborhoods', () => {
     const near = makeListing({ id: 'n', category: 'restaurant', name: 'Square Cafe', geo: { lat: 39.9497, lng: -75.172 } })
     const far = makeListing({ id: 'f', category: 'restaurant', name: 'Far Cafe', geo: { lat: 40.1, lng: -75.0 } })
     renderLanding(undefined, { content: { categories: [food] }, community: { slug: 'philly' } }, [near, far])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'food in rittenhouse')
+    await user.type(heroBox(), 'food in rittenhouse')
     expect(lineTexts()).toEqual(['Food1 for “in rittenhouse”'])
     await user.keyboard('{Enter}')
     expect(mockRouter.push).toHaveBeenCalledWith('/philly/restaurant?q=in+rittenhouse')
@@ -1144,7 +1167,7 @@ describe('Landing — "is the eruv up"', () => {
     const user = userEvent.setup()
     mockRouter.push.mockClear()
     renderLanding(undefined, { content: { categories: [makeCategory(), eruv] } }, [])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'is the eruv up')
+    await user.type(heroBox(), 'is the eruv up')
     expect(lineTexts()).toEqual(['Eruv InformationEach eruv’s status this week'])
     await user.keyboard('{Enter}')
     expect(mockRouter.push).toHaveBeenCalledWith('/test-community/eruv-information')
@@ -1153,7 +1176,7 @@ describe('Landing — "is the eruv up"', () => {
   it('doesn’t, for a community with no eruv page', async () => {
     const user = userEvent.setup()
     renderLanding(undefined, { content: { categories: [makeCategory()] } }, [])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'is the eruv up')
+    await user.type(heroBox(), 'is the eruv up')
     expect(lineTexts()).not.toContainEqual(expect.stringMatching(/^Eruv/))
   })
 })
@@ -1176,19 +1199,19 @@ describe('Landing — Shabbos times', () => {
     const user = userEvent.setup()
     mockRouter.push.mockClear()
     renderLanding(undefined, { content: { categories: [makeCategory(), zmanimCat] } }, [])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'when is candle lighting')
+    await user.type(heroBox(), 'when is candle lighting')
     expect(lineTexts()).toEqual(['ZmanimCandles Friday 6:34 PM'])
     await user.keyboard('{Enter}')
     expect(mockRouter.push).toHaveBeenCalledWith('/test-community/zmanim?time=candles')
-    await user.clear(screen.getAllByLabelText('Search resources')[0]!)
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'shkia')
+    await user.clear(heroBox())
+    await user.type(heroBox(), 'shkia')
     expect(lineTexts()).toEqual(['ZmanimSunset today 6:52 PM'])
   })
 
   it('says it’s looking them up while they load, rather than "nothing in the guide"', async () => {
     const user = userEvent.setup()
     renderLanding(undefined, { content: { categories: [makeCategory(), zmanimCat] } }, [])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'havdalah')
+    await user.type(heroBox(), 'havdalah')
     expect(lineTexts()).toEqual(['ZmanimLooking up the times…'])
     expect(screen.queryByText(/Nothing in the guide/)).toBeNull()
   })
@@ -1199,7 +1222,7 @@ describe('Landing — questions about the guide itself', () => {
     const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food' })
     const user = userEvent.setup()
     renderLanding(undefined, { content: { categories: [food] } }, [makeListing({ id: 'r1', category: 'restaurant', name: 'Some Cafe' })])
-    await user.type(screen.getAllByLabelText('Search resources')[0]!, 'how do I add a restaurant')
+    await user.type(heroBox(), 'how do I add a restaurant')
     expect(lineTexts()).toEqual(['Add a food listingAnyone can add one. An admin checks it first.'])
     expect(screen.getAllByRole('link', { name: /Add a food listing/ })[0]).toHaveAttribute('href', '/test-community/restaurant?form=create')
   })
@@ -1210,7 +1233,7 @@ describe('Landing — questions about the guide itself', () => {
     document.addEventListener('jpc:open-add', opened)
     try {
       renderLanding(undefined, { content: { categories: [makeCategory()] } }, [])
-      await user.type(screen.getAllByLabelText('Search resources')[0]!, 'how do I add a listing{Enter}')
+      await user.type(heroBox(), 'how do I add a listing{Enter}')
       expect(opened).toHaveBeenCalled()
     } finally {
       document.removeEventListener('jpc:open-add', opened)

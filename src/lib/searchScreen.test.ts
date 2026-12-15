@@ -5,7 +5,7 @@ import { searchAsk } from './askSearch'
 import type { SearchLine } from './searchLands'
 import { typedParts } from './typedParts'
 import type { MinyanSchedule } from './useMinyanSchedule'
-import { minyanimFor, minyanimLeftRows, nearestFirst, noMinyanim, openNearest, rowFound, screenCount, typedRows } from './searchScreen'
+import { askStillToday, minyanimFor, minyanimLeftRows, nearestFirst, noMinyanim, openNearest, rowFound, screenCount, typedRows } from './searchScreen'
 
 // The phone's search screen (boards S4–S7, Dec 14): what its rows are.
 
@@ -158,12 +158,19 @@ describe('a minyan search at night', () => {
     nowMinutes: 21 * 60,
   } as unknown as MinyanSchedule
 
-  it('with no day typed, today’s are over and tomorrow’s follow', () => {
+  // Search answers today only; tomorrow's is a search of its own, which
+  // the screen offers with their count (board T4, Dec 15).
+  it('with no day typed, today’s are over and tomorrow’s are a search', () => {
     const found = minyanimFor(schedule, 'mincha', [shul], here)!
     expect(found.slots).toEqual([])
-    expect(found.tomorrow?.day.date).toBe('2026-12-15')
-    expect(found.tomorrow?.slots.map((s) => s.tefillah)).toEqual(['mincha'])
-    expect(screenCount({ kind: 'minyanim', minyanim: found }, 0)).toBe(1)
+    expect(found.tomorrow).toEqual({ count: 1, label: 'Mincha tomorrow', query: 'mincha tomorrow' })
+    expect(minyanimFor(schedule, 'minyan', [shul], here)!.tomorrow).toEqual({ count: 2, label: 'Minyanim tomorrow', query: 'minyan tomorrow' })
+    expect(screenCount({ kind: 'minyanim', minyanim: found }, 0)).toBe(0)
+  })
+
+  it('the ask is worded for what’s left of the day', () => {
+    expect(askStillToday('mincha', 21 * 60)).toBe('Anyone know a Mincha still tonight?')
+    expect(askStillToday('minyan', 13 * 60)).toBe('Anyone know a minyan still today?')
   })
 
   it('a day typed is that day alone', () => {

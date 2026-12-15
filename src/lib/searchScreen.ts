@@ -28,9 +28,18 @@ const MOST_ROWS = 50
 export type ScreenListing = { item: DirectoryResource; category: CategoryConfig; found?: SearchFound | null }
 /** `none` is what the screen says when no slot is left: "No more Mincha
  *  today.", as Minyanim by time says it. `tomorrow`, with no day asked:
- *  the list runs on into tomorrow under its own heading, as Minyanim by
- *  time does (board M4, the user, Dec 14: "fix both"). */
-export type ScreenMinyanim = { slots: MinyanSlot[]; day: DateFacts; none?: string; tomorrow?: { slots: MinyanSlot[]; day: DateFacts } }
+ *  how many tomorrow has, and the search that lists them. Search answers
+ *  today only; tomorrow is a search of its own, a line under today's rows
+ *  or the second button once today's are over (board T4, Dec 15). */
+export type ScreenMinyanim = { slots: MinyanSlot[]; day: DateFacts; none?: string; tomorrow?: { count: number; label: string; query: string } }
+
+/** What the WhatsApp ask says once today's are over (board T4): "Anyone
+ *  know a Mincha still tonight?". */
+export function askStillToday(text: string, nowMinutes: number): string {
+  const sought = readMinyanimSearch(text)
+  const what = sought?.named ? tefillosLabel(sought.tefillos) : 'minyan'
+  return `Anyone know a ${what} still ${nowMinutes >= 17 * 60 ? 'tonight' : 'today'}?`
+}
 
 /** What a minyan search says with nothing to list (S6 "mincha tonight" at
  *  5 PM drew an empty screen): today's are over, or that day has none. */
@@ -51,7 +60,7 @@ export type ScreenRows =
  *  when it shows those. */
 export function screenCount(rows: ScreenRows, lines: number): number {
   if (rows.kind === 'listings') return rows.rows.length
-  if (rows.kind === 'minyanim') return rows.minyanim.slots.length + (rows.minyanim.tomorrow?.slots.length ?? 0)
+  if (rows.kind === 'minyanim') return rows.minyanim.slots.length
   return lines
 }
 
@@ -100,10 +109,13 @@ export function minyanimFor(schedule: MinyanSchedule, text: string, shuls: reado
       .filter((s) => (!asked || asked.includes(s.tefillah)) && (!namedIds || namedIds.has(s.shulId ?? '')))
       .sort((a, b) => (sought?.nearMe ? miles(a) - miles(b) || a.minutes - b.minutes : a.minutes - b.minutes || miles(a) - miles(b) || a.shulName.localeCompare(b.shulName)))
   const slots = on(day).filter((s) => index > 0 || s.minutes >= schedule.nowMinutes)
-  // No day asked: on into tomorrow, so "mincha" at night isn't a dead end.
+  // No day asked: tomorrow's, as a search of their own, so "mincha" at
+  // night isn't a dead end.
   const next = typed < 0 && !asksToday(text) ? days[1] : undefined
-  const tomorrow = next ? { slots: on(next), day: next } : undefined
-  return { slots, day, none: noMinyanim(text, day, index === 0), ...(tomorrow?.slots.length ? { tomorrow } : {}) }
+  const count = next ? on(next).length : 0
+  const label = `${sought?.named ? tefillosLabel(sought.tefillos) : 'Minyanim'} tomorrow`
+  const tomorrow = count ? { count, label, query: `${text.trim()} tomorrow` } : undefined
+  return { slots, day, none: noMinyanim(text, day, index === 0), ...(tomorrow ? { tomorrow } : {}) }
 }
 
 /** What a row says it matched (board S5): only the day's hours, when a day

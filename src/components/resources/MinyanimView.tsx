@@ -437,6 +437,7 @@ export function MinyanRow({
   href,
   onHover,
   minutesAway = null,
+  tile = false,
 }: {
   slot: MinyanSlot
   far: string | null
@@ -446,6 +447,9 @@ export function MinyanRow({
   onHover?: (shulId: string | null) => void
   /** Minutes from now, for today's: "in 12 min" within the hour. */
   minutesAway?: number | null
+  /** The time in a logo-sized tile and the tefillah on the second line,
+   *  so the row is a place row's shape (search, board T1/T2, Dec 15). */
+  tile?: boolean
 }) {
   const posted = posting.kind === 'schedule' ? (posting.thisWeek ? 'this week’s times' : `${posting.name.replace(/\s+\d{4}$/, '')} times`) : null
   const note = posting.kind === 'not-posted' ? `Regular times · ${posting.festival} not posted` : null
@@ -481,7 +485,68 @@ export function MinyanRow({
       </span>
     </>
   )
+  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} note={note} posting={posting} href={href} onHover={onHover} soon={soon} />
   const row = 'flex w-full items-start gap-3 py-2.5 text-left hover:bg-slate-50'
+  return (
+    <li {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}>
+      {href ? (
+        <Link href={href} className={row}>
+          {body}
+        </Link>
+      ) : (
+        <div className={row}>{body}</div>
+      )}
+    </li>
+  )
+}
+
+/** Board T: the time where a place row has its logo, the tefillah (or "in
+ *  12 min", green) first on the second line, then what kind of shul. */
+function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon }: { slot: MinyanSlot; far: string | null; kind: string; posted: string | null; note: string | null; posting: DayPosting; href: string | null; onHover?: (shulId: string | null) => void; soon: string | null }) {
+  const [hm, ap] = clockTime(slot.minutes).split(' ')
+  const prayer = TEFILLAH_LABELS[slot.tefillah]
+  const body = (
+    <>
+      <span data-testid="minyan-time" className="flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-xl bg-slate-100 leading-none inset-ring-[1.5px] inset-ring-slate-300">
+        <span className="text-[1.0625rem] font-extrabold text-slate-900">{hm}</span>
+        <span className="sr-only"> </span>
+        <span className="mt-0.5 text-[0.6875rem] font-bold text-slate-500">{ap}</span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline gap-2">
+          <span className="min-w-0 flex-1 truncate text-[1.0625rem] font-semibold text-slate-900">{slot.shulName}</span>
+          {far && <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500">{far}</span>}
+        </span>
+        <span className="block truncate text-[0.9375rem] text-slate-600">
+          {soon ? (
+            <span className="font-medium text-green-700" data-testid="minyan-tefillah">
+              {prayer} <span data-testid="minyan-soon">{soon}</span>
+            </span>
+          ) : (
+            <span className="font-medium text-slate-900" data-testid="minyan-tefillah">{prayer}</span>
+          )}
+          {kind && (
+            <>
+              <span className="px-1 text-slate-400">·</span>
+              {kind}
+            </>
+          )}
+          {posted && (
+            <>
+              <span className="px-1 text-slate-400">·</span>
+              <span className="font-semibold text-green-700" data-testid="minyan-whose">{posted}</span>
+            </>
+          )}
+        </span>
+        {note && (
+          <span className={`block text-[0.9375rem] ${posting.kind === 'not-posted' ? 'font-semibold text-caution' : 'text-slate-500'}`} data-testid="minyan-whose">
+            {note}
+          </span>
+        )}
+      </span>
+    </>
+  )
+  const row = 'flex w-full items-center gap-3 py-[9px] text-left hover:bg-slate-50'
   return (
     <li {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}>
       {href ? (

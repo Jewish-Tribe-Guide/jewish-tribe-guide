@@ -101,19 +101,24 @@ test.describe('late at night', () => {
     await page.clock.setFixedTime(new Date('2026-10-13T23:50:00-04:00'))
     const { screen } = await openScreen(page)
     await screen.getByRole('textbox', { name: 'Search resources' }).fill('mincha tonight')
-    await expect(screen.getByTestId('search-screen-minyanim-none')).toHaveText('No more Mincha today.')
+    await expect(screen.getByTestId('search-screen-minyanim-none')).toContainText('No more Mincha today.')
   })
 
-  // No day typed: on into tomorrow, as Minyanim by time does, with no "No
-  // more Mincha today." first (board M4, the user, Dec 14: "fix both").
-  test('a minyan search with no day typed runs on into tomorrow', { tag: '@mobile' }, async ({ page }) => {
+  // No day typed: search answers today (board T4, Dec 15, replacing M4's
+  // Tomorrow heading in search). Ask first, tomorrow a search of its own.
+  test('a minyan search with none left asks the group, and searches tomorrow on a tap', { tag: '@mobile' }, async ({ page }) => {
     await page.route('**/api/zmanim?**', (route) => route.fulfill({ json: { ok: true, data: DAYS.tuesday.zmanim } }))
     await page.clock.setFixedTime(new Date('2026-10-13T23:50:00-04:00'))
     const { screen } = await openScreen(page)
-    await screen.getByRole('textbox', { name: 'Search resources' }).fill('mincha')
-    await expect(screen.getByTestId('search-screen-minyanim-tomorrow')).toHaveText(/^Tomorrow · Oct 14/)
-    await expect(screen.getByTestId('search-screen-minyanim-tomorrow-rows').getByRole('listitem').first()).toContainText('Mincha')
-    await expect(screen.getByTestId('search-screen-minyanim-none')).toHaveCount(0)
+    const box = screen.getByRole('textbox', { name: 'Search resources' })
+    await box.fill('mincha')
+    const none = screen.getByTestId('search-screen-minyanim-none')
+    await expect(none).toContainText('No more Mincha today.')
+    await expect(none.getByRole('button')).toHaveText(['Ask in a WhatsApp group', 'Mincha tomorrow'])
+    await none.getByRole('button', { name: 'Mincha tomorrow' }).click()
+    await expect(box).toHaveValue('mincha tomorrow')
+    await expect(screen.getByTestId('search-screen-minyanim').getByRole('listitem').first()).toContainText('Mincha')
+    await expect(screen.getByTestId('minyan-time').first()).toBeVisible()
   })
 })
 
@@ -139,9 +144,10 @@ test('a row opens its listing', { tag: '@mobile' }, async ({ page, request }) =>
   await expect(page.getByText(place.name).filter({ visible: true }).first()).toBeVisible()
 })
 
-// The Oct 13 bug, from the phone's screen: a second search to a page
-// already visited showed the whole list, the box empty.
-test('Enter goes to the rows’ page, and a second search there lands on it', { tag: '@mobile' }, async ({ page, request }) => {
+// Board T3 (Dec 15): the phone's search key puts the keyboard away, the
+// words and rows staying, as dragging them does. (A computer's Enter still
+// goes to the first line's page: search-lands.spec.ts.)
+test('the search key puts the keyboard away; the words and rows stay', { tag: '@mobile' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const { category } = await categoryWithDistances(request, community)
   const { screen } = await openScreen(page)
@@ -149,20 +155,10 @@ test('Enter goes to the rows’ page, and a second search there lands on it', { 
   await box.fill(category.pluralLabel)
   await expect(screen.getByTestId('search-screen-row').first()).toBeVisible()
   await box.press('Enter')
-  await page.waitForURL((url) => url.pathname === `/${community}/${category.id}`)
-  await expect(page.getByTestId('search-screen')).toBeHidden()
-
-  await page.goBack()
-  await page.waitForURL((url) => url.pathname === `/${community}`)
-  const again = page.getByTestId('search-screen').or(page.getByTestId('phone-hero')).first()
-  if (!(await page.getByTestId('search-screen').isVisible())) await page.getByTestId('phone-hero').getByRole('textbox', { name: 'Search resources' }).click()
-  const box2 = page.getByTestId('search-screen').getByRole('textbox', { name: 'Search resources' })
-  await expect(again).toBeVisible()
-  await box2.fill(`${category.pluralLabel} near me`)
-  await expect(page.getByTestId('search-screen-row').first()).toBeVisible()
-  await box2.press('Enter')
-  await page.waitForURL((url) => url.pathname === `/${community}/${category.id}` && url.searchParams.has('q'))
-  await expect(page.getByRole('searchbox').filter({ visible: true }).first()).not.toHaveValue('')
+  await expect(box).not.toBeFocused()
+  await expect(box).toHaveValue(category.pluralLabel)
+  await expect(screen.getByTestId('search-screen-row').first()).toBeVisible()
+  expect(new URL(page.url()).pathname).toBe(`/${community}`)
 })
 
 type Listing = { id: string; name: string; category: string; photo?: unknown; address?: string | null }

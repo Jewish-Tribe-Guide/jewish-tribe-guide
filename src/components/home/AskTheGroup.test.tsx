@@ -45,4 +45,26 @@ describe('Ask in a WhatsApp group', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add rugelach' }))
     expect(onAdd).toHaveBeenCalledOnce()
   })
+
+  // Dec 15 (board T4): a minyan search with none left today says so in its
+  // own words, asks for one still today, and offers tomorrow's in Add's place.
+  it('can say what it found in its own words, ask its own question, and offer its own second step', () => {
+    const shareFn = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, share: shareFn })
+    const onTomorrow = vi.fn()
+    renderWithProviders(
+      <AskTheGroup
+        {...base}
+        said="No more Mincha today."
+        askText="Anyone know a Mincha still tonight?"
+        onAdd={() => {}}
+        second={{ label: 'Mincha tomorrow', icon: <svg />, onClick: onTomorrow }}
+      />,
+    )
+    expect(screen.getByTestId('ask-the-group')).toHaveTextContent(/^No more Mincha today\.Ask in a WhatsApp groupMincha tomorrow$/)
+    fireEvent.click(screen.getByRole('button', { name: 'Mincha tomorrow' }))
+    expect(onTomorrow).toHaveBeenCalledOnce()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask in a WhatsApp group' }))
+    expect(shareFn.mock.calls[0]![0].text).toBe('Anyone know a Mincha still tonight?')
+  })
 })

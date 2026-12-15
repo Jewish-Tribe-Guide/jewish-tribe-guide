@@ -515,6 +515,29 @@ old number can still be looked up. When an item is done, move it to
     from board M5, C, then off Dec 15: "it loses our simplicity that a
     row changes shape at a certain time"; home's Right now already
     says tomorrow's first, and typing "shacharis" still finds them).
+    **Boards T and T4 BUILT Dec 15** (the user: "Yes, build them";
+    `docs/boards/search-key-dec15.html`, `tomorrow-fold-dec15.html`).
+    T1/T2, a change to M's time column in search: search's minyan rows
+    (typed and Right now) are a place row with a time tile where the
+    picture goes, the time bold with AM/PM under it, the tefillah
+    starting the second line (green with "in N min" within the hour).
+    The Minyanim by time page and the walk list keep M's rows (a
+    `tile` prop on `MinyanRow`). T3, a change to Oct 13's "Enter goes
+    to the first line's page" for home's search screen only: its search
+    key puts the keyboard away, the words and rows stay (the map's
+    still pins every match; the computer home's box still goes). T4,
+    replacing Dec 14's "Tomorrow · date" in search: search answers
+    today. While today's remain, a line under them, "Mincha tomorrow
+    (N)"; once none are left, the empty screen (`SearchNothing`,
+    centred like every "nothing found"): "No more Mincha today.", Ask
+    in a WhatsApp group first ("Anyone know a Mincha still tonight?"),
+    "Mincha tomorrow" outlined in Add's place. Either puts "mincha
+    tomorrow" in the box, a new search. Minyanim by time keeps its
+    Tomorrow heading. Also Dec 15 (the user: scrolling "didn't seem to
+    apply to category searches"): a category page's box lets go when
+    the page is dragged, as the search screen's rows do
+    (`useLetGoOnPageDrag`). Next, not drawn on a board: the Minyanim by
+    time page in the same tile rows.
     Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
     dashed "Add X · Not in the list?" row under a search's results;

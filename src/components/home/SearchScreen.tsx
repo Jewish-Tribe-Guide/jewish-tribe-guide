@@ -19,11 +19,9 @@ import { shabbosMoment } from '@/lib/todayHome'
 import { rightNowChosen } from '@/lib/phoneHome'
 import { countEvent } from '@/lib/countEvent'
 import { useCommunitySlug } from '@/lib/communityContext'
-import { minyanimLeftRows, openNearest, ROWS_EACH, type ScreenListing, type ScreenMinyanim, type ScreenRows } from '@/lib/searchScreen'
+import { askStillToday, minyanimLeftRows, openNearest, ROWS_EACH, type ScreenListing, type ScreenMinyanim, type ScreenRows } from '@/lib/searchScreen'
 import { GenericListingCard } from '@/components/resources/GenericListingCard'
 import { MinyanRow } from '@/components/resources/MinyanimView'
-import { dateText, type DateFacts } from '@/lib/schedules'
-import type { MinyanSlot } from '@/lib/upcomingDavening'
 import { tappedMinyanParam } from '@/components/resources/TappedMinyan'
 import SearchBox from './SearchBox'
 import { HOME_LABEL } from './CategoryTiles'
@@ -33,6 +31,7 @@ import { useCategories } from '@/lib/useCategories'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { getCategoryColor } from '@/lib/categoryColor'
 import RightNow from './RightNow'
+import SearchNothing from './SearchNothing'
 
 // ── Search, on a phone, takes the screen (boards S4–S7, Dec 14) ─────────────
 // As WhatsApp's: tapping home's search box opens a screen of its own, in the
@@ -59,7 +58,13 @@ type Props = {
   from?: DOMRect | null
   query: string
   onQueryChange: (query: string) => void
-  onSubmit: () => void
+  /** The search key. Left out on home's screen: there it puts the keyboard
+   *  away, the words staying in the box (board T3, Dec 15), as dragging the
+   *  rows does. The map's pins every match. */
+  onSubmit?: () => void
+  /** Home's search key, before the keyboard goes away: the search is read
+   *  in the background, as Enter reads it everywhere (search-reader). */
+  onSearchKey?: () => void
   onClose: () => void
   placeholder: string
   /** Every listing, null while loading. */
@@ -100,6 +105,11 @@ export default function SearchScreen(props: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   useGlideFrom(props.from ?? null, boxRef)
   const lettingGo = useLetGoOnDrag()
+  const putAway = () => {
+    props.onSearchKey?.()
+    const active = document.activeElement
+    if (active instanceof HTMLElement) letGo(active)
+  }
   // On the page's body: the home's <main> animates in, and a fixed screen
   // inside a transformed box is placed in that box, under the header.
   return createPortal(
@@ -111,7 +121,7 @@ export default function SearchScreen(props: Props) {
           </svg>
         </button>
         <div ref={boxRef} data-testid="search-screen-box" className="min-w-0 flex-1">
-          <SearchBox query={query} onQueryChange={props.onQueryChange} onSubmit={props.onSubmit} placeholder={props.placeholder} look="box" onBand autoFocus />
+          <SearchBox query={query} onQueryChange={props.onQueryChange} onSubmit={props.onSubmit ?? putAway} placeholder={props.placeholder} look="box" onBand autoFocus />
         </div>
         {!typed && <Saved />}
       </div>
@@ -124,7 +134,7 @@ export default function SearchScreen(props: Props) {
         ) : rows.kind === 'listings' ? (
           <ListingRows rows={rows.rows} coords={props.coords} center={props.center} listings={props.listings ?? []} typed={query} onPick={props.onPickListing} />
         ) : rows.kind === 'minyanim' ? (
-          <MinyanRows minyanim={rows.minyanim} schedule={props.schedule} listings={props.listings ?? []} categories={props.categories} coords={props.coords} center={props.center} />
+          <MinyanRows minyanim={rows.minyanim} schedule={props.schedule} listings={props.listings ?? []} categories={props.categories} coords={props.coords} center={props.center} typed={{ query, onSearch: props.onQueryChange }} />
         ) : (
           <div className="pt-3">{props.lines}</div>
         )}
@@ -152,13 +162,18 @@ function useLetGoOnDrag() {
       if (startY.current === null || y === undefined || Math.abs(y - startY.current) < DRAG_PX) return
       startY.current = null
       const active = document.activeElement
-      const screen = active instanceof HTMLInputElement ? active.closest<HTMLElement>('[data-testid="search-screen"]') : null
-      // To the screen, not the page under it: a screen reader stays in it.
-      if (!screen) return
-      if (!screen.hasAttribute('tabindex')) screen.setAttribute('tabindex', '-1')
-      screen.focus({ preventScroll: true })
+      if (active instanceof HTMLInputElement) letGo(active)
     },
   }
+}
+
+/** The box lets go and the keyboard goes down; the focus goes to the
+ *  screen, not the page under it, so a screen reader stays in it. */
+function letGo(box: HTMLElement) {
+  const screen = box.closest<HTMLElement>('[data-testid="search-screen"]')
+  if (!screen) return
+  if (!screen.hasAttribute('tabindex')) screen.setAttribute('tabindex', '-1')
+  screen.focus({ preventScroll: true })
 }
 
 export const GLIDE_MS = 300
@@ -361,42 +376,63 @@ function ListingRows({ rows, coords, center, listings, typed, onPick }: { rows: 
   )
 }
 
-/** Minyanim, as Minyanim by time lists them; each opens its shul on it. */
-function MinyanRows({ minyanim, schedule, listings, categories, coords, center }: { minyanim: ScreenMinyanim; schedule: MinyanSchedule | null; listings: readonly DirectoryResource[]; categories: readonly CategoryConfig[]; coords: LatLng | null; center: LatLng }) {
+/** Minyanim, as Minyanim by time lists them, the time in a tile (board
+ *  T); each opens its shul on it. Typed, today's only (board T4): then a
+ *  line that searches tomorrow's, or once today's are over, the empty
+ *  screen every search has, asking for one still tonight. */
+function MinyanRows({ minyanim, schedule, listings, categories, coords, center, typed }: { minyanim: ScreenMinyanim; schedule: MinyanSchedule | null; listings: readonly DirectoryResource[]; categories: readonly CategoryConfig[]; coords: LatLng | null; center: LatLng; typed?: { query: string; onSearch: (query: string) => void } }) {
   const community = useCommunitySlug()
   if (!schedule) return null
   const { slots, day, tomorrow } = minyanim
   const byId = new Map(listings.map((l) => [l.id, l]))
   const from = coords ?? center
-  if (!slots.length && !tomorrow?.slots.length && minyanim.none) return <p data-testid="search-screen-minyanim-none" className="pt-16 text-center text-[0.9375rem] leading-snug text-muted">{minyanim.none}</p>
-  const list = (slots: MinyanSlot[], day: DateFacts, testId: string) => (
-    <ul data-testid={testId} className="space-y-1 py-1">
-      {slots.map((s, i) => {
-        const shul = byId.get(s.shulId ?? '')
-        const category = shul && categories.find((c) => c.id === shul.category)
-        const page = shul && category ? routes.listing(community, category.id, listingSlug(shul)) : null
-        const href = page && s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : page
-        const far = shul?.geo ? milesText(haversineMiles(from, shul.geo)) : null
-        return (
-          <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={href} minutesAway={day.date === schedule.week[0]?.date ? s.minutes - schedule.nowMinutes : null} />
-        )
-      })}
-    </ul>
-  )
-  // Today's left, then tomorrow's under a date line, with no "No more
-  // today" between them (board M4, Dec 14).
+  const today = day.date === schedule.week[0]?.date
+  const searchTomorrow = tomorrow && typed ? () => typed.onSearch(tomorrow.query) : null
+  if (!slots.length && minyanim.none) {
+    if (today && typed) {
+      return (
+        <SearchNothing
+          testId="search-screen-minyanim-none"
+          query={typed.query.trim()}
+          sharePath={routes.ask(community, typed.query.trim())}
+          said={minyanim.none}
+          askText={askStillToday(typed.query, schedule.nowMinutes)}
+          second={tomorrow && searchTomorrow ? { label: tomorrow.label, icon: <Glass className="h-4 w-4 shrink-0" />, onClick: searchTomorrow } : undefined}
+        />
+      )
+    }
+    return <p data-testid="search-screen-minyanim-none" className="pt-16 text-center text-[0.9375rem] leading-snug text-muted">{minyanim.none}</p>
+  }
   return (
     <>
-      {slots.length > 0 && list(slots, day, 'search-screen-minyanim')}
-      {tomorrow && tomorrow.slots.length > 0 && (
-        <>
-          <h3 data-testid="search-screen-minyanim-tomorrow" className="mb-1 mt-3 text-[0.9375rem] font-bold text-slate-900">
-            Tomorrow · {dateText(tomorrow.day.date)}
-            {tomorrow.day.name ? ` · ${tomorrow.day.name}` : ''}
-          </h3>
-          {list(tomorrow.slots, tomorrow.day, 'search-screen-minyanim-tomorrow-rows')}
-        </>
+      <ul data-testid="search-screen-minyanim" className="space-y-1 py-1">
+        {slots.map((s, i) => {
+          const shul = byId.get(s.shulId ?? '')
+          const category = shul && categories.find((c) => c.id === shul.category)
+          const page = shul && category ? routes.listing(community, category.id, listingSlug(shul)) : null
+          const href = page && s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : page
+          const far = shul?.geo ? milesText(haversineMiles(from, shul.geo)) : null
+          return (
+            <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} tile slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={href} minutesAway={today ? s.minutes - schedule.nowMinutes : null} />
+          )
+        })}
+      </ul>
+      {tomorrow && searchTomorrow && (
+        <button type="button" data-testid="search-screen-minyanim-tomorrow" onClick={searchTomorrow} className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] text-ink">
+          <Glass className="h-4 w-4 shrink-0 text-slate-500" />
+          <span>{tomorrow.label}</span>
+          <span className="text-slate-500">({tomorrow.count})</span>
+        </button>
       )}
     </>
+  )
+}
+
+function Glass({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className={className}>
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="M13 13l4 4" strokeLinecap="round" />
+    </svg>
   )
 }

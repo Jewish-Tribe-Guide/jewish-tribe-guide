@@ -214,9 +214,12 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     if (line.kind === 'add') return openSiteAdd()
     allCards?.find((c) => c.id === line.cardId)?.go()
   }
+  const readInBackground = () => {
+    if (q && listings && schedule && ownLines.length === 0) learnFrom(q, communitySlug)
+  }
   const submit = () => {
     if (!q || !listings || !schedule) return
-    if (ownLines.length === 0) learnFrom(q, communitySlug)
+    readInBackground()
     if (lines[0]) goTo(lines[0], q)
   }
   // A shared question (/philly/ask/…) goes where Enter would, once the page
@@ -502,7 +505,9 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
             from={openFrom}
             query={query}
             onQueryChange={changeQuery}
-            onSubmit={submit}
+            // No onSubmit: its search key puts the keyboard away (board T3),
+            // the search still read in the background.
+            onSearchKey={readInBackground}
             onClose={() => setSearchOpen(false)}
             placeholder={settings.searchPlaceholder}
             listings={listings}
