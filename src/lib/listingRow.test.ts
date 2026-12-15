@@ -336,26 +336,17 @@ describe('listingRowNote: a third line only for an exception', () => {
     expect(listingRowNote(makeListing(confirmed), category, FRIDAY_2PM, { flagUnconfirmed: true })).toBeNull()
   })
 
-  it('says a shul’s times aren’t confirmed, however recently Google synced it', () => {
+  // A shul's unchecked times said "Times not confirmed by anyone yet";
+  // taken off for now (the user, Dec 14: "clutter that we need to figure
+  // out at some point"). Nor the listing-wide line: it has times.
+  it('says nothing of a shul’s unchecked times, for now', () => {
     const category = makeCategory({ detailFields: [minyanim] })
     const shul = makeListing({ minyanim: [{ tefillah: 'mincha', time: '1:30pm', days: ['fri'] }], googleSyncedAt: '2026-10-02T06:00:00Z' })
-    expect(listingRowNote(shul, category, FRIDAY_2PM)?.text).toBe('Times not confirmed by anyone yet')
-    expect(listingRowNote({ ...shul, ...confirmed }, category, FRIDAY_2PM)).toBeNull()
+    expect(listingRowNote(shul, category, FRIDAY_2PM)).toBeNull()
+    expect(listingRowNote(shul, category, FRIDAY_2PM, { flagUnconfirmed: true })).toBeNull()
   })
 
-  // The user, Oct 23: a date is the date of what it's beside. The row says
-  // the times' own date, not another box's or one a check gave the whole
-  // listing.
-  it('a shul’s times go by their own boxes’ dates', () => {
-    const category = makeCategory({ detailFields: [minyanim] })
-    const shul = makeListing({ minyanim: [{ tefillah: 'mincha', time: '1:30pm', days: ['fri'] }] })
-    expect(listingRowNote({ ...shul, sectionConfirmed: { weekday: '2026-10-01T06:00:00Z' } }, category, FRIDAY_2PM)).toBeNull()
-    expect(listingRowNote({ ...shul, sectionConfirmed: { contact: '2026-10-01T06:00:00Z' } }, category, FRIDAY_2PM)?.text).toBe('Times not confirmed by anyone yet')
-    const checkedWhole = { confirmedAt: '2026-10-01T06:00:00Z', confirmedFrom: { from: 'Mekor Habracha', at: '2026-10-01T06:00:00Z' } }
-    expect(listingRowNote({ ...shul, ...checkedWhole }, category, FRIDAY_2PM)?.text).toBe('Times not confirmed by anyone yet')
-  })
-
-  it('gives a shul’s own note on its davening the line, after unconfirmed times', () => {
+  it('gives a shul’s own note on its davening the line, checked or not', () => {
     const category = makeCategory({ detailFields: [minyanim] })
     const shul = makeListing({ ...confirmed, minyanim: [{ tefillah: 'mincha', time: 'Call to confirm', days: ['fri'] }] })
     expect(listingRowNote(shul, category, FRIDAY_2PM, { shulNote: 'Mincha today: call to confirm' })).toEqual({
@@ -364,7 +355,7 @@ describe('listingRowNote: a third line only for an exception', () => {
       kind: 'exception',
     })
     const unconfirmed = { ...shul, confirmedAt: undefined }
-    expect(listingRowNote(unconfirmed, category, FRIDAY_2PM, { shulNote: 'Zoom' })?.text).toBe('Times not confirmed by anyone yet')
+    expect(listingRowNote(unconfirmed, category, FRIDAY_2PM, { shulNote: 'Zoom' })?.text).toBe('Zoom')
   })
 
   it('otherwise shows the admin’s note: a longer one quoted as someone’s report, a tagline as is', () => {

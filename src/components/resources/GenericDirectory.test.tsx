@@ -2202,8 +2202,8 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(within(screen.getByTestId('minyanim-view')).getByTestId('minyan-switch')).toBeInTheDocument()
       expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
         // None sent this week's times. A usual time nobody checked says
-        // so; one a person checked says nothing (board M1 A, Dec 14).
-        '6:20 PMMekor Habracha0.2 miMinchaTimes not confirmed by anyone yet',
+        // nothing either, for now (the user, Dec 14: "clutter").
+        '6:20 PMMekor Habracha0.2 miMincha',
         '6:20 PMAleph Shul8.2 miMincha',
         '6:25 PMLower Merion Synagogue5.1 miMincha',
       ])

@@ -270,7 +270,10 @@ describe('a minyan that only runs when enough sign up', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('is marked “Check group first”; a regular one isn’t', () => {
+  // Dec 14, the user: "can we take off check group first and times not
+  // confirmed by anyone yet for now? I feel like that's clutter". The
+  // shul's own page still marks it, beside where to sign up.
+  it('is not marked “Check group first” on the row, for now', () => {
     const market = makeListing({
       id: 'market',
       name: 'Market Street Mincha',
@@ -281,9 +284,9 @@ describe('a minyan that only runs when enough sign up', () => {
     renderWithProviders(<MinyanimView items={[market, kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
     const rows = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')
     const mincha = rows.find((r) => r.textContent?.includes('Market Street Mincha'))!
-    expect(within(mincha).getByTestId('sign-up-mark')).toHaveTextContent('Check group first')
-    const maariv = rows.find((r) => r.textContent?.includes('Kesher Israel'))!
-    expect(within(maariv).queryByTestId('sign-up-mark')).not.toBeInTheDocument()
+    expect(mincha).toHaveTextContent('1:15 PM')
+    expect(within(mincha).queryByTestId('sign-up-mark')).not.toBeInTheDocument()
+    expect(mincha).not.toHaveTextContent(/check group first/i)
   })
 
   // Oct 19: Mekor's week, approved as "Shabbat Schedule", listed its Tuesday
@@ -307,15 +310,13 @@ describe('a minyan that only runs when enough sign up', () => {
     expect(within(row).queryByTestId('sign-up-mark')).not.toBeInTheDocument()
   })
 
-  // A usual time nobody has checked says so on a third line; one a
-  // person checked says nothing (board M1 A, Dec 14).
-  it('a usual time: “Times not confirmed by anyone yet” until a person checks it', () => {
+  // Board M1 A gave a usual time nobody checked a third line; taken off
+  // for now (the user, Dec 14: "clutter that we need to figure out").
+  it('a usual time nobody checked has no third line, for now', () => {
     renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    expect(within(screen.getByTestId('minyanim-rows')).getByTestId('minyan-whose')).toHaveTextContent('Times not confirmed by anyone yet')
-    cleanup()
-    const checked = { ...kesher, confirmedAt: '2026-09-14T12:00:00Z' }
-    renderWithProviders(<MinyanimView items={[checked]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    expect(within(screen.getByTestId('minyanim-rows')).queryByTestId('minyan-whose')).not.toBeInTheDocument()
+    const rows = screen.getByTestId('minyanim-rows')
+    expect(within(rows).queryByTestId('minyan-whose')).not.toBeInTheDocument()
+    expect(rows).not.toHaveTextContent(/not confirmed/i)
   })
 
   // …and a minyan opens its place on that minyan: its id, the day shown and

@@ -6,7 +6,7 @@ import { itemEntry, itemWords } from '@/lib/itemNames'
 import { itemDateFor, itemDateText, itemWording, seenAtFor } from '@/lib/itemMarks'
 import { itemsField } from '@/lib/listingView'
 import { formatOpenAtTime, termMatches, termsAsTyped, words, type MetaAsk, type MinyanAsk, type MinyanWhen, type TimesAsk } from '@/lib/ask'
-import { SIGN_UP_MARK, TEFILLAH_LABELS, type Tefillah } from '@/lib/davening'
+import { TEFILLAH_LABELS, type Tefillah } from '@/lib/davening'
 import type { MinyanSlot } from '@/lib/upcomingDavening'
 import { haversineMiles, milesText, roundMiles, type LatLng } from '@/lib/geo'
 import { dayLabel, type DayKey } from '@/lib/hours'
@@ -157,7 +157,7 @@ function minyanAnswer(
   const from = origin ?? center
   const away = (s: MinyanSlot) => (from && s.shulGeo ? haversineMiles(from, s.shulGeo) : Infinity)
   const byTime = (a: MinyanSlot, b: MinyanSlot) => a.minutes - b.minutes || away(a) - away(b)
-  const where = (r: AnswerRow) => `${r.shulName}${r.miles != null ? ` (${r.miles} mi)` : ''}${r.signUp ? `, ${SIGN_UP_MARK.toLowerCase()}` : ''}`
+  const where = (r: AnswerRow) => `${r.shulName}${r.miles != null ? ` (${r.miles} mi)` : ''}`
   if (ask.when) return minyanDaysAnswer(ask, ask.when, schedule, fits, toRow, byTime, where, !!origin)
   const today = schedule.today.filter(fits).sort(byTime)
   const tomorrow = schedule.tomorrow.filter(fits).sort(byTime)

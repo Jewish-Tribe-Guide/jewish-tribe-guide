@@ -1,6 +1,6 @@
 import type { Season } from './season'
 import { outOfSeason } from './seasonPairs'
-import { fridayIsShabbos, isShabbosDay, parseTimeToMinutes, SIGN_UP_MARK, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { fridayIsShabbos, isShabbosDay, parseTimeToMinutes, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import type { LatLng } from './geo'
 import type { ScheduledMinyan } from './schedules'
@@ -345,13 +345,10 @@ function shulRowStatus(shul: ShulMinyanim, opts: Parameters<typeof nextUpcomingD
     const day = next.isTomorrow ? opts.tomorrow : opts.today
     const at = collectCandidates([shul], day, opts.season, opts.anchors).filter((c) => c.minutes === next.minutes)
     const own = at.find((c) => c.notes)?.notes
-    // One that only runs when enough sign up says so, before anything else
-    // about it (davening.ts).
-    const signUp = at.length > 0 && at.every((c) => c.signUp)
     return {
       text: `${next.label} ${clockTime(next.minutes)}${next.isTomorrow ? ' tomorrow' : ''}`,
       tone: 'minyan',
-      note: signUp ? [SIGN_UP_MARK, wordedNote ?? own].filter(Boolean).join(' · ') : (wordedNote ?? own),
+      note: wordedNote ?? own,
     }
   }
 

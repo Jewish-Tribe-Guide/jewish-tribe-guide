@@ -9,7 +9,7 @@ import type { DirectoryResource } from '@/types'
 import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import { useActiveCommunity } from '@/lib/communityContext'
-import { SIGN_UP_MARK, TEFILLAH_LABELS } from '@/lib/davening'
+import { TEFILLAH_LABELS } from '@/lib/davening'
 import { milesText } from '@/lib/geo'
 import { dayLabel } from '@/lib/hours'
 import { clockTime, minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
@@ -20,9 +20,7 @@ import { asksToday, dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel 
 import dynamic from 'next/dynamic'
 import ListHeading from './ListHeading'
 import { pointerHover } from '@/lib/pointerHover'
-import { SignUpMark } from './SignUp'
 import { tappedMinyanParam } from './TappedMinyan'
-import { usualCheckedAt } from '@/lib/usualChecked'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
@@ -151,14 +149,9 @@ export default function MinyanimView({
     return s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, date.date, s.minutes))}` : page
   }
   const postingOf = (id: string | undefined, on: DateFacts = day): DayPosting => (id && schedule.posting[id]?.[on.date]) || { kind: 'regular' }
-  const shulRows = new Map(schedule.shuls.map((s) => [s.id, s.minyanim]))
   const kindOfShul = (s: MinyanSlot) => {
     const shul = byId.get(s.shulId ?? '')
     return shul ? kindOf(shul) : ''
-  }
-  const checkedOf = (s: MinyanSlot) => {
-    const item = s.shulId ? byId.get(s.shulId) : undefined
-    return item && usualCheckedAt(item, shulRows.get(item.id)?.find((m) => m.id === s.minyanId))
   }
 
   // On the same minute, the nearer shul first, as the Next minyan card has
@@ -218,8 +211,7 @@ export default function MinyanimView({
   const dayWord = partOfDay ?? (isToday ? 'today' : `on ${dayName(day)}`)
   const label = sought?.named ? tefillosLabel(asked) : 'Minyanim'
   const lead = partOfDay && !sought?.named ? partOfDay[0].toUpperCase() + partOfDay.slice(1) : `${label} ${dayWord}`
-  // A minyan that only runs when enough sign up says so where it's named.
-  const far = (s: MinyanSlot) => [howFar(byId.get(s.shulId ?? '')), s.signUp ? SIGN_UP_MARK.toLowerCase() : null].filter(Boolean).join(', ') || null
+  const far = (s: MinyanSlot) => howFar(byId.get(s.shulId ?? '')) || null
   const more = rows.length > 1 ? ` ${rows.length - 1} more.` : ''
   // A search answers what it asked: "Mincha on Friday: first 6:23 PM at…".
   const searchedAnswer = !sought
@@ -257,7 +249,6 @@ export default function MinyanimView({
       far={howFar(byId.get(r.slot.shulId ?? ''))}
       posting={postingOf(r.slot.shulId, r.date)}
       kind={kindOfShul(r.slot)}
-      checkedAt={checkedOf(r.slot)}
       href={hrefOf(r)}
       onHover={onHoverShul}
       minutesAway={r.date === days[0] ? r.slot.minutes - schedule.nowMinutes : null}
@@ -434,7 +425,6 @@ export function MinyanRow({
   far,
   kind = '',
   posting,
-  checkedAt,
   href,
   onHover,
   minutesAway = null,
@@ -443,16 +433,13 @@ export function MinyanRow({
   far: string | null
   kind?: string
   posting: DayPosting
-  /** When its usual time was last checked (usualCheckedAt): a usual time
-   *  never checked says "Times not confirmed by anyone yet". */
-  checkedAt?: string
   href: string | null
   onHover?: (shulId: string | null) => void
   /** Minutes from now, for today's: "in 12 min" within the hour. */
   minutesAway?: number | null
 }) {
   const posted = posting.kind === 'schedule' ? (posting.thisWeek ? 'this week’s times' : `${posting.name.replace(/\s+\d{4}$/, '')} times`) : null
-  const note = posting.kind === 'not-posted' ? `Regular times · ${posting.festival} not posted` : posting.kind === 'regular' && !checkedAt ? 'Times not confirmed by anyone yet' : null
+  const note = posting.kind === 'not-posted' ? `Regular times · ${posting.festival} not posted` : null
   const soon = minutesAway != null && minutesAway >= 0 && minutesAway <= 60 ? (minutesAway === 0 ? 'now' : `in ${minutesAway} min`) : null
   const body = (
     <>
@@ -474,9 +461,6 @@ export function MinyanRow({
               <span className="font-semibold text-green-700" data-testid="minyan-whose">{posted}</span>
             </>
           )}
-          {/* Only runs when enough sign up (Oct 16): said before anyone
-              walks over. Where to sign up is in the listing it opens. */}
-          {slot.signUp && <SignUpMark className="ml-1.5 align-[1px]" />}
         </span>
         {note && (
           <span className={`block text-[0.9375rem] ${posting.kind === 'not-posted' ? 'font-semibold text-caution' : 'text-slate-500'}`} data-testid="minyan-whose">

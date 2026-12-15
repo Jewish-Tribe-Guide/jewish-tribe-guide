@@ -55,7 +55,7 @@ describe('the lines’ rows', () => {
   it('leave off what the page doesn’t have', () => {
     const shul = { fields: [photo, { key: 'm', label: 'Minyanim', type: 'minyanim' } as CategoryField], hasAddress: true, upvotes: false }
     expect(lineSummary(shul, 'first')).toBe('Photo, Name · where it is')
-    expect(automaticLines(shul).third).toEqual(['Times not confirmed by anyone yet', 'Not confirmed by anyone yet'])
+    expect(automaticLines(shul).third).toEqual(['Not confirmed by anyone yet'])
     const groups = { fields: [], hasAddress: false, upvotes: false }
     expect(lineSummary(groups, 'first')).toBe('Name')
     expect(lineSummary(groups, 'second')).toBe('Nothing in it yet')

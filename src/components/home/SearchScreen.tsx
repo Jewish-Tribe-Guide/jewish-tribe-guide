@@ -17,7 +17,6 @@ import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
 import { withMilesFromAddress, withMilesFromCenter } from '@/lib/listingTravel'
 import { shabbosMoment } from '@/lib/todayHome'
 import { minyanFace, rightNowChosen } from '@/lib/phoneHome'
-import { usualCheckedAt } from '@/lib/usualChecked'
 import { countEvent } from '@/lib/countEvent'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { minyanimLeftRows, openNearest, ROWS_EACH, type ScreenListing, type ScreenMinyanim, type ScreenRows } from '@/lib/searchScreen'
@@ -331,7 +330,6 @@ function MinyanRows({ minyanim, schedule, listings, categories, coords, center }
   if (!schedule) return null
   const { slots, day, tomorrow } = minyanim
   const byId = new Map(listings.map((l) => [l.id, l]))
-  const shulRows = new Map(schedule.shuls.map((s) => [s.id, s.minyanim]))
   const from = coords ?? center
   if (!slots.length && !tomorrow?.slots.length && minyanim.none) return <p data-testid="search-screen-minyanim-none" className="pt-16 text-center text-[0.9375rem] leading-snug text-muted">{minyanim.none}</p>
   const list = (slots: MinyanSlot[], day: DateFacts, testId: string) => (
@@ -342,9 +340,8 @@ function MinyanRows({ minyanim, schedule, listings, categories, coords, center }
         const page = shul && category ? routes.listing(community, category.id, listingSlug(shul)) : null
         const href = page && s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : page
         const far = shul?.geo ? milesText(haversineMiles(from, shul.geo)) : null
-        const checkedAt = shul ? usualCheckedAt(shul, shulRows.get(shul.id)?.find((m) => m.id === s.minyanId)) : undefined
         return (
-          <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} checkedAt={checkedAt} href={href} minutesAway={day.date === schedule.week[0]?.date ? s.minutes - schedule.nowMinutes : null} />
+          <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={href} minutesAway={day.date === schedule.week[0]?.date ? s.minutes - schedule.nowMinutes : null} />
         )
       })}
     </ul>

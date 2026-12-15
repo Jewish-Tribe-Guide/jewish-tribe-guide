@@ -287,13 +287,14 @@ describe('shulRowByShul', () => {
 
   // Oct 16: one that only runs when enough sign up says so, before its
   // own note; the next regular one says nothing extra.
-  it('says to check the group first when the next one only runs when enough sign up', () => {
+  // "Check group first" taken off for now (the user, Dec 14: "clutter").
+  it('says nothing of a sign-up group on the next one, for now: its own note only', () => {
     const signUp = { link: 'https://chat.whatsapp.com/Aa11' }
     const rows = shulRowByShul(
       [shul('late', [m({ days: ['mon'], tefillah: 'maariv', time: '9:45pm', notes: 'Upstairs', signUp }), m({ id: 'y', days: ['mon'], tefillah: 'mincha', time: '1:45pm' })])],
       opts(14 * 60),
     )
-    expect(rows.late).toEqual({ text: 'Maariv 9:45 PM', tone: 'minyan', note: 'Check group first · Upstairs' })
+    expect(rows.late).toEqual({ text: 'Maariv 9:45 PM', tone: 'minyan', note: 'Upstairs' })
     expect(shulRowByShul([shul('late', [m({ days: ['mon'], tefillah: 'mincha', time: '1:45pm' })])], opts(12 * 60)).late.note).toBeUndefined()
   })
 

@@ -4,7 +4,7 @@ import { zmanimDate } from './zmanimRequest'
 import { travelParts } from './listingTravel'
 import type { DirectoryResource, ZmanimData } from '@/types'
 import type { SearchFound } from './askSearch'
-import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
+import { confirmedAnywhere } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
 import { readHost, readWhen, whenTimeText } from './whenField'
@@ -322,7 +322,6 @@ export function listingRowNote(
   const hasTimes = minyanKeys.some((k) => Array.isArray(item[k]) && (item[k] as unknown[]).length > 0)
   // The times' own date (the user, Oct 23: a date is the date of what it's
   // beside), not another box's.
-  if (hasTimes && !timesConfirmedAt(item)) return { text: 'Times not confirmed by anyone yet', tone: 'quiet', kind: 'exception' }
   if (!hasTimes && opts.flagUnconfirmed && now && !isVouchedFor(item, now)) return { text: 'Not confirmed by anyone yet', tone: 'quiet', kind: 'exception' }
   // The shul's own words about the minyan the row names: "Zoom", "call to
   // confirm". An exception: it changes whether to go.

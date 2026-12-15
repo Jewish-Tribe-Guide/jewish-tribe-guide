@@ -520,7 +520,13 @@ old number can still be looked up. When an item is done, move it to
     (board M5.4): search's minyan rows as place rows, the shul's
     picture and the time where "Open until" goes ("Mincha tomorrow
     2 PM"), with (P1) or without (P2) the denomination, against A
-    (time column, "Tomorrow" under the time). Still open:
+    (time column, "Tomorrow" under the time). Taken off for now (the
+    user, Dec 14: "clutter that we need to figure out at some point"):
+    "Check group first" on rows, home's Right now and Ask's answers,
+    and "Times not confirmed by anyone yet" on minyan rows and shul
+    rows. The shul's own page still marks a sign-up minyan beside
+    where to sign up; `usualCheckedAt` is kept for when a checked line
+    comes back. Still open:
     the minyan's own screen (tapping a row) should lead with the
     minyan's note; better words for the usual-time line ("maybe
     that's not the battle right now"); a day typed in the search

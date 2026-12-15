@@ -68,12 +68,12 @@ const ask = (input: string, schedule: AnswerSchedule | null = null) =>
   answerFor(searchAsk(listings, categories, input), { schedule })
 
 describe('answerFor — minyan questions', () => {
-  // Oct 16: one that only runs when enough sign up is named with that, so
-  // the answer never sounds surer than the guide is.
-  it('names a minyan that only runs when enough sign up with “check group first”', () => {
+  // Oct 16 named one that only runs when enough sign up with "check group
+  // first"; taken off for now (the user, Dec 14: "clutter").
+  it('names a minyan that only runs when enough sign up as any other, for now', () => {
     const late = { ...slot(mekor, 'maariv', 21, 0), signUp: true }
     const answer = ask('next maariv', { today: [...today.filter((s) => s.minutes !== 21 * 60), late], tomorrow, nowMinutes: 20 * 60 })
-    expect(answer?.text).toBe('Next Maariv: 9:00 PM, Mekor Habracha, check group first.')
+    expect(answer?.text).toBe('Next Maariv: 9:00 PM, Mekor Habracha.')
   })
 
   it('"next minyan at an orthodox shul": the next one at an Orthodox shul only', () => {
