@@ -15,7 +15,6 @@ import { dayLabel } from '@/lib/hours'
 import { clockTime, minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { dateText, type DateFacts, type DayPosting } from '@/lib/schedules'
-import { ChevronRightIcon } from '@/components/icons'
 import { asksToday, dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
 import dynamic from 'next/dynamic'
 import ListHeading from './ListHeading'
@@ -264,7 +263,7 @@ export default function MinyanimView({
           minyanim left today"). The rows say it. */}
       {heading && <ListHeading count={rows.length} total={rows.length} lead={heading} filters={filters} mapHref={mapHref} />}
       {/* How many the list shows, with Filters beside it (Oct 15): today,
-          what's still ahead; Earlier today is folded away and not counted. */}
+          what's still ahead; what's passed is folded away and not counted. */}
       {!heading && <div className="mt-2">
         <ListHeading
           count={rows.length}
@@ -281,11 +280,14 @@ export default function MinyanimView({
           page as every category's list does, and a day is picked in
           Filters. */}
       <div className="mt-1" data-testid="minyanim-box">
+        {/* What's passed is something you do, not a title (the user,
+            Dec 15): a plain "Show 11 earlier", ink as a button that shows
+            more is, and a Today heading under it like Tomorrow's, so
+            nobody reads it as the heading of today's rows. */}
         {past.length > 0 && (
           <div>
-            <button type="button" onClick={() => setEarlier((v) => !v)} aria-expanded={earlier} className="flex min-h-11 w-full cursor-pointer items-center gap-1 text-[0.875rem] font-bold text-ink">
-              Earlier today · {past.length}
-              <ChevronRightIcon className={`h-4 w-4 transition-transform ${earlier ? '-rotate-90' : 'rotate-90'}`} />
+            <button type="button" onClick={() => setEarlier((v) => !v)} aria-expanded={earlier} className="flex min-h-11 cursor-pointer items-center text-[0.875rem] text-ink hover:underline">
+              {earlier ? 'Hide earlier' : `Show ${past.length} earlier`}
             </button>
             {earlier && (
               <ul className="divide-y divide-slate-100 opacity-60" data-testid="minyanim-earlier">
@@ -295,6 +297,12 @@ export default function MinyanimView({
           </div>
         )}
         {dayHeading && <h3 className={heading2} data-testid="minyanim-day">{dayHeading}</h3>}
+        {!dayHeading && rows.length > 0 && named?.length !== 0 && (
+          <h3 className={heading2} data-testid="minyanim-today">
+            Today · {dateText(day.date)}
+            {day.name ? ` · ${day.name}` : ''}
+          </h3>
+        )}
         {/* Today over with tomorrow's below: the Tomorrow heading says so,
             as a train board's date line does, with no "Nothing more today"
             first (the user, Dec 14). */}

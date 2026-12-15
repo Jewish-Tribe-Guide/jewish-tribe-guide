@@ -146,8 +146,15 @@ describe('the Minyanim view (step 4)', () => {
     const rows = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem').map((li) => li.textContent)
     expect(rows).toEqual(['6:30 PMin 60 minMekor Habracha1.3 miMincha & Maariv · Sukkos times', '7:45 PMKesher Israel2.4 miMaarivRegular times · Sukkos not posted'])
     // Kesher's 7 AM Shacharis has passed; Mekor's regular 7 AM is replaced.
-    fireEvent.click(screen.getByRole('button', { name: /Earlier today · 1/ }))
+    // A plain "Show 1 earlier" over a Today heading (Dec 15), so it isn't
+    // read as the title of today's rows.
+    const show = screen.getByRole('button', { name: 'Show 1 earlier' })
+    expect(show.className).not.toMatch(/font-bold/)
+    expect(screen.getByTestId('minyanim-today')).toHaveTextContent('Today · Oct 1')
+    expect(show.compareDocumentPosition(screen.getByTestId('minyanim-today')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    fireEvent.click(show)
     expect(within(screen.getByTestId('minyanim-earlier')).getByText('7 AM')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hide earlier' })).toBeInTheDocument()
   })
 
   it('a Yom Tov: posted times listed; the regular times of shuls that haven’t posted folded into one note', () => {
