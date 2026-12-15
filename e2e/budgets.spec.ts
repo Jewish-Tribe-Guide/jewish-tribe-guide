@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
-import { openAddForm, defaultCommunitySlug, largestCategory, previewSettings, ready, needs } from './helpers'
+import { openAddForm, categories, defaultCommunitySlug, largestCategory, minyanimCategory, previewSettings, ready, needs } from './helpers'
 import { onDay } from './fixedDays'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -202,14 +202,20 @@ test.describe('home screen weight', () => {
       page.on('request', (r) => {
         if (r.headers()['next-router-prefetch']) prefetched.push(decodeURIComponent(r.url()))
       })
-      // The computer half needs the Next minyan card, which a community can
-      // have Right now in place of (board U1, Nov 14), as the seed's philly
-      // does: added through the admin's Preview, which saves nothing.
-      if (!isMobile) {
-        const davening = { id: 'davening', kind: 'davening', title: '', sortOrder: 50, cardIds: [], width: 'full', sharesRow: false }
-        await previewSettings(page, community, {}, (sections) => [davening, ...sections.filter((s) => s.kind !== 'rightNow')])
-      }
-      await page.goto(isMobile ? `/${community}` : `/${community}?preview=1`)
+      // Both halves need the Next minyan card, which a community can have
+      // Right now in place of (board U1, Nov 14), as the seed's philly does:
+      // added through the admin's Preview, which saves nothing. Without it
+      // the phone half had no card to prefetch and passed on nothing.
+      //
+      // A phone's own Right now links to the same page, rightly: its minyan
+      // row ("Mincha · 3 more today", Dec 13), there at the pinned 12:30. So
+      // Right now answers from every category but the shuls' here, and no
+      // link of the phone's own goes to the Minyanim page.
+      const davening = { id: 'davening', kind: 'davening', title: '', sortOrder: 50, cardIds: [], width: 'full', sharesRow: false }
+      const shuls = await minyanimCategory(request, community)
+      const others = (await categories(request, community)).filter((c) => c.id !== shuls?.id).map((c) => c.id)
+      await previewSettings(page, community, isMobile ? { rightNowCategories: others } : {}, (sections) => [davening, ...sections.filter((s) => s.kind !== 'rightNow')])
+      await page.goto(`/${community}?preview=1`)
       await ready(page)
       const fromCards = () => prefetched.filter((u) => u.includes('davening=1'))
 
@@ -223,7 +229,8 @@ test.describe('home screen weight', () => {
         // when the browser is idle, which a busy CI runner can put off, so
         // this gives it a few seconds after the page is up.
         await page.waitForTimeout(4_000)
-        await expect(page.getByTestId('right-now').locator('a[href*="davening=1"]'), 'a Tuesday has no candles card').toHaveCount(0)
+        await expect(page.getByTestId('right-now'), 'Right now is up').toBeVisible()
+        await expect(page.getByTestId('right-now').locator('a[href*="davening=1"]'), 'no link of the phone’s own to the Minyanim page').toHaveCount(0)
         expect(fromCards(), 'the Next minyan card’s link, on a phone').toEqual([])
       } else {
         // The positive control: on a computer the card is real, and its link

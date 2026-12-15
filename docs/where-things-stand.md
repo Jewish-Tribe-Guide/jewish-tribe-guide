@@ -521,8 +521,8 @@ old number can still be looked up. When an item is done, move it to
     (typed and Right now) are a place row with a time tile where the
     picture goes, the time bold with AM/PM under it, the tefillah
     starting the second line (green with "in N min" within the hour).
-    The Minyanim by time page and the walk list keep M's rows (a
-    `tile` prop on `MinyanRow`). T3, a change to Oct 13's "Enter goes
+    The walk list keeps M's rows (a `tile` prop on `MinyanRow`); the
+    Minyanim by time page took the tiles later the same day. T3, a change to Oct 13's "Enter goes
     to the first line's page" for home's search screen only: its search
     key puts the keyboard away, the words and rows stay (the map's
     still pins every match; the computer home's box still goes). T4,
@@ -552,8 +552,15 @@ old number can still be looked up. When an item is done, move it to
     not for the eruv alone. My suggestion when it comes back: as map
     apps do with a layer (Google's transit, Apple's, Citymapper), one
     answer row with its status, opening the map with that layer on,
-    keyed off the map field type. Next, not drawn on a board: the
-    Minyanim by time page in the same tile rows.
+    keyed off the map field type. Built Dec 15, not drawn on a board
+    (the user: "Yes, build it"): the Minyanim by time page in search's
+    tile rows, its day headings kept; the walk list keeps the time
+    column. Found on the way: budgets' "a phone prefetches nothing
+    from the computer-only cards" failed on every phone run since
+    Right now's minyan row (Dec 13) linked to the same Minyanim page;
+    the test now leaves the shuls out of Right now. Its phone half
+    can't go red any more: a phone stopped drawing the computer's
+    layout first on Nov 22, so the card it guards is never drawn there.
     Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
     dashed "Add X · Not in the list?" row under a search's results;

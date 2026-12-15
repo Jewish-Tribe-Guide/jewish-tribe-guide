@@ -244,6 +244,7 @@ export default function MinyanimView({
   const row = (r: Listed, key: string) => (
     <MinyanRow
       key={key}
+      tile
       slot={r.slot}
       far={howFar(byId.get(r.slot.shulId ?? ''))}
       posting={postingOf(r.slot.shulId, r.date)}
@@ -448,7 +449,9 @@ export function MinyanRow({
   /** Minutes from now, for today's: "in 12 min" within the hour. */
   minutesAway?: number | null
   /** The time in a logo-sized tile and the tefillah on the second line,
-   *  so the row is a place row's shape (search, board T1/T2, Dec 15). */
+   *  so the row is a place row's shape (search, board T1/T2, Dec 15; the
+   *  Minyanim by time page too, the user Dec 15). The walk list keeps the
+   *  time column. */
   tile?: boolean
 }) {
   const posted = posting.kind === 'schedule' ? (posting.thisWeek ? 'this week’s times' : `${posting.name.replace(/\s+\d{4}$/, '')} times`) : null
