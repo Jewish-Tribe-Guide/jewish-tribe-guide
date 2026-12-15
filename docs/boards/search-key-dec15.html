@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Board T · Minyan rows as time tiles, and the search key (Dec 15)</title>
+<style>
+body{margin:0;padding:32px;background:#e5e5ea;font:15px/1.45 -apple-system,system-ui,sans-serif;color:#111}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:36px 0 6px}
+p{max-width:980px;margin:6px 0}
+ul{max-width:980px;margin:6px 0;padding-left:20px}
+.row{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
+.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 3px #0002}
+.card img{width:300px;display:block;border-radius:8px}
+.lab{font-size:13px;font-weight:600;color:#555;margin:8px 2px 2px}
+</style></head><body>
+<h1>Board T · Minyan rows as time tiles, and the search key</h1>
+<p>Phone, Tuesday Dec 15 at 3:40 PM, real local data. "Today" is the site as it is now; the rest is drawn only.</p>
+
+<h2>T1 · Right now, nothing typed</h2>
+<p><b>Today:</b> places have a logo; minyanim start with the time and prayer in a column where the logo would be, so their names start further right and "Mincha &amp; Maariv" takes two lines. <b>Tile:</b> the time sits in a box the size of a logo. The prayer moves to the second line, where a place says "Open until", and turns green when it's within the hour, as "Open until" does. Every row has the same shape and the names line up.</p>
+<div class="row">
+<div class="card"><img src="search-key-dec15/rn-today.png"><div class="lab">Today</div></div>
+<div class="card"><img src="search-key-dec15/rn-tile.png"><div class="lab">Tile</div></div>
+</div>
+
+<h2>T2 · "mincha" typed</h2>
+<p>The same change in a list of minyanim alone. The times still run down the left edge, so you can still read them like a clock, and each row is two lines instead of three or four.</p>
+<div class="row">
+<div class="card"><img src="search-key-dec15/mincha-today.png"><div class="lab">Today</div></div>
+<div class="card"><img src="search-key-dec15/mincha-tile.png"><div class="lab">Tile</div></div>
+</div>
+
+<h2>T3 · The keyboard's blue search key</h2>
+<p>The keyboard is drawn here; a headless browser has none. <b>Today:</b> the search key leaves for the first suggestion's page: for "mincha" that's Synagogues on Minyanim by time (for "pizza", Food filtered to pizza). The answers you were already looking at go away. <b>Drawn:</b> the search key puts the keyboard away, the same as dragging the rows does. Your words stay in the box and the whole list shows. This is what most iPhone apps do when the answers are already on screen.</p>
+<div class="row">
+<div class="card"><img src="search-key-dec15/key-typed.png"><div class="lab">Typing, keyboard up</div></div>
+<div class="card"><img src="search-key-dec15/key-today.png"><div class="lab">Today · search key leaves for Minyanim by time</div></div>
+<div class="card"><img src="search-key-dec15/key-new.png"><div class="lab">Drawn · search key puts the keyboard away</div></div>
+</div>
+<p>The map is not drawn. There, the search key shows the matching places as pins, which is what Apple Maps does, and stays. Today it does nothing for minyanim; it could pin the shuls that have them.</p>
+
+<h2>Checked against the decisions</h2>
+<ul>
+<li>Search box first, scrolling alone reaches an answer: unchanged.</li>
+<li>Answer, don't list: the tile keeps the time as the first thing you see.</li>
+<li>Visible trust: rows keep their marks and notes ("Check group first", "Times not confirmed").</li>
+<li>Time-aware: the green "in 47 min" stays, on the prayer instead of under it.</li>
+<li>One look for every category (Nov 30): the tile makes minyan rows the same shape as every other row.</li>
+<li>Admin-editable, multi-community, no one-category code: it keys off minyan times, as today.</li>
+<li><b>Changes to earlier decisions:</b> the tile changes board M's time column (the time keeps its place, in a box). The search key changes Oct 13's "Enter goes to the first line's page" (searchLands.ts) for the search screen. On a category page's own box, the search key keeps filtering the page.</li>
+</ul>
+</body></html>
