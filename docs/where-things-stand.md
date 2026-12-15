@@ -482,8 +482,14 @@ old number can still be looked up. When an item is done, move it to
 
 119. **How minyan times look: the screen and the rows** (the user,
     Dec 14: "what we want minyan screen and rows to look like"). To
-    fix at some point; nothing drawn yet. Start by asking what bothers
-    them, then a board.
+    fix at some point. Drawn Dec 14 as board M
+    (`docs/boards/minyan-rows-dec14.html`), on our own rows plus two
+    train-app habits: M1 time-first rows (A, recommended) or with the
+    shul's picture (B), "in N min" on the next within the hour, no
+    denomination, the third line only when never confirmed (a change to
+    Oct 23's "Usual time · last checked" on every row); M2 the list
+    rolls into tomorrow at night; M3 search, time-first or place-first
+    with a picture. Waiting on the user's pick.
 120. **The map's listing sheet** (the user, Dec 14: "don't love how it
     is"). To fix at some point; nothing drawn yet. Start by asking what
     they don't love, then a board beside today's sheet.
