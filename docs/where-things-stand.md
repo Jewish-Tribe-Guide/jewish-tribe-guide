@@ -528,8 +528,20 @@ old number can still be looked up. When an item is done, move it to
   (box and Saved in one white or dark grey section, a strip under it,
   quiet grey circles). S8d: a saved place shows its own picture
   in the rows' rounded square, grey with its glyph when it has none; a
-  saved search is a grey circle. Next after this: the back
-  chevron going one step back rather than out (the user, Dec 14).
+  saved search is a grey circle.
+- **A listing's ‹ goes back, as an app's does** (BUILT Dec 14, not
+  drawn: the look doesn't change; the user: "Just build it"). On a
+  phone, a listing opened by its own address (from search, the map,
+  Right now, Saved) goes back to where the visitor was, the search
+  with its typing still in it (Next keeps the page). With nothing of
+  ours behind it (a shared link, Google in the same tab) it goes up to
+  its category, as before (`src/lib/backOnSite.ts`: the Navigation
+  API's canGoBack, else history and the referrer). The words beside ‹
+  stay the category's name, read as the screen's title, as WhatsApp's
+  chat name is. The search screen's ‹ still closes search, as
+  WhatsApp's and Google Maps' do. A category's ‹ still goes to home;
+  the computer's "‹ All N places" is unchanged.
+  `e2e/listing-back.spec.ts`.
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this

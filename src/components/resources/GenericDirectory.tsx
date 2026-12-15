@@ -41,6 +41,7 @@ import MinyanSwitch from './MinyanSwitch'
 import { WalkOnMapContext } from './walkOnMap'
 import RowLookSwitch from './RowLookSwitch'
 import { routes } from '@/lib/routes'
+import { canGoBackOnSite } from '@/lib/backOnSite'
 import { ui } from '@/lib/uiConfig'
 import { useCategories } from '@/lib/useCategories'
 import { getCategoryColor, getCategoryBannerPhoto } from '@/lib/categoryColor'
@@ -722,14 +723,27 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     window.addEventListener('popstate', listener)
     return () => window.removeEventListener('popstate', listener)
   }, [])
-  // The header's back arrow: home, or from a listing's own page, the list;
-  // in the Minyanim view, which it names, Synagogues (Oct 6: it was a second
-  // "‹ Synagogues" under the header).
+  // A phone's listing page, opened by its own address (from search, the
+  // map, home's Right now, Saved): ‹ goes back to where the visitor was, as
+  // an app's does, the search with its typing still in it (Dec 14). Opened
+  // from outside the site (a shared link), there's nothing of ours behind
+  // it, and ‹ goes up to the list.
+  const backFromListing = (id: string) => {
+    const step = (window.history.state as { step?: string } | null)?.step === LISTING_STEP
+    if (!step && id === linkedItemId && canGoBackOnSite()) {
+      window.history.back()
+      return
+    }
+    closeColumn(id)
+  }
+  // The header's back arrow: home, or from a listing's own page, back (or
+  // the list); in the Minyanim view, which it names, Synagogues (Oct 6: it
+  // was a second "‹ Synagogues" under the header).
   const minyanimTitle = 'Minyanim by time'
   useSetScreenHeader(
     true,
     category.pluralLabel,
-    phonePage && columnItem ? () => closeColumn(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
+    phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
     { named: phonePage },
   )
   // A computer's opened listing. It had the top of the page (Oct 6, B), and

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categoryWithHoursField, categoryWithListings, largestCategory, defaultCommunity, listingWithFullActions, openListingEditor, ready, settled, needs } from './helpers'
+import { categoryWithHoursField, categoryWithListings, largestCategory, defaultCommunity, defaultCommunitySlug, listingWithFullActions, openListingEditor, ready, settled, needs } from './helpers'
 import { madeByTests } from './testMadePages'
 
 // A screen opens at once; its address follows when Next's navigation to it
@@ -387,7 +387,9 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
   // sheet over a list the visitor never saw. Back goes to that list, at the
   // category's own address.
   test('a listing’s own link is a page of its own, and Back goes to its category', async ({ page, request }) => {
-    const community = await defaultCommunity(page)
+    // Opened as a shared link is: nothing of ours behind it (a listing
+    // opened from the site goes back there; listing-back.spec.ts).
+    const community = await defaultCommunitySlug(request)
     const { category } = await categoryWithListings(request, community)
     const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
     const item = (await res.json()).resources[0] as { id: string; name: string }
@@ -467,7 +469,9 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
   // as changed, the throttle is let run out, and the return is dispatched
   // (Playwright's bringToFront() fires no events; see return-to-app.spec.ts).
   test('a listing’s own page keeps the category’s address after Back, through a refresh', async ({ page, request }) => {
-    const community = await defaultCommunity(page)
+    // Opened as a shared link is: nothing of ours behind it (a listing
+    // opened from the site goes back there; listing-back.spec.ts).
+    const community = await defaultCommunitySlug(request)
     const { category } = await categoryWithListings(request, community)
     const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
     const item = (await res.json()).resources[0] as { id: string; name: string }
