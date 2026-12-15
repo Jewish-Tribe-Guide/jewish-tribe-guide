@@ -489,7 +489,11 @@ old number can still be looked up. When an item is done, move it to
     denomination, the third line only when never confirmed (a change to
     Oct 23's "Usual time · last checked" on every row); M2 the list
     rolls into tomorrow at night; M3 search, time-first or place-first
-    with a picture. Waiting on the user's pick.
+    with a picture. Then M4 (the user asked for one list, as train
+    apps have): no day pills; the list runs from now into tomorrow, and
+    Day moves into Filters beside Tefillah (Shabbos = Friday night to
+    Havdalah). Search box stays (shared by every category). Waiting on
+    the user's pick.
 120. **The map's listing sheet** (the user, Dec 14: "don't love how it
     is"). To fix at some point; nothing drawn yet. Start by asking what
     they don't love, then a board beside today's sheet.
