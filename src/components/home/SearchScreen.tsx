@@ -16,13 +16,15 @@ import { listingKind } from '@/lib/listingView'
 import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
 import { withMilesFromAddress, withMilesFromCenter } from '@/lib/listingTravel'
 import { shabbosMoment } from '@/lib/todayHome'
-import { rightNowChosen } from '@/lib/phoneHome'
+import { minyanFace, rightNowChosen } from '@/lib/phoneHome'
 import { usualCheckedAt } from '@/lib/usualChecked'
 import { countEvent } from '@/lib/countEvent'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { minyanimLeftRows, openNearest, ROWS_EACH, type ScreenListing, type ScreenMinyanim, type ScreenRows } from '@/lib/searchScreen'
 import { GenericListingCard } from '@/components/resources/GenericListingCard'
 import { MinyanRow } from '@/components/resources/MinyanimView'
+import { dateText, type DateFacts } from '@/lib/schedules'
+import type { MinyanSlot } from '@/lib/upcomingDavening'
 import { tappedMinyanParam } from '@/components/resources/TappedMinyan'
 import SearchBox from './SearchBox'
 import { HOME_LABEL } from './CategoryTiles'
@@ -32,6 +34,11 @@ import { useCategories } from '@/lib/useCategories'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { getCategoryColor } from '@/lib/categoryColor'
 import RightNow from './RightNow'
+import Link from 'next/link'
+import CategoryIcon from '@/components/CategoryIcon'
+import { minyanimLeft, nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
+import { TEFILLAH_LABELS } from '@/lib/davening'
+import { clockTime } from '@/lib/upcomingDavening'
 
 // ── Search, on a phone, takes the screen (boards S4–S7, Dec 14) ─────────────
 // As WhatsApp's: tapping home's search box opens a screen of its own, in the
@@ -158,6 +165,13 @@ function BeforeTyping(props: Props) {
       const { category } = pick
       if (pick.answer === 'minyan') {
         const minyanim = minyanimLeftRows(schedule)
+        // Today's are over: one row, as home's card has it, opening
+        // Minyanim by time on tomorrow (board M5, C; the user, Dec 14:
+        // "I agree with the right now idea").
+        if (minyanim && !minyanim.slots.length)
+          return [
+            <MinyanTomorrowRow key={category.id} category={category} categories={categories} schedule={schedule} listings={listings} from={from} timezone={props.timezone} />,
+          ]
         return minyanim ? [<MinyanRows key={category.id} minyanim={minyanim} schedule={schedule} listings={listings} categories={categories} coords={props.coords} center={props.center} />] : []
       }
       if (pick.answer === 'eruv') {
@@ -284,17 +298,44 @@ function ListingRows({ rows, coords, center, listings, typed, onPick }: { rows: 
   )
 }
 
+/** Right now at night, once today's minyanim are over: one row for
+ *  tomorrow's first tefillah, drawn as a place row is, with the first
+ *  minyan's shul's picture (board M5, C; the user, Dec 14: "I agree with
+ *  the right now idea"). It opens Minyanim by time on tomorrow, as home's
+ *  card does. */
+function MinyanTomorrowRow({ category, categories, schedule, listings, from, timezone }: { category: CategoryConfig; categories: readonly CategoryConfig[]; schedule: MinyanSchedule; listings: readonly DirectoryResource[]; from: LatLng; timezone: string }) {
+  const community = useCommunitySlug()
+  const next = nextMinyan(schedule)
+  if (!next) return null
+  const left = minyanimLeft(schedule, next.isTomorrow)
+  const face = minyanFace(next.shulIds, listings, from)
+  const when = [left && `${left.count} tomorrow`, `first ${clockTime(next.minutes)}`].filter(Boolean).join(' · ')
+  return (
+    <ul className="-mx-4">
+      <li>
+        <Link href={nextMinyanHref(community, category.id, next, schedule, timezone)} prefetch={false} data-testid="search-screen-minyan-tomorrow" className="flex items-center gap-3 px-4 py-[9px] hover:bg-slate-50">
+          <CategoryIcon icon={category.icon} categoryId={category.id} iconImageUrl={face?.photo} shape="square" color={getCategoryColor(categories as Parameters<typeof getCategoryColor>[0], category.id)} className="h-13 w-13 shrink-0 text-xl" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[1.0625rem] font-semibold text-slate-900">{left ? TEFILLAH_LABELS[left.tefillah] : next.label}</span>
+            <span className="block text-[0.9375rem] text-slate-500">{when}</span>
+          </span>
+        </Link>
+      </li>
+    </ul>
+  )
+}
+
 /** Minyanim, as Minyanim by time lists them; each opens its shul on it. */
 function MinyanRows({ minyanim, schedule, listings, categories, coords, center }: { minyanim: ScreenMinyanim; schedule: MinyanSchedule | null; listings: readonly DirectoryResource[]; categories: readonly CategoryConfig[]; coords: LatLng | null; center: LatLng }) {
   const community = useCommunitySlug()
   if (!schedule) return null
-  const { slots, day } = minyanim
+  const { slots, day, tomorrow } = minyanim
   const byId = new Map(listings.map((l) => [l.id, l]))
   const shulRows = new Map(schedule.shuls.map((s) => [s.id, s.minyanim]))
   const from = coords ?? center
-  if (!slots.length && minyanim.none) return <p data-testid="search-screen-minyanim-none" className="pt-16 text-center text-[0.9375rem] leading-snug text-muted">{minyanim.none}</p>
-  return (
-    <ul data-testid="search-screen-minyanim" className="space-y-1 py-1">
+  if (!slots.length && !tomorrow?.slots.length && minyanim.none) return <p data-testid="search-screen-minyanim-none" className="pt-16 text-center text-[0.9375rem] leading-snug text-muted">{minyanim.none}</p>
+  const list = (slots: MinyanSlot[], day: DateFacts, testId: string) => (
+    <ul data-testid={testId} className="space-y-1 py-1">
       {slots.map((s, i) => {
         const shul = byId.get(s.shulId ?? '')
         const category = shul && categories.find((c) => c.id === shul.category)
@@ -307,5 +348,21 @@ function MinyanRows({ minyanim, schedule, listings, categories, coords, center }
         )
       })}
     </ul>
+  )
+  // Today's left, then tomorrow's under a date line, with no "No more
+  // today" between them (board M4, Dec 14).
+  return (
+    <>
+      {slots.length > 0 && list(slots, day, 'search-screen-minyanim')}
+      {tomorrow && tomorrow.slots.length > 0 && (
+        <>
+          <h3 data-testid="search-screen-minyanim-tomorrow" className="mb-1 mt-3 text-[0.9375rem] font-bold text-slate-900">
+            Tomorrow · {dateText(tomorrow.day.date)}
+            {tomorrow.day.name ? ` · ${tomorrow.day.name}` : ''}
+          </h3>
+          {list(tomorrow.slots, tomorrow.day, 'search-screen-minyanim-tomorrow-rows')}
+        </>
+      )}
+    </>
   )
 }

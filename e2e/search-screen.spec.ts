@@ -97,6 +97,18 @@ test.describe('late at night', () => {
     await screen.getByRole('textbox', { name: 'Search resources' }).fill('mincha tonight')
     await expect(screen.getByTestId('search-screen-minyanim-none')).toHaveText('No more Mincha today.')
   })
+
+  // No day typed: on into tomorrow, as Minyanim by time does, with no "No
+  // more Mincha today." first (board M4, the user, Dec 14: "fix both").
+  test('a minyan search with no day typed runs on into tomorrow', { tag: '@mobile' }, async ({ page }) => {
+    await page.route('**/api/zmanim?**', (route) => route.fulfill({ json: { ok: true, data: DAYS.tuesday.zmanim } }))
+    await page.clock.setFixedTime(new Date('2026-10-13T23:50:00-04:00'))
+    const { screen } = await openScreen(page)
+    await screen.getByRole('textbox', { name: 'Search resources' }).fill('mincha')
+    await expect(screen.getByTestId('search-screen-minyanim-tomorrow')).toHaveText(/^Tomorrow · Oct 14/)
+    await expect(screen.getByTestId('search-screen-minyanim-tomorrow-rows').getByRole('listitem').first()).toContainText('Mincha')
+    await expect(screen.getByTestId('search-screen-minyanim-none')).toHaveCount(0)
+  })
 })
 
 test('closing the screen empties its box', { tag: '@mobile' }, async ({ page }) => {

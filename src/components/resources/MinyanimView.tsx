@@ -16,20 +16,18 @@ import { clockTime, minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { dateText, type DateFacts, type DayPosting } from '@/lib/schedules'
 import { ChevronRightIcon } from '@/components/icons'
-import { dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
+import { asksToday, dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
 import dynamic from 'next/dynamic'
 import ListHeading from './ListHeading'
 import { pointerHover } from '@/lib/pointerHover'
 import { SignUpMark } from './SignUp'
 import { tappedMinyanParam } from './TappedMinyan'
 import { usualCheckedAt } from '@/lib/usualChecked'
-import { useSheetInAddress } from './useSheetInAddress'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
 
 // Loaded when Add a minyan is opened, not with the page (Nov 22).
-const AddMinyanSheet = dynamic(() => import('./AddMinyanSheet'), { loading: () => null })
 
 // ── The Synagogues page's Minyanim view (step 4, agreed Oct 1) ───────────────
 // The same page's shuls, as every minyan by time: from now on into
@@ -124,8 +122,6 @@ export default function MinyanimView({
   const { community } = useActiveCommunity()
   const [earlier, setEarlier] = useState(false)
   const [notPostedOpen, setNotPostedOpen] = useState(false)
-  // In the address (?sheet=add-minyan): Back closes it (the user, Dec 14).
-  const { open: adding, setOpen: setAdding } = useSheetInAddress('add-minyan')
   const [addingTimes, setAddingTimes] = useState<string | null>(null)
   const [sentTimes, setSentTimes] = useState<string[]>([])
   const sought = readMinyanimSearch(search)
@@ -204,7 +200,7 @@ export default function MinyanimView({
   const rows: Listed[] = [...fridayNight.map((slot) => ({ slot, date: friday! })), ...upcoming.map((slot) => ({ slot, date: day }))]
   // With no day picked, tomorrow follows today under its own heading, so
   // the list is never empty at night.
-  const tomorrow = index === null ? days[1] : undefined
+  const tomorrow = index === null && !asksToday(search) ? days[1] : undefined
   const tomorrowRows: Listed[] = tomorrow ? minyanimFor(tomorrow).filter((s) => !unposted(tomorrow)(s)).map((slot) => ({ slot, date: tomorrow })) : []
   const notPostedShuls = [...new Set(folded.map((s) => s.shulName))]
   const notPostedIds = [...new Set(folded.map((s) => s.shulId).filter((id): id is string => !!id))]
@@ -240,8 +236,6 @@ export default function MinyanimView({
             ? `No more ${label === 'Minyanim' ? 'minyanim' : label} today.`
             : `No ${label === 'Minyanim' ? 'minyanim' : label} listed ${dayWord}.`
   // The one shul the search named, for adding a minyan to it.
-  const oneShul = named?.length === 1 ? named[0].id : undefined
-  const addLabel = `Add ${sought?.named ? `a ${label}` : 'a minyan'} on ${day.weekday === 'sat' ? 'Shabbos' : dayLabel(day.weekday).slice(0, 3)}${day.name ? ` · ${day.name}` : ''}`
   const answer = searchedAnswer ?? (next
     ? `${isToday ? 'Next' : `First on ${dayName(day)}`}: ${TEFILLAH_LABELS[next.tefillah]} ${clockTime(next.minutes)} at ${next.shulName}${howFar(byId.get(next.shulId ?? '')) ? `, ${howFar(byId.get(next.shulId ?? ''))}` : ''}${nextWhose}.`
     : notPostedShuls.length
@@ -270,6 +264,7 @@ export default function MinyanimView({
     />
   )
   const heading2 = 'mt-4 mb-1 text-[0.9375rem] font-bold text-slate-900'
+  const todayOver = index === null && rows.length === 0 && tomorrowRows.length > 0 && named?.length !== 0 && notPostedShuls.length === 0
 
   return (
     <div data-testid="minyanim-view">
@@ -309,7 +304,10 @@ export default function MinyanimView({
           </div>
         )}
         {dayHeading && <h3 className={heading2} data-testid="minyanim-day">{dayHeading}</h3>}
-        {(rows.length === 0 || named?.length === 0) && (
+        {/* Today over with tomorrow's below: the Tomorrow heading says so,
+            as a train board's date line does, with no "Nothing more today"
+            first (the user, Dec 14). */}
+        {(rows.length === 0 || named?.length === 0) && !todayOver && (
           <p className="py-2 text-[0.90625rem] font-semibold leading-snug text-slate-900" data-testid="minyanim-answer">{answer}</p>
         )}
         {festival && (
@@ -334,30 +332,7 @@ export default function MinyanimView({
             </ul>
           </>
         )}
-        {/* Adding a minyan where the minyanim are, as the list's last row
-            (the user's note 2): on the day being looked at. */}
-        {canAdd && (
-          <button type="button" onClick={() => setAdding(true)} className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-t border-slate-100 py-2.5 text-left hover:bg-slate-50" data-testid="add-minyan">
-            <span className="flex w-[4.75rem] shrink-0 text-ink" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-[18px] w-[18px]">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </span>
-            <span className="text-[0.9375rem] font-bold text-ink">{addLabel}</span>
-          </button>
-        )}
       </div>
-      {canAdd && adding && (
-        <AddMinyanSheet
-          isOpen
-          onClose={() => setAdding(false)}
-          shuls={items}
-          day={day}
-          shulId={oneShul}
-          tefillah={sought?.named && (asked?.length === 1 || (asked?.length === 2 && asked.includes('mincha_maariv'))) ? asked?.find((t) => t !== 'mincha_maariv') : undefined}
-          shulText={shulText}
-        />
-      )}
       {notPostedShuls.length > 0 && (
         <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3" data-testid="minyanim-not-posted">
           <p className="text-[0.875rem] font-bold text-caution">

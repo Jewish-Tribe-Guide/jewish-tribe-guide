@@ -34,7 +34,7 @@ import UpvoteButton from './UpvoteButton'
 import { useActiveCommunity, useOptionalCommunitySlug, useContributions, useCommunityTimezone } from '@/lib/communityContext'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
 import CategoryAsk from './CategoryAsk'
-import { CloseIcon, PlusIcon } from '@/components/icons'
+import { CloseIcon } from '@/components/icons'
 import { dayInTimezone } from '@/lib/isoDay'
 import { hostFieldsOf, readHost, whenFieldOf } from '@/lib/whenField'
 import MinyanSwitch from './MinyanSwitch'
@@ -1050,10 +1050,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           onVote={(item, c) => setVoteCounts((prev) => ({ ...prev, [item.id]: c }))}
         />
       )}
-      {/* The end of search results (Nov 27, board R1): what was typed may
-          be a place that could be here. One more row, dashed, the whole
-          row the tap, no chevron. */}
-      {canAdd && typed && filtered.length > 0 && !minyanimView && <AddTypedRow typed={search.trim()} onAdd={() => tellAdd(search.trim())} />}
       {/* A link an admin set for what this guide doesn't list ("Other
           Mikvahs" → mikvah.org's directory). After the last row, where
           someone who hasn't found it here has just finished looking, and
@@ -1150,25 +1146,3 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   )
 }
 
-/** "Add Bagel Factory · Not in the list? Add it to the guide": the last row
- *  of a search's results (board R1). */
-export function AddTypedRow({ typed, onAdd }: { typed: string; onAdd: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onAdd}
-      data-testid="add-typed"
-      // Room under it to scroll clear of the floating Add and the
-      // Cards/List switch, which sit over the page's foot.
-      className="mt-3 mb-20 flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 px-4 py-3 text-left hover:bg-slate-50"
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-primary">
-        <PlusIcon className="h-5 w-5" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[1rem] font-bold text-ink">Add {typed}</span>
-        <span className="block text-[0.84375rem] text-slate-600">Not in the list? Add it to the guide</span>
-      </span>
-    </button>
-  )
-}

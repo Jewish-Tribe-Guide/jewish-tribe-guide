@@ -7,7 +7,7 @@ import type { SearchLine } from '@/lib/searchLands'
 import { minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
 import { dayKeysFor, type MinyanSchedule } from '@/lib/useMinyanSchedule'
 import { minyanimAhead } from '@/lib/minyanimFilters'
-import { dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
+import { asksToday, dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
 import type { DateFacts } from '@/lib/schedules'
 
 // ── The phone's search screen (boards S4–S7, Dec 14) ────────────────────────
@@ -27,8 +27,10 @@ const MOST_ROWS = 50
 
 export type ScreenListing = { item: DirectoryResource; category: CategoryConfig; found?: SearchFound | null }
 /** `none` is what the screen says when no slot is left: "No more Mincha
- *  today.", as Minyanim by time says it. */
-export type ScreenMinyanim = { slots: MinyanSlot[]; day: DateFacts; none?: string }
+ *  today.", as Minyanim by time says it. `tomorrow`, with no day asked:
+ *  the list runs on into tomorrow under its own heading, as Minyanim by
+ *  time does (board M4, the user, Dec 14: "fix both"). */
+export type ScreenMinyanim = { slots: MinyanSlot[]; day: DateFacts; none?: string; tomorrow?: { slots: MinyanSlot[]; day: DateFacts } }
 
 /** What a minyan search says with nothing to list (S6 "mincha tonight" at
  *  5 PM drew an empty screen): today's are over, or that day has none. */
@@ -49,7 +51,7 @@ export type ScreenRows =
  *  when it shows those. */
 export function screenCount(rows: ScreenRows, lines: number): number {
   if (rows.kind === 'listings') return rows.rows.length
-  if (rows.kind === 'minyanim') return rows.minyanim.slots.length
+  if (rows.kind === 'minyanim') return rows.minyanim.slots.length + (rows.minyanim.tomorrow?.slots.length ?? 0)
   return lines
 }
 
@@ -67,13 +69,12 @@ export function openNearest(category: CategoryConfig, listings: readonly Directo
 }
 
 /** The minyanim left today, or tomorrow's when none are, as Right now's
- *  minyan line counts them. */
+ *  minyan line counts them. Tomorrow's say so, under its heading. */
 export function minyanimLeftRows(schedule: MinyanSchedule, limit = ROWS_EACH): ScreenMinyanim | null {
   const { today, tomorrow } = minyanimAhead(schedule)
-  const slots = today.length ? today : tomorrow
-  const day = schedule.week[today.length ? 0 : 1]
-  if (!day || slots.length === 0) return null
-  return { slots: slots.slice(0, limit), day }
+  if (today.length && schedule.week[0]) return { slots: today.slice(0, limit), day: schedule.week[0] }
+  if (!tomorrow.length || !schedule.week[0] || !schedule.week[1]) return null
+  return { slots: [], day: schedule.week[0], tomorrow: { slots: tomorrow.slice(0, limit), day: schedule.week[1] } }
 }
 
 /** A minyan search's rows, as Minyanim by time lists them for the same
@@ -95,11 +96,15 @@ export function minyanimFor(schedule: MinyanSchedule, text: string, shuls: reado
     const shul = byId.get(s.shulId ?? '')
     return shul ? milesFrom(from, shul) : Infinity
   }
-  const slots = minyanimOn(schedule.shuls, dayKeysFor(day), schedule.season, schedule.anchors)
-    .filter((s) => (!asked || asked.includes(s.tefillah)) && (!namedIds || namedIds.has(s.shulId ?? '')))
-    .filter((s) => index > 0 || s.minutes >= schedule.nowMinutes)
-    .sort((a, b) => (sought?.nearMe ? miles(a) - miles(b) || a.minutes - b.minutes : a.minutes - b.minutes || miles(a) - miles(b) || a.shulName.localeCompare(b.shulName)))
-  return { slots, day, none: noMinyanim(text, day, index === 0) }
+  const on = (d: DateFacts) =>
+    minyanimOn(schedule.shuls, dayKeysFor(d), schedule.season, schedule.anchors)
+      .filter((s) => (!asked || asked.includes(s.tefillah)) && (!namedIds || namedIds.has(s.shulId ?? '')))
+      .sort((a, b) => (sought?.nearMe ? miles(a) - miles(b) || a.minutes - b.minutes : a.minutes - b.minutes || miles(a) - miles(b) || a.shulName.localeCompare(b.shulName)))
+  const slots = on(day).filter((s) => index > 0 || s.minutes >= schedule.nowMinutes)
+  // No day asked: on into tomorrow, so "mincha" at night isn't a dead end.
+  const next = typed < 0 && !asksToday(text) ? days[1] : undefined
+  const tomorrow = next ? { slots: on(next), day: next } : undefined
+  return { slots, day, none: noMinyanim(text, day, index === 0), ...(tomorrow?.slots.length ? { tomorrow } : {}) }
 }
 
 /** What a row says it matched (board S5): only the day's hours, when a day

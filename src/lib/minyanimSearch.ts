@@ -45,6 +45,13 @@ export function readMinyanimSearch(text: string): MinyanimSearch | null {
 }
 
 /** Which of the week's days a search names: -1 for none it can find. */
+/** Whether the words ask about today alone ("mincha tonight", "shacharis
+ *  this morning", "maariv today"): such a search doesn't run on into
+ *  tomorrow, and says when today's are over (Dec 14). */
+export function asksToday(text: string): boolean {
+  return /\b(today|tonight|this (morning|afternoon|evening))\b/i.test(text)
+}
+
 export function dayIndexFor(when: MinyanWhen | null, days: readonly DateFacts[]): number {
   if (!when) return -1
   const d = when.day

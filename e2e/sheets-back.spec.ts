@@ -62,23 +62,6 @@ test('a category page’s Tell us: Back closes it and stays on the page', async 
   await backClosesIt(page, page.getByRole('dialog', { name: 'Tell us' }), 'tell-us-here')
 })
 
-test('Add a minyan: Back closes it and stays on the minyanim', async ({ page, request }) => {
-  const community = await defaultCommunity(page)
-  const all = (await categories(request, community)) as (Awaited<ReturnType<typeof categories>>[number] & { detailFields?: { type: string }[] })[]
-  let found = false
-  for (const c of all.filter((c) => c.detailFields?.some((f) => f.type === 'minyanim'))) {
-    await page.goto(`/${community}/${c.id}?davening=1`)
-    await ready(page)
-    if ((await page.getByTestId('minyanim-view').count()) > 0 && (await page.getByTestId('add-minyan').count()) > 0) {
-      found = true
-      break
-    }
-  }
-  needs(found ? true : null, 'no minyanim view with Add a minyan')
-  await page.getByTestId('add-minyan').click()
-  await backClosesIt(page, page.getByRole('dialog', { name: /^Add a minyan/ }), 'add-minyan')
-})
-
 test('a box’s Edit on a listing: Back closes it and stays on the listing', { tag: '@mobile' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   // A shul with usual Shabbos times: its box has an Edit (one-sheet.spec).

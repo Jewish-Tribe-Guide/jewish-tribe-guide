@@ -440,7 +440,7 @@ export async function mapSearchBox(page: Page): Promise<Locator> {
 export function homeSearchShown(page: Page): Locator {
   // The body's own children: Right now's rows, before typing, are in a
   // section of their own.
-  const typed = page.locator(['search-screen-rows', 'search-screen-minyanim', 'search-screen-minyanim-none', 'search-nothing'].map((id) => `[data-testid="search-screen-body"] > [data-testid="${id}"]`).join(', '))
+  const typed = page.locator(['search-screen-rows', 'search-screen-minyanim', 'search-screen-minyanim-tomorrow', 'search-screen-minyanim-none', 'search-nothing'].map((id) => `[data-testid="search-screen-body"] > [data-testid="${id}"]`).join(', '))
   return page.getByTestId('search-lines').or(typed).filter({ visible: true }).first()
 }
 

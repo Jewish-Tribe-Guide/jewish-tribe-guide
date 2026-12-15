@@ -504,7 +504,23 @@ old number can still be looked up. When an item is done, move it to
     times", the sign-up mark; no notes ("too noisy for a row"); a
     third line only for a usual time no one has checked ("Times not
     confirmed by anyone yet") or a part not posted. List only, no
-    Cards. Same rows in the hotel walk list and search. Still open:
+    Cards. Same rows in the hotel walk list and search. Later Dec 14
+    ("fix both"): no "Nothing more today" over tomorrow's rows (the
+    Tomorrow heading says it, as on a train board), and search runs
+    on into tomorrow the same way: a minyan typed with no day ("mincha"
+    at night) lists tomorrow's under "Tomorrow · date". A day typed
+    ("mincha tonight") is that day alone, so still "No more Mincha
+    today.". Search's Right now at night (board M5, C; "I agree with
+    the right now idea"): one row, "Shacharis · 11 tomorrow · first
+    6:45 AM", opening Minyanim on tomorrow, in place of tomorrow's rows
+    looking like tonight's. Removed (the user, Dec 14: "both can be
+    removed"): "+ Add a minyan" at the minyan list's foot and the
+    dashed "Add X · Not in the list?" row under a search's results;
+    adding goes the way every category's does. Drawn, not decided
+    (board M5.4): search's minyan rows as place rows, the shul's
+    picture and the time where "Open until" goes ("Mincha tomorrow
+    2 PM"), with (P1) or without (P2) the denomination, against A
+    (time column, "Tomorrow" under the time). Still open:
     the minyan's own screen (tapping a row) should lead with the
     minyan's note; better words for the usual-time line ("maybe
     that's not the battle right now"); a day typed in the search

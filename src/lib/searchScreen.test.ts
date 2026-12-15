@@ -4,7 +4,8 @@ import type { DirectoryResource } from '@/types'
 import { searchAsk } from './askSearch'
 import type { SearchLine } from './searchLands'
 import { typedParts } from './typedParts'
-import { nearestFirst, noMinyanim, openNearest, rowFound, screenCount, typedRows } from './searchScreen'
+import type { MinyanSchedule } from './useMinyanSchedule'
+import { minyanimFor, minyanimLeftRows, nearestFirst, noMinyanim, openNearest, rowFound, screenCount, typedRows } from './searchScreen'
 
 // The phone's search screen (boards S4–S7, Dec 14): what its rows are.
 
@@ -134,5 +135,53 @@ describe('typedParts', () => {
   })
   it('nothing typed, nothing marked', () => {
     expect(typedParts('Chalavita', '')).toEqual([{ text: 'Chalavita', typed: false }])
+  })
+})
+
+// "mincha" at night ran into "No more Mincha today." and stopped; the
+// list now runs on into tomorrow, as Minyanim by time does (board M4,
+// the user, Dec 14: "fix both").
+describe('a minyan search at night', () => {
+  const mon = { date: '2026-12-14', weekday: 'mon', yomTov: false, cholHamoed: false, festival: null, name: null } as const
+  const tue = { ...mon, date: '2026-12-15', weekday: 'tue' } as const
+  const shul = listing('synagogue', 'Mekor', 39.951)
+  const schedule = {
+    shuls: [{ id: 'Mekor', name: 'Mekor', minyanim: [{ id: 'm', tefillah: 'mincha', days: ['mon', 'tue'], time: '1:45pm' }, { id: 's', tefillah: 'shacharis', days: ['mon', 'tue'], time: '7:00am' }] }],
+    anchors: {},
+    season: null,
+    week: [mon, tue],
+    today: mon,
+    tomorrow: tue,
+    todayDayKeys: ['mon'],
+    tomorrowDayKeys: ['tue'],
+    posting: {},
+    nowMinutes: 21 * 60,
+  } as unknown as MinyanSchedule
+
+  it('with no day typed, today’s are over and tomorrow’s follow', () => {
+    const found = minyanimFor(schedule, 'mincha', [shul], here)!
+    expect(found.slots).toEqual([])
+    expect(found.tomorrow?.day.date).toBe('2026-12-15')
+    expect(found.tomorrow?.slots.map((s) => s.tefillah)).toEqual(['mincha'])
+    expect(screenCount({ kind: 'minyanim', minyanim: found }, 0)).toBe(1)
+  })
+
+  it('a day typed is that day alone', () => {
+    expect(minyanimFor(schedule, 'mincha tomorrow', [shul], here)!.tomorrow).toBeUndefined()
+  })
+
+  it('“tonight” or “today” asks about today alone, and says it’s over', () => {
+    for (const text of ['mincha tonight', 'mincha today', 'shacharis this morning']) {
+      const found = minyanimFor(schedule, text, [shul], here)!
+      expect(found.tomorrow, text).toBeUndefined()
+      expect(found.none, text).toMatch(/^No more .* today\.$/)
+    }
+  })
+
+  it('Right now, before typing, puts tomorrow’s under tomorrow, not as today’s', () => {
+    const rows = minyanimLeftRows(schedule)!
+    expect(rows.slots).toEqual([])
+    expect(rows.tomorrow?.day.date).toBe('2026-12-15')
+    expect(rows.tomorrow?.slots.map((s) => s.minutes)).toEqual([7 * 60, 13 * 60 + 45])
   })
 })

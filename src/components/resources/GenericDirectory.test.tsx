@@ -351,18 +351,17 @@ describe('GenericDirectory', () => {
       expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue('rugelach')
     })
 
-    // Nov 27 (board R1): a search that finds others ends with adding what
-    // was typed, the whole row the tap.
-    it('ends a search’s results with a row adding what was typed', async () => {
+    // Dec 14 (board M5): a search that finds something ends with what it
+    // found; adding goes through Tell us (the user: "both can be removed").
+    // Board R1's "Add Bagel Factory" row, which ended them since Nov 27, is gone.
+    it('ends a search’s results with what it found, no row adding what was typed', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
+      const word = stores[0].name.split(' ')[0]
+      await user.type(screen.getByRole('searchbox'), word)
+      expect(await screen.findAllByText(new RegExp(word))).not.toHaveLength(0)
       expect(screen.queryByTestId('add-typed')).not.toBeInTheDocument()
-      await user.type(screen.getByRole('searchbox'), stores[0].name.split(' ')[0])
-      const row = await screen.findByTestId('add-typed')
-      expect(row).toHaveTextContent(`Add ${stores[0].name.split(' ')[0]}Not in the list? Add it to the guide`)
-      await user.click(row)
-      expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue(stores[0].name.split(' ')[0])
+      expect(screen.queryByText('Not in the list? Add it to the guide')).not.toBeInTheDocument()
     })
 
     it('shows an answer only after a search: nothing sits under the box unasked', () => {

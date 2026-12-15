@@ -71,6 +71,21 @@ describe('the Minyanim view (step 4)', () => {
     expect(rowsOf('minyanim-tomorrow-rows')[0]).toMatch(/^7 AM/)
   })
 
+  it('late at night: tomorrow’s heading, with no “Nothing more today” above it (Dec 14)', () => {
+    vi.setSystemTime(new Date('2026-10-01T23:00:00-04:00')) // Thu, 11 PM
+    view()
+    expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
+    expect(screen.getByTestId('minyanim-tomorrow')).toHaveTextContent('Tomorrow · Oct 2 · Hoshana Rabbah')
+    expect(rowsOf('minyanim-tomorrow-rows').length).toBeGreaterThan(0)
+  })
+
+  it('late at night, “tonight” typed: today alone, and says it’s over', () => {
+    vi.setSystemTime(new Date('2026-10-01T23:00:00-04:00')) // Thu, 11 PM
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" search="mincha tonight" />, { content: { categories: [shuls] } })
+    expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No more Mincha today.')
+    expect(screen.queryByTestId('minyanim-tomorrow')).not.toBeInTheDocument()
+  })
+
   it('a day picked in Filters is that day alone, under its name', () => {
     view('fri')
     expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Fri · Oct 2 · Hoshana Rabbah')
@@ -190,8 +205,12 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
       expect.stringMatching(/Kesher Israel/),
     ])
     cleanup()
+    // Today's are over: tomorrow's follow under their heading, with no
+    // "No more Shacharis today." first (Dec 14).
     searched('shacharis')
-    expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No more Shacharis today.')
+    expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
+    expect(screen.getByTestId('minyanim-tomorrow')).toHaveTextContent('Tomorrow · Oct 2')
+    expect(rowsOf('minyanim-tomorrow-rows').every((r) => r?.includes('Shacharis'))).toBe(true)
   })
 
   it('a part of the day typed reads as typed; a Yom Tov nobody has posted for says so', () => {
@@ -223,11 +242,13 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
     expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No shul in the guide matches “xyzzy”.')
   })
 
-  it('“+ Add a minyan” closes the list, on the day looked at, and opens choosing a shul', () => {
+  // Dec 14: the list's foot adds nothing; adding goes through Tell us,
+  // as every other category does (the user: "both can be removed").
+  it('ends with the minyanim: no “+ Add a minyan” row', () => {
     searched('mincha', { canAdd: true })
-    expect(screen.getByTestId('add-minyan')).toHaveTextContent('Add a Mincha on Thu · Chol HaMoed')
-    fireEvent.click(screen.getByTestId('add-minyan'))
-    expect(screen.getByTestId('add-minyan-shul')).toHaveTextContent('Which shul?')
+    expect(screen.getByTestId('minyanim-rows')).toBeInTheDocument()
+    expect(screen.queryByTestId('add-minyan')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Add a /)).not.toBeInTheDocument()
   })
 
   it('on a Yom Tov, “Add their times” beside each shul that hasn’t posted', () => {
