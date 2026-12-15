@@ -16,6 +16,9 @@ async function openScreen(page: Page) {
   await page.getByTestId('phone-hero').getByRole('textbox', { name: 'Search resources' }).click()
   const screen = page.getByTestId('search-screen')
   await expect(screen).toBeVisible()
+  // Its box glides up and the rest fades in (search-glide.spec.ts): what
+  // these tests measure is the screen once it's there.
+  await screen.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
   return { community, screen }
 }
 

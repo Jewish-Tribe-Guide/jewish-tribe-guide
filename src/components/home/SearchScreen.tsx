@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 import { track } from '@vercel/analytics'
@@ -55,6 +55,8 @@ import RightNow from './RightNow'
 // so in the middle of the screen, with the way to ask and the way to add.
 
 type Props = {
+  /** Where home's box was when it was tapped, for the box to glide from. */
+  from?: DOMRect | null
   query: string
   onQueryChange: (query: string) => void
   onSubmit: () => void
@@ -95,6 +97,8 @@ export default function SearchScreen(props: Props) {
   const typed = query.trim().length > 0
   // The box takes the focus first (autoFocus), so the dialog keeps it there.
   const dialogRef = useDialogFocus()
+  const boxRef = useRef<HTMLDivElement>(null)
+  useGlideFrom(props.from ?? null, boxRef)
   // On the page's body: the home's <main> animates in, and a fixed screen
   // inside a transformed box is placed in that box, under the header.
   return createPortal(
@@ -105,7 +109,7 @@ export default function SearchScreen(props: Props) {
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <div className="min-w-0 flex-1">
+        <div ref={boxRef} data-testid="search-screen-box" className="min-w-0 flex-1">
           <SearchBox query={query} onQueryChange={props.onQueryChange} onSubmit={props.onSubmit} placeholder={props.placeholder} look="box" onBand autoFocus />
         </div>
         {!typed && <Saved />}
@@ -127,6 +131,47 @@ export default function SearchScreen(props: Props) {
     </div>,
     document.body,
   )
+}
+
+export const GLIDE_MS = 300
+
+/** As an iPhone search opens (the user, Dec 15): it is the same box. Home's
+ *  box glides up to the screen's, from where it was tapped to where it
+ *  sits, as wide as it was to as wide as it is, while the screen fades in
+ *  around it. A transform, a margin and a fade, run once the screen is
+ *  drawn: the box already has the focus (autoFocus), so the keyboard comes
+ *  up from the tap as before. No motion when the phone asks for less. */
+function useGlideFrom(from: DOMRect | null, boxRef: React.RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const screen = box?.closest<HTMLElement>('[data-testid="search-screen"]')
+    if (!from || !box || !screen || typeof box.animate !== 'function') return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const input = box.querySelector('input')
+    if (!input) return
+    const to = input.getBoundingClientRect()
+    const dx = from.left - to.left
+    const dy = from.top - to.top
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+    const timing: KeyframeAnimationOptions = { duration: GLIDE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+    const running: Animation[] = []
+    const animate = (el: HTMLElement, frames: Keyframe[]) => running.push(el.animate(frames, timing))
+    // Wider by a negative margin, not a width: a set width wraps it under
+    // the Back button for the whole glide.
+    animate(box, [
+      { transform: `translate(${dx}px, ${dy}px)`, marginRight: `${to.width - from.width}px` },
+      { transform: 'translate(0, 0)', marginRight: '0px' },
+    ])
+    // Everything but the box fades in, so home shows through as it glides.
+    for (const el of [screen, ...Array.from(screen.querySelectorAll<HTMLElement>('[data-testid="search-screen-band"]'))]) {
+      animate(el, [{ backgroundColor: 'transparent', borderColor: 'transparent' }, {}])
+    }
+    for (const el of Array.from(screen.querySelectorAll<HTMLElement>('[data-testid="search-screen-back"], [data-testid="search-screen-saved"], [data-testid="search-screen-body"]'))) {
+      animate(el, [{ opacity: 0 }, { opacity: 1 }])
+    }
+    // Measured untransformed: a second run (React's dev check) starts over.
+    return () => running.forEach((a) => a.cancel())
+  }, [from, boxRef])
 }
 
 /** Before anything is typed: Right now's rows. */

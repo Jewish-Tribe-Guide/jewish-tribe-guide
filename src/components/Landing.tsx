@@ -336,6 +336,10 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // (?sheet=search), so Back closes it. Closed, the box is empty again.
   const { open: searchOpen, setOpen: setSearchOpen } = useSheetInAddress('search')
   const wasOpen = useRef(searchOpen)
+  // Where home's box was when tapped, for the screen's box to glide from;
+  // none on a reload. Back then Forward glides from the last tap's, which
+  // is where home's box still is.
+  const [openFrom, setOpenFrom] = useState<DOMRect | null>(null)
   useEffect(() => {
     if (wasOpen.current && !searchOpen) setQuery('')
     wasOpen.current = searchOpen
@@ -489,11 +493,13 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
               if (!searchOpen) box.blur()
               return
             }
+            setOpenFrom(box.getBoundingClientRect())
             setSearchOpen(true)
           }}
         />
         {searchOpen && (
           <SearchScreen
+            from={openFrom}
             query={query}
             onQueryChange={changeQuery}
             onSubmit={submit}
