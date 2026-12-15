@@ -48,7 +48,7 @@ type Props = {
   greeting?: ReactNode
   /** On a phone, the search takes the screen (SearchScreen, boards S4–S7):
    *  a tap on the box opens it, and nothing opens under the box. */
-  onPhoneOpen?: () => void
+  onPhoneOpen?: (box: HTMLInputElement) => void
 }
 
 // The home screen's heading, mission, and the filter box + "View Map" button

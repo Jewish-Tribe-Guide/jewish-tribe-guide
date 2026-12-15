@@ -39,7 +39,7 @@ export default function SearchBox({
   /** The home's boxes — reopens the results when a visitor refocuses
    *  an already-typed-into box (e.g. after "See all" dismissed it), without
    *  requiring them to edit the text first. */
-  onFocus?: () => void
+  onFocus?: (box: HTMLInputElement) => void
   /** Padding only — see the prop's own doc above. */
   className?: string
   /** 'box': the category pages' search (CategoryAsk), a grey box with
@@ -88,11 +88,11 @@ export default function SearchBox({
         }}
         enterKeyHint="search"
         autoFocus={autoFocus}
-        onFocus={onFocus}
+        onFocus={onFocus && ((e) => onFocus(e.currentTarget))}
         // Also on click, not just focus: Escape can close the dropdown
         // without blurring the input (focus never actually leaves it), so a
         // plain focus listener alone never re-fires on the next click.
-        onClick={onFocus}
+        onClick={onFocus && ((e) => onFocus(e.currentTarget))}
         readOnly={!interactive}
         // "Search", not "Filter": on desktop the grid isn't on screen
         // when this is empty, so there is nothing visible to be

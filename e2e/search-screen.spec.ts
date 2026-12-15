@@ -37,6 +37,8 @@ test('tapping the home box opens the search screen, and Back closes it on the ho
   await expect(screen).toHaveCount(0)
   expect(new URL(page.url()).pathname).toBe(`/${community}`)
   expect(sheetParam(page)).toBeNull()
+  // Back too: the box isn't left looking as if still searching.
+  await expect(page.getByTestId('phone-hero').getByRole('textbox', { name: 'Search resources' })).not.toBeFocused()
   await page.goForward()
   await expect(page.getByTestId('search-screen')).toBeVisible()
 
@@ -44,10 +46,11 @@ test('tapping the home box opens the search screen, and Back closes it on the ho
   await page.getByTestId('search-screen-back').click()
   await expect(page.getByTestId('search-screen')).toHaveCount(0)
   expect(sheetParam(page)).toBeNull()
-  // The home box has the focus back, for a screen reader, and that alone
-  // doesn't open it again; a tap on it does.
+  // The home box lets go of the focus it gets back, as the Map's does: not
+  // white and ringed with the keyboard up, as if still searching (the user,
+  // Dec 15). That doesn't open it again; a tap on it does.
   const home = page.getByTestId('phone-hero').getByRole('textbox', { name: 'Search resources' })
-  await expect(home).toBeFocused()
+  await expect(home).not.toBeFocused()
   await page.waitForTimeout(500)
   await expect(page.getByTestId('search-screen')).toHaveCount(0)
   await home.click()

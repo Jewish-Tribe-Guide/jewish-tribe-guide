@@ -476,11 +476,18 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           searchPrompts={prompts}
           onPickPrompt={pickPrompt}
           greeting={<HomeTitle name={settings.name} communitySlug={communitySlug} listings={listings} categories={categories} />}
-          onPhoneOpen={() => {
-            // Closing gives the focus back to the home box (useDialogFocus),
-            // which would open the screen again: this render still has it
-            // open, so that focus is the screen closing, not a tap.
-            if (!wasOpen.current) setSearchOpen(true)
+          onPhoneOpen={(box) => {
+            // Closing gives the focus back to the home box (useDialogFocus):
+            // this render still has the screen open, so that focus is the
+            // screen closing, not a tap. The box lets it go, as the Map's
+            // does, or it sat white and ringed with the keyboard up, as if
+            // still searching (the user, Dec 15: "when you go back you're
+            // still on search").
+            if (wasOpen.current) {
+              if (!searchOpen) box.blur()
+              return
+            }
+            setSearchOpen(true)
           }}
         />
         {searchOpen && (

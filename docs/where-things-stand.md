@@ -570,7 +570,12 @@ old number can still be looked up. When an item is done, move it to
   opens the screen (`MapSearchScreen`, `?sheet=search`, so Back closes
   it); a place's row shows it in the map's own sheet, Enter shows the
   matches as pins; `e2e/map-search-screen.spec.ts`. A computer's map
-  keeps its own dropdown. Dec 14, after the user compared it with
+  keeps its own dropdown. Dec 15 (the user: "when you go back you're
+  still on search"): home's box lets go of the focus it gets back as
+  the screen closes, as the map's box did, so it's grey again with no
+  keyboard. Open: whether the grey boxes on other pages should stop
+  turning white with a ring while typing (the map's never does).
+  Dec 14, after the user compared it with
   Google's dark screenshot: dark mode takes Google's colours, the box's
   section and the list one near-black (#131313), the box a lighter grey
   (#303030), a black strip between; Saved is smaller, 36px pictures and

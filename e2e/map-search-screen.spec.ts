@@ -37,8 +37,10 @@ test('the map’s box opens the search screen, and Back closes it on the map', {
   await expect(screen).toHaveCount(0)
   expect(new URL(page.url()).pathname).toBe(`/${community}/map`)
   expect(sheetParam(page)).toBeNull()
-  // The box focused again as the screen closed does not open it again.
+  // The box focused again as the screen closed does not open it again,
+  // and lets the focus go: no keyboard, not looking as if still searching.
   await expect(screen).toHaveCount(0)
+  await expect(page.getByPlaceholder(/Search name, address/).filter({ visible: true })).not.toBeFocused()
 })
 
 test('a place’s row on the map’s search screen shows it on the map, not its page', { tag: '@mobile' }, async ({ page, request }) => {
