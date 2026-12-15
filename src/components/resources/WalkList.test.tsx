@@ -204,8 +204,8 @@ describe('A hotel’s synagogues within a walk', () => {
       expect(within(section).getByRole('heading', { level: 4 })).toHaveTextContent('Today · 2')
       expect(within(section).getAllByRole('link').map((a) => a.textContent)).toEqual([
         // Checked usual times say nothing (board M1 A, Dec 14).
-        '6:20 PMMikveh Israel15 min walkMincha · Orthodox (Ashkenazi)',
-        '6:30 PMSociety Hill Synagogue8 min walkMincha · Conservative',
+        '6:20 PMMinchaMikveh Israel15 min walkOrthodox (Ashkenazi)',
+        '6:30 PMMinchaSociety Hill Synagogue8 min walkConservative',
       ])
       expect(within(section).getAllByRole('link')[0].getAttribute('href')).toMatch(/^\/test-community\/synagogue\/mikveh-israel/)
       // One open at a time: the shuls' own line closed.

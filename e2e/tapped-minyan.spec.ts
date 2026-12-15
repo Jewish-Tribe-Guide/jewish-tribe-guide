@@ -16,7 +16,7 @@ test('a minyan tapped in Minyanim by time opens its place on that minyan', async
   // into tomorrow (board M4, Dec 14).
   const row = page.locator('[data-testid="minyanim-rows"] a, [data-testid="minyanim-tomorrow-rows"] a').first()
   await expect(row).toBeVisible()
-  const time = (await row.locator('span').first().innerText()).trim()
+  const time = (await row.getByTestId('minyan-time').innerText()).trim()
   await row.click()
 
   const box = page.getByTestId('tapped-minyan').filter({ visible: true })

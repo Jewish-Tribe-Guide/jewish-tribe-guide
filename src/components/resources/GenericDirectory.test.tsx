@@ -2203,9 +2203,9 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
         // None sent this week's times. A usual time nobody checked says
         // nothing either, for now (the user, Dec 14: "clutter").
-        '6:20 PMMekor Habracha0.2 miMincha',
-        '6:20 PMAleph Shul8.2 miMincha',
-        '6:25 PMLower Merion Synagogue5.1 miMincha',
+        '6:20 PMMinchaMekor Habracha0.2 mi',
+        '6:20 PMMinchaAleph Shul8.2 mi',
+        '6:25 PMMinchaLower Merion Synagogue5.1 mi',
       ])
     })
 
@@ -2272,9 +2272,9 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         open()
         expect(await screen.findByTestId('minyanim-view')).toBeInTheDocument()
         expect(rows()).toEqual([
-          '6:20 PMMekor Habracha0.2 miMincha · Orthodox',
-          '6:30 PMSociety Hill Synagogue0.7 miMincha · Conservative',
-          '8:30 PMLower Merion Synagogue5.1 miMaariv · Orthodox',
+          '6:20 PMMinchaMekor Habracha0.2 miOrthodox',
+          '6:30 PMMinchaSociety Hill Synagogue0.7 miConservative',
+          '8:30 PMMaarivLower Merion Synagogue5.1 miOrthodox',
         ])
       })
 
@@ -2290,7 +2290,7 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         await user.click(within(sheet()).getByRole('button', { name: 'Orthodox' }))
         expect(within(sheet()).getByRole('button', { name: 'Show 1 minyan' })).toBeInTheDocument()
         await user.click(within(sheet()).getByRole('button', { name: 'Show 1 minyan' }))
-        expect(rows()).toEqual(['6:20 PMMekor Habracha0.2 miMincha · Orthodox'])
+        expect(rows()).toEqual(['6:20 PMMinchaMekor Habracha0.2 miOrthodox'])
         expect(within(heading()).getByRole('button', { name: /^Filters/ })).toHaveTextContent('2')
 
         // How far, one at a time; Clear all takes everything off.
@@ -2350,7 +2350,7 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
         open()
         await user.type(screen.getByRole('searchbox'), 'socety hill ')
-        expect(rows()).toEqual(['6:30 PMSociety Hill Synagogue0.7 miMincha · Conservative'])
+        expect(rows()).toEqual(['6:30 PMMinchaSociety Hill Synagogue0.7 miConservative'])
       })
 
       it('another day’s count doesn’t name the day: its heading says it', async () => {

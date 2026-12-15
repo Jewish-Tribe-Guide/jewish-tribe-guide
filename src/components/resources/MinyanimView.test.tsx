@@ -98,7 +98,7 @@ describe('the Minyanim view (step 4)', () => {
   it('Shabbos picked: Friday night first, then Shabbos day', () => {
     view('sat')
     expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Shabbos · Fri night to Havdalah')
-    expect(rowsOf().map((r) => r!.slice(0, 7))).toEqual(['6:30 PM', '9 AMMek'])
+    expect(rowsOf().map((r) => r!.slice(0, 7))).toEqual(['6:30 PM', '9 AMSha'])
   })
 
   // The week was built 24 hours at a time. Nov 1, 2026 has 25 (the clocks
@@ -116,12 +116,12 @@ describe('the Minyanim view (step 4)', () => {
   // The time first, and how soon in green within the hour; the tefillah
   // and the shul's denomination. No notes: "too noisy for a row" (the
   // user, Dec 14); they're on the minyan's own page.
-  it('a row: the time, how soon, the shul and how far, the tefillah and denomination', () => {
+  it('a row: the time with the tefillah under it, how soon, the shul and how far, its denomination', () => {
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" kindOf={(item) => (item.id === 'mekor' ? 'Orthodox' : 'Conservative')} />, { content: { categories: [shuls] } })
     const [first, second] = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')
     expect(within(first).getByTestId('minyan-soon')).toHaveTextContent('in 60 min')
-    expect(first).toHaveTextContent(/^6:30 PMin 60 minMekor Habracha1\.3 miMincha & Maariv · Orthodox · Sukkos times$/)
-    expect(second).toHaveTextContent(/Maariv · Conservative/)
+    expect(first).toHaveTextContent(/^6:30 PMMincha & Maarivin 60 minMekor Habracha1\.3 miOrthodox · Sukkos times$/)
+    expect(second).toHaveTextContent(/^7:45 PMMaarivKesher Israel2\.4 miConservative/)
     expect(within(screen.getByTestId('minyanim-tomorrow-rows')).queryByTestId('minyan-soon')).not.toBeInTheDocument()
     cleanup()
     view('sat')
@@ -144,7 +144,7 @@ describe('the Minyanim view (step 4)', () => {
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
     expect(screen.getByText(/1 of 2 shuls/)).toBeInTheDocument()
     const rows = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem').map((li) => li.textContent)
-    expect(rows).toEqual(['6:30 PMin 60 minMekor Habracha1.3 miMincha & Maariv · Sukkos times', '7:45 PMKesher Israel2.4 miMaarivRegular times · Sukkos not posted'])
+    expect(rows).toEqual(['6:30 PMMincha & Maarivin 60 minMekor Habracha1.3 miSukkos times', '7:45 PMMaarivKesher Israel2.4 miRegular times · Sukkos not posted'])
     // Kesher's 7 AM Shacharis has passed; Mekor's regular 7 AM is replaced.
     // A plain "Show 1 earlier" over a Today heading (Dec 15), so it isn't
     // read as the title of today's rows.
@@ -159,7 +159,7 @@ describe('the Minyanim view (step 4)', () => {
 
   it('a Yom Tov: posted times listed; the regular times of shuls that haven’t posted folded into one note', () => {
     view('sat')
-    expect(rowsOf().at(-1)).toBe('9 AMMekor Habracha1.3 miShacharis · Sukkos times')
+    expect(rowsOf().at(-1)).toBe('9 AMShacharisMekor Habracha1.3 miSukkos times')
     const note = screen.getByTestId('minyanim-not-posted')
     expect(note).toHaveTextContent('Not posted for Shemini Atzeres · 1 shul')
     expect(note).toHaveTextContent('Their regular times may not apply. Kesher Israel')
@@ -177,7 +177,7 @@ describe('the Minyanim view (step 4)', () => {
     view('sat')
     const note = screen.getByTestId('minyanim-not-posted')
     fireEvent.click(within(note).getByRole('button', { name: 'Their regular times' }))
-    expect(note).toHaveTextContent('9:30 AMKesher Israel')
+    expect(note).toHaveTextContent(/9:30 AM\w+Kesher Israel/)
   })
 
   it('each minyan opens its shul’s own page', () => {
@@ -208,7 +208,7 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
     searched('maariv')
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
     expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
-      expect.stringMatching(/^6:30 PMin 60 minMekor Habracha/),
+      expect.stringMatching(/^6:30 PMMincha & Maarivin 60 minMekor Habracha/),
       expect.stringMatching(/Kesher Israel/),
     ])
     cleanup()
@@ -223,7 +223,7 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
   it('a part of the day typed reads as typed; a Yom Tov nobody has posted for says so', () => {
     searched('Shabbos morning')
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link')[0]).toHaveTextContent(/^9 AMMekor Habracha/)
+    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link')[0]).toHaveTextContent(/^9 AMShacharisMekor Habracha/)
     cleanup()
     renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" search="Shabbos morning" />, { content: { categories: [shuls] } })
     expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No shul has posted Shemini Atzeres times yet.')

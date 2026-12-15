@@ -419,12 +419,13 @@ function Showing({ count, onShowing }: { count: number; onShowing: (count: numbe
   return null
 }
 
-/** One minyan, time first (board M, A rows, Dec 14): the time and, within
- *  the hour, how soon; the shul and how far; the tefillah. A third line
+/** One minyan, time first (board M, A rows, Dec 14): the time, the
+ *  tefillah under it as a train board puts the line beside the time
+ *  (Dec 15), and within the hour how soon; the shul and how far. A third line
  *  only when something is wrong with the time: nobody has confirmed it,
  *  or a Yom Tov's times aren't posted. A usual time someone checked says
  *  nothing (its date is in the listing), and this week's times say so in
- *  green. The shul's denomination beside the tefillah; no notes, which
+ *  green. The shul's denomination under the shul; no notes, which
  *  are on the minyan's own page (the user, Dec 14: "too noisy for a
  *  row"). Also a hotel's
  *  minyanim within a walk (WalkList) and the search screen's. */
@@ -452,7 +453,8 @@ export function MinyanRow({
   const body = (
     <>
       <span className="w-[4.75rem] shrink-0">
-        <span className="block text-[1.0625rem] font-extrabold leading-snug text-slate-900">{clockTime(slot.minutes)}</span>
+        <span data-testid="minyan-time" className="block text-[1.0625rem] font-extrabold leading-snug text-slate-900">{clockTime(slot.minutes)}</span>
+        <span className="block text-[0.9375rem] font-semibold leading-snug text-slate-700" data-testid="minyan-tefillah">{TEFILLAH_LABELS[slot.tefillah]}</span>
         {soon && <span className="block text-[0.8125rem] font-bold text-green-700" data-testid="minyan-soon">{soon}</span>}
       </span>
       <span className="min-w-0 flex-1">
@@ -460,16 +462,17 @@ export function MinyanRow({
           <span className="min-w-0 flex-1 truncate text-[1.0625rem] font-semibold text-slate-900">{slot.shulName}</span>
           {far && <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500">{far}</span>}
         </span>
-        <span className="block text-[0.9375rem] text-slate-600">
-          {TEFILLAH_LABELS[slot.tefillah]}
-          {kind ? ` · ${kind}` : ''}
-          {posted && (
-            <>
-              {' · '}
-              <span className="font-semibold text-green-700" data-testid="minyan-whose">{posted}</span>
-            </>
-          )}
-        </span>
+        {(kind || posted) && (
+          <span className="block text-[0.9375rem] text-slate-600">
+            {kind}
+            {posted && (
+              <>
+                {kind ? ' · ' : ''}
+                <span className="font-semibold text-green-700" data-testid="minyan-whose">{posted}</span>
+              </>
+            )}
+          </span>
+        )}
         {note && (
           <span className={`block text-[0.9375rem] ${posting.kind === 'not-posted' ? 'font-semibold text-caution' : 'text-slate-500'}`} data-testid="minyan-whose">
             {note}
