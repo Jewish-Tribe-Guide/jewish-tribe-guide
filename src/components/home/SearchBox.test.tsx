@@ -14,12 +14,13 @@ describe('the home search box', () => {
     expect(glass).not.toMatch(/primary|blue/)
   })
 
-  // Dec 12: focused, the box is a slightly darker grey outline, not a blue
-  // ring; blue is for links and the one main button.
-  it('outlines itself grey, not blue, while you type', () => {
+  // Dec 12: no blue ring; blue is for links and the one main button. Dec 15
+  // (the user: "Yes, keep them grey"): no ring and no white either, the box
+  // stays the grey it was (e2e/search-box-focus.spec.ts measures it).
+  it('stays grey while you type: no ring, no white, no blue', () => {
     const { container } = render(<SearchBox look="box" query="" onQueryChange={() => {}} onSubmit={() => {}} placeholder="Ask" />)
     const box = (container.firstElementChild as HTMLElement).className
-    expect(box).toMatch(/focus-within:ring-slate-400/)
+    expect(box).not.toMatch(/focus-within:(ring|bg-white)/)
     expect(box).not.toMatch(/primary/)
   })
 })

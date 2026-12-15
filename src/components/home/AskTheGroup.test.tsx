@@ -7,7 +7,7 @@ import AskTheGroup from './AskTheGroup'
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
 // "Nothing in the guide" and one way to ask (the user, Oct 10).
-const base = { query: 'rugelach', nothingClose: true, sharePath: '/philly/ask/rugelach' }
+const base = { query: 'rugelach', sharePath: '/philly/ask/rugelach' }
 
 afterEach(() => cleanup())
 

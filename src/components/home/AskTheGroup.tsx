@@ -18,13 +18,18 @@ import { PlusIcon } from '@/components/icons'
 // where to find it? Add it to the guide" and "See the community's groups"
 // were distracting and little used.
 //
-// On a category page only that category was searched, so the card says so
+// On a category page only that category was searched, so it says so
 // ("Nothing in Food for …"). Its "Search the whole guide" went Nov 27
 // (board R2): they can go back and search. In its place, under the ask,
 // Add what was searched for, opening Find the place already searching.
+//
+// One look on every search (the user, Dec 15): board S5's, no card, the
+// line in grey and the two buttons under it. Always stacked, the same
+// width, Ask on top: side by side they fitted a short search and not a
+// long one, so the layout changed with what was typed. Ask is ink, as S5
+// drew it, not the blue the card had kept (Dec 12).
 
 export type AskGroupProps = {
-  nothingClose: boolean
   /** The question's own page (routes.ask), sent with the question. */
   sharePath: string
   /** A category page's search: what was searched. */
@@ -33,36 +38,36 @@ export type AskGroupProps = {
   onAdd?: () => void
 }
 
-export default function AskTheGroup({ query, nothingClose, sharePath, scope, onAdd, className = '' }: AskGroupProps & { query: string; className?: string }) {
+export default function AskTheGroup({ query, sharePath, scope, onAdd, className = '' }: AskGroupProps & { query: string; className?: string }) {
   const { share, copied } = useShareLink(sharePath, query, () => askMessage(query))
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white px-3.5 py-3 ${className}`} data-testid="ask-the-group">
-      <p className="text-[0.875rem] font-semibold leading-snug text-ink">
-        {nothingClose ? `Nothing in ${scope ? scope.label : 'the guide'} for “${query}”.` : 'Not what you’re looking for?'}
-      </p>
-      <button
-        type="button"
-        onClick={() => {
-          track('asked_group')
-          void share()
-        }}
-        className="mt-2.5 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-primary text-[0.9375rem] font-bold text-white transition-colors hover:bg-primary-dark"
-      >
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-          <path d="M10 3v10M6 7l4-4 4 4M4 12v3a2 2 0 002 2h8a2 2 0 002-2v-3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {copied ? 'Question copied: paste it in the group' : 'Ask in a WhatsApp group'}
-      </button>
-      {onAdd && (
+    <div className={`flex flex-col items-center px-4 py-5 text-center ${className}`} data-testid="ask-the-group">
+      <p className="text-[0.9375rem] leading-snug text-muted">{`Nothing in ${scope ? scope.label : 'the guide'} for “${query}”.`}</p>
+      <div data-testid="ask-the-group-buttons" className="mt-4 flex w-full max-w-[18rem] flex-col gap-2">
         <button
           type="button"
-          onClick={onAdd}
-          className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink transition-colors hover:bg-slate-50"
+          onClick={() => {
+            track('asked_group')
+            void share()
+          }}
+          className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-4 text-[0.875rem] font-semibold text-surface"
         >
-          <PlusIcon className="h-4 w-4" />
-          Add {query}
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
+            <path d="M10 3v10M6 7l4-4 4 4M4 12v3a2 2 0 002 2h8a2 2 0 002-2v-3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {copied ? 'Question copied' : 'Ask in a WhatsApp group'}
         </button>
-      )}
+        {onAdd && (
+          <button
+            type="button"
+            onClick={onAdd}
+            className="flex h-11 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-300 px-4 text-[0.875rem] font-semibold text-ink"
+          >
+            <PlusIcon className="h-4 w-4 shrink-0" />
+            <span className="truncate">Add {query}</span>
+          </button>
+        )}
+      </div>
     </div>
   )
 }

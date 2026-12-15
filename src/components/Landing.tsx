@@ -257,10 +257,12 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   const foundNothing = !!asked && lines.length === 0
   // Add what was searched for, as a category page's card has (board R2):
   // the site's own Add, already searching, asks what kind of place.
-  const askGroup = foundNothing ? { nothingClose: true, sharePath: routes.ask(communitySlug, q), onAdd: contributions.add ? () => openSiteAdd(q) : undefined } : null
+  const askGroup = foundNothing ? { sharePath: routes.ask(communitySlug, q), onAdd: contributions.add ? () => openSiteAdd(q) : undefined } : null
   // AskTheGroup says "Nothing in the guide for …" itself.
+  // The computer's dropdown floats over the hero photo: the same white
+  // panel as its lines (SearchLines).
   const nothingNode = askGroup && (
-    <div data-testid="search-nothing">
+    <div data-testid="search-nothing" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_10px_rgba(15,23,42,0.06),0_20px_40px_rgba(15,23,42,0.12)]">
       <AskTheGroup query={q} {...askGroup} />
     </div>
   )

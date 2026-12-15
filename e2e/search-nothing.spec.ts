@@ -31,7 +31,7 @@ test('the map says it found nothing as it is typed, and in the list once searche
   // On a phone the box opens the search screen (board S8), which says it
   // the home's way; a computer's box drops its own card.
   const box = await mapSearchBox(page)
-  const nothing = page.getByTestId('ask-the-group').or(page.getByTestId('search-nothing')).filter({ visible: true })
+  const nothing = page.getByTestId('ask-the-group').filter({ visible: true })
 
   // Words the search answers say nothing of the kind.
   await box.fill(category.pluralLabel)
@@ -43,7 +43,7 @@ test('the map says it found nothing as it is typed, and in the list once searche
 
   await box.press('Enter')
   await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(NOTHING)
-  await expect(nothing.first()).toContainText(`Nothing in the guide for “${NOTHING}”.`)
+  await expect(nothing).toContainText(`Nothing in the guide for “${NOTHING}”.`)
   await expect(page.getByText('No places to show').filter({ visible: true })).toHaveCount(0)
 })
 
@@ -59,7 +59,54 @@ test('the map’s nothing-found card adds the place, through Add a place', async
   await ready(page)
   const box = await mapSearchBox(page)
   await box.fill(NOTHING)
-  const nothing = page.getByTestId('ask-the-group').or(page.getByTestId('search-nothing')).filter({ visible: true })
+  const nothing = page.getByTestId('ask-the-group').filter({ visible: true })
   await nothing.getByRole('button', { name: `Add ${NOTHING}` }).click()
   await expect(page.getByRole('dialog', { name: 'Add a place' })).toBeVisible()
+})
+
+// One look on every search (the user, Dec 15): a category page's had a
+// card of its own, and on the phone's search screen the two buttons sat
+// side by side for a short search and stacked for a long one. Now every
+// search stacks them, the same width, Ask on top, whatever was typed.
+async function stacked(nothing: import('@playwright/test').Locator) {
+  const ask = await nothing.getByRole('button', { name: 'Ask in a WhatsApp group' }).boundingBox()
+  const add = await nothing.getByRole('button', { name: /^Add / }).boundingBox()
+  expect(ask && add, 'both buttons are shown').toBeTruthy()
+  expect(add!.y, 'Add is under Ask').toBeGreaterThanOrEqual(ask!.y + ask!.height)
+  expect(Math.abs(add!.width - ask!.width), 'the same width').toBeLessThan(1)
+  expect(Math.abs(add!.x - ask!.x), 'lined up').toBeLessThan(1)
+}
+
+for (const words of ['qzx', 'zqxw qvvjk dry cleaner']) {
+  test(`a category page and the home both stack Ask and Add, for “${words}”`, async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const { category } = await categoryWithListings(request, community)
+    await page.goto(`/${community}/${category.id}`)
+    await ready(page)
+    await page.getByRole('searchbox', { name: `Search ${category.label}` }).fill(words)
+    const onCategory = page.getByTestId('ask-the-group').filter({ visible: true }).first()
+    await expect(onCategory).toContainText(`for “${words}”.`)
+    await stacked(onCategory)
+
+    await page.goto(`/${community}`)
+    await ready(page)
+    await (await homeSearchBox(page)).fill(words)
+    // A phone's opens its search screen (search-nothing), a computer's drops
+    // the same box under it.
+    const onHome = page.getByTestId('ask-the-group').or(page.getByTestId('search-nothing')).filter({ visible: true }).last()
+    await expect(onHome).toContainText(`Nothing in the guide for “${words}”.`)
+    await stacked(onHome)
+  })
+}
+
+// The computer home's dropdown floats over the hero photo: without a panel
+// of its own, the grey line and the buttons sat on the picture (Dec 15).
+test('the computer home’s nothing-found sits on a panel, not the photo', { tag: '@desktop' }, async ({ page }) => {
+  const community = await defaultCommunity(page)
+  await page.goto(`/${community}`)
+  await ready(page)
+  await (await homeSearchBox(page)).fill(NOTHING)
+  const nothing = page.getByTestId('search-nothing').filter({ visible: true })
+  await expect(nothing).toContainText(`Nothing in the guide for “${NOTHING}”.`)
+  expect(await nothing.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/)
 })

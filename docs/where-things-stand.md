@@ -576,6 +576,13 @@ old number can still be looked up. When an item is done, move it to
   keyboard. The grey boxes on other pages (a category's, All places)
   no longer turn white with a ring while typing, like the map's (the
   user, Dec 15: "Yes, keep them grey"); `e2e/search-box-focus.spec.ts`.
+  Dec 15, one "nothing found" on every search (the user: Right now stays
+  three a kind with no headings, "rest I'm fine with"): a category
+  page's, the computer home's and map's dropdowns take the search
+  screen's look (`AskTheGroup`, no card, Ask ink not blue), the buttons
+  always stacked the same width, Ask on top, whatever was typed. The
+  computer home's sits on a white panel like its lines;
+  `e2e/search-nothing.spec.ts`.
   Dec 14, after the user compared it with
   Google's dark screenshot: dark mode takes Google's colours, the box's
   section and the list one near-black (#131313), the box a lighter grey

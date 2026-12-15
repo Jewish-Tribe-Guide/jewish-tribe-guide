@@ -72,7 +72,7 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
   const sharedQ = q ? categoryQuestion(q, category, categories) : ''
   const askGroup =
     foundNothing && q && communitySlug
-      ? { nothingClose: true, sharePath: routes.ask(communitySlug, sharedQ), scope: { label: category.pluralLabel }, onAdd: onAdd ? () => onAdd(q) : undefined }
+      ? { sharePath: routes.ask(communitySlug, sharedQ), scope: { label: category.pluralLabel }, onAdd: onAdd ? () => onAdd(q) : undefined }
       : null
   const scopeLabel = onMinyanim ? 'Minyanim' : category.pluralLabel
   const placeholder = onMinyanim ? 'Ask: mincha tonight' : askPlaceholder(category)

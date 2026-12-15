@@ -874,7 +874,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
       selectOpenNow={selectOpenNow}
       searchSuggestions={searchSuggestions}
       selectSuggestion={selectSuggestion}
-      nothing={typedNothing && nothingBox(input, 'rounded-none border-0')}
+      nothing={typedNothing && nothingBox(input)}
     />
   )
 
