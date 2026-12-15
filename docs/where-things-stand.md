@@ -492,8 +492,25 @@ old number can still be looked up. When an item is done, move it to
     with a picture. Then M4 (the user asked for one list, as train
     apps have): no day pills; the list runs from now into tomorrow, and
     Day moves into Filters beside Tefillah (Shabbos = Friday night to
-    Havdalah). Search box stays (shared by every category). Waiting on
-    the user's pick.
+    Havdalah). Search box stays (shared by every category). **M4
+    BUILT Dec 14** (the user: "Yes, finish it"): one list from now,
+    "Earlier today" folded above, "Tomorrow · date" below; Day first
+    in Filters (Today and the six after, Saturday as Shabbos), in the
+    address as `?day=`; no box around the list. Rows, as the user
+    settled them that day: time first with "in N min" within the
+    hour, the shul, the distance (or walk) right; then the tefillah
+    and the shul's denomination (kept: "no denomination on", which
+    puts back what M1 had dropped), "this week's times" or "Sukkos
+    times", the sign-up mark; no notes ("too noisy for a row"); a
+    third line only for a usual time no one has checked ("Times not
+    confirmed by anyone yet") or a part not posted. List only, no
+    Cards. Same rows in the hotel walk list and search. Still open:
+    the minyan's own screen (tapping a row) should lead with the
+    minyan's note; better words for the usual-time line ("maybe
+    that's not the battle right now"); a day typed in the search
+    picks the day but isn't shown ticked in Filters; from now, a
+    Yom Tov tomorrow whose times aren't posted says nothing until
+    that day is picked.
 120. **The map's listing sheet** (the user, Dec 14: "don't love how it
     is"). To fix at some point; nothing drawn yet. Start by asking what
     they don't love, then a board beside today's sheet.

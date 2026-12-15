@@ -303,7 +303,7 @@ function MinyanRows({ minyanim, schedule, listings, categories, coords, center }
         const far = shul?.geo ? milesText(haversineMiles(from, shul.geo)) : null
         const checkedAt = shul ? usualCheckedAt(shul, shulRows.get(shul.id)?.find((m) => m.id === s.minyanId)) : undefined
         return (
-          <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} checkedAt={checkedAt} href={href} />
+          <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} checkedAt={checkedAt} href={href} minutesAway={day.date === schedule.week[0]?.date ? s.minutes - schedule.nowMinutes : null} />
         )
       })}
     </ul>

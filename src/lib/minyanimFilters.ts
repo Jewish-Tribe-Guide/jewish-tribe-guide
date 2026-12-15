@@ -1,4 +1,5 @@
 import { words } from './ask'
+import { dayLabel } from './hours'
 import type { Tefillah } from './davening'
 import { readMinyanimSearch } from './minyanimSearch'
 import { minyanimOn, type MinyanSlot } from './upcomingDavening'
@@ -6,7 +7,7 @@ import { dayKeysFor, type MinyanSchedule } from './useMinyanSchedule'
 
 // ── The Minyanim view's own Filters (Oct 15, canvas "Synagogues & Minyanim
 // sketch") ────────────────────────────────────────────────────────────────
-// Tefillah and How far, in the same Filters sheet as the page's own
+// Day (Dec 14), Tefillah and How far, in the same Filters sheet as the page's own
 // (Denomination, which narrows the shuls the view is given). Chips in the
 // order a day goes, not A to Z.
 //
@@ -56,6 +57,22 @@ export function typedTefillahChoices(search: string): Map<string, string> {
     }
   })
   return out
+}
+
+const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+
+/** Filters' Day (board M4, Dec 14): today and the six days after it, as
+ *  the list can show them ("Today", "Tue", … "Shabbos", "Sun"), from the
+ *  community's date ("2026-12-14"). Picking one shows only that day; none
+ *  picked, the list runs from now into tomorrow. */
+export function minyanDayChoices(today: string | null): { label: string; weekday: string }[] {
+  if (!today) return []
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(`${today}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + i)
+    const weekday = WEEKDAY_KEYS[d.getUTCDay()]
+    return { weekday, label: i === 0 ? 'Today' : weekday === 'sat' ? 'Shabbos' : dayLabel(weekday).slice(0, 3) }
+  })
 }
 
 export function milesChosen(label: string | null): number | null {

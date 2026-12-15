@@ -11,8 +11,8 @@ import { TellAboutContext } from './tellAbout'
 import { NextMinyans } from './nextMinyans'
 import { CategoryBandFrame } from './CategoryBandFrame'
 import FiltersSheet from './FiltersSheet'
-import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
+import { milesChosen, minyanDayChoices, tefillosChosen } from '@/lib/minyanimFilters'
 import ListHeading, { ClosedGroupLine, GroupHeading } from './ListHeading'
 import { groupListings, parseGroupBy } from '@/lib/listGroups'
 import { badgeOrderByShare, isVouchedFor } from '@/lib/listingRow'
@@ -207,6 +207,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // a time; and how many minyanim it shows, for the sheet's Show button.
   const [minyanTefillos, setMinyanTefillos] = useState<string[]>([])
   const [minyanWithin, setMinyanWithin] = useState<string | null>(null)
+  // Its Day (board M4, Dec 14), in the address as `?day=`: a shul opened
+  // from the list is a page of its own, and Back comes back on the day
+  // picked (the user's note 10, Oct 10).
+  const [minyanDay, setMinyanDayState] = useState<string | null>(initialDaveningDay ?? null)
+  const setMinyanDay = (weekday: string | null) => {
+    setMinyanDayState(weekday)
+    onParamsChange?.({ day: weekday }, { replace: true })
+  }
   const [minyanimShowing, setMinyanimShowing] = useState(0)
   const isMobile = useIsMobile()
   // For getCategoryColor and the tile's picture below, as the home reads them.
@@ -526,7 +534,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     setSearch('')
     clearFilters()
   }
-  const { searchBools, sheetTefillos, sheetOpenNow, toggleSheetOpenNow, toggleSheetBool, toggleSheetHas, clearSheet, sheetItems, sheetSelects, minyanTefillahSelect, minyanWithinSelect, onSheetSelect, minyanFilterCount, sheetFilterCount } = sheetFilters({
+  const { searchBools, sheetTefillos, sheetOpenNow, toggleSheetOpenNow, toggleSheetBool, toggleSheetHas, clearSheet, sheetItems, sheetSelects, minyanDaySelect, minyanTefillahSelect, minyanWithinSelect, onSheetSelect, minyanFilterCount, sheetFilterCount } = sheetFilters({
     category,
     items,
     typed,
@@ -549,6 +557,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     setMinyanTefillos,
     minyanWithin,
     setMinyanWithin,
+    minyanDay,
+    setMinyanDay,
+    minyanDays: minyanDayChoices(today),
     landedSearch,
     itemsToShow,
     selectsToShow,
@@ -976,8 +987,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         <MinyanimView
           items={filtered}
           categoryId={category.id}
-          initialDay={initialDaveningDay}
-          onDayChange={(day) => onParamsChange?.({ day }, { replace: true })}
+          chosenDay={minyanDay}
+          kindOf={(item) => kindText(item, category)}
           // A minyan and its shul's pin light up together, as a shul's row does.
           onHoverShul={mapBeside ? highlight.set : undefined}
           search={search}
@@ -988,7 +999,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           withinMiles={milesChosen(minyanWithin)}
           filters={{ active: sheetFilterCount + minyanFilterCount, onOpen: () => setFiltersOpen(true) }}
           onShowing={setMinyanimShowing}
-          kindOf={(item) => kindText(item, category)}
           heading={minyanSwitch(true)}
           mapHref={phoneMapHref}
         />
@@ -1123,7 +1133,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           onOpenNow={toggleSheetOpenNow}
           booleans={filterableBooleans.map((f) => ({ key: f.key, label: f.filterLabel ?? f.label, on: !!boolFilters[f.key] || searchBools.has(f.key) }))}
           onBoolean={toggleSheetBool}
-          selects={minyanimView ? [minyanTefillahSelect, ...sheetSelects, minyanWithinSelect] : sheetSelects}
+          selects={minyanimView ? [...(minyanDaySelect.values.length ? [minyanDaySelect] : []), minyanTefillahSelect, ...sheetSelects, minyanWithinSelect] : sheetSelects}
           onSelect={onSheetSelect}
           items={sheetItems}
           onItem={toggleSheetHas}

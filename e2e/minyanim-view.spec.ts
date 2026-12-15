@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categories, defaultCommunity, ready, needs } from './helpers'
+import { categories, defaultCommunity, minyanimCategory, ready, needs } from './helpers'
 
 // The Minyanim view, reached from Synagogues' "Synagogue | Minyan"
 // switch (Nov 11; the green "Minyanim by time" row before), is a step Back
@@ -57,4 +57,30 @@ test('the Minyanim view is a step: Back returns to the shuls, Forward and a relo
   await page.goForward()
   await expect(view).toBeVisible()
   expect(new URL(page.url()).searchParams.get('davening')).toBe('1')
+})
+
+// Board M4 (Dec 14): no day pills; Day is the first thing in the view's
+// Filters. The day picked is in the address, so a reload, and Back from a
+// shul opened from it, come back to that day.
+test('a day picked in the Minyanim view’s Filters is in the address, and a reload keeps it', async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const shuls = await minyanimCategory(request, community)
+  needs(shuls, 'No category with minyanim')
+
+  await page.goto(`/${community}/${shuls!.id}?davening=1`)
+  await ready(page)
+  const view = page.getByTestId('minyanim-view')
+  await expect(view).toBeVisible()
+  await expect(view.getByRole('tab')).toHaveCount(0)
+  await view.getByTestId('list-heading').getByRole('button', { name: /^Filters/ }).filter({ visible: true }).first().click()
+  const sheet = page.getByRole('dialog', { name: 'Filters' })
+  await expect(sheet.locator('legend').first()).toHaveText('Day')
+  await sheet.getByRole('button', { name: 'Shabbos', exact: true }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('day')).toBe('sat')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('minyanim-day')).toHaveText(/^Shabbos · Fri night to Havdalah/)
+
+  await page.reload()
+  await ready(page)
+  await expect(page.getByTestId('minyanim-day')).toHaveText(/^Shabbos · Fri night to Havdalah/)
 })

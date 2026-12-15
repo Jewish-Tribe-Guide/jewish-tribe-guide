@@ -906,21 +906,32 @@ describe('GenericDirectory', () => {
   // The user's note 10 (Oct 10): Back from a shul opened from the Minyanim
   // view "seems to get stuck". A shul is a page of its own, and the view
   // came back on today, at its top, wherever the visitor had been. The day
-  // tapped is in the address now, so Back comes back to it.
-  it('puts the day tapped in the Minyanim view in the address, and today takes it out', async () => {
+  // tapped is in the address now, so Back comes back to it. Since board M4
+  // (Dec 14) the day is Filters' Day, the first thing in the sheet.
+  it('puts the day picked in Filters in the address, and unpicking takes it out', async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
     renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView {...handlers} onParamsChange={onParamsChange} />)
-    const tabs = within(await screen.findByRole('tablist', { name: 'Day' })).getAllByRole('tab')
+    await screen.findByTestId('minyanim-view')
+    await user.click(within(screen.getByTestId('minyanim-view')).getByRole('button', { name: /^Filters/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
+    const legends = [...sheet.querySelectorAll('legend')]
+    expect(legends[0]).toHaveTextContent('Day')
+    const chips = within(legends[0].closest('fieldset')!).getAllByRole('button')
+    expect(chips.map((c) => c.textContent)).toHaveLength(7)
+    expect(chips[0]).toHaveTextContent('Today')
+    expect(chips.map((c) => c.textContent)).toContain('Shabbos')
 
-    await user.click(tabs[2])
+    await user.click(chips[2])
     const [[changes, how]] = onParamsChange.mock.calls.filter(([c]) => 'day' in c)
     expect(changes).toEqual({ day: expect.stringMatching(/^(sun|mon|tue|wed|thu|fri|sat)$/) })
     expect(how).toEqual({ replace: true })
+    expect(screen.getByTestId('minyanim-day')).toBeInTheDocument()
 
     onParamsChange.mockClear()
-    await user.click(tabs[0])
+    await user.click(within(screen.getByRole('dialog', { name: 'Filters' })).getByRole('button', { name: chips[2].textContent! }))
     expect(onParamsChange).toHaveBeenCalledWith({ day: null }, { replace: true })
+    expect(screen.queryByTestId('minyanim-day')).not.toBeInTheDocument()
   })
 
   it('opens on the Minyanim view on arrival when openMinyanimView is set (?davening=1)', async () => {
@@ -941,17 +952,18 @@ describe('GenericDirectory', () => {
     expect(screen.queryByTestId('next-minyan')).not.toBeInTheDocument()
   })
 
-  // `?day=` from the home page's link: that day's tab, when it's one of
-  // the days shown; a piece that isn't a weekday drops out.
+  // `?day=` from the home page's link: that day, when it's one of the days
+  // shown; a piece that isn't a weekday drops out, and the list runs from now.
   it('arrives on the day the link names', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-05T09:00:00-04:00')) // a Monday
     try {
       renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="tue,holiday" {...handlers} />)
-      expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent(/^Tue/)
+      expect(await screen.findByTestId('minyanim-day')).toHaveTextContent(/^Tue/)
       cleanup()
       renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="nonsense" {...handlers} />)
-      expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent(/^Today/)
+      await screen.findByTestId('minyanim-view')
+      expect(screen.queryByTestId('minyanim-day')).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -2190,11 +2202,11 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(screen.getAllByTestId('minyan-switch')).toHaveLength(1)
       expect(within(screen.getByTestId('minyanim-view')).getByTestId('minyan-switch')).toBeInTheDocument()
       expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
-        // None sent this week's times: each says its usual one, and when
-        // it was last checked (a listing with no date, just that).
-        '6:20 PMMekor HabrachaMincha · 0.2 miUsual time',
-        '6:20 PMAleph ShulMincha · 8.2 miUsual time · last checked Aug 31',
-        '6:25 PMLower Merion SynagogueMincha · 5.1 miUsual time · last checked Aug 31',
+        // None sent this week's times. A usual time nobody checked says
+        // so; one a person checked says nothing (board M1 A, Dec 14).
+        '6:20 PMMekor Habracha0.2 miMinchaTimes not confirmed by anyone yet',
+        '6:20 PMAleph Shul8.2 miMincha',
+        '6:25 PMLower Merion Synagogue5.1 miMincha',
       ])
     })
 
@@ -2261,9 +2273,9 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         open()
         expect(await screen.findByTestId('minyanim-view')).toBeInTheDocument()
         expect(rows()).toEqual([
-          '6:20 PMMekor HabrachaMincha · Orthodox · 0.2 mi',
-          '6:30 PMSociety Hill SynagogueMincha · Conservative · 0.7 mi',
-          '8:30 PMLower Merion SynagogueMaariv · Orthodox · 5.1 mi',
+          '6:20 PMMekor Habracha0.2 miMincha · Orthodox',
+          '6:30 PMSociety Hill Synagogue0.7 miMincha · Conservative',
+          '8:30 PMLower Merion Synagogue5.1 miMaariv · Orthodox',
         ])
       })
 
@@ -2272,14 +2284,14 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
         open()
         await user.click(within(heading()).getByRole('button', { name: /^Filters/ }))
-        expect([...sheet().querySelectorAll('legend')].map((l) => l.textContent)).toEqual(['Tefillah', 'Denomination', 'How far'])
+        expect([...sheet().querySelectorAll('legend')].map((l) => l.textContent)).toEqual(['Day', 'Tefillah', 'Denomination', 'How far'])
 
         await user.click(within(sheet()).getByRole('button', { name: 'Mincha' }))
         expect(within(sheet()).getByRole('button', { name: 'Show 2 minyanim' })).toBeInTheDocument()
         await user.click(within(sheet()).getByRole('button', { name: 'Orthodox' }))
         expect(within(sheet()).getByRole('button', { name: 'Show 1 minyan' })).toBeInTheDocument()
         await user.click(within(sheet()).getByRole('button', { name: 'Show 1 minyan' }))
-        expect(rows()).toEqual(['6:20 PMMekor HabrachaMincha · Orthodox · 0.2 mi'])
+        expect(rows()).toEqual(['6:20 PMMekor Habracha0.2 miMincha · Orthodox'])
         expect(within(heading()).getByRole('button', { name: /^Filters/ })).toHaveTextContent('2')
 
         // How far, one at a time; Clear all takes everything off.
@@ -2339,14 +2351,16 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
         open()
         await user.type(screen.getByRole('searchbox'), 'socety hill ')
-        expect(rows()).toEqual(['6:30 PMSociety Hill SynagogueMincha · Conservative · 0.7 mi'])
+        expect(rows()).toEqual(['6:30 PMSociety Hill Synagogue0.7 miMincha · Conservative'])
       })
 
-      it('another day’s count doesn’t name the day: its tab says it', async () => {
+      it('another day’s count doesn’t name the day: its heading says it', async () => {
         fivePm()
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
         open()
-        await user.click(screen.getAllByRole('tab')[1])
+        await user.click(within(heading()).getByRole('button', { name: /^Filters/ }))
+        await user.click(within(sheet()).getByRole('button', { name: 'Tue' }))
+        expect(screen.getByTestId('minyanim-day')).toHaveTextContent(/^Tue/)
         expect(heading()).not.toHaveTextContent(/\bon\b/)
       })
     })

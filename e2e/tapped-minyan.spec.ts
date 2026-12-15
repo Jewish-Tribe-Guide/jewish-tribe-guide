@@ -12,10 +12,9 @@ test('a minyan tapped in Minyanim by time opens its place on that minyan', async
 
   await page.goto(`/${community}/${shuls!.id}?davening=1`)
   await ready(page)
-  const rows = page.getByTestId('minyanim-rows')
-  // Late in the day there may be nothing left today: tomorrow, then.
-  if ((await rows.getByRole('link').count()) === 0) await page.getByRole('tab').nth(1).click()
-  const row = rows.getByRole('link').first()
+  // Late in the day there may be nothing left today: the list runs on
+  // into tomorrow (board M4, Dec 14).
+  const row = page.locator('[data-testid="minyanim-rows"] a, [data-testid="minyanim-tomorrow-rows"] a').first()
   await expect(row).toBeVisible()
   const time = (await row.locator('span').first().innerText()).trim()
   await row.click()

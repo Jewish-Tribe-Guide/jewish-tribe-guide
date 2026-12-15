@@ -394,12 +394,13 @@ function WalkMinyanim({
                       key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`}
                       slot={s}
                       far={walkText(s.shulId)}
-                      kind={shul ? listingKind(shul, target) : ''}
                       posting={(s.shulId && schedule.posting[s.shulId]?.[day.date]) || { kind: 'regular' }}
                       checkedAt={shul ? usualCheckedAt(shul, schedule.shuls.find((x) => x.id === shul.id)?.minyanim.find((m) => m.id === s.minyanId)) : undefined}
                       // Opens the shul on this minyan (TappedMinyan).
                       href={shul ? `${routes.listing(community, target.id, listingSlug(shul))}${s.minyanId ? `?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : ''}` : null}
                       onHover={onMap ? onMap.highlight.set : undefined}
+                      kind={shul ? listingKind(shul, target) : ''}
+                      minutesAway={today.length > 0 ? s.minutes - schedule.nowMinutes : null}
                     />
                   )
                 })}
