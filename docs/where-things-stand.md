@@ -552,7 +552,8 @@ old number can still be looked up. When an item is done, move it to
   category, Zmanim, All places, Validated today, New events, Feedback,
   About, Privacy: `backOr` in `backOnSite.ts`), after the user found
   Validated today's ‹ "didn't go back". A tab's own page (Activity,
-  reached from "updates") has no ‹, as before; asked Dec 14.
+  reached from "updates") has no ‹, as before (the user, Dec 14:
+  "keep as is"; the tab bar is how you leave a tab).
   `e2e/listing-back.spec.ts`.
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
