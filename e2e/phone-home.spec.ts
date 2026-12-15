@@ -312,12 +312,16 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     }).toPass({ timeout: 5_000 })
   })
 
-  test('Try asking shows once the box is tapped, and a chip keeps it open', async ({ page }) => {
+  // The user, Dec 14: "drop on phone". Tapping the box opens the search
+  // screen; Try asking used to flash under the box on the way there.
+  test('tapping the box goes straight to the search screen, no Try asking', async ({ page }) => {
     await openHome(page, 'tuesday')
-    const chips = page.getByTestId('search-prompts').filter({ visible: true }).getByRole('button')
-    await expect(chips).toHaveCount(0)
+    // The computer's row is in the page too, hidden on a phone.
+    const prompts = page.getByTestId('search-prompts').filter({ visible: true })
+    await expect(prompts).toHaveCount(0)
     await page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true }).first().click()
-    await expect(chips.first()).toBeVisible()
+    await expect(page.getByTestId('search-screen')).toBeVisible()
+    await expect(prompts).toHaveCount(0)
   })
 
   test('Friday afternoon: the candles card with the eruvim on it, and nothing “open now”', async ({ page, request }) => {

@@ -14,6 +14,7 @@ import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import dynamic from 'next/dynamic'
 import { EventLinksProvider } from '@/lib/eventLinksContext'
 import { NO_EVENT_LINKS, type EventLinks } from '@/lib/eventLinks'
+import { backOr } from '@/lib/backOnSite'
 
 // A form's page shares this route with every category, so its wizard is
 // loaded only on a form's own page (it still renders on the server there).
@@ -103,7 +104,9 @@ export default function SlugScreen({
     // needs the <ViewTransition>'s own enter+exit props, already stripped),
     // but it did produce a visible inconsistency: forward correctly fading
     // like everything else, back still sliding. See isIOSWebKit's own doc.
-    onUp: () => goHome({ transitionTypes: isMobile && !isIOSWebKit() ? ['nav-back'] : undefined }),
+    // Back when the screen behind is ours (search, Browse, home), up to
+    // home when it isn't (backOnSite.ts, Dec 14).
+    onUp: backOr(() => goHome({ transitionTypes: isMobile && !isIOSWebKit() ? ['nav-back'] : undefined })),
   }
 
   return (

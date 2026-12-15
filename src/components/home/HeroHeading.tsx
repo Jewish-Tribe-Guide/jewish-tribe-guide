@@ -160,26 +160,17 @@ export default function HeroHeading({
   // On a phone, right under the box, in the page's flow.
   const phonePanel = dropdownOpen && !onPhoneOpen ? <div className="mt-2 text-left">{searchPanel}</div> : null
   const reopen = () => setDismissed(false)
-  // Board Q1 (Nov 14): on a phone, Try asking shows only while the box is
-  // being used, so at rest Right now sits straight under the search. The
-  // placeholder already gives two examples. Focus moving anywhere inside
-  // the box's own area (a chip, the results) keeps them; a tap on a chip
-  // doesn't take focus from the box at all (SearchPrompts).
-  const [phoneAsking, setPhoneAsking] = useState(false)
-  const phonePrompts = phoneAsking ? prompts : []
-  const phoneFocus = {
-    onFocus: () => setPhoneAsking(true),
-    onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
-      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPhoneAsking(false)
-    },
-  }
+  // A phone has no Try asking (the user, Dec 14: "drop on phone"). Tapping
+  // the box opens the search screen, which has Right now and Saved, and
+  // the placeholder gives two examples; the row only flashed under the box
+  // on the way there.
 
   return (
     <>
       {/* Mobile: the guide's name, large, and who started it (HomeTitle,
           Dec 13; a greeting before, and the trust band before that), then
           the search
-          and what to try. No headline and no mission (the user, Oct 17):
+          No headline and no mission (the user, Oct 17):
           the header already names the guide, and a returning visitor came
           to find something, not to be told what this is. The big line stays
           as the page's heading for screen readers and search engines (the
@@ -188,10 +179,9 @@ export default function HeroHeading({
         <h1 className="sr-only">{headline || settings.heroTitle}</h1>
         {greeting}
         {ui.search.landing && (
-          <div ref={phoneShellRef} className={greeting ? 'mt-3' : undefined} {...phoneFocus}>
+          <div ref={phoneShellRef} className={greeting ? 'mt-3' : undefined}>
             <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={onPhoneOpen ?? reopen} look="box" />
             {phonePanel}
-            <SearchPrompts prompts={phonePrompts} onPick={pickPrompt} className="mt-2.5" oneLine />
           </div>
         )}
       </section>

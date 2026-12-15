@@ -2,6 +2,7 @@
 
 import { useSetScreenHeader } from '@/lib/headerVisibility'
 import { useSiteNavigation } from '@/lib/useSiteNavigation'
+import { backOr } from '@/lib/backOnSite'
 
 /** Puts "‹ {title}" in the phone header for a server-rendered page — About and
  *  Privacy — the same drill-down header a category screen gets. Those pages
@@ -12,6 +13,6 @@ import { useSiteNavigation } from '@/lib/useSiteNavigation'
  *  title in at mobile widths. */
 export default function PageScreenHeader({ title }: { title: string }) {
   const { goHome } = useSiteNavigation()
-  useSetScreenHeader(true, title, goHome)
+  useSetScreenHeader(true, title, backOr(goHome))
   return null
 }

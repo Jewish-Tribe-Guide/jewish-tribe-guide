@@ -480,6 +480,14 @@ old number can still be looked up. When an item is done, move it to
 
 ### You decide
 
+119. **How minyan times look: the screen and the rows** (the user,
+    Dec 14: "what we want minyan screen and rows to look like"). To
+    fix at some point; nothing drawn yet. Start by asking what bothers
+    them, then a board.
+120. **The map's listing sheet** (the user, Dec 14: "don't love how it
+    is"). To fix at some point; nothing drawn yet. Start by asking what
+    they don't love, then a board beside today's sheet.
+
 - **Map: one sheet at a time (BUILT Dec 14; the user: "then we can do
   Map listing sheet opening over the open sheet").** Before Dec 13 a
   place opened inside the map's list sheet, in place of the list; since
@@ -539,13 +547,17 @@ old number can still be looked up. When an item is done, move it to
   API's canGoBack, else history and the referrer). The words beside ‹
   stay the category's name, read as the screen's title, as WhatsApp's
   chat name is. The search screen's ‹ still closes search, as
-  WhatsApp's and Google Maps' do. A category's ‹ still goes to home;
-  the computer's "‹ All N places" is unchanged.
+  WhatsApp's and Google Maps' do. The computer's "‹ All N places" is
+  unchanged. Since later on Dec 14 every page's ‹ does the same (a
+  category, Zmanim, All places, Validated today, New events, Feedback,
+  About, Privacy: `backOr` in `backOnSite.ts`), after the user found
+  Validated today's ‹ "didn't go back". A tab's own page (Activity,
+  reached from "updates") has no ‹, as before; asked Dec 14.
   `e2e/listing-back.spec.ts`.
 - **Home search remembers; a category's filters slide** (DRAWN Dec 14,
   boards H and F on `docs/boards/search-shortcuts-dec14.html`; waiting on
   the user). H: tapping the home box shows Cancel, recent searches (this
-  phone only) and Try asking. F: Filters · Map · Sort become one sliding
+  phone only) and Try asking (Try asking since dropped on the phone). F: Filters · Map · Sort become one sliding
   row of the category's filters, ticked ones first, Sort and Map at the
   end; it also shows what a search turned on, in place of R (the user
   didn't like R). The user doesn't like F either (Dec 14), nor Filters
@@ -2071,9 +2083,10 @@ old number can still be looked up. When an item is done, move it to
   source (Oct 23). No reading
   schedules beyond "every day" (Oct 18).
 - **Search box** on the phone home is the category pages' blue-edged box.
-- **Try asking keeps the minyan questions** (Oct 17). On a phone, up to six
-  in one row that swipes sideways, running to the screen's edge so the last
-  one shows cut off; a computer shows the three that fit.
+- **Try asking is the computer's only** (the user, Dec 14: "drop on
+  phone"). On a phone it drew under the box as it was tapped, a hitch
+  before the search screen opened; the box now goes straight to it. A
+  computer still shows the three that fit, minyan questions kept (Oct 17).
 - **What changed / "what's happening in Philly"** stays off the phone home
   until the activity log has real traffic.
 - **The Today home is gone** (the user, Nov 28: "I'm not sure we really

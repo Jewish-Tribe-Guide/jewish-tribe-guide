@@ -36,3 +36,13 @@ export function canGoBackOnSite(env: {
     return false
   }
 }
+
+/** A screen's ‹: back when the entry behind is ours, else `up` (Dec 14,
+ *  the user: Validated today's ‹ "didn't go back"). Every page-level ‹
+ *  uses it; a step inside a screen (an editor's, Add's) keeps its own. */
+export function backOr(up: () => void): () => void {
+  return () => {
+    if (canGoBackOnSite()) window.history.back()
+    else up()
+  }
+}

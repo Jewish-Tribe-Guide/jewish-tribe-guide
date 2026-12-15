@@ -146,9 +146,9 @@ test('Back to home, then a search to another page: that page has the search', as
 
   await page.goBack()
   await page.waitForURL((url) => url.pathname === `/${community}`)
-  // Straight from Back: a "Try asking" tapped (nothing typed first), or
-  // the item typed and Enter at once. A phone's search screen has no
-  // prompts (board S7): Right now instead.
+  // Straight from Back: a "Try asking" tapped (nothing typed first; the
+  // computer only, a phone has none since Dec 14), or the item typed and
+  // Enter at once.
   const box = await homeSearchBox(page)
   const prompt = page.getByTestId('search-prompts').filter({ visible: true }).getByRole('button').first()
   if (await prompt.count()) {

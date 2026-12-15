@@ -15,6 +15,7 @@ import { listingSlug } from '@/lib/listingSlug'
 import { routes } from '@/lib/routes'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { placeLine, placesByLetter, placesShown } from '@/lib/allPlaces'
+import { backOr } from '@/lib/backOnSite'
 
 const TITLE = 'All places'
 
@@ -25,7 +26,7 @@ const TITLE = 'All places'
 export default function AllPlacesScreen() {
   const { community } = useActiveCommunity()
   const router = useRouter()
-  useSetScreenHeader(true, TITLE, () => router.push(routes.home(community.slug)))
+  useSetScreenHeader(true, TITLE, backOr(() => router.push(routes.home(community.slug))))
   const listings = useAllListings()
   const categories = useCategories()
   const [typed, setTyped] = useState('')

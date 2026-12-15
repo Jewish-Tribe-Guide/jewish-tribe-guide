@@ -6,36 +6,29 @@ import { useLayoutEffect, useRef, useState } from 'react'
 // first try at search, made one that works. Each fills the box and shows its
 // answer, the same as typing it.
 //
-// Always one line, the most fitting question first.
-// - A phone: up to six, in a row that swipes sideways (the user, Oct 17:
-//   "more, on one line, swipe left to right"). It runs to the screen's edge,
-//   so the last one shows cut off: that's what says there are more. On
-//   Oct 15 a phone had been held to the two that fit, after a sideways row
-//   that ended inside the page's margin and read as complete.
-// - A computer: three, the next ones that fit beside the first, measured
-//   where it's shown (Oct 16: the third used to wrap under the other two).
+// The computer's home only (a phone dropped them Dec 14: its box opens the
+// search screen). One line, the most fitting question first, then the next
+// that fit beside it, three at most, measured where it's shown (Oct 16: the
+// third used to wrap under the other two).
 export default function SearchPrompts({
   prompts,
   onPick,
   className = '',
-  oneLine = false,
   onDark = false,
 }: {
   prompts: string[]
   onPick: (prompt: string) => void
   className?: string
-  /** A phone: up to six, swiped sideways. Otherwise up to three that fit. */
-  oneLine?: boolean
   /** Over the desktop hero's dimmed photo: see-through white chips. */
   onDark?: boolean
 }) {
   if (prompts.length === 0) return null
-  if (oneLine) return <SwipedPrompts prompts={prompts.slice(0, PHONE_MOST)} onPick={onPick} className={className} />
   return <FittedPrompts prompts={prompts} onPick={onPick} className={className} onDark={onDark} />
 }
 
-/** How many a phone's row holds. */
-export const PHONE_MOST = 6
+/** How many are offered: a shorter one further down can take the place
+ *  of one that doesn't fit. */
+export const PROMPTS_OFFERED = 6
 
 const chip =
   'cursor-pointer whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[0.84375rem] font-medium text-ink shadow-sm transition-colors hover:border-primary/50 hover:text-primary-dark'
@@ -48,27 +41,6 @@ function Label({ onDark = false }: { onDark?: boolean }) {
     <span data-prompt-label className={`text-[0.8125rem] font-medium ${onDark ? 'text-white/75' : 'text-slate-500'}`}>
       Try asking
     </span>
-  )
-}
-
-function SwipedPrompts({ prompts, onPick, className }: { prompts: string[]; onPick: (prompt: string) => void; className: string }) {
-  // -mx-4/px-4: out to the screen's edges, past the page's 16px gutter, and
-  // back in for the first chip, so it starts in line with the box.
-  return (
-    <div
-      className={`-mx-4 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 ${className}`}
-      data-testid="search-prompts"
-      data-swipe
-    >
-      <Label />
-      {prompts.map((p) => (
-        // A tap keeps the focus in the search box: the phone shows these only
-        // while the box has it (HeroHeading), and they'd go before the tap landed.
-        <button key={p} type="button" data-prompt onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(p)} className={chip}>
-          {p}
-        </button>
-      ))}
-    </div>
   )
 }
 

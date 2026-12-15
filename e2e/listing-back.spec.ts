@@ -53,3 +53,29 @@ test.describe('a listing’s ‹ on a phone', { tag: '@mobile' }, () => {
     await expect.poll(() => new URL(page.url()).pathname).toBe(`/${community}/${category.id}`)
   })
 })
+
+// Every page-level ‹ does the same, not only a listing's (the user, Dec 14:
+// Validated today's ‹ "didn't go back"). A category opened from Browse goes
+// back to Browse, where up would be home.
+test.describe('a page’s ‹ on a phone', { tag: '@mobile' }, () => {
+  test('goes back to the screen it was opened from', async ({ page, request }) => {
+    const community = await defaultCommunitySlug(request)
+    const { category } = await categoryWithListings(request, community)
+    await page.goto(`/${community}/browse`)
+    await ready(page)
+    await page.locator('main').getByRole('link', { name: new RegExp(`^${category.pluralLabel}`) }).first().click()
+    await page.waitForURL((url) => url.pathname === `/${community}/${category.id}`)
+    await page.locator('header').getByRole('button', { name: category.pluralLabel }).click()
+    await page.waitForURL((url) => url.pathname === `/${community}/browse`)
+  })
+
+  test('goes up when nothing of ours is behind it', async ({ page, request }) => {
+    const community = await defaultCommunitySlug(request)
+    const { category } = await categoryWithListings(request, community)
+    await page.goto('data:text/html,<p>elsewhere</p>')
+    await page.goto(`/${community}/${category.id}`)
+    await ready(page)
+    await page.locator('header').getByRole('button', { name: category.pluralLabel }).click()
+    await page.waitForURL((url) => url.pathname === `/${community}`)
+  })
+})

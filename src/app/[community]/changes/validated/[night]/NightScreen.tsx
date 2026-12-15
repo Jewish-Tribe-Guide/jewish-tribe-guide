@@ -9,6 +9,7 @@ import { useNow } from '@/lib/useNow'
 import { routes } from '@/lib/routes'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { nightTitle, nightWhen, type NamedNight } from '@/lib/validatedNights'
+import { backOr } from '@/lib/backOnSite'
 
 /** How many of a group's places show before "Show all". */
 const SHOWN = 4
@@ -22,7 +23,7 @@ export default function NightScreen({ night }: { night: NamedNight }) {
   const router = useRouter()
   // Before the visitor's clock is read, the date, never "last night".
   const title = nightTitle(night, now ?? 0, timezone)
-  useSetScreenHeader(true, title, () => router.push(routes.changes(community.slug)))
+  useSetScreenHeader(true, title, backOr(() => router.push(routes.changes(community.slug))))
 
   return (
     <main data-testid="night-page" className={`mx-auto w-full max-w-3xl flex-1 px-4 ${TAB_BAR_CLEARANCE} pt-5 sm:px-6 desktop:pb-12 desktop:pt-8 animate-[fadeIn_180ms_ease-out]`}>

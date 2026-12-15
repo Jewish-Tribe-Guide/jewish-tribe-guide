@@ -14,7 +14,7 @@ import { routes } from '@/lib/routes'
 import { learnFrom } from '@/lib/askReader'
 import { useLearnAfterPause } from '@/lib/useLearnAfterPause'
 import { answersWell, candidatePrompts, pickPrompts } from '@/lib/searchPrompts'
-import { PHONE_MOST } from '@/components/home/SearchPrompts'
+import { PROMPTS_OFFERED } from '@/components/home/SearchPrompts'
 import HeroHeading from '@/components/home/HeroHeading'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
@@ -243,9 +243,8 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
       ? pickPrompts(candidatePrompts(schedule && { day: schedule.todayKey, minutes: schedule.nowMinutes }), (p) => {
           const tried = ask(p)
           return answersWell(tried.answer, tried.result.hits.length) && linesFor(p, tried.result, tried.answer).length > 0
-          // Six for a phone's row, which swipes; a computer shows the three
-          // that fit (SearchPrompts).
-        }, PHONE_MOST)
+          // The computer shows the three of these that fit (SearchPrompts).
+        }, PROMPTS_OFFERED)
       : []
   const pickPrompt = (p: string) => {
     track('search_prompt_tapped', { prompt: p })

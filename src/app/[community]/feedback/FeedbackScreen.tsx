@@ -13,6 +13,7 @@ import { PAGE_COLUMN } from '@/lib/pageColumn'
 import { DEFAULT_MOBILE_TABS } from '@/lib/siteSettings'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { useContributions } from '@/lib/communityContext'
+import { backOr } from '@/lib/backOnSite'
 
 const EYEBROW = 'mx-0.5 text-[1.0625rem] font-bold tracking-tight text-ink'
 
@@ -43,7 +44,7 @@ export default function FeedbackScreen({ email = null }: { email?: string | null
   // (useSetTabHeader, the user, Nov 16).
   const tab = settings.feedbackEnabled ? (settings.mobileTabs ?? DEFAULT_MOBILE_TABS).find((t) => t.target === 'feedback') : undefined
   const drillDown = isMobile && !tab
-  useSetScreenHeader(drillDown, 'Feedback', goHome)
+  useSetScreenHeader(drillDown, 'Feedback', backOr(goHome))
   useSetTabHeader(tab?.label?.trim() || 'Feedback', isMobile && !!tab)
 
   const tellUs = useContributions().add

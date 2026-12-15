@@ -12,6 +12,7 @@ import { routes } from '@/lib/routes'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { changeTime, newEventDays, newEventsTitle, whatChanged } from '@/lib/whatChanged'
 import { whenFieldOf } from '@/lib/whenField'
+import { backOr } from '@/lib/backOnSite'
 
 /** One day's new events, newest first, each opening its listing: what the
  *  day's one row in What changed stands for. */
@@ -27,7 +28,7 @@ export default function NewEventsScreen({ day, failed }: { day: string; failed: 
   const found = rows ? newEventDays(whatChanged(rows, timezone), (id) => eventPages.some((c) => c.id === id), timezone).days.find((d) => d.day === day) : undefined
   // Before the visitor's clock is read, the date, never "today".
   const title = found ? newEventsTitle(found.at, now ?? 0, timezone) : 'New events'
-  useSetScreenHeader(true, title, () => router.push(routes.changes(community.slug)))
+  useSetScreenHeader(true, title, backOr(() => router.push(routes.changes(community.slug))))
 
   const message = failed
     ? 'The events couldn’t be loaded just now. Try again in a minute.'
