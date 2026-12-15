@@ -16,7 +16,7 @@ import { listingKind } from '@/lib/listingView'
 import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
 import { withMilesFromAddress, withMilesFromCenter } from '@/lib/listingTravel'
 import { shabbosMoment } from '@/lib/todayHome'
-import { minyanFace, rightNowChosen } from '@/lib/phoneHome'
+import { rightNowChosen } from '@/lib/phoneHome'
 import { countEvent } from '@/lib/countEvent'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { minyanimLeftRows, openNearest, ROWS_EACH, type ScreenListing, type ScreenMinyanim, type ScreenRows } from '@/lib/searchScreen'
@@ -33,11 +33,6 @@ import { useCategories } from '@/lib/useCategories'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { getCategoryColor } from '@/lib/categoryColor'
 import RightNow from './RightNow'
-import Link from 'next/link'
-import CategoryIcon from '@/components/CategoryIcon'
-import { minyanimLeft, nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
-import { TEFILLAH_LABELS } from '@/lib/davening'
-import { clockTime } from '@/lib/upcomingDavening'
 
 // ── Search, on a phone, takes the screen (boards S4–S7, Dec 14) ─────────────
 // As WhatsApp's: tapping home's search box opens a screen of its own, in the
@@ -163,14 +158,10 @@ function BeforeTyping(props: Props) {
     const parts = rightNowChosen(categories, listings, props.choice).flatMap((pick) => {
       const { category } = pick
       if (pick.answer === 'minyan') {
+        // Today's left only. Once they're over, nothing: a row that
+        // changes shape at night loses the simplicity, and home's Right
+        // now already says tomorrow's first (the user, Dec 15).
         const minyanim = minyanimLeftRows(schedule)
-        // Today's are over: one row, as home's card has it, opening
-        // Minyanim by time on tomorrow (board M5, C; the user, Dec 14:
-        // "I agree with the right now idea").
-        if (minyanim && !minyanim.slots.length)
-          return [
-            <MinyanTomorrowRow key={category.id} category={category} categories={categories} schedule={schedule} listings={listings} from={from} timezone={props.timezone} />,
-          ]
         return minyanim ? [<MinyanRows key={category.id} minyanim={minyanim} schedule={schedule} listings={listings} categories={categories} coords={props.coords} center={props.center} />] : []
       }
       if (pick.answer === 'eruv') {
@@ -293,33 +284,6 @@ function ListingRows({ rows, coords, center, listings, typed, onPick }: { rows: 
           </li>
         )
       })}
-    </ul>
-  )
-}
-
-/** Right now at night, once today's minyanim are over: one row for
- *  tomorrow's first tefillah, drawn as a place row is, with the first
- *  minyan's shul's picture (board M5, C; the user, Dec 14: "I agree with
- *  the right now idea"). It opens Minyanim by time on tomorrow, as home's
- *  card does. */
-function MinyanTomorrowRow({ category, categories, schedule, listings, from, timezone }: { category: CategoryConfig; categories: readonly CategoryConfig[]; schedule: MinyanSchedule; listings: readonly DirectoryResource[]; from: LatLng; timezone: string }) {
-  const community = useCommunitySlug()
-  const next = nextMinyan(schedule)
-  if (!next) return null
-  const left = minyanimLeft(schedule, next.isTomorrow)
-  const face = minyanFace(next.shulIds, listings, from)
-  const when = [left && `${left.count} tomorrow`, `first ${clockTime(next.minutes)}`].filter(Boolean).join(' · ')
-  return (
-    <ul className="-mx-4">
-      <li>
-        <Link href={nextMinyanHref(community, category.id, next, schedule, timezone)} prefetch={false} data-testid="search-screen-minyan-tomorrow" className="flex items-center gap-3 px-4 py-[9px] hover:bg-slate-50">
-          <CategoryIcon icon={category.icon} categoryId={category.id} iconImageUrl={face?.photo} shape="square" color={getCategoryColor(categories as Parameters<typeof getCategoryColor>[0], category.id)} className="h-13 w-13 shrink-0 text-xl" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[1.0625rem] font-semibold text-slate-900">{left ? TEFILLAH_LABELS[left.tefillah] : next.label}</span>
-            <span className="block text-[0.9375rem] text-slate-500">{when}</span>
-          </span>
-        </Link>
-      </li>
     </ul>
   )
 }

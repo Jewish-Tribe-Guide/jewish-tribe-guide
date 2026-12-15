@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { requestTellUs } from '@/lib/addHere'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -840,6 +840,11 @@ describe('Saw something? Tell us', () => {
     })
 
     it('opens on the page’s form, named for what it was searched for, with no Find the place', async () => {
+      // Its "already in the guide" counts events still to come, so the day
+      // is pinned before the party's (it went red on Dec 15, the day after).
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-05T12:00:00-05:00'))
+      onTestFinished(() => { vi.useRealTimers() })
       vi.mocked(track).mockClear()
       renderWithProviders(<TellUsSheet isOpen onClose={() => {}} add category={events} query="Chanukah party" />, { community: { slug: 'philly' }, content: { categories: [events] } })
       expect(screen.getByRole('dialog', { name: 'Add to Events' })).toBeInTheDocument()

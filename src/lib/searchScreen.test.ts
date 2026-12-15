@@ -178,10 +178,9 @@ describe('a minyan search at night', () => {
     }
   })
 
-  it('Right now, before typing, puts tomorrow’s under tomorrow, not as today’s', () => {
-    const rows = minyanimLeftRows(schedule)!
-    expect(rows.slots).toEqual([])
-    expect(rows.tomorrow?.day.date).toBe('2026-12-15')
-    expect(rows.tomorrow?.slots.map((s) => s.minutes)).toEqual([7 * 60, 13 * 60 + 45])
+  // Search's Right now doesn't turn to tomorrow (the user, Dec 15: "it
+  // loses our simplicity that a row changes shape at a certain time").
+  it('Right now, before typing: none once today’s are over, not tomorrow’s', () => {
+    expect(minyanimLeftRows(schedule)).toBeNull()
   })
 })

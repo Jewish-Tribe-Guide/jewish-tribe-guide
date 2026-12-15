@@ -68,13 +68,12 @@ export function openNearest(category: CategoryConfig, listings: readonly Directo
     .map((x) => x.item)
 }
 
-/** The minyanim left today, or tomorrow's when none are, as Right now's
- *  minyan line counts them. Tomorrow's say so, under its heading. */
+/** The minyanim left today, as Right now's minyan line counts them; null
+ *  once they're over (the user, Dec 15: search's Right now doesn't turn
+ *  to tomorrow at night; home's card says tomorrow's first). */
 export function minyanimLeftRows(schedule: MinyanSchedule, limit = ROWS_EACH): ScreenMinyanim | null {
-  const { today, tomorrow } = minyanimAhead(schedule)
-  if (today.length && schedule.week[0]) return { slots: today.slice(0, limit), day: schedule.week[0] }
-  if (!tomorrow.length || !schedule.week[0] || !schedule.week[1]) return null
-  return { slots: [], day: schedule.week[0], tomorrow: { slots: tomorrow.slice(0, limit), day: schedule.week[1] } }
+  const { today } = minyanimAhead(schedule)
+  return today.length && schedule.week[0] ? { slots: today.slice(0, limit), day: schedule.week[0] } : null
 }
 
 /** A minyan search's rows, as Minyanim by time lists them for the same

@@ -15,10 +15,10 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
-// Search's Right now, before anything is typed, on a weekday night once
-// today's minyanim are over: one row for tomorrow's first tefillah, as
-// home's card has it, not a "Tomorrow" heading over a list (board M5, C;
-// the user, Dec 14: "I agree with the right now idea").
+// Search's Right now, before anything is typed: today's minyanim left, as
+// rows; once they're over, none. Not tomorrow's, and no row that changes
+// shape at night (the user, Dec 15: "it loses our simplicity that a row
+// changes shape at a certain time"). Home's Right now says tomorrow's.
 const NY = 'America/New_York'
 const hours: CategoryField = { key: 'hours', label: 'Hours', type: 'hours', filterable: true }
 const shuls = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
@@ -89,21 +89,17 @@ describe('search’s Right now: minyanim', () => {
     vi.useRealTimers()
   })
 
-  it('at night, one row: tomorrow’s first tefillah, how many, the first time; it opens tomorrow', () => {
+  it('at night, once today’s are over: no minyanim, not tomorrow’s', () => {
     show('2026-10-13T22:30:00-04:00')
-    const rightNow = screen.getByTestId('search-screen-right-now')
-    const row = within(rightNow).getByTestId('search-screen-minyan-tomorrow')
-    expect(row).toHaveTextContent(/^Shacharis2 tomorrow · first 6:45 AM$/)
-    expect(row).toHaveAttribute('href', '/test-community/synagogue?davening=1&day=wed')
-    // No heading over tomorrow's minyanim, and none of them as rows.
-    expect(within(rightNow).queryByText(/^Tomorrow/)).not.toBeInTheDocument()
-    expect(within(rightNow).queryByText('Kesher Israel')).not.toBeInTheDocument()
+    const rightNow = screen.queryByTestId('search-screen-right-now')
+    if (!rightNow) return
+    expect(within(rightNow).queryByTestId('search-screen-minyanim')).not.toBeInTheDocument()
+    expect(rightNow).not.toHaveTextContent(/tomorrow|Shacharis|Kesher Israel|Mekor Habracha/i)
   })
 
   it('in the day, today’s minyanim left, as rows', () => {
     show('2026-10-13T12:00:00-04:00')
     const rightNow = screen.getByTestId('search-screen-right-now')
-    expect(within(rightNow).queryByTestId('search-screen-minyan-tomorrow')).not.toBeInTheDocument()
     expect(within(rightNow).getByText('Mekor Habracha')).toBeInTheDocument()
   })
 })

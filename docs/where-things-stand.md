@@ -510,10 +510,12 @@ old number can still be looked up. When an item is done, move it to
     on into tomorrow the same way: a minyan typed with no day ("mincha"
     at night) lists tomorrow's under "Tomorrow · date". A day typed
     ("mincha tonight") is that day alone, so still "No more Mincha
-    today.". Search's Right now at night (board M5, C; "I agree with
-    the right now idea"): one row, "Shacharis · 11 tomorrow · first
-    6:45 AM", opening Minyanim on tomorrow, in place of tomorrow's rows
-    looking like tonight's. Removed (the user, Dec 14: "both can be
+    today.". Search's Right now shows today's minyanim left and,
+    once they're over, none: no night row for tomorrow (built Dec 14
+    from board M5, C, then off Dec 15: "it loses our simplicity that a
+    row changes shape at a certain time"; home's Right now already
+    says tomorrow's first, and typing "shacharis" still finds them).
+    Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
     dashed "Add X · Not in the list?" row under a search's results;
     adding goes the way every category's does. Drawn, not decided
