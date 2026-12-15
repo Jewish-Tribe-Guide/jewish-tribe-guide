@@ -511,7 +511,11 @@ old number can still be looked up. When an item is done, move it to
   opens the screen (`MapSearchScreen`, `?sheet=search`, so Back closes
   it); a place's row shows it in the map's own sheet, Enter shows the
   matches as pins; `e2e/map-search-screen.spec.ts`. A computer's map
-  keeps its own dropdown). From the user's Google Maps screenshots. The
+  keeps its own dropdown. Dec 14, after the user compared it with
+  Google's dark screenshot: dark mode takes Google's colours, the box's
+  section and the list one near-black (#131313), the box a lighter grey
+  (#303030), a black strip between; Saved is smaller, 36px pictures and
+  15px names). From the user's Google Maps screenshots. The
   map's box opens the same full screen home's does; tapping a row there
   shows the place on the map with today's card, Enter shows every match
   as pins. On that screen, home and map alike: a sideways row of what

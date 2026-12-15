@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { categories, categoryWithDistances, defaultCommunity, needs, ready, type Category } from './helpers'
-import { DAYS } from './fixedDays'
+import { DAYS, onDay } from './fixedDays'
 
 // A phone's home search takes the whole screen (boards S4–S7, Dec 14), as
 // WhatsApp's does: its own address (?sheet=search), so Back closes it. In a
@@ -205,6 +205,13 @@ test('something saved: Saved sits under the box, newest first, each place its ow
   const row = (await saved.boundingBox())!
   expect(row.y).toBeGreaterThan(band.y)
   expect(row.y + row.height).toBeLessThanOrEqual(band.y + band.height)
+  // Smaller than Right now's rows, as Google's are (the user, Dec 14: "Are
+  // the saved places too big?"): a 36px picture, the name at 15px.
+  for (const i of [0, 1, 2]) {
+    const icon = (await items.nth(i).locator(':scope > *').first().boundingBox())!
+    expect(Math.round(icon.height)).toBe(36)
+  }
+  await expect(items.nth(0).locator('span span').first()).toHaveCSS('font-size', '15px')
 
   // A tap opens the place.
   await items.nth(0).click()
@@ -237,4 +244,30 @@ test('typed, the letters typed are grey in each row’s name (S8)', { tag: '@mob
   await expect(row.getByTestId('row-name')).toHaveText(place!.name)
   const [grey, ink] = await row.getByTestId('row-name').evaluate((el) => [getComputedStyle(el.querySelector('mark')!).color, getComputedStyle(el).color])
   expect(grey).not.toBe(ink)
+})
+
+test.describe('dark', () => {
+  test.use({ colorScheme: 'dark' })
+  // Google's dark search (the user's screenshot, Dec 14): the box's section
+  // and the list one near-black, a thin black strip between, and the box a
+  // clearly lighter grey. Before, the list was full black and the box barely
+  // stood out from its section.
+  test('the screen is Google’s near-black, the box lighter, a black strip between', { tag: '@mobile' }, async ({ page }) => {
+    // A Tuesday lunchtime, so Right now has open places to list.
+    await onDay(page, 'tuesday')
+    const { screen } = await openScreen(page)
+    await expect(screen.getByTestId('search-screen-right-now')).toBeVisible()
+    const bg = (sel: string) => screen.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(await bg('[data-testid="search-screen-band"]')).toBe('rgb(19, 19, 19)')
+    await expect(screen.getByTestId('search-screen-band')).toHaveCSS('border-bottom-color', 'rgb(0, 0, 0)')
+    const box = await screen.getByRole('textbox').evaluate((el) => getComputedStyle(el.closest('.rounded-full')!).backgroundColor)
+    expect(box).toBe('rgb(48, 48, 48)')
+    // A Right now row, as the list paints it.
+    const row = await screen.getByTestId('search-screen-right-now').getByTestId('search-screen-row').first().evaluate((el) => {
+      let at: Element | null = el.querySelector('*') ?? el
+      while (at && getComputedStyle(at).backgroundColor === 'rgba(0, 0, 0, 0)') at = at.parentElement
+      return at ? getComputedStyle(at).backgroundColor : null
+    })
+    expect(row).toBe('rgb(19, 19, 19)')
+  })
 })

@@ -97,8 +97,8 @@ export default function SearchScreen(props: Props) {
   // On the page's body: the home's <main> animates in, and a fixed screen
   // inside a transformed box is placed in that box, under the header.
   return createPortal(
-    <div ref={dialogRef} data-testid="search-screen" role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-50 flex flex-col bg-surface desktop:hidden">
-      <div data-testid="search-screen-band" className="flex shrink-0 flex-wrap items-center gap-x-2 border-b-8 border-slate-100 bg-white pb-2.5 pl-2 pr-4 pt-[max(0.625rem,env(safe-area-inset-top))] dark:border-black">
+    <div ref={dialogRef} data-testid="search-screen" role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-50 flex flex-col bg-surface desktop:hidden dark:[--color-surface:#131313]">
+      <div data-testid="search-screen-band" className="flex shrink-0 flex-wrap items-center gap-x-2 border-b-8 border-slate-100 bg-white pb-2.5 pl-2 pr-4 pt-[max(0.625rem,env(safe-area-inset-top))] dark:border-black dark:bg-[#131313]">
         <button type="button" onClick={props.onClose} aria-label="Back" data-testid="search-screen-back" className="flex h-11 w-9 shrink-0 cursor-pointer items-center justify-center text-ink">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
             <path d="M15 5l-7 7 7 7" />
@@ -202,10 +202,10 @@ function Saved() {
         name: p.item.name,
         sub: p.item.address?.split(',')[0].trim() || p.category.label,
         icon: photo ? (
-          <PlaceIcon place={p} color={getCategoryColor(categories ?? [], p.category.id)} className="h-11 w-11 text-base" />
+          <PlaceIcon place={p} color={getCategoryColor(categories ?? [], p.category.id)} className="h-9 w-9 text-sm" />
         ) : (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-ink">
-            <CategoryGlyph categoryId={p.category.id} icon={p.category.icon} className="h-[22px] w-[22px]" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-200 text-ink">
+            <CategoryGlyph categoryId={p.category.id} icon={p.category.icon} className="h-[18px] w-[18px]" />
           </span>
         ),
       }
@@ -218,8 +218,8 @@ function Saved() {
         name: `“${s.words}”`,
         sub: s.kind === 'category' ? (category?.pluralLabel ?? '') : s.kind === 'minyanim' ? 'Minyanim' : 'Times',
         icon: (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-200 text-ink">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-[22px] w-[22px]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-ink">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-[18px] w-[18px]">
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
             </svg>
           </span>
@@ -228,14 +228,14 @@ function Saved() {
     }),
   ]
   return (
-    <ul data-testid="search-screen-saved" aria-label="Saved" className="-mr-4 mt-3.5 flex basis-full gap-7 overflow-x-auto pb-1 pl-2 pr-4 [scrollbar-width:none]">
+    <ul data-testid="search-screen-saved" aria-label="Saved" className="-mr-4 mt-3 flex basis-full gap-6 overflow-x-auto pb-1 pl-2 pr-4 [scrollbar-width:none]">
       {items.map((it) => (
         <li key={it.key} className="shrink-0">
-          <button type="button" data-testid="search-screen-saved-item" onClick={() => router.push(it.href)} className="flex cursor-pointer items-center gap-3 text-left">
+          <button type="button" data-testid="search-screen-saved-item" onClick={() => router.push(it.href)} className="flex cursor-pointer items-center gap-2.5 text-left">
             {it.icon}
             <span className="block whitespace-nowrap">
-              <span className="block text-[1.0625rem] leading-snug text-ink">{it.name}</span>
-              <span className="block text-[0.9375rem] leading-snug text-muted">{it.sub}</span>
+              <span className="block text-[0.9375rem] leading-snug text-ink">{it.name}</span>
+              <span className="block text-[0.8125rem] leading-snug text-muted">{it.sub}</span>
             </span>
           </button>
         </li>
