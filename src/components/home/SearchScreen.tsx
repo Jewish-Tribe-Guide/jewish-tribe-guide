@@ -99,6 +99,7 @@ export default function SearchScreen(props: Props) {
   const dialogRef = useDialogFocus()
   const boxRef = useRef<HTMLDivElement>(null)
   useGlideFrom(props.from ?? null, boxRef)
+  const lettingGo = useLetGoOnDrag()
   // On the page's body: the home's <main> animates in, and a fixed screen
   // inside a transformed box is placed in that box, under the header.
   return createPortal(
@@ -115,7 +116,7 @@ export default function SearchScreen(props: Props) {
         {!typed && <Saved />}
       </div>
       {props.announcer}
-      <div data-testid="search-screen-body" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10">
+      <div data-testid="search-screen-body" {...lettingGo} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10">
         {!typed ? (
           <BeforeTyping {...props} />
         ) : rows === null ? null : props.nothing ? (
@@ -131,6 +132,33 @@ export default function SearchScreen(props: Props) {
     </div>,
     document.body,
   )
+}
+
+/** How far a finger moves on the rows before it's a drag, not a tap. */
+export const DRAG_PX = 10
+
+/** As an iPhone app's search does: a finger dragging the rows lets go of
+ *  the box, so the keyboard goes down and more rows show (the user, Dec
+ *  15). The words, the rows and the screen stay; a tap on the box types
+ *  again. A tap on a row isn't a drag, so it still opens the row. */
+function useLetGoOnDrag() {
+  const startY = useRef<number | null>(null)
+  return {
+    onTouchStart: (e: React.TouchEvent) => {
+      startY.current = e.touches[0]?.clientY ?? null
+    },
+    onTouchMove: (e: React.TouchEvent) => {
+      const y = e.touches[0]?.clientY
+      if (startY.current === null || y === undefined || Math.abs(y - startY.current) < DRAG_PX) return
+      startY.current = null
+      const active = document.activeElement
+      const screen = active instanceof HTMLInputElement ? active.closest<HTMLElement>('[data-testid="search-screen"]') : null
+      // To the screen, not the page under it: a screen reader stays in it.
+      if (!screen) return
+      if (!screen.hasAttribute('tabindex')) screen.setAttribute('tabindex', '-1')
+      screen.focus({ preventScroll: true })
+    },
+  }
 }
 
 export const GLIDE_MS = 300

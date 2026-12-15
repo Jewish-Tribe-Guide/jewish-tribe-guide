@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
@@ -101,5 +101,37 @@ describe('search’s Right now: minyanim', () => {
     show('2026-10-13T12:00:00-04:00')
     const rightNow = screen.getByTestId('search-screen-right-now')
     expect(within(rightNow).getByText('Mekor Habracha')).toBeInTheDocument()
+  })
+})
+
+// As an iPhone app's search: dragging the rows lets go of the box, so the
+// keyboard goes down (the user, Dec 15). A tap, or a wobble under a tap,
+// doesn't. The map's search is this same screen.
+describe('dragging the rows', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }))
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  function drag(dy: number) {
+    show('2026-10-13T12:00:00-04:00')
+    const box = within(screen.getByTestId('search-screen-box')).getByRole('textbox')
+    box.focus()
+    expect(box).toHaveFocus()
+    const body = screen.getByTestId('search-screen-body')
+    fireEvent.touchStart(body, { touches: [{ clientX: 100, clientY: 400 }] })
+    fireEvent.touchMove(body, { touches: [{ clientX: 100, clientY: 400 + dy }] })
+    return box
+  }
+
+  it('a drag lets go of the box; its words stay', () => {
+    expect(drag(-40)).not.toHaveFocus()
+    expect(screen.getByTestId('search-screen')).toHaveFocus()
+    expect(screen.getByTestId('search-screen')).toBeInTheDocument()
+  })
+
+  it('a tap’s small wobble doesn’t', () => {
+    expect(drag(-4)).toHaveFocus()
   })
 })
