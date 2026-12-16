@@ -120,6 +120,18 @@ not.
   height: name, status and buttons in the first third of the screen.
   Whether the site should open on the map waits for home.
 
+## Open questions
+
+- **Is it a guide with a map, or a map app?** Some visitors love the map
+  and one suggested opening the site on it. Map-first apps hold things
+  that aren't places as rows in the map's sheet (Apple Maps' home) or in
+  tabs of their own, so it's possible. It turns on what those people
+  love about it: seeing what's around (the Map tab may already do that)
+  or finding things by place (then the map is the start). Not known yet
+  (Dec 15); worth asking the next person who says it. Costs to weigh:
+  the map is the heaviest thing the site loads, and it's in the way for
+  candle lighting or a phone number. Decide with home.
+
 ## Draft, not decided
 
 - A short task (filters, share, a quick fix) is a **sheet**; a long one
