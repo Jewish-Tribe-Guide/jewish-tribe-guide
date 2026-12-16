@@ -30,6 +30,13 @@ work is in `docs/where-things-stand.md`.
   `docs/checks.md` don't override that: the user, Dec 16, "stop
   following old rules". Where one conflicts with a model, name it and
   let the user decide.
+- **The model pass draws fresh; it doesn't grade today's screens**
+  (Dec 16). Draw each job's screen from its model app, beside real
+  screenshots of that app, and only then compare with today's. Grading
+  today's screens as "close" because the feature exists somewhere
+  turned the redesign into a punch list of small fixes. The user: "seemed
+  like a crazy departure from what we were doing". If the work is
+  shrinking into gap fixes, say so before building them.
 - **Say what "nothing left" covers.** "Nothing on the tracker" is not
   "nothing to do": the tracker holds only what someone has found. Say
   which, and when the code was last looked over (the monthly health
