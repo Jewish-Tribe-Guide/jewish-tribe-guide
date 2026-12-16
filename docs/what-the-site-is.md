@@ -203,6 +203,14 @@ match, kept true by the watches.
   that restaurant's row. No separate feed of notices to read through
   (Shtetly has one on home). Home's coming-up spot holds only what
   applies to everyone: candles, a fast, Yom Tov.
+- **What's changed is a "New" label, not a feed** (the user, Dec 16;
+  job 15). New places get a small "New" label wherever they show, like
+  Google Maps; local guides' "hot and new" lists (Eater's Heatmap,
+  Yelp's Hot and New) show people want new places. No public list of
+  every update: no big app shows people a feed of changed phone numbers
+  or hours, they show the current fact with its date. Changes to saved
+  places are decided with saved (job 20). A list of every change can
+  stay for admins.
 
 ## Open questions
 
