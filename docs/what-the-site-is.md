@@ -143,6 +143,12 @@ apps do it too. Don't rush to keep up with it.
   narrow the list (tap "Open now" and the rest go). Which chips a
   category gets is for later: it depends on what its places have
   (hours, hechsher, meat or dairy) and partly on each community's admin.
+- **You set where distances count from** (the user, Dec 15; jobs 1 and
+  5). Like Google Maps' "search nearby" or DoorDash's "Deliver to ▾":
+  you pick where you're measuring from (Penn, your hotel, where you are
+  now), and every distance on the site counts from there until you
+  change it. It matters most for a hospital visitor, who asks about the
+  hospital, not about where they're standing.
 
 ## Open questions
 
