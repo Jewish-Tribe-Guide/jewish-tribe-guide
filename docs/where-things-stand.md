@@ -132,9 +132,12 @@ the best answers there. Not decided.
 ### Board P (Dec 16): category pages on a computer without the photo, drawn
 
 `docs/boards/category-no-photo-dec16.html`. P2 drops the photo and keeps
-the order; P3 puts the search beside the title; P4 (recommended,
-after the user saw "Food" twice in P3) puts the search in the top bar
-with no heading. Both drop
+the order; P3 puts the search beside the title; P4 puts the search in
+the top bar with no heading; P5 (recommended) puts it where the home
+has it, with a white "in Food" chip and "Search Food". P6: a search for
+another category in Food ("mikvah") today shows all 72 Food places;
+drawn to say nothing matched and offer Mikvah and "search
+everywhere", phone and computer. Both drop
 "Distances from central Philadelphia · Use my location" (the user: not
 needed). Drawn only, waiting on the user.
 
