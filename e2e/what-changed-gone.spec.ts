@@ -11,3 +11,10 @@ test('What changed and its nights are not found, even with a tab saved to it', a
   expect((await request.get(`/${community}/changes`)).status()).toBe(404)
   expect((await request.get(`/${community}/changes/validated/none`)).status()).toBe(404)
 })
+
+// All places, every place A to Z, went with the home's numbers that
+// opened it (the user, Dec 16).
+test('All places is not found', async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  expect((await request.get(`/${community}/all`)).status()).toBe(404)
+})

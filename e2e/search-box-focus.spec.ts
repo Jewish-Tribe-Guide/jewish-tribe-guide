@@ -23,14 +23,6 @@ async function staysTheSame(page: Page, box: Locator, input: Locator) {
   expect(await look(box)).toEqual(before)
 }
 
-test('All places: the search box stays grey while typing', async ({ page, request }) => {
-  const community = await defaultCommunitySlug(request)
-  await page.goto(`/${community}/all`)
-  await ready(page)
-  const input = page.getByRole('searchbox', { name: 'Find a place by name' }).or(page.getByLabel('Find a place by name'))
-  await staysTheSame(page, page.locator('label').filter({ has: input }), input)
-})
-
 test('a category page: the search box stays grey while typing', async ({ page, request }) => {
   const community = await defaultCommunitySlug(request)
   const [category] = await categories(request, community)

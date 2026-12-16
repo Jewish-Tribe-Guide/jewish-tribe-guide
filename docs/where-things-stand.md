@@ -47,7 +47,7 @@ dishes on rows". Same branch.
 
 The home's numbers ("159 places", checked today) are gone (the user,
 Dec 16): they answered nothing a visitor came for, and trust shows on
-each place. All places (`/all`) stays, but nothing links to it now.
+each place. All places (`/all`), which the count opened, went with it.
 
 ## Where this is going (the user, Nov 23)
 

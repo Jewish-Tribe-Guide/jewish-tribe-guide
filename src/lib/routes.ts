@@ -56,7 +56,8 @@ export const fixedViewSlug = (kind: CategoryKind): string | null => Object.keys(
 /** Slugs a category or form may never take, because a route already owns them.
  *  Enforced when an admin creates or renames one — see assertUsableSlug. */
 export const RESERVED_SLUGS = new Set([
-  // Screens under /[community]. `all`: All places (allPlaces.ts).
+  // Screens under /[community]. `all` was All places (gone Dec 16), kept
+  // so no category takes an address someone may have saved.
   'all',
   'map',
   'feedback',
@@ -181,8 +182,6 @@ export const routes = {
   feedback: (community: string) => `/${community}/feedback`,
   /** You: the visitor's saved places and searches (see YouScreen). */
   you: (community: string) => `/${community}/you`,
-  /** Every place, A to Z: what the home's "places" number opens (allPlaces.ts). */
-  allPlaces: (community: string) => `/${community}/all`,
   /** Every category in the admin's groups: the Browse tab (see BrowseList). */
   browse: (community: string) => `/${community}/browse`,
   /** Places added, edited or taken out, by day (see whatChanged.ts). */
