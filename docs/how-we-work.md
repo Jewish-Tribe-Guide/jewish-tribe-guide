@@ -37,6 +37,14 @@ work is in `docs/where-things-stand.md`.
   turned the redesign into a punch list of small fixes. The user: "seemed
   like a crazy departure from what we were doing". If the work is
   shrinking into gap fixes, say so before building them.
+- **The goal is the best website, not looking like the model** (Dec 16).
+  Take from a model app what it does and why (a countdown, choosing
+  where distances count from), not its look. The first fresh minyan
+  board copied Transit's colour blocks, which mean something to riders
+  who know their line's colour and nothing here; today's board already
+  matched a station board. For each thing taken from a model, say why it
+  makes this site better. If a drawing is very different from today's
+  screen, check that each difference is an improvement and not just new.
 - **Say what "nothing left" covers.** "Nothing on the tracker" is not
   "nothing to do": the tracker holds only what someone has found. Say
   which, and when the code was last looked over (the monthly health
