@@ -1557,12 +1557,15 @@ describe('GenericDirectory — groups', () => {
       expect(localStorage.getItem('jpc:open-groups:test-community:synagogue')).toBe('[]')
     })
 
-    it('opens the group of a listing arriving open from a link', () => {
+    it('opens the group of a listing arriving open from a link', async () => {
+      const user = userEvent.setup()
       renderWithProviders(
         <ForcedViewport isMobile>
           <GenericDirectory category={shuls} items={shulItems} {...handlers} reopenItemId="c" />
         </ForcedViewport>,
       )
+      // On a phone it is a page (job 18); its group is open behind it.
+      await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
       expect(line(/^Reform · 1/)).toHaveAttribute('aria-expanded', 'true')
       expect(line(/^Orthodox · 2/)).toHaveAttribute('aria-expanded', 'false')
     })
@@ -1888,7 +1891,8 @@ describe('GenericDirectory — what a search matched', () => {
         />
       </ForcedViewport>,
     )
-    await user.click(screen.getByRole('button', { name: "Collapse Trader Joe's" }))
+    // On a phone the listing is a page (job 18); its ‹ closes it.
+    await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
     expect(screen.queryByText(/found on Trader Joe's/)).not.toBeInTheDocument()
     expect(onParamsChange).toHaveBeenCalledWith({ item: null, match: null }, { replace: true })
   })
@@ -2519,7 +2523,9 @@ describe('GenericDirectory — a listing opened on desktop', () => {
     expect(screen.getByText('column found: Cheddar Cheese')).toBeInTheDocument()
   })
 
-  it('isn’t there on a phone: the listing opens in its sheet over the list', async () => {
+  // On a phone the list gives the screen to the listing: a page of its own
+  // (the user, Dec 15; job 18), not a column beside the list or a sheet.
+  it('on a phone is the page instead, the list out of sight under it', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <ForcedViewport isMobile>
@@ -2527,17 +2533,18 @@ describe('GenericDirectory — a listing opened on desktop', () => {
       </ForcedViewport>,
     )
     await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
-    expect(screen.getByText('Alpha Grill')).toBeVisible()
+    expect(screen.getByText(/Column: Beta Cafe, 2 of 3, the page/)).toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).not.toBeVisible()
   })
 })
 
-// A phone's sheet closed (the dimmed list tapped) with its editor open
-// (Nov 19): it stepped back one entry, onto the listing's own, so the sheet
-// was shut on an address that named it, the next Back seemed to do nothing,
-// and a reload opened it again. The editor's levels are entries
-// (useEditorInAddress), so closing the sheet steps back over them too.
-describe('GenericDirectory — a phone’s listing sheet closed with its editor open', () => {
+// A phone's listing page closed with ‹ (job 18). Opened from the list it
+// is a step, and ‹ takes that step back, so Forward can open it again.
+// Opened from an address that names its editor (a link copied mid-edit),
+// there is no step: it closes in place, and the editor goes from the
+// address with it, or the next listing opened under that name came up as
+// its editor (Nov 19, when it was a sheet).
+describe('GenericDirectory — a phone’s listing page closed with ‹', () => {
   const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
   const rows = [
     makeListing({ id: 'a', name: 'Alpha Grill', category: 'restaurant' }),
@@ -2548,30 +2555,9 @@ describe('GenericDirectory — a phone’s listing sheet closed with its editor 
     window.history.replaceState(null, '', '/')
   })
 
-  it('steps back over the editor’s entries as well as the listing’s, to the list', async () => {
+  it('opened from the list, it takes the listing’s one step back', async () => {
     const user = userEvent.setup()
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
-    const onParamsChange = vi.fn()
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericDirectory category={food} items={rows} {...handlers} onParamsChange={onParamsChange} />
-      </ForcedViewport>,
-    )
-    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-    // Opened as a step; Edit listing and Request removal over it.
-    window.history.replaceState({ step: 'listing' }, '', '/test-community/restaurant?item=b&editing=b%7Elisting%2Fremoval')
-    onParamsChange.mockClear()
-    await user.click(screen.getByRole('button', { name: 'Collapse Beta Cafe' }))
-    expect(go).toHaveBeenCalledWith(-3)
-    expect(back).not.toHaveBeenCalled()
-    expect(onParamsChange).not.toHaveBeenCalled()
-  })
-
-  it('with no editor open, it takes the listing’s one step, as before', async () => {
-    const user = userEvent.setup()
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
     renderWithProviders(
       <ForcedViewport isMobile>
         <GenericDirectory category={food} items={rows} {...handlers} />
@@ -2579,15 +2565,10 @@ describe('GenericDirectory — a phone’s listing sheet closed with its editor 
     )
     await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
     window.history.replaceState({ step: 'listing' }, '', '/test-community/restaurant?item=b')
-    await user.click(screen.getByRole('button', { name: 'Collapse Beta Cafe' }))
+    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
     expect(back).toHaveBeenCalledTimes(1)
-    expect(go).not.toHaveBeenCalled()
   })
 
-  // Opened from an address naming its editor (a link copied mid-edit), there
-  // are no entries to step back over: it closes in place, and the editor
-  // goes from the address with it, or the next listing opened under that
-  // name came up as its editor.
   it('opened from an address naming its editor, closing it takes the editor out of the address', async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
@@ -2597,14 +2578,15 @@ describe('GenericDirectory — a phone’s listing sheet closed with its editor 
         <GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" onParamsChange={onParamsChange} />
       </ForcedViewport>,
     )
-    await user.click(screen.getByRole('button', { name: 'Collapse Beta Cafe' }))
+    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
     expect(onParamsChange).toHaveBeenLastCalledWith({ item: null, match: null, editing: null }, { replace: true })
   })
 })
 
 // A listing someone arrives at from its own link (/philly/food/judah-…) is,
 // on a phone, a page of its own, not a sheet over a list they never saw
-// (agreed Sep 30). Opened from the list, it's the sheet as always.
+// (agreed Sep 30). Since Dec 16 a listing opened from the list, or named
+// by ?item=, is the same page (job 18).
 describe('GenericDirectory — a listing’s own link, on a phone', () => {
   const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
   const rows = [
@@ -2620,14 +2602,13 @@ describe('GenericDirectory — a listing’s own link, on a phone', () => {
     expect(screen.getByRole('searchbox', { hidden: true })).not.toBeVisible()
   })
 
-  it('a ?item= reopening is the sheet over the list, as before', () => {
+  it('a ?item= reopening is the page too', () => {
     phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" />)
-    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
-    expect(screen.getByText('Expanded Beta Cafe')).toBeInTheDocument()
-    expect(screen.getByText('Alpha Grill')).toBeVisible()
+    expect(screen.getByText(/Column: Beta Cafe, 2 of 2, the page/)).toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).not.toBeVisible()
   })
 
-  it('closing it goes to the list, at the category’s own address, and listings then open as sheets', async () => {
+  it('closing it goes to the list, at the category’s own address, and a listing opened there is the page again', async () => {
     const user = userEvent.setup()
     window.history.replaceState(null, '', '/test-community/restaurant/beta-cafe-b')
     phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" linkedItemId="b" />)
@@ -2638,7 +2619,7 @@ describe('GenericDirectory — a listing’s own link, on a phone', () => {
     expect(window.location.pathname).toBe('/test-community/restaurant')
 
     await user.click(screen.getByRole('button', { name: 'Expand Alpha Grill' }))
-    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
+    expect(screen.getByText(/Column: Alpha Grill, 1 of 2, the page/)).toBeInTheDocument()
   })
 })
 

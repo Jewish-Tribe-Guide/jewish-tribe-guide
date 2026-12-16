@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 import { categories, categoryAddButton, categoryWithListings, defaultCommunity, ready, needs } from './helpers'
 
 // One sheet at a time on a phone (Oct 10): Edit under a listing's box used
-// to slide a second sheet up over the listing's. Now it takes the listing's
-// place, with Back, and the listing comes back where it was scrolled to.
+// to slide a second sheet up over the listing's. Now it is the one sheet
+// over the listing's page (job 18), with Back, and the listing comes back where it was scrolled to.
 // That last part is only visible in a real browser: the edit's code loading
 // the first time hid the listing for a moment, which reset its scroll.
 // Read-only: it opens the edit and goes back without sending.
-test('Edit under a listing’s box takes the listing’s place, and Back returns to it where it was', { tag: '@mobile' }, async ({ page, request }) => {
+test('Edit under a listing’s box is the one sheet, over the listing’s page, and Close returns to it where it was', { tag: '@mobile' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   // A shul with usual Shabbos times: its "Usual Shabbos times" box has an Edit.
   let found: { category: string; id: string; name: string } | null = null
@@ -28,22 +28,24 @@ test('Edit under a listing’s box takes the listing’s place, and Back returns
 
   await page.goto(`/${community}/${found!.category}?item=${found!.id}`)
   await ready(page)
-  const listing = page.getByRole('dialog', { name: found!.name })
+  // A phone's listing is a page (job 18), so the place it was scrolled to
+  // is the window's.
+  const listing = page.getByTestId('listing-page')
+  await expect(listing.getByRole('heading', { name: found!.name, exact: true })).toBeVisible()
   const edit = listing.getByTestId('davening-shabbos').getByRole('button', { name: 'Edit', exact: true })
   await edit.scrollIntoViewIfNeeded()
-  const scroller = listing.locator('.overflow-y-auto').first()
-  const scrolled = await scroller.evaluate((e) => e.scrollTop)
+  const scrolled = await page.evaluate(() => window.scrollY)
   expect(scrolled).toBeGreaterThan(0)
 
   await edit.click()
   const box = page.getByRole('dialog', { name: 'Usual Shabbos times' })
   await expect(box).toBeVisible()
-  await expect(listing).toBeHidden()
+  await expect(page.getByRole('dialog')).toHaveCount(1)
 
-  await box.getByRole('button', { name: 'Back', exact: true }).click()
+  await box.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(listing).toBeVisible()
   await expect(box).toBeHidden()
-  expect(await scroller.evaluate((e) => e.scrollTop)).toBe(scrolled)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled)
 })
 
 // The user's note 11 (Oct 10): dragging a finger across what was written in

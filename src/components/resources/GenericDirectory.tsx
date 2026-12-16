@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, selectValues, type CategoryConfig } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
@@ -660,9 +660,35 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // page was first opened with, until it's closed (agreed Sep 30). Opened
   // from the list, a listing is the sheet as always.
   const [pagedItemId, setPagedItemId] = useState<string | null>(linkedItemId)
+  // A phone's listing page opened from the list, and where the list was
+  // scrolled to when it opened (see onRowExpanded).
+  const listPageRef = useRef<{ id: string; scrollY: number } | null>(null)
+  const restoreScrollRef = useRef<number | null>(null)
+  const scrollTopRef = useRef(false)
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  // Arriving with `?item=` (a reload, Forward after one, the home search's
+  // answer): on a phone that listing is a page as well, not a sheet.
+  useEffect(() => {
+    if (!isMobile || !openDialogItemId || openDialogItemId === pagedItemId) return
+    if (new URLSearchParams(window.location.search).get('item') !== openDialogItemId) return
+    if (listPageRef.current?.id === openDialogItemId) return
+    listPageRef.current = { id: openDialogItemId, scrollY: 0 }
+    scrollTopRef.current = true
+    setPagedItemId(openDialogItemId)
+  }, [isMobile, openDialogItemId, pagedItemId])
+  // Before paint, so neither the page nor the list shows at the other's
+  // scroll for a frame.
+  useLayoutEffect(() => {
+    if (phonePage && scrollTopRef.current) {
+      scrollTopRef.current = false
+      window.scrollTo(0, 0)
+    } else if (!phonePage && restoreScrollRef.current !== null) {
+      window.scrollTo(0, restoreScrollRef.current)
+      restoreScrollRef.current = null
+    }
+  }, [phonePage])
   // Tell us (tracker 115, boards P1, D1): the page's own box, which knows
   // the category, and the listing open on it, which comes along (L2).
   const shownItem = openDialogItemId ? (items.find((i) => i.id === openDialogItemId) ?? null) : null
@@ -690,9 +716,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Minyanim tab there are no shul rows, and closing through the row alone
   // left the listing stuck open (found Oct 2).
   const closeOpenListing = (id: string) => {
+    releaseListPage(listPageRef, restoreScrollRef, id)
     cardRefs.current.get(id)?.close()
     setOpenDialogItemId((prev) => (prev === id ? null : prev))
-    onParamsChange?.({ item: null, match: null }, { replace: true })
+    // An editor the address names goes with the listing: arrived at mid-edit
+    // there is no entry of its own to step back over (Nov 19).
+    const editing = new URLSearchParams(window.location.search).has('editing')
+    onParamsChange?.({ item: null, match: null, ...(editing ? { editing: null } : {}) }, { replace: true })
     setPagedItemId(null)
     // Closing the listing the address names: the address becomes the
     // category's, as it would have been had it been opened from the list.
@@ -730,6 +760,11 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     if (hostedId && !isMobile && !params.get('item')) {
       closeOpenListing(hostedId)
       findRow(hostedId)
+    }
+    // A phone's page opened from the list: Back closes it, and the list
+    // comes back as it was.
+    if (isMobile && listPageRef.current && params.get('item') !== listPageRef.current.id) {
+      closeOpenListing(listPageRef.current.id)
     }
     // A phone's sheet, Back from its step (Nov 18).
     if (isMobile) {
@@ -774,7 +809,19 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // to the list: a search over a listing would narrow a list no one can see.
   const deskListing = !!columnItem && !phonePage
 
-  const onRowExpanded = (item: DirectoryResource, expanded: boolean) =>
+  // From a list, a place opens as its own page (the user, Dec 15; job
+  // 18): on a phone, a tapped row's listing takes the screen as the
+  // listing's own link does, at the top, and Back brings the list back
+  // where it was, its search and filters untouched (the list stays
+  // mounted, hidden, under the page). The map keeps its sheet.
+  const onRowExpanded = (item: DirectoryResource, expanded: boolean) => {
+    if (isMobile && expanded && item.id !== pagedItemId) {
+      holdListPage(listPageRef, scrollTopRef, item.id)
+      setPagedItemId(item.id)
+    }
+    openRow(item, expanded)
+  }
+  const openRow = (item: DirectoryResource, expanded: boolean) =>
     rowExpanded(item, expanded, { openCardIdsRef, isMobile, linkedItemId, activeCommunity, category, onParamsChange, hostedId, pagedItemId, reopenItemId, revealedId, setRevealedId, setClosedMatchFor, reopenKey, setReopenClosedId, setOpenDialogItemId })
 
   // An opened listing's last part: the places near it in the list as it's
@@ -784,6 +831,37 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     place: (item) => rowPlaces.get(item.id) ?? null,
     open: openListing,
     allLabel: `See all ${items.length} in ${category.pluralLabel}`,
+  }
+
+  // The listing column's props: a phone's page, or a computer's column.
+  const columnProps = columnItem && {
+    item: columnItem,
+    category,
+    color: bandColor,
+    place: rowPlaces.get(columnItem.id) ?? null,
+    found: foundOn(columnItem),
+    upvote: upvotes ? (
+      <UpvoteButton
+        name={columnItem.name}
+        resourceId={columnItem.id}
+        count={liveCount(columnItem)}
+        onCountChange={(c) => setVoteCounts((prev) => ({ ...prev, [columnItem.id]: c }))}
+      />
+    ) : undefined,
+    onward: {
+      items: filtered,
+      place: (i: DirectoryResource) => rowPlaces.get(i.id) ?? null,
+      onOpen: (other: DirectoryResource) => switchListing(columnItem.id, other.id),
+      seeAll: { label: onwardSource.allLabel, onClick: () => closeColumn(columnItem.id) },
+    },
+    // "‹ All 71 places", across from "2 of 71": the title is on the
+    // photo right above it, so "‹ Food" said it twice (Nov 15).
+    backLabel: minyanimView ? minyanimTitle : `All ${shownItems.length} ${shownItems.length === 1 ? 'place' : 'places'}`,
+    onBack: () => closeColumn(columnItem.id),
+    position: { index: Math.max(0, shownIndex.get(columnItem.id) ?? 0), total: shownItems.length },
+    onStep: (direction: 1 | -1) => navigateFromCard(columnItem.id, direction),
+    alone: !mapBeside,
+    onShowMap: hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined,
   }
 
 
@@ -934,50 +1012,18 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           {/* Each shul's next minyan, for the listing's status and the
               shuls near it, as the list has. */}
           <NextMinyans enabled={hasMinyanim} items={items}>
-          {(() => {
-            const column = (phone: boolean) => (
-              <ListingColumn
-                phone={phone}
-                item={columnItem}
-                category={category}
-                color={bandColor}
-                place={rowPlaces.get(columnItem.id) ?? null}
-                found={foundOn(columnItem)}
-                upvote={
-                  upvotes ? (
-                    <UpvoteButton
-                      name={columnItem.name}
-                      resourceId={columnItem.id}
-                      count={liveCount(columnItem)}
-                      onCountChange={(c) => setVoteCounts((prev) => ({ ...prev, [columnItem.id]: c }))}
-                    />
-                  ) : undefined
-                }
-                onward={{
-                  items: filtered,
-                  place: (i) => rowPlaces.get(i.id) ?? null,
-                  onOpen: (other) => switchListing(columnItem.id, other.id),
-                  seeAll: { label: onwardSource.allLabel, onClick: () => closeColumn(columnItem.id) },
-                }}
-                // "‹ All 71 places", across from "2 of 71": the title is on the
-                // photo right above it, so "‹ Food" said it twice (Nov 15).
-                backLabel={minyanimView ? minyanimTitle : `All ${shownItems.length} ${shownItems.length === 1 ? 'place' : 'places'}`}
-                onBack={() => closeColumn(columnItem.id)}
-                position={{ index: Math.max(0, shownIndex.get(columnItem.id) ?? 0), total: shownItems.length }}
-                onStep={(direction) => navigateFromCard(columnItem.id, direction)}
-                alone={!mapBeside}
-                onShowMap={hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined}
-              />
-            )
-            return linkedUnmeasured ? (
-              <>
-                <div className="desktop:hidden">{column(true)}</div>
-                <div className="hidden desktop:block">{column(false)}</div>
-              </>
-            ) : (
-              column(phonePage)
-            )
-          })()}
+          {linkedUnmeasured ? (
+            <>
+              <div className="desktop:hidden">
+                <ListingColumn phone {...columnProps!} />
+              </div>
+              <div className="hidden desktop:block">
+                <ListingColumn phone={false} {...columnProps!} />
+              </div>
+            </>
+          ) : (
+            <ListingColumn phone={phonePage} {...columnProps!} />
+          )}
           </NextMinyans>
         </div>
       )}
@@ -1157,3 +1203,16 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   )
 }
 
+/** A phone's listing page closing: where the list was scrolled to, kept
+ *  for the layout effect that puts it back. */
+function releaseListPage(page: { current: { id: string; scrollY: number } | null }, restore: { current: number | null }, id: string) {
+  if (page.current?.id !== id) return
+  restore.current = page.current.scrollY
+  page.current = null
+}
+/** A phone's listing page opening from the list: the list's scroll, kept
+ *  from the first page of a run (one place's onward link to the next). */
+function holdListPage(page: { current: { id: string; scrollY: number } | null }, toTop: { current: boolean }, id: string) {
+  page.current = { id, scrollY: page.current?.scrollY ?? window.scrollY }
+  toTop.current = true
+}

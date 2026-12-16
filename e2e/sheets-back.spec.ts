@@ -80,12 +80,12 @@ test('a box’s Edit on a listing: Back closes it and stays on the listing', { t
   needs(found, 'No shul with usual Shabbos times')
   await page.goto(`/${community}/${found!.category}?item=${found!.id}`)
   await ready(page)
-  const listing = page.getByRole('dialog', { name: found!.name })
+  const listing = page.getByTestId('listing-page')
   await listing.getByTestId('davening-shabbos').getByRole('button', { name: 'Edit', exact: true }).click()
   const box = page.getByRole('dialog', { name: 'Usual Shabbos times' })
   await backClosesIt(page, box, 'edit-box')
-  // The sheet's own Back steps back over its entry, to the listing.
-  await box.getByRole('button', { name: 'Back', exact: true }).click()
+  // The sheet's own Close steps back over its entry, to the listing's page.
+  await box.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(box).toHaveCount(0)
   await expect(listing).toBeVisible()
   await expect.poll(() => sheetParam(page)).toBeNull()
@@ -101,8 +101,8 @@ test('a sheet that took focus shows no ring round itself', { tag: '@mobile' }, a
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
-  const row = page.getByRole('button', { name: /^Show details for / }).first()
-  await row.focus()
+  // A listing is a page now (job 18); Tell us is still a sheet.
+  await addButton(page).focus()
   await page.keyboard.press('Enter')
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('dialog')
   expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('none')

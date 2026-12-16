@@ -187,7 +187,10 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
       await expect(page.getByTestId('map-listing')).toHaveCount(0)
       await page.getByTestId('map-back').click()
       await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))
-      await page.keyboard.press('Escape')
+      // Back on the place's page it was opened from (job 18), then up to
+      // the list.
+      await expect(page.getByTestId('listing-page').getByRole('heading', { name, exact: true })).toBeVisible()
+      await page.locator('header').getByRole('button', { name: c.pluralLabel }).click()
     }
   })
 
