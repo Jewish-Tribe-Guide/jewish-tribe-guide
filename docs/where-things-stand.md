@@ -112,6 +112,9 @@ BUILT on `claude/dark-mode`, pushed, no PR, not merged:
   data) and Your places (the first three saved, with All saved). Below
   1280px there is no rail: the pills sit beside the search and Right now
   stays in the middle, as before.
+- "Started by two friends · How it works" is off the computer home for
+  now (the user, Dec 16); How it works stays at the foot of the side
+  column. The phone keeps the line.
 - The middle, at most 640px: the search, then a place of the day (a place
   with a Google description, a new one each day), this week's events,
   and yesterday's place. Real data, no hard-coded posts.
