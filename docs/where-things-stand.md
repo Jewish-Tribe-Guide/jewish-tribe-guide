@@ -207,6 +207,14 @@ Later ideas from the same day, not now:
 - Customising the home, iPhone style: hold to reorder or remove a piece,
   and a place in You to bring one back. Pays off only for people who use
   the site daily as a hub, once trust is high; below the watches.
+- Popular places in the home's middle (the user, Dec 16). Counted
+  already: `listing_view` adds one per place per day (since Oct 17;
+  about 1,540 opens over two months on live). Not plain "most opened",
+  which is the same big places every week and feeds itself; what's
+  rising against its usual, as Twitter's Trends. Decide with the middle.
+- Show it to real people soon (the user, Dec 16: "I've been
+  dillydallying… and not showing it to real people"). What testers say
+  settles the open questions (the home's middle, the map, Food's rows).
 
 ### Dated checks
 
