@@ -106,7 +106,9 @@ Friday, with the coming-up spot at the top of the right column. T4 is T2
 with the search docked at the bottom. T5, drawn later the same day, is a
 passive middle in Twitter's colours: the next minyan as one line, a place
 of the day, this week's events, a fast. It found the places' photos are
-mostly logos. Waiting on the user.
+mostly logos. The user likes T5 but will settle the middle later; T6
+draws the frame (Twitter-style sides, today's middle) to build first.
+Waiting on the user.
 
 ### Board D built (Dec 16); what it left open
 
