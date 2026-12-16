@@ -566,6 +566,10 @@ old number can still be looked up. When an item is done, move it to
     shul's tables, the editor and the queue. A grouped row keeps
     AM/PM on the last only ("7:00, 8:00 AM"). Opening hours keep
     "9 AM–7 PM": that was not asked.
+    A place's page on a phone names the guide over its title
+    ("Philly Jewish Guide" above "Synagogues") only where a link
+    landed the visitor; reached from inside the site, the title alone
+    (the user, Dec 15). Moving on drops it (`landedFromOutside`).
     Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
     dashed "Add X · Not in the list?" row under a search's results;

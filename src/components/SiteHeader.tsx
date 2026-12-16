@@ -1,7 +1,7 @@
 'use client'
 
 import { FitTitle } from './FitTitle'
-import { type MouseEvent, type ReactNode, Suspense, useState } from 'react'
+import { type MouseEvent, type ReactNode, Suspense, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { storageThumbnailUrl } from '@/lib/imageHosts'
@@ -21,6 +21,7 @@ import { routes } from '@/lib/routes'
 import { isModifiedClick } from '@/lib/isModifiedClick'
 import { iconVersion, type SiteSettings } from '@/lib/siteSettings'
 import { SITE_NAME_STEPS, siteNameSize } from '@/lib/headerTitleSize'
+import { landedFromOutside } from '@/lib/backOnSite'
 
 type Props = {
   /** Called when the visitor clicks the site title — takes them back to the
@@ -75,6 +76,11 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // Home, and the screen's own heading already says where you are, so this
   // only ever applies at mobile widths.
   const screenHeader = useScreenHeader()
+  // The guide's name over a place's title only where a visitor landed
+  // from outside (a shared link); reached from inside, the plain title.
+  // Read on every render, so moving on (each screen sets its header)
+  // drops it; the server's render keeps it.
+  const fromOutside = useSyncExternalStore(noSubscription, () => landedFromOutside(), () => true)
   // A tab's own page (no Back): its name where the site's would be, beside
   // the logo, on a phone. A computer keeps the site's name.
 
@@ -158,8 +164,8 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
                 </svg>
               </span>
               <span className="min-w-0 flex-1">
-                {screenHeader.named && <span className="block truncate text-xs font-bold tracking-wide text-muted">{settings.name}</span>}
-                {screenHeader.named ? (
+                {screenHeader.named && fromOutside && <span className="block truncate text-xs font-bold tracking-wide text-muted">{settings.name}</span>}
+                {screenHeader.named && fromOutside ? (
                   <span className="block truncate text-lg font-bold leading-tight tracking-tight text-slate-900">{screenHeader.title}</span>
                 ) : (
                   <FitTitle text={screenHeader.title} className="block truncate font-bold leading-tight tracking-tight text-slate-900" />
@@ -387,6 +393,8 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
  *  at every computer width. */
 /** The phone header's round button: Back, the location pin, Tell us. */
 export const HEADER_CIRCLE = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]'
+
+const noSubscription = () => () => {}
 
 function HeaderAddButton() {
   return (

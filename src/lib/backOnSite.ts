@@ -46,3 +46,28 @@ export function backOr(up: () => void): () => void {
     else up()
   }
 }
+
+// Where this page load began, and whether the visitor came to it from
+// outside the site (a shared link, a search, a typed address). Read as the
+// module loads, before any move, as lengthAtLoad is.
+const landing: { path: string; fromOutside: boolean } | null = (() => {
+  if (typeof window === 'undefined') return null
+  try {
+    return { path: window.location.pathname, fromOutside: !canGoBackOnSite() }
+  } catch {
+    return null
+  }
+})()
+
+/** True on the page a visitor landed on from outside the site, and only
+ *  there: a place opened from a WhatsApp link names the guide above its
+ *  title, so they know where they are; reached from inside, it doesn't
+ *  (the user, Dec 15). Before the page has loaded (the server's render) it
+ *  says yes, since that is the render a link's visitor sees first. */
+export function landedFromOutside(
+  path: string | null = typeof window === 'undefined' ? null : window.location.pathname,
+  at: { path: string; fromOutside: boolean } | null = landing,
+): boolean {
+  if (path === null || at === null) return true
+  return at.fromOutside && path === at.path
+}

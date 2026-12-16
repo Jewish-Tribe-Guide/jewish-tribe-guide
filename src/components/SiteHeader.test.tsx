@@ -27,7 +27,14 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
+const landed = vi.hoisted(() => ({ fromOutside: true }))
+vi.mock('@/lib/backOnSite', async (orig) => ({
+  ...(await orig<typeof import('@/lib/backOnSite')>()),
+  landedFromOutside: () => landed.fromOutside,
+}))
+
 afterEach(() => {
+  landed.fromOutside = true
   cleanup()
   resetMockRouter()
 })
@@ -478,5 +485,40 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       { community: { ui: { contributions: { add: false } } } as never },
     )
     expect(screen.queryByTestId('header-add')).not.toBeInTheDocument()
+  })
+})
+
+// A place's own page on a phone names the guide above its title only
+// where a link landed the visitor; reached from inside the site, the plain
+// title, as every other screen (the user, Dec 15).
+describe('SiteHeader — a place’s own page', () => {
+  function PlaceStandIn() {
+    useSetScreenHeader(true, 'Kesher Israel', vi.fn(), { named: true })
+    return null
+  }
+  const render = () =>
+    renderWithProviders(
+      <HeaderCollapseProvider>
+        <ScreenHeaderProvider>
+          <ForcedViewport isMobile>
+            <PlaceStandIn />
+            <SiteHeader onGoHome={vi.fn()} location={location()} />
+          </ForcedViewport>
+        </ScreenHeaderProvider>
+      </HeaderCollapseProvider>,
+      { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Philly Jewish Guide' } } },
+    )
+
+  it('landed on from a link: the guide’s name over the title', () => {
+    render()
+    expect(screen.getByText('Philly Jewish Guide')).toBeInTheDocument()
+    expect(screen.getByText('Kesher Israel')).toBeInTheDocument()
+  })
+
+  it('reached from inside the site: the title alone', () => {
+    landed.fromOutside = false
+    render()
+    expect(screen.queryByText('Philly Jewish Guide')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Kesher Israel').length).toBeGreaterThan(0)
   })
 })
