@@ -5,13 +5,20 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 12, 2026.
+Last updated: Dec 15, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
 behind the open list followed it, so this file is the open list and what's
 decided. Look there for why something
 was built the way it was; this file is what's open.
+
+## What the site is (the user, Dec 15)
+
+`docs/what-the-site-is.md`: the user's definition of the site, the jobs
+it does, and a draft model app for each job. It is where the whole-site
+pass (phone only) starts, in place of the September brief. Design tweaks
+that pass would decide wait for it; real bugs are still fixed as found.
 
 ## Where this is going (the user, Nov 23)
 

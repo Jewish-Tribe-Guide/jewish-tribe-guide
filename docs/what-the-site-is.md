@@ -1,0 +1,103 @@
+# What the site is
+
+Agreed with the user, Dec 15, 2026. This is the starting point for the
+whole-site pass (phone only), in place of the September brief. It is not
+locked to today's screens.
+
+## The idea
+
+A **Jewish community guide**. Without it, a community's information is
+scattered: on shuls' and stores' websites, in newsletters and WhatsApp
+groups, or only in people's heads. The guide gathers it into one place,
+in a genuinely good, easy app.
+
+It's for visitors (a hospital stay is a visit), new residents and
+longtime residents.
+
+Two things make it last:
+
+- **Trust.** The site reads the places' own sources itself, so what it
+  holds stays reliable. People fill the gaps.
+- **Easy to add a community.** That's what the admin is for.
+
+How it behaves (time-aware, every fact sourced and dated) belongs to
+the design, not to this definition.
+
+## The jobs
+
+Real moments, in the person's own words, with no screens in them.
+
+### A visitor
+
+1. "We're coming for Shabbos. Where can we stay within walking distance of a shul?"
+2. "I just got here. Where's the nearest minyan, and when is it?"
+3. "Where can I get kosher food near here that's open now?"
+4. "It's Friday. Where do I get food for Shabbos?"
+5. "My father is at Penn. What's near the hospital: a minyan, food, somewhere to stay for Shabbos, someone who helps families?"
+6. "When is candle lighting, and when does Shabbos end?"
+7. "Is the eruv up? Can I carry?"
+8. "I need help, or I need a person. Who do I call?"
+
+### A new resident
+
+9. "Which shul is right for me?"
+10. "Where do I do my regular shopping? What's kosher where?"
+11. "Schools, childcare, the mikvah: what's here, and how do I reach them?"
+12. "How do I get into the community: groups, people my age, the WhatsApp groups everyone's in?"
+
+### A longtime resident
+
+13. "I'll be near there at 6:15. Is there a Mincha?"
+14. "Is anything different this week, or for Yom Tov?"
+15. "What's changed around here lately?"
+16. "This is wrong or out of date. Let me fix it fast."
+17. "This place is missing. Let me add it."
+18. "A guest is coming. Let me send them what they need."
+
+### Anyone
+
+19. "Can I trust this? Who says so, and how recently?"
+20. "Keep the places I use close at hand."
+
+### Open: the user's call
+
+21. "What's happening this week: a shiur, a community event?"
+
+### Behind the scenes (not in the phone pass)
+
+- Someone keeps a community's information right.
+- A new community sets itself up.
+
+## Models for the jobs (draft, Dec 15)
+
+For each job, the app that does it best and what we'd take from it.
+Written from the jobs, not from today's screens. Where we'd differ on
+purpose, it says why. Today's site is compared against this afterwards.
+
+| Jobs | Model | What we take |
+| --- | --- | --- |
+| 2, 13 (next minyan, near and at a time) | Transit, Citymapper | A departures board: what's next, where, how far; pick a time and the board moves to it |
+| 3, 4, 10 (food, open now, Shabbos shopping) | Google Maps search results | A results list with "Open now" and distance on each row; chips that narrow it |
+| 1, 5 (stay near a shul; around a hospital) | Google Maps "nearby", airport Directory | Search from a place: "near Penn" sets where everything is measured from |
+| 9, 11 (choosing a shul, finding a school) | Google Maps place page | The main answer first, then sections; a short line on what makes it different |
+| 6 (candles, Havdalah) | iOS Weather | Today's times at a glance, the week below |
+| 7 (eruv) | A service-status page, a weather alert | One status line, its time, and a banner when it changes |
+| 8 (help, a person) | iOS Emergency/Contacts | A short list with one-tap call |
+| 12 (getting into the community) | Meetup, WhatsApp Communities | Groups with what they are and a Join |
+| 14 (this week, Yom Tov) | Train service notices | "Changed this week" shown on the thing it changes, not only in a list |
+| 15 (what changed lately) | App Store updates, Instagram activity | A dated feed of changes, newest first |
+| 16, 17 (fix, add) | Google Maps "Suggest an edit", Waze reports | Fix one thing in a tap or two; a person approves |
+| 18 (send to a guest) | Google Maps share, Apple Maps Guides | Share a place, or a short list of places |
+| 19 (trust) | No model: ours | Source and date on every fact. No big app does this, so we invent it |
+| 20 (my places) | Google Maps Saved, Apple Maps Library | Lists of saved places, with what changed on them |
+| 21 (events, if they come) | Apple Calendar, Eventbrite | A week view of what's on |
+
+Rules for how screens open, taken from the same apps:
+
+- From a list, going deeper opens a **page** (WhatsApp, Google Maps
+  results).
+- Over a map, a place opens as a **sheet** that leaves the map visible
+  (Google and Apple Maps).
+- A short task (filters, share, a quick fix) is a **sheet**; a long one
+  (adding a place) is a full-screen sheet, like composing an email.
+- Search sits at the top of home (Apple Maps, Citymapper).
