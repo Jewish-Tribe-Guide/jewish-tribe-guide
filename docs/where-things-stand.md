@@ -1732,6 +1732,30 @@ Later ideas from the same day, not now:
 
 ## Decided, so not to reopen
 
+- **Weekly classes are events that repeat** (the user, Dec 16, "Yes, add
+  it"; not built). A weekly shiur is in Events, like a one-time event,
+  not beside a shul's usual times: people look for shiurim across the
+  community by day, and many aren't at a shul. As a phone calendar
+  does it:
+  - **Stored once.** One listing, "Every Tuesday, 8 PM", approved
+    once; a change of time or its end is one edit. The When field
+    gains "every week".
+  - **Shown on each day.** Under every Tuesday in the Events list, and
+    on its host's page, about a month ahead (one-time events show
+    however far off they are). A filter (All, Classes, One-time) keeps
+    classes from crowding the one-time events.
+  - **A skipped week** is marked on that week only. The watch asks in
+    To do when a shul's calendar leaves a week out; a post sent with
+    Tell us, or the admin, can skip one too. The list leaves that day
+    out; the host's page says "no class Dec 24".
+  - **Trust:** each shows when its source last confirmed it, since a
+    class ends quietly (the summer, a new rabbi). A cancellation no
+    source posts, we can't know.
+  - **When:** after one-time events are live and full. Reading a
+    series off a calendar feed, which lists every week separately, is
+    the hard part.
+  This replaces Dec 5's "Let's not count weekly classes for now" (below).
+
 - **An event is its own listing, on an Events page every community has** (the
   user, Dec 5: "an event is fundamentally its own thing", replacing the
   morning's "events hang off places"; canvas WW3cjAPRRGvNPHS5YoWHHE, boards
@@ -1782,7 +1806,8 @@ Later ideas from the same day, not now:
   **The events watch, what's decided so far** (Dec 5, after a read-only
   look at all 16 Philly shuls' sites: five publish a calendar feed,
   about 65 one-off events in six weeks, Chanukah-heavy). Weekly classes
-  are not events, for now (the user: "Let's not count weekly classes
+  are not events, for now (since Dec 16 they are, as repeats: see the
+  top of this section) (the user: "Let's not count weekly classes
   for now"). Sources won't only be shuls: the user expects to add
   non-shul ones later (schools, organisations), so a source is any
   listing with an events calendar, keyed off a field type, never a
