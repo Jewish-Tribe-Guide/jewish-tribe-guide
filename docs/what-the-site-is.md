@@ -230,6 +230,23 @@ match, kept true by the watches.
   photo and the main fact. In a WhatsApp group the preview is often all
   anyone reads, so it carries the answer ("Mincha 4:15 today"), not only
   the site's name.
+- **Trust: a date and source on the fact, said once how, care that
+  shows** (the user, Dec 16; job 19). Learned partly from Shtetly, which
+  feels current from its polish and dated events though its data was
+  last checked Oct 14. Three parts:
+  - The date and source sit beside the fact ("Checked Dec 15, from the
+    shul's website"), like Waze's "Reported 5 min ago" or Google Maps'
+    "Hours updated by the business 3 weeks ago", not at the page's foot.
+  - One short page people can find says how we keep it true (we read
+    each shul's site and newsletter every week; a person approves every
+    change), like Wikipedia's About or Wirecutter's "how we review". Not
+    explaining sentences on every screen. Today the watches work
+    invisibly and buy no trust.
+  - Care that shows: people judge credibility largely by how well made a
+    site looks (Stanford's web credibility research), so rough edges are
+    trust problems, not cosmetic ones.
+  Old or unknown is said plainly ("Not checked since August"), never
+  hidden.
 
 ## Open questions
 
