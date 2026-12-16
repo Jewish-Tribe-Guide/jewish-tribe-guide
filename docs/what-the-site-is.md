@@ -137,6 +137,12 @@ apps do it too. Don't rush to keep up with it.
   6:15"). A shul's own page keeps its full timetable. Seen on minyan
   apps: GoDaven's search sorts shuls by distance; Shtetly's minyan list
   is by time with a countdown.
+- **Food is a results list with chips that narrow it** (the user,
+  Dec 15; jobs 3, 4 and 10). Like Google Maps' results: each row says
+  whether the place is open now and how far it is, and chips at the top
+  narrow the list (tap "Open now" and the rest go). Which chips a
+  category gets is for later: it depends on what its places have
+  (hours, hechsher, meat or dairy) and partly on each community's admin.
 
 ## Open questions
 
