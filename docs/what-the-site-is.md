@@ -213,6 +213,20 @@ apps do it too. Don't rush to keep up with it.
   Airbnb) add AI asking on top of normal browsing, not in place of it.
   Take it up after the table, as its own job ("plan my Shabbos here")
   with its own model.
+  Dec 16: **not now; a fast follow if people need it.** What the user
+  wants from it is to answer a situation ("Shabbos near Penn, two
+  kids"), not a question, and to feel taken care of rather than having
+  to find every piece. Google Maps added AI trip plans in Nov 2026
+  (Ask Maps), and Booking and Expedia have assistants, but only 8% of
+  US and UK travellers rely on AI chatbots to plan (Expedia, Mar 2026):
+  people use AI for ideas and a trusted source for the answer, and we
+  mean to be the trusted source. For a few hundred places, search that
+  understands a situation, plus distances from a place you set, gets
+  most of the way with no AI. If built: the AI only reads the request
+  into removable tags, plain code builds the plan from the listings,
+  and every line shows its source and date. The user also feels a new
+  resident or visitor should have somewhere to be guided; not now
+  either, look again with home.
 - **Should this week's times replace the usual ones while they're in
   place?** (the user, Dec 16.) Train apps show the times true for the
   day you're looking at, with the standard timetable in the background,
