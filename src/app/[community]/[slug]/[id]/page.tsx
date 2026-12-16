@@ -14,6 +14,7 @@ import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildListingJsonLd } from '@/lib/structuredData'
 import SlugScreen from '../SlugScreen'
 import { loadEventLinks } from '@/lib/eventLinksLoad'
+import { placePreview, previewPhoto } from '@/lib/placePreview'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // One listing's own URL — /philly/grocery/goldi-a1b2c3 — the link worth
@@ -73,7 +74,10 @@ export async function generateMetadata(
   // "Goldi · Grocery Stores · Philly Jewish Guide" — the listing first, since
   // that's what the link is actually about.
   const title = `${resolved.item.name} · ${resolved.category.pluralLabel} · ${siteName}`
-  const description = resolved.item.address || resolved.category.description || `${resolved.category.pluralLabel} in ${site.region}.`
+  // The answer, not only the address (job 18): a shul's usual times, a
+  // place's hours, what its row shows. See placePreview.ts.
+  const description = placePreview(resolved.item, resolved.category) || `${resolved.category.pluralLabel} in ${site.region}.`
+  const photo = previewPhoto(resolved.item)
 
   return {
     title,
@@ -87,8 +91,8 @@ export async function generateMetadata(
     alternates: {
       canonical: `${siteUrl()}${routes.listing(community, slug, listingSlug(resolved.item))}`,
     },
-    openGraph: { title, description, siteName, type: 'website' },
-    twitter: { card: 'summary', title, description },
+    openGraph: { title, description, siteName, type: 'website', ...(photo && { images: [{ url: photo, alt: resolved.item.name }] }) },
+    twitter: { card: 'summary', title, description, ...(photo && { images: [photo] }) },
   }
 }
 
