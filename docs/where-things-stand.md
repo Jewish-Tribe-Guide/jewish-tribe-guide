@@ -36,6 +36,15 @@ computer): Now / Morning / Afternoon / Evening turn a wheel of hour,
 minute and am/pm, and Go moves the list to that time. The day and time
 are in the address (`day=`, `at=`). The Filters' day picker went.
 
+A row with badges (food's hechsher and Meat, Dairy or Parve, a shul's
+denomination) shows them on line two again, after open or closed (the
+user, Dec 16: most people never open a place). The place's own words go
+on a line under them; a food place with none names its first three
+dishes there, whole, with "+N" after the last (`WholeNamesLine`; a
+store's items stay a count). Google's description is never on a row.
+This reverses Dec 12's "badges are the listing's" and Oct 10's "no
+dishes on rows". Same branch.
+
 ## Where this is going (the user, Nov 23)
 
 The goal is accuracy and trust: that is what makes the site work. As

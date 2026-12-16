@@ -46,6 +46,9 @@ export type RowFact = {
   title?: string
   /** The items, said on a line of their own (see listingRowFacts). */
   ownLine?: boolean
+  /** The names in `text`, and how many more, for a line that shows only
+   *  the names that fit whole (a row's dishes). */
+  names?: { shown: string[]; more: number }
   /** How far it is: a row says it at the right of the name (board
    *  rows-distance-right, Dec 12), the list being nearest first. */
   distance?: boolean
@@ -185,14 +188,17 @@ export function listingRowFacts(
     facts.push({ text: 'Bikur cholim', tone: 'plain', badge: true })
   }
 
-  // A store's items on a line of their own, "Wine, challah, deli, cheese",
-  // where a phone can read them: they're why anyone opens a grocery (the
-  // user, Oct 10). A restaurant's dishes aren't on the row at all: a few
-  // dishes say little about a menu, and the facts line is full already. A
-  // search that finds a dish still names it on the row (see `found`).
-  // How many, not their names (the user, Dec 12: names get cut off and are
-  // a lot to take in): "10 kosher items".
-  if (items && !isDishes(itemsField!)) facts.push({ text: itemCount(item, itemsField!), tone: 'plain', ownLine: true })
+  // A store's items, how many, not their names (the user, Dec 12: names
+  // get cut off and are a lot to take in): "10 kosher items". A
+  // restaurant's dishes by name, the first three: what you can eat there
+  // is what a row is read for, and most people never open the place (the
+  // user, Dec 16). Its own short description says it first when it has one
+  // (GenericListingCard). A search that finds a dish names it on the row
+  // instead (see `found`).
+  if (items) {
+    if (isDishes(itemsField!)) facts.push({ text: rowItems(item, itemsField!.key, 3)!, tone: 'plain', ownLine: true, names: rowItemNames(item, itemsField!.key, 3)! })
+    else facts.push({ text: itemCount(item, itemsField!), tone: 'plain', ownLine: true })
+  }
 
   return facts
 }
@@ -244,15 +250,23 @@ export function itemCount(item: DirectoryResource, field: CategoryField): string
 }
 
 /** "Wine, challah, deli, cheese" or "Pretzel buns, donuts, brie +3": up to
- *  four named, or three and how many more. Items a place has only sometimes
- *  come after, marked. See itemCase for the capitals. */
-export function rowItems(item: DirectoryResource, key: string): string | null {
+ *  four named, or three and how many more. With `most` set otherwise (a
+ *  row's dishes, 3), that many and how many more. Items a place has only
+ *  sometimes come after, marked. See itemCase for the capitals. */
+export function rowItems(item: DirectoryResource, key: string, most = 4): string | null {
+  const parts = rowItemNames(item, key, most)
+  if (!parts) return null
+  const text = parts.shown.join(', ')
+  return parts.more > 0 ? `${text} +${parts.more}` : text
+}
+
+/** rowItems' names, each as it reads, and how many more there are. */
+export function rowItemNames(item: DirectoryResource, key: string, most = 4): { shown: string[]; more: number } | null {
   const names = (k: string) => selectValues(item[k]).map((v) => v.trim()).filter(Boolean)
   const all = [...names(key).map((name) => ({ name, sometimes: false })), ...names(`${key}_sometimes`).map((name) => ({ name, sometimes: true }))]
   if (all.length === 0) return null
-  const shown = all.length <= 4 ? all : all.slice(0, 3)
-  const text = shown.map((v, i) => `${itemCase(v.name, i === 0)}${v.sometimes ? ' (sometimes)' : ''}`).join(', ')
-  return all.length > shown.length ? `${text} +${all.length - shown.length}` : text
+  const shown = all.length <= most ? all : all.slice(0, most === 4 ? 3 : most)
+  return { shown: shown.map((v, i) => `${itemCase(v.name, i === 0)}${v.sometimes ? ' (sometimes)' : ''}`), more: all.length - shown.length }
 }
 
 /** How an item reads mid-line. Items are often typed in Title Case

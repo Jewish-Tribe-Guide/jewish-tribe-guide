@@ -484,7 +484,7 @@ describe('GenericListingCard — items a search matched', () => {
     expect(screen.getByText('Challah · sometimes')).toBeInTheDocument()
   })
 
-  it('a restaurant’s dishes: none on the card, but a matched one is named and dated by its menu (the user, Oct 10)', () => {
+  it('a restaurant’s dishes: on a line of their own, but a matched one is named and dated by its menu instead (the user, Dec 16)', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-09T17:30:00Z'))
     try {
@@ -493,7 +493,7 @@ describe('GenericListingCard — items a search matched', () => {
       const item = makeListing({ t: 'Meat', cert: 'OU', dishes: ['Burgers', 'Steak'], itemMenu: { dishes: { Burgers: '2026-10-02T15:00:00Z' } } })
       const props = { item, category, upvotes: false, count: 0, ...requiredHandlers }
       const { unmount } = renderWithProviders(<GenericListingCard {...props} />)
-      expect(screen.queryByTestId('row-items')).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-items')).toHaveTextContent('Burgers, steak')
       expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Burgers')
       unmount()
       // Asked for one: the chip names it.
@@ -852,24 +852,32 @@ describe('GenericListingCard — the row', () => {
       expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
     })
 
-    // Dec 12, the user: "I think we want consistency". Line two is the
-    // same pieces on every row, the status and its own words; the badges
-    // and the area are the listing's, words or not.
-    it('says the status and its own words on line two, never the badges or the area', () => {
+    // Dec 16, the user: the hechsher and Meat, Dairy or Parve are what a
+    // row is read for, and most people never open the place. They go on
+    // line two, and the place's own words on a line under them; where it
+    // has none, its first dishes. The area stays the listing's.
+    it('says the status and the badges on line two, and its own words, or its dishes, under them', () => {
       const food = makeCategory({
         detailFields: [
           { key: 'hours', label: 'Hours', type: 'hours' },
           { key: 'diet', label: 'Type', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Parve', label: 'Parve' }, { value: 'Meat', label: 'Meat' }] },
           { key: 'cert', label: 'Hechsher', type: 'select', renderAs: 'badge', filterable: true },
           { key: 'tagline', label: 'Tagline', type: 'text', showInHeader: true, headerMaxLength: 40 },
+          { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' },
         ],
       })
-      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', cert: 'IKC', tagline: 'Vegan Fast Food', milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
-      expect(screen.getByTestId('row-facts')).toHaveTextContent(/^.*Vegan Fast Food$/)
-      expect(screen.getByTestId('row-facts')).not.toHaveTextContent(/Parve|IKC|Rittenhouse/)
+      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', cert: 'IKC', tagline: 'Vegan Fast Food', dishes: ['Burgers'], milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Parve/)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/IKC/)
+      expect(screen.getByTestId('row-facts')).not.toHaveTextContent(/Vegan Fast Food|Rittenhouse/)
+      expect(screen.getByTestId('row-words')).toHaveTextContent(/^Vegan Fast Food$/)
+      expect(screen.getByTestId('row-facts')).not.toContainElement(screen.getByTestId('row-words'))
+      expect(screen.queryByTestId('row-items')).not.toBeInTheDocument()
       unmount()
-      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Bala Cynwyd" />)
-      expect(screen.queryByText(/Meat|IKC|Bala Cynwyd/)).not.toBeInTheDocument()
+      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', dishes: ['Burgers', 'Steak', 'Wings', 'Ribs', 'Fries'], milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Bala Cynwyd" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Meat.*IKC|IKC.*Meat/)
+      expect(screen.getByTestId('row-items')).toHaveTextContent(/^Burgers, steak, wings\s*\+2$/)
+      expect(screen.queryByText(/Bala Cynwyd/)).not.toBeInTheDocument()
       expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
     })
 

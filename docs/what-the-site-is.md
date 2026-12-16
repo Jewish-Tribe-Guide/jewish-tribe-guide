@@ -387,8 +387,9 @@ fix and add flows past their first button, Yom Tov.
    (that's behind the pin icon in the header).
 3. Kosher food open now: **close.** Results list with Closed/Open,
    kind and distance, warnings like "Some drinks not certified". Open
-   now, Meat/Dairy and hechsher are in the Filters sheet, not chips;
-   hechsher isn't on the row.
+   now, Meat/Dairy and hechsher are in the Filters sheet, not chips.
+   Since Dec 16 the row has the hechsher and Meat/Dairy/Parve, then
+   the place's own words or its first three dishes.
 4. Food for Shabbos: **close.** Searching "challah" lists groceries with
    "N kosher items". Shabbos shopping on home is Thursday–Friday only, not
    seen.

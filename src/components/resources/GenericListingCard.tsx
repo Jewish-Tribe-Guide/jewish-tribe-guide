@@ -28,6 +28,7 @@ import Chip from './Chip'
 import { initialsOf, listingRowFacts, listingRowNotes, type RowFact, type RowNote } from '@/lib/listingRow'
 import { StatusRowLines } from './EruvStatus'
 import { photoOnCard, thirdLineFields } from '@/lib/cardLines'
+import { WholeNamesLine } from './WholeNamesLine'
 import { FACT_TONE } from './rowFactTone'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { usePinned } from '@/lib/pinnedContext'
@@ -260,18 +261,19 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const distance = byLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
   // A restaurant's dishes, on their own line; not beside what a search
   // matched here, which names the dish asked for.
-  const itemsLine = found?.items.length ? null : (allFacts.find((f) => f.ownLine)?.text ?? null)
+  const itemsFact = found?.items.length ? null : (allFacts.find((f) => f.ownLine) ?? null)
+  const itemsLine = itemsFact?.text ?? null
   const words = notes.find((n) => n.kind === 'note')?.text ?? itemsLine
   const warnings = notes.filter((n) => n.kind === 'exception')
-  // Elsewhere (the home search's mixed results, the map's lists) a row has
-  // no words of its own and keeps its address line, so its badges stay.
-  // On a page whose rows have words of their own (food's "Vegan Fast
-  // Food"), those say what the place is and the badges are the listing's.
-  // A page without (shuls, schools, a mikvah) says the choices the admin
-  // put under the name instead: one fact per kind of place (the user,
-  // Dec 12), the same pieces on every row of the page.
-  const rowsHaveWords = thirdLineFields(fields).length > 0
-  const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(pageRow && rowsHaveWords && f.badge) && !(distance && f.distance))
+  // Since Dec 16 the badges are on every row (the user: the hechsher and
+  // Meat, Dairy or Parve are what a row is read for, and most people never
+  // open the place), and a row that says them puts its own words, or its
+  // items, on a line of their own under them: "Open until 10 PM · IKC ·
+  // Dairy", then "Vegan Pizzeria", or "Bagels, cheesesteaks, burgers +4"
+  // where nobody wrote one. A row with no badges keeps its words beside
+  // the status, as before.
+  const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(distance && f.distance))
+  const wordsOwnLine = lineTwo.some((f) => f.badge)
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.
@@ -500,7 +502,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             )}
             </div>
             {hasStatus && <StatusRowLines itemId={item.id} />}
-            {(lineTwo.length > 0 || words) && (
+            {(lineTwo.length > 0 || (words && !wordsOwnLine)) && (
               // One line, of whole facts: each fact is a nowrap piece of a
               // wrapping line one line tall, so one that doesn't fit wraps
               // out of sight, its dot with it, and everything after it too.
@@ -516,12 +518,19 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 ))}
                 {/* Its own words take what's left of the line, cut with
                     "…" if they're longer: the opened listing has them whole. */}
-                {words && (
+                {words && !wordsOwnLine && (
                   <span className="min-w-0 flex-[1_1_0%] truncate" data-testid={words === itemsLine ? 'row-items' : 'row-words'} title={words}>
                     {lineTwo.length > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
                     {words}
                   </span>
                 )}
+              </p>
+            )}
+            {words && wordsOwnLine && words === itemsLine && itemsFact?.names ? (
+              <WholeNamesLine names={itemsFact.names.shown} more={itemsFact.names.more} className="text-[0.9375rem] text-slate-600 desktop:text-[0.875rem]" testId="row-items" />
+            ) : words && wordsOwnLine && (
+              <p className="truncate text-[0.9375rem] text-slate-600 desktop:text-[0.875rem]" data-testid={words === itemsLine ? 'row-items' : 'row-words'} title={words}>
+                {words}
               </p>
             )}
             {!pageRow && subtitle && <p className="truncate text-[0.8125rem] text-muted">{subtitle}</p>}

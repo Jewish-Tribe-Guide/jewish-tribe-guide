@@ -220,13 +220,27 @@ describe('the card’s second line, as the admin chose it (Category pages step 4
   })
 })
 
-describe('a restaurant’s dishes stay off the row (the user, Oct 10)', () => {
+describe('a restaurant’s dishes: the first three on a line of their own (the user, Dec 16)', () => {
   const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' }
   const listing = makeListing({ type: 'meat', cert: 'OU', dishes: ['Shawarma', 'Falafel', 'Schnitzel', 'Kebabs', 'Hummus'] })
 
-  it('names none of them, however much room the line has', () => {
-    expect(texts(listingRowFacts(listing, makeCategory({ detailFields: [type, cert, dishes] }), null))).toEqual(['Meat', 'OU'])
-    expect(texts(listingRowFacts(listing, makeCategory({ detailFields: [type, dishes] }), null))).toEqual(['Meat'])
+  it('names three and how many more, never on the facts line', () => {
+    const facts = listingRowFacts(listing, makeCategory({ detailFields: [type, cert, dishes] }), null)
+    expect(texts(facts.filter((f) => !f.ownLine))).toEqual(['Meat', 'OU'])
+    const own = facts.find((f) => f.ownLine)!
+    expect(own.text).toBe('Shawarma, falafel, schnitzel +2')
+    expect(own.names).toEqual({ shown: ['Shawarma', 'falafel', 'schnitzel'], more: 2 })
+  })
+
+  it('names all of three or fewer', () => {
+    const facts = listingRowFacts(makeListing({ dishes: ['Pizza', 'Pasta'] }), makeCategory({ detailFields: [dishes] }), null)
+    expect(facts.find((f) => f.ownLine)!.text).toBe('Pizza, pasta')
+  })
+
+  it('a store’s items stay a count (the user, Dec 12)', () => {
+    const items: CategoryField = { key: 'items', label: 'Kosher items', type: 'tags', showCountInHeader: true, countLabel: 'kosher item' }
+    const facts = listingRowFacts(makeListing({ items: ['Wine', 'Challah'] }), makeCategory({ detailFields: [items] }), null)
+    expect(facts.find((f) => f.ownLine)!.text).toBe('2 kosher items')
   })
 })
 

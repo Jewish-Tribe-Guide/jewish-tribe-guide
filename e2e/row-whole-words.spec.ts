@@ -53,3 +53,31 @@ test('a phone’s category rows show whole facts and whole names, never “…�
   // something: the largest category always has a row too long for a phone.
   needs(report.dropped > 0 ? true : null, 'a row whose facts don’t all fit on a phone')
 })
+
+test('a phone’s food rows name whole dishes, with how many more right after', { tag: '@mobile' }, async ({ page, request }) => {
+  const community = await defaultCommunitySlug(request)
+  await page.goto(`/${community}/restaurant`)
+  await ready(page)
+  await expect(page.getByTestId('row-items').first()).toBeVisible()
+  const report = await page.evaluate(() => {
+    const bad: string[] = []
+    let withMore = 0
+    for (const line of document.querySelectorAll<HTMLElement>('[data-testid=row-items]')) {
+      const names = [...line.querySelectorAll<HTMLElement>('[data-row-name]')]
+      if (!names.length) continue
+      const box = line.getBoundingClientRect()
+      for (const n of names) {
+        const r = n.getBoundingClientRect()
+        if (r.right > box.right + 1 || r.top > box.top + 4) bad.push(`dish cut or wrapped: ${n.textContent} in ${line.textContent}`)
+      }
+      const more = line.querySelector<HTMLElement>('[data-testid=row-names-more]')
+      if (!more) continue
+      withMore++
+      const gap = more.getBoundingClientRect().left - names[names.length - 1].getBoundingClientRect().right
+      if (gap > 12) bad.push(`“${more.textContent}” ${Math.round(gap)}px from the last dish: ${line.textContent}`)
+    }
+    return { bad, withMore }
+  })
+  expect(report.bad).toEqual([])
+  needs(report.withMore > 0 ? true : null, 'a food place with more dishes than its row names')
+})
