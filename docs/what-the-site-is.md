@@ -200,8 +200,10 @@ match, kept true by the watches.
   place and its row) or a transit app's service change on the line it
   affects: a shul's Yom Tov or this-week times show on that shul and in
   the next-minyan board when they apply; "Closed for Pesach" shows on
-  that restaurant's row. No separate feed of notices to read through
-  (Shtetly has one on home). Home's coming-up spot holds only what
+  that restaurant's row. No separate feed of notices to read through.
+  (Shtetly's home, looked at Dec 16, is a static page with no feed:
+  zmanim, next minyan, a Shabbos card, a fast card, a grid of links.)
+  Home's coming-up spot holds only what
   applies to everyone: candles, a fast, Yom Tov.
 - **What's changed is a "New" label, not a feed** (the user, Dec 16;
   job 15). New places get a small "New" label wherever they show, like
