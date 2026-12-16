@@ -78,8 +78,9 @@ export default function SiteCounts({ communitySlug }: { communitySlug: string })
         // The row's height while the numbers come.
         <div aria-hidden="true" className="h-[52px]" />
       ) : (
-        // Three across the width (two before tonight's checks), each
-        // number over its words.
+        // Two across the width (one before tonight's checks), each number
+        // over its words. "N updates" went with the public feed of every
+        // change (job 15, Dec 16): what's new shows on the place itself.
         <div className="flex items-start gap-2">
           <Cell n={counts.places} label={counts.places === 1 ? 'place' : 'places'} href={routes.allPlaces(communitySlug)} />
           {counts.checkedToday && (
@@ -89,11 +90,6 @@ export default function SiteCounts({ communitySlug }: { communitySlug: string })
               href={counts.linked ? routes.validatedNight(communitySlug, counts.checkedToday.night) : null}
             />
           )}
-          <Cell
-            n={counts.changes}
-            label={counts.changes === 1 ? 'update' : 'updates'}
-            href={counts.linked ? routes.changes(communitySlug) : null}
-          />
         </div>
       )}
     </section>

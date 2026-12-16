@@ -1,5 +1,6 @@
 'use client'
 
+import { NewLabel } from '@/components/NewLabel'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -107,6 +108,7 @@ export default function AllPlacesScreen() {
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-ink">
                             <bdi>{p.name}</bdi>
+                            <NewLabel item={p} className="ml-1.5" />
                           </span>
                           <span className="mt-0.5 block truncate text-[0.84375rem] text-slate-600">{placeLine(p, category.label)}</span>
                         </span>

@@ -1,5 +1,6 @@
 'use client'
 
+import { NewLabel } from '@/components/NewLabel'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { haversineMiles } from '@/lib/geo'
 import CategoryIcon from '@/components/CategoryIcon'
@@ -255,6 +256,7 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
         <span className="min-w-0 flex-1">
           <span className={`block truncate font-semibold ${canViewListing ? 'text-slate-900 group-hover:text-blue-600 transition-colors' : 'text-slate-900'}`} data-testid="nearby-name">
             {p.name}
+            <NewLabel item={p.raw} className="ml-1.5" />
             {place && <span className="text-[0.84375rem] font-normal text-slate-500"> · {place}</span>}
           </span>
           {facts.length > 0 ? (

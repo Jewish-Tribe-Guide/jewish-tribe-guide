@@ -6,6 +6,7 @@ import {
   DEFAULT_DESKTOP_NAV_ITEMS,
   DEFAULT_MOBILE_TABS,
   MAX_MOBILE_TABS,
+  RETIRED_TARGETS,
   SITE_SETTINGS_DEFAULTS,
   DEFAULT_BEFORE_CANDLE_ITEMS,
   MAX_RIGHT_NOW,
@@ -64,6 +65,7 @@ function toMobileTabs(raw: unknown): MobileTabConfig[] {
     if (typeof id !== 'string' || typeof label !== 'string' || typeof target !== 'string') return []
     // A blank target is a tab with nothing in it yet: kept, not shown.
     if (!id.trim() || !label.trim()) return []
+    if (RETIRED_TARGETS.includes(target.trim())) return []
     return [{ id, label, target: target.trim() }]
   })
   return tabs.some((t) => t.target) ? tabs.slice(0, MAX_MOBILE_TABS) : DEFAULT_MOBILE_TABS
@@ -79,6 +81,7 @@ function toDesktopNavItem(entry: unknown): DesktopNavItem | null {
   if (typeof id !== 'string' || !id.trim() || typeof label !== 'string' || !label.trim()) return null
   if (kind !== 'categories-menu' && kind !== 'more-menu' && kind !== 'link' && kind !== 'heading') return null
   if (kind === 'link' && (typeof target !== 'string' || !target.trim())) return null
+  if (kind === 'link' && RETIRED_TARGETS.includes((target as string).trim())) return null
   if (kind === 'more-menu' || kind === 'heading') {
     const subItems = Array.isArray(items) ? items.flatMap((i) => toDesktopNavItem(i) ?? []) : []
     return { id, label, kind, items: subItems }

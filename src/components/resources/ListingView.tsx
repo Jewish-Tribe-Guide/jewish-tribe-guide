@@ -1,5 +1,6 @@
 'use client'
 
+import { NewLabel } from '@/components/NewLabel'
 import { vcardFileName, vcardHref } from '@/lib/vcard'
 import { Fragment, Suspense, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useSheetInAddress } from './useSheetInAddress'
@@ -313,6 +314,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       />
       <Title className={`mt-3 font-extrabold leading-tight tracking-tight text-balance text-slate-900 ${longName ? 'text-[1.375rem]' : 'text-[1.625rem]'}`}>
         <bdi>{item.name}</bdi>
+        <NewLabel item={item} className="ml-2 -translate-y-0.5" />
       </Title>
       {taglineText}
       {/* A food place with no words of its own: its kind, in their place. */}

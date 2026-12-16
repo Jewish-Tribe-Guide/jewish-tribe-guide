@@ -981,7 +981,7 @@ describe('GenericDirectory', () => {
 
     await user.click(listButton())
 
-    expect(onParamsChange).toHaveBeenCalledWith({ davening: null, day: null }, { replace: true })
+    expect(onParamsChange).toHaveBeenCalledWith({ davening: null, day: null, at: null }, { replace: true })
   })
 
   it('adds ?davening=1 to the URL when the view is opened from the page itself, not just on arrival', async () => {

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { DEFAULT_MOBILE_TABS, type MobileTabConfig } from '@/lib/siteSettings'
-import MobileTabBar from './MobileTabBar'
+import MobileTabBar, { builtInTabIcon } from './MobileTabBar'
 
 // The tabs the Today home is meant to go with: Today · Map · Browse, set in
 // the admin's tab editor (the home tab keeps its 'categories' target).
@@ -71,11 +71,10 @@ describe('the current tab’s icon', () => {
       { id: 'categories', label: 'Home', target: 'categories' },
       { id: 'map', label: 'Map', target: 'map' },
       { id: 'you', label: 'You', target: 'you' },
-      { id: 'changes', label: 'Activity', target: 'changes' },
     ]
     for (const [mode, name] of [['home', 'Home'], ['map', 'Map'], ['you', 'You']] as const) {
       render(<MobileTabBar mode={mode} tabs={tabs} onSelect={vi.fn()} />)
-      for (const other of ['Home', 'Map', 'You', 'Activity']) expect(filled(other), `${other} on ${mode}`).toBe(other === name)
+      for (const other of ['Home', 'Map', 'You']) expect(filled(other), `${other} on ${mode}`).toBe(other === name)
       cleanup()
     }
   })
@@ -83,12 +82,6 @@ describe('the current tab’s icon', () => {
     render(<MobileTabBar mode="home" tabs={[{ id: 'categories', label: 'Home', target: 'categories' }, ...todayTabs.slice(1)]} onSelect={vi.fn()} />)
     expect(filled('Home')).toBe(true)
     expect(filled('Browse')).toBe(false)
-  })
-  it('Activity, a line, is drawn heavier on its own tab', () => {
-    const tabs: MobileTabConfig[] = [{ id: 'categories', label: 'Home', target: 'categories' }, { id: 'changes', label: 'Activity', target: 'changes' }]
-    render(<MobileTabBar mode="changes" tabs={tabs} onSelect={vi.fn()} />)
-    const width = (name: string) => Number(screen.getByRole('button', { name }).querySelector('svg')!.getAttribute('stroke-width'))
-    expect(width('Activity')).toBeGreaterThan(width('Home'))
   })
 })
 
@@ -202,17 +195,11 @@ describe('on a page reached from a tab', () => {
   })
 })
 
-// What changed as a tab an admin can add while it's held back (Nov 15).
+// What changed, the public feed of every update, is off the site (job 15,
+// Dec 16): a tab saved to it before is dropped when settings are read
+// (siteSettingsStore), and the bar has no screen of its own for it.
 describe('a What changed tab', () => {
-  const tabs: MobileTabConfig[] = [
-    { id: 'categories', label: 'Home', target: 'categories' },
-    { id: 'changes', label: 'What changed', target: 'changes' },
-  ]
-  it('has its own line icon and is lit on its page', () => {
-    render(<MobileTabBar mode="changes" tabs={tabs} onSelect={vi.fn()} />)
-    const tab = screen.getByRole('button', { name: 'What changed' })
-    expect(tab).toHaveAttribute('aria-current', 'page')
-    expect(tab.querySelector('svg')).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  it('is no built-in tab any more', () => {
+    expect(builtInTabIcon('changes', false)).toBeNull()
   })
 })

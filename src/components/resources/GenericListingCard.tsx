@@ -5,6 +5,7 @@ import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
+import { NewLabel } from '@/components/NewLabel'
 import { itemDateFor, itemDateText } from '@/lib/itemMarks'
 import { isStale, LISTING_BUTTONS } from '@/lib/listingView'
 import { getCategoryColor } from '@/lib/categoryColor'
@@ -479,6 +480,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               ) : (
                 item.name
               )}
+              <NewLabel item={item} className="ml-1.5 -translate-y-px" />
             </p>
             {distance && (
               <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500 desktop:text-[0.8125rem]" data-testid="row-distance">

@@ -157,6 +157,9 @@ export type DirectoryResource = {
   phone?: string
   /** Upvote count (for upvote-enabled categories). */
   upvotes?: number
+  /** When the place went on the site (the row's created_at): a "New"
+   *  label for its first month (newPlace.ts, job 15). */
+  addedAt?: string
   /** Straight-line miles from the visitor's typed address (address-anchor mode).
    *  Computed client-side from `details.geo` — see ResourceLoader. */
   milesFromAddress?: number

@@ -123,7 +123,7 @@ export type DesktopNavItem = {
  *  pseudo-category, same gating the mobile tab bar and the old hardcoded nav
  *  already applied. 'feedback' opens the feedback modal instead of
  *  navigating. */
-export const BUILT_IN_DESKTOP_LINK_TARGETS = ['map', 'you', 'about', 'privacy', 'feedback', 'changes'] as const
+export const BUILT_IN_DESKTOP_LINK_TARGETS = ['map', 'you', 'about', 'privacy', 'feedback'] as const
 
 /** What the desktop top nav has always been, as data — the fallback whenever
  *  nothing has been configured. Exactly today's hardcoded structure. */
@@ -162,8 +162,15 @@ export type MobileTabConfig = {
 /** The built-in targets, which behave differently from card targets: they're
  *  whole app screens rather than one category, and two of them are gated on
  *  site config (a Map category existing, feedback being enabled). */
-export const BUILT_IN_TAB_TARGETS = ['categories', 'map', 'feedback', 'browse', 'you', 'changes'] as const
+export const BUILT_IN_TAB_TARGETS = ['categories', 'map', 'feedback', 'browse', 'you'] as const
 export type BuiltInTabTarget = (typeof BUILT_IN_TAB_TARGETS)[number]
+
+/** Targets a tab or header link once had and no longer can: What changed,
+ *  the public feed of every update (step 7a), off the site since Dec 16
+ *  (job 15: "New" on the place instead; the list of changes stays the
+ *  admin's). A saved tab or link to one is dropped when read, so its page
+ *  (changesLinked) answers nothing. */
+export const RETIRED_TARGETS: readonly string[] = ['changes']
 
 export function isBuiltInTabTarget(target: string): target is BuiltInTabTarget {
   return (BUILT_IN_TAB_TARGETS as readonly string[]).includes(target)

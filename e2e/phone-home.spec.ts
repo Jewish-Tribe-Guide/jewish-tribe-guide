@@ -119,10 +119,11 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     await expect(sheet.getByRole('link', { name: 'Our story, on About' })).toBeVisible()
   })
 
-  // Board site-alive-dec14, E then F4 (the user, Dec 14): three numbers flat
+  // Board site-alive-dec14, E then F4 (the user, Dec 14): the numbers flat
   // under Right now, each centred over its words, nothing between them.
   // Each opens its proof ("all buttons should be clickable to somewhere"):
-  // places All places, checked today and the 30 days Activity's pages.
+  // places All places, checked today its night's page. "N updates" went
+  // with the public feed (job 15, Dec 16): new shows on the place.
   // The numbers are stood in for, since the seed's nights aren't the fixed
   // day's; the real route's count is checked against the listings below.
   test('the guide’s numbers sit under Right now, centred, each opening its page', async ({ page }) => {
@@ -134,12 +135,12 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     const counts = page.getByTestId('site-counts')
     await expect(counts).toContainText('163places')
     await expect(counts).toContainText('81validated today')
-    await expect(counts).toContainText('71updates')
+    await expect(counts).not.toContainText('updates')
     // between Right now and the categories
     const y = async (id: string) => (await page.getByTestId(id).boundingBox())?.y ?? 0
     expect(await y('site-counts')).toBeGreaterThan(await y('right-now'))
     expect(await y('home-browse-list')).toBeGreaterThan(await y('site-counts'))
-    // all three on one line, at a phone's width
+    // on one line, at a phone's width
     const tops = await counts.locator('> div > * > span:first-child').evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
     // each number centred over its words
@@ -150,11 +151,9 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     // a line above and below, none between
     const edges = await counts.evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderBottomWidth] })
     expect(edges).toEqual(['1px', '1px'])
-    await expect(counts.getByRole('link')).toHaveCount(3)
+    await expect(counts.getByRole('link')).toHaveCount(2)
     await expect(counts.getByRole('link', { name: /places/ })).toHaveAttribute('href', `/${community}/all`)
     await expect(counts.getByRole('link', { name: /validated today/ })).toHaveAttribute('href', `/${community}/changes/validated/2026-10-16`)
-    await counts.getByRole('link', { name: /updates/ }).click()
-    await expect(page).toHaveURL(new RegExp(`/${community}/changes$`))
   })
 
   test('without Activity on a tab, only places is a link; with nothing checked tonight, that number isn’t there', async ({ page }) => {
@@ -164,7 +163,7 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     )
     await openHome(page, 'tuesday')
     const counts = page.getByTestId('site-counts')
-    await expect(counts).toContainText('71updates')
+    await expect(counts).not.toContainText('updates')
     await expect(counts).not.toContainText('validated today')
     await expect(counts.getByRole('link')).toHaveCount(1)
     await expect(counts.getByRole('link')).toContainText('places')

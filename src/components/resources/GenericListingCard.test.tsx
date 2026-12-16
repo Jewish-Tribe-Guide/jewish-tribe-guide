@@ -96,6 +96,39 @@ describe('GenericListingCard — collapsed', () => {
     expect(screen.getByText('Grocery Store · 1 Main St, Philadelphia')).toBeInTheDocument()
   })
 
+  // Job 15 (Dec 16): a place added this month wears "New" beside its name,
+  // as Google Maps marks a new place, instead of a feed of every update.
+  it('marks a place added this month New, and an older one not', () => {
+    const category = makeCategory()
+    const day = 24 * 60 * 60 * 1000
+    const fresh = makeListing({ id: 'fresh', name: 'Fresh Bakery', addedAt: new Date(Date.now() - 3 * day).toISOString() })
+    const old = makeListing({ id: 'old', name: 'Old Bakery', addedAt: new Date(Date.now() - 90 * day).toISOString() })
+    renderWithProviders(
+      <>
+        <GenericListingCard item={fresh} category={category} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={old} category={category} upvotes={false} count={0} {...requiredHandlers} />
+      </>,
+      { content: { categories: [category] } },
+    )
+    const labels = screen.getAllByTestId('new-label')
+    expect(labels).toHaveLength(1)
+    expect(labels[0].closest('[data-testid="row-name"]')?.textContent ?? labels[0].parentElement?.textContent).toContain('Fresh Bakery')
+    expect(labels[0]).toHaveTextContent('New')
+  })
+
+  // Events are all added just before they happen: on a page of dated things
+  // (a When field) every one would say New, so none does.
+  it('never marks a dated listing New', () => {
+    const events = makeCategory({ id: 'events', detailFields: [{ key: 'when', label: 'When', type: 'when' } as CategoryField] })
+    const item = makeListing({ id: 'talk', name: 'Book Talk', category: 'events', addedAt: new Date().toISOString() })
+    renderWithProviders(
+      <GenericListingCard item={item} category={events} upvotes={false} count={0} {...requiredHandlers} />,
+      { content: { categories: [events] } },
+    )
+    expect(screen.getByText('Book Talk')).toBeInTheDocument()
+    expect(screen.queryByTestId('new-label')).toBeNull()
+  })
+
   // Board H4 (Nov 11): a step bigger on a computer, to sit with the
   // home's bigger cards; a phone's rows stay as they were.
   it('is a step bigger on a computer: an 18px name and a 48px picture', () => {
