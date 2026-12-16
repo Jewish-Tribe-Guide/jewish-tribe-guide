@@ -149,6 +149,13 @@ apps do it too. Don't rush to keep up with it.
   now), and every distance on the site counts from there until you
   change it. It matters most for a hospital visitor, who asks about the
   hospital, not about where they're standing.
+- **A place page puts the answer first** (the user, Dec 15; jobs 9 and
+  11). The order, as Google and Apple Maps do it: the main answer (for a
+  shul, its next minyan and its times), then a short line on what makes
+  it different ("Young, mostly families, Ashkenaz"), then the details
+  (address, contact, the rest). The short line helps someone choosing
+  between places; it comes from the place's own description or the
+  admin, never made up. This is the order only; the look is still open.
 
 ## Open questions
 
@@ -172,6 +179,16 @@ apps do it too. Don't rush to keep up with it.
   Airbnb) add AI asking on top of normal browsing, not in place of it.
   Take it up after the table, as its own job ("plan my Shabbos here")
   with its own model.
+- **Should this week's times replace the usual ones while they're in
+  place?** (the user, Dec 16.) Train apps show the times true for the
+  day you're looking at, with the standard timetable in the background,
+  not both side by side. Done part by part: when we have this Shabbos
+  from a source that gives it whole, show that, with the usual Shabbos
+  times a tap away; a part the week didn't give (weekdays, say) still
+  shows its usual times. That changes the Nov 19 rule that the two are
+  separate boxes shown together; they still never mix (nothing copied
+  or filled from the usual times). Decide when today's shul page is
+  compared against the model.
 
 ## Draft, not decided
 
