@@ -66,14 +66,12 @@ work is in `docs/where-things-stand.md`.
 - **No clutter links.** No buttons or links under cards. The card itself is
   tappable: a chevron on a phone; on the computer home the cards lift on
   hover instead (board G5b, Nov 11: "those two + kept up by the community
-  can lose the chevrons and just have hover"). A row is the name, the
-  answer, and when it was checked. Details live in the listing.
-  **Conflicts with the models (Dec 16), the user to keep or drop:** the
-  models put more on a row: distance on every row (minyan board, food),
-  "Open now" and the kind of place (food), time and venue (events). And
-  the comparison found a checked date on every row ("Not confirmed by
-  anyone yet") reads as a warning; job 19 puts the date beside the fact
-  on the place.
+  can lose the chevrons and just have hover"). A row is the name, its
+  answer and what you'd judge by: distance on every row (minyan board,
+  food), "Open now" and the kind of place (food), time and venue
+  (events), as `docs/what-the-site-is.md` models each list. The checked
+  date sits beside the fact on the place, not on every row (Dec 16: on
+  a row it read as a warning). Details live in the listing.
 - **A wide pill with a circle beside it is Edit listing and Remove's
   alone** (Nov 17: "I just don't want to copy the edit and remove layout").
   Nothing else on a listing takes that shape: a group's Join and Share are
@@ -82,16 +80,14 @@ work is in `docs/where-things-stand.md`.
   not a question with a clickable tail.
 - **No emoji as icons.** They read as "childish, cheap, and more AI obvious".
   Use the site's line glyphs (`src/lib/categoryIcons.tsx`), photos and logos.
-- **Show the contributor the end result.** They see the listing as it will
-  look, with light marks on what changed, and Send. The diff and the logic go
-  to the admin. Except a pasted post or photo (Nov 27): it's sent as it is,
-  and the admin checks what the AI reads from it, so the sender never
-  waits on or checks a read.
-  **Conflicts with the models (Dec 16), the user to keep or drop:** jobs
-  16 and 17 make words, a photo or a forwarded post the way in for most
-  people, and the full editor (the end result to edit and Send) the way
-  for people with a stake in a place. This rule makes the editor the
-  main path.
+- **Telling us is one way in; the editor is for people with a stake**
+  (Dec 16, jobs 16 and 17). Most people fix or add by words, a photo or
+  a forwarded post, sent as it is; the admin checks what the AI reads
+  from it, so the sender never waits on or checks a read. A one-tap
+  "Still right?" sits on the main fact. The full editor is for people
+  with a stake in a place (gabbaim, owners, admins): they see the
+  listing as it will look, with light marks on what changed, and Send.
+  The diff and the logic go to the admin.
 - **Ready-made first, the same everywhere.** Admin setup leads with what the
   site already has (search and a list), and "make your own" comes second.
   Communities shouldn't look different to visitors.
@@ -168,23 +164,17 @@ the narrower or wider reading rather than applying it silently.
 
 ## Drawings
 
-- Before showing a design, check it against the decisions and include the
-  result:
+- Before showing a design, check it against the models in
+  `docs/what-the-site-is.md` and these checks, and include the result:
   - the search box first
   - scrolling alone reaches an answer
-  - answer, don't list
-    **Conflicts with the models (Dec 16):** food, the minyan board and
-    events are modelled as lists (results lists, a departures board),
-    each row carrying its answer. Keep or drop: the user's call.
   - visible trust (when and where each fact came from)
   - contributing is cheap
   - time-aware (Friday is Shabbos prep)
   - honest with sparse data
   - admin-editable and multi-community, with no one-category code
-  - pages for browsing and sheets for moments
-    **Restated by the models (Dec 16):** from a list a place opens as a
-    page, over a map as a sheet; a short task is a sheet, adding a place
-    a full-screen sheet. Use that wording.
+  - from a list a place opens as a page, over a map as a sheet; a short
+    task is a sheet, adding a place a full-screen sheet
 
   Name any change to an earlier decision as a change.
 - When building from a drawing, screenshot each built screen beside its
