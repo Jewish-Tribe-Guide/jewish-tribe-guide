@@ -44,9 +44,10 @@ type Props = {
   onSubmit?: () => void
   /** The search found nothing here: where to ask instead. */
   foundNothing?: boolean
-  /** On a computer it sits on the category page's photo (board H4): a
-   *  white pill with a shadow, no blue edge. A phone keeps the edged box. */
-  onPhoto?: boolean
+  /** The box's words, in place of askPlaceholder's: a computer's category
+   *  page says "Search Food", as Slack says "Search #channel" (board P5).
+   *  Not in Minyanim, which keeps its example. */
+  placeholder?: string
   /** Add what was searched for, when nothing here matched (board R2). */
   onAdd?: (query: string) => void
 }
@@ -62,7 +63,7 @@ export function askPlaceholder(category: CategoryConfig): string {
       : `Ask anything about ${plural}`
 }
 
-export default function CategoryAsk({ category, search, onSearch, scope, onSubmit, foundNothing = false, onPhoto = false, onAdd }: Props) {
+export default function CategoryAsk({ category, search, onSearch, scope, onSubmit, foundNothing = false, placeholder: wording, onAdd }: Props) {
   const communitySlug = useOptionalCommunitySlug()
   const categories = useCategories() ?? [category]
   const q = search.trim()
@@ -75,15 +76,13 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
       ? { sharePath: routes.ask(communitySlug, sharedQ), scope: { label: category.pluralLabel }, onAdd: onAdd ? () => onAdd(q) : undefined }
       : null
   const scopeLabel = onMinyanim ? 'Minyanim' : category.pluralLabel
-  const placeholder = onMinyanim ? 'Ask: mincha tonight' : askPlaceholder(category)
+  const placeholder = onMinyanim ? 'Ask: mincha tonight' : (wording ?? askPlaceholder(category))
 
   return (
     <div className="space-y-3">
       <label
         data-testid="category-ask-box"
-        className={`flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5 ${
-          onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)]' : ''
-        }`}
+        className="flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-5 w-5 shrink-0 text-slate-600">
           <circle cx="11" cy="11" r="8" />
@@ -92,12 +91,14 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
         {/* The search is this category's, and says so where there's
             room. Its ✕ asks the whole guide instead, with whatever has
             been typed. */}
-        <span className={`hidden h-7 shrink-0 items-center gap-1 ${onPhoto ? 'rounded-full' : 'rounded-lg'} bg-white pl-2.5 pr-1 text-[0.8125rem] font-semibold text-slate-600 sm:flex`}>
+        {/* White with a grey edge and dark words (board P5), so it reads
+            as a chip set in the grey box, as Gmail's "in:inbox" does. */}
+        <span className="hidden h-7 shrink-0 items-center gap-1 rounded-full bg-white pl-2.5 pr-1 text-[0.8125rem] font-semibold text-ink ring-1 ring-slate-300 sm:flex">
           in {scopeLabel}
           <Link
             href={q && communitySlug ? routes.ask(communitySlug, q) : routes.home(communitySlug ?? '')}
             aria-label={`Search everything, not just ${category.pluralLabel}`}
-            className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-primary/15"
+            className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-slate-100"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-3.5 w-3.5">
               <path d="M18 6 6 18M6 6l12 12" />

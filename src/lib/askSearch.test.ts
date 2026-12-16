@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import type { DirectoryResource } from '@/types'
-import { foundFor, nearMiss, searchAsk } from './askSearch'
+import { foundFor, namedElsewhere, nearMiss, searchAsk } from './askSearch'
 import { placeTime } from '@/test/placeTime'
 
 // Shaped on real Philly listings: the fields, tags and spellings are the ones
@@ -667,5 +667,37 @@ describe('searchAsk — a sukkah', () => {
     const result = searchAsk([withSukkah], categories, 'sukkah')
     expect(result.categoryIds).toBeNull()
     expect(result.hits.map((h) => h.item.name)).toEqual(['Garden Grill'])
+  })
+})
+
+describe('namedElsewhere — another kind of place, searched on a category page (board P6)', () => {
+  const mikvah = makeCategory({ id: 'mikvah', label: 'Mikvah', pluralLabel: 'Mikvaot' })
+  const all = [...categories, mikvah]
+  const onPage = (input: string, categoryId: string) => {
+    const page = all.find((c) => c.id === categoryId)!
+    const result = searchAsk(listings.filter((l) => l.category === categoryId), [page], input, { categoryId })
+    return namedElsewhere(result, all, categoryId)
+  }
+
+  it('names the category a kind of place belongs to', () => {
+    expect(onPage('mikvah', 'restaurant')).toEqual(['mikvah'])
+    expect(onPage('mikvah near me', 'restaurant')).toEqual(['mikvah'])
+    expect(onPage('shul', 'hotel')).toEqual(['synagogue'])
+  })
+
+  it('is nothing when the search is about this category', () => {
+    expect(onPage('kosher food', 'restaurant')).toEqual([])
+    expect(onPage('shul', 'synagogue')).toEqual([])
+  })
+
+  it('is nothing for a search with more to look for, or no kind of place', () => {
+    expect(onPage('dairy', 'restaurant')).toEqual([])
+    expect(onPage('chalavita', 'restaurant')).toEqual([])
+    expect(onPage('mikvah chalavita', 'restaurant')).toEqual([])
+  })
+
+  it('is nothing when the community has no such category', () => {
+    const result = searchAsk(listings.filter((l) => l.category === 'restaurant'), [restaurant], 'mikvah', { categoryId: 'restaurant' })
+    expect(namedElsewhere(result, categories, 'restaurant')).toEqual([])
   })
 })

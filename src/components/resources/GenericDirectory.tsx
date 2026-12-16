@@ -9,7 +9,9 @@ import type { Minyan } from '@/lib/davening'
 import DirectoryHeader from './DirectoryHeader'
 import { TellAboutContext } from './tellAbout'
 import { NextMinyans } from './nextMinyans'
-import { CategoryBandFrame } from './CategoryBandFrame'
+import LocationControl from '@/components/home/LocationControl'
+import { useOptionalLocation } from '@/lib/locationContext'
+import { HeaderAddButton } from '@/components/SiteHeader'
 import FiltersSheet from './FiltersSheet'
 import { kindText } from '@/lib/listingView'
 import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
@@ -20,7 +22,8 @@ import MinyanimView from './MinyanimView'
 import { useAddHere } from '@/lib/addHere'
 import { useIsMobile, useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { useScrollShowHide, useSetScreenHeader } from '@/lib/headerVisibility'
-import { foundFor, searchAsk } from '@/lib/askSearch'
+import { foundFor, namedElsewhere, searchAsk } from '@/lib/askSearch'
+import ElsewhereList from './ElsewhereList'
 import { readMinyanimSearch } from '@/lib/minyanimSearch'
 import { withoutSortWords } from '@/lib/ask'
 import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
@@ -44,7 +47,7 @@ import { routes } from '@/lib/routes'
 import { canGoBackOnSite } from '@/lib/backOnSite'
 import { ui } from '@/lib/uiConfig'
 import { useCategories } from '@/lib/useCategories'
-import { getCategoryColor, getCategoryBannerPhoto } from '@/lib/categoryColor'
+import { getCategoryColor } from '@/lib/categoryColor'
 import dynamic from 'next/dynamic'
 import { tellUsPlaceholder } from '@/lib/tellUs'
 import { TappedMinyanContext, type TappedMinyan } from './TappedMinyan'
@@ -64,7 +67,6 @@ import { filterDirectory } from './filterDirectory'
 import { useTellUs } from './useTellUs'
 import { useMapBeside } from './useMapBeside'
 import ControlsBar from './ControlsBar'
-import CategoryHero from './CategoryHero'
 import EmptyList from './EmptyList'
 import MapBeside from './MapBeside'
 import { AreaMap, useWide } from './CategoryMap'
@@ -264,6 +266,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Per-category capabilities layered under the global `ui.*` master switches.
   const caps = resolveCapabilities(category.capabilities)
   const contributions = useContributions()
+  // None in the admin's preview, which has no location (useOptionalLocation).
+  const location = useOptionalLocation()?.controls ?? null
   const canAdd = contributions.add && caps.add
   const { tellOpen, setTellOpen, tellMounted, openItem, editYourself, tellTimes, tellMenu, tellAbout, findQuery, tellAdd, tellWrite } = useTellUs()
   // Adding to a shul's times is an edit to the shul ("+ Add a minyan").
@@ -309,6 +313,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     () => (minyanShulWords ? searchAsk(items, [category], minyanShulWords, { categoryId: category.id, places: neighborhoodsFor(communitySlug) }) : null),
     [minyanShulWords, items, category, communitySlug],
   )
+  // "mikvah" on Food: another kind of place, offered instead of a list
+  // that matched everything here (board P6, namedElsewhere).
+  const elsewhere = useMemo(() => {
+    if (!todayResult || !categories || (hasMinyanim && minyanimViewOn)) return []
+    const ids = namedElsewhere(todayResult, categories, category.id)
+    return categories.filter((c) => ids.includes(c.id))
+  }, [todayResult, categories, category.id, hasMinyanim, minyanimViewOn])
   const todayMatches = useMemo(
     () => (todayResult ? new Map(todayResult.hits.map((h) => [h.item.id, foundFor(h, todayResult)])) : null),
     [todayResult],
@@ -329,7 +340,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const askedOrder: 'nearest' | 'popular' | null = askedQuery?.nearMe ? 'nearest' : askedQuery?.best && upvotes ? 'popular' : null
   const byPopular = askedOrder ? askedOrder === 'popular' : sortByPopular
   const askMatches = todayMatches
-  const matchesSearch = (item: DirectoryResource) => askMatches === null || askMatches.has(item.id)
+  const matchesSearch = (item: DirectoryResource) => elsewhere.length === 0 && (askMatches === null || askMatches.has(item.id))
   // A listing opened from the home search: what that search matched in it.
   // Until that listing is closed — reopened later, it's just the listing.
   const [closedMatchFor, setClosedMatchFor] = useState<string | null>(null)
@@ -578,13 +589,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // The page's colour: the band's when the category has no picture, and
   // the listings' initials. Called as the home calls it, so the two match.
   const bandColor = getCategoryColor(categories, category.id)
-
-  // Board H4/H5 (Nov 11): the page opens on the same picture as its tile
-  // on the home, so the two read as one place (the banner's wide crop of it
-  // when the admin made one). Null for a category with no
-  // picture of its own: the computer's band is then its colour, and a
-  // phone shows none.
-  const tilePhoto = getCategoryBannerPhoto(categories, category.id)
 
   // What the list is drawn as: one section per group, each with what goes
   // above its rows (a closed group's line, a later open group's heading)
@@ -876,7 +880,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // (useLearnAfterPause). Not a search a shared link arrived with.
   useLearnAfterPause({
     query: search,
-    foundNothing: !!searchFoundNothing && !minyanimView && !minyanQuestion,
+    foundNothing: !!searchFoundNothing && !minyanimView && !minyanQuestion && elsewhere.length === 0,
     ready: search !== (initialSearch ?? ''),
     community: communitySlug,
   })
@@ -895,7 +899,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       </button>
     </div>
   )
-  const listHeading = searchFoundNothing ? null : (
+  const listHeading = searchFoundNothing && elsewhere.length === 0 ? null : (
     <>
       {hostChip}
       <ListHeading
@@ -903,6 +907,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         // now · 57"), saving a line above the first place on a phone.
         // Closed groups: what they're grouped by and the whole count.
         label={grouping ? (grouping.closed ? grouping.title : grouping.groups[0]?.label) : undefined}
+        title={elsewhere.length ? `Nothing in ${category.pluralLabel}` : undefined}
         count={grouping && !grouping.closed ? (grouping.groups[0]?.items.length ?? 0) : filtered.length}
         noun={!grouping || grouping.closed}
         total={filtered.length}
@@ -918,15 +923,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // The categories with no map keep the list's heading under the search,
   // as the toolbar's last line.
   const headingInToolbar = !hasMapColumn && !columnItem && !minyanimView && listHeading !== null
-  // The search rides up onto the computer's photo (board H4), which leaves
-  // the photo's last 44px under it (HERO_PHOTO_UNDER_SEARCH_PX): the list starts 28px below that, as
-  // drawn. Where the list's heading is in the sticky bar, that space is
-  // inside the bar until it docks, then under it, so the list doesn't jump.
-  const heroOverlap = showSearch && !phonePage
-  // Each 22px more since Nov 15, when the photo under the search grew from
-  // 22px to 44: the list keeps its distance from the photo's edge.
-  const heroGap = heroOverlap ? (headingInToolbar ? '' : 'desktop:mb-[56px]') : ''
-
   return (
     <TellAboutContext.Provider value={canAdd || canEdit ? tellAbout : null}>
     <WalkOnMapContext.Provider value={walkOnMap}>
@@ -936,12 +932,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           user, Dec 11): the location sheet behind the header's pin says it,
           in its address box (LocationControl). A computer keeps the line
           under the title (DirectoryHeader). */}
-      <CategoryBandFrame
-        color={bandColor}
-        imageUrl={tilePhoto}
-        heroOverlap={heroOverlap}
-        hero={<CategoryHero count={items.length} title={category.pluralLabel} anchorLabel={anchorLabel} addressPrompt={addressPrompt} />}
-      >
+      {/* Board P5 (Dec 16): a computer's category page has no photo, no
+          title and no top bar, as the home has none: the search box is the
+          first thing, in the home's spot and the home's grey, with Set
+          location and Tell us across from it (globals.css hides the site
+          header under `data-category-top`). The title is for a screen
+          reader only; the side column already marks the page. */}
+      <div className="bleed-x" data-category-top="">
+      <div className="mx-auto max-w-6xl px-4">
           {/* Mobile used to have its own "‹ {upLabel}" row here (UpButton,
               desktop:hidden). It's gone now that useSetScreenHeader (above)
               puts the same "‹ {title}" control directly in SiteHeader on
@@ -951,8 +949,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
               here) and still doesn't. */}
 
           {/* A phone's title (sr-only: the site header shows it). A
-              computer's is the photo's (the band's `hero` above), so this
-              isn't drawn there at all: one h1 either way. */}
+              computer's is for a screen reader alone (board P5): one h1
+              either way. */}
+          {!isMobile && <h1 className="sr-only">{category.pluralLabel}</h1>}
           {isMobile && (
           <div hidden={phonePage}>
           <DirectoryHeader
@@ -971,7 +970,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         hidden={phonePage}
         phoneHidden={linkedUnmeasured}
         headingInToolbar={headingInToolbar}
-        heroOverlap={heroOverlap}
         controlsStuck={controlsStuck}
         hasMapColumn={hasMapColumn}
         controlsVisible={controlsVisible}
@@ -979,11 +977,16 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         {/* The page's one search box, limited to this category, with example searches under it and,
             once something is typed, the sentence answering it (see
             CategoryAsk). */}
-        <div onFocusCapture={deskListing ? () => closeColumn(columnItem.id) : undefined}>
+        {/* Into the search goes back to the list; Tell us and Set
+            location beside it keep the listing (Tell us is about it). */}
+        <div onFocusCapture={deskListing ? (e) => { if (!(e.target as Element).closest('[data-testid="category-top-actions"]')) closeColumn(columnItem.id) } : undefined}>
+          {/* The search, with Set location and Tell us across from it on
+              a computer, where the home has them (board P5). */}
+          <div className={`desktop:flex desktop:items-start desktop:gap-4 ${headingInToolbar ? '' : 'desktop:mb-[6px]'}`}>
           {showSearch && (
-            <div className={`desktop:max-w-[688px] ${heroGap}`}>
+            <div className="min-w-0 desktop:max-w-[544px] desktop:flex-1">
               <CategoryAsk
-                onPhoto
+                placeholder={isMobile ? undefined : `Search ${category.pluralLabel}`}
                 category={category}
                 search={search}
                 onSearch={setSearch}
@@ -991,17 +994,24 @@ export default function GenericDirectory({ category, items, anchorLabel, address
                 onSubmit={() => {
                   if (minyanQuestion) setMinyanimViewOn(true)
                   // Read in the background for Read questions (learnFrom).
-                  else if (searchFoundNothing) learnFrom(search, communitySlug)
+                  else if (searchFoundNothing && elsewhere.length === 0) learnFrom(search, communitySlug)
                 }}
-                foundNothing={!minyanimView && searchFoundNothing}
+                foundNothing={!minyanimView && searchFoundNothing && elsewhere.length === 0}
                 onAdd={canAdd ? (q) => tellAdd(q) : undefined}
               />
             </div>
           )}
+          {!isMobile && (
+            <div className="ml-auto hidden shrink-0 items-center gap-2 desktop:flex" data-testid="category-top-actions">
+              {location && <LocationControl controls={location} />}
+              {contributions.add && <HeaderAddButton />}
+            </div>
+          )}
+          </div>
           {/* What the search found, for a screen reader (SearchAnnouncer). */}
           <SearchAnnouncer query={search} count={typed && !minyanimView ? filtered.length : null} units={['listing', 'listings']} />
         </div>
-        {headingInToolbar && (heroOverlap ? <div className={`desktop:pt-[48px] ${controlsStuck ? 'lg:pt-0' : ''}`}>{listHeading}</div> : listHeading)}
+        {headingInToolbar && listHeading}
       </ControlsBar>
 
       <div ref={splitRef} className={mapBeside ? 'group/split lg:grid lg:items-start' : undefined} style={mapBeside ? splitStyle : undefined}>
@@ -1063,7 +1073,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         // The search found nothing: the box under the search says so, with
         // one way to ask (AskTheGroup). A second "No groceries match your
         // search" with its own buttons was more to read (the user, Oct 10).
-        null
+        // Another kind of place searched for: where it is (board P6).
+        elsewhere.length && communitySlug ? <ElsewhereList community={communitySlug} categories={elsewhere} query={search.trim()} /> : null
       ) : filtered.length === 0 ? (
         <EmptyList
           hiddenByFilters={hiddenByFilters}
@@ -1139,7 +1150,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         />
       )}
       </div>
-      </CategoryBandFrame>
+      </div>
+      </div>
 
       {filtered.length > 0 && !openDialogItemId && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
 

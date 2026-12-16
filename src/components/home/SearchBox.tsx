@@ -50,7 +50,7 @@ export default function SearchBox({
   /** What a screen reader calls the box. */
   label?: string
   /** With look 'box': on a computer it sits on a page's photo, white and
-   *  round, as a category page's search does (CategoryAsk's onPhoto). */
+   *  round, as a category page's search did until board P5 (Dec 16). */
   onPhoto?: boolean
   /** With look 'box': in the phone's search screen's grey band, it stays
    *  grey while typed in, as boards S4–S7 draw it (no white, no ring). */

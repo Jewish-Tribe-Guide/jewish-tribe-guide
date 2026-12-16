@@ -69,7 +69,8 @@ test.describe('full-width bands are the page’s width, scrollbar and all', { ta
     const community = await defaultCommunity(page)
     const { category } = await categoryWithListings(request, community)
     await page.goto(`/${community}/${category.id}`)
-    await expectFits(page, ['[data-testid=category-hero]'])
+    // No band since board P5 (Dec 16): the page alone.
+    await expectFits(page, [])
   })
 
   // No band on the computer home since board D4 (Dec 16): the page alone.

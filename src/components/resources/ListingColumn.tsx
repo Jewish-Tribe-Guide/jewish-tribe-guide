@@ -109,7 +109,7 @@ export default function ListingColumn({ item, category, color, place, found, upv
         <div className="lg:grid lg:grid-cols-[minmax(0,720px)_384px] lg:justify-between lg:gap-12">
           <div className="min-w-0">{listing}</div>
           <div className={editing ? 'hidden' : 'hidden lg:block'}>
-            <div className="sticky top-[4.5rem]">
+            <div className="sticky top-[calc(var(--chrome-top)+1rem)]">
               <OnwardSection item={item} category={category} color={color} onward={onward} aside />
             </div>
           </div>

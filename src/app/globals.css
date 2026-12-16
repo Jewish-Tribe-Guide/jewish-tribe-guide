@@ -148,6 +148,23 @@ html {
   html:has([data-home-desktop]) [data-site-header] {
     display: none;
   }
+  /* A category page has none either (board P5, Dec 16): its search row
+   * carries them, as the home's does (GenericDirectory). What sticks to
+   * the top of the window then sticks to the top, not under a header
+   * that isn't there (--chrome-top, below). */
+  html:has([data-category-top]) [data-site-header] {
+    display: none;
+  }
+  html:has([data-category-top]) {
+    --chrome-top: 0px;
+  }
+}
+
+/* How far down the window the site header ends, for what sticks under it
+ * on a category page (ControlsBar, MapBeside, ListingColumn): 0 where the
+ * page has no header (above). */
+:root {
+  --chrome-top: 3.5rem;
 }
 
 @theme {

@@ -184,9 +184,11 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
 
     const column = page.getByTestId('listing-column')
     await expect(column).toBeVisible()
-    const headerBottom = (await page.locator('header').first().boundingBox())!
+    // No site header on a computer's category page since board P5
+    // (Dec 16): the listing starts in the window, not above its top.
+    await expect(page.locator('[data-site-header]')).toBeHidden()
     await expect(column.getByRole('heading', { level: 2 }).first()).toBeInViewport()
-    expect((await column.boundingBox())!.y, 'the listing starts below the site header').toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height - 1)
+    expect((await column.boundingBox())!.y, 'the listing starts in the window').toBeGreaterThanOrEqual(-1)
 
     await column.getByTestId('listing-column-bar').getByRole('button', { name: /^All \d+ places?$/ }).click()
     await expect(column).toHaveCount(0)

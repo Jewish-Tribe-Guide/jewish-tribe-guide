@@ -306,7 +306,9 @@ describe('GenericDirectory', () => {
     it('says it searches this category, with no heading and no example searches (the user, Oct 10)', () => {
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
       expect(screen.queryByRole('heading', { name: 'Search' })).not.toBeInTheDocument()
-      expect(screen.getByRole('searchbox', { name: 'Search Grocery Stores' })).toHaveAttribute('placeholder', 'Ask for any item or store')
+      // A computer's box says what it searches, as Slack's "Search
+      // #channel" (board P5); a phone keeps its longer words.
+      expect(screen.getByRole('searchbox', { name: 'Search Grocery Stores' })).toHaveAttribute('placeholder', 'Search Grocery Stores')
       expect(screen.getByText('in Grocery Stores')).toBeInTheDocument()
       expect(screen.queryByText('Try')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'challah' })).not.toBeInTheDocument()
@@ -421,8 +423,22 @@ describe('GenericDirectory', () => {
   // A phone's Tell us is in the header since Dec 11 (board phone-layout-7):
   // the page draws none of its own until a listing's sheet covers the header.
   it('draws no floating Tell us while no listing is open', () => {
+    mockMobile()
+    try {
+      renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
+      expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
+    } finally {
+      mockDesktop()
+    }
+  })
+
+  // A computer's category page has no top bar (board P5, Dec 16): its
+  // Tell us sits across from the search, as the home's does.
+  it('on a computer, Tell us is across from the search, once', () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
+    const top = screen.getByTestId('category-top-actions')
+    expect(within(top).getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Tell us' })).toHaveLength(1)
   })
 
   // The header's Tell us (board D1) opens this page's own box,
@@ -491,9 +507,13 @@ describe('GenericDirectory', () => {
   // page itself draws none.
   it('has no separate DirectoryHeader toolbar Add button any more', () => {
     const category = makeCategory({ label: 'Grocery Store' })
-    renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
-
-    expect(screen.queryAllByRole('button', { name: 'Tell us' })).toHaveLength(0)
+    mockMobile()
+    try {
+      renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
+      expect(screen.queryAllByRole('button', { name: 'Tell us' })).toHaveLength(0)
+    } finally {
+      mockDesktop()
+    }
   })
 
   it('a filterable boolean field narrows the list when switched on in the Filters sheet', async () => {
@@ -1683,30 +1703,18 @@ describe('GenericDirectory — what the rows are told', () => {
   })
 })
 
-// With no location set, a line says where the list's distances are from,
-// with "Use my location": on a computer, under the title (DirectoryHeader).
-// A phone has none (the user, Dec 11): the sheet behind the header's pin
-// says it, in its address box (LocationControl). jsdom applies no
-// breakpoint CSS, so a phone copy would show up here as a second one.
+// No line says where the list's distances are from (Dec 16): a computer
+// lost it with the photo it sat on (board P5), where Set location across
+// from the search says it, and a phone's is the sheet behind the header's
+// pin (the user, Dec 11), in its address box (LocationControl).
 describe('GenericDirectory — where distances are from', () => {
-  it('has one copy, the computer’s under the title, and none at the top for a phone', () => {
+  it('has no line on a computer or a phone', () => {
     renderWithProviders(
       <GenericDirectory category={makeCategory()} items={[makeListing()]} addressPrompt {...handlers} />,
     )
 
-    expect(screen.getAllByRole('button', { name: 'Use my location' })).toHaveLength(1)
-    expect(screen.getAllByText(/^Distances from central /)).toHaveLength(1)
-  })
-
-  it('opens the location picker', async () => {
-    const user = userEvent.setup()
-    const opened = vi.fn()
-    document.addEventListener('jpc:open-location', opened)
-    renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} addressPrompt {...handlers} />)
-
-    await user.click(screen.getAllByRole('button', { name: 'Use my location' })[0])
-    expect(opened).toHaveBeenCalledTimes(1)
-    document.removeEventListener('jpc:open-location', opened)
+    expect(screen.queryByRole('button', { name: 'Use my location' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Distances from central /)).not.toBeInTheDocument()
   })
 
   it('says nothing once a location is set', () => {
@@ -1760,7 +1768,20 @@ function mockMobile() {
   })) as typeof window.matchMedia
 }
 
-describe('GenericDirectory — the page opens on its home tile\'s picture (boards H4, H5)', () => {
+function mockDesktop() {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia
+}
+
+describe('GenericDirectory — the page opens on its search (board P5)', () => {
   afterEach(() => {
     // Restores vitest.setup.ts's own desktop-default stub — see its own
     // comment on why every other test in this file relies on that default.
@@ -1784,52 +1805,37 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
       content: { categories: [category] },
     })
 
-  it('on a computer: the tile\'s photo, the count, the title and where distances are from, with the search riding up onto it', () => {
+  // Board P5 (Dec 16): no photo and no title. The page starts at its
+  // search, in the home's grey box, as Slack's or Gmail's views start at
+  // theirs; the sidebar's highlighted row says which page it is.
+  it('on a computer: no photo and no title to see, the search first, in the home\'s box', () => {
     render()
-    const hero = screen.getByTestId('category-hero')
-    // next/image rewrites the address; the picture's own URL is inside it.
-    expect(decodeURIComponent(hero.querySelector('img')!.getAttribute('src')!)).toContain('category-icon/food.jpg')
-    expect(within(hero).getByTestId('category-hero-count')).toHaveTextContent('2 places')
-    // The page's one h1, and it's the photo's.
+    expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
+    expect(document.querySelector('img[src*="category-icon"]')).toBeNull()
+    // The page's one h1 is still there, for a screen reader.
     const h1s = screen.getAllByRole('heading', { level: 1 })
     expect(h1s).toHaveLength(1)
-    expect(hero).toContainElement(h1s[0])
     expect(h1s[0]).toHaveTextContent('Grocery Stores')
-    expect(h1s[0]).not.toHaveClass('sr-only')
-    expect(within(hero).getByRole('button', { name: 'Use my location' })).toBeInTheDocument()
-    // The photo's box pulls what follows (the search) up onto it.
-    expect((hero.firstElementChild as HTMLElement).style.marginBottom).toBe('-97px')
-    // As much photo under the search (44px) as above the count (pt-11):
-    // it was 22, and the search sat on the photo's bottom edge (Nov 15).
-    expect((hero.firstElementChild as HTMLElement).style.height).toBe('262px')
-    expect(screen.getByTestId('category-ask-box')).toHaveClass('desktop:rounded-full')
+    expect(h1s[0]).toHaveClass('sr-only')
+    // The home's grey box, not the white pill that sat on the photo.
+    const box = screen.getByTestId('category-ask-box')
+    expect(box).toHaveClass('bg-slate-100', 'rounded-xl')
+    expect(box.className).not.toMatch(/rounded-full|shadow/)
+    // "in Grocery Stores" is a white chip with an edge and dark words.
+    expect(screen.getByText('in Grocery Stores')).toHaveClass('bg-white', 'ring-1', 'text-ink')
     // The magnifying glass is grey on a phone too, not blue (Dec 12: "search
     // has blue magnifying glass. is that on purpose?").
-    const glass = screen.getByTestId('category-ask-box').querySelector('svg')!
-    expect(glass.getAttribute('class')).not.toMatch(/primary|blue/)
-    // The round badge that sat on the old band is gone.
-    expect(document.querySelector('[class*="h-16"][class*="w-16"]')).not.toBeInTheDocument()
+    expect(box.querySelector('svg')!.getAttribute('class')).not.toMatch(/primary|blue/)
+    // The mark that hides the site's top bar (globals.css).
+    expect(document.querySelector('[data-category-top]')).toBeInTheDocument()
   })
 
-  it('a category with no picture gets its colour behind the words, not an empty photo', () => {
-    render(makeCategory({ id: 'networking', pluralLabel: 'Networking', icon: undefined }))
-    const hero = screen.getByTestId('category-hero')
-    expect(hero.querySelector('img')).toBeNull()
-    expect(within(hero).getByRole('heading', { level: 1, name: 'Networking' })).toBeInTheDocument()
-  })
-
-  // Board W10 A (the user, Nov 15): with no photo the page jumped on the
-  // click and felt like somewhere else. The top stays as the list has it.
-  it('a listing opened on a computer keeps the photo, the title and the search, as the list has them', async () => {
+  it('a listing opened on a computer keeps the search over it, with no title to see', async () => {
     const user = userEvent.setup()
     render()
     await user.click(screen.getByRole('button', { name: 'Expand Bravo' }))
-    const hero = screen.getByTestId('category-hero')
-    expect(decodeURIComponent(hero.querySelector('img')!.getAttribute('src')!)).toContain('category-icon/food.jpg')
-    expect(within(hero).getByTestId('category-hero-count')).toHaveTextContent('2 places')
-    expect(screen.getByRole('heading', { level: 1, name: 'Grocery Stores' })).not.toHaveClass('sr-only')
-    // The search rides up onto the photo exactly as over the list.
-    expect((hero.firstElementChild as HTMLElement).style.marginBottom).toBe('-97px')
+    expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Grocery Stores' })).toHaveClass('sr-only')
     expect(screen.getByRole('searchbox')).toBeVisible()
   })
 
@@ -2432,7 +2438,6 @@ describe('GenericDirectory — a listing opened on desktop', () => {
       renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
       await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
       expect(screen.getByRole('searchbox')).toBeVisible()
-      expect(screen.getByRole('heading', { level: 1, name: 'Food' })).not.toHaveClass('sr-only')
       expect(screen.getByRole('button', { name: 'All 3 places' })).toBeInTheDocument()
 
       // A search would narrow a list no one can see: the search's click
@@ -2453,6 +2458,18 @@ describe('GenericDirectory — a listing opened on desktop', () => {
       back.mockRestore()
       window.history.replaceState(null, '')
     }
+  })
+
+  // Board P5 (Dec 16): Tell us sits beside the search now, and is about
+  // the open listing, so reaching it doesn't close the listing as the
+  // search does.
+  it('keeps the listing open when Tell us beside the search is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
+    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
+    expect(screen.getByTestId('listing-column')).toBeInTheDocument()
+    await user.click(within(screen.getByTestId('category-top-actions')).getByRole('button', { name: 'Tell us' }))
+    expect(screen.getByTestId('listing-column')).toBeInTheDocument()
   })
 
   // Oct 6: it has the page, so it's a step the browser's Back undoes. It
@@ -2995,5 +3012,46 @@ describe('GenericDirectory: a page of dated things (boards N1–N8)', () => {
     fireEvent.click(screen.getByTestId('host-filter'))
     expect(screen.getByTestId('host-filter')).toHaveTextContent('At Kesher Israel')
     expect(onParamsChange).toHaveBeenCalledWith({ host: null }, { replace: true, router: true })
+  })
+})
+
+// Board P6 (Dec 16): "mikvah" searched on Food used to match every place
+// (no word was left to look for). The list says there's nothing here and
+// offers the category the word names, then a search of the whole site.
+describe('GenericDirectory — another kind of place, searched here (board P6)', () => {
+  const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food' })
+  const mikvah = makeCategory({ id: 'mikvah', label: 'Mikvah', pluralLabel: 'Mikvaot' })
+  const rows = [makeListing({ id: 'a', name: 'Alpha Grill', category: 'restaurant' }), makeListing({ id: 'b', name: 'Beta Cafe', category: 'restaurant' })]
+
+  it('lists the category the word names, with its count, then everywhere; none of this page\'s places', async () => {
+    const user = userEvent.setup()
+    const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify({ ok: true, resources: [{ id: 'x' }, { id: 'y' }, { id: 'z' }, { id: 'w' }] })),
+    )
+    onTestFinished(() => fetched.mockRestore())
+    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />, {
+      content: { categories: [food, mikvah] },
+    })
+    await user.type(screen.getByRole('searchbox'), 'mikvah')
+
+    const list = await screen.findByTestId('elsewhere-list')
+    const row = within(list).getByTestId('elsewhere-category')
+    expect(row).toHaveTextContent('Mikvaot')
+    expect(row.getAttribute('href')).toMatch(/\/mikvah$/)
+    expect(await within(row).findByText('4 places')).toBeInTheDocument()
+    expect(within(list).getByTestId('elsewhere-everywhere')).toHaveTextContent('Search everywhere for “mikvah”')
+    expect(screen.getByText('Nothing in Food')).toBeInTheDocument()
+    expect(screen.queryByText('Alpha Grill')).not.toBeInTheDocument()
+    expect(screen.queryByText('Beta Cafe')).not.toBeInTheDocument()
+  })
+
+  it('a search about this page still searches it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />, {
+      content: { categories: [food, mikvah] },
+    })
+    await user.type(screen.getByRole('searchbox'), 'alpha')
+    expect(screen.queryByTestId('elsewhere-list')).not.toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).toBeInTheDocument()
   })
 })

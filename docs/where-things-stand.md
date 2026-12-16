@@ -129,17 +129,34 @@ Parked (Dec 16, the user: too in the weeds for now): the middle grabs
 the eye but holds the filler; Right now back under the search would put
 the best answers there. Not decided.
 
-### Board P (Dec 16): category pages on a computer without the photo, drawn
+### Board P (Dec 16): category pages on a computer without the photo, P5 and P6 built
 
-`docs/boards/category-no-photo-dec16.html`. P2 drops the photo and keeps
-the order; P3 puts the search beside the title; P4 puts the search in
-the top bar with no heading; P5 (recommended) puts it where the home
-has it, with a white "in Food" chip and "Search Food". P6: a search for
-another category in Food ("mikvah") today shows all 72 Food places;
-drawn to say nothing matched and offer Mikvah and "search
-everywhere", phone and computer. Both drop
-"Distances from central Philadelphia · Use my location" (the user: not
-needed). Drawn only, waiting on the user.
+`docs/boards/category-no-photo-dec16.html`. **P5 is BUILT**, on a
+computer only: no photo, no visible title (an sr-only h1) and no site
+header (`data-category-top` hides it, as on the home; a window under
+640px tall keeps it). The search sits at the top in the home's grey box,
+544 wide, with a white "in Food" chip and "Search Food"; Set location and
+Tell us across from it; the list heading at the top of the list column.
+Sticky bits measure from `--chrome-top` (0 there, 3.5rem elsewhere).
+"Distances from central Philadelphia · Use my location" is gone. The
+phone is unchanged. `CategoryHero` is deleted; the other photo pages
+(You, What changed, Feedback, About, Privacy, Zmanim) keep their photo.
+**P6 is BUILT**, phone and computer: a search that only names another
+category ("mikvah" in Food) shows "Nothing in Food", a row per category
+it names with its count, and "Search everywhere for …"
+(`namedElsewhere`, `ElsewhereList`); the map shows no pins. P2-P4 were
+not chosen. Tell us and Set location scroll away with the page, as on
+the home; Tell us beside the search keeps an open listing open (the
+search itself closes it).
+
+**Home e2e failing on this branch (found Dec 16, not from P5):** seven
+home tests fail after the Board D/T6 home commits:
+`desktop-home-widths.spec.ts` x4 (two `home-tell-us`, one hidden in the
+rail; "the search fills the middle"), `layout-shift.spec.ts:106` x2
+(phone tiles move 52px), `phone-home.spec.ts:70` (no community switcher
+in the phone header) and `:138` (Tuesday lunch's Right now has a
+Synagogues `?davening=1` row). Each is a stale test or a real change to
+check before main.
 
 Later idea (the user, Dec 16, "not for now"): on a computer, a "Plan
 your visit" or "New to Philly" entry in the side column that opens as

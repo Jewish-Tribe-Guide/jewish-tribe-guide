@@ -746,3 +746,17 @@ export function nearMiss(
   const pairs = searched.flatMap((a, x) => searched.slice(x + 1).map((b) => [a, b]))
   return pick(pairs)
 }
+
+/** A search on a category page that is only another kind of place
+ *  ("mikvah" on Food, "shul near me" on Hotels): the categories it names,
+ *  for the page to offer instead of its own list (board P6, Dec 16).
+ *  Empty when it names this category too ("kosher food" on Food), names
+ *  none, or asks for something more than the kind ("mikvah kiddush" looks
+ *  for those words here, as before). Without this a category page skips
+ *  the kind's word and every one of its places matched "mikvah". */
+export function namedElsewhere(result: AskResult, categories: readonly CategoryConfig[], categoryId: string): string[] {
+  if (result.terms.length > 0 || result.taught?.length || result.anchor) return []
+  const named = new Set(result.query.concepts.flatMap(({ concept }) => conceptCategories(concept, categories)))
+  if (named.size === 0 || named.has(categoryId)) return []
+  return categories.filter((c) => named.has(c.id)).map((c) => c.id)
+}

@@ -13,11 +13,11 @@ export default function MapBeside({ handle, map }: { handle: HTMLAttributes<HTML
           differently, double-click it for half and half. */}
       <div
         {...handle}
-        className="group hidden cursor-col-resize touch-none items-center justify-center outline-none lg:sticky lg:top-[4.5rem] lg:flex lg:h-[min(calc(100vh-6rem),720px)]"
+        className="group hidden cursor-col-resize touch-none items-center justify-center outline-none lg:sticky lg:top-[calc(var(--chrome-top)+1rem)] lg:flex lg:h-[min(calc(100vh-var(--chrome-top)-2.5rem),720px)]"
       >
         <span className="h-12 w-1.5 rounded-full bg-slate-300 transition-colors group-hover:bg-slate-500 group-focus-visible:bg-primary group-focus-visible:ring-2 group-focus-visible:ring-primary/40" />
       </div>
-      <div className="relative hidden lg:sticky lg:top-[4.5rem] lg:block lg:h-[min(calc(100vh-6rem),720px)]">
+      <div className="relative hidden lg:sticky lg:top-[calc(var(--chrome-top)+1rem)] lg:block lg:h-[min(calc(100vh-var(--chrome-top)-2.5rem),720px)]">
         <div className="h-full transition-opacity group-data-[snap=map]/split:opacity-30">
         <CategoryMap {...map} />
         </div>
