@@ -347,3 +347,110 @@ match, kept true by the watches.
 - A short task (filters, share, a quick fix) is a **sheet**; a long one
   (adding a place) is a full-screen sheet, like composing an email.
 - Search sits at the top of home (Apple Maps, Citymapper).
+
+## Today against the models (Dec 16)
+
+Looked at on the phone (375×812) on the local dev server, branch
+`claude/dark-mode`, philly, Wednesday Dec 16 around 1:20 AM, on the dev
+database. So Thursday-to-Shabbos things (candles on home, Shabbos
+shopping) and an eruv that's down could not be seen, and the test rows
+noted below are dev data, not the live site. Not walked through: the
+fix and add flows past their first button, Yom Tov.
+
+**Matches** = what the model says. **Close** = there, with what differs.
+**Missing** = not on the screen.
+
+1. Stay near a shul: **close.** Hotels list is name and distance (one
+   "Shabbat friendly"); no nearest shul or walk to it on the row. A
+   hospital's page does say how far the hotels are.
+2. Nearest minyan now: **close.** Home "Right now" says "Shacharis 11
+   more today" and opens a board by time with shul, nusach and distance.
+   No "in 25 min", and the page doesn't say where distances count from
+   (that's behind the pin icon in the header).
+3. Kosher food open now: **close.** Results list with Closed/Open,
+   kind and distance, warnings like "Some drinks not certified". Open
+   now, Meat/Dairy and hechsher are in the Filters sheet, not chips;
+   hechsher isn't on the row.
+4. Food for Shabbos: **close.** Searching "challah" lists groceries with
+   "N kosher items". Shabbos shopping on home is Thursday–Friday only, not
+   seen.
+5. Near the hospital: **close to "your stay, answered".** HUP's page
+   has bikur cholim help with phones, this Shabbos's eruv, and what's
+   within a walk. Two slips: "Nearest minyan: No food in the guide has a
+   minyan coming up" while the same page counts 2 minyanim left today;
+   hours read "12:00 AM – 11:59 PM", not "Open 24 hours".
+6. Candles and Havdalah: **matches** for midweek (zmanim page has this
+   Shabbos's candles 4:19 and Havdalah 5:23, from Hebcal; not on home
+   on a Wednesday, as decided). **Missing:** searching "candles" brings
+   up a mikvah, not the time.
+7. Eruv up: **close.** Each eruv says Up / Not posted yet this week /
+   No status online, with the source site. "Checked 1:21 AM" is when we
+   read the site, not when the eruv was checked, and there's no who.
+   The loud home line for a down eruv wasn't testable (none down).
+8. Help / a person to call: **missing.** "hatzolah" finds only a
+   hospital's bikur cholim. No help-numbers category, no Save to
+   contacts.
+9. Which shul is right for me: **close.** Shul page leads with the
+   answer (nusach, area, distance, Next: Shacharis 6:55), times with
+   source and date per box. No short "what makes it different" line. The
+   list rows are name, nusach, distance only; "The Rosenbach" (a museum)
+   is listed as a shul.
+10. Regular shopping, kosher where: **close.** Grocery shows kosher
+    items per store in search; not looked at in depth.
+11. Schools, childcare, mikvah: **matches** as categories on home; not
+    opened one by one.
+12. Getting in: **close.** WhatsApp Groups rows have Join. Networking is
+    seven long quoted paragraphs, no Join or contact on the row.
+13. Mincha at 6:15 near there: **missing.** The board has Day, tefillah,
+    nusach and distance filters, no time. Searching "mincha 6:15" lists
+    every Mincha and ignores the time.
+14. Different this week / Yom Tov: **not seen.** No shul page opened
+    today showed a this-week schedule; Yom Tov not checked.
+15. What's changed: **differs from the decision.** "13 updates" on home
+    and the Activity tab are a 30-day feed ("Validated Monday 117
+    against Google…", "2 new events"). Decided was a "New" label on the
+    thing, not a feed; no "New" label seen on a row.
+16. Fix it fast: **close.** "Not confirmed yet · Right? Yes" on a fact
+    and Edit listing are there; not walked past the first tap.
+17. Add a place: **close.** "Add a place" on You; flow not walked.
+18. Send a guest: **close.** Share is on every place and a place has its
+    own page (`/philly/synagogue/mekor-habracha-ff8122`). Its link
+    preview is name and address, not the answer (next minyan).
+    Opening a shul from the list opens a sheet over the list, not that
+    page (decided: from a list, a page).
+19. Can I trust this: **close.** Source and date sit beside facts on a
+    place ("Confirmed by Mekor Habracha, Nov 22", "Checked with Google,
+    Oct 6"). About has "How the guide stays right". Many rows say "Not
+    confirmed by anyone yet", which reads as a warning on the list.
+20. Keep my places close: **close.** You shows a saved shul with its
+    live answer ("Shacharis 6:55 AM · 0.2 mi"). Empty You says "Tap the
+    bookmark on any place", not "Pick your shul"; no your-shul-first.
+21. This week's events: **matches.** Events grouped by day with time,
+    venue and distance. Events on the shul's own page not checked.
+
+Rough edges seen: "E2E Test Form" on the home grid and "Integration
+Listing / Integration Test" rows in Activity (dev data; check live has
+none); home says 159 places, the map 143; a shul's sign-up line ("All
+weekday times: check the group first | They only run on days enough
+people sign up. Their other times are regular.") is hard to read.
+
+### Gaps, by which healthy line they move
+
+- **Line 2, what it shows is right, with source and date:**
+  - the hospital page's minyan line contradicts itself;
+  - eruv "Checked" is our read time, not the eruv's;
+  - "candles" search answers with a mikvah;
+  - a museum listed as a shul;
+  - 159 vs 143 places;
+  - test rows on home and Activity (if live has them too).
+- **None of the seven** (the jobs themselves; wait for visitors to ask,
+  per checks.md):
+  - help numbers with Save to contacts (job 8);
+  - pick a time on the minyan board (job 13);
+  - Activity feed → "New" labels on the thing (job 15, a decision not
+    built);
+  - list → page, not sheet; link preview carrying the answer (job 18);
+  - chips on Food; shul distance on hotel rows; "Pick your shul";
+    "what makes it different" line; Networking walls of text; "Not
+    confirmed by anyone yet" on rows; where distances count from shown
+    on the page.
