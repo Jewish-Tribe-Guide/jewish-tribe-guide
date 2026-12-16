@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WITHIN_CHOICES, milesChosen, minyanDayChoices, typedTefillahChoices } from './minyanimFilters'
+import { WITHIN_CHOICES, milesChosen, typedTefillahChoices } from './minyanimFilters'
 
 describe('typedTefillahChoices', () => {
   it('reads each tefillah typed as its chip, with the words to take out', () => {
@@ -30,20 +30,3 @@ describe('How far', () => {
 
 // Filters' Day (board M4, Dec 14): today and the six after it, Saturday as
 // Shabbos, each the weekday the list reads.
-describe('minyanDayChoices', () => {
-  it('names a week from today, Shabbos for Saturday', () => {
-    expect(minyanDayChoices('2026-12-14')).toEqual([
-      { label: 'Today', weekday: 'mon' },
-      { label: 'Tue', weekday: 'tue' },
-      { label: 'Wed', weekday: 'wed' },
-      { label: 'Thu', weekday: 'thu' },
-      { label: 'Fri', weekday: 'fri' },
-      { label: 'Shabbos', weekday: 'sat' },
-      { label: 'Sun', weekday: 'sun' },
-    ])
-  })
-  it('seven different days across the clocks going back, none before the date is known', () => {
-    expect(new Set(minyanDayChoices('2026-10-27').map((d) => d.weekday)).size).toBe(7)
-    expect(minyanDayChoices(null)).toEqual([])
-  })
-})

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Tefillah } from '@/lib/davening'
 import Link from 'next/link'
 import type { DirectoryResource } from '@/types'
@@ -11,33 +11,42 @@ import { listingSlug } from '@/lib/listingSlug'
 import { useActiveCommunity } from '@/lib/communityContext'
 import { TEFILLAH_LABELS } from '@/lib/davening'
 import { milesText } from '@/lib/geo'
-import { dayLabel } from '@/lib/hours'
+import { dayAndMinutesInTimezone, dayLabel } from '@/lib/hours'
 import { clockTime, minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
+import { COMMUNITY_SPOT } from '@/lib/useZmanAnchors'
 import { dateText, type DateFacts, type DayPosting } from '@/lib/schedules'
 import { asksToday, dayIndexFor, fromMinutes, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
+import { hhmm, STARTED_GRACE_MIN } from '@/lib/goToTime'
 import dynamic from 'next/dynamic'
 import ListHeading from './ListHeading'
+import GoToTime from './GoToTime'
 import { pointerHover } from '@/lib/pointerHover'
 import { tappedMinyanParam } from './TappedMinyan'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
 
-// Loaded when Add a minyan is opened, not with the page (Nov 22).
-
 // ── The Synagogues page's Minyanim view (step 4, agreed Oct 1) ───────────────
-// The same page's shuls, as every minyan by time: from now on into
-// tomorrow, or a day picked in Filters from the week ahead (board M4, Dec
-// 14). Each minyan with its shul, how far, and whose times they are: the shul's own
-// festival times, or its regular ones marked "Sukkos not posted". On a Yom
-// Tov, shuls with nothing posted are folded into one note: their regular
-// times are too likely wrong to list as if they applied.
+// The same page's shuls, as every minyan by time, in one list across the
+// week ahead (board F7, Dec 16): today from now, then tomorrow, then each
+// day after under its own heading. The day tabs over the list are a quick
+// way down it, as a showtimes app's date strip is, not a filter: a tab
+// jumps to its day, and the underline follows the scroll. "From now ˅"
+// beside them opens Go to (board F12), which moves the list to a time on
+// the day being looked at. Nothing is hidden by either. What has passed
+// today is gone, but for a minyan that began within ten minutes, marked
+// "started 4 min ago": someone walking in late still can.
+//
+// Each minyan with its shul, how far, and whose times they are: the shul's
+// own festival times, or its regular ones marked "Sukkos not posted". On a
+// Yom Tov, shuls with nothing posted are folded into one note: their
+// regular times are too likely wrong to list as if they applied.
 //
 // No sentence over the list (Oct 13, "search takes you to the page"): the
 // first row, in time order, is the next minyan, and the home search says it
 // on its line before anyone lands here. The sentence stays only to say why
-// a list is empty: nothing more today, no shul by that name, not posted.
+// a list is empty: no shul by that name, nothing more today.
 //
 // Times are worked out exactly as the shul's card and the Next minyan card
 // work them out (useMinyanSchedule), so the three can't disagree.
@@ -57,11 +66,16 @@ function howFar(item: DirectoryResource | undefined): string | null {
  *  are on its own page. */
 const DAYS_SHOWN = 7
 
+/** One day of the list: its tab, its heading, its minyanim, and a Yom
+ *  Tov's shuls that haven't posted. */
+type Section = { date: DateFacts; tab: string; heading: string; rows: Listed[]; folded: MinyanSlot[] }
+
 export default function MinyanimView({
   items,
   categoryId,
   chosenDay = null,
   chosenTime = null,
+  onChooseDay,
   onChooseTime,
   kindOf = () => '',
   onHoverShul,
@@ -78,29 +92,31 @@ export default function MinyanimView({
 }: {
   items: readonly DirectoryResource[]
   categoryId: string
-  /** The day picked in Filters (its weekday, "fri"; "fri,sat" from an
-   *  older link), in the address as `?day=`; null for the list from now. */
+  /** The day tab tapped (its weekday, "fri"; "fri,sat" from an older
+   *  link), in the address as `?day=`, so Back from a shul comes back to
+   *  it; null for today. */
   chosenDay?: string | null
-  /** The time picked ("18:15"), in the address as `?at=`: the board runs
-   *  from it instead of from now, as a transit board's "leave at" does
-   *  (job 13, Dec 16); null for now. */
+  /** The time gone to ("18:15"), in the address as `?at=`: the list opens
+   *  there on the chosen day; null for now. */
   chosenTime?: string | null
-  /** Picks a time, or null for now again. Without it, no From control. */
-  onChooseTime?: (time: string | null) => void
+  /** A day tab tapped: its weekday, or null for today. */
+  onChooseDay?: (weekday: string | null) => void
+  /** Go to: a time ("18:15") on the day being looked at, or null for now.
+   *  Without it, no From control. */
+  onChooseTime?: (time: string | null, weekday: string | null) => void
   /** The shul's denomination for a row ("Orthodox"), as its own row says it. */
   kindOf?: (item: DirectoryResource) => string
   /** A row hovered (its shul's id) or left (null): lights the shul's pin on
    *  the map beside the list, as a shul's own row does. */
   onHoverShul?: (shulId: string | null) => void
   /** What's typed in the tab's search ("mincha", "shabbos", "mekor"): it
-   *  narrows the minyanim, and a day typed picks that day (the user's note
-   *  4, agreed Oct 2; see minyanimSearch.ts). */
+   *  narrows the minyanim, and a day typed goes to that day (the user's
+   *  note 4, agreed Oct 2; see minyanimSearch.ts). */
   search?: string
-  /** Whether minyanim can be added here: "+ Add a minyan" as the list's
-   *  last row, and "Add their times" for a shul that hasn't posted. */
+  /** Whether minyanim can be added here: "Add their times" for a shul that
+   *  hasn't posted. */
   canAdd?: boolean
-  /** A shul's pick-list values ("Orthodox (Ashkenazi)"): searched, and
-   *  shown when choosing a shul to add a minyan to. */
+  /** A shul's pick-list values ("Orthodox (Ashkenazi)"): searched. */
   shulText?: (item: DirectoryResource) => string
   /** The shuls the rest of the search finds, past its tefillos, days and
    *  "near me": GenericDirectory reads them with the page's own search, so
@@ -125,24 +141,101 @@ export default function MinyanimView({
 }) {
   const schedule = useMinyanSchedule(null, items)
   const { community } = useActiveCommunity()
-  const [earlier, setEarlier] = useState(false)
-  const [notPostedOpen, setNotPostedOpen] = useState(false)
-  const [addingTimes, setAddingTimes] = useState<string | null>(null)
-  const [sentTimes, setSentTimes] = useState<string[]>([])
   const sought = readMinyanimSearch(search)
-  if (!schedule) return <div aria-hidden="true" className="h-40 animate-pulse rounded-xl bg-slate-100" />
+  const bar = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  // A tab tapped holds the underline until its scroll ends, so it doesn't
+  // run through the days between.
+  const held = useRef<number | null>(null)
+  // The bar sticks under the site's header, which stays put on a phone
+  // too (Dec 11), so at its height; where the bar ends is the sections'
+  // and rows' scroll margin.
+  const [barTop, setBarTop] = useState(0)
+  const [barEnd, setBarEnd] = useState(52)
 
-  const days = schedule.week.slice(0, DAYS_SHOWN)
-  // The day picked in Filters ("fri"), else one typed ("mincha friday"),
-  // else none: the list runs from now on into tomorrow, as a train board
-  // does (board M4, the user, Dec 14: "just have one list and if someone
-  // is looking ahead they can filter on day").
+  const ready = !!schedule
+  // The underline follows the scroll: the last day whose top has reached
+  // the bar's bottom.
+  useEffect(() => {
+    if (!ready) return
+    const follow = () => {
+      // Nothing laid out yet (or no layout at all): nothing to follow.
+      if (!bar.current?.offsetHeight || !list.current) return
+      const end = bar.current.getBoundingClientRect().bottom + 2
+      const days = [...list.current.querySelectorAll<HTMLElement>('[data-section]')]
+      let at = 0
+      days.forEach((d, i) => {
+        if (d.getBoundingClientRect().top <= end) at = i
+      })
+      if (held.current !== null) return
+      setActive(at)
+    }
+    const ended = () => {
+      held.current = null
+      follow()
+    }
+    document.addEventListener('scroll', follow, { capture: true, passive: true })
+    document.addEventListener('scrollend', ended, { capture: true })
+    follow()
+    return () => {
+      document.removeEventListener('scroll', follow, { capture: true })
+      document.removeEventListener('scrollend', ended, { capture: true })
+    }
+  }, [ready])
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!bar.current) return
+      const header = document.querySelector<HTMLElement>('[data-site-header]')
+      const top = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0
+      setBarTop(top)
+      setBarEnd(top + bar.current.offsetHeight)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(measure)
+    const header = document.querySelector('[data-site-header]')
+    if (header) watch.observe(header)
+    if (bar.current) watch.observe(bar.current)
+    return () => watch.disconnect()
+  }, [ready])
+  // The tab underlined stays in sight in the strip.
+  useEffect(() => {
+    const tab = strip.current?.querySelectorAll<HTMLElement>('[data-day-tab]')[active]
+    const s = strip.current
+    if (!tab || !s) return
+    if (tab.offsetLeft < s.scrollLeft || tab.offsetLeft + tab.offsetWidth > s.scrollLeft + s.clientWidth - 32) {
+      s.scrollTo?.({ left: Math.max(0, tab.offsetLeft - 16), behavior: 'smooth' })
+    }
+  }, [active])
+
+  const days = schedule ? schedule.week.slice(0, DAYS_SHOWN) : []
+  // The day the list is sent to: a tab tapped, else a day typed ("mincha
+  // friday"), else today.
   const chosen = chosenDay ? days.findIndex((d) => chosenDay.split(',').includes(d.weekday)) : -1
   const typedDay = dayIndexFor(sought?.when ?? null, days)
-  const index = chosen >= 0 ? chosen : typedDay >= 0 ? typedDay : null
-  const at = index ?? 0
-  const day = days[at]
-  const isToday = at === 0
+  const viewed = chosen >= 0 ? chosen : typedDay >= 0 ? typedDay : 0
+  const from = schedule ? fromMinutes(chosenTime, sought, schedule.nowMinutes) : null
+  // Opening, or a day or time newly asked for: go there.
+  const goKey = `${viewed}:${from}`
+  useEffect(() => {
+    if (!ready || !list.current) return
+    if (viewed === 0 && from === null) return
+    const day = list.current.querySelector<HTMLElement>(`[data-section="${days[viewed]?.date}"]`)
+    const row = from === null ? null : [...(day?.querySelectorAll<HTMLElement>('[data-minutes]') ?? [])].find((r) => Number(r.dataset.minutes) >= from)
+    const target = row ?? day
+    if (!target) return
+    held.current = [...list.current.querySelectorAll('[data-section]')].indexOf(day!)
+    setActive(Math.max(0, held.current))
+    target.scrollIntoView?.({ block: 'start' })
+    held.current = null
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- goKey says when
+  }, [ready, goKey])
+
+  if (!schedule) return <div aria-hidden="true" className="h-40 animate-pulse rounded-xl bg-slate-100" />
+
+  const now = schedule.nowMinutes
   const byId = new Map(items.map((i) => [i.id, i]))
   // The shuls the search names ("mekor", "orthodox"), or all of them.
   const named = namedShuls !== undefined ? namedShuls : sought?.terms.length ? items.filter((i) => shulMatches(i, sought.terms, shulText(i))) : null
@@ -155,12 +248,11 @@ export default function MinyanimView({
     const page = routes.listing(community.slug, categoryId, listingSlug(item))
     return s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, date.date, s.minutes))}` : page
   }
-  const postingOf = (id: string | undefined, on: DateFacts = day): DayPosting => (id && schedule.posting[id]?.[on.date]) || { kind: 'regular' }
+  const postingOf = (id: string | undefined, on: DateFacts): DayPosting => (id && schedule.posting[id]?.[on.date]) || { kind: 'regular' }
   const kindOfShul = (s: MinyanSlot) => {
     const shul = byId.get(s.shulId ?? '')
     return shul ? kindOf(shul) : ''
   }
-
   // On the same minute, the nearer shul first, as the Next minyan card has
   // it (then by name).
   const miles = (s: MinyanSlot) => {
@@ -186,284 +278,257 @@ export default function MinyanimView({
   // A Yom Tov's regular times nobody has posted for: too likely wrong to
   // list as if they applied.
   const unposted = (d: DateFacts) => (s: MinyanSlot) => !!d.yomTov && postingOf(s.shulId, d).kind === 'not-posted'
-  const slots = minyanimFor(day)
-  const folded = slots.filter(unposted(day))
-  const listed = slots.filter((s) => !folded.includes(s))
-  // A time picked or typed moves the board to it, on whichever day it
-  // shows; else today runs from now.
-  const from = fromMinutes(chosenTime, sought, schedule.nowMinutes)
-  const cutoff = from ?? (isToday ? schedule.nowMinutes : null)
-  const upcoming = cutoff === null ? listed : listed.filter((s) => s.minutes >= cutoff)
-  const past = cutoff === null ? [] : listed.filter((s) => s.minutes < cutoff)
-  // Shabbos is Friday night to Havdalah (board M4): Friday's minyanim from
-  // Mincha on come first.
-  const friday = index !== null && day.weekday === 'sat' && at > 0 ? days[at - 1] : null
-  const fridayNight = friday
-    ? minyanimFor(friday).filter((s) => s.tefillah !== 'shacharis' && !unposted(friday)(s) && (at - 1 > 0 || s.minutes >= schedule.nowMinutes))
-    : []
-  const rows: Listed[] = [...fridayNight.map((slot) => ({ slot, date: friday! })), ...upcoming.map((slot) => ({ slot, date: day }))]
-  // With no day picked, tomorrow follows today under its own heading, so
-  // the list is never empty at night.
-  const tomorrow = index === null && !asksToday(search) ? days[1] : undefined
-  const tomorrowRows: Listed[] = tomorrow ? minyanimFor(tomorrow).filter((s) => !unposted(tomorrow)(s)).map((slot) => ({ slot, date: tomorrow })) : []
-  const notPostedShuls = [...new Set(folded.map((s) => s.shulName))]
-  const notPostedIds = [...new Set(folded.map((s) => s.shulId).filter((id): id is string => !!id))]
 
-  const festival = day.festival
-  const postedCount = festival ? new Set(slots.filter((s) => postingOf(s.shulId).kind === 'schedule').map((s) => s.shulId)).size : 0
-  const shulCount = schedule.shuls.length
-  const first = rows[0]
-  const next = first?.slot
-  const nextWhose = first ? whose(postingOf(first.slot.shulId, first.date), true) : ''
-  const dayName = (d: DateFacts) => (d.weekday === 'sat' ? 'Shabbos' : dayLabel(d.weekday))
-  // "Mincha on Friday"; "Minyanim Shabbos morning" when a part of the day
-  // was typed, which says it better than "Shacharis & Shabbos Mussaf".
-  const partOfDay = sought && !sought.named && sought.when?.tefillos ? sought.when.label : null
-  const fromWord = from !== null ? ` from ${clockTime(from)}` : ''
-  const dayWord = (partOfDay ?? (isToday ? 'today' : `on ${dayName(day)}`)) + fromWord
+  // Today from ten minutes ago; Go to on today, from as early as it asks.
+  const todayFrom = viewed === 0 && from !== null ? Math.min(from, now - STARTED_GRACE_MIN) : now - STARTED_GRACE_MIN
+  // "Tonight", "today": today alone.
+  const shown = asksToday(search) ? days.slice(0, 1) : days
+  const sections: Section[] = []
+  shown.forEach((d, i) => {
+    const all = minyanimFor(d)
+    let rows = all.filter((s) => !unposted(d)(s) && (i > 0 || s.minutes >= todayFrom)).map((slot) => ({ slot, date: d }))
+    const folded = all.filter(unposted(d))
+    // Shabbos is Friday night to Havdalah (board M4): Friday's minyanim
+    // from Mincha on go under it, as shuls post them. Not today's: today
+    // is today.
+    const friday = d.weekday === 'sat' && i >= 2 ? shown[i - 1] : null
+    if (friday) {
+      const night = minyanimFor(friday).filter((s) => s.tefillah !== 'shacharis' && !unposted(friday)(s)).map((slot) => ({ slot, date: friday }))
+      rows = [...night, ...rows]
+    }
+    if (d.weekday === 'fri' && i >= 1 && shown[i + 1]?.weekday === 'sat') rows = rows.filter((r) => r.slot.tefillah === 'shacharis')
+    if (rows.length === 0 && folded.length === 0) return
+    const tab = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.weekday === 'sat' ? 'Shabbos' : dayLabel(d.weekday).slice(0, 3)
+    const dayHeading = friday ? 'Shabbos · Fri night to Havdalah' : `${tab} · ${dateText(d.date)}${d.name ? ` · ${d.name}` : ''}`
+    sections.push({ date: d, tab, heading: dayHeading, rows, folded })
+  })
+  const count = sections.reduce((n, s) => n + s.rows.length, 0)
+
+  // Only an empty list says why: no shul by that name, nothing left.
   const label = sought?.named ? tefillosLabel(asked) : 'Minyanim'
-  const lead = partOfDay && !sought?.named ? partOfDay[0].toUpperCase() + partOfDay.slice(1) : `${label} ${dayWord}`
-  const far = (s: MinyanSlot) => howFar(byId.get(s.shulId ?? '')) || null
-  const more = rows.length > 1 ? ` ${rows.length - 1} more.` : ''
-  // A search answers what it asked: "Mincha on Friday: first 6:23 PM at…".
-  const searchedAnswer = !sought
-    ? null
-    : named && named.length === 0
+  const lower = label === 'Minyanim' ? 'minyanim' : label
+  const answer =
+    named && named.length === 0
       ? `No shul in the guide matches “${search.trim()}”.`
-      : next
-        ? sought.nearMe
-          ? `${lead}, nearest first: ${next.shulName}${far(next) ? `, ${far(next)}` : ''}, at ${clockTime(next.minutes)}${nextWhose}.${more}`
-          : `${lead}: first ${clockTime(next.minutes)} at ${next.shulName}${far(next) ? `, ${far(next)}` : ''}${nextWhose}.${more}`
-        : notPostedShuls.length
-          ? `No shul has posted ${day.name ?? festival} times yet. The regular times of ${notPostedShuls.length} ${notPostedShuls.length === 1 ? 'shul are' : 'shuls are'} below, and may not apply.`
-          : past.length && from !== null
-            ? `No ${label === 'Minyanim' ? 'minyanim' : label} listed ${dayWord}.`
-            : isToday && past.length
-            ? `No more ${label === 'Minyanim' ? 'minyanim' : label} today.`
-            : `No ${label === 'Minyanim' ? 'minyanim' : label} listed ${dayWord}.`
-  // The one shul the search named, for adding a minyan to it.
-  const answer = searchedAnswer ?? (next
-    ? `${from !== null ? `First${fromWord}` : isToday ? 'Next' : `First on ${dayName(day)}`}: ${TEFILLAH_LABELS[next.tefillah]} ${clockTime(next.minutes)} at ${next.shulName}${howFar(byId.get(next.shulId ?? '')) ? `, ${howFar(byId.get(next.shulId ?? ''))}` : ''}${nextWhose}.`
-    : notPostedShuls.length
-      ? `No shul has posted ${day.name ?? festival} times yet. The regular times of ${notPostedShuls.length} ${notPostedShuls.length === 1 ? 'shul are' : 'shuls are'} below, and may not apply.`
-      : past.length && from !== null
-        ? `Nothing listed${fromWord}.`
-        : isToday && past.length
-        ? 'Nothing more today.'
-        : 'Nothing listed for this day.')
-  // A day picked says which over the list: "Shabbos · Fri night to
-  // Havdalah", "Wed · Dec 16 · Chanukah".
-  const dayHeading = index === null
-    ? null
-    : friday
-      ? 'Shabbos · Fri night to Havdalah'
-      : `${isToday ? 'Today' : day.weekday === 'sat' ? 'Shabbos' : dayLabel(day.weekday).slice(0, 3)} · ${dateText(day.date)}${day.name ? ` · ${day.name}` : ''}`
-  const row = (r: Listed, key: string) => (
-    <MinyanRow
-      key={key}
-      tile
-      slot={r.slot}
-      far={howFar(byId.get(r.slot.shulId ?? ''))}
-      posting={postingOf(r.slot.shulId, r.date)}
-      kind={kindOfShul(r.slot)}
-      href={hrefOf(r)}
-      onHover={onHoverShul}
-      minutesAway={r.date === days[0] && from === null ? r.slot.minutes - schedule.nowMinutes : null}
-    />
-  )
-  const heading2 = 'mt-4 mb-1 text-[0.9375rem] font-bold text-slate-900'
-  const todayOver = index === null && rows.length === 0 && tomorrowRows.length > 0 && named?.length !== 0 && notPostedShuls.length === 0
+      : sections.length > 0
+        ? null
+        : shown.length === 1
+          ? `No more ${lower} today.`
+          : `No ${lower} listed this week.`
+  const sunset = schedule.anchors[COMMUNITY_SPOT]
+  // Go to's Evening is set from today's sunset (goToTime.ts).
+  const sunsetMinutes = sunset?.sunsetIso && sunset.timezone ? dayAndMinutesInTimezone(Date.parse(sunset.sunsetIso), sunset.timezone).minutes : null
+
+  const row = (r: Listed, key: string) => {
+    const today = r.date === days[0]
+    return (
+      <MinyanRow
+        key={key}
+        tile
+        slot={r.slot}
+        far={howFar(byId.get(r.slot.shulId ?? ''))}
+        posting={postingOf(r.slot.shulId, r.date)}
+        kind={kindOfShul(r.slot)}
+        href={hrefOf(r)}
+        onHover={onHoverShul}
+        minutesAway={today ? r.slot.minutes - now : null}
+        minutes={r.slot.minutes}
+        gone={today && r.slot.minutes < now - STARTED_GRACE_MIN}
+      />
+    )
+  }
+  const goToDay = (i: number) => {
+    const el = list.current?.querySelectorAll<HTMLElement>('[data-section]')[i]
+    held.current = i
+    setActive(i)
+    el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+    // No scrollend (an older Safari): let go once it has had time.
+    setTimeout(() => {
+      if (held.current === i) held.current = null
+    }, 1200)
+    const weekday = sections[i]?.date === days[0] ? null : (sections[i]?.date.weekday ?? null)
+    onChooseDay?.(weekday)
+  }
+  const activeDate = sections[active]?.date
+  const go = (minutes: number | null) => {
+    const weekday = !activeDate || activeDate === days[0] ? null : activeDate.weekday
+    onChooseTime?.(minutes === null ? null : hhmm(minutes), minutes === null ? null : weekday)
+    // Now again, on the day already shown: back to the top of the list.
+    if (minutes === null) {
+      held.current = 0
+      setActive(0)
+      list.current?.querySelector<HTMLElement>('[data-section]')?.scrollIntoView?.({ block: 'start' })
+      held.current = null
+    }
+  }
 
   return (
     <div data-testid="minyanim-view">
       {/* The switch heads the view, and nothing beside it: no count of
           what's left (the user, Nov 11: "we don't need to say how many
           minyanim left today"). The rows say it. */}
-      {heading && <ListHeading count={rows.length} total={rows.length} lead={heading} filters={filters} mapHref={mapHref} />}
-      {/* How many the list shows, with Filters beside it (Oct 15): today,
-          what's still ahead; what's passed is folded away and not counted. */}
-      {!heading && <div className="mt-2">
-        <ListHeading
-          count={rows.length}
-          total={rows.length}
-          units={['minyan', 'minyanim']}
-          suffix={onChooseTime ? undefined : index === null ? 'from now' : from !== null ? `from ${clockTime(from)}` : undefined}
-          filters={filters}
-          mapHref={mapHref}
-        />
-      </div>}
-      {onChooseTime && <FromTime picked={chosenTime} from={from} onChoose={onChooseTime} />}
-      {onShowing && <Showing count={rows.length + tomorrowRows.length} onShowing={onShowing} />}
+      {heading && <ListHeading count={count} total={count} lead={heading} filters={filters} mapHref={mapHref} />}
+      {!heading && (
+        <div className="mt-2">
+          <ListHeading count={count} total={count} units={['minyan', 'minyanim']} filters={filters} mapHref={mapHref} />
+        </div>
+      )}
+      {onShowing && <Showing count={count} onShowing={onShowing} />}
 
-      {/* No box and no day pills (board M4, Dec 14): the rows sit on the
-          page as every category's list does, and a day is picked in
-          Filters. */}
-      <div className="mt-1" data-testid="minyanim-box">
-        {/* What's passed is something you do, not a title (the user,
-            Dec 15): a plain "Show 11 earlier", ink as a button that shows
-            more is, and a Today heading under it like Tomorrow's, so
-            nobody reads it as the heading of today's rows. */}
-        {past.length > 0 && (
-          <div>
-            <button type="button" onClick={() => setEarlier((v) => !v)} aria-expanded={earlier} className="flex min-h-11 cursor-pointer items-center text-[0.875rem] text-ink hover:underline">
-              {earlier ? 'Hide earlier' : `Show ${past.length} earlier`}
-            </button>
-            {earlier && (
-              <ul className="divide-y divide-slate-100 opacity-60" data-testid="minyanim-earlier">
-                {past.map((slot, i) => row({ slot, date: day }, `p:${slot.shulId}:${slot.tefillah}:${slot.minutes}:${i}`))}
-              </ul>
-            )}
+      {/* The days and From now (board F7): plain words, today's bold and
+          underlined, a fade where the strip runs on. It stays at the top
+          while the list scrolls under it. */}
+      {(sections.length > 0 || onChooseTime) && (
+        <div ref={bar} style={{ top: barTop }} className="sticky z-10 flex items-center border-b border-slate-200 bg-white" data-testid="minyanim-days">
+          <div className="relative min-w-0 flex-1">
+            <div ref={strip} role="group" aria-label="Days" className="flex gap-5 overflow-x-auto pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {sections.map((s, i) => (
+                <button
+                  key={s.date.date}
+                  type="button"
+                  data-day-tab
+                  aria-current={i === active ? 'true' : undefined}
+                  onClick={() => goToDay(i)}
+                  className={`-mb-px min-h-11 shrink-0 cursor-pointer whitespace-nowrap border-b-[3px] text-[0.9375rem] ${i === active ? 'border-black font-bold text-slate-900' : 'border-transparent font-medium text-[#6e6e73]'}`}
+                >
+                  {s.tab}
+                </button>
+              ))}
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent" />
           </div>
-        )}
-        {dayHeading && <h3 className={heading2} data-testid="minyanim-day">{dayHeading}</h3>}
-        {!dayHeading && rows.length > 0 && named?.length !== 0 && (
-          <h3 className={heading2} data-testid="minyanim-today">
-            Today · {dateText(day.date)}
-            {day.name ? ` · ${day.name}` : ''}
-          </h3>
-        )}
-        {/* Today over with tomorrow's below: the Tomorrow heading says so,
-            as a train board's date line does, with no "Nothing more today"
-            first (the user, Dec 14). */}
-        {(rows.length === 0 || named?.length === 0) && !todayOver && (
-          <p className="py-2 text-[0.90625rem] font-semibold leading-snug text-slate-900" data-testid="minyanim-answer">{answer}</p>
-        )}
-        {festival && (
-          <p className="py-2 text-[0.84375rem] leading-snug text-slate-600">
-            {day.name ?? festival}. <b>{postedCount} of {shulCount} shuls</b> have posted {festival} times
-            {day.yomTov ? '.' : '; the rest show their regular times, marked.'}
-          </p>
-        )}
-        {rows.length > 0 && (
-          <ul className="divide-y divide-slate-100" data-testid="minyanim-rows">
-            {rows.map((r, i) => row(r, `${r.date.date}:${r.slot.shulId}:${r.slot.tefillah}:${r.slot.minutes}:${i}`))}
-          </ul>
-        )}
-        {tomorrow && tomorrowRows.length > 0 && named?.length !== 0 && (
-          <>
-            <h3 className={heading2} data-testid="minyanim-tomorrow">
-              Tomorrow · {dateText(tomorrow.date)}
-              {tomorrow.name ? ` · ${tomorrow.name}` : ''}
-            </h3>
-            <ul className="divide-y divide-slate-100" data-testid="minyanim-tomorrow-rows">
-              {tomorrowRows.map((r, i) => row(r, `t:${r.slot.shulId}:${r.slot.tefillah}:${r.slot.minutes}:${i}`))}
-            </ul>
-          </>
-        )}
-      </div>
-      {notPostedShuls.length > 0 && (
-        <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3" data-testid="minyanim-not-posted">
-          <p className="text-[0.875rem] font-bold text-caution">
-            Not posted for {day.name ?? festival} · {notPostedShuls.length} {notPostedShuls.length === 1 ? 'shul' : 'shuls'}
-          </p>
-          {canAdd ? (
+          {onChooseTime && (
             <>
-              <p className="mt-0.5 text-[0.8125rem] leading-snug text-amber-900">Their regular times may not apply. Have a shul’s message or flyer? Add it here.</p>
-              <ul className="mt-1.5" data-testid="not-posted-shuls">
-                {(notPostedOpen ? notPostedIds : notPostedIds.slice(0, 4)).map((id) => {
-                  const shul = byId.get(id)
-                  if (!shul) return null
-                  const festivalOf = postingOf(id)
-                  return (
-                    <li key={id} className="border-t border-amber-200 py-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-[0.875rem] text-amber-900">
-                          <b className="text-slate-900">{shul.name}</b>
-                          {howFar(shul) ? ` · ${howFar(shul)}` : ''}
-                        </span>
-                        {sentTimes.includes(id) ? (
-                          <span className="shrink-0 text-[0.8125rem] font-semibold text-emerald-700">✓ Sent</span>
-                        ) : (
-                          addingTimes !== id && (
-                            <button type="button" onClick={() => setAddingTimes(id)} className="shrink-0 cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
-                              Add their times
-                            </button>
-                          )
-                        )}
-                      </div>
-                      {addingTimes === id && festivalOf.kind === 'not-posted' && (
-                        <AddScheduleBox
-                          item={shul}
-                          festival={festivalOf.festival}
-                          onSent={() => {
-                            setSentTimes((ids) => [...ids, id])
-                            setAddingTimes(null)
-                          }}
-                          onClose={() => setAddingTimes(null)}
-                        />
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
+              <span aria-hidden="true" className="h-5 w-px shrink-0 bg-slate-300" />
+              <GoToTime from={from} nowMinutes={now} sunsetMinutes={sunsetMinutes} onGo={go} />
             </>
-          ) : (
-            <p className="mt-0.5 text-[0.8125rem] leading-snug text-amber-900">
-              Their regular times may not apply. {notPostedShuls.slice(0, 3).join(', ')}
-              {notPostedShuls.length > 3 && !notPostedOpen ? `, +${notPostedShuls.length - 3}` : ''}
-            </p>
-          )}
-          <button type="button" onClick={() => setNotPostedOpen((v) => !v)} className="mt-1 cursor-pointer text-[0.84375rem] font-bold text-ink">
-            {notPostedOpen ? 'Hide their regular times' : canAdd && notPostedIds.length > 4 ? `+${notPostedIds.length - 4} more shuls · their regular times` : 'Their regular times'}
-          </button>
-          {notPostedOpen && (
-            <ul className="mt-1 divide-y divide-amber-200">
-              {folded.map((slot, i) => row({ slot, date: day }, `n:${slot.shulId}:${slot.tefillah}:${slot.minutes}:${i}`))}
-            </ul>
           )}
         </div>
       )}
+
+      <div ref={list} className="mt-1" data-testid="minyanim-box" style={{ ['--bar-end' as string]: `${barEnd}px` }}>
+        {answer && <p className="py-2 text-[0.90625rem] font-semibold leading-snug text-slate-900" data-testid="minyanim-answer">{answer}</p>}
+        {named?.length !== 0 &&
+          sections.map((s, i) => (
+            <section key={s.date.date} data-section={s.date.date} className="scroll-mt-(--bar-end)" data-testid={i === 0 && s.date === days[0] ? 'minyanim-today' : 'minyanim-day'}>
+              <h3 className="mt-4 mb-1 text-[0.9375rem] font-bold text-slate-900" data-testid="minyanim-day-heading">{s.heading}</h3>
+              {s.date.festival && (
+                <FestivalLine date={s.date} posted={new Set(minyanimFor(s.date).filter((m) => postingOf(m.shulId, s.date).kind === 'schedule').map((m) => m.shulId)).size} shuls={schedule.shuls.length} />
+              )}
+              {s.rows.length > 0 && (
+                <ul className="divide-y divide-slate-100" data-testid="minyanim-rows">
+                  {s.rows.map((r, j) => row(r, `${r.date.date}:${r.slot.shulId}:${r.slot.tefillah}:${r.slot.minutes}:${j}`))}
+                </ul>
+              )}
+              {s.folded.length > 0 && <NotPosted date={s.date} folded={s.folded} byId={byId} canAdd={canAdd} postingOf={postingOf} row={row} />}
+            </section>
+          ))}
+      </div>
     </div>
   )
 }
 
-/** ", its times for this week", ", its Sukkos times", ", regular times
- *  (Sukkos not posted)": said in the answer's sentence. A row says it its
- *  own way (MinyanRow). */
-function whose(p: DayPosting, inSentence = true): string {
-  if (!inSentence) return ''
-  if (p.kind === 'schedule' && p.thisWeek) return ', its times for this week'
-  if (p.kind === 'schedule') return `, its ${p.name.replace(/\s+\d{4}$/, '')} times`
-  if (p.kind === 'not-posted') return `, regular times (${p.festival} not posted)`
-  return ''
+/** "Sukkos. 3 of 12 shuls have posted Sukkos times." over a festival's day. */
+function FestivalLine({ date, posted, shuls }: { date: DateFacts; posted: number; shuls: number }) {
+  return (
+    <p className="py-1 text-[0.84375rem] leading-snug text-slate-600">
+      {date.name ?? date.festival}. <b>{posted} of {shuls} shuls</b> have posted {date.festival} times
+      {date.yomTov ? '.' : '; the rest show their regular times, marked.'}
+    </p>
+  )
+}
+
+/** A Yom Tov's shuls that haven't posted: one amber note under its day,
+ *  their regular times folded in it, and (for those who can) a way to add
+ *  theirs. */
+function NotPosted({
+  date,
+  folded,
+  byId,
+  canAdd,
+  postingOf,
+  row,
+}: {
+  date: DateFacts
+  folded: MinyanSlot[]
+  byId: Map<string, DirectoryResource>
+  canAdd: boolean
+  postingOf: (id: string | undefined, on: DateFacts) => DayPosting
+  row: (r: Listed, key: string) => ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const [adding, setAdding] = useState<string | null>(null)
+  const [sent, setSent] = useState<string[]>([])
+  const names = [...new Set(folded.map((s) => s.shulName))]
+  const ids = [...new Set(folded.map((s) => s.shulId).filter((id): id is string => !!id))]
+  const festival = date.name ?? date.festival
+  return (
+    <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3" data-testid="minyanim-not-posted">
+      <p className="text-[0.875rem] font-bold text-caution">
+        Not posted for {festival} · {names.length} {names.length === 1 ? 'shul' : 'shuls'}
+      </p>
+      {canAdd ? (
+        <>
+          <p className="mt-0.5 text-[0.8125rem] leading-snug text-amber-900">Their regular times may not apply. Have a shul’s message or flyer? Add it here.</p>
+          <ul className="mt-1.5" data-testid="not-posted-shuls">
+            {(open ? ids : ids.slice(0, 4)).map((id) => {
+              const shul = byId.get(id)
+              if (!shul) return null
+              const festivalOf = postingOf(id, date)
+              return (
+                <li key={id} className="border-t border-amber-200 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[0.875rem] text-amber-900">
+                      <b className="text-slate-900">{shul.name}</b>
+                      {howFar(shul) ? ` · ${howFar(shul)}` : ''}
+                    </span>
+                    {sent.includes(id) ? (
+                      <span className="shrink-0 text-[0.8125rem] font-semibold text-emerald-700">✓ Sent</span>
+                    ) : (
+                      adding !== id && (
+                        <button type="button" onClick={() => setAdding(id)} className="shrink-0 cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
+                          Add their times
+                        </button>
+                      )
+                    )}
+                  </div>
+                  {adding === id && festivalOf.kind === 'not-posted' && (
+                    <AddScheduleBox
+                      item={shul}
+                      festival={festivalOf.festival}
+                      onSent={() => {
+                        setSent((s) => [...s, id])
+                        setAdding(null)
+                      }}
+                      onClose={() => setAdding(null)}
+                    />
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-0.5 text-[0.8125rem] leading-snug text-amber-900">
+          Their regular times may not apply. {names.slice(0, 3).join(', ')}
+          {names.length > 3 && !open ? `, +${names.length - 3}` : ''}
+        </p>
+      )}
+      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 cursor-pointer text-[0.84375rem] font-bold text-ink">
+        {open ? 'Hide their regular times' : canAdd && ids.length > 4 ? `+${ids.length - 4} more shuls · their regular times` : 'Their regular times'}
+      </button>
+      {open && (
+        <ul className="mt-1 divide-y divide-amber-200">
+          {folded.map((slot, i) => row({ slot, date }, `n:${slot.shulId}:${slot.tefillah}:${slot.minutes}:${i}`))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 /** A minyan as a list shows it. */
 type Listed = { slot: MinyanSlot; date: DateFacts }
 
-/** Reports how many the list shows, after it changes: its own component,
- *  so the effect sits below the view's early return. */
-/** The board's "From" (job 13, Dec 16): now, or a time picked, as a
- *  transit app's "Leave now" is. The phone's own time wheel opens from it:
- *  the input lies over the pill, unseen, so a tap lands on it. */
-function FromTime({ picked, from, onChoose }: { picked: string | null; from: number | null; onChoose: (time: string | null) => void }) {
-  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-  return (
-    <div className="mt-1 flex items-center gap-2" data-testid="minyanim-from">
-      <label className="relative inline-flex min-h-11 cursor-pointer items-center">
-        <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[0.875rem] font-semibold ${from !== null ? 'border-ink bg-slate-100 text-ink' : 'border-slate-300 text-ink'}`}>
-          {from !== null ? `From ${clockTime(from)}` : 'From now'}
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </span>
-        <input
-          type="time"
-          aria-label="From what time"
-          value={picked ?? (from !== null ? hhmm(from) : '')}
-          onChange={(e) => onChoose(e.target.value || null)}
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          data-testid="minyanim-from-input"
-        />
-      </label>
-      {picked && (
-        <button type="button" onClick={() => onChoose(null)} className="min-h-11 cursor-pointer text-[0.875rem] font-semibold text-ink hover:underline">
-          Now
-        </button>
-      )}
-    </div>
-  )
-}
 
 function Showing({ count, onShowing }: { count: number; onShowing: (count: number) => void }) {
   useEffect(() => onShowing(count), [count, onShowing])
@@ -488,6 +553,8 @@ export function MinyanRow({
   href,
   onHover,
   minutesAway = null,
+  minutes,
+  gone = false,
   tile = false,
 }: {
   slot: MinyanSlot
@@ -496,8 +563,13 @@ export function MinyanRow({
   posting: DayPosting
   href: string | null
   onHover?: (shulId: string | null) => void
-  /** Minutes from now, for today's: "in 12 min" within the hour. */
+  /** Minutes from now, for today's: "in 12 min" within the hour,
+   *  "started 4 min ago" within ten minutes after. */
   minutesAway?: number | null
+  /** The minyan's time, on the row for Go to to find (MinyanimView). */
+  minutes?: number
+  /** Today's, already over: shown greyed (Go to earlier today). */
+  gone?: boolean
   /** The time in a logo-sized tile and the tefillah on the second line,
    *  so the row is a place row's shape (search, board T1/T2, Dec 15; the
    *  Minyanim by time page too, the user Dec 15). The walk list keeps the
@@ -507,6 +579,7 @@ export function MinyanRow({
   const posted = posting.kind === 'schedule' ? (posting.thisWeek ? 'this week’s times' : `${posting.name.replace(/\s+\d{4}$/, '')} times`) : null
   const note = posting.kind === 'not-posted' ? `Regular times · ${posting.festival} not posted` : null
   const soon = minutesAway != null && minutesAway >= 0 && minutesAway <= 60 ? (minutesAway === 0 ? 'now' : `in ${minutesAway} min`) : null
+  const started = minutesAway != null && minutesAway < 0 && minutesAway >= -STARTED_GRACE_MIN ? `started ${-minutesAway} min ago` : null
   const body = (
     <>
       <span className="w-[4.75rem] shrink-0">
@@ -538,7 +611,7 @@ export function MinyanRow({
       </span>
     </>
   )
-  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} note={note} posting={posting} href={href} onHover={onHover} soon={soon} />
+  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} note={note} posting={posting} href={href} onHover={onHover} soon={soon} started={started} minutes={minutes} gone={gone} />
   const row = 'flex w-full items-start gap-3 py-2.5 text-left hover:bg-slate-50'
   return (
     <li {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}>
@@ -555,7 +628,7 @@ export function MinyanRow({
 
 /** Board T: the time where a place row has its logo, the tefillah (or "in
  *  12 min", green) first on the second line, then what kind of shul. */
-function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon }: { slot: MinyanSlot; far: string | null; kind: string; posted: string | null; note: string | null; posting: DayPosting; href: string | null; onHover?: (shulId: string | null) => void; soon: string | null }) {
+function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon, started, minutes, gone }: { slot: MinyanSlot; far: string | null; kind: string; posted: string | null; note: string | null; posting: DayPosting; href: string | null; onHover?: (shulId: string | null) => void; soon: string | null; started: string | null; minutes?: number; gone: boolean }) {
   const [hm, ap] = clockTime(slot.minutes).split(' ')
   const prayer = TEFILLAH_LABELS[slot.tefillah]
   const body = (
@@ -574,6 +647,10 @@ function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon }
           {soon ? (
             <span className="font-medium text-green-700" data-testid="minyan-tefillah">
               {prayer} <span data-testid="minyan-soon">{soon}</span>
+            </span>
+          ) : started ? (
+            <span className="font-medium text-caution" data-testid="minyan-tefillah">
+              {prayer} <span data-testid="minyan-started">{started}</span>
             </span>
           ) : (
             <span className="font-medium text-slate-900" data-testid="minyan-tefillah">{prayer}</span>
@@ -601,7 +678,11 @@ function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon }
   )
   const row = 'flex w-full items-center gap-3 py-[9px] text-left hover:bg-slate-50'
   return (
-    <li {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}>
+    <li
+      data-minutes={minutes}
+      className={`scroll-mt-(--bar-end) ${gone ? 'opacity-55' : ''}`}
+      {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}
+    >
       {href ? (
         <Link href={href} className={row}>
           {body}

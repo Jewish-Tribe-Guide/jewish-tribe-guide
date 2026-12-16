@@ -26,6 +26,16 @@ in a PR yet): Save to contacts (job 8), pick a time on the minyan board
 with its answer and, on a phone, a place opening from a list as its page
 (18), and "Pick your shul" with saved shuls first (20).
 
+The minyan board's second row (boards F7 and F12, approved Dec 16, same
+branch): day tabs as plain words, one for each day ahead with minyanim,
+over one list in time order across the week (a tab jumps there, the
+underline follows the scroll; a minyan that began in the last 10
+minutes stays, "started N min ago"; Friday night goes under Shabbos).
+"From now ˅" opens Go to (a sheet on a phone, a drop-down on a
+computer): Now / Morning / Afternoon / Evening turn a wheel of hour,
+minute and am/pm, and Go moves the list to that time. The day and time
+are in the address (`day=`, `at=`). The Filters' day picker went.
+
 ## Where this is going (the user, Nov 23)
 
 The goal is accuracy and trust: that is what makes the site work. As

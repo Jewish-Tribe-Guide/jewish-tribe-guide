@@ -12,9 +12,8 @@ test('a minyan tapped in Minyanim by time opens its place on that minyan', async
 
   await page.goto(`/${community}/${shuls!.id}?davening=1`)
   await ready(page)
-  // Late in the day there may be nothing left today: the list runs on
-  // into tomorrow (board M4, Dec 14).
-  const row = page.locator('[data-testid="minyanim-rows"] a, [data-testid="minyanim-tomorrow-rows"] a').first()
+  // One list across the week (F7, Dec 16): the first minyan still ahead.
+  const row = page.locator('[data-testid="minyanim-rows"] a').first()
   await expect(row).toBeVisible()
   const time = (await row.getByTestId('minyan-time').innerText()).trim()
   await row.click()

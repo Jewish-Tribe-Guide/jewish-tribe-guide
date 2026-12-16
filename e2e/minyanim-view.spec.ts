@@ -59,10 +59,10 @@ test('the Minyanim view is a step: Back returns to the shuls, Forward and a relo
   expect(new URL(page.url()).searchParams.get('davening')).toBe('1')
 })
 
-// Board M4 (Dec 14): no day pills; Day is the first thing in the view's
-// Filters. The day picked is in the address, so a reload, and Back from a
-// shul opened from it, come back to that day.
-test('a day picked in the Minyanim view’s Filters is in the address, and a reload keeps it', async ({ page, request }) => {
+// F7 (Dec 16): one list across the week under a sticky bar of day tabs. A
+// tab tapped goes to its day and is in the address, so a reload, and Back
+// from a shul opened from it, come back to that day.
+test('a day tab tapped goes to its day, is in the address, and a reload keeps it', async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const shuls = await minyanimCategory(request, community)
   needs(shuls, 'No category with minyanim')
@@ -71,16 +71,41 @@ test('a day picked in the Minyanim view’s Filters is in the address, and a rel
   await ready(page)
   const view = page.getByTestId('minyanim-view')
   await expect(view).toBeVisible()
-  await expect(view.getByRole('tab')).toHaveCount(0)
-  await view.getByTestId('list-heading').getByRole('button', { name: /^Filters/ }).filter({ visible: true }).first().click()
-  const sheet = page.getByRole('dialog', { name: 'Filters' })
-  await expect(sheet.locator('legend').first()).toHaveText('Day')
-  await sheet.getByRole('button', { name: 'Shabbos', exact: true }).click()
-  await expect.poll(() => new URL(page.url()).searchParams.get('day')).toBe('sat')
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('minyanim-day')).toHaveText(/^Shabbos · Fri night to Havdalah/)
+  const tabs = view.getByRole('group', { name: 'Days' }).getByRole('button')
+  await expect(tabs.first()).toBeVisible()
+  const count = await tabs.count()
+  needs(count > 1 ? true : undefined, 'minyanim on one day only')
+  const tab = tabs.nth(count - 1)
+  const name = (await tab.innerText()).trim()
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => new URL(page.url()).searchParams.get('day')).not.toBeNull()
+
+  // Its heading is under the bar, not behind it.
+  const heading = view.getByTestId('minyanim-day-heading').filter({ hasText: new RegExp(`^${name}`) }).first()
+  await expect(heading).toBeInViewport()
+  const bar = await view.getByTestId('minyanim-days').boundingBox()
+  await expect.poll(async () => Math.round((await heading.boundingBox())!.y)).toBeGreaterThanOrEqual(Math.floor(bar!.y + bar!.height) - 1)
 
   await page.reload()
   await ready(page)
-  await expect(page.getByTestId('minyanim-day')).toHaveText(/^Shabbos · Fri night to Havdalah/)
+  await expect(view.getByRole('group', { name: 'Days' }).getByRole('button', { name, exact: true })).toHaveAttribute('aria-current', 'true')
+})
+
+// F12 (Dec 16): From now opens Go to; Go moves the list to that time and
+// the button says it.
+test('Go to a time moves the list there, and From says it', async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const shuls = await minyanimCategory(request, community)
+  needs(shuls, 'No category with minyanim')
+
+  await page.goto(`/${community}/${shuls!.id}?davening=1`)
+  await ready(page)
+  const from = page.getByTestId('minyanim-from').filter({ visible: true })
+  await expect(from).toHaveText(/From now/)
+  await from.click()
+  await page.getByRole('button', { name: 'Evening', exact: true }).filter({ visible: true }).click()
+  await page.getByTestId('go-to-go').filter({ visible: true }).click()
+  await expect(from).toHaveText(/From \d{1,2}:\d{2} pm/)
+  await expect.poll(() => new URL(page.url()).searchParams.get('at')).toMatch(/^\d{2}:\d{2}$/)
 })

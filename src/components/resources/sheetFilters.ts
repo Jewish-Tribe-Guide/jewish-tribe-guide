@@ -35,9 +35,6 @@ export function sheetFilters({
   setMinyanTefillos,
   minyanWithin,
   setMinyanWithin,
-  minyanDay,
-  setMinyanDay,
-  minyanDays,
   landedSearch,
   itemsToShow,
   selectsToShow,
@@ -66,11 +63,6 @@ export function sheetFilters({
   setMinyanTefillos: Setter<string[]>
   minyanWithin: string | null
   setMinyanWithin: Setter<string | null>
-  /** Filters' Day: the weekday picked ("fri"), or null for from now. */
-  minyanDay: string | null
-  setMinyanDay: (weekday: string | null) => void
-  /** The days it offers (minyanDayChoices). */
-  minyanDays: readonly { label: string; weekday: string }[]
   landedSearch: string | null
   itemsToShow: { key: string; label: string; counts: ReturnType<typeof itemCounts> }[]
   selectsToShow: { key: string; label: string; values: string[]; chosen: string[] }[]
@@ -143,7 +135,6 @@ export function sheetFilters({
     clearFilters()
     setMinyanTefillos([])
     setMinyanWithin(null)
-    if (minyanDay) setMinyanDay(null)
     if (landedSearch !== null && search === landedSearch) return setSearch('')
     let next = search
     for (const word of [...searchBools.values(), ...[...searchSelects.values()].flatMap((m) => [...m.values()]), ...[...searchHas.values()].flatMap((m) => [...m.values()]), ...typedTefillos.values()]) next = withoutTerms(next, word.split(' '))
@@ -160,14 +151,8 @@ export function sheetFilters({
   // sheet: Tefillah first, How far last, as the sketch has them (Oct 15).
   const minyanTefillahSelect = { key: '@tefillah', label: 'Tefillah', values: TEFILLAH_CHOICES.map((c) => c.label), chosen: sheetTefillos, ordered: true }
   const minyanWithinSelect = { key: '@within', label: 'How far', values: WITHIN_CHOICES.map((c) => c.label), chosen: minyanWithin ? [minyanWithin] : [], ordered: true }
-  // Day heads them (board M4): picked, the list is that day alone.
-  const dayPicked = minyanDays.find((d) => minyanDay?.split(',').includes(d.weekday))
-  const minyanDaySelect = { key: '@day', label: 'Day', values: minyanDays.map((d) => d.label), chosen: dayPicked ? [dayPicked.label] : [], ordered: true }
+  // No Day: the Minyan view's day tabs go to a day (board F7, Dec 16).
   const onSheetSelect = (key: string, value: string) => {
-    if (key === minyanDaySelect.key) {
-      const weekday = minyanDays.find((d) => d.label === value)?.weekday ?? null
-      return setMinyanDay(dayPicked?.label === value ? null : weekday)
-    }
     if (key === minyanTefillahSelect.key) {
       const word = typedTefillos.get(value)
       if (word) dropWord(word)
@@ -176,7 +161,7 @@ export function sheetFilters({
     if (key === minyanWithinSelect.key) return setMinyanWithin((prev) => (prev === value ? null : value))
     toggleSheetSelect(key, value)
   }
-  const minyanFilterCount = sheetTefillos.length + (minyanWithin ? 1 : 0) + (dayPicked ? 1 : 0)
+  const minyanFilterCount = sheetTefillos.length + (minyanWithin ? 1 : 0)
   // What the Filters button counts: everything the sheet shows ticked, each
   // choice one, Meat and Dairy two as Challah and Wine are (the user, Oct
   // 27: "If it filters more than one thing in one section that still counts
@@ -186,5 +171,5 @@ export function sheetFilters({
     filterableSelects.reduce((n, f) => n + new Set([...(selectFilters[f.key] ?? []), ...(searchSelects.get(f.key)?.keys() ?? [])]).size, 0) +
     sheetItems.reduce((n, f) => n + f.chosen.length, 0) +
     (sheetOpenNow ? 1 : 0)
-  return { searchBools, sheetTefillos, sheetOpenNow, toggleSheetOpenNow, toggleSheetBool, toggleSheetHas, clearSheet, sheetItems, sheetSelects, minyanDaySelect, minyanTefillahSelect, minyanWithinSelect, onSheetSelect, minyanFilterCount, sheetFilterCount }
+  return { searchBools, sheetTefillos, sheetOpenNow, toggleSheetOpenNow, toggleSheetBool, toggleSheetHas, clearSheet, sheetItems, sheetSelects, minyanTefillahSelect, minyanWithinSelect, onSheetSelect, minyanFilterCount, sheetFilterCount }
 }

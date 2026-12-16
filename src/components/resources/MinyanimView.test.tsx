@@ -51,7 +51,13 @@ const sukkos = {
 const mekor = makeListing({ id: 'mekor', name: 'Mekor Habracha', category: 'synagogue', minyanim: regular, minyanim_schedules: [sukkos], milesFromCenter: 1.3 })
 const kesher = makeListing({ id: 'kesher', name: 'Kesher Israel', category: 'synagogue', minyanim: regular, milesFromCenter: 2.4 })
 const view = (chosenDay: string | null = null) => renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenDay={chosenDay} />, { content: { categories: [shuls] } })
-const rowsOf = (id = 'minyanim-rows') => within(screen.getByTestId(id)).getAllByRole('listitem').map((li) => li.textContent)
+/** A day's section by its date, and its rows: the first section by default. */
+const section = (date: string) => document.querySelector<HTMLElement>(`[data-section="${date}"]`)!
+const rowsIn = (at: number | HTMLElement = 0) => {
+  const s = typeof at === 'number' ? document.querySelectorAll<HTMLElement>('[data-section]')[at] : at
+  return within(s).getByTestId('minyanim-rows')
+}
+const rowsOf = (at: number | HTMLElement = 0) => within(rowsIn(at)).getAllByRole('listitem').map((li) => li.textContent)
 
 describe('the Minyanim view (step 4)', () => {
   beforeEach(() => {
@@ -60,45 +66,80 @@ describe('the Minyanim view (step 4)', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  // Board M4 (Dec 14): no day pills. One list from now, on past midnight
-  // into tomorrow under its own heading; a day is picked in Filters.
-  it('no day picked: the rest of today, then tomorrow under its heading', () => {
+  // Board F7 (Dec 16): one list across the week, today from now, each day
+  // under its heading; the day tabs over it go to a day and hide nothing.
+  it('one list across the week: the rest of today, then each day under its heading', () => {
     view()
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('minyanim-day')).not.toBeInTheDocument()
-    expect(rowsOf()).toEqual([expect.stringMatching(/^6:30 PM/), expect.stringMatching(/^7:45 PM/)])
-    expect(screen.getByTestId('minyanim-tomorrow')).toHaveTextContent('Tomorrow · Oct 2 · Hoshana Rabbah')
-    expect(rowsOf('minyanim-tomorrow-rows')[0]).toMatch(/^7:00 AM/)
+    const headings = screen.getAllByTestId('minyanim-day-heading').map((h) => h.textContent)
+    expect(headings.slice(0, 2)).toEqual(['Today · Oct 1 · Chol HaMoed', 'Tomorrow · Oct 2 · Hoshana Rabbah'])
+    expect(headings).toContain('Shabbos · Fri night to Havdalah')
+    expect(rowsOf(0)).toEqual([expect.stringMatching(/^6:30 PM/), expect.stringMatching(/^7:45 PM/)])
+    expect(rowsOf(1)[0]).toMatch(/^7:00 AM/)
+  })
+
+  it('a tab for each day with minyanim, Today first, then Tomorrow, then each by name', () => {
+    view()
+    const tabs = within(screen.getByRole('group', { name: 'Days' })).getAllByRole('button')
+    expect(tabs.map((t) => t.textContent)).toEqual(['Today', 'Tomorrow', 'Shabbos', 'Sun', 'Mon', 'Tue', 'Wed'])
+    expect(tabs[0]).toHaveAttribute('aria-current', 'true')
+    expect(tabs[0].className).toMatch(/font-bold/)
+    expect(tabs[1]).not.toHaveAttribute('aria-current')
+  })
+
+  it('a tab tapped goes to its day, says so, and underlines it', () => {
+    const chose = vi.fn()
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" onChooseDay={chose} />, { content: { categories: [shuls] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Shabbos' }))
+    expect(chose).toHaveBeenLastCalledWith('sat')
+    expect(scrolled.at(-1)).toHaveAttribute('data-section', '2026-10-03')
+    expect(screen.getByRole('button', { name: 'Shabbos' })).toHaveAttribute('aria-current', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }))
+    expect(chose).toHaveBeenLastCalledWith(null)
   })
 
   it('late at night: tomorrow’s heading, with no “Nothing more today” above it (Dec 14)', () => {
     vi.setSystemTime(new Date('2026-10-01T23:00:00-04:00')) // Thu, 11 PM
     view()
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
-    expect(screen.getByTestId('minyanim-tomorrow')).toHaveTextContent('Tomorrow · Oct 2 · Hoshana Rabbah')
-    expect(rowsOf('minyanim-tomorrow-rows').length).toBeGreaterThan(0)
+    expect(screen.getAllByTestId('minyanim-day-heading')[0]).toHaveTextContent('Tomorrow · Oct 2 · Hoshana Rabbah')
+    expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument()
   })
 
   it('late at night, “tonight” typed: today alone, and says it’s over', () => {
     vi.setSystemTime(new Date('2026-10-01T23:00:00-04:00')) // Thu, 11 PM
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" search="mincha tonight" />, { content: { categories: [shuls] } })
     expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No more Mincha today.')
-    expect(screen.queryByTestId('minyanim-tomorrow')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('minyanim-day-heading')).not.toBeInTheDocument()
   })
 
-  it('a day picked in Filters is that day alone, under its name', () => {
-    view('fri')
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Fri · Oct 2 · Hoshana Rabbah')
-    expect(rowsOf()[0]).toMatch(/^7:00 AM/)
-    expect(screen.queryByTestId('minyanim-tomorrow')).not.toBeInTheDocument()
-    expect(screen.queryByText(/in \d+ min/)).not.toBeInTheDocument()
+  // Dec 16: no "Show 1 earlier". A minyan that began within ten minutes
+  // stays, marked, for someone walking in late.
+  it('what has passed is gone, but a minyan that began within ten minutes stays, marked', () => {
+    vi.setSystemTime(new Date('2026-10-01T18:36:00-04:00')) // 6:36 PM
+    view()
+    expect(screen.queryByRole('button', { name: /earlier/i })).not.toBeInTheDocument()
+    const [first] = within(rowsIn(0)).getAllByRole('listitem')
+    expect(within(first).getByTestId('minyan-started')).toHaveTextContent('started 6 min ago')
+    cleanup()
+    vi.setSystemTime(new Date('2026-10-01T18:41:00-04:00')) // 6:41 PM
+    view()
+    expect(rowsOf(0)).toEqual([expect.stringMatching(/^7:45 PM/)])
   })
 
-  // Shabbos is Friday night to Havdalah: Friday's Mincha and Maariv first.
-  it('Shabbos picked: Friday night first, then Shabbos day', () => {
-    view('sat')
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Shabbos · Fri night to Havdalah')
-    expect(rowsOf().map((r) => r!.slice(0, 7))).toEqual(['6:30 PM', '9:00 AM'])
+  // Shabbos is Friday night to Havdalah: Friday's Mincha and Maariv first,
+  // and Friday's own tab holds its Shacharis.
+  it('Shabbos: Friday night first, then Shabbos day; Friday keeps its Shacharis', () => {
+    vi.setSystemTime(new Date('2026-10-06T12:00:00-04:00')) // Tue noon
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
+    const fri = section('2026-10-09')
+    expect(within(fri).getByTestId('minyanim-day-heading')).toHaveTextContent('Fri · Oct 9')
+    expect(rowsIn(fri).textContent).not.toMatch(/Maariv/)
+    const sat = section('2026-10-10')
+    expect(within(sat).getByTestId('minyanim-day-heading')).toHaveTextContent('Shabbos · Fri night to Havdalah')
   })
 
   // The week was built 24 hours at a time. Nov 1, 2026 has 25 (the clocks
@@ -106,61 +147,58 @@ describe('the Minyanim view (step 4)', () => {
   // and Monday was never shown (found 12:13 AM, Oct 27).
   it('reaches the right day in the week the clocks go back', () => {
     vi.setSystemTime(new Date('2026-10-27T00:13:00-04:00')) // Tue, just after midnight
-    view('mon')
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Mon · Nov 2')
-    cleanup()
-    view('sun')
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Sun · Nov 1')
+    view()
+    const headings = screen.getAllByTestId('minyanim-day-heading').map((h) => h.textContent)
+    expect(headings).toContain('Sun · Nov 1')
+    expect(headings).toContain('Mon · Nov 2')
   })
 
-  // Search's rows (board T, Dec 15; the page too, the user Dec 15): the
-  // time in a tile where a place's logo goes, then the shul and how far;
-  // the tefillah (green with how soon, within the hour) starts the second
-  // line, before the denomination. No notes: "too noisy for a row" (the
-  // user, Dec 14); they're on the minyan's own page.
-  // Job 13 (Dec 16): pick a time and the board moves to it, as a transit
-  // board's "leave at" does; Now puts it back.
-  it('a time picked runs the board from then, and Now runs it from now again', () => {
+  // Board F12 (Dec 16): From now opens Go to; Go moves the list to that
+  // time on the day being looked at. Nothing is hidden.
+  it('Go to a time: the list goes there, and From says it; Now goes back', () => {
     const chose = vi.fn()
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenTime="19:00" onChooseTime={chose} />, { content: { categories: [shuls] } })
-    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From 7:00 PM')
-    expect(rowsOf()).toEqual([expect.stringMatching(/^7:45 PM.*Kesher/)])
-    expect(screen.getByRole('button', { name: /show \d+ earlier/i })).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('From what time'), { target: { value: '06:00' } })
-    expect(chose).toHaveBeenLastCalledWith('06:00')
-    fireEvent.click(screen.getByRole('button', { name: 'Now' }))
-    expect(chose).toHaveBeenLastCalledWith(null)
+    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From 7:00 pm')
+    expect(rowsOf(0)).toEqual([expect.stringMatching(/^6:30 PM/), expect.stringMatching(/^7:45 PM/)])
+    expect(scrolled.at(-1)).toHaveAttribute('data-minutes', String(19 * 60 + 45))
     cleanup()
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenTime={null} onChooseTime={chose} />, { content: { categories: [shuls] } })
     expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From now')
-    expect(rowsOf()[0]).toMatch(/^6:30 PM/)
+    expect(rowsOf(0)[0]).toMatch(/^6:30 PM/)
   })
 
-  it('a time on a day picked: that day from then', () => {
+  it('Go to on another day: that day’s first minyan from then', () => {
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenDay="mon" chosenTime="08:00" onChooseTime={() => {}} />, { content: { categories: [shuls] } })
-    expect(rowsOf().every((r) => !/^7:00 AM/.test(r ?? ''))).toBe(true)
-    expect(rowsOf()[0]).toMatch(/^7:45 PM/)
+    const target = scrolled.at(-1)!
+    expect(target).toHaveAttribute('data-minutes', String(19 * 60 + 45))
+    expect(target.closest('[data-section]')).toHaveAttribute('data-section', '2026-10-05')
   })
 
   it('a row: the time in a tile, the shul and how far, the tefillah and how soon before its denomination', () => {
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" kindOf={(item) => (item.id === 'mekor' ? 'Orthodox' : 'Conservative')} />, { content: { categories: [shuls] } })
-    const [first, second] = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')
+    const [first, second] = within(rowsIn()).getAllByRole('listitem')
     const time = within(first).getByTestId('minyan-time')
     expect(time).toHaveClass('h-13', 'w-13')
     expect(time).not.toContainElement(within(first).getByTestId('minyan-tefillah'))
     expect(within(first).getByTestId('minyan-tefillah')).toHaveTextContent('Mincha & Maariv in 60 min')
     expect(first).toHaveTextContent(/^6:30 PMMekor Habracha1\.3 miMincha & Maariv in 60 min·Orthodox·Sukkos times$/)
     expect(second).toHaveTextContent(/^7:45 PMKesher Israel2\.4 miMaariv·Conservative/)
-    expect(within(screen.getByTestId('minyanim-tomorrow-rows')).queryByTestId('minyan-soon')).not.toBeInTheDocument()
-    cleanup()
-    view('sat')
-    expect(screen.getByTestId('minyanim-rows')).not.toHaveTextContent('Yizkor')
+    expect(within(rowsIn(1)).queryByTestId('minyan-soon')).not.toBeInTheDocument()
+    expect(rowsIn(section('2026-10-03'))).not.toHaveTextContent('Yizkor')
   })
 
   it('a minyan hovered lights its shul on the map, as a shul’s own row does', () => {
     const onHoverShul = vi.fn()
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" onHoverShul={onHoverShul} />, { content: { categories: [shuls] } })
-    const [first] = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')
+    const [first] = within(rowsIn()).getAllByRole('listitem')
     fireEvent.mouseMove(first, { movementX: 2, movementY: 1 })
     expect(onHoverShul).toHaveBeenLastCalledWith('mekor')
     fireEvent.mouseLeave(first)
@@ -168,59 +206,50 @@ describe('the Minyanim view (step 4)', () => {
   })
 
   // No sentence over the list (Oct 13): the first row is the next minyan.
-  it('today: the next minyan first, then each with whose times they are; earlier ones folded', () => {
+  it('today: the next minyan first, then each with whose times they are', () => {
     view()
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
-    expect(screen.getByText(/1 of 2 shuls/)).toBeInTheDocument()
-    const rows = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem').map((li) => li.textContent)
-    expect(rows).toEqual(['6:30 PMMekor Habracha1.3 miMincha & Maariv in 60 min·Sukkos times', '7:45 PMKesher Israel2.4 miMaarivRegular times · Sukkos not posted'])
-    // Kesher's 7 AM Shacharis has passed; Mekor's regular 7 AM is replaced.
-    // A plain "Show 1 earlier" over a Today heading (Dec 15), so it isn't
-    // read as the title of today's rows.
-    const show = screen.getByRole('button', { name: 'Show 1 earlier' })
-    expect(show.className).not.toMatch(/font-bold/)
-    expect(screen.getByTestId('minyanim-today')).toHaveTextContent('Today · Oct 1')
-    expect(show.compareDocumentPosition(screen.getByTestId('minyanim-today')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    fireEvent.click(show)
-    expect(within(screen.getByTestId('minyanim-earlier')).getByTestId('minyan-time')).toHaveTextContent('7:00 AM')
-    expect(screen.getByRole('button', { name: 'Hide earlier' })).toBeInTheDocument()
+    expect(within(section('2026-10-01')).getByText(/1 of 2 shuls/)).toBeInTheDocument()
+    expect(rowsOf(0)).toEqual(['6:30 PMMekor Habracha1.3 miMincha & Maariv in 60 min·Sukkos times', '7:45 PMKesher Israel2.4 miMaarivRegular times · Sukkos not posted'])
   })
 
   it('a Yom Tov: posted times listed; the regular times of shuls that haven’t posted folded into one note', () => {
-    view('sat')
-    expect(rowsOf().at(-1)).toBe('9:00 AMMekor Habracha1.3 miShacharis·Sukkos times')
-    const note = screen.getByTestId('minyanim-not-posted')
+    view()
+    const sat = section('2026-10-03')
+    expect(rowsOf(sat).at(-1)).toBe('9:00 AMMekor Habracha1.3 miShacharis·Sukkos times')
+    const note = within(sat).getByTestId('minyanim-not-posted')
     expect(note).toHaveTextContent('Not posted for Shemini Atzeres · 1 shul')
     expect(note).toHaveTextContent('Their regular times may not apply. Kesher Israel')
     expect(note).not.toHaveTextContent('9:30')
-    // With nothing posted at all, the answer says so, rather than "nothing".
+    // A day with nothing posted at all is its note alone.
     cleanup()
-    renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" chosenDay="sun" />, { content: { categories: [shuls] } })
-    expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No shul has posted Simchas Torah times yet. The regular times of 1 shul are below, and may not apply.')
-    const again = screen.getByTestId('minyanim-not-posted')
+    renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
+    const sun = section('2026-10-04')
+    expect(within(sun).queryByTestId('minyanim-rows')).not.toBeInTheDocument()
+    const again = within(sun).getByTestId('minyanim-not-posted')
+    expect(again).toHaveTextContent('Not posted for Simchas Torah · 1 shul')
     fireEvent.click(within(again).getByRole('button', { name: 'Their regular times' }))
     expect(again).toHaveTextContent('Kesher Israel')
   })
 
   it('folded regular times open on asking', () => {
-    view('sat')
-    const note = screen.getByTestId('minyanim-not-posted')
+    view()
+    const note = within(section('2026-10-03')).getByTestId('minyanim-not-posted')
     fireEvent.click(within(note).getByRole('button', { name: 'Their regular times' }))
     expect(note).toHaveTextContent(/9:30 AMKesher Israel/)
   })
 
   it('each minyan opens its shul’s own page', () => {
     view()
-    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link')[0]).toHaveAttribute('href', expect.stringMatching(/^\/[^/]+\/synagogue\/mekor-habracha/))
+    expect(within(rowsIn()).getAllByRole('link')[0]).toHaveAttribute('href', expect.stringMatching(/^\/[^/]+\/synagogue\/mekor-habracha/))
   })
 
   // Board M4 (Dec 14): no box. The rows sit open on the page, as the
   // Synagogues list beside them does ("do we want this box around them?").
-  it('lists the minyanim open on the page, with no box or day pills', () => {
+  it('lists the minyanim open on the page, with no box', () => {
     view()
     const box = screen.getByTestId('minyanim-box')
     expect(box.className).not.toMatch(/\bbg-white\b|\brounded-2xl\b|\bborder\b/)
-    expect(within(box).queryByRole('tablist')).not.toBeInTheDocument()
   })
 })
 
@@ -236,7 +265,7 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
   it('a tefillah narrows the minyanim; a sentence only says why there are none', () => {
     searched('maariv')
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
+    expect(within(rowsIn()).getAllByRole('link').map((a) => a.textContent)).toEqual([
       expect.stringMatching(/^6:30 PMMekor Habracha1\.3 miMincha & Maariv in 60 min/),
       expect.stringMatching(/Kesher Israel/),
     ])
@@ -245,39 +274,48 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
     // "No more Shacharis today." first (Dec 14).
     searched('shacharis')
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
-    expect(screen.getByTestId('minyanim-tomorrow')).toHaveTextContent('Tomorrow · Oct 2')
-    expect(rowsOf('minyanim-tomorrow-rows').every((r) => r?.includes('Shacharis'))).toBe(true)
+    expect(screen.getAllByTestId('minyanim-day-heading')[0]).toHaveTextContent('Tomorrow · Oct 2')
+    expect(rowsOf(0).every((r) => r?.includes('Shacharis'))).toBe(true)
   })
 
   it('a part of the day typed reads as typed; a Yom Tov nobody has posted for says so', () => {
     searched('Shabbos morning')
     expect(screen.queryByTestId('minyanim-answer')).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link')[0]).toHaveTextContent(/^9:00 AMMekor Habracha1\.3 miShacharis/)
+    expect(within(rowsIn(section('2026-10-03'))).getAllByRole('link')[0]).toHaveTextContent(/^9:00 AMMekor Habracha1\.3 miShacharis/)
     cleanup()
     renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" search="Shabbos morning" />, { content: { categories: [shuls] } })
-    expect(screen.getByTestId('minyanim-answer')).toHaveTextContent('No shul has posted Shemini Atzeres times yet.')
+    expect(within(section('2026-10-03')).getByTestId('minyanim-not-posted')).toHaveTextContent('Not posted for Shemini Atzeres')
   })
 
-  it('a day typed picks that day; a day picked in Filters wins', () => {
+  it('a day typed goes to that day; a tab tapped wins', () => {
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
     searched('shabbos')
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Shabbos')
+    expect(scrolled.at(-1)).toHaveAttribute('data-section', '2026-10-03')
+    expect(screen.getByRole('button', { name: 'Shabbos' })).toHaveAttribute('aria-current', 'true')
     cleanup()
     searched('shabbos', { chosenDay: 'fri' })
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Fri')
+    expect(scrolled.at(-1)).toHaveAttribute('data-section', '2026-10-02')
     cleanup()
     searched('hoshana rabbah')
-    expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Hoshana Rabbah')
+    expect(scrolled.at(-1)).toHaveAttribute('data-section', '2026-10-02')
   })
 
   it('a time typed moves the board to it (job 13)', () => {
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" search="maariv 7:30" onChooseTime={() => {}} />, { content: { categories: [shuls] } })
-    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From 7:30 PM')
-    expect(rowsOf()).toEqual([expect.stringMatching(/^7:45 PM.*Kesher/)])
+    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From 7:30 pm')
+    expect(scrolled.at(-1)).toHaveTextContent(/^7:45 PM.*Kesher/)
   })
 
   it('a shul’s name shows its minyanim; a name nobody has says so', () => {
     searched('kesher')
-    const rows = within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)
+    const rows = within(rowsIn()).getAllByRole('link').map((a) => a.textContent)
     expect(rows).toEqual([expect.stringContaining('Kesher Israel')])
     cleanup()
     searched('xyzzy')
@@ -288,14 +326,14 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
   // as every other category does (the user: "both can be removed").
   it('ends with the minyanim: no “+ Add a minyan” row', () => {
     searched('mincha', { canAdd: true })
-    expect(screen.getByTestId('minyanim-rows')).toBeInTheDocument()
+    expect(rowsIn()).toBeInTheDocument()
     expect(screen.queryByTestId('add-minyan')).not.toBeInTheDocument()
     expect(screen.queryByText(/^Add a /)).not.toBeInTheDocument()
   })
 
   it('on a Yom Tov, “Add their times” beside each shul that hasn’t posted', () => {
-    searched('', { canAdd: true, chosenDay: 'sat' })
-    const list = screen.getByTestId('not-posted-shuls')
+    searched('', { canAdd: true })
+    const list = within(section('2026-10-03')).getByTestId('not-posted-shuls')
     expect(list).toHaveTextContent('Kesher Israel · 2.4 mi')
     fireEvent.click(within(list).getByRole('button', { name: 'Add their times' }))
     expect(within(list).getByTestId('add-schedule')).toBeInTheDocument()
@@ -324,7 +362,7 @@ describe('a minyan that only runs when enough sign up', () => {
       milesFromCenter: 0.2,
     })
     renderWithProviders(<MinyanimView items={[market, kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    const rows = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')
+    const rows = within(rowsIn()).getAllByRole('listitem')
     const mincha = rows.find((r) => r.textContent?.includes('Market Street Mincha'))!
     expect(mincha).toHaveTextContent('1:15 PM')
     expect(within(mincha).queryByTestId('sign-up-mark')).not.toBeInTheDocument()
@@ -347,7 +385,7 @@ describe('a minyan that only runs when enough sign up', () => {
       milesFromCenter: 1.3,
     })
     renderWithProviders(<MinyanimView items={[shul]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    const row = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')[0]
+    const row = within(rowsIn()).getAllByRole('listitem')[0]
     expect(within(row).getByTestId('minyan-whose')).toHaveTextContent('this week’s times')
     expect(within(row).queryByTestId('sign-up-mark')).not.toBeInTheDocument()
   })
@@ -356,7 +394,7 @@ describe('a minyan that only runs when enough sign up', () => {
   // for now (the user, Dec 14: "clutter that we need to figure out").
   it('a usual time nobody checked has no third line, for now', () => {
     renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    const rows = screen.getByTestId('minyanim-rows')
+    const rows = rowsIn()
     expect(within(rows).queryByTestId('minyan-whose')).not.toBeInTheDocument()
     expect(rows).not.toHaveTextContent(/not confirmed/i)
   })
@@ -365,7 +403,25 @@ describe('a minyan that only runs when enough sign up', () => {
   // the time the row worked out (TappedMinyan).
   it('opens its place on that minyan', () => {
     renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    const link = within(screen.getByTestId('minyanim-rows')).getAllByRole('link')[0]
+    const link = within(rowsIn()).getAllByRole('link')[0]
     expect(link).toHaveAttribute('href', expect.stringMatching(/\/synagogue\/kesher-israel[^?]*\?minyan=r2~2026-10-06~1185$/))
+  })
+})
+
+// Dec 16: the site header stays put on a phone, and the day tabs stuck at
+// the very top, under it, where no one could see them.
+describe('the day tabs’ bar', () => {
+  it('sticks just below a sticky site header', () => {
+    const header = document.createElement('header')
+    header.setAttribute('data-site-header', '')
+    header.style.position = 'sticky'
+    Object.defineProperty(header, 'offsetHeight', { value: 62 })
+    document.body.prepend(header)
+    try {
+      renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
+      expect(screen.getByTestId('minyanim-days').style.top).toBe('62px')
+    } finally {
+      header.remove()
+    }
   })
 })
