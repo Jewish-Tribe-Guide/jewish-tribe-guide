@@ -149,14 +149,17 @@ not chosen. Tell us and Set location scroll away with the page, as on
 the home; Tell us beside the search keeps an open listing open (the
 search itself closes it).
 
-**Home e2e failing on this branch (found Dec 16, not from P5):** seven
-home tests fail after the Board D/T6 home commits:
-`desktop-home-widths.spec.ts` x4 (two `home-tell-us`, one hidden in the
-rail; "the search fills the middle"), `layout-shift.spec.ts:106` x2
-(phone tiles move 52px), `phone-home.spec.ts:70` (no community switcher
-in the phone header) and `:138` (Tuesday lunch's Right now has a
-Synagogues `?davening=1` row). Each is a stale test or a real change to
-check before main.
+**Home e2e on this branch (fixed Dec 16):** all 40 home tests pass on
+the seed, as CI runs them. `desktop-home-widths.spec.ts` was written with
+T6 and never run: it now takes the hero's own Tell us, and checks that the
+search runs to the middle's edge rather than a 560px width. The Right now
+placeholder was always two rows tall, so dev's admin choice of three
+(Mincha added) moved the phone's tiles 52px. It now takes its height from
+the rows chosen (`RightNow.test.tsx`). `phone-home.spec.ts:70` and `:138`
+still fail against dev's data only: dev has one community, so no switcher,
+and its Right now has the Mincha row that test says isn't there.
+On dev, Friday's tiles still move 20px: the placeholder's 410px is the
+seed's candles card, and dev's card (its Shabbos shopping) is taller.
 
 Later idea (the user, Dec 16, "not for now"): on a computer, a "Plan
 your visit" or "New to Philly" entry in the side column that opens as

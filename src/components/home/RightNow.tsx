@@ -79,8 +79,12 @@ export function placeholderDayScript(timezone: string): string {
  *  script is in the page as built, and in the render that hydrates it; a
  *  placeholder drawn later in the browser has no use for one (React
  *  doesn't run it). */
-function Placeholder({ timezone }: { timezone: string }) {
+function Placeholder({ timezone, rows }: { timezone: string; rows: number }) {
   const hydrated = useHydrated()
+  // A weekday's card is as tall as the rows the admin chose: 52px each,
+  // less the list's 4px pull up. Always two until Dec 16, so dev's three
+  // (Mincha added) moved the tiles 52px once the answer came.
+  const weekday = rows > 0 ? rows * 52 - 4 : 0
   return (
     <div aria-hidden="true" data-testid="right-now-placeholder">
       {/* The label's room too: without it the tiles moved 27px once the
@@ -96,7 +100,8 @@ function Placeholder({ timezone }: { timezone: string }) {
         // day, less the list's 4px pull up under its heading. Friday's is
         // 410px since the candles card grew 20px (measured Dec 16 on the
         // seed; layout-shift.spec had failed on it since Dec 14).
-        className="h-[100px] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[410px]"
+        style={{ '--right-now-h': `${weekday}px` } as React.CSSProperties}
+        className="h-[var(--right-now-h)] animate-pulse rounded-2xl bg-slate-100 data-[day=erev]:h-[410px]"
       />
       {!hydrated && <script dangerouslySetInnerHTML={{ __html: placeholderDayScript(timezone) }} />}
     </div>
@@ -109,7 +114,11 @@ export default function RightNow(props: Props) {
   const previewDay = usePreviewDay()
   // Held open until the clock and the kind of day are known, so the tiles
   // under it don't jump once they arrive.
-  if (!schedule || !listings || props.zmanimLoading) return <Placeholder timezone={timezone} />
+  if (!schedule || !listings || props.zmanimLoading) {
+    // Ready-made is two; a choice counts the categories still there.
+    const rows = props.choice ? props.choice.filter((id) => categories.some((c) => c.id === id)).length : 2
+    return <Placeholder timezone={timezone} rows={rows} />
+  }
   const now = previewNow(previewDay, zmanim, schedule.now, timezone)
   const nowMinutes = now === schedule.now ? schedule.nowMinutes : dayAndMinutesInTimezone(now, timezone).minutes
   const moment = shabbosMoment(zmanim, now, timezone)

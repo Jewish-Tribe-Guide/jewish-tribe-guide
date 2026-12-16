@@ -22,7 +22,8 @@ for (const width of [820, 1180]) {
 
     const hero = page.getByTestId('desktop-hero')
     const search = await box(hero.getByRole('textbox', { name: 'Search resources' }))
-    const tellUs = await box(page.getByTestId('home-tell-us'))
+    // The hero's own: the rail has a copy too, hidden this narrow.
+    const tellUs = await box(hero.getByTestId('home-tell-us'))
     const column = await box(page.locator('[data-side-column]'))
 
     expect(search.x, 'the search starts right of the side column').toBeGreaterThanOrEqual(column.x + column.width)
@@ -47,11 +48,18 @@ for (const width of [1280, 1600]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(`/${await defaultCommunity(page)}`)
     await ready(page)
-    const search = await box(page.getByTestId('desktop-hero').getByRole('textbox', { name: 'Search resources' }))
+    const hero = page.getByTestId('desktop-hero')
+    const search = await box(hero.getByRole('textbox', { name: 'Search resources' }))
+    const heroBox = await box(hero)
     const rail = page.getByTestId('home-rail')
     const railBox = await box(rail)
     const tellUs = await box(rail.getByTestId('home-tell-us'))
-    expect(search.width, 'the search fills the middle').toBeGreaterThan(560)
+    // The pills have gone to the rail, so the search's line is the
+    // middle's whole width: only the box's own glass and padding are
+    // either side of where you type.
+    await expect(hero.getByTestId('home-tell-us')).toBeHidden()
+    expect(search.x + search.width, 'the search fills the middle').toBeGreaterThan(heroBox.x + heroBox.width - 60)
+    expect(search.width, 'a wide box').toBeGreaterThan(480)
     await expect(rail.getByTestId('right-now'), 'Right now in the rail').toBeVisible()
     expect(await page.getByTestId('right-now').locator('visible=true').count(), 'and only there').toBe(1)
     expect(railBox.x, 'the rail right of the search').toBeGreaterThan(search.x + search.width)

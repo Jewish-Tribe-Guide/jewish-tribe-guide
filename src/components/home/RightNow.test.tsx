@@ -462,6 +462,25 @@ describe('the placeholder, until the kind of day is known', () => {
     expect(screen.queryByTestId('right-now')).not.toBeInTheDocument()
   })
 
+  // Dev's admin chose three rows (Mincha added) and the tiles moved 52px
+  // once the answer came: the placeholder was always two rows tall.
+  it('is as tall as the rows the admin chose', () => {
+    const height = (choice: readonly string[] | null) => {
+      const { unmount } = renderWithProviders(
+        <RightNow listings={listings} categories={categories} communitySlug="test-community" timezone={NY} schedule={scheduleAt('2026-10-13T12:30:00-04:00')} zmanim={null} zmanimLoading choice={choice} from={{ lat: 39.9526, lng: -75.1652 }} items={[]} onOpenListing={vi.fn()} />,
+        { content: { categories } },
+      )
+      const box = screen.getByTestId('right-now-placeholder').querySelector('[style]') as HTMLElement
+      const value = box.style.getPropertyValue('--right-now-h')
+      unmount()
+      return value
+    }
+    const ids = categories.map((c) => c.id)
+    expect(height(null)).toBe('100px')
+    expect(height(ids.slice(0, 3))).toBe('152px')
+    expect(height([ids[0], 'gone'])).toBe('48px')
+  })
+
   // The script runs in the page as built, before it paints.
   const run = (iso: string, timezone = NY) => {
     vi.useFakeTimers({ now: new Date(iso), toFake: ['Date'] })
