@@ -99,6 +99,12 @@ Do what the best apps do, unless we can name how our case is different
 which no big app has, is a named difference; "ours feels different" is
 not.
 
+Apps like ours are a pulse, not a model (the user, Dec 15). Shtetly
+(shtetly.com) does much the same, Philly included. We watch it to see
+how the field is moving and copy what it does well, but it isn't an
+industry leader: what it does counts as best practice only when the big
+apps do it too. Don't rush to keep up with it.
+
 ## Decided
 
 - **A place opens as a page from a list, and as a sheet over a map**
