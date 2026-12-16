@@ -166,6 +166,19 @@ apps do it too. Don't rush to keep up with it.
   other days, searching "candles" still answers at once, for someone
   planning a Shabbos visit early in the week. Shtetly shows zmanim on
   home all the time; the user doesn't like that.
+- **Home has one "coming up" spot** (the user, Dec 16; jobs 6, 7, 14).
+  Anything with a time that's near fills it, and nothing shows the rest
+  of the time: candles and Shabbos ending, a fast beginning and ending,
+  Yom Tov, and the eruv's status from Friday into Shabbos. One spot
+  filled by whatever is soon, the way Live Activities and Google's
+  "Leave by" cards work, rather than a separate rule for each thing.
+  The candles line above is the first thing it holds.
+- **The eruv is a status line, loud only when it's down** (the user,
+  Dec 16; job 7). Like a transit app's "Delays on the Blue line" or
+  Apple's System Status: normally one quiet line, "Eruv up · checked
+  Fri 2:10 PM"; when it's down, a banner no one can miss, on home and
+  on the eruv's page. The checked time and who checked it always show:
+  a status with no time is worse than none.
 
 ## Open questions
 
