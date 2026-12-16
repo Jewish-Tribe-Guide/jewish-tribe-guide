@@ -119,56 +119,14 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     await expect(sheet.getByRole('link', { name: 'Our story, on About' })).toBeVisible()
   })
 
-  // Board site-alive-dec14, E then F4 (the user, Dec 14): the numbers flat
-  // under Right now, each centred over its words, nothing between them.
-  // Each opens its proof ("all buttons should be clickable to somewhere"):
-  // places All places, checked today its night's page. "N updates" went
-  // with the public feed (job 15, Dec 16): new shows on the place.
-  // The numbers are stood in for, since the seed's nights aren't the fixed
-  // day's; the real route's count is checked against the listings below.
-  test('the guide’s numbers sit under Right now, centred, each opening its page', async ({ page }) => {
-    await page.route(
-      (url) => url.pathname === '/api/counts',
-      (route) => (route.request().method() === 'GET' ? route.fulfill({ json: { ok: true, places: 163, checkedToday: { count: 81, night: '2026-10-16' }, changes: 71, linked: true } }) : route.fallback()),
-    )
-    const community = await openHome(page, 'tuesday')
-    const counts = page.getByTestId('site-counts')
-    await expect(counts).toContainText('163places')
-    await expect(counts).toContainText('81validated today')
-    await expect(counts).not.toContainText('updates')
-    // between Right now and the categories
-    const y = async (id: string) => (await page.getByTestId(id).boundingBox())?.y ?? 0
-    expect(await y('site-counts')).toBeGreaterThan(await y('right-now'))
-    expect(await y('home-browse-list')).toBeGreaterThan(await y('site-counts'))
-    // on one line, at a phone's width
-    const tops = await counts.locator('> div > * > span:first-child').evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().top)))
-    expect(new Set(tops).size).toBe(1)
-    // each number centred over its words
-    for (const cell of await counts.getByTestId('site-count').all()) {
-      const [n, words] = await cell.locator('> span').evaluateAll((s) => s.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 }))
-      expect(Math.abs(n - words)).toBeLessThan(2)
-    }
-    // a line above and below, none between
-    const edges = await counts.evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderBottomWidth] })
-    expect(edges).toEqual(['1px', '1px'])
-    await expect(counts.getByRole('link')).toHaveCount(2)
-    await expect(counts.getByRole('link', { name: /places/ })).toHaveAttribute('href', `/${community}/all`)
-    await expect(counts.getByRole('link', { name: /validated today/ })).toHaveAttribute('href', `/${community}/changes/validated/2026-10-16`)
-  })
-
-  test('without Activity on a tab, only places is a link; with nothing checked tonight, that number isn’t there', async ({ page }) => {
-    await page.route(
-      (url) => url.pathname === '/api/counts',
-      (route) => (route.request().method() === 'GET' ? route.fulfill({ json: { ok: true, places: 163, checkedToday: null, changes: 71, linked: false } }) : route.fallback()),
-    )
+  // The guide's numbers that sat under Right now are gone (the user,
+  // Dec 16: they answered nothing a visitor came for).
+  test('no count of places between Right now and the categories', async ({ page }) => {
     await openHome(page, 'tuesday')
-    const counts = page.getByTestId('site-counts')
-    await expect(counts).not.toContainText('updates')
-    await expect(counts).not.toContainText('validated today')
-    await expect(counts.getByRole('link')).toHaveCount(1)
-    await expect(counts.getByRole('link')).toContainText('places')
+    await expect(page.getByTestId('home-browse-list')).toBeVisible()
+    await expect(page.getByTestId('site-counts')).toHaveCount(0)
+    await expect(page.getByRole('main')).not.toContainText(/\d+\s*places/)
   })
-
 
   test('About says how the guide stays right, in the contents too', async ({ page }) => {
     const community = await openHome(page, 'tuesday')

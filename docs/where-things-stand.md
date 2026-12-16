@@ -45,6 +45,10 @@ store's items stay a count). Google's description is never on a row.
 This reverses Dec 12's "badges are the listing's" and Oct 10's "no
 dishes on rows". Same branch.
 
+The home's numbers ("159 places", checked today) are gone (the user,
+Dec 16): they answered nothing a visitor came for, and trust shows on
+each place. All places (`/all`) stays, but nothing links to it now.
+
 ## Where this is going (the user, Nov 23)
 
 The goal is accuracy and trust: that is what makes the site work. As
@@ -743,7 +747,7 @@ old number can still be looked up. When an item is done, move it to
   with Cancel beside the box; while typing, Filters · Map · Sort stay
   away, a matching recent sits on top, then the places. Not built until
   the user picks one.
-- **Counts that show the site is alive (BUILT Dec 14, board E of
+- **Counts that show the site is alive (BUILT Dec 14, REMOVED Dec 16, board E of
   `docs/boards/site-alive-dec14.html`).** The user asked for how many
   places, how many validated today and how many changes in 30 days, on the
   home, answering a friend who found the site dull and static. After A–D3

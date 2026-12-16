@@ -18,7 +18,6 @@ import { PROMPTS_OFFERED } from '@/components/home/SearchPrompts'
 import HeroHeading from '@/components/home/HeroHeading'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
-import SiteCounts from '@/components/home/SiteCounts'
 import HomeTitle from '@/components/home/HomeTitle'
 import DaveningTimesCard from '@/components/home/DaveningTimesCard'
 import SuggestListingCard from '@/components/home/SuggestListingCard'
@@ -370,7 +369,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           choice={settings.rightNowCategories}
         />
       )}
-      {!searching && <SiteCounts communitySlug={communitySlug} />}
       <div data-testid="home-browse-list" className={searching ? 'opacity-40 transition-opacity' : 'transition-opacity'}>
         <CategoryTiles communitySlug={communitySlug} listings={listings} />
       </div>

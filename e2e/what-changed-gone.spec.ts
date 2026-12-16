@@ -10,6 +10,4 @@ test('What changed and its nights are not found, even with a tab saved to it', a
   const community = await defaultCommunity(page)
   expect((await request.get(`/${community}/changes`)).status()).toBe(404)
   expect((await request.get(`/${community}/changes/validated/none`)).status()).toBe(404)
-  const counts = await (await request.get(`/api/counts?community=${community}`)).json()
-  expect(counts.linked).toBe(false)
 })

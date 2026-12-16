@@ -2,19 +2,17 @@ import { expect, test } from '@playwright/test'
 import { defaultCommunitySlug, ready, serverMarkup } from './helpers'
 
 // All places (board site-alive-dec14, F; the user, Dec 14: "yes we'd want a
-// new page I agree"): every place, A to Z, what the phone home's "places"
-// number opens. The number counts what this page lists, so a visitor who
-// taps it finds that many here.
+// new page I agree"): every place, A to Z. The home's "places" number that
+// opened it went on Dec 16.
 
-test('lists as many places as the home’s number says', async ({ page, request }) => {
+test('says how many places it lists', async ({ page, request }) => {
   const community = await defaultCommunitySlug(request)
-  const counts = await (await request.get(`/api/counts?community=${community}`)).json()
-  expect(counts.ok).toBe(true)
-  expect(counts.places).toBeGreaterThan(0)
   await page.goto(`/${community}/all`)
   await ready(page)
-  await expect(page.getByTestId('all-places-row')).toHaveCount(counts.places)
-  await expect(page.getByTestId('all-places-count')).toHaveText(`${counts.places.toLocaleString('en-US')} places, A to Z`)
+  const rows = page.getByTestId('all-places-row')
+  await expect(rows.first()).toBeVisible()
+  const n = await rows.count()
+  await expect(page.getByTestId('all-places-count')).toHaveText(`${n.toLocaleString('en-US')} places, A to Z`)
 })
 
 test('comes from the server, A to Z under letters, each row opening its listing', async ({ request }) => {
@@ -53,19 +51,4 @@ test('the search narrows the list by name, and a row opens its listing', async (
   expect(href).toMatch(new RegExp(`^/${community}/[^/]+/[^/]+$`))
   await rows.first().click()
   await expect(page).toHaveURL(href!)
-})
-
-test('opened from the home’s number, Back returns home', { tag: '@mobile' }, async ({ page, request }) => {
-  const community = await defaultCommunitySlug(request)
-  await page.goto(`/${community}`)
-  await ready(page)
-  await page.getByTestId('site-counts').getByRole('link', { name: /places/ }).click()
-  await expect(page).toHaveURL(new RegExp(`/${community}/all$`))
-  await expect(page.getByTestId('all-places-row').first()).toBeVisible()
-  await page.goBack()
-  await expect(page).toHaveURL(new RegExp(`/${community}$`))
-  await page.goForward()
-  await expect(page.getByTestId('all-places-row').first()).toBeVisible()
-  await page.reload()
-  await expect(page.getByTestId('all-places-row').first()).toBeVisible()
 })
