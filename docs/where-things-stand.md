@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 15, 2026.
+Last updated: Dec 16, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -54,6 +54,41 @@ dishes on rows". Same branch.
 The home's numbers ("159 places", checked today) are gone (the user,
 Dec 16): they answered nothing a visitor came for, and trust shows on
 each place. All places (`/all`), which the count opened, went with it.
+
+## Your ideas to come back to (gathered Dec 16)
+
+Every idea the user has raised and not had built, in one place, so none
+gets lost (the user, Dec 16: "I threw out a lot of things and don't want
+to lose track of them"). Each line points to where it's written up. New
+ones go here the day they're said. Swept from messages Dec 12–16.
+
+- **Next up, in this order** (the user, Dec 16): the watches running
+  on their own, then what the site covers, then making it an app. See
+  "Next big piece: the watches" below and "Come back to" under Board T.
+- **Show it to real people soon.** What they say settles the home's
+  middle, the map, and Cards or List (Board T's later ideas).
+- **The home's middle:** popular places, by what's rising (Board T's
+  later ideas).
+- **Validation, a More section, add-to-home-screen instructions, the
+  filters sheet's height** (Board T's "Come back to").
+- **Tell us as a floating button; customising the home, iPhone style**
+  (Board T's later ideas).
+- **Map-first or guide-first; should this week's times replace the
+  usual ones; should AI plan for people** (`docs/what-the-site-is.md`,
+  Open questions).
+- **"Your stay, answered" for newcomers; weekly classes as repeating
+  events** (`docs/what-the-site-is.md`).
+- **Search: the eruv's map and Google Maps' "food open now"**, saved
+  for later (Dec 15, under "You decide", search).
+- **Take back a suggestion** you sent (Dec 11), the admin in dark
+  mode (Dec 12), Add a place's category icons back (Dec 13), more
+  colour on the home (Dec 13): each under its own entry below.
+- **What other guides list, as a checklist** (the user, Dec 16: "use it
+  to see what resources are out there"). Shtetly's Philly has Rides,
+  Money help, Gemachim, Weeklies, Grocery prices, Business mincha, Trash
+  days, Shiurim and Simchas, and which agency certifies each place. For
+  each: does Philly need it, and where does the real information live?
+  Not a source to copy from.
 
 ## Where this is going (the user, Nov 23)
 
