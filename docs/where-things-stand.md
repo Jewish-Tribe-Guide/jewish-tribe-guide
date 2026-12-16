@@ -145,6 +145,12 @@ Later idea (the user, Dec 16, "not for now"): on a computer, a "Plan
 your visit" or "New to Philly" entry in the side column that opens as
 its own guided experience, saying "we've got you".
 
+Later idea (the user, Dec 16, for when the home comes back): an Events
+row in Right now, like "Events · 2 tonight", shown only on a day with
+an event (no "0 events"), opening the events list. The middle's This
+week box keeps the week. First check how many days a month have one:
+Dec 16 had none, Dec 17 two, Dec 18 one.
+
 ### Board D built (Dec 16); what it left open
 
 Board D, `docs/boards/desktop-home-dec16.html`, D4 without the map, is
