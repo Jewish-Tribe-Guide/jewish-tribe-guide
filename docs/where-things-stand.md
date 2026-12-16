@@ -94,6 +94,17 @@ a code reader per shul website builder (ShulCloud, Chabad sites)
 before AI; shul times as the riskiest field, menus the least; a paused
 watch showing its source and date.
 
+### Board T drawn (Dec 16): a three-column computer home
+
+`docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
+idea. Drawn only, not built until the user OKs it. T1 is a feed of
+changes, drawn with live's real log (2 edits this week, no new places
+since late October, no events); it goes against today's "New label, not
+a feed". T2 (recommended) is a middle of live cards: next minyanim, food
+and grocery open now, with Your places on the right. T3 is T2 on a
+Friday, with the coming-up spot at the top of the right column. T4 is T2
+with the search docked at the bottom. Waiting on the user.
+
 ### Board D built (Dec 16); what it left open
 
 Board D, `docs/boards/desktop-home-dec16.html`, D4 without the map, is
