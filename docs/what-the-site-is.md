@@ -179,6 +179,17 @@ apps do it too. Don't rush to keep up with it.
   Fri 2:10 PM"; when it's down, a banner no one can miss, on home and
   on the eruv's page. The checked time and who checked it always show:
   a status with no time is worse than none.
+- **Help numbers are a category you save ahead, not an always-there
+  button** (the user, Dec 16; job 8). In an emergency people call 911 or
+  a number already in their phone; a website is the slowest way there,
+  and a permanent button would suggest we're an emergency service. What
+  a guide can do is get the number to someone who doesn't know it (a
+  newcomer, a hospital visitor) before it's needed: Hatzolah, Bikur
+  Cholim and rabbis are an ordinary category, found by searching
+  "hatzolah", each with "Save to contacts", the way the iPhone's
+  emergency contacts are set up in advance. The user wondered whether
+  the site is "everything Jewish Philadelphia"; for now it stays the
+  guide in the definition above, and grows only if people ask.
 
 ## Open questions
 
