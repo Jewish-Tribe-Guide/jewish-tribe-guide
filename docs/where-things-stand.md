@@ -76,6 +76,24 @@ list before thinning, Nov 23"), word for word with its number, so an
 old number can still be looked up. When an item is done, move it to
 `docs/history.md`; the rest keep their numbers.
 
+### Next big piece: the watches, thought through (the user, Dec 16)
+
+"This is the biggest key to our success and I want to be very
+thoughtful about it just like website design." Not now: after the
+current list. Treat it like the design pass: what's out there (how
+other directories and data products keep listings current), best
+practice, what we can do, then a plan. Questions already raised Dec 16:
+letting a watch that admins approve unchanged write without review;
+a code reader per shul website builder (ShulCloud, Chabad sites)
+before AI; shul times as the riskiest field, menus the least; a paused
+watch showing its source and date.
+
+### Drawn, waiting on the user (Dec 16)
+
+Board D, `docs/boards/desktop-home-dec16.html`: a computer home with a
+left column (Shtetly's desktop) and today's zmanim; D1 puts every
+category in the column, D2 keeps them on the home. Drawn only.
+
 ### Dated checks
 
 86. **After 82: rehearse a second city before inviting anyone.**
