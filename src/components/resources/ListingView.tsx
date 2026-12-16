@@ -1,5 +1,6 @@
 'use client'
 
+import { vcardFileName, vcardHref } from '@/lib/vcard'
 import { Fragment, Suspense, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useSheetInAddress } from './useSheetInAddress'
 import dynamic from 'next/dynamic'
@@ -761,6 +762,16 @@ export default function ListingView({ item, category, color, place = null, upvot
         <Row icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
           <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink">
             {item.phone}
+          </a>
+          {/* Save the number ahead (job 8), as Apple Maps' Add to Contacts. */}
+          <a
+            href={vcardHref({ name: item.name, phone: item.phone!, address: item.address, url: website?.href ?? null })}
+            download={vcardFileName(item.name)}
+            onClick={() => track('listing_action', { action: 'Save to contacts' })}
+            data-testid="save-contact"
+            className="tap-44 ml-3 inline-block text-[0.875rem] font-semibold text-primary"
+          >
+            Save to contacts
           </a>
         </Row>
       )}

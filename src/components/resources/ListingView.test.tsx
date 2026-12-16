@@ -681,6 +681,18 @@ describe('ListingView — how sure', () => {
     expect(screen.getAllByTestId('freshness').every((el) => screen.getByTestId('listing-details').contains(el))).toBe(true)
   })
 
+  // Job 8 (Dec 16): a number is saved ahead, as Apple Maps' Add to Contacts.
+  it('the phone row saves the place to contacts, as a card with its name, number and website', () => {
+    const website: CategoryField = { key: 'website', label: 'Website', type: 'url', renderAs: 'row' }
+    view({ item: makeListing({ name: 'Hatzolah', phone: '215-555-0100', website: 'https://example.org' }), category: makeCategory({ detailFields: [website] }) })
+    const save = within(screen.getByTestId('listing-details')).getByRole('link', { name: 'Save to contacts' })
+    expect(save).toHaveAttribute('download', 'Hatzolah.vcf')
+    const card = decodeURIComponent(save.getAttribute('href')!.split(',').slice(1).join(','))
+    expect(card).toContain('FN:Hatzolah')
+    expect(card).toContain('TEL;TYPE=WORK,VOICE:215-555-0100')
+    expect(card).toContain('URL:https://example.org')
+  })
+
   // Oct 15, the user: an address, phone, website or email nobody got from
   // Google is dated like every other box, and confirmed on its own.
   it('the contact box, when Google doesn’t keep it, says when it was confirmed, with Edit, and Yes confirms just it', async () => {
