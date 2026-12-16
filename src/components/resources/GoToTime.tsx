@@ -73,7 +73,7 @@ export default function GoToTime({
         </svg>
       </button>
       {phone ? (
-        <MobileSheet isOpen={open} onClose={() => void setOpen(false)} title="Go to" draggable fit>
+        <MobileSheet isOpen={open} onClose={() => void setOpen(false)} title="Go to" draggable hug>
           {body}
         </MobileSheet>
       ) : (

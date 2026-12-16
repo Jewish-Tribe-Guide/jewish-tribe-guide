@@ -35,6 +35,10 @@ minutes stays, "started N min ago"; Friday night goes under Shabbos).
 computer): Now / Morning / Afternoon / Evening turn a wheel of hour,
 minute and am/pm, and Go moves the list to that time. The day and time
 are in the address (`day=`, `at=`). The Filters' day picker went.
+On a phone Go to is a sheet as high as what it holds, with no handle:
+it pulls down to close and never up (`MobileSheet`'s `hug`; Dec 16, the
+user: "the whole thing only takes up the half"). The double slide on the
+first tap was the dev server only; `e2e/go-to-sheet.spec.ts` holds both.
 
 A row with badges (food's hechsher and Meat, Dairy or Parve, a shul's
 denomination) shows them on line two again, after open or closed (the
