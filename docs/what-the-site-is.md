@@ -92,12 +92,31 @@ purpose, it says why. Today's site is compared against this afterwards.
 | 20 (my places) | Google Maps Saved, Apple Maps Library | Lists of saved places, with what changed on them |
 | 21 (events, if they come) | Apple Calendar, Eventbrite | A week view of what's on |
 
-Rules for how screens open, taken from the same apps:
+## How we decide
 
-- From a list, going deeper opens a **page** (WhatsApp, Google Maps
-  results).
-- Over a map, a place opens as a **sheet** that leaves the map visible
-  (Google and Apple Maps).
+Do what the best apps do, unless we can name how our case is different
+(the user, Dec 15: "I don't want to think I know more than them"). Trust,
+which no big app has, is a named difference; "ours feels different" is
+not.
+
+## Decided
+
+- **A place opens as a page from a list, and as a sheet over a map**
+  (the user, Dec 15). From a list, going deeper opens a page (WhatsApp,
+  Instagram, Mail); over a map, a place opens in a sheet that keeps the
+  map in view, list and place in the same sheet with a back arrow
+  (Google and Apple Maps). Comparing places doesn't change it: those
+  apps handle it with rows that carry the answer and a fast way back.
+  So a page has to open at once (no spinner) and Back has to return the
+  list exactly as it was (scroll, filters, search). The user found that
+  swiping back works in the home-screen app on their iPhone, but they
+  weren't fully sure. The decision doesn't depend on it: the header's
+  Back chevron is there either way.
+
+## Draft, not decided
+
+- A short task (filters, share, a quick fix) is a **sheet**; a long one
+  (adding a place) is a full-screen sheet, like composing an email.
 - A short task (filters, share, a quick fix) is a **sheet**; a long one
   (adding a place) is a full-screen sheet, like composing an email.
 - Search sits at the top of home (Apple Maps, Citymapper).
