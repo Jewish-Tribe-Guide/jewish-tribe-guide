@@ -391,6 +391,9 @@ test('on a computer, none of the phone’s: the name and tiles hidden, one Right
   await openHome(page, 'tuesday')
   await expect(page.locator('[data-home-title]')).toBeHidden()
   await expect(page.getByTestId('category-tiles')).toBeHidden()
-  await expect(page.locator('[data-spot~="right-now"] [data-testid="right-now"]')).toBeVisible()
+  // No "Started by two friends · How it works" (the user, Dec 16).
+  await expect(page.getByTestId('home-title-line')).toBeHidden()
+  // At Playwright's 1280px, Right now is in the rail (board T6).
+  await expect(page.getByTestId('home-rail').getByTestId('right-now')).toBeVisible()
   await expect(page.getByTestId('right-now').filter({ visible: true })).toHaveCount(1)
 })

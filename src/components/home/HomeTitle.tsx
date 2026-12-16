@@ -54,8 +54,10 @@ export default function HomeTitle({ name, communitySlug, listings, categories }:
           (the user, Dec 13). Each part carries a dot in front, set 14px
           left of where it starts, and the row is moved 14px left inside a
           box that clips: the first part's dot is always cut off, and the
-          second's only when it has wrapped to the start of a line. */}
-      <div className="mt-2 overflow-hidden text-[0.9375rem] leading-5 desktop:mt-0 desktop:text-sm">
+          second's only when it has wrapped to the start of a line. Not on
+          a computer for now (the user, Dec 16): How it works is at the
+          foot of the side column there. */}
+      <div data-testid="home-title-line" className="mt-2 overflow-hidden text-[0.9375rem] leading-5 desktop:hidden">
         <div className="-ml-[14px] flex flex-wrap">
           <span className="whitespace-nowrap font-bold text-ink">
             <Dot />
