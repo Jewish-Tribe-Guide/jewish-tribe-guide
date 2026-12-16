@@ -118,6 +118,30 @@ describe('the Minyanim view (step 4)', () => {
   // the tefillah (green with how soon, within the hour) starts the second
   // line, before the denomination. No notes: "too noisy for a row" (the
   // user, Dec 14); they're on the minyan's own page.
+  // Job 13 (Dec 16): pick a time and the board moves to it, as a transit
+  // board's "leave at" does; Now puts it back.
+  it('a time picked runs the board from then, and Now runs it from now again', () => {
+    const chose = vi.fn()
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenTime="19:00" onChooseTime={chose} />, { content: { categories: [shuls] } })
+    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From 7:00 PM')
+    expect(rowsOf()).toEqual([expect.stringMatching(/^7:45 PM.*Kesher/)])
+    expect(screen.getByRole('button', { name: /show \d+ earlier/i })).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('From what time'), { target: { value: '06:00' } })
+    expect(chose).toHaveBeenLastCalledWith('06:00')
+    fireEvent.click(screen.getByRole('button', { name: 'Now' }))
+    expect(chose).toHaveBeenLastCalledWith(null)
+    cleanup()
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenTime={null} onChooseTime={chose} />, { content: { categories: [shuls] } })
+    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From now')
+    expect(rowsOf()[0]).toMatch(/^6:30 PM/)
+  })
+
+  it('a time on a day picked: that day from then', () => {
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" chosenDay="mon" chosenTime="08:00" onChooseTime={() => {}} />, { content: { categories: [shuls] } })
+    expect(rowsOf().every((r) => !/^7:00 AM/.test(r ?? ''))).toBe(true)
+    expect(rowsOf()[0]).toMatch(/^7:45 PM/)
+  })
+
   it('a row: the time in a tile, the shul and how far, the tefillah and how soon before its denomination', () => {
     renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" kindOf={(item) => (item.id === 'mekor' ? 'Orthodox' : 'Conservative')} />, { content: { categories: [shuls] } })
     const [first, second] = within(screen.getByTestId('minyanim-rows')).getAllByRole('listitem')
@@ -243,6 +267,12 @@ describe('the Minyanim tab’s search (the user’s note 4)', () => {
     cleanup()
     searched('hoshana rabbah')
     expect(screen.getByTestId('minyanim-day')).toHaveTextContent('Hoshana Rabbah')
+  })
+
+  it('a time typed moves the board to it (job 13)', () => {
+    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" search="maariv 7:30" onChooseTime={() => {}} />, { content: { categories: [shuls] } })
+    expect(screen.getByTestId('minyanim-from')).toHaveTextContent('From 7:30 PM')
+    expect(rowsOf()).toEqual([expect.stringMatching(/^7:45 PM.*Kesher/)])
   })
 
   it('a shul’s name shows its minyanim; a name nobody has says so', () => {

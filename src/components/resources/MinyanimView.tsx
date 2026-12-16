@@ -15,7 +15,7 @@ import { dayLabel } from '@/lib/hours'
 import { clockTime, minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { dateText, type DateFacts, type DayPosting } from '@/lib/schedules'
-import { asksToday, dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
+import { asksToday, dayIndexFor, fromMinutes, readMinyanimSearch, shulMatches, tefillosLabel } from '@/lib/minyanimSearch'
 import dynamic from 'next/dynamic'
 import ListHeading from './ListHeading'
 import { pointerHover } from '@/lib/pointerHover'
@@ -61,6 +61,8 @@ export default function MinyanimView({
   items,
   categoryId,
   chosenDay = null,
+  chosenTime = null,
+  onChooseTime,
   kindOf = () => '',
   onHoverShul,
   search = '',
@@ -79,6 +81,12 @@ export default function MinyanimView({
   /** The day picked in Filters (its weekday, "fri"; "fri,sat" from an
    *  older link), in the address as `?day=`; null for the list from now. */
   chosenDay?: string | null
+  /** The time picked ("18:15"), in the address as `?at=`: the board runs
+   *  from it instead of from now, as a transit board's "leave at" does
+   *  (job 13, Dec 16); null for now. */
+  chosenTime?: string | null
+  /** Picks a time, or null for now again. Without it, no From control. */
+  onChooseTime?: (time: string | null) => void
   /** The shul's denomination for a row ("Orthodox"), as its own row says it. */
   kindOf?: (item: DirectoryResource) => string
   /** A row hovered (its shul's id) or left (null): lights the shul's pin on
@@ -181,8 +189,12 @@ export default function MinyanimView({
   const slots = minyanimFor(day)
   const folded = slots.filter(unposted(day))
   const listed = slots.filter((s) => !folded.includes(s))
-  const upcoming = isToday ? listed.filter((s) => s.minutes >= schedule.nowMinutes) : listed
-  const past = isToday ? listed.filter((s) => s.minutes < schedule.nowMinutes) : []
+  // A time picked or typed moves the board to it, on whichever day it
+  // shows; else today runs from now.
+  const from = fromMinutes(chosenTime, sought, schedule.nowMinutes)
+  const cutoff = from ?? (isToday ? schedule.nowMinutes : null)
+  const upcoming = cutoff === null ? listed : listed.filter((s) => s.minutes >= cutoff)
+  const past = cutoff === null ? [] : listed.filter((s) => s.minutes < cutoff)
   // Shabbos is Friday night to Havdalah (board M4): Friday's minyanim from
   // Mincha on come first.
   const friday = index !== null && day.weekday === 'sat' && at > 0 ? days[at - 1] : null
@@ -207,7 +219,8 @@ export default function MinyanimView({
   // "Mincha on Friday"; "Minyanim Shabbos morning" when a part of the day
   // was typed, which says it better than "Shacharis & Shabbos Mussaf".
   const partOfDay = sought && !sought.named && sought.when?.tefillos ? sought.when.label : null
-  const dayWord = partOfDay ?? (isToday ? 'today' : `on ${dayName(day)}`)
+  const fromWord = from !== null ? ` from ${clockTime(from)}` : ''
+  const dayWord = (partOfDay ?? (isToday ? 'today' : `on ${dayName(day)}`)) + fromWord
   const label = sought?.named ? tefillosLabel(asked) : 'Minyanim'
   const lead = partOfDay && !sought?.named ? partOfDay[0].toUpperCase() + partOfDay.slice(1) : `${label} ${dayWord}`
   const far = (s: MinyanSlot) => howFar(byId.get(s.shulId ?? '')) || null
@@ -223,15 +236,19 @@ export default function MinyanimView({
           : `${lead}: first ${clockTime(next.minutes)} at ${next.shulName}${far(next) ? `, ${far(next)}` : ''}${nextWhose}.${more}`
         : notPostedShuls.length
           ? `No shul has posted ${day.name ?? festival} times yet. The regular times of ${notPostedShuls.length} ${notPostedShuls.length === 1 ? 'shul are' : 'shuls are'} below, and may not apply.`
-          : isToday && past.length
+          : past.length && from !== null
+            ? `No ${label === 'Minyanim' ? 'minyanim' : label} listed ${dayWord}.`
+            : isToday && past.length
             ? `No more ${label === 'Minyanim' ? 'minyanim' : label} today.`
             : `No ${label === 'Minyanim' ? 'minyanim' : label} listed ${dayWord}.`
   // The one shul the search named, for adding a minyan to it.
   const answer = searchedAnswer ?? (next
-    ? `${isToday ? 'Next' : `First on ${dayName(day)}`}: ${TEFILLAH_LABELS[next.tefillah]} ${clockTime(next.minutes)} at ${next.shulName}${howFar(byId.get(next.shulId ?? '')) ? `, ${howFar(byId.get(next.shulId ?? ''))}` : ''}${nextWhose}.`
+    ? `${from !== null ? `First${fromWord}` : isToday ? 'Next' : `First on ${dayName(day)}`}: ${TEFILLAH_LABELS[next.tefillah]} ${clockTime(next.minutes)} at ${next.shulName}${howFar(byId.get(next.shulId ?? '')) ? `, ${howFar(byId.get(next.shulId ?? ''))}` : ''}${nextWhose}.`
     : notPostedShuls.length
       ? `No shul has posted ${day.name ?? festival} times yet. The regular times of ${notPostedShuls.length} ${notPostedShuls.length === 1 ? 'shul are' : 'shuls are'} below, and may not apply.`
-      : isToday && past.length
+      : past.length && from !== null
+        ? `Nothing listed${fromWord}.`
+        : isToday && past.length
         ? 'Nothing more today.'
         : 'Nothing listed for this day.')
   // A day picked says which over the list: "Shabbos · Fri night to
@@ -251,7 +268,7 @@ export default function MinyanimView({
       kind={kindOfShul(r.slot)}
       href={hrefOf(r)}
       onHover={onHoverShul}
-      minutesAway={r.date === days[0] ? r.slot.minutes - schedule.nowMinutes : null}
+      minutesAway={r.date === days[0] && from === null ? r.slot.minutes - schedule.nowMinutes : null}
     />
   )
   const heading2 = 'mt-4 mb-1 text-[0.9375rem] font-bold text-slate-900'
@@ -270,11 +287,12 @@ export default function MinyanimView({
           count={rows.length}
           total={rows.length}
           units={['minyan', 'minyanim']}
-          suffix={index === null ? 'from now' : undefined}
+          suffix={onChooseTime ? undefined : index === null ? 'from now' : from !== null ? `from ${clockTime(from)}` : undefined}
           filters={filters}
           mapHref={mapHref}
         />
       </div>}
+      {onChooseTime && <FromTime picked={chosenTime} from={from} onChoose={onChooseTime} />}
       {onShowing && <Showing count={rows.length + tomorrowRows.length} onShowing={onShowing} />}
 
       {/* No box and no day pills (board M4, Dec 14): the rows sit on the
@@ -415,6 +433,38 @@ type Listed = { slot: MinyanSlot; date: DateFacts }
 
 /** Reports how many the list shows, after it changes: its own component,
  *  so the effect sits below the view's early return. */
+/** The board's "From" (job 13, Dec 16): now, or a time picked, as a
+ *  transit app's "Leave now" is. The phone's own time wheel opens from it:
+ *  the input lies over the pill, unseen, so a tap lands on it. */
+function FromTime({ picked, from, onChoose }: { picked: string | null; from: number | null; onChoose: (time: string | null) => void }) {
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  return (
+    <div className="mt-1 flex items-center gap-2" data-testid="minyanim-from">
+      <label className="relative inline-flex min-h-11 cursor-pointer items-center">
+        <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[0.875rem] font-semibold ${from !== null ? 'border-primary bg-primary/10 text-primary' : 'border-slate-300 text-ink'}`}>
+          {from !== null ? `From ${clockTime(from)}` : 'From now'}
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+        <input
+          type="time"
+          aria-label="From what time"
+          value={picked ?? (from !== null ? hhmm(from) : '')}
+          onChange={(e) => onChoose(e.target.value || null)}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          data-testid="minyanim-from-input"
+        />
+      </label>
+      {picked && (
+        <button type="button" onClick={() => onChoose(null)} className="min-h-11 cursor-pointer text-[0.875rem] font-semibold text-primary hover:underline">
+          Now
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Showing({ count, onShowing }: { count: number; onShowing: (count: number) => void }) {
   useEffect(() => onShowing(count), [count, onShowing])
   return null

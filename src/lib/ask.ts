@@ -435,6 +435,18 @@ function readClock(input: string): { at: MinyanAsk['at']; rest: string } {
   return { at: { hour: hour > 12 ? hour - 12 : hour, minute, meridiem }, rest: input.replace(m[0], ' ') }
 }
 
+/** Minutes since midnight for a time someone typed. With no am/pm said, the
+ *  tefillah decides (Shacharis is morning; Mincha and Maariv afternoon or
+ *  evening), and failing that the next time that clock reading comes round. */
+export function minutesAsked(at: NonNullable<MinyanAsk['at']>, tefillos: Tefillah[] | null, nowMinutes: number): number {
+  const base = (at.hour % 12) * 60 + at.minute
+  if (at.meridiem === 'am') return base
+  if (at.meridiem === 'pm') return base + 12 * 60
+  if (tefillos && tefillos.every((t) => t === 'shacharis')) return base
+  if (tefillos && tefillos.every((t) => t === 'mincha' || t === 'maariv' || t === 'mincha_maariv')) return base + 12 * 60
+  return base >= nowMinutes ? base : base + 12 * 60 >= nowMinutes ? base + 12 * 60 : base
+}
+
 /** "open after 6" and its kin: how the time was asked, and the time. */
 export type OpenAt = {
   /** after: open at some point after it ("open after 6", "open past 9").

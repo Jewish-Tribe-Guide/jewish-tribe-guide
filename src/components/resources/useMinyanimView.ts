@@ -41,7 +41,7 @@ export function useMinyanimView(openMinyanimView: boolean | undefined, onParamsC
   const writeMinyanimView = useEffectEvent((on: boolean) => {
     const step = on && openedHere.current
     openedHere.current = false
-    onParamsChange?.(on ? { davening: '1' } : { davening: null, day: null }, step ? { step: MINYANIM_STEP } : { replace: true })
+    onParamsChange?.(on ? { davening: '1' } : { davening: null, day: null, at: null }, step ? { step: MINYANIM_STEP } : { replace: true })
   })
   useEffect(() => {
     if (!minyanimViewSyncedOnce.current) {

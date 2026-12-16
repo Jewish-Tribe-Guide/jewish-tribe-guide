@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeListing } from '@/test/providerFixtures'
 import type { DateFacts } from './schedules'
-import { dayIndexFor, readMinyanimSearch, shulMatches, tefillosLabel } from './minyanimSearch'
+import { dayIndexFor, fromMinutes, readMinyanimSearch, shulMatches, tefillosLabel } from './minyanimSearch'
 
 const day = (date: string, weekday: DateFacts['weekday'], name: string | null = null, festival: string | null = null): DateFacts => ({ date, weekday, yomTov: false, cholHamoed: false, festival, name })
 const WEEK = [
@@ -14,11 +14,25 @@ const WEEK = [
 
 describe('searching on the Minyanim tab', () => {
   it('reads the tab’s own suggestions', () => {
-    expect(readMinyanimSearch('mincha tonight')).toEqual({ tefillos: ['mincha', 'mincha_maariv'], named: true, when: null, nearMe: false, terms: [] })
+    expect(readMinyanimSearch('mincha tonight')).toEqual({ tefillos: ['mincha', 'mincha_maariv'], named: true, when: null, nearMe: false, terms: [], at: null })
     expect(readMinyanimSearch('shacharis tomorrow')).toMatchObject({ tefillos: ['shacharis'], when: { day: 'tomorrow' } })
     expect(readMinyanimSearch('Shabbos morning')).toMatchObject({ tefillos: ['shacharis', 'shabbos_mussaf'], named: false, when: { day: 'sat', label: 'Shabbos morning' } })
     expect(readMinyanimSearch('maariv near me')).toMatchObject({ tefillos: ['maariv', 'mincha_maariv'], nearMe: true, terms: [] })
     expect(readMinyanimSearch('  ')).toBeNull()
+  })
+
+  // Job 13 (Dec 16): a time moves the board to it, as a transit board's
+  // "leave at" does.
+  it('a clock time typed is where the board runs from', () => {
+    const now = 17 * 60 + 30
+    expect(fromMinutes(null, readMinyanimSearch('mincha 6:15'), now)).toBe(18 * 60 + 15)
+    expect(fromMinutes(null, readMinyanimSearch('shacharis 7:00'), now)).toBe(7 * 60)
+    expect(fromMinutes(null, readMinyanimSearch('8pm'), now)).toBe(20 * 60)
+    expect(readMinyanimSearch('mincha 6:15')?.terms).toEqual([])
+    // One picked in the board's From wins over one typed.
+    expect(fromMinutes('19:05', readMinyanimSearch('mincha 6:15'), now)).toBe(19 * 60 + 5)
+    expect(fromMinutes(null, readMinyanimSearch('mincha'), now)).toBeNull()
+    expect(fromMinutes('nonsense', null, now)).toBeNull()
   })
 
   it('a day alone is a day here, with no tefillah word needed', () => {

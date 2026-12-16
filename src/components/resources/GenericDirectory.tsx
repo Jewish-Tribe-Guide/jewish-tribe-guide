@@ -128,6 +128,8 @@ type Props = {
    *  Only applied on arrival (see the `key` this feeds in
    *  FindResources.tsx). */
   initialDaveningDay?: string
+  /** The Minyanim view's From time, from `?at=`. */
+  initialDaveningTime?: string
   onUp: () => void
   /** Unused since Oct 5: every Add on the page opens the "+ Add" box. Still
    *  handed in by FindResources, whose `?form=create` links open the older
@@ -148,7 +150,7 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, tappedMinyan = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, onUp, onEdit, onParamsChange }: Props) {
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, tappedMinyan = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -214,6 +216,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const setMinyanDay = (weekday: string | null) => {
     setMinyanDayState(weekday)
     onParamsChange?.({ day: weekday }, { replace: true })
+  }
+  // Its From time (job 13, Dec 16), in the address as `?at=` beside the
+  // day, so Back from a shul lands on the same board.
+  const [minyanTime, setMinyanTimeState] = useState<string | null>(initialDaveningTime ?? null)
+  const setMinyanTime = (time: string | null) => {
+    setMinyanTimeState(time)
+    onParamsChange?.({ at: time }, { replace: true })
   }
   const [minyanimShowing, setMinyanimShowing] = useState(0)
   const isMobile = useIsMobile()
@@ -988,6 +997,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           items={filtered}
           categoryId={category.id}
           chosenDay={minyanDay}
+          chosenTime={minyanTime}
+          onChooseTime={setMinyanTime}
           kindOf={(item) => kindText(item, category)}
           // A minyan and its shul's pin light up together, as a shul's row does.
           onHoverShul={mapBeside ? highlight.set : undefined}

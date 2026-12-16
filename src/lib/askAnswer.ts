@@ -5,7 +5,7 @@ import { describedByItsText, type AskHit, type DayWindow, type AskResult, type H
 import { itemEntry, itemWords } from '@/lib/itemNames'
 import { itemDateFor, itemDateText, itemWording, seenAtFor } from '@/lib/itemMarks'
 import { itemsField } from '@/lib/listingView'
-import { formatOpenAtTime, termMatches, termsAsTyped, words, type MetaAsk, type MinyanAsk, type MinyanWhen, type TimesAsk } from '@/lib/ask'
+import { formatOpenAtTime, minutesAsked, termMatches, termsAsTyped, words, type MetaAsk, type MinyanAsk, type MinyanWhen, type TimesAsk } from '@/lib/ask'
 import { TEFILLAH_LABELS, type Tefillah } from '@/lib/davening'
 import type { MinyanSlot } from '@/lib/upcomingDavening'
 import { haversineMiles, milesText, roundMiles, type LatLng } from '@/lib/geo'
@@ -112,18 +112,6 @@ function tefillahWords(tefillos: Tefillah[] | null): string {
   return (asked.length ? asked : tefillos).map((t) => TEFILLAH_LABELS[t]).join(' or ')
 }
 
-/** Minutes since midnight for a time someone typed. With no am/pm said, the
- *  tefillah decides (Shacharis is morning; Mincha and Maariv afternoon or
- *  evening), and failing that the next time that clock reading comes round. */
-function resolveAt(at: NonNullable<MinyanAsk['at']>, tefillos: Tefillah[] | null, nowMinutes: number): number {
-  const base = (at.hour % 12) * 60 + at.minute
-  if (at.meridiem === 'am') return base
-  if (at.meridiem === 'pm') return base + 12 * 60
-  if (tefillos && tefillos.every((t) => t === 'shacharis')) return base
-  if (tefillos && tefillos.every((t) => t === 'mincha' || t === 'maariv' || t === 'mincha_maariv')) return base + 12 * 60
-  return base >= nowMinutes ? base : base + 12 * 60 >= nowMinutes ? base + 12 * 60 : base
-}
-
 function minyanAnswer(
   result: AskResult,
   schedule: AnswerSchedule,
@@ -167,7 +155,7 @@ function minyanAnswer(
   const whatAll = ask.tefillos ? what : 'minyanim'
 
   if (ask.at) {
-    const target = resolveAt(ask.at, ask.tefillos, schedule.nowMinutes)
+    const target = minutesAsked(ask.at, ask.tefillos, schedule.nowMinutes)
     const near = today.filter((s) => Math.abs(s.minutes - target) <= AT_WINDOW)
     if (near.length) {
       // Named: the one closest to the time asked; the rest are counted.
@@ -301,7 +289,7 @@ function minyanDaysAnswer(
   // "Shacharis Sunday at 7": that day's closest to the time.
   if (ask.at && !several && slices[0].found.length) {
     const { w, found } = slices[0]
-    const target = resolveAt(ask.at, ask.tefillos ?? w.tefillos, 0)
+    const target = minutesAsked(ask.at, ask.tefillos ?? w.tefillos, 0)
     const near = found.filter((f) => Math.abs(f.slot.minutes - target) <= AT_WINDOW).sort((a, b) => Math.abs(a.slot.minutes - target) - Math.abs(b.slot.minutes - target))
     if (near.length) {
       const best = near[0].row

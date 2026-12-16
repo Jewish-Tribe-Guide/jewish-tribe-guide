@@ -1,4 +1,4 @@
-import { parseAsk, termMatches, words, type MinyanWhen } from './ask'
+import { minutesAsked, parseAsk, termMatches, words, type MinyanAsk, type MinyanWhen } from './ask'
 import { TEFILLAH_LABELS, type Tefillah } from './davening'
 import type { DateFacts } from './schedules'
 import type { DirectoryResource } from '@/types'
@@ -23,6 +23,10 @@ export type MinyanimSearch = {
   nearMe: boolean
   /** Words a shul's name, denomination or address has to have. */
   terms: string[]
+  /** A clock time typed ("mincha 6:15"): the board runs from it, as a
+   *  transit board does for "leave at" (job 13, Dec 16). Resolved against
+   *  the clock with `fromMinutes`. */
+  at: MinyanAsk['at']
 }
 
 export function readMinyanimSearch(text: string): MinyanimSearch | null {
@@ -41,7 +45,16 @@ export function readMinyanimSearch(text: string): MinyanimSearch | null {
     when,
     nearMe: q.nearMe,
     terms: q.terms.filter((t) => t !== 'minyan'),
+    at: minyan?.at ?? null,
   }
+}
+
+/** The minutes after midnight the board runs from: a time picked
+ *  ("18:15", as `?at=` holds it), else one typed, else null for now. */
+export function fromMinutes(picked: string | null, sought: MinyanimSearch | null, nowMinutes: number): number | null {
+  const m = picked?.match(/^(\d{1,2}):(\d{2})$/)
+  if (m && Number(m[1]) < 24 && Number(m[2]) < 60) return Number(m[1]) * 60 + Number(m[2])
+  return sought?.at ? minutesAsked(sought.at, sought.tefillos, nowMinutes) : null
 }
 
 /** Which of the week's days a search names: -1 for none it can find. */
