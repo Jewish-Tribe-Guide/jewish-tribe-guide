@@ -92,7 +92,8 @@ watch showing its source and date.
 
 Board D, `docs/boards/desktop-home-dec16.html`: a computer home with a
 left column (Shtetly's desktop) and today's zmanim; D1 puts every
-category in the column, D2 keeps them on the home. Drawn only. The
+category in the column, D2 keeps them on the home; D3 is D1 with grey
+icons and no zmanim, D4 is D3 with the name once (in the column). Drawn only. The
 zmanim card comes out (the user, Dec 16: "they want minyanim, no one
 is calculating zmanim"); candle lighting is the one exception, shown
 only when it becomes relevant, as the phone already does.
