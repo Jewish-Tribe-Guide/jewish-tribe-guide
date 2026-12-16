@@ -112,6 +112,13 @@ not.
   swiping back works in the home-screen app on their iPhone, but they
   weren't fully sure. The decision doesn't depend on it: the header's
   Back chevron is there either way.
+- **A place has one design, in a page or in the map's sheet** (the user,
+  Dec 15, after weighing Airbnb's way: a pin shows a small card that
+  opens the page). Kept Google Maps' way, because many people may find
+  places from the map and it keeps the map in view. The same view shows
+  in both; only what holds it differs. So its top has to work at peek
+  height: name, status and buttons in the first third of the screen.
+  Whether the site should open on the map waits for home.
 
 ## Draft, not decided
 
