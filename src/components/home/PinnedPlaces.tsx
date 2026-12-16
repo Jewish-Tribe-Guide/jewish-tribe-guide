@@ -93,6 +93,24 @@ export const davensHere = (c: CategoryConfig, item: DirectoryResource) =>
     const v = item[f.key]
     return f.type === 'minyanim' && isMinyanim(v) && v.length > 0
   })
+/** Where "Pick your shul" goes (job 20): the page whose places most often
+ *  list minyanim, by field type, never by name. Null when none do. */
+export function shulPage(categories: CategoryConfig[], listings: DirectoryResource[]): CategoryConfig | null {
+  let best: CategoryConfig | null = null
+  let most = 0
+  for (const c of categories) {
+    if (!c.detailFields.some((f) => f.type === 'minyanim')) continue
+    const n = listings.filter((l) => l.category === c.id && davensHere(c, l)).length
+    if (n > most) [best, most] = [c, n]
+  }
+  return best
+}
+/** Your shul first (job 20, ESPN's "my teams"): saved places that daven,
+ *  newest first, then the rest as they were. */
+export const shulsFirst = (places: PinnedPlace[]) => [
+  ...places.filter((p) => davensHere(p.category, p.item)),
+  ...places.filter((p) => !davensHere(p.category, p.item)),
+]
 export const milesFrom = (from: LatLng, item: DirectoryResource) => (item.geo ? haversineMiles(from, item.geo) : null)
 export const photoOf = (item: DirectoryResource) => (typeof item.photo === 'string' && item.photo.trim() ? item.photo : undefined)
 

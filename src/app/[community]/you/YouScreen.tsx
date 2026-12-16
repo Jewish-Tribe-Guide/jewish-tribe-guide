@@ -8,7 +8,7 @@ import SearchLines from '@/components/home/SearchLines'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import SaveButton from '@/components/SaveButton'
 import { BookmarkIcon } from '@/components/icons'
-import { PlaceIcon, TONE, WithMinyans, statusView, davensHere, milesFrom, placeHref, placeName, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
+import { PlaceIcon, TONE, WithMinyans, statusView, davensHere, milesFrom, placeHref, placeName, shulPage, shulsFirst, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
 import { TONE_WORDS } from '@/lib/eruvTone'
 import { useNextMinyan } from '@/components/resources/nextMinyans'
 import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
@@ -31,6 +31,7 @@ import PhotoHeader from '@/components/PhotoHeader'
 import MobileSheet from '@/components/resources/MobileSheet'
 import ActionDialog from '@/components/resources/ActionDialog'
 import { useSetTabHeader } from '@/lib/headerVisibility'
+import { routes } from '@/lib/routes'
 import { useTabLabel } from '@/lib/useTabLabel'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 import { openSiteAdd } from '@/lib/addHere'
@@ -66,7 +67,8 @@ export default function YouScreen() {
   const { coords } = useLocation()
   const from = coords ?? community.mapCenter
   const home = useHomeSearch(coords)
-  const places = usePinnedPlaces()
+  const pinnedPlaces = usePinnedPlaces()
+  const places = useMemo(() => (pinnedPlaces ? shulsFirst(pinnedPlaces) : null), [pinnedPlaces])
   const saved = useSavedSearches()
   const { toggle: togglePlace } = usePinned()
   const changeLog = useChangeLog()
@@ -137,6 +139,10 @@ export default function YouScreen() {
     else toast.show(result === 'decided' ? 'Already looked at' : 'Couldn’t take it back. Try again.', null, null, true)
   }
   const empty = places !== null && places.length === 0 && searches.length === 0 && updates.length === 0
+  // Nothing saved: "Pick your shul" (job 20), a light start with nothing
+  // to fill in; saving is how you pick. The page of shuls, by field type.
+  const shuls = empty && home.categories && home.listings ? shulPage(home.categories, home.listings) : null
+  const shulsHref = shuls ? routes.slug(community.slug, shuls.id) : null
 
   // "Add to You": the home's lines for what's typed (useHomeSearch). Enter
   // goes where the first line does. Opened empty each time.
@@ -193,7 +199,13 @@ export default function YouScreen() {
               <button type="button" data-testid="you-add" onClick={startAdding} aria-label="Add a place" className={`${ADD_TINT} flex h-14 w-14 items-center justify-center rounded-full`}>
                 <Plus className="h-6 w-6" />
               </button>
-              <p className="mt-4 text-[1.1875rem] font-extrabold text-ink">Nothing saved yet</p>
+              {shulsHref ? (
+                <Link href={shulsHref} data-testid="you-pick-shul" className="mt-4 text-[1.1875rem] font-extrabold text-primary">
+                  Pick your shul
+                </Link>
+              ) : (
+                <p className="mt-4 text-[1.1875rem] font-extrabold text-ink">Nothing saved yet</p>
+              )}
               <p className="mt-1 text-[0.9375rem] text-slate-500">
                 Tap <BookmarkIcon className="inline h-4 w-4 align-[-3px]" />
                 <span className="sr-only">the bookmark</span> on any place.
@@ -202,7 +214,11 @@ export default function YouScreen() {
             {/* A computer (board you-add-3, a): where the cards will go,
                 drawn as dashed outlines, the first of them the add card. */}
             <div data-testid="you-empty-cards" className="hidden grid-cols-3 gap-5 desktop:grid">
-              <AddCard onClick={startAdding} title="Find a place to save" sub="or tap the bookmark on any place" />
+              {shulsHref ? (
+                <AddCard onClick={() => router.push(shulsHref)} title="Pick your shul" sub="or tap the bookmark on any place" />
+              ) : (
+                <AddCard onClick={startAdding} title="Find a place to save" sub="or tap the bookmark on any place" />
+              )}
               <div aria-hidden="true" className={EMPTY_CARD} />
               <div aria-hidden="true" className={EMPTY_CARD} />
             </div>

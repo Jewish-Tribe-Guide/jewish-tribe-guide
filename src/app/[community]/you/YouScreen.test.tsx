@@ -95,6 +95,46 @@ describe('You', () => {
     expect(screen.getByTestId('category-hero-count')).toBeEmptyDOMElement()
   })
 
+  // Job 20 (the user, Dec 16): like ESPN's "my teams", an empty You invites
+  // "Pick your shul", which opens the page whose places list minyanim (by
+  // field type), and saved shuls come first.
+  describe('your shul', () => {
+    const shul = makeCategory({ id: 'shuls', label: 'Shul', pluralLabel: 'Shuls', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
+    const minyan = [{ id: 'm1', tefillah: 'shacharis', days: ['mon'], time: '7:00am' }]
+    const bethEl = makeListing({ id: 'be', name: 'Beth El', category: 'shuls', minyanim: minyan })
+    function withShuls(pins: { id: string; categoryId: string }[], mobile = false) {
+      localStorage.setItem('jpc:pinned-listings', JSON.stringify(pins))
+      return renderWithProviders(
+        <ForcedViewport isMobile={mobile}>
+          <LocationProvider>
+            <ListingsProvider listings={[...listings, bethEl]}>
+              <ChangesProvider rows={null}>
+                <YouScreen />
+              </ChangesProvider>
+            </ListingsProvider>
+          </LocationProvider>
+        </ForcedViewport>,
+        { content: { categories: [grocery, shul] } },
+      )
+    }
+
+    it('nothing saved: “Pick your shul”, to the shuls, on a phone and a computer', () => {
+      withShuls([], true)
+      const empty = screen.getByTestId('you-empty')
+      expect(within(empty).getByRole('link', { name: 'Pick your shul' })).toHaveAttribute('href', '/test-community/shuls')
+      expect(empty).not.toHaveTextContent('Nothing saved yet')
+      const card = within(screen.getByTestId('you-empty-cards')).getByRole('button', { name: /Pick your shul/ })
+      fireEvent.click(card)
+      expect(mockRouter.push).toHaveBeenCalledWith('/test-community/shuls')
+    })
+
+    it('a saved shul comes first, though saved before the rest', () => {
+      withShuls([{ id: 'be', categoryId: 'shuls' }, { id: 'tj', categoryId: 'grocery' }])
+      const names = [...screen.getByTestId('you-places').querySelectorAll('a')].map((a) => a.textContent)
+      expect(names.findIndex((t) => t?.includes('Beth El'))).toBeLessThan(names.findIndex((t) => t?.includes('Trader Joe')))
+    })
+  })
+
   it('saved places, newest first, and saved searches with what they find now, in the home line’s words', async () => {
     save('ac', 'tj')
     localStorage.setItem('jpc:saved-searches', JSON.stringify([challah]))
