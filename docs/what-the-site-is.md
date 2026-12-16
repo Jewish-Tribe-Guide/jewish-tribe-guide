@@ -262,6 +262,20 @@ match, kept true by the watches.
   week's times), since its value is their live answers; before then it
   is a list of names again. Whether people save at all, the You tab
   that exists today will show first.
+- **Events: on the place that holds them, and in one This week list**
+  (the user, Dec 16; job 21). Dated events made Shtetly feel current,
+  and they give longtime residents a reason to come back. A shiur shows
+  on its shul, as a shul's own website, a Facebook page or a Google Maps
+  venue shows its events, and in a This week list across the community,
+  like Eventbrite near you. An event not at a place (an organisation's
+  talk) is in the list only. Shtetly keeps events off its shuls; we
+  don't follow it there, since it is our angle (a shul with its life,
+  not generic times) and the You tab's "your shul's events" needs it.
+  The risk is a stale or empty list, which makes the whole site look
+  abandoned. So events come only from sources the watches already read
+  (shul newsletters and calendars), a person approves them, and a shul
+  that doesn't publish them shows none. Build after this week's times
+  are reliable, since they come from the same pages.
 
 ## Open questions
 
