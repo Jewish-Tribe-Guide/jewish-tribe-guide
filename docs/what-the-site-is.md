@@ -434,23 +434,35 @@ none); home says 159 places, the map 143; a shul's sign-up line ("All
 weekday times: check the group first | They only run on days enough
 people sign up. Their other times are regular.") is hard to read.
 
-### Gaps, by which healthy line they move
+### Gaps
 
-- **Line 2, what it shows is right, with source and date:**
+Grouped by kind, not by older rules (the user, Dec 16: the fresh look
+isn't judged by the rules it is replacing).
+
+- **Wrong answers** (trust):
   - the hospital page's minyan line contradicts itself;
   - eruv "Checked" is our read time, not the eruv's;
   - "candles" search answers with a mikvah;
   - a museum listed as a shul;
   - 159 vs 143 places;
   - test rows on home and Activity (if live has them too).
-- **None of the seven** (the jobs themselves; wait for visitors to ask,
-  per checks.md):
+- **Decided, not built or built differently:**
   - help numbers with Save to contacts (job 8);
   - pick a time on the minyan board (job 13);
-  - Activity feed → "New" labels on the thing (job 15, a decision not
-    built);
-  - list → page, not sheet; link preview carrying the answer (job 18);
-  - chips on Food; shul distance on hotel rows; "Pick your shul";
-    "what makes it different" line; Networking walls of text; "Not
-    confirmed by anyone yet" on rows; where distances count from shown
-    on the page.
+  - Activity feed, where the decision is "New" labels on the thing
+    (job 15);
+  - a list opens a sheet, where the decision is the place's own page;
+    a shared link's preview shows the address, not the answer (job 18);
+  - empty You says "Tap the bookmark", not "Pick your shul"; no your
+    shul first (job 20).
+- **Smaller gaps against the models:**
+  - Food's filters in a sheet, not chips (job 3);
+  - no nearest shul on hotel rows (job 1);
+  - no "what makes it different" line on a shul (job 9);
+  - where distances count from isn't shown on the page (job 2);
+  - "Not confirmed by anyone yet" reads as a warning on every row
+    (job 19);
+  - Networking is walls of text (job 12).
+- **Not checked yet:** this week's and Yom Tov schedules (job 14); the
+  fix and add flows past their first tap (jobs 16, 17); a down eruv;
+  Thursday-to-Shabbos home.
