@@ -2,7 +2,7 @@
 
 import { useContext, type ReactNode } from 'react'
 import type { DirectoryResource, ZmanimData } from '@/types'
-import { statusPages, type CategoryConfig, type CategoryField } from '@/lib/categories'
+import { statusPages, type CategoryField } from '@/lib/categories'
 import { useCategories } from '@/lib/useCategories'
 import { useActiveCommunity } from '@/lib/communityContext'
 import { clockTime } from '@/lib/upcomingDavening'
@@ -208,17 +208,20 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** The nearest shul with a minyan coming up, from where the listing is, in
- *  the Synagogues page's own words ("Mincha & Maariv 7 PM"). */
-function NearestMinyan({ shuls, places, from }: { shuls: CategoryConfig; places: DirectoryResource[]; from: LatLng }) {
+/** The nearest place with a minyan coming up, from where the listing is, in
+ *  the minyan list's own words ("Mincha & Maariv 7 PM"). From every page
+ *  with minyan times (Dec 16): it took the first such page, which in Philly
+ *  is Food, and said "No food in the guide has a minyan coming up" while
+ *  the shuls had two left that day. */
+function NearestMinyan({ places, from }: { places: DirectoryResource[]; from: LatLng }) {
   return (
     <NextMinyans enabled items={places}>
-      <NearestMinyanLine shuls={shuls} places={places} from={from} />
+      <NearestMinyanLine places={places} from={from} />
     </NextMinyans>
   )
 }
 
-function NearestMinyanLine({ shuls, places, from }: { shuls: CategoryConfig; places: DirectoryResource[]; from: LatLng }) {
+function NearestMinyanLine({ places, from }: { places: DirectoryResource[]; from: LatLng }) {
   const minyans = useContext(NextMinyansContext)
   const nearest = places
     .filter((p) => p.geo && minyans[p.id]?.tone === 'minyan')
@@ -233,7 +236,7 @@ function NearestMinyanLine({ shuls, places, from }: { shuls: CategoryConfig; pla
           <span className="font-semibold text-slate-900">{nearest.item.name}</span>, {walkDistanceText(nearest)} · {minyans[nearest.item.id].text}
         </>
       ) : (
-        <span className="text-slate-600">No {shuls.label.toLowerCase()} in the guide has a minyan coming up.</span>
+        <span className="text-slate-600">No place in the guide has a minyan coming up.</span>
       )}
     </Line>
   )
@@ -260,9 +263,13 @@ export function ShabbosCard({
   footer?: ReactNode
 }) {
   const { community } = useActiveCommunity()
-  const shuls = useCategories().find((c) => c.kind === 'listing' && c.detailFields.some((f) => f.type === 'minyanim'))
-  const places = usePlaces(shuls && item.geo ? [shuls.id] : [])
-  const shulPlaces = shuls ? places[shuls.id] : null
+  const minyanPages = useCategories()
+    .filter((c) => c.kind === 'listing' && c.detailFields.some((f) => f.type === 'minyanim'))
+    .map((c) => c.id)
+  const places = usePlaces(item.geo ? minyanPages : [])
+  // Once every page has answered; a page that failed adds nothing.
+  const loaded = minyanPages.map((id) => places[id])
+  const minyanPlaces = minyanPages.length > 0 && loaded.every((p) => p != null) ? loaded.flatMap((p) => (Array.isArray(p) ? p : [])) : null
   const candles = candleText(zmanim, candlesAt)
   const yomTov = candlesAt !== null && zmanim !== null && zmanim.dayOfWeek !== 5
   return (
@@ -276,7 +283,7 @@ export function ShabbosCard({
         {fields.map((f) => (
           <ShabbosField key={f.key} field={f} item={item} />
         ))}
-        {shuls && item.geo && Array.isArray(shulPlaces) && <NearestMinyan shuls={shuls} places={shulPlaces} from={item.geo} />}
+        {item.geo && minyanPlaces && <NearestMinyan places={minyanPlaces} from={item.geo} />}
       </div>
     </Card>
   )

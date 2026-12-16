@@ -209,6 +209,28 @@ describe('This Shabbos', () => {
     expect(within(screen.getByTestId('listing-shabbos')).queryByRole('link', { name: 'This week’s status ↗' })).not.toBeInTheDocument()
   })
 
+  // Dec 16: it took the first page with minyan times, which in Philly is
+  // Food, and said "No food in the guide has a minyan coming up" while the
+  // shuls had two left that day.
+  it('the nearest minyan comes from every page with minyan times, not just the first', async () => {
+    vi.setSystemTime(new Date('2026-10-06T17:00:00-04:00')) // Tue 5 PM
+    const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
+    const cafe = makeListing({ id: 'cafe', category: 'restaurant', name: 'Corner Cafe', geo: { lat: 39.951, lng: -75.194 } })
+    const shul = { ...makeListing({ id: 'chabad', category: 'synagogue', name: 'Chabad at Penn', geo: { lat: 39.9522, lng: -75.1965 } }), minyanim: [{ id: 'c1', tefillah: 'mincha', days: ['tue'], time: '6:30pm' }] }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const u = String(url)
+        const resources = u.includes('category=restaurant') ? [cafe] : u.includes('category=synagogue') ? [shul] : []
+        return new Response(JSON.stringify({ ok: true, resources }))
+      }),
+    )
+    renderWithProviders(<ListingView item={hup} category={hospitals} color="#000" path="/test" foot={null} />, { content: { categories: [hospitals, food, shuls, eruvPage] } })
+    const card = screen.getByTestId('listing-shabbos')
+    await waitFor(() => expect(card).toHaveTextContent('Nearest minyanChabad at Penn'))
+    expect(card).not.toHaveTextContent('No food')
+  })
+
   // Nov 30 (tracker 110): matched by the name, never by the word "eruv" in it.
   const statusOf = (name: string) => ({ ok: true, available: true, timezone: 'America/New_York', candles: 18 * 60 + 12, eruvim: [{ id: 'merion', category: 'eruv-information', name, statusUrl: 'https://merion.example/status', statusDated: false, status: 'up', statusWords: 'Up', statusPostedOn: null, statusCheckedAt: '2026-10-09T18:55:00Z', statusErrorAt: null, statusError: null, line: null }] })
   const merion: CategoryField = { key: 'eruv', label: 'Eruv', type: 'select', renderAs: 'row', options: [{ value: 'mb', label: 'Merion Boundary' }] }
