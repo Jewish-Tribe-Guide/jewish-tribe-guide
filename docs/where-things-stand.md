@@ -30,7 +30,9 @@ The minyan board's second row (boards F7 and F12, approved Dec 16, same
 branch): day tabs as plain words, one for each day ahead with minyanim,
 over one list in time order across the week (a tab jumps there, the
 underline follows the scroll; a minyan that began in the last 10
-minutes stays, "started N min ago"; Friday night goes under Shabbos).
+minutes stays, "started N min ago"). Friday night is on the Friday
+tab and Shabbos is Shabbos day (the user, Dec 16); a shul's own page
+keeps its whole Shabbos box, Friday night to Havdalah.
 "From now ˅" opens Go to (a sheet on a phone, a drop-down on a
 computer): Now / Morning / Afternoon / Evening turn a wheel of hour,
 minute and am/pm, and Go moves the list to that time. The day and time

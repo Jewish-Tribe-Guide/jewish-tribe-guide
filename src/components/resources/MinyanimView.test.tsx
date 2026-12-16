@@ -72,7 +72,7 @@ describe('the Minyanim view (step 4)', () => {
     view()
     const headings = screen.getAllByTestId('minyanim-day-heading').map((h) => h.textContent)
     expect(headings.slice(0, 2)).toEqual(['Today · Oct 1 · Chol HaMoed', 'Tomorrow · Oct 2 · Hoshana Rabbah'])
-    expect(headings).toContain('Shabbos · Fri night to Havdalah')
+    expect(headings).toContain('Shabbos · Oct 3 · Shemini Atzeres')
     expect(rowsOf(0)).toEqual([expect.stringMatching(/^6:30 PM/), expect.stringMatching(/^7:45 PM/)])
     expect(rowsOf(1)[0]).toMatch(/^7:00 AM/)
   })
@@ -130,16 +130,20 @@ describe('the Minyanim view (step 4)', () => {
     expect(rowsOf(0)).toEqual([expect.stringMatching(/^7:45 PM/)])
   })
 
-  // Shabbos is Friday night to Havdalah: Friday's Mincha and Maariv first,
-  // and Friday's own tab holds its Shacharis.
-  it('Shabbos: Friday night first, then Shabbos day; Friday keeps its Shacharis', () => {
+  // Friday night is on Friday, as a calendar has it, and the Shabbos tab
+  // is Shabbos day (the user, Dec 16). It used to fold Friday's Mincha and
+  // Maariv under Shabbos.
+  it('Friday night is on Friday; Shabbos is Shabbos day', () => {
     vi.setSystemTime(new Date('2026-10-06T12:00:00-04:00')) // Tue noon
-    renderWithProviders(<MinyanimView items={[mekor, kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
+    const friday = makeListing({ id: 'friday', name: 'Friday Shul', category: 'synagogue', minyanim: [...regular, { id: 'k', tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:15pm' }], milesFromCenter: 1 })
+    renderWithProviders(<MinyanimView items={[friday]} categoryId="synagogue" />, { content: { categories: [shuls] } })
     const fri = section('2026-10-09')
     expect(within(fri).getByTestId('minyanim-day-heading')).toHaveTextContent('Fri · Oct 9')
-    expect(rowsIn(fri).textContent).not.toMatch(/Maariv/)
+    expect(rowsOf(fri)).toEqual([expect.stringMatching(/^7:00 AM/), expect.stringMatching(/^6:15 PM/)])
     const sat = section('2026-10-10')
-    expect(within(sat).getByTestId('minyanim-day-heading')).toHaveTextContent('Shabbos · Fri night to Havdalah')
+    expect(within(sat).getByTestId('minyanim-day-heading')).toHaveTextContent('Shabbos · Oct 10')
+    // Shabbos opens on its morning, not on Friday's evening.
+    expect(rowsOf(sat)[0]).toMatch(/AM/)
   })
 
   // The week was built 24 hours at a time. Nov 1, 2026 has 25 (the clocks

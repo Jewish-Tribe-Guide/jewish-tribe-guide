@@ -307,20 +307,14 @@ export default function MinyanimView({
   const sections: Section[] = []
   shown.forEach((d, i) => {
     const all = minyanimFor(d)
-    let rows = all.filter((s) => !unposted(d)(s) && (i > 0 || s.minutes >= todayFrom)).map((slot) => ({ slot, date: d }))
+    const rows = all.filter((s) => !unposted(d)(s) && (i > 0 || s.minutes >= todayFrom)).map((slot) => ({ slot, date: d }))
     const folded = all.filter(unposted(d))
-    // Shabbos is Friday night to Havdalah (board M4): Friday's minyanim
-    // from Mincha on go under it, as shuls post them. Not today's: today
-    // is today.
-    const friday = d.weekday === 'sat' && i >= 2 ? shown[i - 1] : null
-    if (friday) {
-      const night = minyanimFor(friday).filter((s) => s.tefillah !== 'shacharis' && !unposted(friday)(s)).map((slot) => ({ slot, date: friday }))
-      rows = [...night, ...rows]
-    }
-    if (d.weekday === 'fri' && i >= 1 && shown[i + 1]?.weekday === 'sat') rows = rows.filter((r) => r.slot.tefillah === 'shacharis')
+    // Friday night is Friday's, as a calendar has it; the Shabbos tab is
+    // Shabbos day (the user, Dec 16). A shul's own page keeps its whole
+    // Shabbos box, Friday night to Havdalah.
     if (rows.length === 0 && folded.length === 0) return
     const tab = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.weekday === 'sat' ? 'Shabbos' : dayLabel(d.weekday).slice(0, 3)
-    const dayHeading = friday ? 'Shabbos · Fri night to Havdalah' : `${tab} · ${dateText(d.date)}${d.name ? ` · ${d.name}` : ''}`
+    const dayHeading = `${tab} · ${dateText(d.date)}${d.name ? ` · ${d.name}` : ''}`
     sections.push({ date: d, tab, heading: dayHeading, rows, folded })
   })
   const count = sections.reduce((n, s) => n + s.rows.length, 0)
