@@ -132,7 +132,9 @@ the best answers there. Not decided.
 ### Board P (Dec 16): category pages on a computer without the photo, drawn
 
 `docs/boards/category-no-photo-dec16.html`. P2 drops the photo and keeps
-the order; P3 (recommended) puts the search beside the title. Both drop
+the order; P3 puts the search beside the title; P4 (recommended,
+after the user saw "Food" twice in P3) puts the search in the top bar
+with no heading. Both drop
 "Distances from central Philadelphia · Use my location" (the user: not
 needed). Drawn only, waiting on the user.
 
