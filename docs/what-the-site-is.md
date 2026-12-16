@@ -284,6 +284,16 @@ match, kept true by the watches.
   planner, not now but a fast follow if people need it; and a welcome
   contact, where a community has a newcomer person, as an ordinary
   listing found by search.
+  Later the same day the user asked whether "plan my visit" is the core
+  of what a visitor wants. Close: the core is **"your stay, answered"**.
+  A visitor sets where they're staying, and one page shows the nearest
+  shuls with that Shabbos's times, Shabbos food and kosher places
+  nearby, whether the eruv covers them, and candle lighting. Every line
+  is a listing with its date; it is the rest of the site gathered for
+  one place, built on distances from a place you set (job 3). No AI:
+  like a hotel concierge's "near your stay" sheet or Airbnb's guidebook,
+  fixed and built from real listings. The AI planner stays not now. This
+  is the visitor's core only; residents' is the board and the You tab.
 
 ## Open questions
 
