@@ -247,6 +247,21 @@ match, kept true by the watches.
     trust problems, not cosmetic ones.
   Old or unknown is said plainly ("Not checked since August"), never
   hidden.
+- **Saved: your places with their live answers, your shul first** (the
+  user, Dec 16; job 20). Like ESPN's or The Athletic's "my teams", Apple
+  News's topics or the Transit app's lines: what you pick shows its live
+  answer, not just its name ("Your shul: Mincha 4:15 today; this
+  Shabbos's times are in"). "My shul" is a real identity, closer to "my
+  team" than most things apps save. Saving is how you pick: no setup
+  questionnaire (most people skip onboarding), and an empty You tab
+  invites "Pick your shul", a light guided start for a new resident or
+  visitor with nothing curated. No sign-in; saved places stay on the
+  phone. A small dot shows a saved place changed, like an unread badge;
+  no feed, no notifications. No calendar until events are decided (job
+  21). Build it after the core pages (the board, the place page, this
+  week's times), since its value is their live answers; before then it
+  is a list of names again. Whether people save at all, the You tab
+  that exists today will show first.
 
 ## Open questions
 
