@@ -161,6 +161,17 @@ apps do it too. Don't rush to keep up with it.
   (Dec 15); worth asking the next person who says it. Costs to weigh:
   the map is the heaviest thing the site loads, and it's in the way for
   candle lighting or a phone number. Decide with home.
+- **Should AI plan for people?** (the user, Dec 15: is a lot of this too
+  manual?) Where it would help is the jobs that cross several kinds of
+  thing: "we're coming for Shabbos near Penn" is a stay, a shul in
+  walking distance, food for Shabbos and candle lighting, four screens
+  today. It wouldn't help the one-glance jobs (next Mincha, the eruv).
+  The safe way keeps the AI rules: it reads the request and picks from
+  our listings, and every line of the plan is a real listing with its
+  source and date; it never writes a fact. The big apps (Google Maps,
+  Airbnb) add AI asking on top of normal browsing, not in place of it.
+  Take it up after the table, as its own job ("plan my Shabbos here")
+  with its own model.
 
 ## Draft, not decided
 
