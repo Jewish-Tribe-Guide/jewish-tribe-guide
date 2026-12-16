@@ -602,9 +602,12 @@ const TIMES_CONTEXT = new Set([
 function readTimes(terms: readonly string[], plain: string): TimesAsk | null {
   if (terms.length === 0 || !terms.every((t) => TIMES_CONTEXT.has(t) || t in DAILY_ZMAN)) return null
   const has = (...ws: string[]) => ws.some((w) => terms.includes(w))
-  // Candles without the lighting are the candles: "havdalah candles" is
-  // something to buy, not a time.
-  if (has('candle') && !has('lighting', 'licht', 'bentchen', 'bentching', 'benching')) return null
+  // "Candles" on its own, or with only "when" or a day, is the time (Dec
+  // 16: it found a mikvah that mentions candles). With "havdalah",
+  // "shabbos" or "buy" it is something to buy.
+  if (has('candle') && !has('lighting', 'licht', 'bentchen', 'bentching', 'benching')) {
+    return has('havdalah', 'havdala', 'shabbos') || /\b(buy|get|sell|sells|store|shop|where)\b/.test(plain) ? null : 'candles'
+  }
   const daily = terms.find((t) => t in DAILY_ZMAN)
   if (daily) return DAILY_ZMAN[daily]
   if (has('havdalah', 'havdala', 'motzei', 'motzash') || (has('shabbos') && has('end', 'over', 'out'))) return 'havdalah'

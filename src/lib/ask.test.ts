@@ -431,7 +431,7 @@ describe('parseAsk — the eruv', () => {
 describe('parseAsk — Shabbos and the day’s times', () => {
   it('reads which time is asked for', () => {
     const cases: [string, string][] = [
-      ['when is candle lighting', 'candles'], ['candle lighting this Friday', 'candles'], ['licht bentchen', 'candles'], ['when does Shabbos start', 'candles'],
+      ['when is candle lighting', 'candles'], ['candle lighting this Friday', 'candles'], ['candles', 'candles'], ['candles friday', 'candles'], ['when are candles tonight', 'candles'], ['licht bentchen', 'candles'], ['when does Shabbos start', 'candles'],
       ['when does shabbos end', 'havdalah'], ['havdalah', 'havdalah'], ['when is Shabbat over', 'havdalah'], ['motzei shabbos', 'havdalah'],
       ['shabbos times', 'shabbos'], ['when is shabbos', 'shabbos'],
       ['when is shkia today', 'Sunset'], ['sunset', 'Sunset'], ['netz', 'Sunrise'], ['latest shema', 'Latest Shema'], ['tzeis', 'Nightfall'],
@@ -444,7 +444,7 @@ describe('parseAsk — Shabbos and the day’s times', () => {
   })
 
   it('leaves searches for things to the listings', () => {
-    for (const input of ['shabbos', 'shabbos candles', 'havdalah candles', 'havdalah set', 'shabbos food', 'mincha before shkia']) expect(parseAsk(input).times, input).toBeNull()
+    for (const input of ['shabbos', 'shabbos candles', 'havdalah candles', 'buy candles', 'candles for shabbos', 'havdalah set', 'shabbos food', 'mincha before shkia']) expect(parseAsk(input).times, input).toBeNull()
   })
 })
 
