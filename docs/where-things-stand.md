@@ -129,6 +129,17 @@ Parked (Dec 16, the user: too in the weeds for now): the middle grabs
 the eye but holds the filler; Right now back under the search would put
 the best answers there. Not decided.
 
+### Board P (Dec 16): category pages on a computer without the photo, drawn
+
+`docs/boards/category-no-photo-dec16.html`. P2 drops the photo and keeps
+the order; P3 (recommended) puts the search beside the title. Both drop
+"Distances from central Philadelphia · Use my location" (the user: not
+needed). Drawn only, waiting on the user.
+
+Later idea (the user, Dec 16, "not for now"): on a computer, a "Plan
+your visit" or "New to Philly" entry in the side column that opens as
+its own guided experience, saying "we've got you".
+
 ### Board D built (Dec 16); what it left open
 
 Board D, `docs/boards/desktop-home-dec16.html`, D4 without the map, is
