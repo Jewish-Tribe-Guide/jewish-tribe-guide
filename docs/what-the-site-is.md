@@ -211,6 +211,17 @@ match, kept true by the watches.
   or hours, they show the current fact with its date. Changes to saved
   places are decided with saved (job 20). A list of every change can
   stay for admins.
+- **Fixing and adding: one way in for most people, the full editor for
+  those with a stake** (the user, Dec 16; jobs 16 and 17). Most people
+  never contribute (Nielsen's 90-9-1: about 90% only read), and in
+  October testers said Add felt scary. So for everyone: a one-tap
+  "Still right?" on the main fact (Waze, Shtetly's "Time wrong?"), and
+  one way to tell us, in words, a photo or a forwarded post, the way
+  TripIt reads a forwarded booking; the admin and the AI do the work.
+  Adding a missing place goes the same way. The full editor (Google
+  Maps' "Suggest an edit") stays for the people with a stake in a place,
+  gabbaim, owners, admins, like Shtetly's "Gabbai? Edit". The watches
+  carry the load, not the visitors.
 
 ## Open questions
 
