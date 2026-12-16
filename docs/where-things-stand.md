@@ -125,6 +125,10 @@ once it is inside the zmanim window (3+ days ahead). Live has no events,
 so its middle is two places. Whether the middle is right is still the
 user's call.
 
+Parked (Dec 16, the user: too in the weeds for now): the middle grabs
+the eye but holds the filler; Right now back under the search would put
+the best answers there. Not decided.
+
 ### Board D built (Dec 16); what it left open
 
 Board D, `docs/boards/desktop-home-dec16.html`, D4 without the map, is
