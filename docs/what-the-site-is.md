@@ -276,6 +276,14 @@ match, kept true by the watches.
   (shul newsletters and calendars), a person approves them, and a shul
   that doesn't publish them shows none. Build after this week's times
   are reliable, since they come from the same pages.
+- **Newcomers and visitors: nothing of their own; three pieces already
+  decided** (the user, Dec 16; job 12). Curated guides were turned down
+  (opinion, political when a shul is left off, and work for an admin).
+  What the user wants for this group, being guided and taken care of,
+  comes from: the You tab's "Pick your shul" start (job 20); the
+  planner, not now but a fast follow if people need it; and a welcome
+  contact, where a community has a newcomer person, as an ordinary
+  listing found by search.
 
 ## Open questions
 
