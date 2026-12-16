@@ -8,8 +8,7 @@ import SearchLines from '@/components/home/SearchLines'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import SaveButton from '@/components/SaveButton'
 import { BookmarkIcon } from '@/components/icons'
-import { PlaceIcon, TONE, WithMinyans, statusView, davensHere, milesFrom, placeHref, placeName, shulPage, shulsFirst, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
-import { TONE_WORDS } from '@/lib/eruvTone'
+import { PlaceIcon, WithMinyans, placeStatus, milesFrom, placeHref, placeName, shulPage, shulsFirst, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
 import { useNextMinyan } from '@/components/resources/nextMinyans'
 import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
 import { useLocation } from '@/lib/locationContext'
@@ -24,7 +23,6 @@ import { useHomeSearch } from '@/lib/useHomeSearch'
 import { landSub, savedLand, type SearchLine } from '@/lib/searchLands'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
-import { listingRowFacts } from '@/lib/listingRow'
 import { milesText, type LatLng } from '@/lib/geo'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import PhotoHeader from '@/components/PhotoHeader'
@@ -435,20 +433,7 @@ function PlaceRow({
   // The category row's own facts, the first that says what it's doing now
   // (open until, the next minyan) first: one line. An eruv's: whether it's
   // up, and who says so.
-  const eruv = statusView(place, now)
-  const status: { text: string; className: string }[] =
-    place.status
-      ? eruv
-        ? [{ text: eruv.label, className: `font-semibold ${TONE_WORDS[eruv.tone]}` }, ...(eruv.from ? [{ text: eruv.from, className: '' }] : [])]
-        : []
-      : davensHere(category, place.item)
-        ? shul
-          ? [{ text: shul.text, className: TONE[shul.tone] }]
-          : []
-        : listingRowFacts(place.item, category, now === null ? null : new Date(now), { shul })
-            .filter((f) => !f.ownLine && ['open', 'caution', 'closed', 'opens'].includes(f.tone))
-            .slice(0, 1)
-            .map((f) => ({ text: f.text, className: TONE[f.tone] }))
+  const status = placeStatus(place, now, shul)
   const miles = category.hasAddress === false ? null : milesFrom(from, place.item)
   return (
     <div className={ROW}>
@@ -471,7 +456,7 @@ function PlaceRow({
               {[
                 ...(changed ? [<span key="changed" className="font-semibold text-primary">{changed}</span>] : []),
                 ...status.map((f, i) => (
-                  <span key={`s${i}`} className={f.className} data-tone={i === 0 ? eruv?.tone : undefined}>
+                  <span key={`s${i}`} className={f.className} data-tone={i === 0 ? f.tone : undefined}>
                     {f.text}
                   </span>
                 )),

@@ -34,7 +34,7 @@ export default function SideColumn() {
     <aside
       data-side-column
       aria-label="Site"
-      className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-slate-200/70 bg-footer px-3 pb-5 pt-4 desktop:flex"
+      className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-slate-200/70 bg-surface px-3 pb-5 pt-4 desktop:flex"
     >
       <Brand />
       {/* Which row is the current page needs the path, which waits for the

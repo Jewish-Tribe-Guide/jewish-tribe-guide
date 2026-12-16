@@ -5,7 +5,8 @@ import { defaultCommunity, ready } from './helpers'
 // user, Nov 12: "our desktop homepage is [not] so great at shrinking").
 // Since board D4 (Dec 16) the side column takes 16rem of every computer
 // window, so at a narrow one the search and its two pills (Set location,
-// Tell us) share what's left. Only a real browser lays that out.
+// Tell us) share what's left; from 1280px they move to the rail (board
+// T6). Only a real browser lays that out.
 
 const box = async (l: Locator) => {
   const b = await l.boundingBox()
@@ -13,7 +14,7 @@ const box = async (l: Locator) => {
   return b
 }
 
-for (const width of [820, 1280]) {
+for (const width of [820, 1180]) {
   test(`at ${width}px the search and its pills sit in one row, inside the window`, { tag: '@desktop' }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(`/${await defaultCommunity(page)}`)
@@ -29,6 +30,31 @@ for (const width of [820, 1280]) {
     expect(search.width, 'the search keeps room to type').toBeGreaterThan(220)
     expect(tellUs.x, 'Tell us beside the search').toBeGreaterThan(search.x + search.width)
     expect(Math.abs(tellUs.y + tellUs.height / 2 - (search.y + search.height / 2)), 'on the search box’s line').toBeLessThan(8)
+    expect(tellUs.x + tellUs.width, 'Tell us inside the window').toBeLessThanOrEqual(width)
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(sideways, 'nothing scrolls sideways').toBeLessThanOrEqual(0)
+    // No rail this narrow: Right now stays in the middle, under the search.
+    await expect(page.getByTestId('home-rail')).toBeHidden()
+    expect((await box(page.getByTestId('right-now').locator('visible=true'))).y).toBeGreaterThan(search.y)
+  })
+}
+
+// Board T6: from 1280px the home is the side column, a middle of at most
+// 640px and the rail with Set location, Tell us and Right now (the user,
+// Dec 16: "I want right now on the side"), all inside the window.
+for (const width of [1280, 1600]) {
+  test(`at ${width}px the rail sits right of the middle, with the pills`, { tag: '@desktop' }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(`/${await defaultCommunity(page)}`)
+    await ready(page)
+    const search = await box(page.getByTestId('desktop-hero').getByRole('textbox', { name: 'Search resources' }))
+    const rail = page.getByTestId('home-rail')
+    const railBox = await box(rail)
+    const tellUs = await box(rail.getByTestId('home-tell-us'))
+    expect(search.width, 'the search fills the middle').toBeGreaterThan(560)
+    await expect(rail.getByTestId('right-now'), 'Right now in the rail').toBeVisible()
+    expect(await page.getByTestId('right-now').locator('visible=true').count(), 'and only there').toBe(1)
+    expect(railBox.x, 'the rail right of the search').toBeGreaterThan(search.x + search.width)
     expect(tellUs.x + tellUs.width, 'Tell us inside the window').toBeLessThanOrEqual(width)
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(sideways, 'nothing scrolls sideways').toBeLessThanOrEqual(0)

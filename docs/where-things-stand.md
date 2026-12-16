@@ -94,21 +94,33 @@ a code reader per shul website builder (ShulCloud, Chabad sites)
 before AI; shul times as the riskiest field, menus the least; a paused
 watch showing its source and date.
 
-### Board T drawn (Dec 16): a three-column computer home
+### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
-idea. Drawn only, not built until the user OKs it. T1 is a feed of
-changes, drawn with live's real log (2 edits this week, no new places
-since late October, no events); it goes against today's "New label, not
-a feed". T2 (recommended) is a middle of live cards: next minyanim, food
-and grocery open now, with Your places on the right. T3 is T2 on a
-Friday, with the coming-up spot at the top of the right column. T4 is T2
-with the search docked at the bottom. T5, drawn later the same day, is a
-passive middle in Twitter's colours: the next minyan as one line, a place
-of the day, this week's events, a fast. It found the places' photos are
-mostly logos. The user likes T5 but will settle the middle later; T6
-draws the frame (Twitter-style sides, today's middle) to build first.
-Waiting on the user.
+idea. T1–T4 were drawn only (a feed of changes; live cards; a Friday;
+the search docked). The user liked T5 (a passive middle) and T6 (the
+frame with Twitter-style sides), said "Yes, build both", and "I wouldn't
+go to prod without the middle".
+
+BUILT on `claude/dark-mode`, pushed, no PR, not merged:
+
+- The side column is the page's colour with a line beside it (was D4's
+  shade off the page).
+- From 1280px a rail on the right: Set location and Tell us, Right now
+  (the user, Dec 16: "I want right now on the side"), Coming up (a fast,
+  Yom Tov, candle lighting with the parsha, Shabbos ends, from the zmanim
+  data) and Your places (the first three saved, with All saved). Below
+  1280px there is no rail: the pills sit beside the search and Right now
+  stays in the middle, as before.
+- The middle, at most 640px: the search, then a place of the day (a place
+  with a Google description, a new one each day), this week's events,
+  and yesterday's place. Real data, no hard-coded posts.
+
+Not built from the boards: T6's map card (dropped with D) and its footer
+links under the rail (they stay in the side column). The fast shows only
+once it is inside the zmanim window (3+ days ahead). Live has no events,
+so its middle is two places. Whether the middle is right is still the
+user's call.
 
 ### Board D built (Dec 16); what it left open
 

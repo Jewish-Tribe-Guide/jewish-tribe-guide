@@ -182,21 +182,20 @@ test.describe('dark mode', () => {
     await contrast(page)
   })
 
-  // Dec 12: the user liked dark mode's footer being a shade off the page,
-  // and wanted the same in light. The side column took its place and its
-  // shade (board D4, Dec 16).
+  // The computer's side column is the page's own colour with a line
+  // beside it, Twitter's (board T6, Dec 16; before it, D4's shade off the
+  // page).
   for (const scheme of ['light', 'dark'] as const) {
-    test(`the computer's side column is a shade off the page (${scheme})`, { tag: '@desktop' }, async ({ page }) => {
+    test(`the computer's side column is the page's colour, with a line (${scheme})`, { tag: '@desktop' }, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme })
       await page.goto(`/${await defaultCommunity(page)}`)
       await ready(page)
-      const [footer, body] = await page.evaluate(() => [
-        getComputedStyle(document.querySelector('[data-side-column]')!).backgroundColor,
-        getComputedStyle(document.body).backgroundColor,
-      ])
-      expect(footer, `side column ${footer} on page ${body}`).not.toBe(body)
-      // A shade, not a band: barely apart from the page.
-      expect(ratio(footer, body)).toBeLessThan(1.25)
+      const [column, body, line] = await page.evaluate(() => {
+        const s = getComputedStyle(document.querySelector('[data-side-column]')!)
+        return [s.backgroundColor, getComputedStyle(document.body).backgroundColor, s.borderRightWidth]
+      })
+      expect(column, `side column ${column} on page ${body}`).toBe(body)
+      expect(line).not.toBe('0px')
     })
   }
 

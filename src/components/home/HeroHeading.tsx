@@ -38,6 +38,9 @@ type Props = {
   /** Beside the computer's search: Set location and Tell us (board D4),
    *  the header's own, which this page doesn't show. */
   actions?: ReactNode
+  /** Classes for the pills' holder: the computer home hides it once its
+   *  rail carries them (board T6). */
+  actionsClassName?: string
 }
 
 // The home screen's heading, mission, and the filter box + "View Map" button
@@ -88,6 +91,7 @@ export default function HeroHeading({
   greeting = null,
   onPhoneOpen,
   actions = null,
+  actionsClassName = '',
 }: Props) {
   // The dropdown's own open/closed state — derived from `query` (open the
   // moment there's something to show), except for `dismissed`, which
@@ -167,7 +171,7 @@ export default function HeroHeading({
           )}
           {/* Board D4's pills: grey like the search, no outline or shadow (the
               header's white ones are for a bar over a page). */}
-          {actions && <div className="ml-auto flex shrink-0 items-center gap-2 [&_button]:!border-0 [&_button]:!bg-slate-100 [&_button]:!px-4 [&_button]:!py-2.5 [&_button]:!shadow-none [&_button:hover]:!bg-slate-200">{actions}</div>}
+          {actions && <div className={`ml-auto flex shrink-0 ${actionsClassName} items-center gap-2 [&_button]:!border-0 [&_button]:!bg-slate-100 [&_button]:!px-4 [&_button]:!py-2.5 [&_button]:!shadow-none [&_button:hover]:!bg-slate-200`}>{actions}</div>}
         </div>
       </section>
     </div>

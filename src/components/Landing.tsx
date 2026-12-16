@@ -19,6 +19,9 @@ import { useLocation } from '@/lib/locationContext'
 import HeroHeading from '@/components/home/HeroHeading'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
+import HomeRail from '@/components/home/HomeRail'
+import HomeFeed from '@/components/home/HomeFeed'
+import { useNow } from '@/lib/useNow'
 import HomeTitle from '@/components/home/HomeTitle'
 import CampaignBannerCard from '@/components/home/CampaignBannerCard'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
@@ -108,6 +111,13 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   }
   const settings = useSiteSettings()
   const timezone = useCommunityTimezone()
+  // The day, for the feed and the rail; null until the page has hydrated.
+  const clock = useNow()
+  // Right now sits in the rail once there is one (the user, Dec 16: "I want
+  // right now on the side"); a narrower computer has no rail, so it stays in
+  // the middle. Starts as the wide answer, so the usual screen draws it in
+  // place on the first paint.
+  const narrow = useIsMobile('(max-width: 1279px)')
   const entryCards = useEntryCards(onOpenFlow)
   const isMobile = useIsMobile()
   const navTransition = useNavTransitionProps()
@@ -365,6 +375,23 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     return () => io.disconnect()
   }, [isMobile])
 
+  // The computer's Right now, in the rail or (narrower) the middle.
+  const rightNow = (
+    <RightNow
+      listings={listings}
+      categories={orderedCategories}
+      communitySlug={communitySlug}
+      timezone={timezone}
+      schedule={schedule}
+      zmanim={zmanim.data}
+      zmanimLoading={zmanim.status === 'loading'}
+      from={coords ?? center}
+      items={settings.beforeCandleItems}
+      onOpenListing={openListing}
+      choice={settings.rightNowCategories}
+    />
+  )
+
   return (
     <>
       {/* TAB_BAR_CLEARANCE clears mobile's fixed bottom tab bar so the last card isn't
@@ -398,8 +425,13 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
         // element on its own, same mechanism that made the plain fadeIn
         // replay before any of this existed — the className never has to
         // change for that part to keep working.
-        className={`max-w-6xl desktop:max-w-[852px] mx-auto px-4 sm:px-6 ${TAB_BAR_CLEARANCE} desktop:pb-0 ${backReveal ? 'reveal-slide-back' : 'animate-[fadeIn_180ms_ease-out]'}`}
+        className={`max-w-6xl mx-auto px-4 sm:px-6 ${TAB_BAR_CLEARANCE} desktop:mx-0 desktop:flex desktop:max-w-none desktop:items-start desktop:gap-8 desktop:px-0 desktop:pb-0 ${backReveal ? 'reveal-slide-back' : 'animate-[fadeIn_180ms_ease-out]'}`}
       >
+        {/* Board T6 (Dec 16): on a computer, a middle column between lines,
+            Twitter's, and the rail beside it once the window has room for
+            both (1280px, as Twitter drops its own). A phone ignores the
+            wrapper. */}
+        <div className="desktop:min-h-dvh desktop:min-w-0 desktop:max-w-[640px] desktop:flex-1 desktop:border-r desktop:border-slate-200 desktop:px-5 desktop:pb-16">
         {/* ── Heading + filter ───────────────────────────────────────────────── */}
         <HeroHeading
           settings={settings}
@@ -409,13 +441,14 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           searchPanel={linesNode || nothingNode || null}
           searchDismissed={searchDismissed}
           onSearchDismissedChange={setSearchDismissed}
+          greeting={<HomeTitle name={settings.name} communitySlug={communitySlug} listings={listings} categories={categories} />}
           actions={
             <>
               <LocationControl controls={location} />
               {contributions.add && <HeaderAddButton testId="home-tell-us" />}
             </>
           }
-          greeting={<HomeTitle name={settings.name} communitySlug={communitySlug} listings={listings} categories={categories} />}
+          actionsClassName="min-[1280px]:hidden"
           onPhoneOpen={(box) => {
             // Closing gives the focus back to the home box (useDialogFocus):
             // this render still has the screen open, so that focus is the
@@ -499,19 +532,8 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
                 (e2e/first-paint.spec.ts). ─────────────────────────────── */}
         {!isMobile && (
           <div data-spot="right-now cards card-rightNow" className="hidden desktop:mt-10 desktop:block">
-            <RightNow
-              listings={listings}
-              categories={orderedCategories}
-              communitySlug={communitySlug}
-              timezone={timezone}
-              schedule={schedule}
-              zmanim={zmanim.data}
-              zmanimLoading={zmanim.status === 'loading'}
-              from={coords ?? center}
-              items={settings.beforeCandleItems}
-              onOpenListing={openListing}
-              choice={settings.rightNowCategories}
-            />
+            {narrow && rightNow}
+            <HomeFeed listings={listings} categories={orderedCategories} communitySlug={communitySlug} timezone={timezone} now={clock} from={coords ?? center} />
           </div>
         )}
 
@@ -526,6 +548,28 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
                 media query (not a value React doesn't know for certain
                 until after hydration) can guarantee. ─────────────────────── */}
         <section className="mt-5 space-y-5 desktop:hidden">{mobileResultsNode}</section>
+        </div>
+        {/* The rail (board T6): Set location and Tell us, Coming up, Your
+            places. Sticky, as Twitter's is. */}
+        {!isMobile && (
+          <div className="sticky top-0 hidden w-[350px] shrink-0 pt-[34px] min-[1280px]:block">
+            <HomeRail
+              rightNow={narrow ? null : rightNow}
+              actions={
+                <>
+                  <LocationControl controls={location} />
+                  {contributions.add && <HeaderAddButton testId="home-tell-us" />}
+                </>
+              }
+              zmanim={zmanim.data}
+              categories={orderedCategories}
+              communitySlug={communitySlug}
+              timezone={timezone}
+              now={clock}
+              from={coords ?? center}
+            />
+          </div>
+        )}
       </main>
       </ViewTransition>
     </>
