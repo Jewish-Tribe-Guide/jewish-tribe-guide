@@ -53,10 +53,12 @@ async function listingWithPhoneAndWebsite(request: APIRequestContext, community:
   return null
 }
 
-test('the header’s Set location takes a fingertip', async ({ page }) => {
+// In the header on a phone; beside the search on the computer home, which
+// has no header since board D (Dec 16).
+test('Set location takes a fingertip', async ({ page }) => {
   await defaultCommunity(page)
   await ready(page)
-  const control = page.locator('header').getByRole('button', { name: 'Set location' }).locator('visible=true').first()
+  const control = page.getByRole('button', { name: 'Set location' }).locator('visible=true').first()
   await expectFingerSized(control, 'Set location')
 })
 

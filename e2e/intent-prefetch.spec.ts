@@ -43,12 +43,15 @@ test('a phone tile loads its page when a finger touches it, not before', { tag: 
   await expect.poll(() => prefetched.filter((p) => p === href).length, `a touch on ${href}`).toBeGreaterThan(0)
 })
 
-test('a computer tile loads its page when the pointer rests on it, not before', { tag: '@desktop' }, async ({ page, request }) => {
+// The computer's categories are the side column's since board D4 (Dec 16):
+// every one is on screen on every page, so loading them all up front would
+// cost far more than the old home tiles did.
+test('a computer’s side-column category loads its page when the pointer rests on it, not before', { tag: '@desktop' }, async ({ page, request }) => {
   const community = await defaultCommunitySlug(request)
   const prefetched = prefetchesOf(page)
   await page.goto(`/${community}`)
   await ready(page)
-  const tile = page.getByTestId('category-tile-photo').first().locator('xpath=ancestor::a[1]')
+  const tile = page.locator('[data-side-column] nav li a').first()
   await expect(tile).toBeVisible()
   const href = (await tile.getAttribute('href'))!
 

@@ -144,7 +144,8 @@ test.describe('admin console', () => {
     // The preview is a real iframe of the site — its own frame, not this
     // page's DOM, so assert via Playwright's frame API.
     await expect(preview.locator('iframe')).toHaveAttribute('src', '/philly?preview=1')
-    await expect(page.frameLocator('iframe[title="Preview"]').locator('header').first()).toBeVisible()
+    // The computer home's search (it has no header since board D, Dec 16).
+    await expect(page.frameLocator('iframe[title="Preview"]').locator('[data-spot~="top"]').locator('visible=true')).toBeVisible()
     // The Computer/Phone switch at the top is the preview's too.
     const phone = page.getByRole('group', { name: 'Show the page on' }).getByRole('button', { name: 'Phone' })
     await phone.click()

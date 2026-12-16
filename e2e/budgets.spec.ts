@@ -1,7 +1,6 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
-import { openAddForm, categories, defaultCommunitySlug, largestCategory, minyanimCategory, previewSettings, ready, needs } from './helpers'
-import { onDay } from './fixedDays'
+import { openAddForm, defaultCommunitySlug, largestCategory, ready, needs } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // What a page actually downloads.
@@ -182,65 +181,9 @@ test.describe('home screen weight', () => {
     })
   }
 
-  // A phone's first render is the computer layout, until it has measured
-  // itself, and the computer cards' links prefetched on it: every phone home
-  // fetched the shuls page's data and ~150 KB of its code, for a card it
-  // never shows (Oct 16). load() refuses prefetches, so this watches them.
-  //
-  // On a Tuesday. From Friday to havdalah the phone's own Right now is the
-  // candles card, whose Minyanim link goes to the same ?davening=1 page and
-  // prefetches rightly, so a computer card's prefetch can't be told from it.
-  // It failed every Friday (Nov 13), then skipped from Friday to havdalah
-  // until Nov 24: for a day and a half a week, a PR merged unchecked.
-  test.describe('on a fixed weekday', () => {
-    test.use({ timezoneId: 'America/New_York', serviceWorkers: 'block' })
+  // A phone used to prefetch the computer's home cards (Oct 16). The
+  // computer's home has had no cards since board D4 (Dec 16).
 
-    test('a phone prefetches nothing from the computer-only cards; a computer does', async ({ page, request, isMobile }) => {
-      const community = await defaultCommunitySlug(request)
-      await onDay(page, 'tuesday')
-      const prefetched: string[] = []
-      page.on('request', (r) => {
-        if (r.headers()['next-router-prefetch']) prefetched.push(decodeURIComponent(r.url()))
-      })
-      // Both halves need the Next minyan card, which a community can have
-      // Right now in place of (board U1, Nov 14), as the seed's philly does:
-      // added through the admin's Preview, which saves nothing. Without it
-      // the phone half had no card to prefetch and passed on nothing.
-      //
-      // A phone's own Right now links to the same page, rightly: its minyan
-      // row ("Mincha · 3 more today", Dec 13), there at the pinned 12:30. So
-      // Right now answers from every category but the shuls' here, and no
-      // link of the phone's own goes to the Minyanim page.
-      const davening = { id: 'davening', kind: 'davening', title: '', sortOrder: 50, cardIds: [], width: 'full', sharesRow: false }
-      const shuls = await minyanimCategory(request, community)
-      const others = (await categories(request, community)).filter((c) => c.id !== shuls?.id).map((c) => c.id)
-      await previewSettings(page, community, isMobile ? { rightNowCategories: others } : {}, (sections) => [davening, ...sections.filter((s) => s.kind !== 'rightNow')])
-      await page.goto(`/${community}?preview=1`)
-      await ready(page)
-      const fromCards = () => prefetched.filter((u) => u.includes('davening=1'))
-
-      if (isMobile) {
-        // This used to wait for "any prefetch at all" first, taking the
-        // header's home link prefetching its own page as the sign. That link
-        // only existed because a phone painted the computer's header first; a
-        // phone's header has none since that flash was fixed (Nov 22), and no
-        // link on a phone's home prefetches, so there is nothing to wait for.
-        // The computer half below is the positive control. Next prefetches
-        // when the browser is idle, which a busy CI runner can put off, so
-        // this gives it a few seconds after the page is up.
-        await page.waitForTimeout(4_000)
-        await expect(page.getByTestId('right-now'), 'Right now is up').toBeVisible()
-        await expect(page.getByTestId('right-now').locator('a[href*="davening=1"]'), 'no link of the phone’s own to the Minyanim page').toHaveCount(0)
-        expect(fromCards(), 'the Next minyan card’s link, on a phone').toEqual([])
-      } else {
-        // The positive control: on a computer the card is real, and its link
-        // prefetches once it's on screen.
-        const card = page.getByTestId('home-next-minyan')
-        await card.scrollIntoViewIfNeeded()
-        await expect.poll(() => fromCards().length, 'the Next minyan card’s link, on a computer').toBeGreaterThan(0)
-      }
-    })
-  })
 
   test('images stay light: none over 150 KB, and the total under 600 KB', async ({ page, request }, testInfo) => {
     const community = await defaultCommunitySlug(request)
@@ -267,23 +210,16 @@ test.describe('home screen weight', () => {
     expect(preloads).toBeLessThanOrEqual(6)
   })
 
-  test('the desktop hero photo is fetched on desktop and never on a phone', async ({ page, request, isMobile }) => {
+  // A phone once downloaded the computer's hero photo it never showed (a
+  // `priority` image is preloaded from <head> even in a hidden subtree).
+  // Since board D4 (Dec 16) the computer shows none either, though the
+  // admin's setting is still there: neither fetches it.
+  test('the desktop hero photo is never fetched', async ({ page, request }) => {
     const community = await defaultCommunitySlug(request)
     const hero = await heroUrl(page, community)
     needs(hero, 'this community has no desktop hero image set')
-
     const loaded = await load(page, `/${community}`)
-
-    if (isMobile) {
-      // It sits in a `hidden` subtree below the desktop breakpoint. A `priority`
-      // image is preloaded from <head> regardless, so every phone downloaded a
-      // photo it never showed.
-      expect(requestedAsset(loaded, hero!), 'phones must not fetch the desktop hero').toBe(false)
-    } else {
-      // The positive control: without it, "not fetched" on mobile could just
-      // mean this test can't see the request at all.
-      expect(requestedAsset(loaded, hero!), 'desktop should fetch the hero').toBe(true)
-    }
+    expect(requestedAsset(loaded, hero!), 'the hero photo, which no screen shows').toBe(false)
   })
 })
 

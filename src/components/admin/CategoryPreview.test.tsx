@@ -37,7 +37,6 @@ vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 // opened listing (BoxEditSheet), here the Website box.
 vi.mock('./DevicePreviewFrame', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }))
 vi.mock('@/components/SiteHeader', () => ({ default: () => null }))
-vi.mock('@/components/SiteFooter', () => ({ default: () => null }))
 vi.mock('@/components/resources/GenericDirectory', () => ({
   default: function Directory({ category, items, onEdit }: { category: CategoryConfig; items: DirectoryResource[]; onEdit: (item: DirectoryResource) => void }) {
     const [adding, setAdding] = useState(false)

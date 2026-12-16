@@ -24,7 +24,8 @@ async function open(page: Page, path: string) {
 }
 
 async function wheel(page: Page, dy: number) {
-  await page.mouse.move(100, 300)
+  // Right of the computer's side column, which scrolls on its own.
+  await page.mouse.move(page.viewportSize()!.width - 60, 300)
   await page.mouse.wheel(0, dy)
 }
 
@@ -56,8 +57,11 @@ test('a phone’s category page has Tell us in the header', { tag: '@mobile' }, 
   await checkPhone(page, `/philly/${category.id}`)
 })
 
-test('a computer keeps Tell us in the header while scrolling', { tag: '@desktop' }, async ({ page }) => {
-  await open(page, '/philly')
+// The computer's home has no header (board D4, Dec 16): its Tell us is
+// beside the search. A category page keeps the header's.
+test('a computer keeps Tell us in the header while scrolling', { tag: '@desktop' }, async ({ page, request }) => {
+  const { category } = await largestCategory(request, 'philly')
+  await open(page, `/philly/${category.id}`)
   await expect(add(page)).toHaveAttribute('data-testid', 'header-add')
   await wheel(page, 400)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)

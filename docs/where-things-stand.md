@@ -88,15 +88,42 @@ a code reader per shul website builder (ShulCloud, Chabad sites)
 before AI; shul times as the riskiest field, menus the least; a paused
 watch showing its source and date.
 
-### Drawn, waiting on the user (Dec 16)
+### Board D built (Dec 16); what it left open
 
-Board D, `docs/boards/desktop-home-dec16.html`: a computer home with a
-left column (Shtetly's desktop) and today's zmanim; D1 puts every
-category in the column, D2 keeps them on the home; D3 is D1 with grey
-icons and no zmanim, D4 is D3 with the name once (in the column). Drawn only. The
-zmanim card comes out (the user, Dec 16: "they want minyanim, no one
-is calculating zmanim"); candle lighting is the one exception, shown
-only when it becomes relevant, as the phone already does.
+Board D, `docs/boards/desktop-home-dec16.html`, D4 without the map, is
+BUILT on the computer only (the phone is unchanged): a side column on
+every computer page (name, Home, Map, You, the categories under their
+groups with grey glyphs and no counts, How it works, About and Privacy at
+the foot), and a home of the search with Set location and Tell us beside
+it, the "Started by two friends" line and Right now. The header's
+Categories and More menus, the computer footer, the search prompts, and
+the zmanim, Map, Davening, Shabbat times and Email Signup cards are gone
+(their components deleted). The user wants to see it and play with the
+home before adding anything back. Open:
+
+- **Email signup is now nowhere on the site.** It was only the computer
+  home's card. Bring it back somewhere, or let it go?
+- **The admin's computer home settings change nothing now**: the Home
+  cards list's computer side, the Top nav, the Email Signup and Map card
+  settings (`settingsReaders.test.ts` lists the last three in
+  `UNREAD_UNTIL_DECIDED`). Take them out of the admin once the home is
+  settled.
+- **Map in the column**: kept as a link (the map card is off the home);
+  the user asked "I thought we're taking map off". Drop it from the
+  column too?
+
+Fixed on the way: the column's wrappers are flex columns that grow, so a
+page's `<main>` still fills the screen (the phone's map had jumped as it
+loaded; `e2e/page-fills-screen.spec.ts`), and Friday's Right now
+placeholder is 410px, the candles card's height (`layout-shift.spec`
+had failed on Fridays since Dec 14).
+
+Later ideas from the same day, not now:
+- Tell us as a floating button again (as Shtetly), so only location sits
+  at the top.
+- Customising the home, iPhone style: hold to reorder or remove a piece,
+  and a place in You to bring one back. Pays off only for people who use
+  the site daily as a hub, once trust is high; below the watches.
 
 ### Dated checks
 

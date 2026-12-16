@@ -49,9 +49,21 @@ const NOT_SETTINGS = new Set([
   'madeHere', // where a field came from, for the admin's field screen: nothing a visitor sees
 ])
 
+/** Settings nothing reads for now, each with why and where it's tracked.
+ *  Not a way round the check: it says what an admin's edit stopped doing
+ *  until the owner decides whether the setting goes. */
+const UNREAD_UNTIL_DECIDED: Record<string, string> = {
+  // Board D4 (Dec 16): the computer home is its search and Right now, so the
+  // Email Signup and Map cards are gone. Whether their admin settings go
+  // too is open in docs/where-things-stand.md.
+  desktopSubscribeEyebrow: 'the computer home’s Email Signup card, gone with board D4',
+  desktopSubscribeHeading: 'the computer home’s Email Signup card, gone with board D4',
+  desktopMapImage: 'the computer home’s Map card, gone with board D4',
+}
+
 function unread(keys: string[]): string[] {
   return keys.filter((k) => {
-    if (NOT_SETTINGS.has(k)) return false
+    if (NOT_SETTINGS.has(k) || k in UNREAD_UNTIL_DECIDED) return false
     const read = new RegExp(`\\.${k}\\b|['"]${k}['"]`)
     return !readers.some(({ code }) => read.test(code))
   })

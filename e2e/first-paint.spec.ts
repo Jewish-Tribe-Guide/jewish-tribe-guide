@@ -29,14 +29,16 @@ const header = (page: Page) => page.locator('header').first()
 
 test('the home page paints its own layout first', async ({ page, isMobile }) => {
   await beforeTheCode(page, '/philly')
-  const cards = page.locator('[data-spot^="cards"]')
-  await expect(cards.first()).toBeAttached()
+  // Both layouts are in the page; the CSS alone picks one (board D4, Dec 16:
+  // the computer's home is its search and Right now, beside the side column).
+  const computer = page.getByTestId('desktop-hero')
+  await expect(computer).toBeAttached()
   if (isMobile) {
     await expect(page.getByTestId('category-tiles')).toBeVisible()
-    // The computer's cards (the map, Suggest, Stay in the Loop) aren't drawn.
-    for (const card of await cards.all()) await expect(card).toBeHidden()
+    await expect(computer).toBeHidden()
   } else {
-    await expect(cards.first()).toBeVisible()
+    await expect(computer).toBeVisible()
+    await expect(page.locator('[data-side-column]')).toBeVisible()
     await expect(page.getByTestId('category-tiles')).toBeHidden()
   }
 })

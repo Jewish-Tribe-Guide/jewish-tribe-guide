@@ -8,7 +8,6 @@ import { storageThumbnailUrl } from '@/lib/imageHosts'
 import Link from 'next/link'
 import LocationControl, { type LocationControls } from '@/components/home/LocationControl'
 import CommunitySwitcher from '@/components/CommunitySwitcher'
-import HeaderNav from '@/components/HeaderNav'
 import { MessageIcon, StarOfDavid } from '@/components/icons'
 import { requestTellUs } from '@/lib/addHere'
 import { useSiteSettings } from '@/lib/useSiteSettings'
@@ -133,6 +132,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // The header's left end: a drill-down's "‹ {title}", or the logo and
   // the site's name (a tab's name in its place on a phone).
   const renderLeft = (mobile: boolean, sh: ScreenHeaderState) => {
+    // On a computer the logo and name are the side column's (board D4,
+    // Dec 16); the admin's category preview, which has no column, keeps them.
+    if (!mobile && !hideNav) return null
     const showScreenHeader = mobile && !!sh?.onBack
     const tabTitle = mobile && sh && !sh.onBack ? sh.title : null
     const screenHeader = sh
@@ -339,10 +341,6 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
           renderLeft(isMobile, screenHeader)
         )}
 
-        {/* Categories/Map/More — see HeaderNav's own doc for why this
-            replaces the old full-width tab row rather than sitting beside
-            it, and `hideNav`'s own doc for the one caller that opts out. */}
-        {!hideNav && <HeaderNav />}
 
         {/* Tell us on the outside, location inside it (the user, Dec 11:
             "let's swap tell us and location"), as WhatsApp keeps its
@@ -396,12 +394,12 @@ export const HEADER_CIRCLE = 'flex h-11 w-11 shrink-0 items-center justify-cente
 
 const noSubscription = () => () => {}
 
-function HeaderAddButton() {
+export function HeaderAddButton({ testId = 'header-add' }: { testId?: string } = {}) {
   return (
     <button
       type="button"
       onClick={requestTellUs}
-      data-testid="header-add"
+      data-testid={testId}
       // The icon alone under 1100px: beside the nav and Set location, the
       // words pushed a 660px window sideways and wrapped the site's name at
       // 1024. The name stays "Tell us" either way.
@@ -422,7 +420,7 @@ function HeaderAddButton() {
  *  Storage's own small copy instead (88px, sharp at 2x), falling back to the
  *  original if that fails, as CategoryIcon does; it was the whole 1024px
  *  file on every page until Nov 20. A logo hosted elsewhere is drawn as it is. */
-function LogoImage({ src }: { src: string }) {
+export function LogoImage({ src }: { src: string }) {
   const thumb = storageThumbnailUrl(src, 44)
   const [failedThumb, setFailedThumb] = useState<string | null>(null)
   const useThumb = thumb !== null && failedThumb !== thumb

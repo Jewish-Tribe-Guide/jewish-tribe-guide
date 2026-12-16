@@ -148,20 +148,9 @@ test('Back to home, then a search to another page: that page has the search', { 
 
   await page.goBack()
   await page.waitForURL((url) => url.pathname === `/${community}`)
-  // Straight from Back: a "Try asking" tapped (nothing typed first; the
-  // computer only, a phone has none since Dec 14), or the item typed and
-  // Enter at once.
+  // Straight from Back: the item typed and Enter at once. (A computer's
+  // "Try asking" row was the other way in; it went Dec 16, board D4.)
   const box = await homeSearchBox(page)
-  const prompt = page.getByTestId('search-prompts').filter({ visible: true }).getByRole('button').first()
-  if (await prompt.count()) {
-    await prompt.click()
-    await page.waitForURL((url) => url.pathname !== `/${community}`)
-    const q = new URL(page.url()).searchParams.get('q')
-    if (q) await expect(page.getByRole('searchbox').filter({ visible: true }).first()).toHaveValue(q)
-    await page.waitForTimeout(800)
-    expect(new URL(page.url()).searchParams.get('q')).toBe(q)
-    return
-  }
   await box.fill(item)
   await box.press('Enter')
   await page.waitForURL((url) => url.pathname !== `/${community}`)

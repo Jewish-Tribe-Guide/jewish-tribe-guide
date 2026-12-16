@@ -40,7 +40,7 @@ describe('SiteChrome while the path is not known yet', () => {
     const html = renderToString(
       <CommunityProvider community={community} communities={[community]}>
         <ContentProvider content={makeContent()}>
-          <SiteChrome year={2026}>
+          <SiteChrome>
             <p>Page content</p>
           </SiteChrome>
         </ContentProvider>

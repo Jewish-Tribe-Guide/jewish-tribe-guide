@@ -44,8 +44,10 @@ export default function HomeTitle({ name, communitySlug, listings, categories }:
   return (
     <div data-testid="home-title">
       {/* The name the header hides while this shows. Not the page's h1:
-          that stays the headline, for search engines (HeroHeading). */}
-      <p ref={title} data-home-title="" data-home-title-shown={shown ? '' : undefined} className="text-[2rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
+          that stays the headline, for search engines (HeroHeading). Not on
+          a computer, where the side column names the guide (board D4: the
+          name once). */}
+      <p ref={title} data-home-title="" data-home-title-shown={shown ? '' : undefined} className="desktop:hidden text-[2rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
         {name}
       </p>
       {/* Two parts that break only between each other, never inside one
@@ -53,7 +55,7 @@ export default function HomeTitle({ name, communitySlug, listings, categories }:
           left of where it starts, and the row is moved 14px left inside a
           box that clips: the first part's dot is always cut off, and the
           second's only when it has wrapped to the start of a line. */}
-      <div className="mt-2 overflow-hidden text-[0.9375rem] leading-5">
+      <div className="mt-2 overflow-hidden text-[0.9375rem] leading-5 desktop:mt-0 desktop:text-sm">
         <div className="-ml-[14px] flex flex-wrap">
           <span className="whitespace-nowrap font-bold text-ink">
             <Dot />

@@ -12,7 +12,7 @@ test('hovering a box lights its part of the preview, and Phone shows the phoneâ€
   const lit = frame.locator('[data-spot-lit]')
   // A hover before the preview has drawn lights nothing, and the mouse
   // doesn't move again to retry (failed once that way, Dec 11).
-  await expect(frame.locator('[data-spot~="cards"]').first()).toBeAttached()
+  await expect(frame.locator('[data-spot~="card-rightNow"]').first()).toBeAttached()
 
   await page.getByRole('region', { name: 'Top of the page' }).hover()
   await expect(lit).toHaveAttribute('data-spot', 'top')
@@ -42,7 +42,8 @@ test('the computer preview shows the whole page, and opens full size on a click'
 
   // The frame is as tall as the page in it, so nothing is cut off: its own
   // window has nothing left to scroll. One screen of 1,100 is 292px here.
-  await expect.poll(async () => (await shown.boundingBox())?.height ?? 0).toBeGreaterThan(300)
+  // The computer home is one screen since board D (Dec 16), so at least that.
+  await expect.poll(async () => (await shown.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(290)
   const inside = page.locator('iframe[title="Preview"]')
   await expect
     .poll(() => inside.evaluate((f: HTMLIFrameElement) => f.contentDocument!.documentElement.scrollHeight - f.contentWindow!.innerHeight))

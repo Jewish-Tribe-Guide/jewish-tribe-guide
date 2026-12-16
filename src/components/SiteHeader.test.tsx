@@ -54,31 +54,35 @@ function location(overrides: Partial<LocationControls> = {}): LocationControls {
   }
 }
 
+// The phone's header. On a computer the name, and the switcher, are the
+// side column's (board D4, Dec 16; SideColumn.test.tsx).
 describe('SiteHeader — a single community', () => {
-  it('renders the site name as one "go home" button, with no switcher', async () => {
-    const user = userEvent.setup()
-    const onGoHome = vi.fn()
+  it('renders the site name, with no switcher', () => {
     renderWithProviders(
+      <ForcedViewport isMobile>
       <HeaderCollapseProvider>
-        <SiteHeader onGoHome={onGoHome} location={location()} />
-      </HeaderCollapseProvider>,
+        <SiteHeader onGoHome={vi.fn()} location={location()} />
+      </HeaderCollapseProvider>
+      </ForcedViewport>,
       { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Test Directory' } } },
     )
 
     expect(screen.getByText('Test Directory')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /switch community/i })).not.toBeInTheDocument()
 
-    await user.click(screen.getByText('Test Directory'))
-    expect(onGoHome).toHaveBeenCalledTimes(1)
+    // On the phone's home there is nowhere for it to go: plain text.
+    expect(screen.getByText('Test Directory').closest('a')).toBeNull()
   })
 
   // The phone home's large name hides this one while it shows (HomeTitle,
   // Dec 13); globals.css keys that off the class.
   it('marks the site name as the one the home\'s large name tucks away', () => {
     renderWithProviders(
+      <ForcedViewport isMobile>
       <HeaderCollapseProvider>
         <SiteHeader onGoHome={vi.fn()} location={location()} />
-      </HeaderCollapseProvider>,
+      </HeaderCollapseProvider>
+      </ForcedViewport>,
       { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Test Directory' } } },
     )
     expect(screen.getByText('Test Directory')).toHaveClass('site-name-tucks')
@@ -92,9 +96,11 @@ describe('SiteHeader — several communities', () => {
   it('turns the title into a community switcher', async () => {
     const user = userEvent.setup()
     renderWithProviders(
+      <ForcedViewport isMobile>
       <HeaderCollapseProvider>
         <SiteHeader onGoHome={vi.fn()} location={location()} />
-      </HeaderCollapseProvider>,
+      </HeaderCollapseProvider>
+      </ForcedViewport>,
       { community: philly, communities: [philly, baltimore] },
     )
 
@@ -108,37 +114,26 @@ describe('SiteHeader — several communities', () => {
   // name or not (Dec 13).
   it('never tucks the switcher away', () => {
     renderWithProviders(
+      <ForcedViewport isMobile>
       <HeaderCollapseProvider>
         <SiteHeader onGoHome={vi.fn()} location={location()} />
-      </HeaderCollapseProvider>,
+      </HeaderCollapseProvider>
+      </ForcedViewport>,
       { community: philly, communities: [philly, baltimore] },
     )
     const switcher = screen.getByRole('button', { name: /switch community/i })
     expect(switcher.querySelector('.site-name-tucks')).toBeNull()
   })
 
-  it('switching community calls router.push with the new community’s path', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(
-      <HeaderCollapseProvider>
-        <SiteHeader onGoHome={vi.fn()} location={location()} />
-      </HeaderCollapseProvider>,
-      { community: philly, communities: [philly, baltimore] },
-    )
-
-    await user.click(screen.getByRole('button', { name: /switch community/i }))
-    await user.click(screen.getByRole('button', { name: /Baltimore/ }))
-
-    expect(mockRouter.push).toHaveBeenCalledWith('/baltimore')
-  })
-
   it('clicking the logo still calls onGoHome, separately from the switcher', async () => {
     const user = userEvent.setup()
     const onGoHome = vi.fn()
     renderWithProviders(
+      <ForcedViewport isMobile>
       <HeaderCollapseProvider>
         <SiteHeader onGoHome={onGoHome} location={location()} />
-      </HeaderCollapseProvider>,
+      </HeaderCollapseProvider>
+      </ForcedViewport>,
       { community: philly, communities: [philly, baltimore] },
     )
 
@@ -151,13 +146,15 @@ describe('SiteHeader — several communities', () => {
 
   it('suppresses the switcher in the admin preview (previewSettings set), even with several communities', () => {
     renderWithProviders(
+      <ForcedViewport isMobile>
       <HeaderCollapseProvider>
         <SiteHeader
           onGoHome={vi.fn()}
           location={location()}
           previewSettings={{ ...SITE_SETTINGS_DEFAULTS, name: 'Preview Name' }}
         />
-      </HeaderCollapseProvider>,
+      </HeaderCollapseProvider>
+      </ForcedViewport>,
       { community: philly, communities: [philly, baltimore] },
     )
 
@@ -413,9 +410,10 @@ describe('SiteHeader — a tab’s own page', () => {
     expect(document.querySelector('path[d="M15 19l-7-7 7-7"]')).toBeNull()
   })
 
-  it('a computer keeps the site’s name', () => {
+  // The side column holds the name there (board D4, Dec 16).
+  it('a computer leaves the name to the side column', () => {
     render({ mobile: false })
-    expect(screen.getByText('Test Directory')).toBeInTheDocument()
+    expect(screen.queryByText('Test Directory')).not.toBeInTheDocument()
     expect(screen.queryByTestId('header-tab-title')).not.toBeInTheDocument()
   })
 

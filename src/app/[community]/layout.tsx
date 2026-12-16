@@ -9,7 +9,6 @@ import { loadCommunityContent } from '@/lib/loadCommunityContent'
 import { contentVersion } from '@/lib/contentVersion'
 import SiteChrome from '@/components/SiteChrome'
 import RefreshContentOnReturn from '@/components/RefreshContentOnReturn'
-import { currentYear } from '@/lib/currentYear'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Everything public lives under a community segment.
@@ -127,7 +126,7 @@ export default async function CommunityLayout(props: LayoutProps<'/[community]'>
           data-public-site
           style={{ '--color-primary': community.themeColor, '--brand': community.themeColor } as React.CSSProperties}
         >
-          <SiteChrome year={await currentYear()}>{props.children}</SiteChrome>
+          <SiteChrome>{props.children}</SiteChrome>
         </div>
       </ContentProvider>
     </CommunityProvider>

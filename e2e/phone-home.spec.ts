@@ -34,11 +34,6 @@ async function openHome(page: Page, day: keyof typeof DAYS) {
   await onDay(page, day)
   await page.goto(`/${community}`)
   await ready(page)
-  // A phone's first render is the computer's layout, with the computer's
-  // copy of Right now, until the screen is measured (useIsMobile, Oct 16),
-  // which is a render after React has the page.
-  const phone = await page.evaluate(() => matchMedia('(max-width: 639px), (max-height: 639px)').matches)
-  if (phone) await expect(page.locator('[data-testid="right-now"][data-wide]')).toHaveCount(0)
   return community
 }
 
@@ -177,7 +172,8 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
         // Each row's lead is its icon or, since board right-now-photos-dec14
         // C (Dec 14), an open place's picture; nothing else is drawn.
         leads: rows.map((a) => a.querySelectorAll('[data-testid=right-now-icon], [data-testid=right-now-face]').length),
-        svgs: rows.map((a) => a.querySelectorAll('svg').length - a.querySelectorAll('[data-testid=right-now-icon] svg').length),
+        // Drawn ones only: the computer's chevron is in the page, hidden on a phone.
+        svgs: rows.map((a) => [...a.querySelectorAll('svg')].filter((s) => s.getClientRects().length && !s.closest('[data-testid=right-now-icon]')).length),
         // The line a category page draws under each row (DirectoryList):
         // 1px, from where the words start (the user, Dec 13: "the landing
         // pages have lines… Home page feeling so bare"), between the rows
@@ -241,7 +237,6 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
     await openHome(page, 'tuesday')
     const now = page.getByTestId('right-now')
     await expect(now).toBeVisible()
-    await expect(page.getByTestId('search-prompts').filter({ visible: true }).getByRole('button')).toHaveCount(0)
     const box = await page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true }).first().locator('xpath=..').boundingBox()
     const top = await now.boundingBox()
     const gap = (top?.y ?? 0) - ((box?.y ?? 0) + (box?.height ?? 0))
@@ -271,14 +266,10 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
 
   // The user, Dec 14: "drop on phone". Tapping the box opens the search
   // screen; Try asking used to flash under the box on the way there.
-  test('tapping the box goes straight to the search screen, no Try asking', async ({ page }) => {
+  test('tapping the box goes straight to the search screen', async ({ page }) => {
     await openHome(page, 'tuesday')
-    // The computer's row is in the page too, hidden on a phone.
-    const prompts = page.getByTestId('search-prompts').filter({ visible: true })
-    await expect(prompts).toHaveCount(0)
     await page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true }).first().click()
     await expect(page.getByTestId('search-screen')).toBeVisible()
-    await expect(prompts).toHaveCount(0)
   })
 
   test('Friday afternoon: the candles card with the eruvim on it, and nothing “open now”', async ({ page, request }) => {
@@ -393,12 +384,13 @@ test.describe('on a phone', { tag: '@mobile' }, () => {
   })
 })
 
-// The computer has a Right now of its own since board U1 (Nov 14), wide,
-// under Explore; the phone's stays hidden.
-test('on a computer, none of the phone’s: the photo band home, Right now its own wide one', { tag: '@desktop' }, async ({ page }) => {
+// The computer's home is its search and Right now (board D4, Dec 16): the
+// phone's big name and tiles stay hidden, and one Right now shows, the
+// computer's own, under the search.
+test('on a computer, none of the phone’s: the name and tiles hidden, one Right now', { tag: '@desktop' }, async ({ page }) => {
   await openHome(page, 'tuesday')
-  await expect(page.getByTestId('home-title')).toBeHidden()
+  await expect(page.locator('[data-home-title]')).toBeHidden()
   await expect(page.getByTestId('category-tiles')).toBeHidden()
-  await expect(page.locator('[data-testid="right-now"]:not([data-wide])')).toBeHidden()
-  await expect(page.locator('[data-testid="right-now"][data-wide]')).toBeVisible()
+  await expect(page.locator('[data-spot~="right-now"] [data-testid="right-now"]')).toBeVisible()
+  await expect(page.getByTestId('right-now').filter({ visible: true })).toHaveCount(1)
 })

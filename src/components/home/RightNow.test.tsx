@@ -10,7 +10,6 @@ import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { ZmanimData } from '@/types'
 import { clearEruvStatuses } from '@/lib/useEruvStatuses'
 import RightNow, { placeholderDayScript } from './RightNow'
-import { HOME_CARD_OUTLINE, LIFT_ON_HOVER } from './AnswerCard'
 
 // The admin preview's day (previewDay.ts), set per test; null like any
 // visitor's page.
@@ -163,8 +162,9 @@ describe('Right now', () => {
     for (const row of [foodRow!, groceryRow!]) {
       expect(row.querySelector('img')).toBeNull()
       expect(row).not.toHaveClass('bg-white')
-      // The line icon alone: no chevron, no emoji.
-      expect(row.querySelectorAll('svg')).toHaveLength(1)
+      // The line icon, and the computer's chevron hidden: no emoji.
+      expect(row.querySelectorAll('svg')).toHaveLength(2)
+      expect(row.lastElementChild).toHaveClass('hidden')
       expect(row.innerHTML).not.toMatch(/border-b|background-color/)
       expect(within(row).getByTestId('right-now-answer')).toHaveClass('text-emerald-700')
     }
@@ -396,56 +396,22 @@ describe('Right now', () => {
     expect(screen.getByTestId('today-candles')).toBeInTheDocument()
   })
 
-  // Board U1 (Nov 14): on the computer, the same answers side by side.
-  // The user, Nov 15: no Right now label on the computer home. Still the
-  // section's name for a screen reader, so only hidden from sight.
-  it('wide: no label to see, still named for a screen reader', () => {
-    renderWithProviders(
-      <RightNow wide listings={listings} categories={categories} communitySlug="test-community" timezone={NY} schedule={scheduleAt('2026-10-13T12:30:00-04:00')} zmanim={week} from={{ lat: 39.9526, lng: -75.1652 }} items={['Challah']} onOpenListing={vi.fn()} />,
-    )
-    const heading = screen.getByRole('heading', { name: /Right now/ })
-    expect(heading).toHaveClass('sr-only')
-    expect(screen.getByRole('region', { name: /Right now/ })).toBe(screen.getByTestId('right-now'))
-  })
-
-  it('on the phone the label shows', () => {
-    renderWithProviders(
-      <RightNow listings={listings} categories={categories} communitySlug="test-community" timezone={NY} schedule={scheduleAt('2026-10-13T12:30:00-04:00')} zmanim={week} from={{ lat: 39.9526, lng: -75.1652 }} items={['Challah']} onOpenListing={vi.fn()} />,
-    )
-    expect(screen.getByRole('heading', { name: /Right now/ })).not.toHaveClass('sr-only')
-  })
-
-  it('wide (the computer home): the two rows side by side, taller; Friday’s two cards side by side', () => {
+  // Board D4 (Dec 16): the computer shows the phone's lines, labelled,
+  // each with a chevron (shown on the computer only). The white side-by-
+  // side cards (board W8) are gone.
+  it('the label shows, and each line carries a chevron for the computer', () => {
     at('2026-10-13T12:30:00-04:00')
     renderWithProviders(
-      <RightNow wide listings={listings} categories={categories} communitySlug="test-community" timezone={NY} schedule={scheduleAt('2026-10-13T12:30:00-04:00')} zmanim={week} from={{ lat: 39.9526, lng: -75.1652 }} items={['Challah']} onOpenListing={vi.fn()} />,
+      <RightNow listings={listings} categories={categories} communitySlug="test-community" timezone={NY} schedule={scheduleAt('2026-10-13T12:30:00-04:00')} zmanim={week} from={{ lat: 39.9526, lng: -75.1652 }} items={['Challah']} onOpenListing={vi.fn()} />,
       { content: { categories } },
     )
+    expect(screen.getByRole('heading', { name: /Right now/ })).not.toHaveClass('sr-only')
     const list = within(screen.getByTestId('right-now')).getByRole('list')
-    expect(list).toHaveClass('grid', 'grid-cols-2')
-    // Board W8 (Nov 15): drawn like the sign-off cards at the bottom, no
-    // photo (the tiles just above already show them): a white card with the
-    // home cards' outline and hover, the category a small grey label, the
-    // answer, one line, and a blue button.
-    const [foodRow, groceryRow] = within(list).getAllByRole('link')
-    for (const row of [foodRow!, groceryRow!]) {
-      expect(row).toHaveClass('bg-white', ...HOME_CARD_OUTLINE.split(' '))
-      expect(row.className).toContain(LIFT_ON_HOVER)
-      expect(row.querySelector('img')).toBeNull()
-      expect(row.querySelector('[data-testid="category-tile-glyph"]')).toBeNull()
-      expect(within(row).getByTestId('right-now-button')).toHaveTextContent('See what’s open')
-      expect(within(row).getByTestId('right-now-button')).toHaveClass('bg-primary')
+    expect(list).not.toHaveClass('grid')
+    for (const row of within(list).getAllByRole('link')) {
+      expect(row.lastElementChild!.tagName).toBe('svg')
+      expect(row.lastElementChild).toHaveClass('hidden', 'desktop:block')
     }
-    expect(foodRow).toHaveTextContent(/^Food\d+ open now/)
-    cleanup()
-    at('2026-10-16T13:30:00-04:00')
-    renderWithProviders(
-      <RightNow wide listings={listings} categories={categories} communitySlug="test-community" timezone={NY} schedule={scheduleAt('2026-10-16T13:30:00-04:00')} zmanim={{ ...week, dayOfWeek: 5, isFriday: true } as ZmanimData} from={{ lat: 39.9526, lng: -75.1652 }} items={['Challah']} onOpenListing={vi.fn()} />,
-      { content: { categories } },
-    )
-    const pair = screen.getByTestId('today-candles').parentElement!
-    expect(pair).toHaveClass('grid', 'grid-cols-2')
-    expect(pair).toContainElement(screen.getByTestId('shabbos-shopping'))
   })
 
   // The tiles under it shouldn't jump down when the clock arrives.

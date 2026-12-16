@@ -146,9 +146,9 @@ test('a listing in Places: a box, then a minyan in it', async ({ page }) => {
   await page.getByRole('button', { name: `Open ${name}`, exact: true }).click()
   const back = () => visible(page, page.getByRole('button', { name: '‹ Back' })).first().click()
   await walk(page, [
-    { shows: page.getByRole('button', { name: /^Usual weekday times.*7 AM/ }) },
-    { shows: page.getByRole('button', { name: 'Add a minyan' }), open: () => page.getByRole('button', { name: /^Usual weekday times.*7 AM/ }).click(), close: back },
-    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7 AM/ }).click(), close: back },
+    { shows: page.getByRole('button', { name: /^Usual weekday times.*7:00 AM/ }) },
+    { shows: page.getByRole('button', { name: 'Add a minyan' }), open: () => page.getByRole('button', { name: /^Usual weekday times.*7:00 AM/ }).click(), close: back },
+    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7:00 AM/ }).click(), close: back },
   ])
   // Still on the place: its own Back is what leaves it.
   await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/places\\?place=[^&]+$`))
@@ -170,9 +170,9 @@ test('a new place in To do: a box, then a minyan in it', async ({ page }) => {
   await page.getByRole('button', { name: `Open ${newName}`, exact: true }).click()
   const done = () => page.getByRole('button', { name: 'Done', exact: true }).click()
   await walk(page, [
-    { shows: page.getByRole('button', { name: /^Usual weekday times.*7 AM/ }) },
-    { shows: page.getByRole('button', { name: 'Add a minyan' }), open: () => page.getByRole('button', { name: /^Usual weekday times.*7 AM/ }).click(), close: done },
-    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7 AM/ }).click(), close: done },
+    { shows: page.getByRole('button', { name: /^Usual weekday times.*7:00 AM/ }) },
+    { shows: page.getByRole('button', { name: 'Add a minyan' }), open: () => page.getByRole('button', { name: /^Usual weekday times.*7:00 AM/ }).click(), close: done },
+    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7:00 AM/ }).click(), close: done },
   ])
   await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin\\?open=[^&]+$`))
 })
@@ -182,7 +182,7 @@ test('a change in To do: a minyan in the box it changes', async ({ page }) => {
   await page.getByRole('button', { name: `Open ${name}`, exact: true }).click()
   await walk(page, [
     { shows: page.getByRole('button', { name: 'Change to 7:15 AM' }) },
-    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7 AM 7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
+    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7:00 AM 7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
   ])
   await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin\\?open=[^&]+$`))
 })
@@ -202,11 +202,11 @@ test('a change found on a place in Places: To do’s screen, a minyan in it', as
   await expect(page.getByText('1 of 1')).toHaveCount(0)
   await walk(page, [
     { shows: page.getByRole('button', { name: 'Change to 7:15 AM' }) },
-    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7 AM 7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
+    { shows: page.getByRole('button', { name: 'Remove this minyan' }), open: () => page.getByRole('button', { name: /^7:00 AM 7:15 AM/ }).click(), close: () => page.getByRole('button', { name: 'Done', exact: true }).click() },
   ])
   // Closed: back on the place, the change still waiting (nothing answered).
   await visible(page, page.getByRole('button', { name: 'Close' })).first().click()
-  await expect(page.getByRole('button', { name: /^Usual weekday times.*7 AM/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Usual weekday times.*7:00 AM/ })).toBeVisible()
   await expect(page).toHaveURL(new RegExp(`\\?place=${placeId}$`))
   const { data } = await db().from('submission').select('status').eq('id', submissions[1]).single()
   expect(data?.status).toBe('pending')

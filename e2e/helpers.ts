@@ -61,29 +61,6 @@ async function apiGet(request: APIRequestContext, url: string): Promise<Record<s
   return (await res.json()) as Record<string, unknown>
 }
 
-/** Opens later pages in this tab with the settings given, the way the
- *  admin's Preview does: a draft in sessionStorage, read only when the URL
- *  has ?preview=1. Never a save, so it writes nothing. Load the page with
- *  `?preview=1` after calling this. `withSections` changes the home's
- *  sections the same way. */
-export async function previewSettings(
-  page: Page,
-  community: string,
-  overrides: Record<string, unknown>,
-  withSections: (sections: Record<string, unknown>[]) => Record<string, unknown>[] = (s) => s,
-): Promise<void> {
-  const { settings } = (await apiGet(page.request, `/api/site-settings?community=${community}`)) as { settings: Record<string, unknown> }
-  const { sections: saved } = (await apiGet(page.request, `/api/home-sections?community=${community}`)) as { sections: Record<string, unknown>[] }
-  const sections = withSections(saved)
-  await page.addInitScript((value) => {
-    try {
-      sessionStorage.setItem('jpc:adminPreviewDraft', value)
-    } catch {
-      // about:blank has no storage; the page itself does.
-    }
-  }, JSON.stringify({ settings: { ...settings, ...overrides }, sections }))
-}
-
 /** The community slug the site redirects "/" to. */
 export async function defaultCommunity(page: Page): Promise<string> {
   const response = await page.goto('/')
@@ -348,13 +325,14 @@ export function categoryAddButton(page: Page): Locator {
   return addButton(page)
 }
 
-/** Tell us: the header's button, on a phone and a computer. Named by
- *  test id as well as by name: the home's Tell us card (board D5 A, Dec 6)
- *  has a button of the same name, which isn't the site's own. */
+/** Tell us: the header's button, on a phone and a computer; on the
+ *  computer's home, which has no header, the one beside its search (board
+ *  D4, Dec 16). Named by test id as well as by name, so a button of the
+ *  same name that isn't the site's own never matches. */
 export function addButton(page: Page) {
   return page
     .getByRole('button', { name: 'Tell us', exact: true })
-    .and(page.getByTestId('header-add'))
+    .and(page.getByTestId('header-add').or(page.getByTestId('home-tell-us')))
     .filter({ visible: true })
 }
 

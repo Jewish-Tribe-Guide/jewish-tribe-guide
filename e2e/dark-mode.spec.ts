@@ -78,7 +78,12 @@ test.describe('dark mode', () => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}`)
     await ready(page)
-    for (const circle of [page.getByTestId('tile-icon').first(), page.getByTestId('right-now-icon').first()]) {
+    // Right now's rows lead with a place's own picture where they have one
+    // (Dec 14), as every row on the seed does: its circle is checked where
+    // a row has one.
+    const nowIcon = page.getByTestId('right-now-icon').first()
+    await expect(page.getByTestId('right-now-row').first()).toBeVisible()
+    for (const circle of [page.getByTestId('tile-icon').first(), ...((await nowIcon.count()) ? [nowIcon] : [])]) {
       await expect(circle).toBeVisible()
       const got = await circle.evaluate((el) => {
         const css = getComputedStyle(el)
@@ -106,25 +111,6 @@ test.describe('dark mode', () => {
     await expect(page.getByRole('heading', { name: item.name }).first()).toBeVisible()
     await expectDark(page)
     await contrast(page)
-  })
-
-  // axe doesn't judge words over a picture or a gradient (it calls them
-  // "incomplete", not a failure), so the map band's words over its fade
-  // passed above while they were light on near-white (Dec 12). Read the
-  // fade's first colour, which sits under the words, and measure it.
-  test('the computer home map band reads in dark mode', { tag: '@desktop' }, async ({ page }) => {
-    const community = await defaultCommunity(page)
-    await page.goto(`/${community}`)
-    await ready(page)
-    const card = page.getByTestId('home-map-card')
-    await card.scrollIntoViewIfNeeded()
-    const fade = card.locator('[data-map-fade]')
-    needs(await fade.count() ? fade : null, 'the community has a map card photo')
-    const ground = await fade.evaluate((el) => getComputedStyle(el).backgroundImage.match(/rgba?\([^)]*\)/)![0])
-    for (const words of [card.locator('h2'), card.locator('h2 + p')]) {
-      const ink = await words.evaluate((el) => getComputedStyle(el).color)
-      expect(ratio(ink, ground), `${ink} on ${ground}`).toBeGreaterThan(4.5)
-    }
   })
 
   // A chosen filter was a white pill, the brightest thing on the dark
@@ -197,17 +183,18 @@ test.describe('dark mode', () => {
   })
 
   // Dec 12: the user liked dark mode's footer being a shade off the page,
-  // and wanted the same in light.
+  // and wanted the same in light. The side column took its place and its
+  // shade (board D4, Dec 16).
   for (const scheme of ['light', 'dark'] as const) {
-    test(`the computer's footer is a shade off the page (${scheme})`, { tag: '@desktop' }, async ({ page }) => {
+    test(`the computer's side column is a shade off the page (${scheme})`, { tag: '@desktop' }, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme })
       await page.goto(`/${await defaultCommunity(page)}`)
       await ready(page)
       const [footer, body] = await page.evaluate(() => [
-        getComputedStyle(document.querySelector('footer')!).backgroundColor,
+        getComputedStyle(document.querySelector('[data-side-column]')!).backgroundColor,
         getComputedStyle(document.body).backgroundColor,
       ])
-      expect(footer, `footer ${footer} on page ${body}`).not.toBe(body)
+      expect(footer, `side column ${footer} on page ${body}`).not.toBe(body)
       // A shade, not a band: barely apart from the page.
       expect(ratio(footer, body)).toBeLessThan(1.25)
     })

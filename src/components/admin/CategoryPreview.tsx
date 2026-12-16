@@ -13,7 +13,6 @@ import GenericDirectory from '@/components/resources/GenericDirectory'
 import ZmanimCard from '@/components/ZmanimCard'
 import ResourceMapView from '@/components/map/ResourceMapView'
 import SiteHeader from '@/components/SiteHeader'
-import SiteFooter from '@/components/SiteFooter'
 import { HeaderCollapseProvider } from '@/lib/headerVisibility'
 import { PinnedProvider } from '@/lib/pinnedContext'
 import { DroppedPinsProvider } from '@/lib/droppedPinsContext'
@@ -274,7 +273,6 @@ export default function CategoryPreview({
                   hideNav
                 />
                 <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8">{content}</main>
-                <SiteFooter year={new Date().getFullYear()} />
               </HeaderCollapseProvider>
             </DroppedPinsProvider>
           </PinnedProvider>

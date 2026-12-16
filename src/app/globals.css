@@ -38,16 +38,19 @@
  * band 7.5px over each edge). Browsers without container units (Safari
  * before 16) keep `100vw`. In @supports, as two plain declarations get
  * merged into the last by the CSS build. */
+/* On a computer the side column (SideColumn, board D4) takes the left
+ * 16rem, so a band is as wide as the rest: `--side-column` is its width
+ * there, 0 elsewhere. */
 @utility bleed-x {
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50vw + var(--side-column, 0px) / 2);
   @supports (width: 1cqw) {
-    margin-inline: calc(50% - 50cqw);
+    margin-inline: calc(50% - 50cqw + var(--side-column, 0px) / 2);
   }
 }
 @utility w-page {
-  width: 100vw;
+  width: calc(100vw - var(--side-column, 0px));
   @supports (width: 1cqw) {
-    width: 100cqw;
+    width: calc(100cqw - var(--side-column, 0px));
   }
 }
 
@@ -133,6 +136,18 @@ html {
    * scrollbar (bleed-x, w-page). <html>, not <body>: body has the notch's
    * safe-area padding, and a band reaches under it. */
   container-type: inline-size;
+}
+
+/* A computer's side column (board D4, Dec 16): its width, for the bands
+ * above. The computer home has no header: its search row carries Set
+ * location and Tell us (Landing's `data-home-desktop`). */
+@media (min-width: 640px) and (min-height: 640px) {
+  html:has([data-side-column]) {
+    --side-column: 16rem;
+  }
+  html:has([data-home-desktop]) [data-site-header] {
+    display: none;
+  }
 }
 
 @theme {

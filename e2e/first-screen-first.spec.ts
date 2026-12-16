@@ -28,7 +28,7 @@ test('a long category opened from the home draws a screen of rows, then the rest
   await ready(page)
   const counts = await watchRows(page)
 
-  const link = page.locator(`a[href="/${COMMUNITY}/${category.id}"]`).first()
+  const link = page.locator(`a[href="/${COMMUNITY}/${category.id}"]`).locator('visible=true').first()
   await link.scrollIntoViewIfNeeded()
   await link.click()
   await expect(page.getByTestId('directory-row')).toHaveCount(count)
@@ -49,7 +49,7 @@ test('Back to a long category lands on the row it was scrolled to', async ({ pag
   const { category, count } = await largestCategory(request, COMMUNITY)
   await page.goto(`/${COMMUNITY}`)
   await ready(page)
-  await page.locator(`a[href="/${COMMUNITY}/${category.id}"]`).first().click()
+  await page.locator(`a[href="/${COMMUNITY}/${category.id}"]`).locator('visible=true').first().click()
   const rows = page.getByTestId('directory-row')
   await expect(rows).toHaveCount(count)
 

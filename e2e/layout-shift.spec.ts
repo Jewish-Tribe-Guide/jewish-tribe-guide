@@ -112,12 +112,12 @@ test.describe('the home page on each kind of day', () => {
       })
       await page.clock.setFixedTime(new Date(DAYS[day].at))
       await page.goto('/philly')
-      // The phone's (the computer's is drawn too until the size is known).
-      await expect(page.locator('[data-testid="right-now-placeholder"]:not([data-wide])')).toBeVisible()
+      // The phone's: the computer's is in the page too, hidden.
+      await expect(page.locator('[data-testid="right-now-placeholder"]').locator('visible=true')).toBeVisible()
       const tiles = page.getByTestId('home-browse-list')
       const before = (await tiles.boundingBox())!.y
       release()
-      await expect(page.locator('[data-testid="right-now"]:not([data-wide])')).toBeVisible()
+      await expect(page.locator('[data-testid="right-now"]').locator('visible=true')).toBeVisible()
       expect(Math.abs((await tiles.boundingBox())!.y - before), `tiles moved from ${before}`).toBeLessThanOrEqual(2)
     })
   }
