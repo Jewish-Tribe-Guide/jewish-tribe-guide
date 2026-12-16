@@ -105,6 +105,11 @@ how the field is moving and copy what it does well, but it isn't an
 industry leader: what it does counts as best practice only when the big
 apps do it too. Don't rush to keep up with it.
 
+Our angle (the user, Dec 16): reliable and boutique, with personality.
+A shul has its real schedule, not generic times; a restaurant says what
+kind of place it is. Depth and voice that a broad app finds hard to
+match, kept true by the watches.
+
 ## Decided
 
 - **A place opens as a page from a list, and as a sheet over a map**
@@ -190,6 +195,14 @@ apps do it too. Don't rush to keep up with it.
   emergency contacts are set up in advance. The user wondered whether
   the site is "everything Jewish Philadelphia"; for now it stays the
   guide in the definition above, and grows only if people ask.
+- **A change shows on the thing it changes** (the user, Dec 16; job
+  14). Like Google Maps' holiday hours ("closes 2 PM Friday" on the
+  place and its row) or a transit app's service change on the line it
+  affects: a shul's Yom Tov or this-week times show on that shul and in
+  the next-minyan board when they apply; "Closed for Pesach" shows on
+  that restaurant's row. No separate feed of notices to read through
+  (Shtetly has one on home). Home's coming-up spot holds only what
+  applies to everyone: candles, a fast, Yom Tov.
 
 ## Open questions
 
