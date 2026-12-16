@@ -247,6 +247,24 @@ match, kept true by the watches.
     trust problems, not cosmetic ones.
   Old or unknown is said plainly ("Not checked since August"), never
   hidden.
+  Changed later on Dec 16 (the user noticed Shtetly's bare "Verified"
+  gave them no trust worries): the **date stays on the fact, the source
+  moves one tap away**. Hardly anyone follows sources (Wikipedia readers
+  click a citation on well under 1% of page views), but a date is what
+  shows a fact has gone stale, which "Verified" can't. **The word says
+  who**, like Google Maps' "Confirmed by this business": "Confirmed by
+  Mekor Habracha" when the place or a person said so, "Checked Dec 15"
+  when a watch read it. Never "Verified" or "Confirmed" for a watch's
+  read: X's check mark lost its trust when its meaning was stretched.
+  Kept because the models do it, not because it was an older rule.
+- **The eruv line is the answer and its source, no time** (the user,
+  Dec 16; changes job 7's "the checked time always shows"): "Up for this
+  Shabbos", and under it "From the eruv's website"; the time is one tap
+  away. Safe because a stale "up" never shows: a dated post or email
+  counts only for its week ("Up last Shabbos" in grey Sunday to
+  Thursday, "Not posted yet this week" on Friday), and an undated page
+  is read every 15 minutes until candle lighting. Weak spot, to check
+  later: an undated page nobody updates would still read as up.
 - **Saved: your places with their live answers, your shul first** (the
   user, Dec 16; job 20). Like ESPN's or The Athletic's "my teams", Apple
   News's topics or the Transit app's lines: what you pick shows its live
