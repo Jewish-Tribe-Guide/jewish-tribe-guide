@@ -117,6 +117,4 @@ not.
 
 - A short task (filters, share, a quick fix) is a **sheet**; a long one
   (adding a place) is a full-screen sheet, like composing an email.
-- A short task (filters, share, a quick fix) is a **sheet**; a long one
-  (adding a place) is a full-screen sheet, like composing an email.
 - Search sits at the top of home (Apple Maps, Citymapper).
