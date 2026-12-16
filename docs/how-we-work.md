@@ -52,6 +52,10 @@ work is in `docs/where-things-stand.md`.
 - **Don't ask between steps.** Once a multi-step build is approved, test,
   commit and push each step and carry on, then report once at the end. Still
   stop for production writes and for design calls the drawings don't settle.
+- **Write down every idea the user throws out, the same turn** (Dec 16:
+  "I threw out a lot of things and don't want to lose track of them").
+  One line in "Your ideas to come back to" at the top of
+  `docs/where-things-stand.md`, as an idea, not a decision.
 - They/them for anyone whose pronouns you don't know.
 
 ## Git
