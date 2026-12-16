@@ -179,8 +179,8 @@ describe('partKey and partSize', () => {
 describe('partLines', () => {
   it('says what each part changes, in its own words', () => {
     const [wk, sh] = splitParts(listing, { ...listing, [K]: [{ ...shacharis, time: '7:00am' }, mincha, { ...shabbos, time: '8:30am' }] }, K)
-    expect(partLines(wk.source, listing, wk.details)).toEqual(['Changed: Shacharis · Mon–Fri, 7 AM, was 6:45 AM'])
-    expect(partLines(sh.source, listing, sh.details)).toEqual(['Changed: Shacharis · Sat, 8:30 AM, was 9 AM'])
+    expect(partLines(wk.source, listing, wk.details)).toEqual(['Changed: Shacharis · Mon–Fri, 7:00 AM, was 6:45 AM'])
+    expect(partLines(sh.source, listing, sh.details)).toEqual(['Changed: Shacharis · Sat, 8:30 AM, was 9:00 AM'])
     const [w] = splitParts(listing, { ...listing, [SK]: [week] }, K)
     expect(partLines(w.source, listing, w.details)).toEqual(['Posted: This week’s schedule, Oct 19 – Oct 25'])
   })

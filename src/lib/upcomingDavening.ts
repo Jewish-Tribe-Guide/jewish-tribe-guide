@@ -451,12 +451,12 @@ export function nextMinyansAcross(
 // "Call to Confirm" reads mid-sentence as "call to confirm".
 const lowerFirst = (s: string) => s.toLowerCase()
 
-/** Minutes since midnight → "7 AM" / "6:34 PM". A fixed-time row stores its
+/** Minutes since midnight → "7:00 AM" / "6:34 PM". A fixed-time row stores its
  *  own text ("7:00am"), a sunset-based one a formatted time ("6:34 PM"); a
  *  list of rows reads better in one style. */
 export function clockTime(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24
   const m = minutes % 60
   const hour = h % 12 || 12
-  return `${m === 0 ? hour : `${hour}:${String(m).padStart(2, '0')}`} ${h < 12 ? 'AM' : 'PM'}`
+  return `${hour}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }

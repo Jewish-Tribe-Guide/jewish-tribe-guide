@@ -50,7 +50,7 @@ describe('DaveningTimesCard', () => {
       )
 
       expect(screen.getByTestId('home-next-minyan-eyebrow')).toHaveTextContent('Next minyan')
-      expect(answer()).toHaveTextContent(/^Mincha 2 PM$/)
+      expect(answer()).toHaveTextContent(/^Mincha 2:00 PM$/)
       expect(detail()).toHaveTextContent('Kahal Kadosh Mikveh Israel')
       expect(container.querySelector('img')).toBeNull()
       expect(screen.queryByRole('heading')).not.toBeInTheDocument()

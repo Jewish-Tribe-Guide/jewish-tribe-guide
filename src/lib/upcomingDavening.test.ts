@@ -281,8 +281,8 @@ describe('shulRowByShul', () => {
   it('gives each shul its own next minyan, keyed by listing id, in one clock style', () => {
     // 7:00 AM Monday: Shacharis at 7:15 is next.
     expect(shulRowByShul([kk], opts(7 * 60))).toEqual({ kk: { text: 'Shacharis 7:15 AM', tone: 'minyan' } })
-    // 10 AM: Shacharis is over; Mincha at 2:00pm, written "2 PM".
-    expect(shulRowByShul([kk], opts(10 * 60)).kk.text).toBe('Mincha 2 PM')
+    // 10 AM: Shacharis is over; Mincha at 2:00pm, written "2:00 PM".
+    expect(shulRowByShul([kk], opts(10 * 60)).kk.text).toBe('Mincha 2:00 PM')
   })
 
   // Oct 16: one that only runs when enough sign up says so, before its
@@ -299,7 +299,7 @@ describe('shulRowByShul', () => {
   })
 
   it('says "tomorrow" once today’s are over', () => {
-    expect(shulRowByShul([kk], opts(15 * 60)).kk.text).toBe('Mincha 2 PM tomorrow')
+    expect(shulRowByShul([kk], opts(15 * 60)).kk.text).toBe('Mincha 2:00 PM tomorrow')
   })
 
   it('says what a shul with nothing today or tomorrow has instead, quietly', () => {
@@ -318,29 +318,29 @@ describe('shulRowByShul', () => {
     expect(rows).toEqual({
       none: { text: 'No davening times listed', tone: 'quiet' },
       // Oct 6: when, not just "Shabbos only".
-      shabbos: { text: 'Shabbos: Fri 6 PM, Sat 9 AM', tone: 'quiet' },
+      shabbos: { text: 'Shabbos: Fri 6:00 PM, Sat 9:00 AM', tone: 'quiet' },
       thursday: { text: 'Nothing today or tomorrow', tone: 'quiet' },
-      erev: { text: 'Shabbos: Fri 7 PM, Sat 9 AM', tone: 'quiet' },
+      erev: { text: 'Shabbos: Fri 7:00 PM, Sat 9:00 AM', tone: 'quiet' },
       friday: { text: 'Nothing today or tomorrow', tone: 'quiet' },
     })
   })
 
   it('a Shabbos-only shul with only Shabbos morning says just that; one with no times to give says “Shabbos only”', () => {
     const rows = shulRowByShul([shul('sat', [m({ time: '10:00am' })]), shul('worded', [m({ time: 'After Kiddush' })])], opts(7 * 60))
-    expect(rows.sat.text).toBe('Shabbos: Sat 10 AM')
+    expect(rows.sat.text).toBe('Shabbos: Sat 10:00 AM')
     expect(rows.worded.text).toBe('Shabbos only')
   })
 
   it('carries the note on the minyan the row names', () => {
     const zoom = shul('zoom', [m({ days: ['mon'], time: '8:00am', notes: 'Zoom' })])
-    expect(shulRowByShul([zoom], opts(7 * 60)).zoom).toEqual({ text: 'Shacharis 8 AM', tone: 'minyan', note: 'Zoom' })
+    expect(shulRowByShul([zoom], opts(7 * 60)).zoom).toEqual({ text: 'Shacharis 8:00 AM', tone: 'minyan', note: 'Zoom' })
   })
 
   // "8am" was words to the reader this used (the health sweep, Nov 20):
   // skipped as the next minyan and said under the row instead.
   it('takes a time written without minutes as the next minyan, not as words', () => {
     const plain = shul('plain', [m({ days: ['mon'], time: '8am' }), m({ id: 'y', days: ['mon'], tefillah: 'mincha', time: '1:45 p.m.' })])
-    expect(shulRowByShul([plain], opts(7 * 60)).plain).toEqual({ text: 'Shacharis 8 AM', tone: 'minyan' })
+    expect(shulRowByShul([plain], opts(7 * 60)).plain).toEqual({ text: 'Shacharis 8:00 AM', tone: 'minyan' })
     expect(shulRowByShul([plain], opts(9 * 60)).plain).toEqual({ text: 'Mincha 1:45 PM', tone: 'minyan' })
   })
 
@@ -420,7 +420,7 @@ describe('nextMinyansAcross: the Synagogues page’s Next minyan card', () => {
       opts(20 * 60),
       milesOf,
     )
-    expect(lines?.map((l) => `${l.time} ${l.label} · ${l.shulName}`)).toEqual(['9 PM Maariv · near', '7 AM Shacharis tomorrow · mid'])
+    expect(lines?.map((l) => `${l.time} ${l.label} · ${l.shulName}`)).toEqual(['9:00 PM Maariv · near', '7:00 AM Shacharis tomorrow · mid'])
   })
 
   it('waits for sunset-based times rather than naming a later minyan first', () => {

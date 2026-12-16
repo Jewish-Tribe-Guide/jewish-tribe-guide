@@ -90,17 +90,17 @@ describe('Update their times', () => {
     // Shabbos: 9:15 crossed out beside 9:00; 12:20 coming off, with Keep.
     const shabbos = day('Shabbos')
     expect(within(shabbos).getByText('9:15 AM').className).toContain('line-through')
-    expect(within(shabbos).getByText('9 AM')).toBeTruthy()
+    expect(within(shabbos).getByText('9:00 AM')).toBeTruthy()
     // Oct 15: the time looks like what to tap (blue, a pencil), with no
     // "Tap a time to fix it" to read.
-    expect(within(shabbos).getByText('9 AM').className).toContain('text-primary')
+    expect(within(shabbos).getByText('9:00 AM').className).toContain('text-primary')
     expect(result).not.toHaveTextContent(/Tap a time/)
     const gone = shabbos.querySelector('[data-status="gone"]')!
     expect(gone.textContent).toContain('Mincha · 12:20 PM')
     // Sunday's is new.
     expect(within(day('Sunday')).getByText('New')).toBeTruthy()
     // The summer time isn't on the screen; it stays as it is.
-    expect(screen.queryByText('7 PM')).toBeNull()
+    expect(screen.queryByText('7:00 PM')).toBeNull()
     expect(screen.getByText('Their summer times stay as they are.')).toBeTruthy()
 
     fireEvent.click(within(gone as HTMLElement).getByRole('button', { name: 'Keep' }))
@@ -131,7 +131,7 @@ describe('Update their times', () => {
     restore = () => fetchMock.mockRestore()
     await paste()
     expect(screen.getAllByTestId('result-day')).toHaveLength(1)
-    expect(within(screen.getByTestId('result-day')).getByText('9 AM')).toBeTruthy()
+    expect(within(screen.getByTestId('result-day')).getByText('9:00 AM')).toBeTruthy()
     expect(screen.queryByText('12:20 PM')).toBeNull()
   })
 
@@ -158,7 +158,7 @@ describe('Update their times', () => {
     fireEvent.click(within(editor).getByRole('button', { name: 'Done' }))
     expect(within(day('Sunday')).getByText('New')).toBeTruthy()
     // Every season's times are there, nothing coming off.
-    expect(screen.getByText('7 PM')).toBeTruthy()
+    expect(screen.getByText('7:00 PM')).toBeTruthy()
     expect(document.querySelector('[data-status="gone"]')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     await vi.waitFor(() => expect(calls.some((c) => c.url.endsWith('/times'))).toBe(true))

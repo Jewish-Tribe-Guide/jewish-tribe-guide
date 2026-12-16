@@ -73,7 +73,7 @@ describe('a shul’s card over Yom Tov (step 4)', () => {
     expect(within(box).getByRole('heading', { name: 'Sukkos 5787' })).toBeInTheDocument()
     expect(within(box).getByTestId('davening-special')).toHaveTextContent('In place of their usual times until Sun Oct 4')
     expect(box).toHaveTextContent('Mincha & Maariv6:30 PM')
-    expect(within(box).getByTestId('davening-special-all')).toHaveTextContent('Yom Tov daysShacharis9 AM · Yizkor on Shemini Atzeres')
+    expect(within(box).getByTestId('davening-special-all')).toHaveTextContent('Yom Tov daysShacharis9:00 AM · Yizkor on Shemini Atzeres')
     // The usual weekday times, folded: not 7:45 PM until asked.
     const folded = screen.getByTestId('davening-folded')
     // Nov 19 (board 5e): the fold is its name; why it's folded is inside.
@@ -169,11 +169,11 @@ describe('a shul’s usual times, two boxes (Oct 6)', () => {
     const table = screen.getByTestId('davening-week-table')
     expect([...table.querySelectorAll('tbody tr')].map((r) => r.textContent)).toEqual([
       'Sun7:30, 8:30 AM10 min before sunset',
-      'Mon6:45, 8 AM10 min before sunset',
-      'TueToday7, 8 AM10 min before sunset',
-      'Wed7, 8 AM10 min before sunset',
-      'Thu6:45, 8 AM10 min before sunset',
-      'Fri7, 8 AM–',
+      'Mon6:45, 8:00 AM10 min before sunset',
+      'TueToday7:00, 8:00 AM10 min before sunset',
+      'Wed7:00, 8:00 AM10 min before sunset',
+      'Thu6:45, 8:00 AM10 min before sunset',
+      'Fri7:00, 8:00 AM–',
     ])
     expect(table.querySelector('[data-today]')).toHaveTextContent(/^TueToday/)
     // No more switching between today-and-tomorrow and the week.
@@ -188,7 +188,7 @@ describe('a shul’s usual times, two boxes (Oct 6)', () => {
     expect(boxes()).toEqual(['davening-shabbos', 'davening-weekday'])
     expect([...screen.getByTestId('davening-shabbos-lines').children].map((l) => l.textContent)).toEqual([
       // Nov 19 (board 7e): Friday night and Shabbos, the times to the right.
-      'Friday nightMincha & Maarivat candle lighting, never after 7 PM',
+      'Friday nightMincha & Maarivat candle lighting, never after 7:00 PM',
       'ShabbosShacharis9:15 AMMincha & Maariv30 min before sunset',
     ])
     expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('In winter, also Mincha 12:20 PM, following Kiddush.')
@@ -230,7 +230,7 @@ describe('a shul’s usual times, two boxes (Oct 6)', () => {
     at('2026-10-06T17:30:00-04:00')
     show(rodeph)
     expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
-    expect(screen.getByTestId('davening-shabbos-lines')).toHaveTextContent('Friday nightKabbalas ShabbosUntil 7:30 PM6 PMShabbosShacharisUntil 12:15 PM10:45 AM')
+    expect(screen.getByTestId('davening-shabbos-lines')).toHaveTextContent('Friday nightKabbalas ShabbosUntil 7:30 PM6:00 PMShabbosShacharisUntil 12:15 PM10:45 AM')
     expect(screen.getByTestId('listing-davening')).not.toHaveTextContent(/No weekday minyan|Add one/)
   })
 
@@ -316,7 +316,7 @@ describe('this week’s schedule (Oct 6)', () => {
     expect(within(box).getByRole('heading', { name: 'This Shabbos' })).toBeInTheDocument()
     // Nov 19 (board 5e): its dates, not the newsletter's name for it.
     expect(within(box).getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 9–10$/)
-    expect(within(box).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^Friday nightMincha & Maariv6:10 PMShabbosShacharisKiddush after davening9 AM$/)
+    expect(within(box).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^Friday nightMincha & Maariv6:10 PMShabbosShacharisKiddush after davening9:00 AM$/)
     // It's this week's schedule, not something set against "usual times"
     // (the user, Oct 20).
     expect(box).not.toHaveTextContent(/usual/i)
@@ -482,7 +482,7 @@ describe('this week’s schedule (Oct 6)', () => {
       showAt('2026-10-09T07:30:00-04:00', [fullWeek])
       expect(dated()).toEqual(['davening-this-week', 'davening-this-shabbos'])
       const rows = [...within(screen.getByTestId('davening-this-week')).getByTestId('davening-this-week-days').querySelectorAll('tbody tr')]
-      expect(rows.map((r) => r.textContent)).toEqual(['ThuOct 87, 8 AM', 'FriOct 9Today7, 8 AM'])
+      expect(rows.map((r) => r.textContent)).toEqual(['ThuOct 87:00, 8:00 AM', 'FriOct 9Today7:00, 8:00 AM'])
       expect(rows[0]).toHaveAttribute('data-past')
       expect(rows[1]).toHaveAttribute('data-today')
       expect(rows[1]).not.toHaveAttribute('data-past')
@@ -499,13 +499,13 @@ describe('this week’s schedule (Oct 6)', () => {
       zmanAnchors.value = { timezone: 'America/New_York', candleLightingIso: '2026-10-09T18:05:00-04:00', havdalahIso: '2026-10-10T19:05:00-04:00' }
       showAt('2026-10-08T16:00:00-04:00', [fullWeek])
       expect(within(screen.getByTestId('davening-this-shabbos')).getByTestId('davening-shabbos-lines')).toHaveTextContent(
-        /^Friday nightKabbalas Shabbos6:20 PMShabbosShacharis9 AM$/,
+        /^Friday nightKabbalas Shabbos6:20 PMShabbosShacharis9:00 AM$/,
       )
       expect(screen.queryByText(/Candle lighting|Havdalah/)).not.toBeInTheDocument()
       cleanup()
       showAt('2026-10-08T16:00:00-04:00', [{ ...fullWeek, minyanim: fullWeek.minyanim.filter((m) => m.id !== 'f3') }])
       const shabbos = screen.getByTestId('davening-this-shabbos')
-      expect(within(shabbos).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^ShabbosShacharis9 AM$/)
+      expect(within(shabbos).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^ShabbosShacharis9:00 AM$/)
       expect(within(shabbos).getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 10$/)
     })
 
@@ -668,7 +668,7 @@ describe('this week’s one-day additions (Oct 20)', () => {
     expect(within(box).getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisThuOct 88:10 AM$/)
     const shabbos = screen.getByTestId('davening-this-shabbos')
     expect(within(shabbos).getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 10$/)
-    expect(within(shabbos).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^ShabbosShacharis9 AM$/)
+    expect(within(shabbos).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^ShabbosShacharis9:00 AM$/)
   })
 
   it('a time the week already gives is there once', () => {
@@ -713,8 +713,8 @@ describe('one week, from the newsletter and the website (Oct 20)', () => {
     show([website, newsletter])
     expect(screen.getAllByTestId('davening-this-week')).toHaveLength(1)
     expect(screen.getByTestId('davening-this-week-dates')).toHaveTextContent(/^Oct 4–9$/)
-    expect(screen.getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisTueOct 6Today7 AMWedOct 77 AM$/)
-    expect(within(screen.getByTestId('davening-this-shabbos')).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^Friday nightKabbalas Shabbos6:10 PMShabbosShacharis9 AM$/)
+    expect(screen.getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisTueOct 6Today7:00 AMWedOct 77:00 AM$/)
+    expect(within(screen.getByTestId('davening-this-shabbos')).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^Friday nightKabbalas Shabbos6:10 PMShabbosShacharis9:00 AM$/)
     expect(screen.getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 9–10$/)
     expect(screen.getByTestId('davening-this-week')).not.toHaveTextContent(/usual/i)
   })
@@ -880,7 +880,7 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
       { id: 'b', tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '7:45pm', signUp: { link: 'https://chat.whatsapp.com/Two' } },
       { id: 'c', tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
     ])
-    expect(screen.getAllByTestId('sign-up-box').map((b) => b.querySelector('p')!.textContent)).toEqual(['Shacharis 7 AM: check the group first', 'Maariv 7:45 PM: check the group first'])
+    expect(screen.getAllByTestId('sign-up-box').map((b) => b.querySelector('p')!.textContent)).toEqual(['Shacharis 7:00 AM: check the group first', 'Maariv 7:45 PM: check the group first'])
   })
 })
 

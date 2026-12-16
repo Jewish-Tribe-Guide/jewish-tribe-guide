@@ -36,7 +36,7 @@ describe('readHost', () => {
 })
 
 it('a When reads as a day and times', () => {
-  expect(whenText({ date: '2026-12-09', start: '19:30', end: '21:00' })).toBe('Wed, Dec 9, 7:30 PM–9 PM')
+  expect(whenText({ date: '2026-12-09', start: '19:30', end: '21:00' })).toBe('Wed, Dec 9, 7:30 PM–9:00 PM')
   expect(sameWhen({ date: '2026-12-09', start: '19:30' }, { date: '2026-12-09', start: '7:30 PM' })).toBe(true)
 })
 

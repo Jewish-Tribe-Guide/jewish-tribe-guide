@@ -524,7 +524,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     // The weekdays and Shabbos, each its own finding (timesParts.ts).
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ ok: true, filed: 2 })
     const notes = m.submitListingUpdate.mock.calls.map(([, , payload, note]) => [payload.source.part.part, note.split('\n\n')[1].split('\n')])
-    expect(notes).toEqual([['weekday', ['Changed: Mincha · Sun, 6:05 PM, was 6:15 PM', 'New: Maariv · Mon, 9 PM']], ['shabbos', ['Changed: Shacharis · Sat, 10 PM, was 10 AM', 'New: Other · Sat, 10 AM']]])
+    expect(notes).toEqual([['weekday', ['Changed: Mincha · Sun, 6:05 PM, was 6:15 PM', 'New: Maariv · Mon, 9:00 PM']], ['shabbos', ['Changed: Shacharis · Sat, 10:00 PM, was 10:00 AM', 'New: Other · Sat, 10:00 AM']]])
   })
 
   // The user, Oct 21: "There are three possible shul times it's changing.

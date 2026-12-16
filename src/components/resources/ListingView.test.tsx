@@ -260,7 +260,7 @@ describe('ListingView — the main thing', () => {
     expect(today).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(today)
     expect(today).toHaveAttribute('aria-expanded', 'true')
-    expect(box).toHaveTextContent('11 AM – 3 PM')
+    expect(box).toHaveTextContent('11:00 AM – 3:00 PM')
     expect(within(box).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
   })
 
@@ -580,7 +580,7 @@ describe('ListingView — how sure', () => {
     expect(within(sheet).getByRole('button', { name: 'No changes yet' })).toBeDisabled()
     // The box as a list, one minyan a row; a tap opens that one, with only
     // the box's days to put it on: Friday night and Shabbos.
-    fireEvent.click(within(sheet).getByRole('button', { name: /Shacharis 9 AM/ }))
+    fireEvent.click(within(sheet).getByRole('button', { name: /Shacharis 9:00 AM/ }))
     const one = screen.getByRole('dialog', { name: 'Shacharis' })
     expect(within(one).getByRole('button', { name: 'Shabbos' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(one).getByRole('button', { name: 'Friday night' })).toHaveAttribute('aria-pressed', 'false')
@@ -1133,7 +1133,7 @@ describe('ListingView — a field where the admin put it', () => {
     const shuls = makeCategory({ id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Davening', type: 'minyanim', renderAs: 'row' }], listingParts: { boxes: [{ title: 'Services', fields: ['minyanim'] }] } })
     view({ item: makeListing({ minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }] }), category: shuls })
     const box = screen.getAllByTestId('listing-box').find((b) => b.textContent?.includes('Services'))!
-    expect(within(box).getByTestId('davening-shabbos')).toHaveTextContent(/9 AM/)
+    expect(within(box).getByTestId('davening-shabbos')).toHaveTextContent(/9:00 AM/)
     expect(screen.getAllByTestId('davening-shabbos')).toHaveLength(1)
   })
 
@@ -1145,7 +1145,7 @@ describe('ListingView — a field where the admin put it', () => {
     ]
     const shuls = makeCategory({ id: 'synagogue', detailFields: fields, listingParts: { about: ['minyanim'], contact: ['gabbaim'] } })
     view({ item: makeListing({ address: '1 Pine St', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }], gabbaim: [{ name: 'Reuven Levi', phone: '2155550111' }] }), category: shuls })
-    expect(within(screen.getByTestId('listing-about')).getByTestId('davening-shabbos')).toHaveTextContent(/9 AM/)
+    expect(within(screen.getByTestId('listing-about')).getByTestId('davening-shabbos')).toHaveTextContent(/9:00 AM/)
     expect(screen.getAllByTestId('davening-shabbos')).toHaveLength(1)
     expect(within(screen.getByTestId('listing-details')).getByText('Reuven Levi')).toBeInTheDocument()
     expect(screen.getAllByText('Reuven Levi')).toHaveLength(1)

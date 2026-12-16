@@ -415,11 +415,11 @@ describe('Add a place', () => {
       await waitFor(() => expect(sourceWords()).toBe('Found on its website: 1 time · Use these times'))
       expect(screen.queryByTestId('row-job')).toBeNull()
       // Nothing's put in till it's used.
-      expect(screen.getByTestId('editor-open-minyans:weekday')).not.toHaveTextContent('Shacharis 7 AM')
+      expect(screen.getByTestId('editor-open-minyans:weekday')).not.toHaveTextContent('Shacharis 7:00 AM')
       await user.click(screen.getByRole('button', { name: 'Use these times' }))
       expect(sourceWords()).toBe('Checked nightly from its website · read just now')
       await user.click(screen.getByRole('button', { name: 'Done' }))
-      expect(screen.getByTestId('editor-row-minyans:weekday')).toHaveTextContent('Shacharis 7 AM')
+      expect(screen.getByTestId('editor-row-minyans:weekday')).toHaveTextContent('Shacharis 7:00 AM')
       expect(saves()).toEqual([])
     })
 

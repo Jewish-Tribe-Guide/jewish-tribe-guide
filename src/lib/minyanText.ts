@@ -13,11 +13,13 @@ import type { MinyanBox } from './minyanimBox'
 
 export { clockMinutes }
 
-/** "7:15 AM", "6 PM": every time on the guide written one way. */
+/** "7:15 AM", "6:00 PM": every time on the guide written one way, the
+ *  minutes always shown, as a shul's schedule prints them (the user,
+ *  Dec 15: "Yes, show 7:00"). */
 export function clockText(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24
   const m = minutes % 60
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 
 /** A minyan's time as its shul gives it: "9:15 AM"; "at candle lighting,

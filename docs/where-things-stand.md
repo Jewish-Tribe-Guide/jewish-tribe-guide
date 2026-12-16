@@ -561,6 +561,11 @@ old number can still be looked up. When an item is done, move it to
     the test now leaves the shuls out of Right now. Its phone half
     can't go red any more: a phone stopped drawing the computer's
     layout first on Nov 22, so the card it guards is never drawn there.
+    Minyan and event times always show their minutes, "7:00 AM" not
+    "7 AM" (the user, Dec 15: "Yes, show 7:00"): rows, tiles, a
+    shul's tables, the editor and the queue. A grouped row keeps
+    AM/PM on the last only ("7:00, 8:00 AM"). Opening hours keep
+    "9 AM–7 PM": that was not asked.
     Removed (the user, Dec 14: "both can be
     removed"): "+ Add a minyan" at the minyan list's foot and the
     dashed "Add X · Not in the list?" row under a search's results;

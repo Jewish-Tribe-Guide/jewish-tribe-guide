@@ -175,7 +175,7 @@ describe('what a row says', () => {
       { id: 'a', tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
       { id: 'b', tefillah: 'shacharis', days: ['mon'], time: '7:15am' },
     ]
-    expect(rowSummary(shabbos, values({ minyanim }), timeText)).toBe('Shacharis 9 AM')
+    expect(rowSummary(shabbos, values({ minyanim }), timeText)).toBe('Shacharis 9:00 AM')
   })
   // Chabad of the Main Line's read "Shacharis 8 AM · Shacharis 7 AM ·
   // Shacharis 6:45 AM", the order they were saved in (Nov 18 review).
@@ -191,11 +191,11 @@ describe('what a row says', () => {
     ]
     expect(rowSummary(weekday, values({ minyanim }), timeText).split(' · ')).toEqual([
       'Shacharis 6:45 AM',
-      'Shacharis 7 AM',
-      'Shacharis 8 AM',
+      'Shacharis 7:00 AM',
+      'Shacharis 8:00 AM',
       'Mincha 1:30 PM',
       'Mincha & Maariv 10 min before sunset',
-      'Maariv 8 PM',
+      'Maariv 8:00 PM',
     ])
   })
   it('a shul’s Shabbos times in the order of Shabbos', () => {
@@ -206,7 +206,7 @@ describe('what a row says', () => {
       { id: 'c', tefillah: 'mincha', days: ['fri'], time: '7:00pm' },
       { id: 'd', tefillah: 'shacharis', days: ['sat'], time: '7:30am' },
     ]
-    expect(rowSummary(shabbos, values({ minyanim }), timeText).split(' · ')).toEqual(['Mincha 7 PM', 'Shacharis 7:30 AM', 'Shacharis 9 AM', 'Mincha 6:30 PM'])
+    expect(rowSummary(shabbos, values({ minyanim }), timeText).split(' · ')).toEqual(['Mincha 7:00 PM', 'Shacharis 7:30 AM', 'Shacharis 9:00 AM', 'Mincha 6:30 PM'])
   })
   it('items: how many, and the first few', () => {
     const items = editorRows(GROCERY, {}).find((r) => r.id === 'items')!

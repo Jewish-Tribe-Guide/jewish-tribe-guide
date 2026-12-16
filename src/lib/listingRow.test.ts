@@ -465,7 +465,7 @@ describe('listingRowFacts: an event (board N6)', () => {
     const cat = makeCategory({ detailFields: fields })
     const item = makeListing({ when: { date: '2026-12-09', start: '19:30', end: '21:00' }, host: { id: 'h1', name: 'Lower Merion Synagogue' } })
     const texts = listingRowFacts(item, cat, null).map((f) => f.text)
-    expect(texts.slice(0, 2)).toEqual(['7:30 PM–9 PM', 'Lower Merion Synagogue'])
+    expect(texts.slice(0, 2)).toEqual(['7:30 PM–9:00 PM', 'Lower Merion Synagogue'])
   })
   it('says nothing of a time or host it wasn’t given', () => {
     const cat = makeCategory({ detailFields: fields })

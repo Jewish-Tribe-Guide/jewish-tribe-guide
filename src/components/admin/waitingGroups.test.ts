@@ -129,7 +129,7 @@ describe('waitingGroups', () => {
       expect(rows).toEqual([
         { name: 'Shacharis', right: '6:45 AM', mark: 'same' },
         { name: 'Mincha', right: '1:45 PM', was: '1:30 PM', mark: 'changed' },
-        { name: 'Maariv', right: '9 PM', mark: 'gone' },
+        { name: 'Maariv', right: '9:00 PM', mark: 'gone' },
       ])
     })
 
@@ -149,7 +149,7 @@ describe('waitingGroups', () => {
             {
               head: 'Tue, Oct 27',
               rows: [
-                { name: 'Shacharis', right: '7 AM', mark: 'new' },
+                { name: 'Shacharis', right: '7:00 AM', mark: 'new' },
                 { name: 'Mincha', right: '5:45 PM', mark: 'new' },
               ],
             },
@@ -169,9 +169,9 @@ describe('waitingGroups', () => {
             {
               head: 'Tue, Oct 27',
               rows: [
-                { name: 'Shacharis', right: '7 AM', was: '6:45 AM', mark: 'changed' },
+                { name: 'Shacharis', right: '7:00 AM', was: '6:45 AM', mark: 'changed' },
                 { name: 'Mincha', right: '5:45 PM', mark: 'new' },
-                { name: 'Maariv', right: '9 PM', mark: 'gone' },
+                { name: 'Maariv', right: '9:00 PM', mark: 'gone' },
               ],
             },
           ],
