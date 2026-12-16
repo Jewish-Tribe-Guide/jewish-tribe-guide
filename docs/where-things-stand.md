@@ -212,6 +212,24 @@ Later ideas from the same day, not now:
   about 1,540 opens over two months on live). Not plain "most opened",
   which is the same big places every week and feeds itself; what's
   rising against its usual, as Twitter's Trends. Decide with the middle.
+- Come back to (the user's list, Dec 16; my suggestions, not decided):
+  - Validation: with the home's numbers gone, "What was validated" has
+    no visitor way in. Suggested: keep "Checked Dec 16, from their
+    website" on the fact and one line in How it works; the page stays
+    for admins.
+  - A More section (How it works, Add to home screen, Send us
+    anything, Privacy, Terms). Suggested: at the foot of You, not a
+    fifth tab.
+  - Add-to-home-screen instructions (Shtetly shows them on first
+    open). Suggested: on the second visit, iPhone only; Android has its
+    own prompt.
+  - Filters on a phone: half or full height, rows or chips. Suggested:
+    a sheet as high as what it holds, growing to full when it scrolls,
+    with "Show N places" at the foot; rows past about five options;
+    keep pull-down to close.
+  - The order after the current list: the watches, then scope, then
+    app design. The map (Google) is an advantage for now; its cost
+    grows with use.
 - Show it to real people soon (the user, Dec 16: "I've been
   dillydallying… and not showing it to real people"). What testers say
   settles the open questions (the home's middle, the map, Food's rows).
