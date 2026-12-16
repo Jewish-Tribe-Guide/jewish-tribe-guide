@@ -103,7 +103,10 @@ since late October, no events); it goes against today's "New label, not
 a feed". T2 (recommended) is a middle of live cards: next minyanim, food
 and grocery open now, with Your places on the right. T3 is T2 on a
 Friday, with the coming-up spot at the top of the right column. T4 is T2
-with the search docked at the bottom. Waiting on the user.
+with the search docked at the bottom. T5, drawn later the same day, is a
+passive middle in Twitter's colours: the next minyan as one line, a place
+of the day, this week's events, a fast. It found the places' photos are
+mostly logos. Waiting on the user.
 
 ### Board D built (Dec 16); what it left open
 
