@@ -95,8 +95,8 @@ export function useMapEruvim({
       eruvimOn && eruvData && clock !== null
         ? eruvimWithLines.map(({ eruv: e }) => {
             const v = eruvView(e, new Date(clock), eruvData.timezone, eruvData.candles)
-            // Where and when, without how often (the eruv's page says that).
-            return { id: e.id, name: e.name, tone: v.tone, label: v.label, checked: v.checked?.split(' · ')[0] ?? null }
+            // Who says so; when is the eruv's own page's (Dec 16).
+            return { id: e.id, name: e.name, tone: v.tone, label: v.label, checked: v.from }
           })
         : [],
     [eruvimOn, eruvData, eruvimWithLines, clock],

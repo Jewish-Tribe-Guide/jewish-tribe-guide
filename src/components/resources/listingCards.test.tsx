@@ -205,7 +205,9 @@ describe('This Shabbos', () => {
     const status = await screen.findByTestId('shabbos-eruv-status')
     expect(status).toHaveTextContent('Up for this Shabbos')
     expect(status).toHaveAttribute('href', '/test-community/eruv-information/university-city-eruv-univer')
-    expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('From pennocp.org, 2:55 PM · every 15 minutes until candle lighting')
+    // Who says so; when is a tap away, on the eruv's own page (Dec 16).
+    expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('Up for this ShabbosFrom the eruv’s website')
+    expect(screen.getByTestId('listing-shabbos')).not.toHaveTextContent('2:55 PM')
     expect(within(screen.getByTestId('listing-shabbos')).queryByRole('link', { name: 'This week’s status ↗' })).not.toBeInTheDocument()
   })
 

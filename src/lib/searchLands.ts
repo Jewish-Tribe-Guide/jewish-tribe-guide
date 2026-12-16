@@ -311,7 +311,7 @@ export type LinesContext = {
  *  checked ("Up for this Shabbos · Checked 2:55 PM"), opening that eruv. */
 export function eruvLine(eruv: Eruv, page: CategoryConfig, slug: string, statuses: { timezone: string; candles: number | null }, now: Date): SearchLine {
   const view = eruvView(eruv, now, statuses.timezone, statuses.candles)
-  const checked = view.checked?.split(' · ')[0] ?? (view.tone === 'grey' && eruv.hotline ? `Hotline ${eruv.hotline}` : null)
+  const checked = view.from ?? (view.tone === 'grey' && eruv.hotline ? `Hotline ${eruv.hotline}` : null)
   return {
     key: `eruv:${eruv.id}`,
     kind: 'eruv',

@@ -342,7 +342,7 @@ function EruvRow({ category, communitySlug, now, wide }: { category: CategoryCon
     const view = eruvView(one, at, loaded.timezone, loaded.candles)
     big = view.label
     tone = view.tone === 'green' ? 'good' : view.tone === 'red' ? 'bad' : undefined
-    small = [one.name, view.checked?.split(' · ')[0]].filter(Boolean).join(' · ')
+    small = [one.name, view.from].filter(Boolean).join(' · ')
     to = `${href}?item=${encodeURIComponent(one.id)}`
   } else if (loaded) {
     const summary = eruvSummary(loaded.eruvim, at, loaded.timezone, loaded.candles)

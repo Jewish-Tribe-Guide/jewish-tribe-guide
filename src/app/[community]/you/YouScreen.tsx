@@ -418,12 +418,12 @@ function PlaceRow({
   const isMobile = useIsMobile()
   // The category row's own facts, the first that says what it's doing now
   // (open until, the next minyan) first: one line. An eruv's: whether it's
-  // up, and when the guide checked.
+  // up, and who says so.
   const eruv = statusView(place, now)
   const status: { text: string; className: string }[] =
     place.status
       ? eruv
-        ? [{ text: eruv.label, className: `font-semibold ${TONE_WORDS[eruv.tone]}` }, ...(eruv.checked ? [{ text: eruv.checked.split(' · ')[0], className: '' }] : [])]
+        ? [{ text: eruv.label, className: `font-semibold ${TONE_WORDS[eruv.tone]}` }, ...(eruv.from ? [{ text: eruv.from, className: '' }] : [])]
         : []
       : davensHere(category, place.item)
         ? shul

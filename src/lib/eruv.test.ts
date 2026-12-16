@@ -102,12 +102,12 @@ describe('eruvView', () => {
   const friday3pm = at('2026-10-09T19:00:00Z')
 
   it('up, with when it was checked', () => {
-    expect(eruvView(eruv(), friday3pm, TZ, CANDLES)).toEqual({ tone: 'green', label: 'Up for this Shabbos', checked: 'From centercityeruv.com, 2:55 PM · every 15 minutes until candle lighting' })
+    expect(eruvView(eruv(), friday3pm, TZ, CANDLES)).toEqual({ tone: 'green', label: 'Up for this Shabbos', from: 'From the eruv’s website', checked: 'From centercityeruv.com, 2:55 PM · every 15 minutes until candle lighting' })
   })
 
   it('an undated up is up; a weekday says “Up” and when it was checked', () => {
     const wed = at('2026-10-07T13:30:00Z')
-    expect(eruvView(eruv({ statusCheckedAt: '2026-10-07T13:02:00Z' }), wed, TZ, null)).toEqual({ tone: 'green', label: 'Up', checked: 'From centercityeruv.com, 9:02 AM · every 15 minutes on Fridays until candle lighting' })
+    expect(eruvView(eruv({ statusCheckedAt: '2026-10-07T13:02:00Z' }), wed, TZ, null)).toEqual({ tone: 'green', label: 'Up', from: 'From the eruv’s website', checked: 'From centercityeruv.com, 9:02 AM · every 15 minutes on Fridays until candle lighting' })
   })
 
   it('an eruv that dates its posts: last week’s up is not this week’s', () => {
@@ -137,7 +137,7 @@ describe('eruvView', () => {
   })
 
   it('no status page: no status', () => {
-    expect(eruvView(eruv({ statusUrl: null }), friday3pm, TZ, CANDLES)).toEqual({ tone: 'grey', label: 'No status online', checked: null })
+    expect(eruvView(eruv({ statusUrl: null }), friday3pm, TZ, CANDLES)).toEqual({ tone: 'grey', label: 'No status online', from: null, checked: null })
   })
 
   it('a check from another day says the day', () => {
@@ -156,6 +156,7 @@ describe('eruvView, a visitor’s approved word', () => {
     expect(eruvView(eruv({ statusSaid: { status: 'down', at: '2026-10-09T18:30:00Z' } }), friday3pm, TZ, CANDLES)).toEqual({
       tone: 'red',
       label: 'Down this Shabbos',
+      from: 'From a visitor, approved by an admin',
       checked: 'From a visitor, 2:30 PM, approved by an admin · until centercityeruv.com posts again',
     })
   })
@@ -174,7 +175,7 @@ describe('eruvView, a status that comes by email', () => {
   const friday3pm = at('2026-10-09T19:00:00Z')
 
   it('this week’s email is the status, and says it came by email', () => {
-    expect(eruvView(ne(), friday3pm, TZ, CANDLES)).toEqual({ tone: 'green', label: 'Up for this Shabbos', checked: 'From the eruv’s email, 1:30 PM' })
+    expect(eruvView(ne(), friday3pm, TZ, CANDLES)).toEqual({ tone: 'green', label: 'Up for this Shabbos', from: 'From the eruv’s email', checked: 'From the eruv’s email, 1:30 PM' })
     expect(eruvView(ne({ status: 'down' }), friday3pm, TZ, CANDLES)).toMatchObject({ tone: 'red', label: 'Down this Shabbos' })
     // Sent on Sunday, it's for the coming Shabbos.
     expect(eruvView(ne({ statusPostedOn: '2026-10-04', statusCheckedAt: '2026-10-04T14:00:00Z' }), friday3pm, TZ, CANDLES)).toMatchObject({ tone: 'green', label: 'Up for this Shabbos', checked: 'From the eruv’s email, Sun 10:00 AM' })
@@ -198,8 +199,8 @@ describe('eruvView, a status that comes by email', () => {
   })
 
   it('before its first email, not posted; an email it couldn’t read, never up', () => {
-    expect(eruvView(ne({ status: null, statusCheckedAt: null, statusPostedOn: null }), friday3pm, TZ, CANDLES)).toEqual({ tone: 'amber', label: 'Not posted yet this week', checked: null })
-    expect(eruvView(ne({ statusErrorAt: '2026-10-09T18:00:00Z', statusError: 'Unclear' }), friday3pm, TZ, CANDLES)).toEqual({ tone: 'amber', label: 'Couldn’t read their status', checked: 'From the eruv’s email, 2:00 PM' })
+    expect(eruvView(ne({ status: null, statusCheckedAt: null, statusPostedOn: null }), friday3pm, TZ, CANDLES)).toEqual({ tone: 'amber', label: 'Not posted yet this week', from: null, checked: null })
+    expect(eruvView(ne({ statusErrorAt: '2026-10-09T18:00:00Z', statusError: 'Unclear' }), friday3pm, TZ, CANDLES)).toEqual({ tone: 'amber', label: 'Couldn’t read their status', from: null, checked: 'From the eruv’s email, 2:00 PM' })
   })
 
   it('an eruv with a page is read from its page', () => {

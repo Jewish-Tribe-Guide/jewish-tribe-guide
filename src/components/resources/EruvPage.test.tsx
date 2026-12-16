@@ -115,15 +115,14 @@ function show({ isMobile = false, page = PAGE } = {}) {
 const row = (name: string) => screen.getAllByTestId('directory-row').find((r) => within(r).queryByTestId('row-name')?.textContent === name)!
 
 describe('the Eruv page, on the shared category screen', () => {
-  it('each row answers with its status and, on the same line, when it was checked, never where (the user, Dec 12)', async () => {
+  it('each row answers with its status alone; when and where are the eruv’s own page’s (Dec 16)', async () => {
     show()
     await screen.findAllByTestId('row-checked')
-    expect(within(row('Center City Eruv')).getByTestId('eruv-status')).toHaveTextContent('Up for this Shabbos · Checked 2:55 PM')
+    expect(within(row('Center City Eruv')).getByTestId('eruv-status')).toHaveTextContent(/^Up for this Shabbos$/)
     expect(within(row('Center City Eruv')).getByTestId('eruv-status').querySelectorAll('p')).toHaveLength(1)
-    // Older than today: the day.
-    expect(within(row('Lower Merion Eruv')).getByTestId('eruv-status')).toHaveTextContent('Not posted yet this week · Checked Wed')
+    expect(within(row('Lower Merion Eruv')).getByTestId('eruv-status')).toHaveTextContent(/^Not posted yet this week$/)
     // A visitor's word says so (board P3).
-    expect(within(row('Northeast Eruv')).getByTestId('eruv-status')).toHaveTextContent('Down this Shabbos · From a visitor · Thu')
+    expect(within(row('Northeast Eruv')).getByTestId('eruv-status')).toHaveTextContent(/^Down this Shabbos · From a visitor$/)
     // Nothing read: nothing under it.
     expect(within(row('Elkins Park Eruv')).getByTestId('eruv-status')).toHaveTextContent(/^No status online$/)
     // Where it goes is the listing's, not a line on the row.

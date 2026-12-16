@@ -76,11 +76,11 @@ describe('the eruv on the Friday card', () => {
     expect(await screen.findByTestId('today-eruv')).toHaveTextContent(/^Lower Merion Eruv is down1 up1 by phone$/)
   })
 
-  it('with a location: the nearest eruv by name, when it was checked; opens that eruv', async () => {
+  it('with a location: the nearest eruv by name, who says so; opens that eruv', async () => {
     here.coords = { lat: 39.9496, lng: -75.1718 } // Rittenhouse Square
     show()
     const line = await screen.findByTestId('today-eruv')
-    expect(line).toHaveTextContent(/^Center City EruvUp for this ShabbosFrom example.org, 1:25 PM$/)
+    expect(line).toHaveTextContent(/^Center City EruvUp for this ShabbosFrom the eruv’s website$/)
     expect(line).toHaveAttribute('href', '/philly/eruv?item=center-city')
   })
 

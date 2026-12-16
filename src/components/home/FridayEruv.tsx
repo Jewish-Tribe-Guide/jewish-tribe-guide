@@ -63,8 +63,8 @@ export default function FridayEruv({ communitySlug, href, now, look = 'dark' }: 
   const one = nearest ?? (loaded.eruvim.length === 1 ? loaded.eruvim[0] : null)
   if (one) {
     const view = eruvView(one, at, loaded.timezone, loaded.candles)
-    // "Checked 1:25 PM", without the Eruv page's "every 15 minutes …".
-    const checked = view.checked?.split(' · ')[0]
+    // Who says so; when is the eruv's own page's (Dec 16).
+    const checked = view.from
     return (
       <Link href={`${href}?item=${encodeURIComponent(one.id)}`} prefetch={false} data-testid="today-eruv" className={rowClass}>
         <span className="min-w-0 flex-1">
@@ -76,7 +76,7 @@ export default function FridayEruv({ communitySlug, href, now, look = 'dark' }: 
           {view.tone === 'grey' && one.hotline ? (
             <span className={`block text-[0.78125rem] ${L.quiet}`}>Hotline {one.hotline}</span>
           ) : (
-            checked && <span className={`block text-[0.78125rem] tabular-nums ${L.quiet}`}>{checked}</span>
+            checked && <span className={`block text-[0.78125rem] ${L.quiet}`}>{checked}</span>
           )}
         </span>
         <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />

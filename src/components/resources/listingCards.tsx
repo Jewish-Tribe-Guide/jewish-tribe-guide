@@ -188,7 +188,7 @@ function ShabbosField({ field, item }: { field: CategoryField; item: DirectoryRe
               >
                 {view.label}
               </Link>
-              {view.checked && <span className="block text-[0.8125rem] text-muted">{view.checked}</span>}
+              {view.from && <span className="block text-[0.8125rem] text-muted">{view.from}</span>}
             </>
           )}
         </>

@@ -2272,13 +2272,14 @@ describe('ResourceMapView — eruv lines', () => {
   })
 
   // Where and when each status was read, as the Eruv page says (Nov 18).
-  it('says in the list where each eruv’s status came from', async () => {
+  it('says in the list who says each eruv’s status, the time a tap away (Dec 16)', async () => {
     renderMap(<ResourceMapView />, places, twoKinds)
     fireEvent.click(await eruvButton())
     const list = within(document.querySelector('aside')!).getByTestId('nearby-eruvim')
-    expect(within(list).getAllByText(/^From example\.org, /)).toHaveLength(2)
-    // The short line: how often it's read is on the eruv's own page.
+    expect(within(list).getAllByText(/^From the eruv’s website$/)).toHaveLength(2)
+    // When and how often it's read are on the eruv's own page.
     expect(list).not.toHaveTextContent('every 15 minutes')
+    expect(list).not.toHaveTextContent(/\d:\d\d/)
   })
 
   it('on a phone, raises the sheet to the eruvim, as a category chip raises it to its places', async () => {
