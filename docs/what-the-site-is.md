@@ -156,6 +156,16 @@ apps do it too. Don't rush to keep up with it.
   (address, contact, the rest). The short line helps someone choosing
   between places; it comes from the place's own description or the
   admin, never made up. This is the order only; the look is still open.
+- **Candles show on home only when they're close; zmanim stay off
+  home** (the user, Dec 16; job 6). Zmanim are a specific question
+  asked now and then ("latest Shema"), answered by search and a Zmanim
+  page in the menu, not shown on home every day. Candle lighting and
+  Shabbos ending show as one line on home from Thursday evening through
+  Shabbos, and before Yom Tov, the way Live Activities and Google's
+  "Leave by" cards appear when something is coming up and then go. On
+  other days, searching "candles" still answers at once, for someone
+  planning a Shabbos visit early in the week. Shtetly shows zmanim on
+  home all the time; the user doesn't like that.
 
 ## Open questions
 
