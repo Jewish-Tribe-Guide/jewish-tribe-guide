@@ -222,6 +222,14 @@ match, kept true by the watches.
   Maps' "Suggest an edit") stays for the people with a stake in a place,
   gabbaim, owners, admins, like Shtetly's "Gabbai? Edit". The watches
   carry the load, not the visitors.
+- **Sharing is the phone's own share menu and a link that carries the
+  answer** (the user, Dec 16; job 18). Like Google Maps' Share: it opens
+  the phone's share menu, so it goes wherever people already talk
+  (WhatsApp, a text, email); the link opens straight to that place, even
+  for someone new to the site; and its preview shows the place's name, a
+  photo and the main fact. In a WhatsApp group the preview is often all
+  anyone reads, so it carries the answer ("Mincha 4:15 today"), not only
+  the site's name.
 
 ## Open questions
 
