@@ -435,7 +435,7 @@ fix and add flows past their first button, Yom Tov.
     own page (`/philly/synagogue/mekor-habracha-ff8122`). Its link
     preview is name and address, not the answer (next minyan).
     Opening a shul from the list opens a sheet over the list, not that
-    page (decided: from a list, a page).
+    page (decided: from a list, a page). Both built Dec 16.
 19. Can I trust this: **close.** Source and date sit beside facts on a
     place ("Confirmed by Mekor Habracha, Nov 22", "Checked with Google,
     Oct 6"). About has "How the guide stays right". Many rows say "Not
@@ -443,6 +443,7 @@ fix and add flows past their first button, Yom Tov.
 20. Keep my places close: **close.** You shows a saved shul with its
     live answer ("Shacharis 6:55 AM · 0.2 mi"). Empty You says "Tap the
     bookmark on any place", not "Pick your shul"; no your-shul-first.
+    Both built Dec 16.
 21. This week's events: **matches.** Events grouped by day with time,
     venue and distance. Events on the shul's own page not checked.
 
@@ -470,15 +471,18 @@ isn't judged by the rules it is replacing).
     no spot to pin, eruvim, groups and two places with no address);
   - ~~test rows on home and Activity~~ (dev only: live has none,
     checked Dec 16).
-- **Decided, not built or built differently:**
-  - help numbers with Save to contacts (job 8);
-  - pick a time on the minyan board (job 13);
-  - Activity feed, where the decision is "New" labels on the thing
-    (job 15);
-  - a list opens a sheet, where the decision is the place's own page;
-    a shared link's preview shows the address, not the answer (job 18);
-  - empty You says "Tap the bookmark", not "Pick your shul"; no your
-    shul first (job 20).
+- ~~**Decided, not built or built differently:**~~ (all built Dec 16)
+  - ~~help numbers with Save to contacts (job 8)~~;
+  - ~~pick a time on the minyan board (job 13)~~;
+  - ~~Activity feed, where the decision is "New" labels on the thing
+    (job 15)~~: "New" on places, the public feed gone;
+  - ~~a list opens a sheet; a shared link's preview shows the address,
+    not the answer (job 18)~~: on a phone a place opens as its page, Back
+    returns the list as it was; the preview carries weekday times or
+    hours;
+  - ~~empty You says "Tap the bookmark", not "Pick your shul"; no your
+    shul first (job 20)~~: "Pick your shul" opens the page whose places
+    list minyanim; saved shuls come first.
 - **Smaller gaps against the models:**
   - Food's filters in a sheet, not chips (job 3);
   - no nearest shul on hotel rows (job 1);

@@ -20,6 +20,12 @@ it does, and a draft model app for each job. It is where the whole-site
 pass (phone only) starts, in place of the September brief. Design tweaks
 that pass would decide wait for it; real bugs are still fixed as found.
 
+Its "decided, not built" group is built (Dec 16, `claude/dark-mode`, not
+in a PR yet): Save to contacts (job 8), pick a time on the minyan board
+(13), "New" labels with the public feed gone (15), a place's link preview
+with its answer and, on a phone, a place opening from a list as its page
+(18), and "Pick your shul" with saved shuls first (20).
+
 ## Where this is going (the user, Nov 23)
 
 The goal is accuracy and trust: that is what makes the site work. As
