@@ -125,6 +125,18 @@ apps do it too. Don't rush to keep up with it.
   in both; only what holds it differs. So its top has to work at peek
   height: name, status and buttons in the first third of the screen.
   Whether the site should open on the map waits for home.
+- **The next minyan is a departures board: by time, with distance**
+  (the user, Dec 15; jobs 2 and 13). Every minyan that hasn't started,
+  soonest first, each row with what it is, where and how far
+  ("Mincha · Lower Merion · 0.3 mi · in 25 min"; the clock time beyond
+  the hour). Nothing is hidden for being too far: like a station board
+  or Transit, the distance is on the row and the person judges. Hiding
+  the ones you can't make is a trip planner's way (Citymapper), and
+  would mean guessing whether someone walks or drives; add it only if
+  people ask. The same board for another time and place ("near there at
+  6:15"). A shul's own page keeps its full timetable. Seen on minyan
+  apps: GoDaven's search sorts shuls by distance; Shtetly's minyan list
+  is by time with a countdown.
 
 ## Open questions
 
