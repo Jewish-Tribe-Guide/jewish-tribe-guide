@@ -80,9 +80,8 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   events** (`docs/what-the-site-is.md`).
 - **Search: the eruv's map and Google Maps' "food open now"**, saved
   for later (Dec 15, under "You decide", search).
-- **Take back a suggestion** you sent (Dec 11), the admin in dark
-  mode (Dec 12), Add a place's category icons back (Dec 13), more
-  colour on the home (Dec 13): each under its own entry below.
+- **The admin in dark mode** (Dec 12; "The admin gets dark mode"
+  below). Not started.
 - **What other guides list, as a checklist** (the user, Dec 16: "use it
   to see what resources are out there"). Shtetly's Philly has Rides,
   Money help, Gemachim, Weeklies, Grocery prices, Business mincha, Trash
@@ -1301,8 +1300,8 @@ Later ideas from the same day, not now:
     `docs/boards/home-colour-dec13.html`, light and dark. A today, B a
     tinted circle in the category's Map colour behind each grid icon, C B
     plus Right now's icons, D the icon lines coloured (near this
-    morning's passed-over A), E C in one blue. My pick: B. Waiting on the
-    user; nothing built.
+    morning's passed-over A), E C in one blue. My pick: B. Redrawn and
+    C built Dec 13 (below).
     Filters notes (the user, Dec 13: "choosing something in filter on
     dark mode looks weird"; the Show button "you can see under it when
     you scroll"). Built Dec 13: in dark mode a chosen chip is Apple's
