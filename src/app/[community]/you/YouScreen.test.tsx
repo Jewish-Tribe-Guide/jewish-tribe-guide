@@ -477,7 +477,7 @@ describe('You', () => {
     expect(within(row).queryByText(/davening/i)).toBeNull()
   })
 
-  it('a saved eruv: whether it’s up and when the guide checked, opening its listing; removing it says so', async () => {
+  it('a saved eruv: whether it’s up and who says so, opening its listing; removing it says so', async () => {
     const user = userEvent.setup()
     clock.at = Date.parse('2026-10-09T19:00:00Z') // Fri 3 PM in Philadelphia
     eruvim([centerCity])
@@ -485,7 +485,7 @@ describe('You', () => {
     show(null, { items: [...listings, centerCityListing] })
     const places = await screen.findByTestId('you-places')
     const links = within(places).getAllByRole('link')
-    expect(links.map((a) => a.textContent)).toEqual([expect.stringContaining('Center City EruvUp for this Shabbos · From example.org, 2:55 PM'), expect.stringContaining('Trader Joe’s')])
+    expect(links.map((a) => a.textContent)).toEqual([expect.stringContaining('Center City EruvUp for this Shabbos · From the eruv’s website'), expect.stringContaining('Trader Joe’s')])
     expect(links[0]).toHaveAttribute('href', '/test-community/eruv-information/center-city-eruv-center')
     expect(within(links[0]).getByText('Up for this Shabbos')).toHaveClass('text-green-700')
     await user.click(screen.getByRole('button', { name: 'Save Center City Eruv' }))

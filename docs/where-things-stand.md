@@ -86,6 +86,12 @@ old number can still be looked up. When an item is done, move it to
     `npm run typecheck` is TypeScript 7 (`@typescript/native`, ~4s) and
     lint and `next build`'s own check use 6 (~19s), as TypeScript's 7.0
     announcement recommends (Nov 24). Both run in CI.
+121. **Later (the user, Dec 16: "Not now"): is each undated eruv page
+    really updated weekly?** An eruv page that says "up" with no date is
+    read as up for this Shabbos (`src/lib/eruv.ts`), and since Dec 16 the
+    line under it no longer shows the time. A page nobody maintains would
+    still read as up. Check each undated page over a few weeks (does its
+    wording or anything on it change?), and mark one that never changes.
 
 ### Building now
 

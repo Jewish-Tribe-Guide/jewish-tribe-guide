@@ -458,12 +458,18 @@ Grouped by kind, not by older rules (the user, Dec 16: the fresh look
 isn't judged by the rules it is replacing).
 
 - **Wrong answers** (trust):
-  - the hospital page's minyan line contradicts itself;
-  - eruv "Checked" is our read time, not the eruv's;
-  - "candles" search answers with a mikvah;
-  - a museum listed as a shul;
-  - 159 vs 143 places;
-  - test rows on home and Activity (if live has them too).
+  - ~~the hospital page's minyan line contradicts itself~~ (fixed Dec
+    16: it looks on every page with minyan times);
+  - ~~eruv "Checked" is our read time, not the eruv's~~ (Dec 16: the
+    line says who, "From the eruv's website"; where and when are on the
+    eruv's page);
+  - ~~"candles" search answers with a mikvah~~ (fixed Dec 16: it
+    answers with candle lighting);
+  - ~~a museum listed as a shul~~ (dev only: live has it archived);
+  - ~~159 vs 143 places~~ (not wrong: the map leaves out the 16 with
+    no spot to pin, eruvim, groups and two places with no address);
+  - ~~test rows on home and Activity~~ (dev only: live has none,
+    checked Dec 16).
 - **Decided, not built or built differently:**
   - help numbers with Save to contacts (job 8);
   - pick a time on the minyan board (job 13);
