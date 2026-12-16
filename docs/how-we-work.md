@@ -68,6 +68,12 @@ work is in `docs/where-things-stand.md`.
   hover instead (board G5b, Nov 11: "those two + kept up by the community
   can lose the chevrons and just have hover"). A row is the name, the
   answer, and when it was checked. Details live in the listing.
+  **Conflicts with the models (Dec 16), the user to keep or drop:** the
+  models put more on a row: distance on every row (minyan board, food),
+  "Open now" and the kind of place (food), time and venue (events). And
+  the comparison found a checked date on every row ("Not confirmed by
+  anyone yet") reads as a warning; job 19 puts the date beside the fact
+  on the place.
 - **A wide pill with a circle beside it is Edit listing and Remove's
   alone** (Nov 17: "I just don't want to copy the edit and remove layout").
   Nothing else on a listing takes that shape: a group's Join and Share are
@@ -81,6 +87,11 @@ work is in `docs/where-things-stand.md`.
   to the admin. Except a pasted post or photo (Nov 27): it's sent as it is,
   and the admin checks what the AI reads from it, so the sender never
   waits on or checks a read.
+  **Conflicts with the models (Dec 16), the user to keep or drop:** jobs
+  16 and 17 make words, a photo or a forwarded post the way in for most
+  people, and the full editor (the end result to edit and Send) the way
+  for people with a stake in a place. This rule makes the editor the
+  main path.
 - **Ready-made first, the same everywhere.** Admin setup leads with what the
   site already has (search and a list), and "make your own" comes second.
   Communities shouldn't look different to visitors.
@@ -105,6 +116,9 @@ work is in `docs/where-things-stand.md`.
 - **Usual times and a week are separate.** A dated week is never compared
   with, matched to, or filled from a shul's usual times, and never borrows
   their notes, sign-up group or join link.
+  **Under review (Dec 16):** the open question "should this week's
+  times replace the usual ones" in `docs/what-the-site-is.md` would
+  change this and the next rule, if decided yes.
 - **We post schedules, not highlights** (Nov 19). A shul's schedule comes
   in two parts, Shabbos (Friday night to Havdalah) and the weekdays (Friday
   morning included), the way shuls publish it. A dated part comes only from
@@ -159,12 +173,18 @@ the narrower or wider reading rather than applying it silently.
   - the search box first
   - scrolling alone reaches an answer
   - answer, don't list
+    **Conflicts with the models (Dec 16):** food, the minyan board and
+    events are modelled as lists (results lists, a departures board),
+    each row carrying its answer. Keep or drop: the user's call.
   - visible trust (when and where each fact came from)
   - contributing is cheap
   - time-aware (Friday is Shabbos prep)
   - honest with sparse data
   - admin-editable and multi-community, with no one-category code
   - pages for browsing and sheets for moments
+    **Restated by the models (Dec 16):** from a list a place opens as a
+    page, over a map as a sheet; a short task is a sheet, adding a place
+    a full-screen sheet. Use that wording.
 
   Name any change to an earlier decision as a change.
 - When building from a drawing, screenshot each built screen beside its
