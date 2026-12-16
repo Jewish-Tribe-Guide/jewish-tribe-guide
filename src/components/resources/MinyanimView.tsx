@@ -65,6 +65,8 @@ function howFar(item: DirectoryResource | undefined): string | null {
  *  today's) drift, and the calendar's days thin out; a shul's usual times
  *  are on its own page. */
 const DAYS_SHOWN = 7
+/** The person moving the page themselves: the list stops holding its place. */
+const LET_GO = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
 
 /** One day of the list: its tab, its heading, its minyanim, and a Yom
  *  Tov's shuls that haven't posted. */
@@ -226,10 +228,29 @@ export default function MinyanimView({
     const row = from === null ? null : [...(day?.querySelectorAll<HTMLElement>('[data-minutes]') ?? [])].find((r) => Number(r.dataset.minutes) >= from)
     const target = row ?? day
     if (!target) return
-    held.current = [...list.current.querySelectorAll('[data-section]')].indexOf(day!)
-    setActive(Math.max(0, held.current))
-    target.scrollIntoView?.({ block: 'start' })
-    held.current = null
+    const index = [...list.current.querySelectorAll('[data-section]')].indexOf(day!)
+    const land = () => {
+      held.current = index
+      setActive(Math.max(0, index))
+      target.scrollIntoView?.({ block: 'start' })
+      held.current = null
+    }
+    land()
+    // Rows still arriving above it push it down, and the browser keeps
+    // the place only roughly (Dec 16: about 140px short on a computer,
+    // under Monday). Keep it there while the list settles, until the
+    // person scrolls or taps themselves.
+    if (typeof ResizeObserver === 'undefined') return
+    const settle = new ResizeObserver(land)
+    settle.observe(list.current)
+    const stop = () => {
+      settle.disconnect()
+      clearTimeout(timer)
+      for (const e of LET_GO) window.removeEventListener(e, stop, true)
+    }
+    const timer = setTimeout(stop, 3000)
+    for (const e of LET_GO) window.addEventListener(e, stop, { capture: true, passive: true })
+    return stop
     // eslint-disable-next-line react-hooks/exhaustive-deps -- goKey says when
   }, [ready, goKey])
 
@@ -379,9 +400,9 @@ export default function MinyanimView({
           underlined, a fade where the strip runs on. It stays at the top
           while the list scrolls under it. */}
       {(sections.length > 0 || onChooseTime) && (
-        <div ref={bar} style={{ top: barTop }} className="sticky z-10 flex items-center border-b border-slate-200 bg-white" data-testid="minyanim-days">
+        <div ref={bar} style={{ top: barTop }} className="sticky z-10 flex items-center border-b border-slate-200 bg-surface" data-testid="minyanim-days">
           <div className="relative min-w-0 flex-1">
-            <div ref={strip} role="group" aria-label="Days" className="flex gap-5 overflow-x-auto pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={strip} role="group" aria-label="Days" className="flex gap-5 overflow-x-auto overflow-y-hidden pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {sections.map((s, i) => (
                 <button
                   key={s.date.date}
@@ -389,13 +410,13 @@ export default function MinyanimView({
                   data-day-tab
                   aria-current={i === active ? 'true' : undefined}
                   onClick={() => goToDay(i)}
-                  className={`-mb-px min-h-11 shrink-0 cursor-pointer whitespace-nowrap border-b-[3px] text-[0.9375rem] ${i === active ? 'border-black font-bold text-slate-900' : 'border-transparent font-medium text-[#6e6e73]'}`}
+                  className={`min-h-11 shrink-0 cursor-pointer whitespace-nowrap border-b-[3px] text-[0.9375rem] ${i === active ? 'border-ink font-bold text-ink' : 'border-transparent font-medium text-muted'}`}
                 >
                   {s.tab}
                 </button>
               ))}
             </div>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-surface to-transparent" />
           </div>
           {onChooseTime && (
             <>

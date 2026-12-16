@@ -109,3 +109,32 @@ test('Go to a time moves the list there, and From says it', async ({ page, reque
   await expect(from).toHaveText(/From \d{1,2}:\d{2} pm/)
   await expect.poll(() => new URL(page.url()).searchParams.get('at')).toMatch(/^\d{2}:\d{2}$/)
 })
+
+// Dec 16, the user: the day tabs scrolled up and down as well as sideways
+// (a tab's 1px pulled under the bar's line), and in dark mode the bar was
+// the card's grey on the black page, its underline black on black.
+for (const scheme of ['light', 'dark'] as const) {
+  test(`the day tabs' bar in ${scheme} mode: the page's colour (as the phone's header is), an underline that shows, no scrolling up and down`, async ({ page, request }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    const community = await defaultCommunity(page)
+    const shuls = await minyanimCategory(request, community)
+    needs(shuls, 'No category with minyanim')
+    await page.goto(`/${community}/${shuls!.id}?davening=1`)
+    await ready(page)
+    const bar = page.getByTestId('minyanim-days').filter({ visible: true })
+    await expect(bar.locator('[data-day-tab][aria-current="true"]')).toBeVisible()
+    const got = await bar.evaluate((el) => {
+      const strip = el.querySelector('[aria-label="Days"]') as HTMLElement
+      const tab = el.querySelector('[data-day-tab][aria-current="true"]') as HTMLElement
+      return {
+        upAndDown: strip.scrollHeight - strip.clientHeight,
+        bar: getComputedStyle(el).backgroundColor,
+        page: getComputedStyle(document.body).backgroundColor,
+        underline: getComputedStyle(tab).borderBottomColor,
+      }
+    })
+    expect.soft(got.upAndDown).toBe(0)
+    expect.soft(got.bar).toBe(got.page)
+    expect.soft(got.underline).not.toBe(got.page)
+  })
+}

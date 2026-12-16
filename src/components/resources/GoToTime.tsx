@@ -108,14 +108,13 @@ function GoTo({ from, nowMinutes, sunsetMinutes, onGo }: { from: number | null; 
               setPreset(p.id)
               setMinutes(presetMinutes(p.id, nowMinutes, sunsetMinutes))
             }}
-            className={`min-h-11 cursor-pointer rounded-xl border text-[0.9375rem] font-semibold ${preset === p.id ? 'border-black bg-black text-white' : 'border-slate-300 bg-white text-slate-900'}`}
+            className={`min-h-11 cursor-pointer rounded-xl border text-[0.9375rem] font-semibold ${preset === p.id ? 'border-ink bg-ink text-(--color-white)' : 'border-slate-300 bg-white text-slate-900'}`}
           >
             {p.label}
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[0.875rem] font-semibold text-slate-500">A time</p>
-      <div className="relative mt-1 flex justify-center gap-2" style={{ height: ROW * SHOWN }}>
+      <div className="relative mt-5 flex justify-center gap-2" style={{ height: ROW * SHOWN }}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 rounded-lg bg-slate-100" style={{ top: ROW * 2, height: ROW }} />
         <Column loop label="Hour" values={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} text={String} value={wheel.hour} onChange={(hour) => turn({ ...wheel, hour })} />
         <Column loop label="Minute" values={Array.from({ length: 12 }, (_, i) => i * 5)} text={(m) => String(m).padStart(2, '0')} value={wheel.minute} onChange={(minute) => turn({ ...wheel, minute })} />
@@ -124,7 +123,7 @@ function GoTo({ from, nowMinutes, sunsetMinutes, onGo }: { from: number | null; 
       <button
         type="button"
         onClick={() => onGo(preset === 'now' ? null : minutes)}
-        className="mt-4 min-h-12 w-full cursor-pointer rounded-xl bg-black text-[1rem] font-bold text-white"
+        className="mt-4 min-h-12 w-full cursor-pointer rounded-xl bg-ink text-[1rem] font-bold text-(--color-white)"
         data-testid="go-to-go"
       >
         {preset === 'now' ? 'Go to now' : `Go to ${goToText(minutes)}`}
