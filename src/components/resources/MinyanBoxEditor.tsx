@@ -109,6 +109,15 @@ export default function MinyanBoxEditor({
   off?: readonly MinyanPart[]
 }) {
   const [rows, setRows] = useState<Minyan[]>(initial ?? original)
+  // The host's list changed under it (Add a place's Read now filling the
+  // times in while the box is open, Dec 17): show the new list. Its own
+  // saves come back here too, as the same list, and close the minyan first.
+  const given = JSON.stringify(initial ?? original)
+  const [seen, setSeen] = useState(given)
+  if (given !== seen) {
+    setSeen(given)
+    setRows(initial ?? original)
+  }
   // The minyan open: an id, 'new' for one being added, or null for the list.
   const [open, setOpen] = useState<string | null>(null)
   const [asked, setAsked] = useState<number | null>(null)

@@ -104,3 +104,26 @@ describe('MinyanBoxEditor: what a change takes off, changes and adds', () => {
   })
 })
 
+
+// Dec 17: Read now on Add a place filled in Sons of Israel's times while
+// "Usual weekday times" was open, and the box still said "No times listed
+// yet" until it was closed and opened again.
+describe('MinyanBoxEditor: times filled in while it is open', () => {
+  it('shows the list the host gives it now, not the one it opened with', () => {
+    const props = {
+      original: [] as Minyan[],
+      box: 'weekday' as const,
+      boxTitle: 'Usual weekday times',
+      place: 'Sons of Israel',
+      writing: minyanWriting,
+      onChange: vi.fn(),
+      onStep: vi.fn(),
+      send: () => null,
+    }
+    const { rerender } = render(<MinyanBoxEditor {...props} initial={[]} />)
+    expect(screen.getByText(/No times listed yet/)).toBeInTheDocument()
+    rerender(<MinyanBoxEditor {...props} initial={[{ id: 'r', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '6:45am' }]} />)
+    expect(screen.queryByText(/No times listed yet/)).not.toBeInTheDocument()
+    expect(document.body).toHaveTextContent(/Shacharis.*6:45/i)
+  })
+})
