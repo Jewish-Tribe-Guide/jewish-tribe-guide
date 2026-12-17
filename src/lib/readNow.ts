@@ -6,6 +6,7 @@ import { searchHoursPages } from './hoursJobRun'
 import { compareKeystone, entryFor, type KeystoneEntry } from './keystoneWatch'
 import { KOSHER_LIST_NAMES } from './kosherJob'
 import { readListingPage, readPageFor } from './listingPageRun'
+import { pageRenderer } from './renderPage'
 import { pageReadsFor } from './listingPageWatch'
 import type { CommunityPlace } from './shulWeekReading'
 import { compareMekor, matchEntries, type GuideListing, type MekorEntry } from './mekorWatch'
@@ -74,8 +75,13 @@ export async function readPageNow(category: CategoryConfig, draft: ReadNowDraft,
   let details = { ...draft.details }
   let phone = draft.phone
   let opened = 0
+  // A page that turns the reader away is drawn in a browser, as the nightly
+  // read does (Dec 17: Read now on Sons of Israel's page failed while the
+  // watch could read it).
+  const { render, close } = pageRenderer()
+  const read = (u: string) => readListingPage(u, { timezone: where.timezone, pictures: reads.kind === 'times', render }).catch(() => null)
   for (const u of urls) {
-    const source = await readListingPage(u, { timezone: where.timezone, pictures: reads.kind === 'times' }).catch(() => null)
+    const source = await read(u)
     if (!source) continue
     opened++
     const listing = blank(category, { ...draft, phone, details })
@@ -91,6 +97,7 @@ export async function readPageNow(category: CategoryConfig, draft: ReadNowDraft,
       }
     }
   }
+  await close()
   return opened ? answer(draft, phone, details) : { state: 'failed' }
 }
 
@@ -123,7 +130,10 @@ export async function readEruvEmailNow(community: string, address: string, timez
 export async function readSiteNow(category: CategoryConfig, draft: ReadNowDraft, timezone: string): Promise<ReadNowAnswer> {
   const website = websiteOf(category, draft)
   if (!website) return { state: 'none' }
-  const source = await readListingPage(website, { timezone }).catch(() => null)
+  const { render, close } = pageRenderer()
+  const source = await readListingPage(website, { timezone, render })
+    .catch(() => null)
+    .finally(close)
   if (!source) return { state: 'failed' }
   if (!source.contacts) return { state: 'none' }
   const { changes } = readPageContacts(contactFields(category, {}), blank(category, draft), source.contacts)
