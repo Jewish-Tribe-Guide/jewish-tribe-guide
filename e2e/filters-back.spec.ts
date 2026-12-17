@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categoryWithHoursField, defaultCommunity, ready } from './helpers'
+import { categoryWithHoursField, categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // Filters is an entry in the browser's history (Dec 6). It was state alone:
 // a tester opened Filters, pressed Back, which left the page, then Forward,
@@ -69,3 +69,31 @@ test('the Show foot covers the sheet to its bottom edge', { tag: '@mobile' }, as
   expect(footBottom).toBeGreaterThanOrEqual(sheetBottom - 1)
 })
 
+
+// On a computer, a listing opened at its own address (/philly/synagogue/
+// mekor-…) has no ?item. Back from a sheet over it (its Edit, a day of its
+// minyanim) closed the listing and wrote the category's address over its
+// own, because the category page read "no ?item" as "no listing" (Dec 16).
+test('Back from a sheet over a listing at its own address keeps the listing', { tag: '@desktop' }, async ({ page, request }) => {
+  const community = await defaultCommunity(page)
+  const { category } = await categoryWithListings(request, community)
+  await page.goto(`/${community}/${category.id}`)
+  await ready(page)
+  const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
+  const first = (body.resources as { id: string; name: string }[])[0]
+  await page.goto(`/${community}/${category.id}/${first.id}`)
+  await ready(page)
+  const listingPath = new URL(page.url()).pathname
+  const heading = page.getByRole('heading', { name: first.name }).filter({ visible: true }).first()
+  await expect(heading).toBeVisible()
+
+  // Tell us is on every listing; a box's Edit and a day's › are sheets
+  // in the address the same way.
+  await page.getByRole('button', { name: 'Tell us' }).filter({ visible: true }).first().click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toMatch(/^tell-us/)
+
+  await page.goBack()
+  await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toBeNull()
+  await expect(heading).toBeVisible()
+  expect(new URL(page.url()).pathname).toBe(listingPath)
+})

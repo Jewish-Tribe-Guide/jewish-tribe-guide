@@ -244,7 +244,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       }
     : undefined
   const confirmLine = (edit?: BoxEdit) => (
-    <FreshnessFooter resourceId={item.id} source={item.confirmedFrom} by={item.confirmedBy} confirmedAt={item.confirmedAt} onEdit={edit && editBox ? () => editBox(edit) : undefined} />
+    <FreshnessFooter resourceId={item.id} confirmedAt={item.confirmedAt} onEdit={edit && editBox ? () => editBox(edit) : undefined} />
   )
   const [joined, setJoined] = useState(false)
   const photo = typeof item[PHOTO_FIELD_KEY] === 'string' && (item[PHOTO_FIELD_KEY] as string).trim() ? (item[PHOTO_FIELD_KEY] as string) : undefined
@@ -636,7 +636,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const otherHours = main === 'groups' ? [] : hoursFields.filter((f) => !f.audienceKey && !placed.has(f.key) && !inAbout(f) && hasAny(item[f.key]))
   // When Google last updated the box, at its foot (Oct 6): one date for
   // the box, not a list of which of its lines are Google's.
-  const googleLead = googleKeepsBox(item, { hours: otherHours.length > 0 }) ? `Checked with Google, ${shortDate(item.googleSyncedAt!, timezone, clock)}` : null
+  const googleLead = googleKeepsBox(item, { hours: otherHours.length > 0 }) ? `Checked ${shortDate(item.googleSyncedAt!, timezone, clock)}` : null
   // The website, by name, with the address and phone (Oct 6): its round
   // button above says only "Website".
   const website = buttons.find((a): a is Extract<ActionSpec, { kind: 'link' }> => a.kind === 'link' && isWebsite(a.field) && !inAbout(a.field))
@@ -715,7 +715,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const hostFields = category.detailFields.filter((f) => f.type === 'host' && f.renderAs !== 'hidden' && readHost(item[f.key]))
   // Its foot: Google's date when the sync keeps it; otherwise, where it
   // shows a way to reach the place (an address, phone, website, email or
-  // its hours), the box's own "Confirmed Sep 29 · Edit", "Still right?"
+  // its hours), the box's own "Checked Sep 29 · Edit", "Still right?"
   // once old (the user, Oct 15: what someone typed is dated the way every
   // other box is), under the box's own key (migration 082).
   // An event's day and host are dated there too (Dec 6): what a calendar
@@ -847,8 +847,8 @@ export default function ListingView({ item, category, color, place = null, upvot
   // are.
   const fromGoogle = aboutFields.some((f) => f.key === 'googleDescription') && !!item.placeId && !!item.googleFields?.includes('description')
   // Its foot says when it was last right (the user, Oct 15): Google's
-  // date when the sync keeps it, as the contact box says Google's ("Checked
-  // with Google, Aug 28."); otherwise its own "Confirmed Sep 29",
+  // date when the sync keeps it, as the contact box does ("Checked Aug
+  // 28.", no source since Dec 16); otherwise its own "Checked Sep 29",
   // asked about once that's old, under its first description's key
   // (migration 078). Edit beside either.
   const editAbout = editRows('About', ['about'])
@@ -859,7 +859,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // (Nov 18 review, item 13).
   const googleText = !fromGoogle && aboutKey === 'googleDescription' && !!item.placeId
   const aboutFoot = fromGoogle ? (
-    <span data-testid="about-google">{item.googleSyncedAt ? `Checked with Google, ${shortDate(item.googleSyncedAt, timezone, clock)}.` : 'Checked with Google.'}</span>
+    item.googleSyncedAt ? <span data-testid="about-google">{`Checked ${shortDate(item.googleSyncedAt, timezone, clock)}.`}</span> : undefined
   ) : aboutKey && !googleText ? (
     <FreshnessFooter resourceId={item.id} {...boxDate(item, aboutKey)} section={aboutKey} onEdit={editAbout} />
   ) : undefined

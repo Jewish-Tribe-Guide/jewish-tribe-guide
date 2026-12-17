@@ -2,10 +2,11 @@
 
 import { useContext, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { formatDays, isMinyanim, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
+import { formatDays, isMinyanim, joinAction, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
-import { nextSevenDays, type NextBand, type NextRow } from '@/lib/nextSevenDays'
-import { THEIR_WEBSITE } from '@/lib/sourceNames'
+import { nextSevenDays, type NextRow } from '@/lib/nextSevenDays'
+import { useIsMobile } from '@/lib/useIsMobile'
+import { useSheetForInAddress } from './useSheetInAddress'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from '@/lib/useZmanAnchors'
 import { dateText, readSchedules, regularMinyanim, scheduleDayText, shabbosComesFirst, thisWeeksDays, type DayPosting, type SpecialSchedule } from '@/lib/schedules'
 import { isShabbosRow } from '@/lib/minyanText'
@@ -21,7 +22,9 @@ import { TellAboutContext } from './tellAbout'
 import DaveningTimes from './DaveningTimes'
 import { Card } from './listingParts'
 import FreshnessFooter from './FreshnessFooter'
-import { SignUpBox, SignUpMark } from './SignUp'
+import { SignUpBox, SignUpButton, SignUpMark } from './SignUp'
+import MobileSheet from './MobileSheet'
+import ActionDialog from './ActionDialog'
 import { JoinLink } from './JoinLink'
 import { useTappedMinyan } from './TappedMinyan'
 import type { MinyanBox } from '@/lib/minyanimBox'
@@ -70,6 +73,9 @@ export default function DaveningCard({
   const [updatingIn, setUpdatingIn] = useState<string | null>(null)
   const [updated, setUpdated] = useState<{ in: string; what: 'sent' | 'confirmed' } | null>(null)
   const [unfolded, setUnfolded] = useState<Record<string, boolean>>({})
+  // The day a row's › opened, in its sheet (board "Checked only"), in the
+  // address (?sheet=day/2026-11-15), so Back closes it and a reload keeps it.
+  const { which: dayOpenDate, setWhich: setDayOpenDate } = useSheetForInAddress('day')
   const tellAbout = useContext(TellAboutContext)
   // Opened from a minyan that only runs when enough sign up: the box at the
   // top already says where (TappedMinyan), so it isn't said again here.
@@ -99,7 +105,7 @@ export default function DaveningCard({
   // Older rows keep their times as one line of text.
   if (typeof minyanim === 'string') {
     return (
-      <Card title="Davening times" testId="listing-davening" footer={<FreshnessFooter resourceId={item.id} source={item.confirmedFrom} by={item.confirmedBy} confirmedAt={item.confirmedAt} subject="Times" />}>
+      <Card title="Davening times" testId="listing-davening" footer={<FreshnessFooter resourceId={item.id} confirmedAt={item.confirmedAt} subject="Times" />}>
         <DaveningTimes legacyText={minyanim} />
       </Card>
     )
@@ -338,75 +344,55 @@ export default function DaveningCard({
       )
     : {}
 
-  // The week's own line, the same as every box's (the user, Oct 19): who
-  // confirmed it and when, Edit at its end, opening its own times. The
-  // approval that put it up dated the listing, so that date, unless the
-  // week was posted later than any confirmation (an older row).
-  // A week of only dated services (a newsletter's "Shabbat Oct 24"), no
-  // week posted: the first of them, or the box had no line at all (BZBI,
-  // the user, Oct 22).
-  /** A box of this week's own line: `fp` is the post its times are from;
-   *  its Edit opens that and every other post the box shows a time from
-   *  (Mekor's Shabbos 9:15 PM, from a second post, couldn't be found to
-   *  change; the user, Nov 10). */
-  const postFootFor = (fp: SpecialSchedule | undefined, key: string, days: readonly { minyanim: readonly { from: SpecialSchedule }[] }[] = [], lead?: string, ids: readonly string[] = []) => {
-    if (!fp) return undefined
-    // When it was posted, or the date the shul's website last gave the
-    // week's times (THIS_WEEK_SECTION) or a person the whole place, if
-    // later: never a date a check gave the whole listing (boxDates.ts).
-    const weekDate = boxDate(item, THIS_WEEK_SECTION)
-    const postedLater = !weekDate.confirmedAt || (!!fp.postedAt && fp.postedAt > weekDate.confirmedAt)
-    // Read off the shul's website, it says so, as an agreeing read does: an
-    // approval dates the whole listing, which no box goes by (Shtiebel's
-    // week said only "last checked", the user, Oct 27).
-    const postedFrom = fp.postedBy === 'website' && fp.postedAt ? { source: { from: THEIR_WEBSITE, at: fp.postedAt } } : {}
-    const postDate = { confirmedAt: postedLater ? fp.postedAt : weekDate.confirmedAt, ...(postedLater ? postedFrom : { source: weekDate.source, by: weekDate.by }) }
-    return onEditBox ? (
-      <FreshnessFooter resourceId={item.id} lead={lead} {...postDate} onEdit={() => onEditBox('this_week', 'This week’s schedule', [...new Set([fp.id, ...ids, ...days.flatMap((d) => d.minyanim.map((m) => m.from.id))])])} />
-    ) : (
-      <div className="flex flex-wrap items-baseline gap-x-1.5">
-        <FreshnessFooter resourceId={item.id} lead={lead} {...postDate} ask={false} />
-        {canAdd && updatingIn !== key && updated?.in !== key && (
-          <button type="button" onClick={() => open(key)} className="cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
-            Update their times
-          </button>
-        )}
-      </div>
-    )
-  }
   // Each part once, the open boxes in the order of the clock, then the
   // usual ones this week's replace, folded, weekdays first (board 5e).
   // Every minyan in the list, a week's and the usual ones on the days it
   // doesn't reach: each its own sign-up group, never borrowed (Nov 5).
   const nextRows = next?.days.flatMap((d) => d.rows.map((r) => r.minyan)) ?? []
   const nextSignUps = [...new Map(nextRows.filter((m) => m.signUp).map((m) => [m.id, m])).values()]
-  const bandFoot = (band: NextBand, i: number) => {
-    if (band.source === 'week') {
-      const shabbosOnly = band.posts.every((p) => p.parts?.length && p.parts.every((x) => x === 'shabbos'))
-      return postFootFor(band.posts[0], `next-${i}`, [], shabbosOnly ? 'This Shabbos’s times' : 'This week’s times', band.posts.map((p) => p.id))
-    }
-    if (band.source === 'special') return <p className="text-[0.84375rem] leading-snug text-slate-600">{band.posts[0]?.name ?? 'Yom Tov'} times</p>
-    const section = band.days.every((d) => d.rows.every((r) => isShabbosRow(r.minyan))) ? 'shabbos' : 'weekday'
-    return <FreshnessFooter resourceId={item.id} lead="Usual times" {...boxDate(item, section)} section={section} ask={false} />
-  }
+  // One line under the whole list (board "Checked only", Dec 16): Checked
+  // and a date, the OLDER of its parts' dates, so the list never says it's
+  // fresher than it is. A week's part is dated when it was posted, or the
+  // date the shul's website last gave the week (THIS_WEEK_SECTION) or a
+  // person the whole place, if later; the usual times by their own boxes.
+  // Who gave each date is the admin's (boxDate's source), not said here.
+  const weekDate = boxDate(item, THIS_WEEK_SECTION).confirmedAt
+  const weekPosts = next?.bands.filter((b) => b.source === 'week').flatMap((b) => b.posts) ?? []
+  const usualDays = next?.bands.filter((b) => b.source === 'usual').flatMap((b) => b.days.flatMap((d) => d.rows.map((r) => r.minyan))) ?? []
+  const checkedDates = [
+    ...weekPosts.map((p) => (p.postedAt && (!weekDate || p.postedAt > weekDate) ? p.postedAt : weekDate)),
+    ...(usualDays.some((m) => !isShabbosRow(m)) ? [boxDate(item, 'weekday').confirmedAt] : []),
+    ...(usualDays.some((m) => isShabbosRow(m)) ? [boxDate(item, 'shabbos').confirmedAt] : []),
+  ].filter((d): d is string => !!d)
+  const listDate = checkedDates.length ? checkedDates.reduce((a, b) => (Date.parse(a) <= Date.parse(b) ? a : b)) : undefined
+  // Edit opens the week's own times, every post the list shows a time from
+  // (Mekor's Shabbos 9:15 PM, from a second post, couldn't be found to
+  // change; the user, Nov 10). A Yes confirms the whole place, so every
+  // part's date moves with it.
+  const nextFoot = onEditBox ? (
+    <FreshnessFooter resourceId={item.id} confirmedAt={listDate} onEdit={() => onEditBox('this_week', 'This week’s schedule', weekPosts.map((p) => p.id))} />
+  ) : (
+    <div className="flex flex-wrap items-baseline gap-x-1.5">
+      <FreshnessFooter resourceId={item.id} confirmedAt={listDate} ask={false} />
+      {canAdd && updatingIn !== 'next' && updated?.in !== 'next' && (
+        <button type="button" onClick={() => open('next')} className="cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
+          Update their times
+        </button>
+      )}
+    </div>
+  )
+  const dayOpenDay = dayOpenDate ? next?.days.find((d) => d.date === dayOpenDate && d.rows.some(hasMore)) : undefined
+  const dayOpenRows = dayOpenDay ? { date: dayOpenDay.date, rows: dayOpenDay.rows } : null
   const merged = next?.hasWeek && todayDate && (
-    <Card key="next" title="Minyanim · next 7 days" testId="davening-next-days">
+    <Card key="next" title="Minyanim · next 7 days" testId="davening-next-days" footer={nextFoot}>
       <div className="mt-1" data-testid="davening-next-days-list">
-        {next.bands.map((band, i) => (
-          <div
-            key={`${band.source}-${band.days[0].from}`}
-            className={band.source === 'week' ? '-mx-2.5 my-1 rounded-[10px] bg-emerald-50 px-2.5 py-0.5' : ''}
-            data-testid={`davening-next-${band.source}`}
-          >
-            {band.days.map((d) => (
-              <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} todayDate={todayDate} inWeek={band.source === 'week'} marks={!nextRows.every((m) => m.signUp)} />
-            ))}
-            <div className="pt-1 pb-2">{bandFoot(band, i)}</div>
-            {band.source === 'week' && updateIn(`next-${i}`)}
-          </div>
-        ))}
+        {next.bands.flatMap((band) =>
+          band.days.map((d) => <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} todayDate={todayDate} marks={!nextRows.every((m) => m.signUp)} onOpen={() => setDayOpenDate(d.from)} />),
+        )}
       </div>
+      {updateIn('next')}
       {!allSignUp && signUpBoxes(nextSignUps, { tapped: tappedRow })}
+      <DaySheet day={dayOpenRows} place={item.name} onClose={() => setDayOpenDate(null)} />
     </Card>
   )
   const usualBoxes = [weekBox.open, shabbosBox.open].filter(Boolean)
@@ -479,13 +465,27 @@ export default function DaveningCard({
   )
 }
 
-/** A date's line in the next seven days (Dec 16, board "Merge"): "Today",
- *  "Thu 17" or a run of empty days ("Sun–Wed"), then its times, a grey line
- *  under each with its note and how to join; "No minyan" when there are
- *  none. A usual time inside a posted week's band says it is one. */
+/** A date's line in the next seven days (board "Checked only", Dec 16):
+ *  "Today", "Thu 17" or a run of empty days ("Sun–Wed"), then its times,
+ *  one a line; "No minyan" when there are none. Only what changes whether
+ *  you can go stays on the row, as a small grey mark: Sign-up, Online.
+ *  Notes leave the rows (the user, Dec 16: they're the uncommon case);
+ *  a day with something more to say ends in › and opens its sheet. */
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-function NextDayLine({ from, to, rows, todayDate, inWeek, marks }: { from: string; to: string; rows: NextRow[]; todayDate: string; inWeek: boolean; marks: boolean }) {
+/** Whether a row has more than its time to say: a note, a way to join
+ *  online, or a group to sign up in. */
+const hasMore = (r: NextRow) => !!noteText(r.minyan.notes) || !!joinAction(r.minyan.joinLink) || !!r.minyan.signUp
+
+function GreyMark({ children }: { children: ReactNode }) {
+  return (
+    <span className="ml-1.5 inline-block rounded-md bg-slate-100 px-1.5 align-[1px] text-[0.75rem] font-semibold text-slate-600" data-testid="next-day-mark">
+      {children}
+    </span>
+  )
+}
+
+function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: string; to: string; rows: NextRow[]; todayDate: string; marks: boolean; onOpen: () => void }) {
   // "Thu 17", as the drawing has it; a range by weekdays alone.
   const label = (date: string, full: boolean) => {
     if (date === todayDate) return 'Today'
@@ -493,31 +493,70 @@ function NextDayLine({ from, to, rows, todayDate, inWeek, marks }: { from: strin
     return full ? `${DAY_NAMES[at.getUTCDay()]} ${at.getUTCDate()}` : DAY_NAMES[at.getUTCDay()]
   }
   const day = from === to ? label(from, true) : `${label(from, false)}–${label(to, false)}`
-  return (
-    <div className="grid grid-cols-[5.2em_1fr] gap-x-2 border-b border-slate-100 py-2 last:border-b-0" data-testid="davening-next-day" data-date={from}>
-      <span className={`text-[0.9375rem] font-bold text-slate-900`}>{day}</span>
-      <div className="space-y-1">
+  const more = rows.some(hasMore)
+  const body = (
+    <>
+      <span className="text-[0.9375rem] font-bold text-slate-900">{day}</span>
+      <span className="flex flex-col gap-0.5">
         {rows.length === 0 && <span className="text-[0.9375rem] text-muted">No minyan</span>}
-        {rows.map((r) => {
-          const sub = [noteText(r.minyan.notes), inWeek && r.source === 'usual' ? 'Usual time' : null].filter(Boolean).join(' · ')
-          return (
-            <div key={`${r.minyan.id}-${from}`}>
-              <span className="text-[0.9375rem] text-slate-900">
-                {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
-                {marks && r.minyan.signUp && <SignUpMark />}
-              </span>
-              {(sub || r.minyan.joinLink?.trim()) && (
-                <span className="block text-[0.8125rem] leading-snug text-slate-600">
-                  {sub}
-                  {sub && r.minyan.joinLink?.trim() ? ' · ' : ''}
-                  <JoinLink link={r.minyan.joinLink} what={TEFILLAH_LABELS[r.minyan.tefillah]} />
-                </span>
-              )}
-            </div>
-          )
-        })}
-      </div>
+        {rows.map((r) => (
+          <span key={`${r.minyan.id}-${from}`} className="text-[0.9375rem] text-slate-900">
+            {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
+            {marks && r.minyan.signUp && <GreyMark>Sign-up</GreyMark>}
+            {joinAction(r.minyan.joinLink) && <GreyMark>Online</GreyMark>}
+          </span>
+        ))}
+      </span>
+      {more ? <ChevronRightIcon className="h-4.5 w-4.5 self-center text-slate-400" /> : <span />}
+    </>
+  )
+  const grid = 'grid w-full grid-cols-[5.2em_1fr_auto] items-baseline gap-x-2 border-b border-slate-100 py-2 text-left last:border-b-0'
+  return more ? (
+    <button type="button" onClick={onOpen} className={`${grid} cursor-pointer`} data-testid="davening-next-day" data-date={from}>
+      {body}
+    </button>
+  ) : (
+    <div className={grid} data-testid="davening-next-day" data-date={from}>
+      {body}
     </div>
+  )
+}
+
+/** A day's sheet (board "Checked only"): the date, the place, each time
+ *  with its whole note, how to join online, and where to sign up. No
+ *  source here either. */
+function DaySheet({ day, place, onClose }: { day: { date: string; rows: NextRow[] } | null; place: string; onClose: () => void }) {
+  const isMobile = useIsMobile()
+  const title = day ? new Date(`${day.date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''
+  const signUps = [...new Map((day?.rows ?? []).flatMap((r) => (r.minyan.signUp && signUpAction(r.minyan.signUp) ? [[signUpAction(r.minyan.signUp)!.href, r.minyan.signUp] as const] : []))).values()]
+  const inside = day && (
+    <div data-testid="davening-day-sheet">
+      <p className="-mt-1 mb-2 text-[0.875rem] text-muted">{place}</p>
+      {day.rows.map((r) => {
+        const sub = [r.minyan.signUp ? 'Runs only if enough people sign up.' : null, noteText(r.minyan.notes)].filter(Boolean).join(' ')
+        return (
+          <div key={r.minyan.id} className="border-t border-slate-100 py-2.5 text-[0.9375rem] text-slate-900">
+            {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
+            {sub && <span className="block text-[0.8125rem] leading-snug text-slate-600">{sub}</span>}
+            <JoinLink link={r.minyan.joinLink} what={TEFILLAH_LABELS[r.minyan.tefillah]} className="mt-0.5 block text-[0.875rem]" />
+          </div>
+        )
+      })}
+      {signUps.map((s, i) => (
+        <div key={i} className="mt-2">
+          <SignUpButton signUp={s} />
+        </div>
+      ))}
+    </div>
+  )
+  return isMobile ? (
+    <MobileSheet isOpen={!!day} onClose={onClose} title={title} fit draggable>
+      {inside}
+    </MobileSheet>
+  ) : (
+    <ActionDialog isOpen={!!day} onClose={onClose} title={title}>
+      {inside}
+    </ActionDialog>
   )
 }
 

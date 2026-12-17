@@ -1031,7 +1031,7 @@ describe('CategoryEditor — Before it’s opened', () => {
     editor()
     expect(card().getByRole('button', { name: 'First line' })).toHaveAccessibleDescription('Photo, Name · where it is, upvotes')
     expect(card().getByRole('button', { name: 'Second line' })).toHaveAccessibleDescription('Open or opens at, Distance, Food Type, Store Type')
-    expect(card().getByRole('button', { name: 'Third line' })).toHaveAccessibleDescription('Not confirmed by anyone yet, Short Description')
+    expect(card().getByRole('button', { name: 'Third line' })).toHaveAccessibleDescription('Not checked yet, Short Description')
     await user.click(card().getByRole('button', { name: 'Second line' }))
     expect(card().getAllByText('Automatic')).toHaveLength(2)
     expect(card().getByText('Meat, Dairy, Parve')).toBeInTheDocument()

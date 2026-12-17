@@ -174,12 +174,14 @@ work is in `docs/where-things-stand.md`.
 Trust is the site's whole value. The user: "we don't need to be 100%
 perfect, but we need to not confidently say something that's wrong."
 
-1. Every answer names its source and date.
+1. Every answer says when it was checked ("Checked <date>"). Where it
+   came from is the admin's to see, not the visitor's (Dec 16).
 2. The AI never supplies a fact. It reads the question, and the listings
    answer. When we don't have it, say so and offer to ask or add.
 3. Show how the question was read, as removable tags.
 4. What the AI proposes stays a proposal until a person approves it.
-5. "Confirmed" only ever means a person confirmed it.
+5. Visitors see "Checked", whoever checked it. "Confirmed" only ever
+   means a person confirmed it, and is said to admins only.
 
 The AI never overrides what our own parser is sure of. When unsure, offer
 the narrower or wider reading rather than applying it silently.
@@ -190,7 +192,7 @@ the narrower or wider reading rather than applying it silently.
   `docs/what-the-site-is.md` and these checks, and include the result:
   - the search box first
   - scrolling alone reaches an answer
-  - visible trust (when and where each fact came from)
+  - visible trust (when each fact was checked)
   - contributing is cheap
   - time-aware (Friday is Shabbos prep)
   - honest with sparse data

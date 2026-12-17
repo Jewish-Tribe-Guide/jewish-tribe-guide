@@ -261,7 +261,7 @@ describe('ListingView — the main thing', () => {
     fireEvent.click(today)
     expect(today).toHaveAttribute('aria-expanded', 'true')
     expect(box).toHaveTextContent('11:00 AM – 3:00 PM')
-    expect(within(box).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(box).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
   })
 
   it('the website by name with the address and phone (Oct 6), its round button above as before', () => {
@@ -454,7 +454,7 @@ describe('ListingView — about', () => {
   it('says when Google last updated it, when the sync keeps it, with Edit on the same line', () => {
     view({ item: { ...judah, placeId: 'p1', googleFields: ['description'], googleSyncedAt: '2026-08-28T06:59:09Z' } })
     const about = screen.getByTestId('listing-about')
-    expect(within(about).getByTestId('about-google')).toHaveTextContent('Checked with Google, Aug 28.')
+    expect(within(about).getByTestId('about-google')).toHaveTextContent('Checked Aug 28.')
     expect(within(about).getByTestId('about-google').parentElement!.parentElement).toContainElement(within(about).getByRole('button', { name: 'Edit' }))
     // Google's to keep: nobody is asked whether it's right.
     expect(about).not.toHaveTextContent(/Confirmed|Right\?/)
@@ -466,10 +466,10 @@ describe('ListingView — about', () => {
     try {
       view({ item: { ...judah, confirmedAt: '2026-03-01T15:00:00Z', sectionConfirmed: { googleDescription: '2026-09-29T15:00:00Z' } } })
       const foot = within(screen.getByTestId('listing-about')).getByTestId('freshness')
-      expect(foot).toHaveTextContent(/^Confirmed by community, Sep 29Edit$/)
+      expect(foot).toHaveTextContent(/^Checked Sep 29Edit$/)
       cleanup()
       view({ item: { ...judah, confirmedAt: '2026-03-01T15:00:00Z' } })
-      expect(within(screen.getByTestId('listing-about')).getByTestId('freshness')).toHaveTextContent(/^Confirmed Mar 1 · Still right\?YesEdit$/)
+      expect(within(screen.getByTestId('listing-about')).getByTestId('freshness')).toHaveTextContent(/^Checked Mar 1 · Still right\?YesEdit$/)
     } finally {
       vi.useRealTimers()
     }
@@ -480,7 +480,7 @@ describe('ListingView — about', () => {
     try {
       view()
       fireEvent.click(within(screen.getByTestId('listing-about')).getByRole('button', { name: 'Yes' }))
-      expect(await within(screen.getByTestId('listing-about')).findByText(/Confirmed\. Thanks/)).toBeInTheDocument()
+      expect(await within(screen.getByTestId('listing-about')).findByText(/Checked\. Thanks/)).toBeInTheDocument()
       const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
       expect(url).toBe(`/api/resource/${judah.id}/confirm`)
       expect(JSON.parse(String(init.body))).toEqual({ section: 'googleDescription' })
@@ -554,7 +554,7 @@ describe('ListingView — how sure', () => {
   it('Food: no question and no date on its kosher details, the certificate is the proof (Oct 6); Google’s part at the contact box’s foot', () => {
     view({ item: { ...judah, placeId: 'p1', googleSyncedAt: '2026-09-30T06:59:09Z', googleFields: ['phone', 'website'], confirmedAt: '2026-06-01T16:30:00Z' } })
     expect(screen.queryByText(/last checked/)).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
     // Never asked about the kosher details. (Nor, since Nov 18, about
     // Google's description on a place Google keeps.)
     expect(screen.queryAllByText(/Still right|Right\?/)).toEqual([])
@@ -569,10 +569,10 @@ describe('ListingView — how sure', () => {
     // In the box the times are in, “Usual Shabbos times”, once, without the
     // box's name said again (Oct 10).
     const box = screen.getByTestId('davening-shabbos')
-    expect(within(box).getByTestId('freshness')).toHaveTextContent(/^Confirmed Sep 29Edit$/)
+    expect(within(box).getByTestId('freshness')).toHaveTextContent(/^Checked Sep 29Edit$/)
     // Once among the times; the address box's own date is about the address.
     const contact = screen.getByTestId('listing-details')
-    expect(screen.getAllByText(/confirmed/i).filter((el) => !contact.contains(el))).toHaveLength(1)
+    expect(screen.getAllByText(/checked/i).filter((el) => !contact.contains(el))).toHaveLength(1)
     expect(within(box).queryByRole('button', { name: 'Update their times' })).not.toBeInTheDocument()
     fireEvent.click(within(box).getByRole('button', { name: 'Edit' }))
     const sheet = screen.getByRole('dialog', { name: 'Usual Shabbos times' })
@@ -593,7 +593,9 @@ describe('ListingView — how sure', () => {
   it('a grocery’s items aren’t dated as a whole: each item carries its own date', () => {
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item: makeListing({ m: ['Challah'] }), category: makeCategory({ detailFields: [hours, m] }) })
-    expect(screen.queryByText(/checked/i)).not.toBeInTheDocument()
+    // The contact box's own line is about the contact box; none names the items.
+    expect(screen.queryByText(/Kosher items (not )?checked/i)).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('freshness').filter((f) => !screen.getByTestId('listing-details').contains(f))).toHaveLength(0)
   })
 
   // Oct 6: each section on its own. One date for all three read as the last
@@ -635,8 +637,8 @@ describe('ListingView — how sure', () => {
     })
     const [women, men, keilim] = [...screen.getByTestId('listing-groups').querySelectorAll('section')]
     // Old (over 90 days): asked, Yes or Edit. Recent: just the date and Edit.
-    expect(within(women).getByTestId('freshness')).toHaveTextContent(/^Confirmed Sep 2 · Still right\?YesEdit$/)
-    expect(within(men).getByTestId('freshness')).toHaveTextContent(/^Confirmed by community, Oct 1Edit$/)
+    expect(within(women).getByTestId('freshness')).toHaveTextContent(/^Checked Sep 2 · Still right\?YesEdit$/)
+    expect(within(men).getByTestId('freshness')).toHaveTextContent(/^Checked Oct 1Edit$/)
     // A section with notes and no hours still has its Edit: hours can be added.
     expect(within(keilim).getByRole('button', { name: 'Edit' })).toBeInTheDocument()
 
@@ -658,7 +660,7 @@ describe('ListingView — how sure', () => {
       category: mikvah,
     })
     // Never confirmed: "Right?", Yes confirms that section.
-    expect(within(screen.getByTestId('listing-groups')).getByTestId('freshness')).toHaveTextContent(/^Not confirmed yet · Right\?YesEdit$/)
+    expect(within(screen.getByTestId('listing-groups')).getByTestId('freshness')).toHaveTextContent(/^Not checked yet · Right\?YesEdit$/)
     fireEvent.click(within(screen.getByTestId('listing-groups')).getByRole('button', { name: 'Yes' }))
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const [url, init] = fetchMock.mock.calls[0]
@@ -704,7 +706,7 @@ describe('ListingView — how sure', () => {
     try {
       view({ item, category: makeCategory({ detailFields: [website] }) })
       contact = screen.getByTestId('listing-details')
-      expect(within(contact).getByTestId('freshness')).toHaveTextContent(/^Confirmed by community, Aug 5 · Still right\?YesEdit$/)
+      expect(within(contact).getByTestId('freshness')).toHaveTextContent(/^Checked Aug 5 · Still right\?YesEdit$/)
       // One Edit, in the dated line, not a second one beside it.
       expect(within(contact).getAllByRole('button', { name: 'Edit' })).toHaveLength(1)
     } finally {
@@ -720,7 +722,7 @@ describe('ListingView — how sure', () => {
     cleanup()
     view({ item: { ...item, placeId: 'p1', googleSyncedAt: '2026-09-30T06:59:09Z', googleFields: ['phone'] }, category: makeCategory({ detailFields: [website] }) })
     expect(within(screen.getByTestId('listing-details')).queryByTestId('freshness')).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
   })
 })
 
@@ -731,7 +733,7 @@ describe('ListingView — a group’s join link', () => {
 
   it('dates the link under Join', () => {
     view({ item: group, category: groups })
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Join link confirmed Sep 1.')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Join link checked Sep 1.')
   })
 
   it('asks whoever tapped Join, on coming back, whether it opened the group; No reports it', async () => {
@@ -770,7 +772,7 @@ describe('ListingView — details from Google', () => {
       item: makeListing({ m: ['Challah'], hours: { fri: { open: '09:00', close: '21:00' } }, placeId: 'p1', googleSyncedAt: '2026-09-30T06:59:09Z', googleFields: ['hours'] }),
       category: grocery,
     })
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
   })
 })
 
@@ -1327,6 +1329,6 @@ describe('ListingView — a place and the events it hosts (boards N1–N8)', () 
     const at = '2026-12-06T14:00:00.000Z'
     const lighting = makeListing({ id: 'ml', name: 'Menorah lighting', category: 'events', address: '', phone: undefined, when: { date: '2026-12-08', start: '17:00' }, by: { id: 'r1', name: 'Rodeph Shalom' }, sectionConfirmed: { contact: at }, sectionFrom: { contact: { from: 'Rodeph Shalom', at } } })
     withLinks(links({}), { item: lighting, category: events, path: '/philly/events/ml' })
-    expect(within(screen.getByTestId('listing-details')).getByTestId('freshness').textContent).toMatch(/^Confirmed by Rodeph Shalom, Dec 6/)
+    expect(within(screen.getByTestId('listing-details')).getByTestId('freshness').textContent).toMatch(/^Checked Dec 6/)
   })
 })

@@ -342,7 +342,7 @@ describe('listingRowNote: a third line only for an exception', () => {
   it('says nobody has confirmed a listing, only where the category flags it', () => {
     const category = makeCategory({ detailFields: [] })
     expect(listingRowNote(makeListing(), category, FRIDAY_2PM, { flagUnconfirmed: true })).toEqual({
-      text: 'Not confirmed by anyone yet',
+      text: 'Not checked yet',
       tone: 'quiet',
       kind: 'exception',
     })
@@ -404,7 +404,7 @@ describe('listingRowNotes: the short description stays beside the kosher caveat'
   it('is the caveat alone with no description, and one line for any other exception', () => {
     const category = makeCategory({ detailFields: [cert, partial, tagline] })
     expect(listingRowNotes(makeListing({ ...confirmed, cert: 'IKC', partial: true }), category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Some items not certified'])
-    expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not confirmed by anyone yet'])
+    expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not checked yet'])
     expect(listingRowNotes(makeListing({ ...confirmed }), category, FRIDAY_2PM)).toEqual([])
   })
 })

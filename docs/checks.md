@@ -21,7 +21,7 @@ line is met, the checks below keep it, and the monthly health review
 | # | Healthy means | Today (Nov 24) |
 | --- | --- | --- |
 | 1 | The site is up, and someone hears when it isn't | Met: UptimeRobot, the nightly email (`docs/operations.md`) |
-| 2 | What it shows is right, with its source and date | Met: the watches, the AI rules in `docs/how-we-work.md` |
+| 2 | What it shows is right, and says when it was checked (its source is the admin's) | Met: the watches, the AI rules in `docs/how-we-work.md` |
 | 3 | Fast enough for real visitors, against `docs/speed-targets.md` | Mostly: the Dec 6 read confirms it (item 81) |
 | 4 | Errors are seen | Once Sentry's quota resets (~Nov 30) and its quota emails are on (item 87) |
 | 5 | A change can't quietly break something | Met: tests, CI and lint gate every merge (below) |

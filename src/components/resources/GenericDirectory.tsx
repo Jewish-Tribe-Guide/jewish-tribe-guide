@@ -509,7 +509,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const omitKey = groupedBy?.kind === 'field' ? groupedBy.key : null
   // The row's facts, the one most places here share last (listingRow.ts).
   const badgeOrder = useMemo(() => badgeOrderByShare(category, items), [category, items])
-  // "Not confirmed by anyone yet" only where most of the list is vouched for
+  // "Not checked yet" only where most of the list is vouched for
   // (see listingRowNote).
   const flagUnconfirmed = !!now && items.length > 0 && items.filter((i) => isVouchedFor(i, now)).length * 2 >= items.length
 
@@ -760,7 +760,12 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const onPop = useEffectEvent(() => {
     const params = new URLSearchParams(window.location.search)
     setMinyanimViewOn(params.get('davening') === '1')
-    if (hostedId && !isMobile && !params.get('item')) {
+    // A listing at its own address (/philly/synagogue/mekor-…) has no
+    // ?item: Back from a sheet over it (Edit, a day of its minyanim) lands
+    // on that address and the listing stays (Dec 16: it closed, and the
+    // address became the category's).
+    const ownAddress = hostedId === linkedItemId && window.location.pathname !== routes.slug(activeCommunity.slug, category.id)
+    if (hostedId && !isMobile && !params.get('item') && !ownAddress) {
       closeOpenListing(hostedId)
       findRow(hostedId)
     }

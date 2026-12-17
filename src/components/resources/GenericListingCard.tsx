@@ -128,7 +128,7 @@ type Props = {
   omitKey?: string | null
   /** The badge fields in the order the row says them (badgeOrderByShare). */
   badgeOrder?: string[] | null
-  /** Whether this category's rows say "Not confirmed by anyone yet" — see
+  /** Whether this category's rows say "Not checked yet" — see
    *  listingRowNote. */
   flagUnconfirmed?: boolean
   /** Likes to show beside the name, when the list is sorted by them: the

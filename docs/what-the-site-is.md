@@ -259,6 +259,10 @@ match, kept true by the watches.
   when a watch read it. Never "Verified" or "Confirmed" for a watch's
   read: X's check mark lost its trust when its meaning was stretched.
   Kept because the models do it, not because it was an older rule.
+  Changed again later on Dec 16 (the user: "as a user I'd blame the
+  website, not the source"): **"Checked" and a date, nothing else**,
+  site-wide, like Shtetly. No source and no "Confirmed by" for visitors;
+  admins see the source.
 - **The eruv line is the answer and its source, no time** (the user,
   Dec 16; changes job 7's "the checked time always shows"): "Up for this
   Shabbos", and under it "From the eruv's website"; the time is one tap
@@ -333,7 +337,7 @@ match, kept true by the watches.
   today. It wouldn't help the one-glance jobs (next Mincha, the eruv).
   The safe way keeps the AI rules: it reads the request and picks from
   our listings, and every line of the plan is a real listing with its
-  source and date; it never writes a fact. The big apps (Google Maps,
+  checked date; it never writes a fact. The big apps (Google Maps,
   Airbnb) add AI asking on top of normal browsing, not in place of it.
   Take it up after the table, as its own job ("plan my Shabbos here")
   with its own model.
@@ -348,7 +352,7 @@ match, kept true by the watches.
   understands a situation, plus distances from a place you set, gets
   most of the way with no AI. If built: the AI only reads the request
   into removable tags, plain code builds the plan from the listings,
-  and every line shows its source and date. The user also feels a new
+  and every line shows its checked date. The user also feels a new
   resident or visitor should have somewhere to be guided; not now
   either, look again with home.
 - **Should this week's times replace the usual ones while they're in
@@ -416,7 +420,7 @@ fix and add flows past their first button, Yom Tov.
    contacts.
 9. Which shul is right for me: **close.** Shul page leads with the
    answer (nusach, area, distance, Next: Shacharis 6:55), times with
-   source and date per box. No short "what makes it different" line. The
+   a checked date per box. No short "what makes it different" line. The
    list rows are name, nusach, distance only; "The Rosenbach" (a museum)
    is listed as a shul.
 10. Regular shopping, kosher where: **close.** Grocery shows kosher

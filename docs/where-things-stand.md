@@ -27,15 +27,32 @@ with its answer and, on a phone, a place opening from a list as its page
 (18), and "Pick your shul" with saved shuls first (20).
 
 A shul's page: "Minyanim · next 7 days" (job 14, the user, Dec 16:
-"Merge"; drawing "This week vs usual times", same branch). One list from
-today: days a posted week covers in a green band ("This week's times.
-Checked on their website, <date>" and Edit), the rest the usual times
-with their own line, the usual weekly schedule folded below. A week read
-from a shul's own website now says "Checked on their website", never
-"Confirmed by <shul>" (AI rule 5). Not built, the user's call: marking a
-changed time with the usual one struck through (it compares a week with
-the usual times). "Today" is ink, not blue (the less-blue rule). Dev's
-Mekor Habracha has Shabbos Shacharis at 9:15 PM, likely a misread.
+"Merge"; then "build the checked only version", board "Next 7 days,
+Checked only", same branch). One plain list from today, no band and no
+"This week's times" or "Usual times" labels, with one line under it:
+"Checked <date>" and Edit, the date the oldest of the parts' dates.
+A row has grey "Sign-up" and "Online" marks, never its note; a row with
+more to say has a › that opens that day as a sheet in the address
+(`?sheet=day/<date>`): each time with its full note, the join link and
+"Say you're coming". The usual weekly schedule is folded below. Not
+decided: whether the sign-up boxes under the list move into the day
+sheet. Not built, the user's call: marking a changed time with the usual
+one struck through. Dev's Mekor Habracha has Shabbos Shacharis at
+9:15 PM, likely a misread.
+
+**"Checked" and a date, site-wide** (the user, Dec 16: "Yes,
+site-wide"). Every visitor's date line is "Checked <date>" (or "Times
+checked <date>", "Not checked yet"); never who checked it or how
+("Confirmed by", "Checked with Google", "on their website"). As a
+visitor the user would blame the site for a wrong time, not its source,
+and Shtetly's plain "Checked" earns their trust. Admins still see each
+date's source. Still to look at: "updated from Google" in What changed
+(`src/lib/whatChanged.ts`, the home feed).
+
+Fixed on the way (Dec 16): on a computer, Back from a sheet over a
+listing opened at its own address (Edit, a day, Tell us) closed the
+listing and changed the address to the category's
+(`GenericDirectory.tsx`; `e2e/filters-back.spec.ts`).
 
 The minyan board's second row (boards F7 and F12, approved Dec 16, same
 branch): day tabs as plain words, one for each day ahead with minyanim,
@@ -76,24 +93,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **Next up, in this order** (the user, Dec 16): the watches running
   on their own, then what the site covers, then making it an app. See
   "Next big piece: the watches" below and "Come back to" under Board T.
-- **Take minyan notes out of the next-7-days list** (Dec 16, a heads-up,
-  not decided): notes like Rodeph Shalom's under a time. Open: which
-  notes, if any, stay (online/Zoom, sign-up). The user: these aren't the
-  common case; look at how good apps handle the exception first.
-- **The next-7-days list looks off** (Dec 16, a reaction, not decided):
-  the green band, and showing both "This week's times" and "Usual
-  times" as two labelled parts.
 - **Show it to real people soon.** What they say settles the home's
   middle, the map, and Cards or List (Board T's later ideas).
 - **The home's middle:** popular places, by what's rising (Board T's
   later ideas).
 - **Validation, a More section, add-to-home-screen instructions, the
   filters sheet's height** (Board T's "Come back to").
-- **How we show a fact was checked, across the site** (Dec 16, noticed,
-  not decided): Shtetly says only "Checked" and a date, and the user
-  believes it; they're not sure they care about the source or what kind
-  of check it was. As a visitor they'd blame the website for a
-  wrong time, not its source.
+- **Where the sign-up boxes go** (Dec 16, open): under the next-7-days
+  list, as today, or inside a day's sheet beside "Say you're coming".
 - **Tell us as a floating button; customising the home, iPhone style**
   (Board T's later ideas).
 - **Map-first or guide-first; should this week's times replace the

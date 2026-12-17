@@ -231,7 +231,9 @@ test.describe('the time is the browser’s, not the build’s', () => {
     // until React swaps in the streamed content, a hidden copy is there too.
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
-    await expect(page.locator('main').filter({ visible: true })).toContainText(/Opens \w|Open until|Closes soon|Open\b|No hours listed/)
+    // A row says "Closed" when nothing's open (Dec 12), so in the evening
+    // that's all a list of daytime places says.
+    await expect(page.locator('main').filter({ visible: true })).toContainText(/Opens \w|Open until|Closes soon|Open\b|Closed|No hours listed/)
   })
 
   test('a shul list’s HTML says nothing about the next minyan', async ({ page, request }) => {

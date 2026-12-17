@@ -17,17 +17,17 @@ function mockFetch(...responses: unknown[]) {
 
 describe('FreshnessFooter', () => {
   // Quiet while recent, asking once old (agreed Sep 30: 90 days).
-  it('says when a listing was confirmed, and doesn’t ask while that’s recent', () => {
+  it('says when a listing was checked, and doesn’t ask while that’s recent', () => {
     vi.useFakeTimers({ now: new Date('2026-09-24T12:00:00.000Z') })
     render(<FreshnessFooter resourceId="r1" confirmedAt="2026-08-20T12:00:00.000Z" />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Confirmed Aug 20.')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Checked Aug 20.')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('asks “Still right?” once the confirmation is 90 days old', () => {
+  it('asks “Still right?” once the date is 90 days old', () => {
     vi.useFakeTimers({ now: new Date('2026-09-24T12:00:00.000Z') })
     render(<FreshnessFooter resourceId="r1" confirmedAt="2026-06-26T12:00:00.000Z" />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Confirmed Jun 26. Still right? Yes')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Checked Jun 26. Still right? Yes')
     expect(screen.getByRole('button', { name: 'Yes' })).toBeTruthy()
   })
 
@@ -36,11 +36,11 @@ describe('FreshnessFooter', () => {
   it('only says when it was last checked, however old, where it isn’t to be asked about', () => {
     vi.useFakeTimers({ now: new Date('2026-09-24T12:00:00.000Z') })
     render(<FreshnessFooter resourceId="r1" confirmedAt="2026-03-01T12:00:00.000Z" subject="Kosher details" ask={false} />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Kosher details last checked Mar 1.')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Kosher details checked Mar 1.')
     expect(screen.queryByRole('button')).toBeNull()
     cleanup()
     render(<FreshnessFooter resourceId="r1" subject="Kosher details" ask={false} />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Kosher details not checked by anyone yet.')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Kosher details not checked yet.')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -53,102 +53,45 @@ describe('FreshnessFooter', () => {
   it('with the year, once it’s most of a year ago', () => {
     vi.useFakeTimers({ now: new Date('2026-09-24T12:00:00.000Z') })
     render(<FreshnessFooter resourceId="r1" confirmedAt="2025-08-01T12:00:00.000Z" />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Confirmed Aug 1, 2025.')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Checked Aug 1, 2025.')
   })
 
-  it('says so, and asks, for a listing nobody has confirmed yet', () => {
+  it('says so, and asks, for a listing nobody has checked yet', () => {
     render(<FreshnessFooter resourceId="r1" />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Not confirmed by anyone yet. Right? Yes')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Not checked yet. Right? Yes')
   })
 
-  it('names what’s confirmed where it isn’t the whole listing, and says Google’s part first', () => {
+  it('names what’s checked where it isn’t the whole listing', () => {
     vi.useFakeTimers({ now: new Date('2026-09-24T12:00:00.000Z') })
-    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-09-20T12:00:00.000Z" subject="Times" lead="Website from Google, Sep 23" />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Website from Google, Sep 23. Times confirmed Sep 20.')
+    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-09-20T12:00:00.000Z" subject="Times" />)
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Times checked Sep 20.')
   })
 
-  // Oct 18 (the user): every dated line says who gave it, with a verb. An
-  // authority "Confirmed by Keystone-K"; Google, which isn't the source of
-  // truth for anything, "Checked with Google"; a person "Confirmed by
-  // community". A later date (an admin's stamp) is plain "Confirmed".
-  it('says the authority that gave the date, and only for that date', () => {
+  // The user, Dec 16: "Checked" and a date, as Shtetly says it. Who or what
+  // checked it (Google, their website, Keystone-K, a visitor) is the
+  // admin's to see; a visitor who finds a wrong time blames the site, not
+  // the source. The footer has no way to be told one.
+  it('says only “Checked” and the date, never who checked it', () => {
     vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z') })
-    const at = '2026-10-12T12:00:00.000Z'
-    const source = { from: 'Keystone-K', at }
     const line = () => screen.getByTestId('freshness').textContent
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} source={source} />)
-    expect(line()).toBe('Confirmed by Keystone-K, Oct 12.')
+    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-10-12T12:00:00.000Z" />)
+    expect(line()).toBe('Checked Oct 12.')
     cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-10-14T12:00:00.000Z" source={source} />)
-    expect(line()).toBe('Confirmed Oct 14.')
+    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-10-12T12:00:00.000Z" subject="Kosher details" ask={false} />)
+    expect(line()).toBe('Kosher details checked Oct 12.')
     cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} subject="Kosher details" ask={false} source={source} />)
-    expect(line()).toBe('Kosher details confirmed by Keystone-K, Oct 12.')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} source={source} onEdit={() => {}} />)
-    expect(line()).toContain('Confirmed by Keystone-K, Oct 12')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} subject="Times" source={source} />)
-    expect(line()).toBe('Times confirmed by Keystone-K, Oct 12.')
+    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-10-12T12:00:00.000Z" onEdit={() => {}} />)
+    expect(line()).toBe('Checked Oct 12Edit')
+    expect(line()).not.toMatch(/Confirmed|by |with |website|Google|community/)
   })
 
-  // Dec 16: their own website is checked, never confirming (AI rule 5).
-  it('their website checked it, never confirmed it', () => {
-    vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z') })
-    const at = '2026-10-12T12:00:00.000Z'
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} lead="This week’s times" ask={false} source={{ from: 'their website', at }} />)
-    expect(screen.getByTestId('freshness').textContent).toBe('This week’s times. Checked on their website, Oct 12.')
-  })
-
-  it('Google checked it, never confirmed it', () => {
-    vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z') })
-    const at = '2026-10-12T12:00:00.000Z'
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} source={{ from: 'Google', at }} />)
-    expect(screen.getByTestId('freshness').textContent).toBe('Checked with Google, Oct 12.')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} subject="Times" source={{ from: 'Google', at }} />)
-    expect(screen.getByTestId('freshness').textContent).toBe('Times checked with Google, Oct 12.')
-  })
-
-  it('a person’s date, a Yes or an approved edit: “Confirmed by community”, only for the date they gave', () => {
-    vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z') })
-    const at = '2026-10-12T12:00:00.000Z'
-    const visitor = { by: 'visitor' as const, at }
-    const edit = { by: 'edit' as const, at }
-    const line = () => screen.getByTestId('freshness').textContent
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} by={visitor} />)
-    expect(line()).toBe('Confirmed by community, Oct 12.')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} by={edit} />)
-    expect(line()).toBe('Confirmed by community, Oct 12.')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} by={visitor} onEdit={() => {}} />)
-    expect(line()).toContain('Confirmed by community, Oct 12')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} by={edit} subject="Times" />)
-    expect(line()).toBe('Times confirmed by community, Oct 12.')
-    cleanup()
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} by={visitor} subject="Kosher details" ask={false} />)
-    expect(line()).toBe('Kosher details confirmed by community, Oct 12.')
-    cleanup()
-    // A later date isn't theirs: an admin's stamp.
-    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-10-14T12:00:00.000Z" by={visitor} />)
-    expect(line()).toBe('Confirmed Oct 14.')
-    cleanup()
-    // An authority that gave the same date is said instead.
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} by={edit} source={{ from: 'Refuah', at }} />)
-    expect(line()).toBe('Confirmed by Refuah, Oct 12.')
-  })
-
-  it('once someone confirms it, the source is no longer said: the date is theirs', async () => {
+  it('once someone says Yes: “Checked. Thanks!”', async () => {
     vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z'), toFake: ['Date'] })
     mockFetch({ ok: true, confirmedAt: '2026-10-17T12:00:00.000Z', changed: true, activityId: 1 })
-    const at = '2026-03-01T12:00:00.000Z'
-    render(<FreshnessFooter resourceId="r1" confirmedAt={at} source={{ from: 'Refuah', at }} />)
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Confirmed by Refuah, Mar 1. Still right? Yes')
+    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-03-01T12:00:00.000Z" />)
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Checked Mar 1. Still right? Yes')
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
-    await waitFor(() => expect(screen.getByTestId('freshness')).toHaveTextContent('Confirmed. Thanks!'))
-    expect(screen.getByTestId('freshness')).not.toHaveTextContent('Refuah')
+    await waitFor(() => expect(screen.getByTestId('freshness')).toHaveTextContent('Checked. Thanks!'))
   })
 
   // The link that used to sit beside this line is gone on purpose — see the
@@ -182,7 +125,7 @@ describe('FreshnessFooter', () => {
     const box = (resourceId = 'r1') => <FreshnessFooter resourceId={resourceId} confirmedAt="2026-01-05T12:00:00.000Z" section="womenTevillah" onEdit={() => {}} />
     const first = render(box())
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
-    await screen.findByText(/Confirmed\. Thanks!/)
+    await screen.findByText(/Checked\. Thanks!/)
     first.unmount()
 
     const again = render(box())
@@ -203,7 +146,7 @@ describe('FreshnessFooter', () => {
     await screen.findByText(/Still right\?/)
     first.unmount()
     render(box())
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Confirmed Jan 5')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Checked Jan 5')
   })
 
   // Inside the server's cooldown nothing changed, so there's nothing of this
@@ -212,7 +155,7 @@ describe('FreshnessFooter', () => {
     mockFetch({ ok: true, confirmedAt: '2026-09-25T14:55:00.000Z', changed: false, activityId: null })
     render(<FreshnessFooter resourceId="r1" />)
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
-    expect(await screen.findByText(/Confirmed\. Thanks!/)).toBeTruthy()
+    expect(await screen.findByText(/Checked\. Thanks!/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
 })

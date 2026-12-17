@@ -124,7 +124,7 @@ describe('A hospital’s own main card', () => {
     vi.setSystemTime(placeTime(2026, 9, 6, 13, 30))
     open()
     // Not the card's name again (Oct 10): the line is under it.
-    expect(within(screen.getByTestId('listing-section')).getByTestId('freshness')).toHaveTextContent(/^Not confirmed yet · Right\?YesEdit$/)
+    expect(within(screen.getByTestId('listing-section')).getByTestId('freshness')).toHaveTextContent(/^Not checked yet · Right\?YesEdit$/)
   })
 })
 
@@ -278,15 +278,15 @@ describe('This Shabbos', () => {
     vi.setSystemTime(new Date('2026-10-15T15:00:00Z'))
     open({ ...hup, confirmedAt: '2026-03-01T15:00:00Z', sectionConfirmed: { eruv: '2026-09-29T15:00:00Z' } } as DirectoryResource)
     const foot = within(screen.getByTestId('listing-shabbos')).getByTestId('freshness')
-    expect(foot).toHaveTextContent(/^Confirmed by community, Sep 29Edit$/)
+    expect(foot).toHaveTextContent(/^Checked Sep 29Edit$/)
     cleanup()
     open({ ...hup, confirmedAt: '2026-03-01T15:00:00Z' } as DirectoryResource)
     const card = screen.getByTestId('listing-shabbos')
-    expect(within(card).getByTestId('freshness')).toHaveTextContent(/^Confirmed Mar 1 · Still right\?YesEdit$/)
+    expect(within(card).getByTestId('freshness')).toHaveTextContent(/^Checked Mar 1 · Still right\?YesEdit$/)
     const fetchMock = vi.mocked(fetch)
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, confirmedAt: '2026-10-15T15:00:00.000Z', changed: true, activityId: 1 })))
     fireEvent.click(within(card).getByRole('button', { name: 'Yes' }))
-    expect(await within(card).findByText(/Confirmed\. Thanks/)).toBeInTheDocument()
+    expect(await within(card).findByText(/Checked\. Thanks/)).toBeInTheDocument()
     const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/confirm'))!
     expect(JSON.parse(String((call[1] as RequestInit).body))).toEqual({ section: 'eruv' })
   })
