@@ -132,6 +132,9 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   and marks a day that differs. Same day: further-out times could go in
   "a section for trip planning"; worry that showing some times as more
   reliable than others "could harm the user experience".
+- **"15 min before sunset" isn't exact in practice** (Dec 17). Shuls
+  round, so a time we work out from sunset can be a few minutes off
+  what they actually do. "Maybe something to take into account."
 - **The site's difference: gabbaim and owners never have to maintain
   anything** (Dec 17). "No gabbai wants to maintain someone else's
   website." The watches copy what a shul or shop already publishes for
