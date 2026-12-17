@@ -125,6 +125,14 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Times the schedule can't hold yet** (Dec 17, judging the watch
+  trial). Raised while marking pages, as possibilities: "please call" for
+  a minyan (B'nai Abraham: "Unless we need to relax our structure"), a
+  federal-holidays time (Beth Zion: "we probably should" have a slot),
+  once-a-month minyanim (Society Hill, Sep–Jun), Rosh Chodesh-only times
+  (Chabad of the Main Line, Mikveh Israel), times tied to candle lighting
+  or Havdalah, and a teen minyan (Sons of Israel). Also asked: is "usual"
+  still a useful word now the week and usual times are one list?
 - **Maybe one schedule on a shul's page, not two** (Dec 17). "I'm
   wondering if people want to see two calendars": the next-7-days list
   plus the "Usual weekly schedule" fold. Raised as a question; would
