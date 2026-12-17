@@ -129,7 +129,9 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   wondering if people want to see two calendars": the next-7-days list
   plus the "Usual weekly schedule" fold. Raised as a question; would
   change Dec 16's fold below the week. Google Maps shows one hours list
-  and marks a day that differs.
+  and marks a day that differs. Same day: further-out times could go in
+  "a section for trip planning"; worry that showing some times as more
+  reliable than others "could harm the user experience".
 - **The site's difference: gabbaim and owners never have to maintain
   anything** (Dec 17). "No gabbai wants to maintain someone else's
   website." The watches copy what a shul or shop already publishes for
