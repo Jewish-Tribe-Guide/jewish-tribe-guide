@@ -179,7 +179,14 @@ perfect, but we need to not confidently say something that's wrong."
 2. The AI never supplies a fact. It reads the question, and the listings
    answer. When we don't have it, say so and offer to ask or add.
 3. Show how the question was read, as removable tags.
-4. What the AI proposes stays a proposal until a person approves it.
+4. The goal is watches that update the site themselves (Dec 17). A
+   watch reading a place's own source, or an authority's list, writes
+   on its own once that kind of reading has earned it in trials the user
+   judged; a person sees only the exceptions (a page it couldn't read,
+   a reading that looks off, sources that disagree, a place that may
+   have closed). Until a kind has earned it, its findings wait for a
+   person, as they all do today. What a visitor sends (a flyer, a
+   paste) stays a proposal until a person approves it.
 5. Visitors see "Checked", whoever checked it. "Confirmed" only ever
    means a person confirmed it, and is said to admins only.
 
