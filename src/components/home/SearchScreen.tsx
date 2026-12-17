@@ -23,7 +23,6 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { askStillToday, minyanimLeftRows, openNearest, ROWS_EACH, type ScreenListing, type ScreenMinyanim, type ScreenRows } from '@/lib/searchScreen'
 import { GenericListingCard } from '@/components/resources/GenericListingCard'
 import { MinyanRow } from '@/components/resources/MinyanimView'
-import { tappedMinyanParam } from '@/components/resources/TappedMinyan'
 import SearchBox from './SearchBox'
 import { HOME_LABEL } from './CategoryTiles'
 import { PlaceIcon, photoOf, placeHref, usePinnedPlaces } from './PinnedPlaces'
@@ -388,10 +387,9 @@ function MinyanRows({ minyanim, schedule, listings, categories, coords, center, 
           const shul = byId.get(s.shulId ?? '')
           const category = shul && categories.find((c) => c.id === shul.category)
           const page = shul && category ? routes.listing(community, category.id, listingSlug(shul)) : null
-          const href = page && s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : page
           const far = shul?.geo ? milesText(haversineMiles(from, shul.geo)) : null
           return (
-            <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} tile slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={href} minutesAway={today ? s.minutes - schedule.nowMinutes : null} />
+            <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} tile slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={page} minutesAway={today ? s.minutes - schedule.nowMinutes : null} />
           )
         })}
       </ul>

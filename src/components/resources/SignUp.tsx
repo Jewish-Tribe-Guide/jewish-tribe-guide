@@ -58,10 +58,9 @@ export function SignUpButton({ signUp }: { signUp: MinyanSignUp }) {
  * ("All weekday times": the user, Oct 16), rather than naming them all
  * again under the table that lists them. `allSignUp` says every minyan at
  * the place is one, when there are no "other times" to call regular and
- * the box speaks for the place. `button` false when the minyan tapped to
- * open the place already has it, at the top (TappedMinyan).
+ * the box speaks for the place.
  */
-export function SignUpBox({ names, section, signUp, allSignUp, button = true }: { names: string[]; section?: string; signUp: MinyanSignUp; allSignUp: boolean; button?: boolean }) {
+export function SignUpBox({ names, section, signUp, allSignUp }: { names: string[]; section?: string; signUp: MinyanSignUp; allSignUp: boolean }) {
   const one = !section && names.length === 1
   const heading = allSignUp ? 'Check the group before you go' : `${section ?? names.join(', ')}: check the group first`
   return (
@@ -70,7 +69,7 @@ export function SignUpBox({ names, section, signUp, allSignUp, button = true }: 
       <p className="text-[0.84375rem] leading-snug text-slate-700">
         {one || allSignUp ? 'It only runs' : 'They only run'} on days enough people sign up.{allSignUp ? '' : ' Their other times are regular.'}
       </p>
-      {button && <SignUpButton signUp={signUp} />}
+      <SignUpButton signUp={signUp} />
     </div>
   )
 }

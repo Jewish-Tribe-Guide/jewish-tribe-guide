@@ -18,7 +18,6 @@ import { resolveCapabilities, bandImageFor, holdsListings } from '@/lib/categori
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useIsMobile } from '@/lib/useIsMobile'
 import type { ParamsOpts } from '@/components/resources/GenericDirectory'
-import { parseTappedMinyan } from '@/components/resources/TappedMinyan'
 
 // Loaded when Edit is opened, not with the page: it was ~55 KB of every
 // category page's first download (Nov 22), for a screen few visitors open.
@@ -72,9 +71,6 @@ export type FindResourcesProps = {
   /** `?match=` — the search that found `?item=`, for its listing to mark
    *  what matched. */
   searchMatch?: string | null
-  /** `?minyan=` — the minyan in Minyanim by time that opened `?item=` or
-   *  this listing's own link, for its listing to open on (TappedMinyan). */
-  searchMinyan?: string | null
   /** `?q=` */
   searchQuery?: string | null
   /** `?openNow=1` */
@@ -115,7 +111,6 @@ export default function FindResources({
   onUp,
   searchItem = null,
   searchMatch = null,
-  searchMinyan = null,
   searchQuery = null,
   searchOpenNow = null,
   searchFilters = null,
@@ -383,7 +378,6 @@ export default function FindResources({
           // phone shows it as a page of its own (see GenericDirectory).
           linkedItemId={initialItemId && !searchItem ? initialItemId : null}
           reopenMatch={searchMatch}
-          tappedMinyan={parseTappedMinyan(searchMinyan, searchItem ?? initialItemId)}
           initialSearch={initialSearch ?? undefined}
           initialOpenNow={initialOpenNow}
           initialFilters={searchFilters}

@@ -368,6 +368,12 @@ describe('the next seven days (Dec 16)', () => {
     expect(sheet).toHaveTextContent('Mekor Habracha')
     expect(sheet).toHaveTextContent('Shacharis 9:00 AMKiddush after davening')
     expect(screen.getByText('Saturday, Oct 10')).toBeInTheDocument()
+    // Board "Tapping a minyan on the board" (Dec 16): when that day was
+    // checked, and, being on the shul's page already, no way to it or
+    // Directions (the page has them).
+    expect(within(sheet).getByTestId('day-sheet-checked')).toHaveTextContent(/^Checked Oct \d+/)
+    expect(within(sheet).queryByTestId('day-sheet-shul')).not.toBeInTheDocument()
+    expect(within(sheet).queryByTestId('day-sheet-directions')).not.toBeInTheDocument()
   })
 
   it('the usual weekly schedule, folded under it, opens plain and folds again', () => {

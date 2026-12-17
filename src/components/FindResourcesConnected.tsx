@@ -7,7 +7,7 @@ import { replaceAddress } from '@/lib/replaceAddress'
 
 type Props = Omit<
   FindResourcesProps,
-  'searchItem' | 'searchMatch' | 'searchMinyan' | 'searchQuery' | 'searchOpenNow' | 'searchFilters' | 'searchForm' | 'searchDavening' | 'searchDaveningDay' | 'searchDaveningTime' | 'onParamsChange'
+  'searchItem' | 'searchMatch' | 'searchQuery' | 'searchOpenNow' | 'searchFilters' | 'searchForm' | 'searchDavening' | 'searchDaveningDay' | 'searchDaveningTime' | 'onParamsChange'
 >
 
 // The query-string-aware half of FindResources, split out so the plain-URL
@@ -85,7 +85,6 @@ export default function FindResourcesConnected(props: Props) {
       {...props}
       searchItem={params.get('item')}
       searchMatch={params.get('match')}
-      searchMinyan={params.get('minyan')}
       searchQuery={params.get('q')}
       searchOpenNow={params.get('openNow')}
       searchFilters={Object.fromEntries(params.entries())}

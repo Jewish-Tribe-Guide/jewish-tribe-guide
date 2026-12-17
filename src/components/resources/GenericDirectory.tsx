@@ -50,14 +50,13 @@ import { useCategories } from '@/lib/useCategories'
 import { getCategoryColor } from '@/lib/categoryColor'
 import dynamic from 'next/dynamic'
 import { tellUsPlaceholder } from '@/lib/tellUs'
-import { TappedMinyanContext, type TappedMinyan } from './TappedMinyan'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 
 import { LISTING_STEP, type ParamsOpts } from './directoryAddress'
 export type { ParamsOpts } from './directoryAddress'
 import { useDirectorySearch } from './useDirectorySearch'
 import { useMinyanimView } from './useMinyanimView'
-import { useSheetInAddress } from './useSheetInAddress'
+import { useSheetForInAddress, useSheetInAddress } from './useSheetInAddress'
 import { useFiltersInAddress } from './useFiltersInAddress'
 import { useControlsStuck } from './useControlsStuck'
 import { useRowScroller } from './useRowScroller'
@@ -69,6 +68,7 @@ import { useMapBeside } from './useMapBeside'
 import ControlsBar from './ControlsBar'
 import EmptyList from './EmptyList'
 import MapBeside from './MapBeside'
+import BoardMinyanSheet from './BoardMinyanSheet'
 import { AreaMap, useWide } from './CategoryMap'
 import MapBoundary from '@/components/map/MapBoundary'
 import { sheetFilters } from './sheetFilters'
@@ -99,9 +99,6 @@ type Props = {
    *  `?match=`). Doesn't filter this list; only marks, in that listing,
    *  what the search matched. */
   reopenMatch?: string | null
-  /** The minyan in Minyanim by time that opened a listing here, for that
-   *  listing to open on (TappedMinyan). */
-  tappedMinyan?: TappedMinyan | null
   /** Seed the search box (e.g. "cheese" from a landing "Places" result). */
   initialSearch?: string
   /** Seed the "Open now" filter — `?openNow=1`, see onParamsChange below. */
@@ -152,7 +149,7 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, tappedMinyan = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, onEdit, onParamsChange }: Props) {
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -528,6 +525,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // narrows the minyanim (the user's note 4, agreed Oct 2). It used to drop
   // back to the list of shuls.
   const minyanimView = hasMinyanim && minyanimViewOn
+  // A minyan tapped on the board: its day's sheet, in the address
+  // (?sheet=minyan/<shul>_<minyan>_<date>), so Back closes it and a reload
+  // keeps it (BoardMinyanSheet).
+  const { which: openMinyan, setWhich: setOpenMinyan } = useSheetForInAddress('minyan')
   // A line in that card opens its shul, as next/previous does, and opens
   // the closed group it sits in until it's closed again.
   const openListing = (id: string) => {
@@ -931,7 +932,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   return (
     <TellAboutContext.Provider value={canAdd || canEdit ? tellAbout : null}>
     <WalkOnMapContext.Provider value={walkOnMap}>
-    <TappedMinyanContext.Provider value={tappedMinyan}>
     <div>
       {/* No "Distances from central Philadelphia" line on a phone (the
           user, Dec 11): the location sheet behind the header's pin says it,
@@ -1073,6 +1073,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           onShowing={setMinyanimShowing}
           heading={minyanSwitch(true)}
           mapHref={phoneMapHref}
+          openMinyan={openMinyan}
+          onOpenMinyan={setOpenMinyan}
         />
       ) : searchFoundNothing ? (
         // The search found nothing: the box under the search says so, with
@@ -1152,8 +1154,12 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             onHide: () => setMapHidden(true),
             fullMapHref: fullMapHref,
           }}
+          panel={
+            minyanimView && openMinyan && wide ? <BoardMinyanSheet panel openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} /> : undefined
+          }
         />
       )}
+      {minyanimView && !(mapBeside && wide) && <BoardMinyanSheet openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} />}
       </div>
       </div>
       </div>
@@ -1214,7 +1220,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       )}
 
     </div>
-    </TappedMinyanContext.Provider>
     </WalkOnMapContext.Provider>
     </TellAboutContext.Provider>
   )

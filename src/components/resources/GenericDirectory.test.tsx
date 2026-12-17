@@ -2211,7 +2211,7 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(screen.getByTestId('minyanim-view')).toBeInTheDocument()
       expect(screen.getAllByTestId('minyan-switch')).toHaveLength(1)
       expect(within(screen.getByTestId('minyanim-view')).getByTestId('minyan-switch')).toBeInTheDocument()
-      expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
+      expect(within(screen.getByTestId('minyanim-rows')).getAllByTestId('minyan-open').map((a) => a.textContent)).toEqual([
         // None sent this week's times. A usual time nobody checked says
         // nothing either, for now (the user, Dec 14: "clutter").
         '6:20 PMMekor Habracha0.2 miMincha',
@@ -2275,7 +2275,7 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       // Each row without its "Usual time · last checked" line.
       const rows = () =>
         within(screen.getAllByTestId('minyanim-rows')[0])
-          .getAllByRole('link')
+          .getAllByTestId('minyan-open')
           .map((a) => a.textContent!.replace(a.querySelector('[data-testid="minyan-whose"]')?.textContent ?? '', ''))
 
       it('gives each minyan its shul’s denomination', async () => {
@@ -2659,7 +2659,7 @@ describe('GenericDirectory — the Minyanim tab', () => {
     await user.type(screen.getByRole('searchbox'), 'maariv')
     // It used to drop back to the list of shuls.
     expect(screen.getByTestId('minyanim-view')).toBeInTheDocument()
-    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([expect.stringContaining('Mekor Habracha')])
+    expect(within(screen.getByTestId('minyanim-rows')).getAllByTestId('minyan-open').map((a) => a.textContent)).toEqual([expect.stringContaining('Mekor Habracha')])
   })
 
   it('the Synagogues tab doesn’t offer the davening searches', () => {

@@ -22,7 +22,7 @@ import dynamic from 'next/dynamic'
 import ListHeading from './ListHeading'
 import GoToTime from './GoToTime'
 import { pointerHover } from '@/lib/pointerHover'
-import { tappedMinyanParam } from './TappedMinyan'
+import { GreyMark } from './DaveningCard'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
@@ -91,6 +91,8 @@ export default function MinyanimView({
   onShowing,
   heading,
   mapHref,
+  openMinyan = null,
+  onOpenMinyan,
 }: {
   items: readonly DirectoryResource[]
   categoryId: string
@@ -140,6 +142,14 @@ export default function MinyanimView({
    *  in the Minyan view too, so it doesn't come and go with the switch
    *  (the user, Nov 16). */
   mapHref?: string
+  /** The minyan whose day sheet is open (minyanSheetKey), from the
+   *  address: its row is shaded. */
+  openMinyan?: string | null
+  /** A minyan tapped (board "Tapping a minyan on the board", Dec 16): its
+   *  day at its shul opens in a sheet over the board, or in the map's
+   *  place beside it on a computer (BoardMinyanSheet). Without it, a row
+   *  opens its shul's page. */
+  onOpenMinyan?: (key: string) => void
 }) {
   const schedule = useMinyanSchedule(null, items)
   const { community } = useActiveCommunity()
@@ -156,6 +166,14 @@ export default function MinyanimView({
   // and rows' scroll margin.
   const [barTop, setBarTop] = useState(0)
   const [barEnd, setBarEnd] = useState(52)
+  // The row last tapped stays lightly shaded once its sheet closes, so
+  // the eye finds its place on the board again.
+  // One opened from the address (a reload, Forward) counts as tapped too:
+  // without it, Back after a reload left no row shaded. Set during
+  // render, React's way to follow a prop, not in an effect.
+  const [lastTapped, setLastTapped] = useState<string | null>(openMinyan)
+  if (openMinyan && openMinyan !== lastTapped) setLastTapped(openMinyan)
+  const shaded = openMinyan ?? lastTapped
 
   const ready = !!schedule
   // The underline follows the scroll: the last day whose top has reached
@@ -261,14 +279,14 @@ export default function MinyanimView({
   // The shuls the search names ("mekor", "orthodox"), or all of them.
   const named = namedShuls !== undefined ? namedShuls : sought?.terms.length ? items.filter((i) => shulMatches(i, sought.terms, shulText(i))) : null
   const namedIds = named ? new Set(named.map((i) => i.id)) : null
-  // Each minyan opens its shul's own page, on that minyan (TappedMinyan);
-  // back returns here (?davening=1).
-  const hrefOf = ({ slot: s, date }: Listed) => {
+  // A minyan opens its day at its shul in a sheet (onOpenMinyan); with
+  // nowhere to open one, its shul's own page. Back returns here
+  // (?davening=1).
+  const hrefOf = ({ slot: s }: Listed) => {
     const item = s.shulId ? byId.get(s.shulId) : undefined
-    if (!item) return null
-    const page = routes.listing(community.slug, categoryId, listingSlug(item))
-    return s.minyanId ? `${page}?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, date.date, s.minutes))}` : page
+    return item ? routes.listing(community.slug, categoryId, listingSlug(item)) : null
   }
+  const keyOf = ({ slot: s, date }: Listed) => (s.shulId && s.minyanId ? minyanSheetKey(s.shulId, s.minyanId, date.date) : null)
   const postingOf = (id: string | undefined, on: DateFacts): DayPosting => (id && schedule.posting[id]?.[on.date]) || { kind: 'regular' }
   const kindOfShul = (s: MinyanSlot) => {
     const shul = byId.get(s.shulId ?? '')
@@ -336,6 +354,7 @@ export default function MinyanimView({
 
   const row = (r: Listed, key: string) => {
     const today = r.date === days[0]
+    const sheet = onOpenMinyan ? keyOf(r) : null
     return (
       <MinyanRow
         key={key}
@@ -344,7 +363,17 @@ export default function MinyanimView({
         far={howFar(byId.get(r.slot.shulId ?? ''))}
         posting={postingOf(r.slot.shulId, r.date)}
         kind={kindOfShul(r.slot)}
-        href={hrefOf(r)}
+        href={sheet ? null : hrefOf(r)}
+        onOpen={
+          sheet
+            ? () => {
+                setLastTapped(sheet)
+                onOpenMinyan!(sheet)
+              }
+            : undefined
+        }
+        on={!!sheet && sheet === shaded}
+        marks
         onHover={onHoverShul}
         minutesAway={today ? r.slot.minutes - now : null}
         minutes={r.slot.minutes}
@@ -544,6 +573,24 @@ function NotPosted({
 /** A minyan as a list shows it. */
 type Listed = { slot: MinyanSlot; date: DateFacts }
 
+/** A board minyan's day sheet in the address:
+ *  ?sheet=minyan/<shul>_<minyan>_<date>. Not `~`, which the address keeps
+ *  for its own use (stepAddress's owner mark) and encodeURIComponent
+ *  leaves as it is: a reload or Forward lost the sheet. */
+const keyPart = (p: string) => encodeURIComponent(p).replace(/[_~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+const fromKeyPart = (p: string) => {
+  try {
+    return decodeURIComponent(p)
+  } catch {
+    return ''
+  }
+}
+export const minyanSheetKey = (shulId: string, minyanId: string, date: string) => [shulId, minyanId, date].map(keyPart).join('_')
+export function readMinyanSheetKey(key: string | null): { shulId: string; minyanId: string; date: string } | null {
+  const [shulId, minyanId, date] = key?.split('_').map(fromKeyPart) ?? []
+  return shulId && minyanId && /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? { shulId, minyanId, date } : null
+}
+
 
 function Showing({ count, onShowing }: { count: number; onShowing: (count: number) => void }) {
   useEffect(() => onShowing(count), [count, onShowing])
@@ -571,6 +618,9 @@ export function MinyanRow({
   minutes,
   gone = false,
   tile = false,
+  onOpen,
+  on = false,
+  marks = false,
 }: {
   slot: MinyanSlot
   far: string | null
@@ -590,6 +640,13 @@ export function MinyanRow({
    *  Minyanim by time page too, the user Dec 15). The walk list keeps the
    *  time column. */
   tile?: boolean
+  /** Tapped: opens the minyan's day sheet (the board), in place of `href`. */
+  onOpen?: () => void
+  /** The minyan whose sheet is open, or was last: shaded. */
+  on?: boolean
+  /** The grey Sign-up and Online marks, as a shul's next seven days have
+   *  them (the board, Dec 16). */
+  marks?: boolean
 }) {
   const posted = posting.kind === 'schedule' ? (posting.thisWeek ? 'this week’s times' : `${posting.name.replace(/\s+\d{4}$/, '')} times`) : null
   const note = posting.kind === 'not-posted' ? `Regular times · ${posting.festival} not posted` : null
@@ -626,7 +683,7 @@ export function MinyanRow({
       </span>
     </>
   )
-  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} note={note} posting={posting} href={href} onHover={onHover} soon={soon} started={started} minutes={minutes} gone={gone} />
+  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} note={note} posting={posting} href={href} onHover={onHover} soon={soon} started={started} minutes={minutes} gone={gone} onOpen={onOpen} on={on} marks={marks} />
   const row = 'flex w-full items-start gap-3 py-2.5 text-left hover:bg-slate-50'
   return (
     <li {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}>
@@ -643,7 +700,39 @@ export function MinyanRow({
 
 /** Board T: the time where a place row has its logo, the tefillah (or "in
  *  12 min", green) first on the second line, then what kind of shul. */
-function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon, started, minutes, gone }: { slot: MinyanSlot; far: string | null; kind: string; posted: string | null; note: string | null; posting: DayPosting; href: string | null; onHover?: (shulId: string | null) => void; soon: string | null; started: string | null; minutes?: number; gone: boolean }) {
+function TileRow({
+  slot,
+  far,
+  kind,
+  posted,
+  note,
+  posting,
+  href,
+  onHover,
+  soon,
+  started,
+  minutes,
+  gone,
+  onOpen,
+  on,
+  marks,
+}: {
+  slot: MinyanSlot
+  far: string | null
+  kind: string
+  posted: string | null
+  note: string | null
+  posting: DayPosting
+  href: string | null
+  onHover?: (shulId: string | null) => void
+  soon: string | null
+  started: string | null
+  minutes?: number
+  gone: boolean
+  onOpen?: () => void
+  on: boolean
+  marks: boolean
+}) {
   const [hm, ap] = clockTime(slot.minutes).split(' ')
   const prayer = TEFILLAH_LABELS[slot.tefillah]
   const body = (
@@ -683,6 +772,12 @@ function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon, 
             </>
           )}
         </span>
+        {marks && (slot.signUp || slot.online) && (
+          <span className="-ml-1.5 block leading-tight">
+            {slot.signUp && <GreyMark>Sign-up</GreyMark>}
+            {slot.online && <GreyMark>Online</GreyMark>}
+          </span>
+        )}
         {note && (
           <span className={`block text-[0.9375rem] ${posting.kind === 'not-posted' ? 'font-semibold text-caution' : 'text-slate-500'}`} data-testid="minyan-whose">
             {note}
@@ -691,14 +786,21 @@ function TileRow({ slot, far, kind, posted, note, posting, href, onHover, soon, 
       </span>
     </>
   )
-  const row = 'flex w-full items-center gap-3 py-[9px] text-left hover:bg-slate-50'
+  // Shaded as the board has it: the tag grey, rounded, out past the row's
+  // own edges so the time keeps its place.
+  const row = `flex w-full items-center gap-3 py-[9px] text-left ${on ? '-mx-2 w-[calc(100%+1rem)] rounded-[10px] bg-slate-100 px-2' : 'hover:bg-slate-50'}`
   return (
     <li
       data-minutes={minutes}
       className={`scroll-mt-(--bar-end) ${gone ? 'opacity-55' : ''}`}
+      data-on={on || undefined}
       {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}
     >
-      {href ? (
+      {onOpen ? (
+        <button type="button" onClick={onOpen} className={`${row} cursor-pointer`} data-testid="minyan-open">
+          {body}
+        </button>
+      ) : href ? (
         <Link href={href} className={row}>
           {body}
         </Link>

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useState } from 'react'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
-import MinyanimView from './MinyanimView'
+import MinyanimView, { minyanSheetKey, readMinyanSheetKey } from './MinyanimView'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -403,17 +404,102 @@ describe('a minyan that only runs when enough sign up', () => {
     expect(rows).not.toHaveTextContent(/not confirmed/i)
   })
 
-  // …and a minyan opens its place on that minyan: its id, the day shown and
-  // the time the row worked out (TappedMinyan).
-  it('opens its place on that minyan', () => {
-    renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" />, { content: { categories: [shuls] } })
-    const link = within(rowsIn()).getAllByRole('link')[0]
-    expect(link).toHaveAttribute('href', expect.stringMatching(/\/synagogue\/kesher-israel[^?]*\?minyan=r2~2026-10-06~1185$/))
+})
+
+// Dec 16, board "Tapping a minyan on the board": a minyan tapped on the
+// board opens its day at its shul in a sheet over the board, rather than
+// the shul's page with a box at the top. The sheet is in the address.
+describe('a minyan tapped on the board', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-06T12:00:00-04:00')) // Tue, noon
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const signUpShul = makeListing({
+    id: 'market',
+    name: 'Market Street Mincha',
+    category: 'synagogue',
+    minyanim: [{ id: 'm1', tefillah: 'mincha', days: ['mon', 'tue', 'wed', 'thu'], time: '1:15pm', signUp: { link: 'https://chat.whatsapp.com/Mkt' } }],
+    milesFromCenter: 0.2,
+  })
+  const online = makeListing({
+    id: 'zoomshul',
+    name: 'Zoom Shul',
+    category: 'synagogue',
+    minyanim: [{ id: 'z1', tefillah: 'mincha', days: ['mon', 'tue', 'wed', 'thu'], time: '2:00pm', joinLink: 'https://zoom.us/j/123' }],
+    milesFromCenter: 0.3,
+  })
+  const rowOf = (name: string) => within(rowsIn()).getAllByRole('listitem').find((r) => r.textContent?.includes(name))!
+
+  it('opens a sheet named by its shul, minyan and day, not a link', () => {
+    const open = vi.fn()
+    renderWithProviders(<MinyanimView items={[kesher]} categoryId="synagogue" onOpenMinyan={open} />, { content: { categories: [shuls] } })
+    expect(within(rowsIn()).queryAllByRole('link')).toHaveLength(0)
+    fireEvent.click(within(rowOf('Kesher Israel')).getByTestId('minyan-open'))
+    expect(open).toHaveBeenCalledWith(minyanSheetKey('kesher', 'r2', '2026-10-06'))
+  })
+
+  it('every row opens it, not only ones with something to add', () => {
+    renderWithProviders(<MinyanimView items={[kesher, signUpShul]} categoryId="synagogue" onOpenMinyan={() => {}} />, { content: { categories: [shuls] } })
+    const rows = within(rowsIn()).getAllByRole('listitem').filter((r) => /\d:\d\d/.test(r.textContent ?? ''))
+    expect(rows.length).toBeGreaterThan(1)
+    for (const r of rows) expect(within(r).getByTestId('minyan-open')).toBeInTheDocument()
+  })
+
+  it('the open one is shaded, and the last one tapped stays shaded once it closes', () => {
+    // The page's part: the sheet open in the address, and ✕ closing it.
+    function Board() {
+      const [open, setOpen] = useState<string | null>(minyanSheetKey('market', 'm1', '2026-10-06'))
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(null)}>Close</button>
+          <MinyanimView items={[kesher, signUpShul]} categoryId="synagogue" openMinyan={open} onOpenMinyan={setOpen} />
+        </>
+      )
+    }
+    renderWithProviders(<Board />, { content: { categories: [shuls] } })
+    expect(rowOf('Market Street Mincha')).toHaveAttribute('data-on')
+    expect(rowOf('Kesher Israel')).not.toHaveAttribute('data-on')
+    fireEvent.click(within(rowOf('Kesher Israel')).getByTestId('minyan-open'))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(rowOf('Kesher Israel')).toHaveAttribute('data-on')
+    expect(rowOf('Market Street Mincha')).not.toHaveAttribute('data-on')
+  })
+
+  // A reload with the sheet in the address, then Back: the row it was
+  // for stays shaded, as after a tap (caught by board-minyan-sheet.spec).
+  it('one opened from the address stays shaded once it closes, too', () => {
+    function Board() {
+      const [open, setOpen] = useState<string | null>(minyanSheetKey('market', 'm1', '2026-10-06'))
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(null)}>Close</button>
+          <MinyanimView items={[kesher, signUpShul]} categoryId="synagogue" openMinyan={open} onOpenMinyan={setOpen} />
+        </>
+      )
+    }
+    renderWithProviders(<Board />, { content: { categories: [shuls] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(rowOf('Market Street Mincha')).toHaveAttribute('data-on')
+  })
+
+  it('a sign-up minyan and an online one carry grey marks', () => {
+    renderWithProviders(<MinyanimView items={[signUpShul, online, kesher]} categoryId="synagogue" onOpenMinyan={() => {}} />, { content: { categories: [shuls] } })
+    expect(within(rowOf('Market Street Mincha')).getByTestId('next-day-mark')).toHaveTextContent('Sign-up')
+    expect(within(rowOf('Zoom Shul')).getByTestId('next-day-mark')).toHaveTextContent('Online')
+    expect(within(rowOf('Kesher Israel')).queryByTestId('next-day-mark')).not.toBeInTheDocument()
+  })
+
+  it('its key goes into the address and back whole, whatever its ids hold', () => {
+    const key = minyanSheetKey('shul_1', 'a~b', '2026-10-06')
+    expect(key).not.toContain('~')
+    expect(readMinyanSheetKey(key)).toEqual({ shulId: 'shul_1', minyanId: 'a~b', date: '2026-10-06' })
+    expect(readMinyanSheetKey('x_y_not-a-date')).toBeNull()
+    expect(readMinyanSheetKey(null)).toBeNull()
   })
 })
 
-// Dec 16: the site header stays put on a phone, and the day tabs stuck at
-// the very top, under it, where no one could see them.
 describe('the day tabs’ bar', () => {
   it('sticks just below a sticky site header', () => {
     const header = document.createElement('header')

@@ -91,7 +91,6 @@ import TurnstileWidget from '@/components/TurnstileWidget'
 import { useItemMarks, type ItemMarksApi } from './useItemMarks'
 import { dayText, isFoodCategory, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
-import { TappedMinyanBox } from './TappedMinyan'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { dialable } from '@/lib/eruv'
@@ -954,7 +953,6 @@ export default function ListingView({ item, category, color, place = null, upvot
     <div className="space-y-5" data-testid="listing-view">
       {who}
       {foundBox}
-      <TappedMinyanBox item={item} category={category} />
       {actions}
       {joinBox(onlyBox)}
       {statusBox}

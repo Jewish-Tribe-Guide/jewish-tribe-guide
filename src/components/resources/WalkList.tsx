@@ -29,7 +29,6 @@ import type { LatLng } from '@/lib/geo'
 import { routesThatHold, type Routed, type WalkRoute } from '@/lib/walkRoutes'
 import { NextMinyans, useNextMinyan } from './nextMinyans'
 import { MinyanRow } from './MinyanimView'
-import { tappedMinyanParam } from './TappedMinyan'
 import { isMinyanim } from '@/lib/davening'
 import { minyanimAhead } from '@/lib/minyanimFilters'
 import { useMinyanSchedule } from '@/lib/useMinyanSchedule'
@@ -394,8 +393,7 @@ function WalkMinyanim({
                       slot={s}
                       far={walkText(s.shulId)}
                       posting={(s.shulId && schedule.posting[s.shulId]?.[day.date]) || { kind: 'regular' }}
-                      // Opens the shul on this minyan (TappedMinyan).
-                      href={shul ? `${routes.listing(community, target.id, listingSlug(shul))}${s.minyanId ? `?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : ''}` : null}
+                      href={shul ? routes.listing(community, target.id, listingSlug(shul)) : null}
                       onHover={onMap ? onMap.highlight.set : undefined}
                       kind={shul ? listingKind(shul, target) : ''}
                       minutesAway={today.length > 0 ? s.minutes - schedule.nowMinutes : null}

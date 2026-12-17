@@ -1,0 +1,151 @@
+'use client'
+
+import Link from 'next/link'
+import { signUpAction, TEFILLAH_LABELS } from '@/lib/davening'
+import type { NextRow } from '@/lib/nextSevenDays'
+import { noteText } from '@/lib/weekTable'
+import { useIsMobile } from '@/lib/useIsMobile'
+import { ChevronRightIcon, CloseIcon } from '@/components/icons'
+import { SignUpButton } from './SignUp'
+import MobileSheet from './MobileSheet'
+import ActionDialog from './ActionDialog'
+import { JoinLink } from './JoinLink'
+import FreshnessFooter from './FreshnessFooter'
+
+// ── A day's minyanim at one shul, in a sheet ────────────────────────────────
+// Opened from a day in a shul's next seven days (board "Checked only", Dec
+// 16), and from a minyan tapped on the minyan board (board "Tapping a
+// minyan on the board", Dec 16). The same sheet both ways: the date, each
+// time with its whole note, how to join online, where to sign up, and
+// "Checked" with the date. From the board it also has the shul: its name,
+// opening its page, how far and where, and Directions, with the minyan
+// tapped shaded. The shul's own page has those already.
+
+export type DaySheetDay = { date: string; rows: NextRow[] }
+
+/** The shul, for a sheet opened away from its page (the board). */
+export type DaySheetShul = {
+  name: string
+  /** Its own page. */
+  href: string
+  /** How far and where: "0.2 mi · Rittenhouse". */
+  where: string | null
+  directions: string | null
+}
+
+export const dayTitle = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
+
+/** The sheet's inside. `onClose` draws its own ✕ (the board's sheet and
+ *  panel, whose header is the shul's name). */
+export function DaySheetBody({
+  day,
+  resourceId,
+  place,
+  shul,
+  tapped,
+  checked,
+  onClose,
+}: {
+  day: DaySheetDay
+  resourceId: string
+  /** The shul's name in grey under the date (its own page). */
+  place?: string
+  shul?: DaySheetShul
+  /** The minyan tapped on the board: shaded. */
+  tapped?: string | null
+  checked?: string
+  onClose?: () => void
+}) {
+  const signUps = [...new Map(day.rows.flatMap((r) => (r.minyan.signUp && signUpAction(r.minyan.signUp) ? [[signUpAction(r.minyan.signUp)!.href, r.minyan.signUp] as const] : []))).values()]
+  return (
+    <div data-testid="davening-day-sheet">
+      {shul && (
+        <div className="flex items-start justify-between gap-3">
+          <Link href={shul.href} className="inline-flex min-w-0 items-center gap-1 text-[1.125rem] leading-tight font-bold text-slate-900 hover:underline" data-testid="day-sheet-shul">
+            <span className="truncate">{shul.name}</span>
+            <ChevronRightIcon className="h-5 w-5 shrink-0 text-slate-400" />
+          </Link>
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Close" className="-m-2 flex shrink-0 cursor-pointer items-center justify-center rounded-full p-2 text-muted hover:text-slate-700" data-testid="day-sheet-close">
+              <CloseIcon className="h-5 w-5" />
+            </button>
+          )}
+        </div>
+      )}
+      <p className={`mb-2 text-[0.875rem] text-muted ${shul ? 'mt-1' : '-mt-1'}`} data-testid="day-sheet-line">
+        {shul ? [shul.where, dayTitle(day.date)].filter(Boolean).join(' · ') : place}
+      </p>
+      {day.rows.map((r) => {
+        const sub = [r.minyan.signUp ? 'Runs only if enough people sign up.' : null, noteText(r.minyan.notes)].filter(Boolean).join(' ')
+        const hit = !!tapped && r.minyan.id === tapped
+        return (
+          <div
+            key={r.minyan.id}
+            className={`py-2.5 text-[0.9375rem] text-slate-900 ${hit ? '-mx-2.5 rounded-[10px] bg-slate-100 px-2.5' : 'border-t border-slate-100'}`}
+            data-testid="day-sheet-row"
+            data-tapped={hit || undefined}
+          >
+            {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
+            {sub && <span className="block text-[0.8125rem] leading-snug text-slate-600">{sub}</span>}
+            <JoinLink link={r.minyan.joinLink} what={TEFILLAH_LABELS[r.minyan.tefillah]} className="mt-0.5 block text-[0.875rem]" />
+          </div>
+        )
+      })}
+      {signUps.map((s, i) => (
+        <div key={i} className="mt-2">
+          <SignUpButton signUp={s} />
+        </div>
+      ))}
+      {shul?.directions && (
+        <a
+          href={shul.directions}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2.5 flex h-11 w-full items-center justify-center rounded-full border-[1.5px] border-slate-200 text-[0.9375rem] font-semibold text-slate-900 hover:bg-slate-50"
+          data-testid="day-sheet-directions"
+        >
+          Directions
+        </a>
+      )}
+      {checked && (
+        <div className="mt-3" data-testid="day-sheet-checked">
+          <FreshnessFooter resourceId={resourceId} confirmedAt={checked} ask={false} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** On a phone a sheet that drags down to close; on a computer a dialog. */
+export default function MinyanDaySheet({
+  day,
+  resourceId,
+  place,
+  shul,
+  tapped,
+  checked,
+  onClose,
+}: {
+  day: DaySheetDay | null
+  resourceId: string
+  place?: string
+  shul?: DaySheetShul
+  tapped?: string | null
+  checked?: string
+  onClose: () => void
+}) {
+  const isMobile = useIsMobile()
+  const title = shul ? shul.name : day ? dayTitle(day.date) : ''
+  const inside = day && <DaySheetBody day={day} resourceId={resourceId} place={place} shul={shul} tapped={tapped} checked={checked} onClose={shul && isMobile ? onClose : undefined} />
+  return isMobile ? (
+    // With the shul, its name heads the sheet as a link, so the sheet's own
+    // title row goes (titleHidden) and the ✕ is the body's.
+    <MobileSheet isOpen={!!day} onClose={onClose} title={title} fit draggable titleHidden={!!shul}>
+      {inside}
+    </MobileSheet>
+  ) : (
+    <ActionDialog isOpen={!!day} onClose={onClose} title={shul && day ? dayTitle(day.date) : title}>
+      {inside}
+    </ActionDialog>
+  )
+}

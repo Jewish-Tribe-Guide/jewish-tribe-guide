@@ -1,6 +1,6 @@
 import type { Season } from './season'
 import { outOfSeason } from './seasonPairs'
-import { fridayIsShabbos, isShabbosDay, parseTimeToMinutes, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { fridayIsShabbos, isShabbosDay, joinAction, parseTimeToMinutes, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import type { LatLng } from './geo'
 import type { ScheduledMinyan } from './schedules'
@@ -68,6 +68,9 @@ type Candidate = {
   minyanId?: string
   /** It only runs on days enough people sign up (davening.ts). */
   signUp?: boolean
+  /** It can be joined from home (a link joinAction reads): the board's
+   *  grey Online mark. */
+  online?: boolean
 }
 
 /**
@@ -168,6 +171,7 @@ function collectCandidates(
         ...(row.schedule ? { schedule: row.schedule } : {}),
         ...(row.id ? { minyanId: row.id } : {}),
         ...(row.signUp ? { signUp: true } : {}),
+        ...(joinAction(row.joinLink) ? { online: true } : {}),
       })
     }
   }
@@ -219,6 +223,9 @@ export type MinyanSlot = {
   minyanId?: string
   /** It only runs on days enough people sign up (davening.ts). */
   signUp?: boolean
+  /** It can be joined from home (a link joinAction reads): the board's
+   *  grey Online mark. */
+  online?: boolean
 }
 
 /**

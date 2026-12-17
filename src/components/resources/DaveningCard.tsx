@@ -2,10 +2,9 @@
 
 import { useContext, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { formatDays, isMinyanim, joinAction, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
+import { formatDays, joinAction, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { nextSevenDays, type NextRow } from '@/lib/nextSevenDays'
-import { useIsMobile } from '@/lib/useIsMobile'
 import { useSheetForInAddress } from './useSheetInAddress'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from '@/lib/useZmanAnchors'
 import { dateText, readSchedules, regularMinyanim, scheduleDayText, thisWeeksDays, type DayPosting, type SpecialSchedule } from '@/lib/schedules'
@@ -13,7 +12,6 @@ import { isShabbosRow } from '@/lib/minyanText'
 import { clockMinutes, noteText, ruleLinesToday, shabbosList, timeText, weekdayTable, type ShabbosLine } from '@/lib/weekTable'
 import { DAY_KEYS, type DayKey } from '@/lib/hours'
 import { boxDate } from '@/lib/listingView'
-import { THIS_WEEK_SECTION } from '@/lib/boxDates'
 import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
 import { useContributions } from '@/lib/communityContext'
 import { ChevronRightIcon, PlusIcon } from '@/components/icons'
@@ -22,11 +20,10 @@ import { TellAboutContext } from './tellAbout'
 import DaveningTimes from './DaveningTimes'
 import { Card } from './listingParts'
 import FreshnessFooter from './FreshnessFooter'
-import { SignUpBox, SignUpButton, SignUpMark } from './SignUp'
-import MobileSheet from './MobileSheet'
-import ActionDialog from './ActionDialog'
+import { SignUpBox, SignUpMark } from './SignUp'
 import { JoinLink } from './JoinLink'
-import { useTappedMinyan } from './TappedMinyan'
+import MinyanDaySheet from './MinyanDaySheet'
+import { dayChecked, nextDaysChecked } from '@/lib/nextDaysChecked'
 import type { MinyanBox } from '@/lib/minyanimBox'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
@@ -77,10 +74,6 @@ export default function DaveningCard({
   // address (?sheet=day/2026-11-15), so Back closes it and a reload keeps it.
   const { which: dayOpenDate, setWhich: setDayOpenDate } = useSheetForInAddress('day')
   const tellAbout = useContext(TellAboutContext)
-  // Opened from a minyan that only runs when enough sign up: the box at the
-  // top already says where (TappedMinyan), so it isn't said again here.
-  const tapped = useTappedMinyan(item.id)?.minyanId
-  const tappedRow = tapped && isMinyanim(minyanim) ? minyanim.find((m) => m.id === tapped) : undefined
   const schedule = useMinyanSchedule(null, [item])
   const canAdd = useContributions().edit && (!category || resolveCapabilities(category.capabilities).edit)
 
@@ -286,7 +279,7 @@ export default function DaveningCard({
           {week.joins.map((m) => (
             <JoinLink key={m.id} link={m.joinLink} what={`${formatDays(m.days.filter((d) => d !== 'sat'))} ${TEFILLAH_LABELS[m.tefillah]}`.trim()} className="mt-2 block text-[0.875rem]" />
           ))}
-          {!allSignUp && signUpBoxes(week.signUps, { section: week.everySignUp ? 'All weekday times' : undefined, tapped: tappedRow })}
+          {!allSignUp && signUpBoxes(week.signUps, { section: week.everySignUp ? 'All weekday times' : undefined})}
           {updateIn('week')}
         </Card>,
       )
@@ -308,7 +301,6 @@ export default function DaveningCard({
           {!allSignUp &&
             signUpBoxes([...new Set(shab.lines.filter((l) => l.row.signUp).map((l) => l.row))], {
               section: shab.lines.every((l) => l.row.signUp) ? 'All Shabbos times' : undefined,
-              tapped: tappedRow,
             })}
           {updateIn('shabbos-usual')}
         </Card>,
@@ -327,15 +319,9 @@ export default function DaveningCard({
   // date the shul's website last gave the week (THIS_WEEK_SECTION) or a
   // person the whole place, if later; the usual times by their own boxes.
   // Who gave each date is the admin's (boxDate's source), not said here.
-  const weekDate = boxDate(item, THIS_WEEK_SECTION).confirmedAt
   const weekPosts = next?.bands.filter((b) => b.source === 'week').flatMap((b) => b.posts) ?? []
   const usualDays = next?.bands.filter((b) => b.source === 'usual').flatMap((b) => b.days.flatMap((d) => d.rows.map((r) => r.minyan))) ?? []
-  const checkedDates = [
-    ...weekPosts.map((p) => (p.postedAt && (!weekDate || p.postedAt > weekDate) ? p.postedAt : weekDate)),
-    ...(usualDays.some((m) => !isShabbosRow(m)) ? [boxDate(item, 'weekday').confirmedAt] : []),
-    ...(usualDays.some((m) => isShabbosRow(m)) ? [boxDate(item, 'shabbos').confirmedAt] : []),
-  ].filter((d): d is string => !!d)
-  const listDate = checkedDates.length ? checkedDates.reduce((a, b) => (Date.parse(a) <= Date.parse(b) ? a : b)) : undefined
+  const listDate = nextDaysChecked(item, { weekPosts, usual: usualDays })
   // Edit opens the week's own times, every post the list shows a time from
   // (Mekor's Shabbos 9:15 PM, from a second post, couldn't be found to
   // change; the user, Nov 10). A Yes confirms the whole place, so every
@@ -362,8 +348,10 @@ export default function DaveningCard({
         )}
       </div>
       {updateIn('next')}
-      {!allSignUp && signUpBoxes(nextSignUps, { tapped: tappedRow })}
-      <DaySheet day={dayOpenRows} place={item.name} onClose={() => setDayOpenDate(null)} />
+      {!allSignUp && signUpBoxes(nextSignUps, {})}
+      {/* The day's own Checked (board "Tapping a minyan", Dec 16); no
+          name or Directions, which the page already has. */}
+      <MinyanDaySheet day={dayOpenRows} resourceId={item.id} place={item.name} checked={dayOpenRows ? dayChecked(item, dayOpenRows.rows) : undefined} onClose={() => setDayOpenDate(null)} />
     </Card>
   )
   const usualBoxes = [weekBox.open, shabbosBox.open].filter(Boolean)
@@ -386,7 +374,7 @@ export default function DaveningCard({
     <div className="space-y-3.5" data-testid="listing-davening">
       {/* Every minyan here only runs when enough sign up: one box, on top,
           for the place, rather than one under each box of times. */}
-      {allSignUp && !tappedRow && signUpBoxes(rows, { place: true })}
+      {allSignUp && signUpBoxes(rows, { place: true })}
       {notPosted && !specialSchedule && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3" data-testid="davening-not-posted">
           <p className="text-[0.90625rem] font-bold text-caution">{notPosted.festival} times not posted</p>
@@ -448,7 +436,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
  *  online, or a group to sign up in. */
 const hasMore = (r: NextRow) => !!noteText(r.minyan.notes) || !!joinAction(r.minyan.joinLink) || !!r.minyan.signUp
 
-function GreyMark({ children }: { children: ReactNode }) {
+export function GreyMark({ children }: { children: ReactNode }) {
   return (
     <span className="ml-1.5 inline-block rounded-md bg-slate-100 px-1.5 align-[1px] text-[0.75rem] font-semibold text-slate-600" data-testid="next-day-mark">
       {children}
@@ -493,44 +481,6 @@ function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: strin
   )
 }
 
-/** A day's sheet (board "Checked only"): the date, the place, each time
- *  with its whole note, how to join online, and where to sign up. No
- *  source here either. */
-function DaySheet({ day, place, onClose }: { day: { date: string; rows: NextRow[] } | null; place: string; onClose: () => void }) {
-  const isMobile = useIsMobile()
-  const title = day ? new Date(`${day.date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''
-  const signUps = [...new Map((day?.rows ?? []).flatMap((r) => (r.minyan.signUp && signUpAction(r.minyan.signUp) ? [[signUpAction(r.minyan.signUp)!.href, r.minyan.signUp] as const] : []))).values()]
-  const inside = day && (
-    <div data-testid="davening-day-sheet">
-      <p className="-mt-1 mb-2 text-[0.875rem] text-muted">{place}</p>
-      {day.rows.map((r) => {
-        const sub = [r.minyan.signUp ? 'Runs only if enough people sign up.' : null, noteText(r.minyan.notes)].filter(Boolean).join(' ')
-        return (
-          <div key={r.minyan.id} className="border-t border-slate-100 py-2.5 text-[0.9375rem] text-slate-900">
-            {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
-            {sub && <span className="block text-[0.8125rem] leading-snug text-slate-600">{sub}</span>}
-            <JoinLink link={r.minyan.joinLink} what={TEFILLAH_LABELS[r.minyan.tefillah]} className="mt-0.5 block text-[0.875rem]" />
-          </div>
-        )
-      })}
-      {signUps.map((s, i) => (
-        <div key={i} className="mt-2">
-          <SignUpButton signUp={s} />
-        </div>
-      ))}
-    </div>
-  )
-  return isMobile ? (
-    <MobileSheet isOpen={!!day} onClose={onClose} title={title} fit draggable>
-      {inside}
-    </MobileSheet>
-  ) : (
-    <ActionDialog isOpen={!!day} onClose={onClose} title={title}>
-      {inside}
-    </ActionDialog>
-  )
-}
-
 const weekdayOf = (date: string): DayKey => DAY_KEYS[new Date(`${date}T12:00:00Z`).getUTCDay()]
 
 
@@ -551,20 +501,14 @@ function Notes({ lines }: { lines: (string | null | undefined)[] }) {
  *  always one), named as the box's times say them: "Maariv 9:45 PM"; or,
  *  when every minyan in the box is one and they sign up in one place, the
  *  box's `section` ("All weekday times"). `place`: every minyan at the
- *  place is one, and one box on top speaks for it.
- *
- *  Opened from a minyan (`tapped`), where to sign up is already at the
- *  top: that minyan isn't named again, and a box for the whole section
- *  that signs up in the same place says so without the button. */
-function signUpBoxes(minyanim: Minyan[], { section, place = false, tapped }: { section?: string; place?: boolean; tapped?: Minyan }) {
+ *  place is one, and one box on top speaks for it. */
+function signUpBoxes(minyanim: Minyan[], { section, place = false }: { section?: string; place?: boolean }) {
   const hrefOf = (m: Minyan) => (m.signUp && signUpAction(m.signUp)?.href) ?? ''
   const groups = new Map<string, Minyan[]>()
   for (const m of minyanim) groups.set(hrefOf(m), [...(groups.get(hrefOf(m)) ?? []), m])
   const whole = !!section && groups.size === 1
-  const tappedHref = tapped?.signUp ? hrefOf(tapped) : null
   return [...groups].flatMap(([key, g]) => {
-    const named = whole ? g : g.filter((m) => m.id !== tapped?.id)
-    if (named.length === 0) return []
+    const named = g
     return [
       <SignUpBox
         key={key}
@@ -572,9 +516,6 @@ function signUpBoxes(minyanim: Minyan[], { section, place = false, tapped }: { s
         section={whole ? section : undefined}
         signUp={g[0].signUp!}
         allSignUp={place}
-        // The minyan someone tapped has its own box on top with this
-        // group's button; a second one here is the same link twice.
-        button={key !== tappedHref}
       />,
     ]
   })
