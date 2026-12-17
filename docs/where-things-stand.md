@@ -92,7 +92,8 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **How we show a fact was checked, across the site** (Dec 16, noticed,
   not decided): Shtetly says only "Checked" and a date, and the user
   believes it; they're not sure they care about the source or what kind
-  of check it was.
+  of check it was. As a visitor they'd blame the website for a
+  wrong time, not its source.
 - **Tell us as a floating button; customising the home, iPhone style**
   (Board T's later ideas).
 - **Map-first or guide-first; should this week's times replace the
