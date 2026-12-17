@@ -7,8 +7,9 @@ import { geoKey } from './useZmanAnchors'
 // this function reads) the actual minyanim on real synagogue listings, and
 // the three scenarios below are the three points in the day this was
 // designed against — see the home-break mockup this shipped from. Sunset
-// that day was 7:24 PM, which is why "10 min before sunset" is 7:14 and
-// "15 min before" is 7:09 below.
+// that day was 7:24 PM, so "10 min before sunset" is 7:14 and "15 min
+// before" 7:09, shown rounded earlier to the 5 minutes (Dec 17): 7:10 and
+// 7:05 below.
 
 const kahalKadosh: ShulMinyanim = {
   name: 'Kahal Kadosh Mikveh Israel',
@@ -119,11 +120,11 @@ describe('nextUpcomingDavening', () => {
       anchors: ANCHORS,
     })
 
-    expect(result?.time).toBe('7:14 PM')
+    expect(result?.time).toBe('7:10 PM')
     expect(result?.shulCount).toBe(2)
     expect(result?.shul).toBeNull() // collapsed — no single shul to name
     expect(new Set(result?.shulGeos)).toEqual(new Set([lowerMerion.geo, chabadMainLine.geo]))
-    // Sons of Israel's 7:09 already passed by 7:10 — it must not be pulled
+    // Sons of Israel's 7:05 already passed by 7:10 — it must not be pulled
     // into this group just for being close.
     expect(result?.shulGeos).not.toContainEqual(sonsOfIsrael.geo)
   })

@@ -45,7 +45,7 @@ describe('the usual weekday times, as one table', () => {
   it('gives a rule’s time today only on a day it is used', () => {
     const t = weekdayTable(lowerMerion, 'summer')!
     const anchors = { sunsetIso: '2026-11-20T16:42:00-05:00' }
-    expect(ruleLinesToday(t.rules, 'mon', anchors)).toEqual(['10 min before sunset: 4:32 PM today.'])
+    expect(ruleLinesToday(t.rules, 'mon', anchors)).toEqual(['10 min before sunset: 4:30 PM today.'])
     expect(ruleLinesToday(t.rules, 'fri', anchors)).toEqual([])
     expect(ruleLinesToday(t.rules, 'sat', anchors)).toEqual([])
   })

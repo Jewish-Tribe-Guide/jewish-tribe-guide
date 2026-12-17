@@ -135,6 +135,16 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **"15 min before sunset" isn't exact in practice** (Dec 17). Shuls
   round, so a time we work out from sunset can be a few minutes off
   what they actually do. "Maybe something to take into account."
+  **Decided** ("yes great"): a sunset time is shown rounded to the 5
+  minutes, earlier (built Dec 17, `resolveAnchorTime`). Candle lighting
+  and Havdalah stay exact. A posted time always wins. The watches still
+  compare exact times. The trial can measure how far off computed times
+  run.
+- **The watches are the foundation; finding new things on top** (Dec 17).
+  "Everything else we have is the outside of a house. This is the actual
+  foundation." Make it, use what exists, or build on it, whichever is
+  best. And "if our watch can also find new things that would be even
+  better": new places, minyanim and changes nobody told us about.
 - **The site's difference: gabbaim and owners never have to maintain
   anything** (Dec 17). "No gabbai wants to maintain someone else's
   website." The watches copy what a shul or shop already publishes for

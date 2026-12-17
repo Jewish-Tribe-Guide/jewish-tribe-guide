@@ -191,9 +191,23 @@ export function resolveAnchorTime(
     : row.anchor === 'candle_lighting' ? anchors.candleLightingIso
     : anchors.havdalahIso
   if (!iso) return null
-  const computed = applyOffsetMinutes(iso, row.offsetMinutes ?? 0, anchors.timezone ?? HOURS_TIMEZONE)
+  const shifted = new Date(iso).getTime() + (row.offsetMinutes ?? 0) * 60_000
+  const at = row.anchor === 'sunset' ? Math.floor(shifted / FIVE_MINUTES) * FIVE_MINUTES : shifted
+  const computed = applyOffsetMinutes(new Date(at).toISOString(), 0, anchors.timezone ?? HOURS_TIMEZONE)
   return clampTimeText(computed, row)
 }
+
+/** A sunset rule is shown rounded to the 5 minutes, earlier (the user,
+ *  Dec 17: "those 15 minutes before sunsets aren't always exact"). Shuls
+ *  round: sunset at 4:37 makes "15 before" 4:22, and the shul davens at
+ *  4:20. Earlier is the safe side, since two minutes early costs nothing
+ *  and two late can miss the minyan. Candle lighting is a published time
+ *  people use as it is, and Havdalah is left exact because earlier would
+ *  put Maariv before Shabbos is out. Only what's shown is rounded: the
+ *  watches compare against the exact time (`minutesOn`). Every zone's
+ *  offset is a whole number of 5 minutes, so rounding the instant rounds
+ *  the clock. */
+const FIVE_MINUTES = 5 * 60_000
 
 /** Human-readable name for an anchor, for tooltip/disclaimer copy. */
 export function anchorNoun(anchor: ZmanAnchor): string {
