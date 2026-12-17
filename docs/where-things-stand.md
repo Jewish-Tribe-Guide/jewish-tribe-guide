@@ -76,6 +76,9 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **Next up, in this order** (the user, Dec 16): the watches running
   on their own, then what the site covers, then making it an app. See
   "Next big piece: the watches" below and "Come back to" under Board T.
+- **Take minyan notes out of the next-7-days list** (Dec 16, a heads-up,
+  not decided): notes like Rodeph Shalom's under a time. Open: which
+  notes, if any, stay (online/Zoom, sign-up).
 - **Show it to real people soon.** What they say settles the home's
   middle, the map, and Cards or List (Board T's later ideas).
 - **The home's middle:** popular places, by what's rising (Board T's
