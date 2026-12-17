@@ -125,6 +125,10 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **The site's difference: gabbaim and owners never have to maintain
+  anything** (Dec 17). "No gabbai wants to maintain someone else's
+  website." The watches copy what a shul or shop already publishes for
+  its own people. Shapes the watches plan ("Next big piece" below).
 - **Next up, in this order** (the user, Dec 16): the watches running
   on their own, then what the site covers, then making it an app. See
   "Next big piece: the watches" below and "Come back to" under Board T.
