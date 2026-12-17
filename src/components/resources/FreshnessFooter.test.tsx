@@ -92,6 +92,14 @@ describe('FreshnessFooter', () => {
     expect(line()).toBe('Times confirmed by Keystone-K, Oct 12.')
   })
 
+  // Dec 16: their own website is checked, never confirming (AI rule 5).
+  it('their website checked it, never confirmed it', () => {
+    vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z') })
+    const at = '2026-10-12T12:00:00.000Z'
+    render(<FreshnessFooter resourceId="r1" confirmedAt={at} lead="This week’s times" ask={false} source={{ from: 'their website', at }} />)
+    expect(screen.getByTestId('freshness').textContent).toBe('This week’s times. Checked on their website, Oct 12.')
+  })
+
   it('Google checked it, never confirmed it', () => {
     vi.useFakeTimers({ now: new Date('2026-10-17T12:00:00.000Z') })
     const at = '2026-10-12T12:00:00.000Z'

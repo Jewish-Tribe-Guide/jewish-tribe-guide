@@ -26,6 +26,17 @@ in a PR yet): Save to contacts (job 8), pick a time on the minyan board
 with its answer and, on a phone, a place opening from a list as its page
 (18), and "Pick your shul" with saved shuls first (20).
 
+A shul's page: "Minyanim · next 7 days" (job 14, the user, Dec 16:
+"Merge"; drawing "This week vs usual times", same branch). One list from
+today: days a posted week covers in a green band ("This week's times.
+Checked on their website, <date>" and Edit), the rest the usual times
+with their own line, the usual weekly schedule folded below. A week read
+from a shul's own website now says "Checked on their website", never
+"Confirmed by <shul>" (AI rule 5). Not built, the user's call: marking a
+changed time with the usual one struck through (it compares a week with
+the usual times). "Today" is ink, not blue (the less-blue rule). Dev's
+Mekor Habracha has Shabbos Shacharis at 9:15 PM, likely a misread.
+
 The minyan board's second row (boards F7 and F12, approved Dec 16, same
 branch): day tabs as plain words, one for each day ahead with minyanim,
 over one list in time order across the week (a tab jumps there, the

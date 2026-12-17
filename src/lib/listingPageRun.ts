@@ -35,6 +35,7 @@ import { TIMES_PART_LABELS, partKey, partLines, readPartSource, splitParts, week
 import { hoursSections, readSectionSource, splitSections, type HoursSection, type SectionSource } from '@/lib/hoursSections'
 import { CONTACT_SECTION, contactBoxName, contactFields, googleKeeps, pageContacts, readContacts, type ContactField, type ContactReading, type PageContacts } from '@/lib/contactRead'
 import { confirmFromSource } from '@/lib/sourceConfirm'
+import { THEIR_WEBSITE } from '@/lib/sourceNames'
 import { readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
@@ -478,7 +479,7 @@ export async function runListingPageWatch(
     // the same page listed dishes the listing didn't have.
     const contactAgrees = !!contactReading && Object.keys(contactReading.changes).length === 0
     const boxes = agrees ? pageReadBoxes(category, listing as unknown as Record<string, unknown>, reads, contactAgrees) : contactAgrees ? [CONTACT_SECTION] : []
-    if (o.ok && boxes.length) await confirmFromSource(watch.communityId, [listing.id], listing.name, boxes, new Date(opts.now ?? Date.now()).toISOString())
+    if (o.ok && boxes.length) await confirmFromSource(watch.communityId, [listing.id], THEIR_WEBSITE, boxes, new Date(opts.now ?? Date.now()).toISOString())
     return o
   }
   // Else the first read sets the baseline; an unchanged page is left alone.

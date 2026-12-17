@@ -12,6 +12,7 @@ import { dateText } from './schedules'
 import { hoursSections } from './hoursSections'
 import { CONTACT_SECTION, googleKeeps } from './contactRead'
 import { THIS_WEEK_SECTION } from './boxDates'
+import { THEIR_WEBSITE } from './sourceNames'
 
 // ── Watching a listing's own web page (the user, Oct 19) ────────────────────
 // A shul's page of its usual minyan times, or a mikvah's page of its hours,
@@ -294,7 +295,7 @@ export function listingPageSource(listingName: string, url: string, on: string, 
   return {
     readBy: 'ai',
     from: `${listingName}’s website`,
-    named: listingName,
+    named: THEIR_WEBSITE,
     note: `From their website, ${seen} ${on}: ${url}`,
     ...(text ? { original: text.slice(0, MAX_PAGE_TEXT) } : {}),
   }

@@ -128,12 +128,15 @@ work is in `docs/where-things-stand.md`.
 - **Every screen of its own has an address**, through Next's router, so Back,
   Forward and reload work (see `AGENTS.md`). The user has hit this more than
   once. Prove it in a real browser.
-- **Usual times and a week are separate.** A dated week is never compared
-  with, matched to, or filled from a shul's usual times, and never borrows
-  their notes, sign-up group or join link.
-  **Under review (Dec 16):** the open question "should this week's
-  times replace the usual ones" in `docs/what-the-site-is.md` would
-  change this and the next rule, if decided yes.
+- **One list of the next seven days** (Dec 16, the user: "Merge"; this
+  replaces Nov 19's "usual times and a week are separate boxes"). A
+  shul's page shows "Minyanim · next 7 days", starting today. Days a
+  posted week covers sit in a green band with its source line; the other
+  days show the usual times with theirs. The usual weekly schedule is one
+  fold below. Still never mixed: a dated week is never compared with,
+  matched to, or filled from the usual times, and never borrows their
+  notes, sign-up group or join link. So a changed time is not marked
+  against the usual one (that mark was drawn, not built; the user's call).
 - **We post schedules, not highlights** (Nov 19). A shul's schedule comes
   in two parts, Shabbos (Friday night to Havdalah) and the weekdays (Friday
   morning included), the way shuls publish it. A dated part comes only from
@@ -141,8 +144,8 @@ work is in `docs/where-things-stand.md`.
   Shabbos or weekday schedule. One time highlighted for a date (a
   homepage's "this Shabbos" box, an events list) is ignored: a person
   wouldn't read it as the schedule, or as "the usual times except this".
-  Usual times and this week's are separate boxes and never mix. The
-  this-week box shows the parts a source gave, and nothing else. Holiday
+  The week's band shows the parts a source gave, and nothing else; the
+  other days show the usual times, labelled as such (Dec 16). Holiday
   timetables (Mekor's Tisha B'Av) are their own thing, not decided yet.
 - **A source changes only what it covers** (Nov 19). A day missing from a
   part a source gives (dated weekday times without Wednesday) has no

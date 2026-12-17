@@ -359,8 +359,11 @@ match, kept true by the watches.
   times a tap away; a part the week didn't give (weekdays, say) still
   shows its usual times. That changes the Nov 19 rule that the two are
   separate boxes shown together; they still never mix (nothing copied
-  or filled from the usual times). Decide when today's shul page is
-  compared against the model.
+  or filled from the usual times).
+  **Decided Dec 16 ("Merge"), built:** one list, "Minyanim · next 7
+  days", the posted week's days in a green band with its source, the
+  usual times on the other days, the usual weekly schedule one fold
+  below.
 
 ## Draft, not decided
 

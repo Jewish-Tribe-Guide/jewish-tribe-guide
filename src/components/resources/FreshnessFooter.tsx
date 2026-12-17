@@ -7,7 +7,7 @@ import { isStale } from '@/lib/listingView'
 import { useFetchOrPreview } from '@/lib/previewSend'
 import { EditButton, shortDate } from './listingParts'
 import { PencilIcon } from '@/components/icons'
-import { GOOGLE } from '@/lib/sourceNames'
+import { GOOGLE, THEIR_WEBSITE } from '@/lib/sourceNames'
 import { confirmedAtHere, recordConfirmed } from '@/lib/confirmedHere'
 import type { ConfirmedBy, ConfirmedFrom } from '@/types'
 
@@ -63,7 +63,9 @@ type Props = {
  *  an admin's bulk stamp. */
 export function datedBy(confirmedAt: string | undefined, source?: ConfirmedFrom, by?: ConfirmedBy): string | null {
   if (!confirmedAt) return null
-  if (source && source.at === confirmedAt) return source.from === GOOGLE ? 'Checked with Google' : `Confirmed by ${source.from}`
+  // A place's own website, read by the watch, is checked, not confirmed:
+  // only a person confirms (the user, Dec 16).
+  if (source && source.at === confirmedAt) return source.from === GOOGLE ? 'Checked with Google' : source.from === THEIR_WEBSITE ? 'Checked on their website' : `Confirmed by ${source.from}`
   if (by && by.at === confirmedAt) return 'Confirmed by community'
   return null
 }

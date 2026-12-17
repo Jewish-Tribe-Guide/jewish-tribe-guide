@@ -166,7 +166,8 @@ describe('the note and the source', () => {
     expect(s).toEqual({
       readBy: 'ai',
       from: 'Lower Merion Synagogue’s website',
-      named: 'Lower Merion Synagogue',
+      // A check of their website, not the shul confirming (Dec 16).
+      named: 'their website',
       note: 'From their website, changed Oct 20: https://lms.org/times',
       original: 'Shacharis 6:45am',
     })

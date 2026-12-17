@@ -262,10 +262,13 @@ describe('a shul’s usual times, two boxes (Oct 6)', () => {
   })
 })
 
-// Oct 6: a shul that sends out its times each week gets “This week’s
-// schedule” on top: waiting, with Add, until this week's is in; then the
-// times it sent, the usual ones they replace folded under it.
-describe('this week’s schedule (Oct 6)', () => {
+// Dec 16 (the user: "Merge"; artifact "This week vs usual times"): once a
+// week the shul posted reaches them, the next seven days are one list from
+// today, the posted days in a green band saying where they're from, the
+// rest on the usual times, and the usual weekly schedule folded under it.
+// Until Dec 16 this was a This week box and a This Shabbos box, the usual
+// boxes folded with "Not this week" beside them.
+describe('the next seven days (Dec 16)', () => {
   afterEach(() => vi.useRealTimers())
   const usual = [
     { id: 'a', tefillah: 'shacharis', days: ['sat'], time: '9:15am' },
@@ -286,311 +289,158 @@ describe('this week’s schedule (Oct 6)', () => {
     ...extra,
   })
   const before = [weekPost('Shabbos Haazinu', '2026-09-25', '2026-09-26'), weekPost('Times for Oct 2 – Oct 3', '2026-10-02', '2026-10-03')]
-  const show = (schedules: unknown[], { onEditBox, ...over }: { onEditBox?: () => void } & Record<string, unknown> = {}) => {
+  const bereishis = weekPost('Shabbos Bereishis', '2026-10-09', '2026-10-10', { postedAt: '2026-10-07T15:00:00.000Z' })
+  const show = (schedules: unknown[], { at = '2026-10-08T16:00:00-04:00', rows = usual, onEditBox, ...over }: { at?: string; rows?: unknown[]; onEditBox?: () => void } & Record<string, unknown> = {}) => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-08T16:00:00-04:00')) // Thu Oct 8
-    const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim: usual, minyanim_schedules: schedules, ...over })
-    renderWithProviders(<DaveningCard item={shul} minyanim={usual} schedules={schedules} category={shuls} onEditBox={onEditBox} />, { content: { categories: [shuls] } })
+    vi.setSystemTime(new Date(at))
+    const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim: rows, minyanim_schedules: schedules, ...over })
+    renderWithProviders(<DaveningCard item={shul} minyanim={rows} schedules={schedules} category={shuls} onEditBox={onEditBox} />, { content: { categories: [shuls] } })
   }
+  /** Each band: its source, then its days as they read. */
+  const bands = () =>
+    [...screen.getByTestId('davening-next-days-list').children].map((b) => [
+      b.getAttribute('data-testid')!.replace('davening-next-', ''),
+      ...[...b.querySelectorAll('[data-testid="davening-next-day"]')].map((d) => d.textContent),
+    ])
 
-  // Nov 19 (boards 5e-7e): no box waiting for this week's. The usual times
-  // show, open, until it comes, and adding it is the usual box's own
-  // "Update their times". (Oct 26 drew "Not on the guide yet" with Add.)
-  it('before this week’s comes in, a shul that sends one out shows its usual times, “Update their times” adding it', () => {
+  it('before this week’s comes in: the usual boxes as ever, “Update their times” adding it', () => {
     show(before)
-    expect(screen.queryByTestId('davening-this-week-waiting')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('davening-this-shabbos')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('davening-folded')).not.toBeInTheDocument()
-    const usual = screen.getByTestId('davening-shabbos')
-    expect(usual).toHaveTextContent('Shacharis9:15 AM')
-    fireEvent.click(within(usual).getByRole('button', { name: 'Update their times' }))
-    expect(within(usual).getByTestId('update-times')).toBeInTheDocument()
-  })
-
-  it('once it’s in: This Shabbos, its dates, its times under Friday night and Shabbos, and the usual Shabbos times folded', () => {
-    show([...before, weekPost('Shabbos Bereishis', '2026-10-09', '2026-10-10', { postedAt: '2026-10-07T15:00:00.000Z' })])
-    expect(screen.queryByTestId('davening-this-week-waiting')).not.toBeInTheDocument()
-    // Only Shabbos's times: no week box (drawn Oct 26).
-    expect(screen.queryByTestId('davening-this-week')).not.toBeInTheDocument()
-    const box = screen.getByTestId('davening-this-shabbos')
-    expect(within(box).getByRole('heading', { name: 'This Shabbos' })).toBeInTheDocument()
-    // Nov 19 (board 5e): its dates, not the newsletter's name for it.
-    expect(within(box).getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 9–10$/)
-    expect(within(box).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^Friday nightMincha & Maariv6:10 PMShabbosShacharisKiddush after davening9:00 AM$/)
-    // It's this week's schedule, not something set against "usual times"
-    // (the user, Oct 20).
-    expect(box).not.toHaveTextContent(/usual/i)
-    expect(screen.getByTestId('davening-folded')).toHaveTextContent(/^Usual Shabbos times$/)
-    // It only covers Shabbos: the weekday times stay as they are.
-    expect(screen.getByTestId('davening-weekday')).toHaveTextContent('6:45 AM')
-  })
-
-  // Oct 19: "Posted Wed Oct 7 · Update their times" was the only line under
-  // it, unlike every other box, and there was no way to edit its times.
-  it('ends with the line every box has: who confirmed it, and Edit opening its own times', () => {
-    const onEditBox = vi.fn()
-    const bereishis = weekPost('Shabbos Bereishis', '2026-10-09', '2026-10-10', { postedAt: '2026-10-07T15:00:00.000Z' })
-    // The shul's website gave the week's times, and they agree (Oct 23:
-    // that dates this box, sourceConfirm.ts).
-    show([...before, bereishis], { onEditBox, sectionConfirmed: { week: '2026-10-07T18:00:00.000Z' }, sectionFrom: { week: { from: 'Mekor Habracha', at: '2026-10-07T18:00:00.000Z' } } })
-    const box = screen.getByTestId('davening-this-shabbos')
-    expect(within(box).getByTestId('freshness')).toHaveTextContent(/^Confirmed by Mekor Habracha, Oct 7/)
-    expect(box).not.toHaveTextContent('Posted')
-    expect(within(box).queryByRole('button', { name: 'Update their times' })).not.toBeInTheDocument()
-    fireEvent.click(within(box).getByTestId('box-edit-button'))
-    expect(onEditBox).toHaveBeenCalledWith('this_week', 'This week’s schedule', ['Shabbos Bereishis'])
-  })
-
-  // Nov 10, Mekor: Friday night from a person's week, Shabbos morning's
-  // 9:15 PM from a one-day post off their website. Edit opened only the
-  // first, so the 9:15 PM couldn't be found to change.
-  it('Edit opens every post the box shows a time from', () => {
-    const onEditBox = vi.fn()
-    const person = { ...weekPost('Times for Oct 4 – Oct 9', '2026-10-04', '2026-10-09', { postedAt: '2026-10-06T15:00:00.000Z' }), minyanim: [{ id: 'p1', tefillah: 'mincha_maariv', on: ['2026-10-09'], time: '7:00pm' }] }
-    const site = { ...weekPost('Times for Oct 10', '2026-10-10', '2026-10-10', { postedBy: 'website', postedAt: '2026-10-07T15:00:00.000Z' }), minyanim: [{ id: 's1', tefillah: 'shacharis', on: ['2026-10-10'], time: '9:15pm' }] }
-    show([...before, person, site], { onEditBox })
-    const box = screen.getByTestId('davening-this-shabbos')
-    expect(within(box).getByTestId('davening-shabbos-lines')).toHaveTextContent('ShabbosShacharis9:15 PM')
-    fireEvent.click(within(box).getByTestId('box-edit-button'))
-    expect(onEditBox).toHaveBeenCalledWith('this_week', 'This week’s schedule', expect.arrayContaining(['Times for Oct 4 – Oct 9', 'Times for Oct 10']))
-  })
-
-  // Oct 19: opened, the usual times stayed open, and read as if current.
-  it('the usual times, opened, still say this week’s replace them, and fold again', () => {
-    show([...before, weekPost('Shabbos Bereishis', '2026-10-09', '2026-10-10')])
-    fireEvent.click(screen.getByTestId('davening-folded'))
-    const usual = screen.getByTestId('davening-shabbos')
-    expect(usual).toHaveTextContent('Shacharis9:15 AM')
-    expect(within(usual).getByTestId('davening-fold-reason')).toHaveTextContent('Not this week: this week’s schedule replaces them')
-    // Grey and faded, still readable: clearly not this week's (Oct 19).
-    expect(usual).toHaveAttribute('data-muted', 'true')
-    expect(within(usual).getByText('9:15 AM').closest('.opacity-50')).not.toBeNull()
-    expect(within(usual).getByTestId('davening-fold-reason').closest('.opacity-50')).toBeNull()
-    fireEvent.click(within(usual).getByRole('button', { name: 'Fold Usual Shabbos times' }))
-    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
-    expect(screen.getByTestId('davening-folded')).toHaveTextContent('Usual Shabbos times')
-  })
-
-  // Oct 19: opened by tapping anywhere on it, it closed only by its arrow.
-  it('the usual times, opened, fold again from anywhere on their top, as they opened', () => {
-    show([...before, weekPost('Shabbos Bereishis', '2026-10-09', '2026-10-10')])
-    fireEvent.click(screen.getByTestId('davening-folded'))
-    fireEvent.click(within(screen.getByTestId('davening-shabbos')).getByTestId('davening-fold-reason'))
-    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByTestId('davening-folded'))
-    fireEvent.click(within(screen.getByTestId('davening-shabbos')).getByText('Usual Shabbos times'))
-    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
-  })
-
-  // Oct 19: every usual weekday minyan at Mekor is in its WhatsApp group,
-  // and the week's box took it. The user, Nov 5: "no borrowing". A week's
-  // minyan is sign-up only when the week says so.
-  it('the week’s minyanim take no sign-up group from the usual ones', () => {
-    const group = { link: 'https://chat.whatsapp.com/Mekor' }
-    const signUpUsual = [
-      ...usual.filter((u) => u.days.includes('sat') || u.days.includes('fri')),
-      { id: 'c', tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:45am', signUp: group },
-      { id: 'd', tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '15 min before Sunset', anchor: 'sunset', offsetMinutes: -15, season: 'summer', signUp: group },
-    ]
-    const weekdays = {
-      ...weekPost('Shabbat Schedule', '2026-10-04', '2026-10-08'),
-      minyanim: [
-        { id: 'w1', tefillah: 'shacharis', on: ['2026-10-05', '2026-10-08'], time: '6:45am' },
-        { id: 'w2', tefillah: 'mincha_maariv', on: ['2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'], time: '5:55pm' },
-      ],
-    }
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-06T16:00:00-04:00')) // Tue Oct 6
-    const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim: signUpUsual, minyanim_schedules: [weekdays] })
-    renderWithProviders(<DaveningCard item={shul} minyanim={signUpUsual} schedules={[weekdays]} category={shuls} />, { content: { categories: [shuls] } })
-    const box = screen.getByTestId('davening-this-week')
-    expect(within(box).queryByTestId('sign-up-box')).not.toBeInTheDocument()
-    expect(within(box).queryByRole('link', { name: 'Say you’re coming' })).not.toBeInTheDocument()
-    expect(within(box).queryByTestId('sign-up-time')).not.toBeInTheDocument()
-  })
-
-  // Oct 19: Mekor's newsletter week ran Sunday to Friday night, headed
-  // "Shabbat Schedule". It was titled for the Shabbos it didn't cover, and
-  // folded away (greyed) Shabbos morning's usual time, which still held.
-  it('a week of weekdays to Friday night: This Shabbos by its dates, and Shabbos’s usual times left open', () => {
-    const weekdays = {
-      ...weekPost('Shabbat Schedule', '2026-10-04', '2026-10-09'),
-      minyanim: [
-        { id: 'w1', tefillah: 'shacharis', on: ['2026-10-05'], time: '6:50am' },
-        { id: 'w2', tefillah: 'kabbalas_shabbos', on: ['2026-10-09'], time: '5:55pm' },
-      ],
-    }
-    show([...before, weekdays])
-    // Thursday: Monday's Shacharis is gone by, and a week of only days gone
-    // by has no box; Friday night is Shabbos's.
-    expect(screen.queryByTestId('davening-this-week')).not.toBeInTheDocument()
-    expect(screen.getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 9$/)
-    const shabbos = screen.getByTestId('davening-shabbos')
-    expect(shabbos).toHaveTextContent('Shacharis9:15 AM')
-    expect(shabbos).not.toHaveAttribute('data-muted')
-    // The weekday times it does replace still fold.
-    expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
-  })
-
-  // Oct 23: "leaving it out makes it seem like we don't know the schedule
-  // this week, but really we know that there is no schedule this week".
-  it('their calendar’s week with nothing in it: no minyan this week, said, the usual times folded', () => {
-    const onEditBox = vi.fn()
-    const none = { ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10', { postedBy: 'website', whole: true, postedAt: '2026-10-07T15:00:00.000Z' }), minyanim: [] }
-    show([...before, none], { onEditBox })
-    expect(screen.queryByTestId('davening-this-week-waiting')).not.toBeInTheDocument()
-    const box = screen.getByTestId('davening-no-minyan')
-    expect(box).toHaveTextContent('This week')
-    expect(box).toHaveTextContent('Oct 4–10')
-    expect(box).toHaveTextContent('No minyan this week')
-    expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
-    expect(screen.getAllByTestId('davening-folded').map((f) => f.textContent)).toEqual(['Usual weekday times', 'Usual Shabbos times'])
-    fireEvent.click(screen.getAllByTestId('davening-folded')[0])
-    expect(screen.getByTestId('davening-fold-reason')).toHaveTextContent('Not this week: no minyan this week')
-    fireEvent.click(within(box).getByTestId('box-edit-button'))
-    expect(onEditBox).toHaveBeenCalledWith('this_week', 'This week’s schedule', ['Times for Oct 4 – Oct 10'])
-  })
-
-  // Drawn Oct 26 (boards 2, 3 and 3b): the week's weekdays and This
-  // Shabbos, ordered as the usual boxes are; a time already started today
-  // greyed.
-  describe('the week and This Shabbos (Oct 26)', () => {
-    afterEach(() => {
-      zmanimShabbos.candleLighting = null
-    })
-    const fullWeek = {
-      ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10', { postedBy: 'website' }),
-      minyanim: [
-        { id: 'f1', tefillah: 'shacharis', on: ['2026-10-08', '2026-10-09'], time: '7:00am' },
-        { id: 'f2', tefillah: 'shacharis', on: ['2026-10-08', '2026-10-09'], time: '8:00am' },
-        { id: 'f3', tefillah: 'kabbalas_shabbos', on: ['2026-10-09'], time: '6:20pm' },
-        { id: 'f4', tefillah: 'shacharis', on: ['2026-10-10'], time: '9:00am' },
-      ],
-    }
-    const showAt = (iso: string, schedules: unknown[]) => {
-      vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(new Date(iso))
-      const shul = makeListing({ id: 'k', name: 'Lower Merion Synagogue', category: 'synagogue', minyanim: usual, minyanim_schedules: schedules })
-      renderWithProviders(<DaveningCard item={shul} minyanim={usual} schedules={schedules} category={shuls} />, { content: { categories: [shuls] } })
-    }
-    const dated = () => [...screen.getByTestId('listing-davening').querySelectorAll('[data-testid="davening-this-week"], [data-testid="davening-this-shabbos"]')].map((e) => e.getAttribute('data-testid'))
-
-    // Nov 19 (board 5e): a row a date from Sunday, the dates gone by greyed
-    // and today tinted. Today's started times aren't greyed one by one now.
-    it('Friday morning: the week first, the days gone by greyed; once the last has started, This Shabbos first', () => {
-      showAt('2026-10-09T07:30:00-04:00', [fullWeek])
-      expect(dated()).toEqual(['davening-this-week', 'davening-this-shabbos'])
-      const rows = [...within(screen.getByTestId('davening-this-week')).getByTestId('davening-this-week-days').querySelectorAll('tbody tr')]
-      expect(rows.map((r) => r.textContent)).toEqual(['ThuOct 87:00, 8:00 AM', 'FriOct 9Today7:00, 8:00 AM'])
-      expect(rows[0]).toHaveAttribute('data-past')
-      expect(rows[1]).toHaveAttribute('data-today')
-      expect(rows[1]).not.toHaveAttribute('data-past')
-      cleanup()
-      showAt('2026-10-09T11:00:00-04:00', [fullWeek])
-      expect(dated()).toEqual(['davening-this-shabbos', 'davening-this-week'])
-    })
-
-    // The user, Oct 27, and again Nov 20 though board 5e drew it: no candle
-    // lighting, the city's time, not the shul's, and on the home page.
-    // No havdalah either (Nov 20). Kol Tzedek got a Friday with nothing
-    // else on it; it still doesn't.
-    it('This Shabbos: no candle lighting or havdalah, and no Friday of its own when the week gives Friday nothing', () => {
-      zmanAnchors.value = { timezone: 'America/New_York', candleLightingIso: '2026-10-09T18:05:00-04:00', havdalahIso: '2026-10-10T19:05:00-04:00' }
-      showAt('2026-10-08T16:00:00-04:00', [fullWeek])
-      expect(within(screen.getByTestId('davening-this-shabbos')).getByTestId('davening-shabbos-lines')).toHaveTextContent(
-        /^Friday nightKabbalas Shabbos6:20 PMShabbosShacharis9:00 AM$/,
-      )
-      expect(screen.queryByText(/Candle lighting|Havdalah/)).not.toBeInTheDocument()
-      cleanup()
-      showAt('2026-10-08T16:00:00-04:00', [{ ...fullWeek, minyanim: fullWeek.minyanim.filter((m) => m.id !== 'f3') }])
-      const shabbos = screen.getByTestId('davening-this-shabbos')
-      expect(within(shabbos).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^ShabbosShacharis9:00 AM$/)
-      expect(within(shabbos).getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 10$/)
-    })
-
-    it('no dated This Shabbos while only the usual times are known', () => {
-      showAt('2026-10-06T10:00:00-04:00', [{ ...fullWeek, minyanim: fullWeek.minyanim.filter((m) => m.id === 'f1') }])
-      expect(screen.getByTestId('davening-this-week')).toBeInTheDocument()
-      expect(screen.queryByTestId('davening-this-shabbos')).not.toBeInTheDocument()
-      expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('Usual Shabbos times')
-    })
-  })
-
-  describe('the week’s box, as live shuls showed it (Oct 27)', () => {
-    const showTue = (schedules: unknown[], { rows = usual, ...over }: { rows?: unknown[] } & Record<string, unknown> = {}) => {
-      vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(new Date('2026-10-06T10:00:00-04:00')) // Tue Oct 6
-      const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim: rows, minyanim_schedules: schedules, ...over })
-      renderWithProviders(<DaveningCard item={shul} minyanim={rows} schedules={schedules} category={shuls} />, { content: { categories: [shuls] } })
-    }
-
-    // Rodeph Shalom: their whole week, one weekday minyan, read "Oct 29".
-    it('dated as this week, Sunday to Friday, not just the day it has a minyan', () => {
-      const whole = {
-        ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10', { postedBy: 'website', whole: true }),
-        minyanim: [
-          { id: 'w1', tefillah: 'shacharis', on: ['2026-10-08'], time: '8:10am' },
-          { id: 'w2', tefillah: 'kabbalas_shabbos', on: ['2026-10-09'], time: '6:00pm' },
-        ],
-      }
-      showTue([whole])
-      expect(screen.getByTestId('davening-this-week-dates')).toHaveTextContent(/^Oct 4–9$/)
-      // Only the day with a minyan (the user, Nov 23, changing board 5e's
-      // dash on each day with nothing); the dates above still say the week.
-      expect([...screen.getByTestId('davening-this-week-days').querySelectorAll('tbody tr')].map((r) => r.textContent)).toEqual(['ThuOct 88:10 AM'])
-    })
-
-    // BZBI: a pasted week to Thursday. The user, Oct 27: this week is
-    // Sunday to Friday; a day the week doesn't have has no minyan, never
-    // its usual times put in.
-    it('a weekday the week doesn’t reach has nothing, the box still dated to Friday', () => {
-      const rows = [...usual, { id: 'e', tefillah: 'shacharis', days: ['fri'], time: '7:30am' }]
-      const pasted = {
-        ...weekPost('Times for Oct 2 – Oct 8', '2026-10-02', '2026-10-08'),
-        minyanim: [
-          { id: 'p1', tefillah: 'shacharis', on: ['2026-10-05', '2026-10-08'], time: '6:45am' },
-          { id: 'p2', tefillah: 'shacharis', on: ['2026-10-06', '2026-10-07'], time: '7:00am' },
-        ],
-      }
-      showTue([pasted], { rows })
-      const week = screen.getByTestId('davening-this-week')
-      expect(within(week).getByTestId('davening-this-week-days')).toHaveTextContent(/ThuOct 86:45 AM$/)
-      expect(week).not.toHaveTextContent('Fri Oct 9')
-      expect(week).not.toHaveTextContent('7:30 AM')
-      expect(screen.getByTestId('davening-this-week-dates')).toHaveTextContent(/^Oct 4–9$/)
-    })
-
-    // Shtiebel: its website's week, approved by an admin, said only "last
-    // checked": the approval dates the whole listing, which no box goes by.
-    it('a week from their website, approved, says who gave it', () => {
-      const site = weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10', { postedBy: 'website', postedAt: '2026-10-06T11:48:00.000Z' })
-      showTue([{ ...site, minyanim: [{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-07'], time: '7:30am' }] }], {
-        confirmedAt: '2026-10-06T18:56:00.000Z',
-        confirmedFrom: { from: 'Mekor Habracha', at: '2026-10-06T18:56:00.000Z' },
-      })
-      expect(within(screen.getByTestId('davening-this-week')).getByTestId('freshness')).toHaveTextContent(/^Confirmed by Mekor Habracha, Oct 6\./)
-    })
+    expect(screen.queryByTestId('davening-next-days')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-usual-fold')).not.toBeInTheDocument()
+    const box = screen.getByTestId('davening-shabbos')
+    expect(box).toHaveTextContent('Shacharis9:15 AM')
+    fireEvent.click(within(box).getByRole('button', { name: 'Update their times' }))
+    expect(within(box).getByTestId('update-times')).toBeInTheDocument()
   })
 
   it('a shul that has never sent one out just shows its usual times', () => {
     show([])
-    expect(screen.queryByTestId('davening-this-week-waiting')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('davening-this-week')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-next-days')).not.toBeInTheDocument()
+    expect(screen.getByTestId('davening-weekday')).toHaveTextContent('6:45 AM')
+  })
+
+  it('once it’s in: one list from today, the posted days in their band, the rest the usual times, by date', () => {
+    show([...before, bereishis])
+    expect(screen.getByTestId('davening-next-days')).toHaveTextContent(/^Minyanim · next 7 days/)
+    expect(bands()).toEqual([
+      ['usual', 'TodayShacharis 6:45 AM'],
+      ['week', 'Fri 9Mincha & Maariv 6:10 PM', 'Sat 10Shacharis 9:00 AMKiddush after davening'],
+      // Days with nothing run together; the drawing's "Sun–Wed".
+      ['usual', 'Sun 11No minyan', 'Mon 12Shacharis 6:45 AM', 'Tue–WedNo minyan'],
+    ])
+    const week = screen.getByTestId('davening-next-week')
+    expect(week).toHaveClass('bg-emerald-50')
+    expect(within(week).getByTestId('freshness')).toHaveTextContent(/^This week’s times\. Confirmed Oct 7/)
+    expect(screen.getAllByTestId('davening-next-usual')[0]).toHaveTextContent('Usual times')
+    // No usual box open beside it, and nothing saying "not this week".
+    expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
+  })
+
+  it('the usual weekly schedule, folded under it, opens plain and folds again', () => {
+    show([...before, bereishis])
+    const fold = screen.getByTestId('davening-usual-fold')
+    expect(fold).toHaveTextContent(/^Usual weekly schedule$/)
+    expect(fold).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(fold)
+    expect(fold).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('Shacharis9:15 AM')
+    expect(screen.getByTestId('davening-weekday')).toHaveTextContent('6:45 AM')
+    expect(screen.queryByTestId('davening-fold-reason')).not.toBeInTheDocument()
+    expect(screen.getByTestId('davening-shabbos')).not.toHaveAttribute('data-muted')
+    fireEvent.click(fold)
+    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
+  })
+
+  it('a Shabbos-only post’s band says “This Shabbos’s times”', () => {
+    show([...before, { ...bereishis, parts: ['shabbos'] }])
+    expect(within(screen.getByTestId('davening-next-week')).getByTestId('freshness')).toHaveTextContent(/^This Shabbos’s times\./)
+  })
+
+  // The user, Dec 16: a read of their website isn't "Confirmed by <shul>";
+  // only a person confirms (AI rule 5). Before Dec 16 the read was named for
+  // the shul, and a date still carrying that reads the same.
+  it('a week from their website says it was checked there, not confirmed by the shul', () => {
+    const site = weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10', { postedBy: 'website', postedAt: '2026-10-07T15:00:00.000Z' })
+    show([site])
+    expect(within(screen.getByTestId('davening-next-week')).getByTestId('freshness')).toHaveTextContent(/^This week’s times\. Checked on their website, Oct 7/)
     cleanup()
-    // One post isn't a habit.
-    show([before[1]])
-    expect(screen.queryByTestId('davening-this-week-waiting')).not.toBeInTheDocument()
+    show([bereishis], { sectionConfirmed: { week: '2026-10-07T18:00:00.000Z' }, sectionFrom: { week: { from: 'Mekor Habracha', at: '2026-10-07T18:00:00.000Z' } } })
+    const foot = within(screen.getByTestId('davening-next-week')).getByTestId('freshness')
+    expect(foot).toHaveTextContent(/^This week’s times\. Checked on their website, Oct 7/)
+    expect(screen.getByTestId('davening-next-days')).not.toHaveTextContent('Confirmed by')
+  })
+
+  // Nov 10, Mekor: Friday night from a person's week, Shabbos morning from
+  // a one-day post off their website. Edit opened only the first.
+  it('Edit opens every post the band shows a time from', () => {
+    const onEditBox = vi.fn()
+    const person = { ...weekPost('Times for Oct 4 – Oct 9', '2026-10-04', '2026-10-09', { postedAt: '2026-10-06T15:00:00.000Z' }), minyanim: [{ id: 'p1', tefillah: 'mincha_maariv', on: ['2026-10-09'], time: '7:00pm' }] }
+    const site = { ...weekPost('Times for Oct 10', '2026-10-10', '2026-10-10', { postedBy: 'website', postedAt: '2026-10-07T15:00:00.000Z' }), minyanim: [{ id: 's1', tefillah: 'shacharis', on: ['2026-10-10'], time: '9:15pm' }] }
+    show([...before, person, site], { onEditBox })
+    const week = screen.getByTestId('davening-next-week')
+    expect(week).toHaveTextContent('Sat 10Shacharis 9:15 PM')
+    fireEvent.click(within(week).getByTestId('box-edit-button'))
+    expect(onEditBox).toHaveBeenCalledWith('this_week', 'This week’s schedule', expect.arrayContaining(['Times for Oct 4 – Oct 9', 'Times for Oct 10']))
+  })
+
+  // Oct 23: "we know that there is no schedule this week".
+  it('their calendar’s week with nothing in it: No minyan through its last day, in its band', () => {
+    const none = { ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10', { postedBy: 'website', whole: true, postedAt: '2026-10-07T15:00:00.000Z' }), minyanim: [] }
+    show([...before, none])
+    expect(bands()[0]).toEqual(['week', 'Today–SatNo minyan'])
+    expect(bands()[1][0]).toBe('usual')
+  })
+
+  // BZBI: a pasted week to Thursday. A day the week covers and gives no
+  // minyan has none, never its usual times put in.
+  it('a day the week covers and gives nothing has no minyan; past its end, the usual times', () => {
+    const rows = [...usual, { id: 'e', tefillah: 'shacharis', days: ['fri'], time: '7:30am' }]
+    const pasted = {
+      ...weekPost('Times for Oct 2 – Oct 8', '2026-10-02', '2026-10-08', { whole: true }),
+      minyanim: [{ id: 'p1', tefillah: 'shacharis', on: ['2026-10-05', '2026-10-08'], time: '6:50am' }],
+    }
+    show([pasted], { rows, at: '2026-10-06T10:00:00-04:00' })
+    expect(bands().slice(0, 2)).toEqual([
+      ['week', 'Today–WedNo minyan', 'Thu 8Shacharis 6:50 AM'],
+      ['usual', 'Fri 9Shacharis 7:30 AMMincha & Maariv at candle lighting', 'Sat 10Shacharis 9:15 AM', 'Sun 11No minyan', 'Mon 12Shacharis 6:45 AM'],
+    ])
+  })
+
+  // The user, Nov 5: "no borrowing". A week's minyan is sign-up only when
+  // the week says so.
+  it('the week’s minyanim take no sign-up group or join link from the usual ones', () => {
+    const group = { link: 'https://chat.whatsapp.com/Mekor' }
+    const ZOOM = 'https://upenn.zoom.us/j/97084263584'
+    const rows = [{ id: 'c', tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:45am', signUp: group, joinLink: ZOOM }]
+    const week = { ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10'), minyanim: [{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-08'], time: '6:45am' }] }
+    show([week], { rows, at: '2026-10-06T10:00:00-04:00' })
+    const band = screen.getByTestId('davening-next-week')
+    expect(band).toHaveTextContent('Thu 8Shacharis 6:45 AM')
+    expect(within(band).queryByTestId('sign-up-box')).not.toBeInTheDocument()
+    expect(within(band).queryByTestId('sign-up-time')).not.toBeInTheDocument()
+    expect(within(band).queryByRole('link', { name: /on Zoom/ })).not.toBeInTheDocument()
+    // Monday's usual 6:45, a day past the week, keeps its own group.
+    expect(screen.getByTestId('sign-up-box')).toHaveTextContent('Say you’re coming')
+  })
+
+  it('a week’s own join link: on its line, opening the meeting in a new tab', () => {
+    const ZOOM = 'https://upenn.zoom.us/j/97084263584'
+    const week = { ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10'), minyanim: [{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-08'], time: '8:10am', joinLink: ZOOM }] }
+    show([week], { at: '2026-10-06T10:00:00-04:00' })
+    const link = within(screen.getByTestId('davening-next-week')).getByRole('link', { name: /on Zoom/ })
+    expect(link).toHaveAttribute('href', ZOOM)
+    expect(link).toHaveAttribute('target', '_blank')
   })
 })
 
-// Oct 20: a calendar's dated service (Rodeph Shalom's Thursday minyan),
-// approved, showed only on the day and the day before, in a box of its own;
-// the user looked for it in This week's schedule. It's there all week now,
-// as well as the usual times.
+// Oct 20: a calendar's dated service (Rodeph Shalom's Thursday minyan) is
+// an addition: it's in the list on its day, beside the usual times, which
+// are marked as such in its band. Next week's isn't.
 describe('this week’s one-day additions (Oct 20)', () => {
   afterEach(() => vi.useRealTimers())
   const usual = [
+    { id: 'm1', tefillah: 'shacharis', days: ['thu'], time: '7:00am' },
     { id: 'm2', tefillah: 'shacharis', days: ['sat'], time: '10:45am' },
     { id: 'm3', tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:00pm' },
   ]
@@ -599,88 +449,43 @@ describe('this week’s one-day additions (Oct 20)', () => {
     minyanim: [{ id: `${date}m`, tefillah: 'shacharis', on: [date], time: '8:10 AM' }], ...extra,
   })
   const thursdays = [day('2026-10-08', 'Thu Oct 8'), day('2026-10-15', 'Thu Oct 15')]
-  const show = (at: string, schedules: unknown[]) => {
+  const show = (at: string, schedules: unknown[], onEditBox?: () => void) => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(at))
     const shul = makeListing({ id: 'k', name: 'Congregation Rodeph Shalom', category: 'synagogue', minyanim: usual, minyanim_schedules: schedules })
-    renderWithProviders(<DaveningCard item={shul} minyanim={usual} schedules={schedules} category={shuls} />, { content: { categories: [shuls] } })
+    renderWithProviders(<DaveningCard item={shul} minyanim={usual} schedules={schedules} category={shuls} onEditBox={onEditBox} />, { content: { categories: [shuls] } })
   }
 
-  it('shows this week’s in This week’s schedule, as well as the usual times, days before; not next week’s', () => {
+  it('on its day in its band, the usual time beside it marked as usual; not next week’s', () => {
     show('2026-10-06T10:00:00-04:00', thursdays) // Tue Oct 6
-    const box = screen.getByTestId('davening-this-week')
-    expect(box).toHaveTextContent(/^This weekOct 8ShacharisThuOct 88:10 AM/)
-    expect(box).not.toHaveTextContent('Oct 15')
-    expect(box).not.toHaveTextContent(/usual|in place of/i)
+    const band = screen.getByTestId('davening-next-week')
+    expect(band).toHaveTextContent(/Thu 8Shacharis 7:00 AMUsual timeShacharis 8:10 AM/)
+    expect(screen.getByTestId('davening-next-days')).not.toHaveTextContent('Thu 15')
     expect(screen.queryByTestId('davening-special-box')).not.toBeInTheDocument()
-    // Nothing of the usual times is folded away.
-    expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('Shacharis10:45 AM')
-    expect(screen.queryByTestId('davening-folded')).not.toBeInTheDocument()
   })
 
-  // Oct 23: "on Friday people want to see shabbos as last. But right when
-  // shabbos is over we need to show the week's schedule."
-  it('on Shabbos, that day’s; after havdalah, the week ahead’s', () => {
-    show('2026-10-10T15:00:00-04:00', thursdays) // Sat Oct 10, 3 PM
-    expect(screen.queryByTestId('davening-this-week')).not.toBeInTheDocument()
-    cleanup()
-    show('2026-10-10T19:30:00-04:00', thursdays) // after havdalah
-    expect(screen.getByTestId('davening-this-week')).toHaveTextContent('ThuOct 158:10 AM')
-  })
-
-  it('the day before, it stays there rather than in a box of its own', () => {
-    show('2026-10-07T10:00:00-04:00', thursdays) // Wed Oct 7
-    expect(screen.getByTestId('davening-this-week')).toHaveTextContent('ShacharisThuOct 88:10 AM')
-    expect(screen.queryByTestId('davening-special-box')).not.toBeInTheDocument()
+  it('after havdalah, the week ahead’s', () => {
+    show('2026-10-10T19:30:00-04:00', thursdays)
+    expect(screen.getByTestId('davening-next-week')).toHaveTextContent('Thu 15')
   })
 
   it('leaves a Yom Tov schedule its own box, the same day', () => {
-    show('2026-10-01T10:00:00-04:00', [sukkos, day('2026-10-01', 'Thu Oct 1'), day('2026-10-02', 'Fri Oct 2')]) // Chol HaMoed
+    show('2026-10-01T10:00:00-04:00', [sukkos, day('2026-10-01', 'Thu Oct 1')]) // Chol HaMoed
     expect(screen.getByTestId('davening-special-box')).toHaveTextContent('Sukkos 5787')
-    expect(screen.getByTestId('davening-this-week')).toHaveTextContent('ShacharisThuOct 1Today8:10 AMFriOct 28:10 AM')
+    expect(screen.getByTestId('davening-next-days')).toHaveTextContent('Shacharis 8:10 AM')
   })
 
-  // Oct 22: BZBI's week was only its newsletter's "Sat Oct 24", and the box
-  // had no line under it: who confirmed it, Edit.
-  it('a week of only dated services ends with the line every box has, Edit opening them', () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-06T10:00:00-04:00'))
+  it('its band’s Edit opens it', () => {
     const onEditBox = vi.fn()
-    const schedules = [day('2026-10-08', 'Thu Oct 8')]
-    const shul = makeListing({ id: 'k', name: 'BZBI', category: 'synagogue', minyanim: usual, minyanim_schedules: schedules, sectionConfirmed: { week: '2026-10-05T18:00:00.000Z' }, sectionFrom: { week: { from: 'BZBI', at: '2026-10-05T18:00:00.000Z' } } })
-    renderWithProviders(<DaveningCard item={shul} minyanim={usual} schedules={schedules} category={shuls} onEditBox={onEditBox} />, { content: { categories: [shuls] } })
-    const box = screen.getByTestId('davening-this-week')
-    expect(within(box).getByTestId('freshness')).toHaveTextContent(/^Confirmed by BZBI, Oct 5/)
-    fireEvent.click(within(box).getByRole('button', { name: 'Edit' }))
+    show('2026-10-06T10:00:00-04:00', [day('2026-10-08', 'Thu Oct 8')], onEditBox)
+    fireEvent.click(within(screen.getByTestId('davening-next-week')).getByRole('button', { name: 'Edit' }))
     expect(onEditBox).toHaveBeenCalledWith('this_week', 'This week’s schedule', ['2026-10-08'])
-  })
-
-  it('keeps an occasion’s name under its date', () => {
-    show('2026-10-06T10:00:00-04:00', [day('2026-10-08', 'Thanksgiving')])
-    expect(screen.getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisThuOct 8Thanksgiving8:10 AM$/)
-  })
-
-  it('with a week the shul sent out: the weekdays in the week’s box, Shabbos in This Shabbos', () => {
-    const week = { id: 'w', name: 'Shabbos Bereishis', from: '2026-10-09', to: '2026-10-10', mode: 'replace', kind: 'week', minyanim: [{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-10'], time: '9:00am' }] }
-    show('2026-10-06T10:00:00-04:00', [week, ...thursdays])
-    const box = screen.getByTestId('davening-this-week')
-    expect(within(box).getByTestId('davening-this-week-dates')).toHaveTextContent(/^Oct 8$/)
-    expect(within(box).getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisThuOct 88:10 AM$/)
-    const shabbos = screen.getByTestId('davening-this-shabbos')
-    expect(within(shabbos).getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 10$/)
-    expect(within(shabbos).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^ShabbosShacharis9:00 AM$/)
-  })
-
-  it('a time the week already gives is there once', () => {
-    const week = { id: 'w', name: 'Times for Oct 4 – Oct 10', from: '2026-10-04', to: '2026-10-10', mode: 'replace', kind: 'week', postedBy: 'website', minyanim: [{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-08'], time: '8:10am' }] }
-    show('2026-10-06T10:00:00-04:00', [week, ...thursdays])
-    expect(screen.getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisThuOct 88:10 AM$/)
   })
 })
 
-// Oct 20: "There's only one schedule for a given week". A newsletter's week
-// and one read off the website were two boxes' worth; now one list, the
-// newsletter's times on any day both give.
+// Oct 20: "There's only one schedule for a given week": a newsletter's week
+// and one read off the website are one list, the newsletter's times on any
+// day both give.
 describe('one week, from the newsletter and the website (Oct 20)', () => {
   afterEach(() => vi.useRealTimers())
   const usual = [
@@ -688,14 +493,14 @@ describe('one week, from the newsletter and the website (Oct 20)', () => {
     { id: 'u2', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu'], time: '6:45am' },
   ]
   const website = {
-    id: 'site', name: 'Times for Oct 6 – Oct 10', from: '2026-10-06', to: '2026-10-10', mode: 'replace', kind: 'week', postedBy: 'website',
+    id: 'site', name: 'Times for Oct 6 – Oct 10', from: '2026-10-06', to: '2026-10-10', mode: 'replace', kind: 'week', postedBy: 'website', whole: true, postedAt: '2026-10-05T18:00:00.000Z',
     minyanim: [
       { id: 's1', tefillah: 'shacharis', on: ['2026-10-06', '2026-10-07'], time: '7:00am' },
       { id: 's2', tefillah: 'shacharis', on: ['2026-10-10'], time: '9:30am' },
     ],
   }
   const newsletter = {
-    id: 'news', name: 'Shabbos Bereishis', from: '2026-10-09', to: '2026-10-10', mode: 'replace', kind: 'week',
+    id: 'news', name: 'Shabbos Bereishis', from: '2026-10-09', to: '2026-10-10', mode: 'replace', kind: 'week', postedAt: '2026-10-05T18:00:00.000Z',
     minyanim: [
       { id: 'n1', tefillah: 'kabbalas_shabbos', on: ['2026-10-09'], time: '6:10pm' },
       { id: 'n2', tefillah: 'shacharis', on: ['2026-10-10'], time: '9:00am' },
@@ -704,28 +509,28 @@ describe('one week, from the newsletter and the website (Oct 20)', () => {
   const show = (schedules: unknown[], onEditBox?: () => void) => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-06T10:00:00-04:00')) // Tue Oct 6
-    const confirmed = { sectionConfirmed: { week: '2026-10-05T18:00:00.000Z' }, sectionFrom: { week: { from: 'Mekor Habracha', at: '2026-10-05T18:00:00.000Z' } } }
-    const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim: usual, minyanim_schedules: schedules, ...confirmed })
+    const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim: usual, minyanim_schedules: schedules })
     renderWithProviders(<DaveningCard item={shul} minyanim={usual} schedules={schedules} category={shuls} onEditBox={onEditBox} />, { content: { categories: [shuls] } })
   }
 
-  it('is one week, day by day, the newsletter’s times on the day both give: weekdays, then This Shabbos', () => {
+  it('is one band, day by day, the newsletter’s times on the day both give', () => {
     show([website, newsletter])
-    expect(screen.getAllByTestId('davening-this-week')).toHaveLength(1)
-    expect(screen.getByTestId('davening-this-week-dates')).toHaveTextContent(/^Oct 4–9$/)
-    expect(screen.getByTestId('davening-this-week-days')).toHaveTextContent(/^ShacharisTueOct 6Today7:00 AMWedOct 77:00 AM$/)
-    expect(within(screen.getByTestId('davening-this-shabbos')).getByTestId('davening-shabbos-lines')).toHaveTextContent(/^Friday nightKabbalas Shabbos6:10 PMShabbosShacharis9:00 AM$/)
-    expect(screen.getByTestId('davening-this-shabbos-dates')).toHaveTextContent(/^Oct 9–10$/)
-    expect(screen.getByTestId('davening-this-week')).not.toHaveTextContent(/usual/i)
+    const week = screen.getAllByTestId('davening-next-week')
+    expect(week).toHaveLength(1)
+    expect([...week[0].querySelectorAll('[data-testid="davening-next-day"]')].map((d) => d.textContent)).toEqual([
+      'TodayShacharis 7:00 AM',
+      'Wed 7Shacharis 7:00 AM',
+      'Thu 8No minyan',
+      'Fri 9Kabbalas Shabbos 6:10 PM',
+      'Sat 10Shacharis 9:00 AM',
+    ])
   })
 
-  it('each box’s Edit opens the week its times are from', () => {
+  it('its Edit opens both weeks', () => {
     const onEditBox = vi.fn()
     show([website, newsletter], onEditBox)
-    fireEvent.click(within(screen.getByTestId('davening-this-shabbos')).getByTestId('box-edit-button'))
-    expect(onEditBox).toHaveBeenLastCalledWith('this_week', 'This week’s schedule', ['news'])
-    fireEvent.click(within(screen.getByTestId('davening-this-week')).getByTestId('box-edit-button'))
-    expect(onEditBox).toHaveBeenLastCalledWith('this_week', 'This week’s schedule', ['site'])
+    fireEvent.click(within(screen.getByTestId('davening-next-week')).getByTestId('box-edit-button'))
+    expect(onEditBox).toHaveBeenLastCalledWith('this_week', 'This week’s schedule', expect.arrayContaining(['news', 'site']))
   })
 })
 
@@ -901,23 +706,6 @@ describe('a minyan people can join from home (Oct 22)', () => {
   }
   afterEach(() => vi.useRealTimers())
 
-  it('this week’s: under the grid, naming the minyan, opening the meeting in a new tab', () => {
-    show(usual, [week([{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-22'], time: '8:10am', joinLink: ZOOM }, { id: 'w2', tefillah: 'kabbalas_shabbos', on: ['2026-10-23'], time: '6:00pm' }])])
-    const box = screen.getByTestId('davening-this-week')
-    // Under the grid, naming its minyan, as under the usual table (Nov 19).
-    const links = within(box).getAllByRole('link', { name: /on Zoom/ })
-    expect(links.map((l) => l.textContent)).toEqual(['Join Thu Shacharis on Zoom'])
-    expect(links[0]).toHaveAttribute('href', ZOOM)
-    expect(links[0]).toHaveAttribute('target', '_blank')
-  })
-
-  // It used to take the usual minyan's link; the user, Nov 5: "no borrowing".
-  it('a week that gives the time alone has no join link, even at the usual minyan’s time', () => {
-    show([usual[0], { ...usual[1], joinLink: ZOOM }], [week([{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-22'], time: '8:10am' }, { id: 'w3', tefillah: 'shacharis', on: ['2026-10-22'], time: '7:00am' }])])
-    const box = screen.getByTestId('davening-this-week')
-    expect(within(box).queryByRole('link', { name: /on Zoom/ })).not.toBeInTheDocument()
-  })
-
   it('in the usual weekday table: under it, naming the minyan; and on a Shabbos line', () => {
     show([{ ...usual[0], joinLink: 'https://www.youtube.com/@rodephshalom/live' }, { ...usual[1], joinLink: ZOOM }])
     expect(within(screen.getByTestId('davening-weekday')).getByRole('link', { name: 'Join Thu Shacharis on Zoom' })).toHaveAttribute('href', ZOOM)
@@ -929,3 +717,4 @@ describe('a minyan people can join from home (Oct 22)', () => {
     expect(screen.queryByTestId('join-link')).not.toBeInTheDocument()
   })
 })
+
