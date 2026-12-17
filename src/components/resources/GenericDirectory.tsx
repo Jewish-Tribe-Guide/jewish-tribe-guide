@@ -1154,12 +1154,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             onHide: () => setMapHidden(true),
             fullMapHref: fullMapHref,
           }}
-          panel={
-            minyanimView && openMinyan && wide ? <BoardMinyanSheet panel openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} /> : undefined
-          }
         />
       )}
-      {minyanimView && !(mapBeside && wide) && <BoardMinyanSheet openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} />}
+      {minyanimView && <BoardMinyanSheet openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} />}
       </div>
       </div>
       </div>

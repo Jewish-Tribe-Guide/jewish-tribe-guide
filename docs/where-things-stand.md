@@ -57,13 +57,19 @@ work. A shul's own day sheet gained "Checked <date>". This replaces Oct
 16's "opens its place on that minyan": the tapped-minyan box on top of a
 shul's page is gone. My call: a minyan in search results or a hotel's
 walk list still opens the shul's page, now plainly, with no box.
-Drawn, waiting on the user: on a computer, a small pop-up beside the
-tapped row instead (same board, "Computer, take two"). The user, Dec 16:
-the panel makes you move your gaze and mouse across to read and close
-it, "when I see something I feel like I have to close it". The box points
-at its row over the map; nothing dims; outside click, Esc or Back closes
-it; another row moves it there. A shul page's day would use the same box
-instead of its centred dialog. Phone unchanged.
+Then BUILT Dec 17 (the user: "Build it"): on a computer, a small box
+beside the tapped row (`RowPopover`; same board, "Computer, take two")
+replaces the panel in the map's place. The user, Dec 16: the panel makes
+you move your gaze and mouse across to read and close it, "when I see
+something I feel like I have to close it". The box points at its row
+over the map; nothing dims; outside click, Esc or Back closes it;
+another row moves it there. A shul page's day uses the same box instead
+of its centred dialog, headed by the date (the page beside it has the
+name). Where there's no room beside the row (a narrow window), the
+centred dialog still shows. Phone unchanged. One change from the
+drawing, my call: scrolling moves the box with its row rather than
+closing it, as Google Calendar's does. Esc in the box no longer also
+sends a shul's page back to the list (found while building).
 
 **"Checked" and a date, site-wide** (the user, Dec 16: "Yes,
 site-wide"). Every visitor's date line is "Checked <date>" (or "Times
@@ -118,9 +124,6 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **Next up, in this order** (the user, Dec 16): the watches running
   on their own, then what the site covers, then making it an app. See
   "Next big piece: the watches" below and "Come back to" under Board T.
-- **On a computer, a minyan or a day opens in a small pop-up beside its
-  row**, not the side panel or a centred dialog (Dec 16). Drawn on the
-  board "Tapping a minyan on the board", take two; not built.
 - **Show it to real people soon.** What they say settles the home's
   middle, the map, and Cards or List (Board T's later ideas).
 - **The home's middle:** popular places, by what's rising (Board T's

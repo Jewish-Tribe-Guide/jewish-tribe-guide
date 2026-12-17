@@ -1,12 +1,9 @@
-import type { ComponentProps, HTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, HTMLAttributes } from 'react'
 import CategoryMap from './CategoryMap'
 
 // The map beside a category's list from lg up, and the line between them
 // (moved out of GenericDirectory whole).
-// `panel`, when given, stands in the map's place (a board minyan's day,
-// BoardMinyanSheet); the map stays mounted under it, so closing the panel
-// brings it back as it was, without loading it again.
-export default function MapBeside({ handle, map, panel }: { handle: HTMLAttributes<HTMLDivElement>; map: ComponentProps<typeof CategoryMap>; panel?: ReactNode }) {
+export default function MapBeside({ handle, map }: { handle: HTMLAttributes<HTMLDivElement>; map: ComponentProps<typeof CategoryMap> }) {
   return (
     <>
       {/* The map, beside the list from lg up and staying in view while the
@@ -21,10 +18,9 @@ export default function MapBeside({ handle, map, panel }: { handle: HTMLAttribut
         <span className="h-12 w-1.5 rounded-full bg-slate-300 transition-colors group-hover:bg-slate-500 group-focus-visible:bg-primary group-focus-visible:ring-2 group-focus-visible:ring-primary/40" />
       </div>
       <div className="relative hidden lg:sticky lg:top-[calc(var(--chrome-top)+1rem)] lg:block lg:h-[min(calc(100vh-var(--chrome-top)-2.5rem),720px)]">
-        <div className={`h-full transition-opacity group-data-[snap=map]/split:opacity-30 ${panel ? 'invisible' : ''}`}>
+        <div className="h-full transition-opacity group-data-[snap=map]/split:opacity-30">
         <CategoryMap {...map} />
         </div>
-        {panel && <div className="absolute inset-0">{panel}</div>}
         {/* While the line is dragged far enough to hide the map. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[snap=map]/split:flex">
           <span className="rounded-full bg-slate-900/85 px-4 py-2 text-[0.875rem] font-semibold text-white shadow-lg">Let go to hide the map</span>

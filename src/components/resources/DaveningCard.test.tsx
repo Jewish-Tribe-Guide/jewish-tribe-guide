@@ -365,9 +365,13 @@ describe('the next seven days (Dec 16)', () => {
     expect(screen.getAllByTestId('davening-next-day').find((d) => d.getAttribute('data-date') === '2026-10-12')!.tagName).toBe('DIV')
     fireEvent.click(sat)
     const sheet = screen.getByTestId('davening-day-sheet')
-    expect(sheet).toHaveTextContent('Mekor Habracha')
     expect(sheet).toHaveTextContent('Shacharis 9:00 AMKiddush after davening')
-    expect(screen.getByText('Saturday, Oct 10')).toBeInTheDocument()
+    // On a computer, a box beside the row (RowPopover, Dec 16), headed by
+    // the date; the shul's name is the page's own heading beside it.
+    const box = screen.getByTestId('row-popover')
+    expect(within(box).getByRole('heading')).toHaveTextContent('Saturday, Oct 10')
+    expect(box).not.toHaveTextContent('Mekor Habracha')
+    expect(box).not.toHaveAttribute('aria-modal')
     // Board "Tapping a minyan on the board" (Dec 16): when that day was
     // checked, and, being on the shul's page already, no way to it or
     // Directions (the page has them).

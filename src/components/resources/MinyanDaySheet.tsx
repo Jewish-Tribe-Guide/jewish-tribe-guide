@@ -11,6 +11,7 @@ import MobileSheet from './MobileSheet'
 import ActionDialog from './ActionDialog'
 import { JoinLink } from './JoinLink'
 import FreshnessFooter from './FreshnessFooter'
+import RowPopover, { PopoverHeading } from './RowPopover'
 
 // ── A day's minyanim at one shul, in a sheet ────────────────────────────────
 // Opened from a day in a shul's next seven days (board "Checked only", Dec
@@ -20,6 +21,8 @@ import FreshnessFooter from './FreshnessFooter'
 // "Checked" with the date. From the board it also has the shul: its name,
 // opening its page, how far and where, and Directions, with the minyan
 // tapped shaded. The shul's own page has those already.
+// On a computer it opens in a small box beside its row (RowPopover, take
+// two, Dec 16), not the dialog or the panel in the map's place.
 
 export type DaySheetDay = { date: string; rows: NextRow[] }
 
@@ -72,9 +75,11 @@ export function DaySheetBody({
           )}
         </div>
       )}
-      <p className={`mb-2 text-[0.875rem] text-muted ${shul ? 'mt-1' : '-mt-1'}`} data-testid="day-sheet-line">
-        {shul ? [shul.where, dayTitle(day.date)].filter(Boolean).join(' · ') : place}
-      </p>
+      {(shul || place) && (
+        <p className={`mb-2 text-[0.875rem] text-muted ${shul ? 'mt-1' : '-mt-1'}`} data-testid="day-sheet-line">
+          {shul ? [shul.where, dayTitle(day.date)].filter(Boolean).join(' · ') : place}
+        </p>
+      )}
       {day.rows.map((r) => {
         const sub = [r.minyan.signUp ? 'Runs only if enough people sign up.' : null, noteText(r.minyan.notes)].filter(Boolean).join(' ')
         const hit = !!tapped && r.minyan.id === tapped
@@ -119,7 +124,9 @@ export function DaySheetBody({
   )
 }
 
-/** On a phone a sheet that drags down to close; on a computer a dialog. */
+/** On a phone a sheet that drags down to close. On a computer a small box
+ *  beside the row it opened from (`anchor`, RowPopover), or a dialog where
+ *  there's no room beside it. */
 export default function MinyanDaySheet({
   day,
   resourceId,
@@ -128,6 +135,7 @@ export default function MinyanDaySheet({
   tapped,
   checked,
   onClose,
+  anchor,
 }: {
   day: DaySheetDay | null
   resourceId: string
@@ -136,6 +144,8 @@ export default function MinyanDaySheet({
   tapped?: string | null
   checked?: string
   onClose: () => void
+  /** The row it opened from, for the box beside it on a computer. */
+  anchor?: () => HTMLElement | null
 }) {
   const isMobile = useIsMobile()
   const title = shul ? shul.name : day ? dayTitle(day.date) : ''
@@ -147,8 +157,21 @@ export default function MinyanDaySheet({
       {inside}
     </MobileSheet>
   ) : (
-    <ActionDialog isOpen={!!day} onClose={onClose} title={shul && day ? dayTitle(day.date) : title}>
-      {inside}
-    </ActionDialog>
+    (() => {
+      const dialog = (
+        <ActionDialog isOpen={!!day} onClose={onClose} title={shul && day ? dayTitle(day.date) : title}>
+          {inside}
+        </ActionDialog>
+      )
+      if (!anchor || !day) return dialog
+      // The box: the shul's name and ✕ head it from the board; on a shul's
+      // page the date does, and the page's own name isn't repeated.
+      return (
+        <RowPopover anchor={anchor} anchorKey={`${day.date}/${tapped ?? ''}`} title={shul ? `${shul.name}, ${dayTitle(day.date)}` : dayTitle(day.date)} onClose={onClose} fallback={dialog}>
+          {!shul && <PopoverHeading title={dayTitle(day.date)} onClose={onClose} />}
+          <DaySheetBody day={day} resourceId={resourceId} place={shul ? undefined : ''} shul={shul} tapped={tapped} checked={checked} onClose={shul ? onClose : undefined} />
+        </RowPopover>
+      )
+    })()
   )
 }

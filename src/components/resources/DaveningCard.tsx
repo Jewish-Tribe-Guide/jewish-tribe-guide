@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useState, type ReactNode } from 'react'
+import { useContext, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { formatDays, joinAction, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
@@ -23,6 +23,7 @@ import FreshnessFooter from './FreshnessFooter'
 import { SignUpBox, SignUpMark } from './SignUp'
 import { JoinLink } from './JoinLink'
 import MinyanDaySheet from './MinyanDaySheet'
+import { OPENS_POPOVER } from './RowPopover'
 import { dayChecked, nextDaysChecked } from '@/lib/nextDaysChecked'
 import type { MinyanBox } from '@/lib/minyanimBox'
 
@@ -73,6 +74,7 @@ export default function DaveningCard({
   // The day a row's › opened, in its sheet (board "Checked only"), in the
   // address (?sheet=day/2026-11-15), so Back closes it and a reload keeps it.
   const { which: dayOpenDate, setWhich: setDayOpenDate } = useSheetForInAddress('day')
+  const nextList = useRef<HTMLDivElement>(null)
   const tellAbout = useContext(TellAboutContext)
   const schedule = useMinyanSchedule(null, [item])
   const canAdd = useContributions().edit && (!category || resolveCapabilities(category.capabilities).edit)
@@ -342,7 +344,7 @@ export default function DaveningCard({
   const dayOpenRows = dayOpenDay ? { date: dayOpenDay.date, rows: dayOpenDay.rows } : null
   const merged = showList && next && todayDate && (
     <Card key="next" title="Minyanim · next 7 days" testId="davening-next-days" footer={nextFoot}>
-      <div className="mt-1" data-testid="davening-next-days-list">
+      <div ref={nextList} className="mt-1" data-testid="davening-next-days-list">
         {next.bands.flatMap((band) =>
           band.days.map((d) => <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} todayDate={todayDate} marks={!nextRows.every((m) => m.signUp)} onOpen={() => setDayOpenDate(d.from)} />),
         )}
@@ -351,7 +353,14 @@ export default function DaveningCard({
       {!allSignUp && signUpBoxes(nextSignUps, {})}
       {/* The day's own Checked (board "Tapping a minyan", Dec 16); no
           name or Directions, which the page already has. */}
-      <MinyanDaySheet day={dayOpenRows} resourceId={item.id} place={item.name} checked={dayOpenRows ? dayChecked(item, dayOpenRows.rows) : undefined} onClose={() => setDayOpenDate(null)} />
+      <MinyanDaySheet
+        day={dayOpenRows}
+        resourceId={item.id}
+        place={item.name}
+        checked={dayOpenRows ? dayChecked(item, dayOpenRows.rows) : undefined}
+        onClose={() => setDayOpenDate(null)}
+        anchor={() => (dayOpenRows ? nextList.current?.querySelector<HTMLElement>(`[data-date="${dayOpenRows.date}"]`) ?? null : null)}
+      />
     </Card>
   )
   const usualBoxes = [weekBox.open, shabbosBox.open].filter(Boolean)
@@ -471,7 +480,7 @@ function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: strin
   )
   const grid = 'grid w-full grid-cols-[5.2em_1fr_auto] items-baseline gap-x-2 border-b border-slate-100 py-2 text-left last:border-b-0'
   return more ? (
-    <button type="button" onClick={onOpen} className={`${grid} cursor-pointer`} data-testid="davening-next-day" data-date={from}>
+    <button type="button" onClick={onOpen} className={`${grid} cursor-pointer`} data-testid="davening-next-day" data-date={from} {...{ [OPENS_POPOVER]: '' }}>
       {body}
     </button>
   ) : (

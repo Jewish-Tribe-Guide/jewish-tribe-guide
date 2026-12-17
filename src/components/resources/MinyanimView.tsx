@@ -23,6 +23,7 @@ import ListHeading from './ListHeading'
 import GoToTime from './GoToTime'
 import { pointerHover } from '@/lib/pointerHover'
 import { GreyMark } from './DaveningCard'
+import { OPENS_POPOVER } from './RowPopover'
 
 // Loaded when a schedule is being added, not with the page (Nov 22).
 const AddScheduleBox = dynamic(() => import('./AddScheduleBox'), { loading: () => null })
@@ -797,7 +798,7 @@ function TileRow({
       {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}
     >
       {onOpen ? (
-        <button type="button" onClick={onOpen} className={`${row} cursor-pointer`} data-testid="minyan-open">
+        <button type="button" onClick={onOpen} className={`${row} cursor-pointer`} data-testid="minyan-open" {...{ [OPENS_POPOVER]: '' }}>
           {body}
         </button>
       ) : href ? (

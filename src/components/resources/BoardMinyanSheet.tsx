@@ -14,16 +14,18 @@ import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
-import MinyanDaySheet, { DaySheetBody, type DaySheetDay, type DaySheetShul } from './MinyanDaySheet'
+import MinyanDaySheet, { type DaySheetDay, type DaySheetShul } from './MinyanDaySheet'
 import { readMinyanSheetKey } from './MinyanimView'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // A minyan tapped on "Minyanim by time" (board "Tapping a minyan on the
 // board", Dec 16): its day at its shul, the tapped one shaded, with the
 // shul's name opening its page, how far, Directions and when it was checked.
-// Over the board on a phone; on a computer in the map's place beside it,
-// like a place panel in Google Maps (`panel`). Replaces Oct 16's "opens its
-// place on that minyan" and the tapped-minyan box.
+// Over the board on a phone; on a computer in a small box beside the row,
+// over the map (take two, Dec 16: it replaced a panel in the map's place,
+// which made the eye and the mouse cross the screen to read it and close
+// it). Replaces Oct 16's "opens its place on that minyan" and the
+// tapped-minyan box.
 // ─────────────────────────────────────────────────────────────────────────────
 
 type Open = { item: DirectoryResource; day: DaySheetDay; shul: DaySheetShul; checked?: string; tapped: string }
@@ -70,23 +72,23 @@ export default function BoardMinyanSheet({
   items,
   category,
   onClose,
-  panel = false,
 }: {
   openKey: string | null
   items: readonly DirectoryResource[]
   category: CategoryConfig
   onClose: () => void
-  /** In the map's place beside the board (a computer), not over it. */
-  panel?: boolean
 }) {
   const open = useOpenMinyan(openKey, items, category)
-  if (panel) {
-    if (!open) return null
-    return (
-      <div className="h-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" data-testid="minyan-panel">
-        <DaySheetBody day={open.day} resourceId={open.item.id} shul={open.shul} tapped={open.tapped} checked={open.checked} onClose={onClose} />
-      </div>
-    )
-  }
-  return <MinyanDaySheet day={open?.day ?? null} resourceId={open?.item.id ?? ''} shul={open?.shul} tapped={open?.tapped} checked={open?.checked} onClose={onClose} />
+  return (
+    <MinyanDaySheet
+      day={open?.day ?? null}
+      resourceId={open?.item.id ?? ''}
+      shul={open?.shul}
+      tapped={open?.tapped}
+      checked={open?.checked}
+      onClose={onClose}
+      // The shaded row is the open one (MinyanimView).
+      anchor={() => document.querySelector<HTMLElement>('[data-testid="minyanim-box"] li[data-on] [data-testid="minyan-open"]')}
+    />
+  )
 }
