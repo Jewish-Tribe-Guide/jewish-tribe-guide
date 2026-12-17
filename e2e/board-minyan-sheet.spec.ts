@@ -26,7 +26,10 @@ test('a minyan tapped on the board opens its day at its shul, a step in the addr
   const tapped = page.locator('[data-testid="day-sheet-row"][data-tapped]').filter({ visible: true })
   await expect(tapped).toHaveCount(1)
   await expect(tapped).toContainText(time)
-  await expect(page.getByTestId('day-sheet-checked').filter({ visible: true })).toContainText(/^Checked /)
+  // "Checked <date>" when the shul's times were ever checked; a shul never
+  // checked says nothing (which comes first depends on the time of day).
+  const checked = page.getByTestId('day-sheet-checked').filter({ visible: true })
+  if (await checked.count()) await expect(checked).toContainText(/^Checked /)
   await expect(page.getByTestId('day-sheet-directions').filter({ visible: true })).toBeVisible()
   // Written once Next's navigation lands, a moment after the sheet shows.
   await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toMatch(/^minyan\//)
@@ -60,6 +63,12 @@ test('a minyan tapped on the board opens its day at its shul, a step in the addr
     await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toBeNull()
     await row.click()
     await expect(name).toBeVisible()
+    // Its own row again closes it, as a menu's button does.
+    await row.click()
+    await expect(name).toHaveCount(0)
+    await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toBeNull()
+    await row.click()
+    await expect(name).toBeVisible()
   }
 
   // Its name opens the shul's own page.
@@ -67,8 +76,8 @@ test('a minyan tapped on the board opens its day at its shul, a step in the addr
   await expect(page).toHaveURL(new RegExp(`/${community}/${shuls!.id}/[^?]+$`))
 })
 
-/** The box sits just to the right of the row, its top within reach of the
- *  row's, and the map beside the board is still showing. */
+/** The box sits just beside the row, level with it, and nothing dims the
+ *  page. */
 async function besideItsRow(page: Page, row: Locator) {
   const box = page.getByTestId('row-popover')
   await expect(box).toBeVisible()
@@ -78,7 +87,11 @@ async function besideItsRow(page: Page, row: Locator) {
   if ((await box.getAttribute('data-side')) === 'right') expect(b.x, 'just right of the row').toBeGreaterThanOrEqual(r.x + r.width)
   else expect(b.x + b.width, 'just left of the row').toBeLessThanOrEqual(r.x)
   expect(b.x - (r.x + r.width), 'not far from it').toBeLessThan(40)
-  expect(Math.abs(b.y - r.y), 'level with the row').toBeLessThan(80)
+  // Level with the row: its middle is within the box's height, where the
+  // arrow points (the box moves up to fit when the row is low).
+  const mid = r.y + r.height / 2
+  expect(mid, 'row below the box’s top').toBeGreaterThan(b.y)
+  expect(mid, 'row above the box’s bottom').toBeLessThan(b.y + b.height)
   expect(await page.locator('[role="dialog"][aria-modal="true"]').count(), 'no dialog over the page').toBe(0)
 }
 
@@ -124,4 +137,11 @@ test('a day on a shul’s page opens beside its row on a computer', { tag: '@des
   await expect(box).toBeVisible()
   await page.mouse.click(5, (await page.viewportSize())!.height - 5)
   await expect(box).toHaveCount(0)
+
+  // Its own day again closes it.
+  await day.click()
+  await expect(box).toBeVisible()
+  await day.click()
+  await expect(box).toHaveCount(0)
+  await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toBeNull()
 })

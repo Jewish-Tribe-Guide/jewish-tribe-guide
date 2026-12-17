@@ -378,6 +378,9 @@ describe('the next seven days (Dec 16)', () => {
     expect(within(sheet).getByTestId('day-sheet-checked')).toHaveTextContent(/^Checked Oct \d+/)
     expect(within(sheet).queryByTestId('day-sheet-shul')).not.toBeInTheDocument()
     expect(within(sheet).queryByTestId('day-sheet-directions')).not.toBeInTheDocument()
+    // Its own row again closes it, as a menu's button does (Dec 17).
+    fireEvent.click(sat)
+    expect(screen.queryByTestId('davening-day-sheet')).not.toBeInTheDocument()
   })
 
   it('the usual weekly schedule, folded under it, opens plain and folds again', () => {

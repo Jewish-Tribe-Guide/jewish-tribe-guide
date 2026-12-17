@@ -1074,7 +1074,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           heading={minyanSwitch(true)}
           mapHref={phoneMapHref}
           openMinyan={openMinyan}
-          onOpenMinyan={setOpenMinyan}
+          // Its row again closes the box, as a menu's button does.
+          onOpenMinyan={(key) => setOpenMinyan(key === openMinyan ? null : key)}
         />
       ) : searchFoundNothing ? (
         // The search found nothing: the box under the search says so, with

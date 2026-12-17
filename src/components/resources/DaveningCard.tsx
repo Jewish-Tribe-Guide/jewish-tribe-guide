@@ -346,7 +346,7 @@ export default function DaveningCard({
     <Card key="next" title="Minyanim · next 7 days" testId="davening-next-days" footer={nextFoot}>
       <div ref={nextList} className="mt-1" data-testid="davening-next-days-list">
         {next.bands.flatMap((band) =>
-          band.days.map((d) => <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} todayDate={todayDate} marks={!nextRows.every((m) => m.signUp)} onOpen={() => setDayOpenDate(d.from)} />),
+          band.days.map((d) => <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} todayDate={todayDate} marks={!nextRows.every((m) => m.signUp)} onOpen={() => setDayOpenDate(dayOpenDate === d.from ? null : d.from)} />),
         )}
       </div>
       {updateIn('next')}

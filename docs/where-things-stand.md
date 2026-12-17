@@ -68,7 +68,9 @@ of its centred dialog, headed by the date (the page beside it has the
 name). Where there's no room beside the row (a narrow window), the
 centred dialog still shows. Phone unchanged. One change from the
 drawing, my call: scrolling moves the box with its row rather than
-closing it, as Google Calendar's does. Esc in the box no longer also
+closing it, as Google Calendar's does. Clicking the open row again
+closes it, as a menu's button does (the user, Dec 17: closing meant
+moving the mouse to empty space). Esc in the box no longer also
 sends a shul's page back to the list (found while building).
 
 **"Checked" and a date, site-wide** (the user, Dec 16: "Yes,
