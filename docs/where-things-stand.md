@@ -205,6 +205,12 @@ rejections carry no reason), fix Mekor's list reader, let every fact
 age by kind, then let a source with a clean record write on its own,
 shul times last.
 
+Dec 17, the user: the watches are the product ("if we can have the best
+watch we win the game"), and not to rush into a patched thing: buying,
+or a new idea, are both open. So before building, survey buy / borrow
+/ build properly and try the best two or three side by side on the
+same shuls, judged by numbers.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
