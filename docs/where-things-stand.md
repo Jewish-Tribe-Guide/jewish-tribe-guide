@@ -89,6 +89,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   later ideas).
 - **Validation, a More section, add-to-home-screen instructions, the
   filters sheet's height** (Board T's "Come back to").
+- **How we show a fact was checked, across the site** (Dec 16, noticed,
+  not decided): Shtetly says only "Checked" and a date, and the user
+  believes it; they're not sure they care about the source or what kind
+  of check it was.
 - **Tell us as a floating button; customising the home, iPhone style**
   (Board T's later ideas).
 - **Map-first or guide-first; should this week's times replace the
