@@ -101,7 +101,10 @@ export function DaySheetBody({
           href={shul.directions}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2.5 flex h-11 w-full items-center justify-center rounded-full border-[1.5px] border-slate-200 text-[0.9375rem] font-semibold text-slate-900 hover:bg-slate-50"
+          // The one button, when there's no sign-up to ask for, is blue (the
+          // board's plain-minyan frame); beside Say you're coming, outlined.
+          className={`mt-2.5 flex h-11 w-full items-center justify-center rounded-full text-[0.9375rem] ${signUps.length ? 'border-[1.5px] border-slate-200 font-semibold text-slate-900 hover:bg-slate-50' : 'bg-primary font-bold text-white hover:bg-primary-dark'}`}
+          data-primary={!signUps.length || undefined}
           data-testid="day-sheet-directions"
         >
           Directions
