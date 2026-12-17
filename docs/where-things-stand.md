@@ -44,6 +44,16 @@ sheet. Not built, the user's call: marking a changed time with the usual
 one struck through. Dev's Mekor Habracha has Shabbos Shacharis at
 9:15 PM, likely a misread.
 
+Drawn, not built (Dec 16, board "Tapping a minyan on the board",
+https://claude.ai/artifact/Cnnd6SKuQvgmZkuy9z9Rxu), waiting on the user:
+a minyan tapped on the minyan board opens a sheet over the board, not the
+shul's page. The sheet is the shul page's day sheet with the shul's name
+(opening its page), distance, Directions and "Checked <date>", the tapped
+time shaded. Every board row opens one, and rows get the grey "Sign-up"
+and "Online" marks. On a computer it takes the map's place beside the
+board. It would replace Oct 16's "opens its place on that minyan" and the
+tapped-minyan box on top of a shul's page.
+
 **"Checked" and a date, site-wide** (the user, Dec 16: "Yes,
 site-wide"). Every visitor's date line is "Checked <date>" (or "Times
 checked <date>", "Not checked yet"); never who checked it or how
