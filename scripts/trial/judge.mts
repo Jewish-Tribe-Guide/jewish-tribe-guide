@@ -1,49 +1,51 @@
 // A watch trial's third step: the judging page.
 //
-//   npx tsx scripts/trial/judge.mts <trial-name> [round]
+//   npx tsx scripts/trial/judge.mts <trial-name>
 //
 // Opens http://localhost:4317. Each page is the shul's page as it was
 // saved (a screenshot, and a link to it live) beside every line any
 // contestant read off it, each line once and with no name on it, so the
 // judge marks what's true, not whose it is. Right or Wrong per line, and
-// what everyone missed in words. Marks go to trials/<name>/marks.json as
-// they're made; /score adds them up per contestant.
+// what everyone missed in words, or "Can't see the page" to leave it for
+// later. Marks go to trials/<name>/marks.json as they're made; /score adds
+// them up per contestant.
 //
-// Round "usual" (the default) shows the usual weekly times only; round
-// "week" this week's dated ones.
+// One round: the usual times and this week's dated ones together, as the
+// page gives them (Dec 17: judging them apart left the judge asking which
+// was which).
 
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
 
 const name = process.argv[2]
-const round = (process.argv[3] ?? 'usual') as 'usual' | 'week'
 if (!name) {
-  console.error('Usage: npx tsx scripts/trial/judge.mts <trial-name> [usual|week]')
+  console.error('Usage: npx tsx scripts/trial/judge.mts <trial-name>')
   process.exit(1)
 }
 const root = path.resolve('trials', name)
 const itemsDir = path.join(root, 'items')
-const marksFile = path.join(root, `marks-${round}.json`)
+const marksFile = path.join(root, 'marks.json')
 const FETCHERS = ['ours', 'jina', 'firecrawl'] as const
 const LABEL: Record<string, string> = { ours: 'Ours', jina: 'Jina', firecrawl: 'Firecrawl' }
 
-type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: string; noTimes?: boolean }>
+/** A page is judged once saved with every line marked; `unseen` is the
+ *  judge's "Can't see the page", which leaves it for later. */
+type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: string; noTimes?: boolean; saved?: boolean; unseen?: boolean }>
 const marks: Marks = existsSync(marksFile) ? JSON.parse(readFileSync(marksFile, 'utf8')) : {}
 const save = () => writeFileSync(marksFile, JSON.stringify(marks, null, 1))
 
-// A dated line names a month: "Mincha Sun Dec 20 4:25 PM".
+// A dated line names a month: "Mincha Sun Dec 20 4:25 PM". The usual
+// times are listed first, then the dated ones.
 const DATED = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d/
-const inRound = (line: string) => (round === 'week' ? DATED.test(line) : !DATED.test(line))
 
 type Item = { id: string; shul: string; url: string; lines: { line: string; by: string[] }[]; failed: Record<string, string>; shot: string | null }
 
-/** Ours, unless it came out blank (a site that turned our browser away):
- *  then Firecrawl's, taken a little later by shots.mts. */
+/** Firecrawl's whole page where shots.mts took one (ours was blank or one
+ *  screenful), else ours. */
 function shotOf(dir: string): string | null {
-  const ours = path.join(dir, 'shot.jpg')
-  if (existsSync(ours) && statSync(ours).size > 12_000) return 'shot.jpg'
-  return existsSync(path.join(dir, 'shot-firecrawl.png')) ? 'shot-firecrawl.png' : null
+  if (existsSync(path.join(dir, 'shot-firecrawl.png'))) return 'shot-firecrawl.png'
+  return existsSync(path.join(dir, 'shot.jpg')) ? 'shot.jpg' : null
 }
 function load(): Item[] {
   return readdirSync(itemsDir).sort().map((id) => {
@@ -57,9 +59,9 @@ function load(): Item[] {
       const r = JSON.parse(readFileSync(file, 'utf8'))
       if (r.fetchFailed) failed[f] = 'couldn’t get the page'
       else if (r.readFailed) failed[f] = 'reader failed'
-      for (const line of (r.read ?? []) as string[]) if (inRound(line)) by.set(line, [...(by.get(line) ?? []), f])
+      for (const line of (r.read ?? []) as string[]) by.set(line, [...(by.get(line) ?? []), f])
     }
-    const lines = [...by].map(([line, b]) => ({ line, by: b }))
+    const lines = [...by].map(([line, b]) => ({ line, by: b })).sort((a, b) => Number(DATED.test(a.line)) - Number(DATED.test(b.line)))
     return { id, shul: meta.shul, url: meta.url, lines, failed, shot: shotOf(dir) }
   })
 }
@@ -68,9 +70,9 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 function done(item: Item) {
   const m = marks[item.id]
-  if (!m) return false
-  return item.lines.every((l) => m.lines[l.line]) && (m.missed !== undefined)
+  return !!m?.saved && !m.unseen && item.lines.every((l) => m.lines[l.line])
 }
+const unseen = (item: Item) => !!marks[item.id]?.unseen
 
 const page = (title: string, body: string) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
 body{font:15px -apple-system,system-ui,sans-serif;margin:0;color:#1d1d1f;background:#f5f5f7}
@@ -95,8 +97,9 @@ table{border-collapse:collapse;background:#fff;margin:18px}td,th{padding:8px 14p
 
 function listPage(items: Item[]) {
   const n = items.filter(done).length
-  return page('Trial', `<div class="top"><h1>${esc(name)} · ${round === 'usual' ? 'usual weekly times' : 'this week'} · ${n} of ${items.length} judged</h1><a href="/score">Score</a></div><div class="list">${items
-    .map((it) => `<a class="${done(it) ? 'done' : ''}" href="/item/${it.id}">${done(it) ? '✓ ' : ''}${esc(it.shul)} <span class="muted">${esc(it.url.replace(/^https?:\/\/(www\.)?/, ''))} · ${it.lines.length} lines</span></a>`)
+  const first = items.find((x) => !done(x) && !unseen(x))
+  return page('Trial', `<div class="top"><h1>${esc(name)} · ${n} of ${items.length} judged</h1>${first ? `<a href="/item/${first.id}">Next to judge ›</a>` : ''}<a href="/score">Score</a></div><div class="list">${items
+    .map((it) => `<a class="${done(it) ? 'done' : ''}" href="/item/${it.id}">${done(it) ? '✓ ' : unseen(it) ? '<span class="muted">Can’t see · </span>' : ''}${esc(it.shul)} <span class="muted">${esc(it.url.replace(/^https?:\/\/(www\.)?/, ''))} · ${it.lines.length} lines</span></a>`)
     .join('')}</div>`)
 }
 
@@ -104,19 +107,20 @@ function itemPage(items: Item[], id: string) {
   const i = items.findIndex((x) => x.id === id)
   const it = items[i]
   const m = marks[id] ?? { lines: {}, missed: '' }
-  const next = items.slice(i + 1).find((x) => !done(x)) ?? items.find((x) => !done(x) && x.id !== id)
+  const left = (x: Item) => !done(x) && !unseen(x) && x.id !== id
+  const next = items.slice(i + 1).find(left) ?? items.find(left)
   const lines = it.lines.length
     ? it.lines.map((l) => {
         const v = m.lines[l.line]
         return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}</span><button class="right ${v === 'right' ? 'on' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''}">Wrong</button></div>`
       }).join('')
-    : `<p class="muted">No one read any ${round === 'usual' ? 'usual weekly times' : 'dated times'} off this page.</p>`
+    : '<p class="muted">No one read any times off this page.</p>'
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
-<div class="wrap"><div class="shot">${it.shot ? `${it.shot === 'shot.jpg' ? '' : '<p class="muted" style="padding:8px 18px">The site turned our browser away, so this picture is Firecrawl’s, taken a few minutes after the rest.</p>'}<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
+<div class="wrap"><div class="shot">${it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
 <div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved.</p>${lines}
 <h3>What did they all miss?</h3><textarea id="missed" placeholder="A minyan on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. Leave empty if nothing.">${esc(m.missed ?? '')}</textarea>
-<p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no ${round === 'usual' ? 'usual weekly times' : 'times for this week'}</label></p>
-<p><button id="save">${next ? 'Save and next' : 'Save'}</button> <span class="muted" id="saved"></span></p></div></div>
+<p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no minyan times</label></p>
+<p><button id="save">${next ? 'Save and next' : 'Save'}</button> <button id="unseen">Can’t see the page</button> <span class="muted" id="saved"></span></p></div></div>
 <script>
 const id=${JSON.stringify(id)};
 const post=(body)=>fetch('/mark/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
@@ -125,10 +129,12 @@ document.querySelectorAll('.line').forEach(row=>row.querySelectorAll('button').f
   row.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   post({line:row.dataset.line,value:v});
 }));
+const go=()=>{${next ? `location.href='/item/${next.id}'` : `location.href='/'`}};
 document.getElementById('save').onclick=async()=>{
-  await post({missed:document.getElementById('missed').value,noTimes:document.getElementById('noTimes').checked});
-  ${next ? `location.href='/item/${next.id}'` : `document.getElementById('saved').textContent='Saved'`};
+  await post({missed:document.getElementById('missed').value,noTimes:document.getElementById('noTimes').checked,saved:true,unseen:false});
+  go();
 };
+document.getElementById('unseen').onclick=async()=>{await post({unseen:true});go();};
 </script>`)
 }
 
@@ -150,7 +156,8 @@ function scorePage(items: Item[]) {
     }
     return `<tr><td>${LABEL[f]}</td><td>${right}</td><td>${wrong}</td><td>${missedPages}</td><td>${failed}</td><td>${unjudged}</td></tr>`
   })
-  return page('Score', `<div class="top"><a href="/">All pages</a><h1>Score · ${round === 'usual' ? 'usual weekly times' : 'this week'}</h1></div>
+  const notSeen = items.filter(unseen).length
+  return page('Score', `<div class="top"><a href="/">All pages</a><h1>Score${notSeen ? ` · ${notSeen} page${notSeen === 1 ? '' : 's'} you couldn’t see` : ''}</h1></div>
 <table><tr><th></th><th>Right lines</th><th>Wrong lines</th><th>Pages with something missed</th><th>Pages it couldn’t get</th><th>Not judged yet</th></tr>${rows.join('')}</table>`)
 }
 
@@ -167,6 +174,8 @@ createServer(async (req, res) => {
     if (b.line) m.lines[b.line] = b.value
     if ('missed' in b) m.missed = b.missed
     if ('noTimes' in b) m.noTimes = b.noTimes
+    if ('saved' in b) m.saved = b.saved
+    if ('unseen' in b) m.unseen = b.unseen
     save()
     res.end('ok')
     return

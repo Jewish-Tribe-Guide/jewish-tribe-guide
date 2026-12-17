@@ -145,6 +145,15 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   foundation." Make it, use what exists, or build on it, whichever is
   best. And "if our watch can also find new things that would be even
   better": new places, minyanim and changes nobody told us about.
+- **The watch finds the right page on its own** (Dec 17): "does this have
+  to be manual approval or can our watch get to a point where it figures
+  this all out on its own?"
+- **Be more flexible with AI, less rigid structure** (Dec 17): "Part of me
+  wonders if all of that was overkill and we should be more flexible with
+  AI." Raised over the times the reader has nowhere to put (Rosh Chodesh,
+  legal holidays, Maariv tied to Havdalah, a teen minyan, "please call").
+- **Get past blockers ourselves rather than fall back to Firecrawl?**
+  (Dec 17, asked.)
 - **The site's difference: gabbaim and owners never have to maintain
   anything** (Dec 17). "No gabbai wants to maintain someone else's
   website." The watches copy what a shul or shop already publishes for

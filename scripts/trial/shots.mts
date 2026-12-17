@@ -1,6 +1,8 @@
-// A screenshot for the judge where ours came out blank: a site that turns
-// our browser away (Sons of Israel, Lower Merion, Leyv Ha-Ir) gives a white
-// page. Firecrawl gets past it, so it takes the picture instead.
+// A screenshot for the judge where ours is no use: blank (a site that turns
+// our browser away, as Sons of Israel, Lower Merion and Leyv Ha-Ir do), or
+// only the first screenful (a site that scrolls inside a box, so the page
+// itself reports no height; every one in the first trial). Firecrawl gets
+// past both, so it takes the picture instead.
 //
 //   npx tsx scripts/trial/shots.mts <trial-name>
 //
@@ -9,6 +11,7 @@
 
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import sharp from 'sharp'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const name = process.argv[2]
@@ -16,10 +19,12 @@ const dir = path.resolve('trials', name, 'items')
 
 /** Ours is blank: a white JPEG this size or smaller, or none. */
 const BLANK = 12_000
+/** Ours is one screenful: no taller than the window it was taken in. */
+const SCREENFUL = 900
 
 for (const id of readdirSync(dir).sort()) {
   const shot = path.join(dir, id, 'shot.jpg')
-  if (existsSync(shot) && statSync(shot).size > BLANK) continue
+  if (existsSync(shot) && statSync(shot).size > BLANK && ((await sharp(shot).metadata()).height ?? 0) > SCREENFUL) continue
   if (existsSync(path.join(dir, id, 'shot-firecrawl.png'))) continue
   const { url } = JSON.parse(readFileSync(path.join(dir, id, 'meta.json'), 'utf8'))
   const res = await fetch('https://api.firecrawl.dev/v2/scrape', {

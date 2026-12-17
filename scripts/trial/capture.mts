@@ -5,8 +5,11 @@
 //   npx tsx scripts/trial/capture.mts [trial-name]
 //
 // For each page: our own fetch (readListingPage, as the live watch does),
-// Jina Reader's and Firecrawl's (both keyless, free), and a screenshot for
-// the user to judge by. Reads the live database with the read-only key and
+// Jina Reader's and Firecrawl's (both keyless, free), and a whole-page
+// screenshot for the user to judge by: Firecrawl's, taken in the same call
+// as its text, else our own browser's (which gets only the first screenful
+// of a site that scrolls inside a box, as every one in the first trial
+// did). Reads the live database with the read-only key and
 // writes nothing there. Everything goes to trials/<name>/, which git
 // ignores: copies of other people's pages stay on this machine.
 //
@@ -81,21 +84,23 @@ async function jina(page: string): Promise<{ text: string } | { error: string }>
   }
 }
 
-/** Firecrawl's scrape: the page as markdown, past blockers where it can
- *  ("auto" tries its stronger proxy when the plain one is turned away).
- *  Free and keyless, capped per day. */
-async function firecrawl(page: string): Promise<{ text: string; status?: number } | { error: string }> {
+/** Firecrawl's scrape: the page as markdown and a whole-page screenshot,
+ *  past blockers where it can ("auto" tries its stronger proxy when the
+ *  plain one is turned away). Free and keyless, capped per day. */
+async function firecrawl(page: string): Promise<{ text: string; status?: number; shot?: Buffer } | { error: string }> {
   try {
     return await timed(120_000, async (signal) => {
       const res = await realFetch('https://api.firecrawl.dev/v2/scrape', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(process.env.FIRECRAWL_API_KEY ? { Authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}` } : {}) },
-        body: JSON.stringify({ url: page, formats: ['markdown'], proxy: 'auto' }),
+        body: JSON.stringify({ url: page, formats: ['markdown', { type: 'screenshot', fullPage: true }], proxy: 'auto' }),
         signal,
       })
-      const body = (await res.json().catch(() => null)) as { success?: boolean; error?: string; data?: { markdown?: string; metadata?: { statusCode?: number } } } | null
+      const body = (await res.json().catch(() => null)) as { success?: boolean; error?: string; data?: { markdown?: string; screenshot?: string; metadata?: { statusCode?: number } } } | null
       if (!res.ok || !body?.success) return { error: `${res.status}: ${body?.error ?? 'no document'}` }
-      return { text: body.data?.markdown ?? '', status: body.data?.metadata?.statusCode }
+      const img = body.data?.screenshot
+      const shot = !img ? undefined : img.startsWith('data:') ? Buffer.from(img.split(',')[1], 'base64') : Buffer.from(await (await realFetch(img, { signal })).arrayBuffer())
+      return { text: body.data?.markdown ?? '', status: body.data?.metadata?.statusCode, shot }
     })
   } catch (err) {
     return { error: err instanceof Error ? err.message : String(err) }
@@ -157,7 +162,8 @@ for (let i = 0; i < items.length; i += 3) {
       ])
       writeFileSync(path.join(itemDir, 'ours.json'), JSON.stringify(ours ?? { error: 'Couldn’t be read (blocked, moved, or nearly empty)' }))
       writeFileSync(path.join(itemDir, 'jina.json'), JSON.stringify(j))
-      writeFileSync(path.join(itemDir, 'firecrawl.json'), JSON.stringify(f))
+      if ('shot' in f && f.shot) writeFileSync(path.join(itemDir, 'shot-firecrawl.png'), f.shot)
+      writeFileSync(path.join(itemDir, 'firecrawl.json'), JSON.stringify({ ...f, shot: undefined }))
       if (shot) writeFileSync(path.join(itemDir, 'shot-error.txt'), shot)
       const mark = (x: unknown) => (x && typeof x === 'object' && 'error' in x ? '✗' : '✓')
       console.log(`${item.id}  ours ${mark(ours ?? { error: 1 })}  jina ${mark(j)}  firecrawl ${mark(f)}  shot ${shot ? '✗' : '✓'}  ${item.url}`)
