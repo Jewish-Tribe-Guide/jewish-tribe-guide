@@ -724,6 +724,8 @@ describe('why a page couldn’t be read', () => {
     const cases: [() => Promise<Response>, Trouble][] = [
       [async () => new Response('no', { status: 403 }), { why: 'refused', status: 403 }],
       [async () => new Response('no', { status: 429 }), { why: 'refused', status: 429 }],
+      // ShulCloud's answer to every program (Dec 17), so it's drawn in a browser.
+      [async () => new Response('', { status: 406 }), { why: 'refused', status: 406 }],
       [async () => new Response('no', { status: 404 }), { why: 'error', status: 404 }],
       [async () => new Response('no', { status: 500 }), { why: 'error', status: 500 }],
       [async () => { throw Object.assign(new Error('slow'), { name: 'TimeoutError' }) }, { why: 'unreachable', timedOut: true }],

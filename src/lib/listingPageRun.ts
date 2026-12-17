@@ -105,7 +105,7 @@ export function calendarEmptyNote({ from, to, next }: CalendarEmpty): string {
 export async function readListingPage(url: string, opts: { timezone: string; fetchImpl?: typeof fetch; now?: number; pictures?: boolean; trouble?: (t: Trouble) => void; render?: Render | null }): Promise<PageSource | null> {
   let refused = false
   const fetched = await fetchPublic(url, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS, trouble: (t) => ((refused ||= t.why === 'refused'), opts.trouble?.(t)) })
-  // Turned the reader away (401, 403, 429): drawn in a browser when the
+  // Turned the reader away (401, 403, 406, 429): drawn in a browser when the
   // caller can, as readMenuPage does (Nov 29). Chabad of the Main Line's
   // schedule answered the reader 403 and a browser in full.
   const drawn = !fetched && refused && opts.render ? await opts.render(url, opts.trouble) : null

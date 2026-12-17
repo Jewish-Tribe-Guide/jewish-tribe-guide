@@ -1,5 +1,6 @@
 import { isGuidePage } from './guidePage'
 import { dnsLookup, htmlToText, isOrderingApp, MENU_FETCH_HEADERS, publicUrl, refusal, type Lookup, type Render, type Trouble } from './menuReader'
+import { chromeMajor } from './websiteWatch'
 
 // ── Drawing a page as a browser does (the user, Oct 20) ─────────────────────
 // Some places' own sites send an empty page and a program that draws the
@@ -72,6 +73,22 @@ async function launch(): Promise<Browser> {
   return chromium.launch({ headless: true })
 }
 
+/** How the drawing browser introduces itself: as the watches' fetches do
+ *  (a browser's agent with the guide's name in it), with a language, and
+ *  with a brand header (sec-ch-ua) that matches the agent. Headless
+ *  Chromium sends no language and calls itself "HeadlessChrome" in that
+ *  header, and ShulCloud's sites answer that 406 (Dec 17: Sons of Israel's
+ *  and Lower Merion's watches had failed every run since Oct 22). The
+ *  agent names the guide, so it is no disguise. */
+export function browserIntroduction(now = Date.now()) {
+  const major = chromeMajor(now)
+  return {
+    userAgent: MENU_FETCH_HEADERS['user-agent'],
+    locale: 'en-US',
+    extraHTTPHeaders: { 'sec-ch-ua': `"Chromium";v="${major}", "Not_A Brand";v="8"` },
+  }
+}
+
 /** Why a page couldn't be drawn, from what the browser threw: a timeout,
  *  or its first line, short (the admin reads it in a note). */
 export function drawTrouble(err: unknown): Trouble {
@@ -111,7 +128,7 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       if (!opened) return fail({ why: 'no_browser' })
       step('context', url)
       context = await opened.newContext({
-        userAgent: MENU_FETCH_HEADERS['user-agent'],
+        ...browserIntroduction(),
         serviceWorkers: 'block',
         acceptDownloads: false,
         javaScriptEnabled: true,

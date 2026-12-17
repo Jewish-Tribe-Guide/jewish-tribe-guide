@@ -79,6 +79,21 @@ describe('drawing a page as a browser does', () => {
       expect(await draw()).toEqual({ got: null, heard: [{ why: 'no_browser' }] })
     })
 
+    // Dec 17: ShulCloud answers headless Chromium 406 for calling itself
+    // "HeadlessChrome" and sending no language, and a browser in full.
+    it('introduces itself as a browser does, with the guide’s name in its agent', async () => {
+      browser({})
+      const opened: Record<string, unknown>[] = []
+      const made = await launch.getMockImplementation()?.()
+      launch.mockResolvedValue({ ...made, newContext: async (o: Record<string, unknown>) => (opened.push(o), made.newContext()) })
+      await draw()
+      const o = opened[0] as { userAgent: string; locale: string; extraHTTPHeaders: Record<string, string> }
+      expect(o.userAgent).toMatch(/Chrome\/(\d+)\..* PhillyJewishGuide/)
+      expect(o.locale).toBe('en-US')
+      expect(o.extraHTTPHeaders['sec-ch-ua']).not.toMatch(/Headless/)
+      expect(o.extraHTTPHeaders['sec-ch-ua']).toContain(`"Chromium";v="${o.userAgent.match(/Chrome\/(\d+)/)![1]}"`)
+    })
+
     it('a page drawn is no trouble', async () => {
       browser({})
       expect(await draw()).toEqual({ got: { url: 'https://cookies.example/', body: '<p>Cookies</p>' }, heard: [] })
