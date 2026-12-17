@@ -193,6 +193,14 @@ a code reader per shul website builder (ShulCloud, Chabad sites)
 before AI; shul times as the riskiest field, menus the least; a paused
 watch showing its source and date.
 
+Research done Dec 17, written up as a plan for the user to read,
+nothing built: "Keeping every fact current: the watches plan"
+(https://claude.ai/artifact/GLASfVgHvskTauyjWwHgK9). In short: count
+each watch's record honestly (the review-edit record overcounts, and
+rejections carry no reason), fix Mekor's list reader, let every fact
+age by kind, then let a source with a clean record write on its own,
+shul times last.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
