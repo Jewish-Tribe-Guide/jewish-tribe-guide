@@ -81,6 +81,8 @@ test('a box’s Edit on a listing: Back closes it and stays on the listing', { t
   await page.goto(`/${community}/${found!.category}?item=${found!.id}`)
   await ready(page)
   const listing = page.getByTestId('listing-page')
+  // The usual boxes are folded under the next seven days (Dec 16).
+  await listing.getByTestId('davening-usual-fold').click()
   await listing.getByTestId('davening-shabbos').getByRole('button', { name: 'Edit', exact: true }).click()
   const box = page.getByRole('dialog', { name: 'Usual Shabbos times' })
   await backClosesIt(page, box, 'edit-box')

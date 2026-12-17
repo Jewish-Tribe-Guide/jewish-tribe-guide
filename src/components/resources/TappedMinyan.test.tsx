@@ -98,6 +98,7 @@ describe('the minyan you tapped', () => {
     )
     expect(screen.getAllByRole('link', { name: 'Say you’re coming' })).toHaveLength(1)
     expect(within(screen.getByTestId('tapped-minyan')).getByRole('link', { name: 'Say you’re coming' })).toBeInTheDocument()
-    expect(screen.getByTestId('sign-up-box')).toHaveTextContent(/^All weekday times: check the group first/)
+    // Under the next seven days (Dec 16), the group's other minyan, named.
+    expect(screen.getByTestId('sign-up-box')).toHaveTextContent(/^Maariv 9:45 PM: check the group first/)
   })
 })

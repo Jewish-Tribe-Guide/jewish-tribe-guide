@@ -130,10 +130,10 @@ work is in `docs/where-things-stand.md`.
   once. Prove it in a real browser.
 - **One list of the next seven days** (Dec 16, the user: "Merge"; this
   replaces Nov 19's "usual times and a week are separate boxes"). A
-  shul's page shows "Minyanim · next 7 days", starting today. Days a
-  posted week covers sit in a green band with its source line; the other
-  days show the usual times with theirs. The usual weekly schedule is one
-  fold below. Still never mixed: a dated week is never compared with,
+  shul's page with any times shows "Minyanim · next 7 days", starting
+  today, a week posted or not ("Yes, always show it"). One plain list, no
+  band or labels, and one "Checked <date>" under it ("build the checked
+  only version"). The usual weekly schedule is one fold below. Still never mixed: a dated week is never compared with,
   matched to, or filled from the usual times, and never borrows their
   notes, sign-up group or join link. So a changed time is not marked
   against the usual one (that mark was drawn, not built; the user's call).

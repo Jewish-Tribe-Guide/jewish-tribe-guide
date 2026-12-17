@@ -28,13 +28,17 @@ with its answer and, on a phone, a place opening from a list as its page
 
 A shul's page: "Minyanim · next 7 days" (job 14, the user, Dec 16:
 "Merge"; then "build the checked only version", board "Next 7 days,
-Checked only", same branch). One plain list from today, no band and no
+Checked only", same branch). On every shul with times, a week posted
+or not (the user: "Yes, always show it"); one with no times keeps its
+"No davening times listed yet". One plain list from today, no band and no
 "This week's times" or "Usual times" labels, with one line under it:
 "Checked <date>" and Edit, the date the oldest of the parts' dates.
 A row has grey "Sign-up" and "Online" marks, never its note; a row with
 more to say has a › that opens that day as a sheet in the address
 (`?sheet=day/<date>`): each time with its full note, the join link and
-"Say you're coming". The usual weekly schedule is folded below. Not
+"Say you're coming". The usual weekly schedule is folded below, the
+weekdays then Shabbos (Oct 26's Shabbos-first order went: the list from
+today does that job). Not
 decided: whether the sign-up boxes under the list move into the day
 sheet. Not built, the user's call: marking a changed time with the usual
 one struck through. Dev's Mekor Habracha has Shabbos Shacharis at

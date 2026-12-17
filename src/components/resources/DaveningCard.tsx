@@ -8,7 +8,7 @@ import { nextSevenDays, type NextRow } from '@/lib/nextSevenDays'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { useSheetForInAddress } from './useSheetInAddress'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from '@/lib/useZmanAnchors'
-import { dateText, readSchedules, regularMinyanim, scheduleDayText, shabbosComesFirst, thisWeeksDays, type DayPosting, type SpecialSchedule } from '@/lib/schedules'
+import { dateText, readSchedules, regularMinyanim, scheduleDayText, thisWeeksDays, type DayPosting, type SpecialSchedule } from '@/lib/schedules'
 import { isShabbosRow } from '@/lib/minyanText'
 import { clockMinutes, noteText, ruleLinesToday, shabbosList, timeText, weekdayTable, type ShabbosLine } from '@/lib/weekTable'
 import { DAY_KEYS, type DayKey } from '@/lib/hours'
@@ -38,9 +38,9 @@ const UpdateTimesBox = dynamic(() => import('./UpdateTimesBox'), { loading: () =
 /** A shul's main thing (agreed Oct 6): its usual times as two boxes, “Usual
  *  weekday times” (one small table, today marked) and “Usual Shabbos times”
  *  (in the order Shabbos happens), each written as the shul gives them, with
- *  this week's clock time in grey where the guide knows it. Once the week's
- *  last weekday minyan has started, through Shabbos, Shabbos comes first
- *  (shabbosComesFirst). See weekTable.ts.
+ *  this week's clock time in grey where the guide knows it, folded under the
+ *  next seven days' list as the "Usual weekly schedule" (Dec 16). See
+ *  weekTable.ts.
  *
  *  Over a Yom Tov (step 4, agreed Oct 1): the shul's special schedule in its
  *  own box on top while it applies, the usual times folded under it; or,
@@ -128,49 +128,20 @@ export default function DaveningCard({
   // The week it shows that Edit opens: the newsletter's, if there's one;
   // or their calendar's week with no minyan in it (SpecialSchedule.whole).
   const post = thisWeek.posts[0] ?? thisWeek.none ?? undefined
-  // A week's minyanim as the week gives them: never with the usual
-  // minyan's sign-up group or join link (the user, Nov 5: "no borrowing").
-  const weekRows = thisWeek.days.map((d) => ({
-    ...d,
-    rows: d.minyanim.map(({ minyan: { on: _on, ...m } }): Minyan => {
-      void _on
-      return { ...m, days: [weekdayOf(d.date)] }
-    }),
-  }))
   // The weekdays a week replaces the usual times on, gone by or not (not
   // an addition's).
   const postDays = new Set(thisWeek.posts.flatMap((p) => p.minyanim.flatMap((m) => m.on.map((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? weekdayOf(d) : d)))))
 
-  // This week's own times in two boxes, split as the usual ones are
-  // (isShabbosRow; drawn Oct 26): its weekdays, through Friday's Shacharis,
-  // and This Shabbos, from Friday night.
-  const daysOf = (shabbos: boolean) =>
-    weekRows
-      .map((d) => {
-        const keep = d.rows.map((m) => isShabbosRow(m) === shabbos)
-        return { ...d, rows: d.rows.filter((_, i) => keep[i]), minyanim: d.minyanim.filter((_, i) => keep[i]) }
-      })
-      .filter((d) => d.rows.length > 0)
-  const weekdayDays = daysOf(false)
 
-  // Shabbos first once the week's last weekday minyan has started (the
-  // user, Oct 26): on a Friday morning the Shacharis still ahead stays on
-  // top. Each weekday's times are this week's where it gives that day's,
-  // else the usual ones.
-  const startsOn = (date: string) => {
-    const weekday = weekdayOf(date)
-    const given = weekdayDays.find((d) => d.date === date)?.rows
-    const whole = [...thisWeek.posts, ...(thisWeek.none ? [thisWeek.none] : [])].some((p) => p.whole && p.from <= date && date <= p.to)
-    const day = given ?? (whole ? [] : rows.filter((m) => (!m.season || m.season === season) && m.days.includes(weekday) && !isShabbosRow({ ...m, days: [weekday] })))
-    return day.map((m) => clockMinutes(m.time) ?? clockMinutes(resolveAnchorTime(m, anchors) ?? '') ?? 18 * 60)
-  }
-  const shabbosFirst = !!schedule && !!todayDate && shabbosComesFirst(todayDate, schedule.nowMinutes, schedule.shabbosOver, startsOn)
 
   // The next seven days, one list from today (the user, Dec 16: "Merge"),
-  // once a week the shul posted reaches them; until then the usual boxes,
-  // as they are.
+  // on every shul with times, a week posted or not ("Yes, always show it",
+  // Dec 16: most shuls never post one, so a list shown only beside a week
+  // left most pages on the old boxes). A place with no times at all keeps
+  // its "No davening times" box, not seven "No minyan" days.
   const shul = schedule?.shuls.find((s) => s.id === item.id)
   const next = schedule && shul ? nextSevenDays({ minyanim: shul.minyanim, posting: schedule.posting[item.id], schedules, dates: schedule.week, keysFor: dayKeysFor, season, anchors }) : null
+  const showList = !!next && (next.hasWeek || next.days.some((d) => d.rows.length > 0))
 
   // The usual times a schedule replaces fold to one line under it.
   const foldReason = (key: 'week' | 'shabbos') =>
@@ -178,7 +149,7 @@ export default function DaveningCard({
       ? `Not now: the ${specialSchedule.name} times above replace them`
       : // Merged (Dec 16): the next seven days say what's on; the usual
         // boxes fold, both under one line, plain once opened.
-        next?.hasWeek
+        showList
         ? null
         : // Shabbos's usual times fold only for a week with Shabbos's own: a
         // newsletter ending Friday night (Mekor, Oct 18) left Shabbos
@@ -383,7 +354,7 @@ export default function DaveningCard({
   )
   const dayOpenDay = dayOpenDate ? next?.days.find((d) => d.date === dayOpenDate && d.rows.some(hasMore)) : undefined
   const dayOpenRows = dayOpenDay ? { date: dayOpenDay.date, rows: dayOpenDay.rows } : null
-  const merged = next?.hasWeek && todayDate && (
+  const merged = showList && next && todayDate && (
     <Card key="next" title="Minyanim · next 7 days" testId="davening-next-days" footer={nextFoot}>
       <div className="mt-1" data-testid="davening-next-days-list">
         {next.bands.flatMap((band) =>
@@ -446,7 +417,7 @@ export default function DaveningCard({
           <SpecialTimes schedule={specialSchedule} />
         </Card>
       )}
-      {merged ? [merged, usualFold] : shabbosFirst ? [shabbosBox.open, weekBox.open] : [weekBox.open, shabbosBox.open]}
+      {merged ? [merged, usualFold] : [weekBox.open, shabbosBox.open]}
       {weekBox.fold}
       {shabbosBox.fold}
       {!week && !shab && (
@@ -601,7 +572,9 @@ function signUpBoxes(minyanim: Minyan[], { section, place = false, tapped }: { s
         section={whole ? section : undefined}
         signUp={g[0].signUp!}
         allSignUp={place}
-        button={!(whole && key === tappedHref)}
+        // The minyan someone tapped has its own box on top with this
+        // group's button; a second one here is the same link twice.
+        button={key !== tappedHref}
       />,
     ]
   })

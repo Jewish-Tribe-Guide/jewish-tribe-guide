@@ -32,6 +32,8 @@ test('Edit under a listing’s box is the one sheet, over the listing’s page, 
   // is the window's.
   const listing = page.getByTestId('listing-page')
   await expect(listing.getByRole('heading', { name: found!.name, exact: true })).toBeVisible()
+  // The usual boxes are folded under the next seven days (Dec 16).
+  await listing.getByTestId('davening-usual-fold').click()
   const edit = listing.getByTestId('davening-shabbos').getByRole('button', { name: 'Edit', exact: true })
   await edit.scrollIntoViewIfNeeded()
   const scrolled = await page.evaluate(() => window.scrollY)
