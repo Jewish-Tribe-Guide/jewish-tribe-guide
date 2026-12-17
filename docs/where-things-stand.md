@@ -209,7 +209,11 @@ Dec 17, the user: the watches are the product ("if we can have the best
 watch we win the game"), and not to rush into a patched thing: buying,
 or a new idea, are both open. So before building, survey buy / borrow
 / build properly and try the best two or three side by side on the
-same shuls, judged by numbers.
+same shuls, judged by the user on the spot: a trial shows what a watch
+read beside its source, and the user marks it right, wrong, or what it
+missed (Dec 17: "the same way we designed the website"). Those marks,
+kept with a saved copy of each page, become the answer key every later
+reader is scored against.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
