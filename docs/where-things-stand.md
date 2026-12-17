@@ -79,8 +79,10 @@ checked <date>", "Not checked yet"); never who checked it or how
 ("Confirmed by", "Checked with Google", "on their website"). As a
 visitor the user would blame the site for a wrong time, not its source,
 and Shtetly's plain "Checked" earns their trust. Admins still see each
-date's source. Still to look at: "updated from Google" in What changed
-(`src/lib/whatChanged.ts`, the home feed).
+date's source. What changed and Activity say "updated" for Google's
+updates too (Dec 17; the admin's What changed still says "from Google").
+"Description from Google" under a quoted description stays: Google's
+terms ask for its text to be credited.
 
 Fixed on the way (Dec 16): on a computer, Back from a sheet over a
 listing opened at its own address (Edit, a day, Tell us) closed the

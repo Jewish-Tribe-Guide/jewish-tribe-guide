@@ -64,7 +64,7 @@ function Parts({ parts, fit }: { parts: ChangePart[]; fit: boolean }) {
   )
 }
 
-/** An Activity row's grey line: its lead ("New", "From Google") and what
+/** An Activity row's grey line: its lead ("New", "Pretzel Buns added") and what
  *  it changed, what fits in two lines and "and 2 more", which opens the
  *  rest in place. Values in ink, as WhatsApp's preview keeps names. */
 function ChatLine({ change, parts }: { change: Change; parts: ChangePart[] }) {

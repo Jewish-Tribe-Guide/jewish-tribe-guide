@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeDay, changeSentence, changeTime, changesWithin, fitParts, FIT_CHARS, newEventDays, newEventsTitle, whatChanged, type ChangeLogRow } from './whatChanged'
+import { changeDay, changeSentence, chatLead, changeTime, changesWithin, fitParts, FIT_CHARS, newEventDays, newEventsTitle, whatChanged, type ChangeLogRow } from './whatChanged'
 
 const NY = 'America/New_York'
 let nextId = 1
@@ -77,7 +77,9 @@ describe('what changed', () => {
   it('Google’s updates: at most two a day; the newest two', () => {
     const changes = whatChanged([1, 2, 3].map((h) => row({ hoursAgo: h, source: 'google', listing: place(`G${h}`) })), NY)
     expect(changes.map((c) => c.listing.name)).toEqual(['G1', 'G2'])
-    expect(changeSentence(changes[0]).after).toBe(' updated from Google')
+    // Visitors aren't told the source (Dec 16, "Checked" site-wide).
+    expect(changeSentence(changes[0]).after).toBe(' updated')
+    expect(chatLead(changes[0])).toEqual({ lead: '', alone: 'Updated' })
   })
 
   it('hidden: gone for visitors, still listed for the admin', () => {

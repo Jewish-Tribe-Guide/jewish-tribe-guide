@@ -185,7 +185,7 @@ function joinItems(items: readonly string[]): string {
 
 /** The line, around the place's name (which the page sets in bold):
  *  "New: Charlie was a sinner.", "Pretzel Buns added at ALDI",
- *  "Ben & Jerry’s updated", "ALDI updated from Google". */
+ *  "Ben & Jerry’s updated", "ALDI updated". */
 export function changeSentence(change: Change): { before: string; name: string; after: string } {
   const name = change.listing.name
   switch (change.kind) {
@@ -196,7 +196,9 @@ export function changeSentence(change: Change): { before: string; name: string; 
     case 'items':
       return { before: `${joinItems(change.items)} added at `, name, after: '' }
     case 'google':
-      return { before: '', name, after: ' updated from Google' }
+      // Never who or how (the user, Dec 16: "Checked", site-wide); the
+      // admin's What changed still says it came from Google.
+      return { before: '', name, after: ' updated' }
     default:
       // A visitor's edit says so: "Mei Shalva updated" read as the place's
       // own doing (the user, Nov 16).
@@ -244,7 +246,7 @@ export function chatWhen(at: string, now: number, timezone: string): string {
 }
 
 /** What an Activity row's grey line starts with, the name being on the line
- *  above: "New", "Pretzel Buns added", "From Google". Empty for an edit
+ *  above: "New", "Pretzel Buns added". Empty for an edit
  *  whose parts say it all. `alone`: there are no parts after it. */
 export function chatLead(change: Change): { lead: string; alone: string } {
   switch (change.kind) {
@@ -255,7 +257,7 @@ export function chatLead(change: Change): { lead: string; alone: string } {
     case 'items':
       return { lead: `${joinItems(change.items)} added`, alone: `${joinItems(change.items)} added` }
     case 'google':
-      return { lead: 'From Google', alone: 'Updated from Google' }
+      return { lead: '', alone: 'Updated' }
     default:
       return change.by === 'visitor' ? { lead: 'A visitor', alone: 'Updated by a visitor' } : { lead: '', alone: 'Updated' }
   }
