@@ -47,7 +47,7 @@ describe('What changed, in the admin', () => {
   it('every change and the hidden ones, each with where it came from', async () => {
     const list = await show()
     const rows = within(list).getAllByTestId('change')
-    expect(rows[0]).toHaveTextContent('ALDI updated from Google')
+    expect(rows[0]).toHaveTextContent('ALDI updated')
     expect(rows[0]).toHaveTextContent('11 AM · from Google')
     expect(rows[1]).toHaveTextContent('Costco updatedHidden')
     expect(within(rows[1]).getByRole('button', { name: 'Show again: Costco' })).toBeInTheDocument()
