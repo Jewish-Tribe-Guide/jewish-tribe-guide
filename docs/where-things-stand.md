@@ -215,6 +215,14 @@ missed (Dec 17: "the same way we designed the website"). Those marks,
 kept with a saved copy of each page, become the answer key every later
 reader is scored against.
 
+The first trial (agreed Dec 17): shul pages, round one judged on the
+usual weekly times only, round two on this week's. Contestants are
+today's reader and free tools (Crawl4AI, Jina Reader, Firecrawl's free
+tier), each reading the same pages at the same moment. Decided Dec 17:
+getting past a site's "prove you're a person" screen is OK ("we're
+using it for good"); today's reader gives up there (`renderPage.ts`), and
+the three Philly shul sites that block us are part of the test.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
