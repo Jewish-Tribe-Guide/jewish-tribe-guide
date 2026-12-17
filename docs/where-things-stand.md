@@ -125,6 +125,11 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Maybe one schedule on a shul's page, not two** (Dec 17). "I'm
+  wondering if people want to see two calendars": the next-7-days list
+  plus the "Usual weekly schedule" fold. Raised as a question; would
+  change Dec 16's fold below the week. Google Maps shows one hours list
+  and marks a day that differs.
 - **The site's difference: gabbaim and owners never have to maintain
   anything** (Dec 17). "No gabbai wants to maintain someone else's
   website." The watches copy what a shul or shop already publishes for
