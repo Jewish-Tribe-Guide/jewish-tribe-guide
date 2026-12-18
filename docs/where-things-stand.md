@@ -134,7 +134,13 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   judging New Rochelle). Shuls write Friday's afternoon minyan
   differently, people call it differently, and some non-Orthodox shuls
   have no Mincha, so what we call it hasn't been consistent. "Something
-  for us to decide on as a rule maybe." Not decided.
+  for us to decide on as a rule maybe." Agreed Dec 18: name it the
+  way the shul's own line does. Today the site has fixed names
+  (Shacharis, Kabbalas Shabbos, Mincha, Mincha & Maariv…) and the AI
+  picks one, so "Mincha and Kabbalat Shabbat 4:10pm" came out as Mincha
+  on one page, Mincha & Maariv on another and Kabbalas Shabbos on a
+  third. How to build it is not decided: the shul's own words on the
+  row, or the fixed names chosen by the line's words, not the AI.
 - **Times the schedule can't hold yet** (Dec 17, judging the watch
   trial). Raised while marking pages, as possibilities: "please call" for
   a minyan (B'nai Abraham: "Unless we need to relax our structure"), a
