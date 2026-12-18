@@ -133,6 +133,13 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   (Chabad of the Main Line, Mikveh Israel), times tied to candle lighting
   or Havdalah, and a teen minyan (Sons of Israel). Also asked: is "usual"
   still a useful word now the week and usual times are one list?
+- **What makes a usual time, and what removes one** (Dec 17, after
+  Beth Zion's Wednesday Maariv: a newsletter said "starting October 28,
+  through December 2", the reader made it a weekly time with no end, and
+  it stayed two weeks past Dec 2 until removed by hand). "Is it called a
+  usual time if it has an end date?" Few shuls give an end date; "it's
+  not crazy that a usual time could fall off". To think through before
+  building end dates.
 - **Maybe one schedule on a shul's page, not two** (Dec 17). "I'm
   wondering if people want to see two calendars": the next-7-days list
   plus the "Usual weekly schedule" fold. Raised as a question; would
