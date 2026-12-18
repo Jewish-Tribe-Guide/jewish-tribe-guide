@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageKey, samePage, scheduleLinks } from './schedulePages'
+import { chooseTimes, pageKey, samePage, scheduleLinks } from './schedulePages'
 
 const home = 'https://www.shul.example/'
 
@@ -63,5 +63,33 @@ describe('pageKey', () => {
     expect(samePage('http://www.bzbi.org/worship/', 'https://bzbi.org/worship')).toBe(true)
     expect(pageKey('https://leyvhair.org/index.cfm?pageId=500')).toBe('leyvhair.org/index.cfm?pageId=500')
     expect(samePage('https://shul.example/a', 'https://shul.example/b')).toBe(false)
+  })
+})
+
+describe('chooseTimes', () => {
+  const home = { url: 'https://shul.example/', lines: ['Shacharis Mon–Fri 7:00 AM', 'Shacharis Sat 9:00 AM', 'Mincha Fri Dec 18 4:20 PM'] }
+  const tefillot = { url: 'https://shul.example/tefillot', lines: ['Shacharis Mon–Fri 6:45 AM', 'Mincha & Maariv Sun–Thu 4:30 PM', 'Shacharis Sat 8:30 AM'] }
+  const calendar = { url: 'https://shul.example/calendar', lines: ['Shacharis Sat Dec 19 8:30 AM', 'Mincha Fri Dec 18 4:20 PM'] }
+
+  it('takes each usual part from the page that speaks for it, not the home page’s summary', () => {
+    const { speaks, lines } = chooseTimes([home, tefillot, calendar])
+    expect(speaks).toEqual({ weekday: tefillot.url, shabbos: tefillot.url })
+    expect(lines.map((l) => l.line)).toEqual(['Mincha Fri Dec 18 4:20 PM', ...tefillot.lines, 'Shacharis Sat Dec 19 8:30 AM'])
+  })
+
+  it('keeps dated lines from every page, each once, as this week’s', () => {
+    const { lines } = chooseTimes([home, calendar])
+    expect(lines.filter((l) => l.part === 'week')).toEqual([
+      { line: 'Mincha Fri Dec 18 4:20 PM', from: home.url, part: 'week' },
+      { line: 'Shacharis Sat Dec 19 8:30 AM', from: calendar.url, part: 'week' },
+    ])
+  })
+
+  it('falls back to the home page when it is the only one with usual times', () => {
+    expect(chooseTimes([home, calendar]).speaks).toEqual({ weekday: home.url, shabbos: home.url })
+  })
+
+  it('gives nothing when no page has times', () => {
+    expect(chooseTimes([{ url: 'https://shul.example/', lines: [] }])).toEqual({ speaks: {}, lines: [] })
   })
 })

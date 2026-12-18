@@ -1,4 +1,5 @@
 import { htmlToText, siteOf } from './menuReader'
+import { partsFromRead, speaksFor, type PageParts, type TimesPart } from './timesParts'
 
 // ── Finding a shul's schedule pages from its website (step 4, Dec 18) ──────
 // Today an admin points each shul's watch at a page. This finds the pages
@@ -84,3 +85,51 @@ export function pageKey(raw: string): string {
 }
 
 export const samePage = (a: string, b: string) => pageKey(a) === pageKey(b)
+
+// ── Which of the pages found gives the times (Dec 18) ───────────────────────
+// Every page found is read; the live watch's own rule then says which
+// page speaks for each usual part (speaksFor: a page other than the home
+// page, then the one giving the most), and dated times are kept from
+// every page, for their dates. So a shul's times come from its website
+// alone, with no page picked by a person.
+
+/** A page found and what reading it gave, as lines
+ *  ("Shacharis Mon–Fri 6:45 AM", "Mincha Fri Dec 18 4:20 PM"). */
+export type PageRead = { url: string; lines: readonly string[] }
+
+/** A line kept, and the page it came from. */
+export type ChosenLine = { line: string; from: string; part: TimesPart }
+
+/** The times a shul's pages give together: each usual part from the page
+ *  that speaks for it, dated lines from every page, each line once. */
+export function chooseTimes(pages: readonly PageRead[]): { speaks: Partial<Record<'weekday' | 'shabbos', string>>; lines: ChosenLine[] } {
+  const all: PageParts[] = pages.map((p) => ({ url: p.url, parts: partsFromRead(p.lines) }))
+  const speaks: Partial<Record<'weekday' | 'shabbos', string>> = {}
+  for (const part of ['weekday', 'shabbos'] as const) {
+    for (const p of all) {
+      const given = p.parts.find((g) => g.part === part)
+      if (given && !speaksFor(p.url, given, all)) {
+        speaks[part] = p.url
+        break
+      }
+    }
+  }
+  const lines: ChosenLine[] = []
+  const seen = new Set<string>()
+  const keep = (line: string, from: string, part: TimesPart) => {
+    if (seen.has(line)) return
+    seen.add(line)
+    lines.push({ line, from, part })
+  }
+  for (const p of pages) {
+    for (const line of p.lines) {
+      const parts = partsFromRead([line]).map((g) => g.part)
+      if (parts.includes('week')) keep(line, p.url, 'week')
+      else {
+        const part = parts.find((x) => x !== 'week' && speaks[x] === p.url)
+        if (part) keep(line, p.url, part)
+      }
+    }
+  }
+  return { speaks, lines }
+}

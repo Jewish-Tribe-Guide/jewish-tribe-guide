@@ -284,6 +284,23 @@ watch finds its own page yet. Not decided: which of the six a watch
 reads, and how it tells a shul's regular list from a newsletter (Beth
 Zion's).
 
+Reading what's found (Dec 18): `scripts/trial/pick.mts <trial>` reads
+each shul's six pages with today's reader and keeps their times together
+(`chooseTimes` in `schedulePages.ts`): each usual part from the page the
+live watch's own rule says speaks for it (`speaksFor`: not the home
+page, then the page giving the most), dated lines from every page, each
+line once. No person picks a page. On the Dec 17 trial, website in and
+times out: 59 right, 8 wrong, 26 not judged (pages read fresh, and
+calendars the judging page didn't show). Every wrong line was wrong on
+the admins' own pages too (Beth Zion's calendar box, which is on every
+page of its site, and two lines on Chabad's and B'nai Abraham's
+schedules), so choosing added none. Of 74 right lines, 59 were kept; the
+15 missed were read only from Jina's or Firecrawl's copy (Kesher
+Israel's home page, Sons of Israel's calendar), which is step 2's
+problem. Not solved: a page that only shows a site-wide calendar box
+(Beth Zion), and one page at two addresses (Chabad's Schedule.htm and
+article.asp?aid=1628794).
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
