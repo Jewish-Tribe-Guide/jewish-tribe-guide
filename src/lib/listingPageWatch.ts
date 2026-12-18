@@ -217,7 +217,8 @@ function dayRuns(days: readonly MinyanDayKey[]): string {
  *  what the page gives, never the listing's times it left alone. */
 
 export function timesReadLines(rows: readonly UpdateRow[]): string[] {
-  const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; days: MinyanDayKey[] }>()
+  // Two minyanim at one time on one day are two lines, not one.
+  const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; days: MinyanDayKey[] }[]>()
   const dated: UpdateRow[] = []
   for (const r of rows) {
     if (r.status === 'gone' || r.status === 'kept') continue
@@ -230,12 +231,15 @@ export function timesReadLines(rows: readonly UpdateRow[]): string[] {
     const s = r.season ?? seasonOf({ notes: r.notes })
     const season = s ? ` · ${s === 'summer' ? 'Summer' : 'Winter'}` : ''
     const key = `${r.tefillah} ${time}${season}`
-    const g = weekly.get(key) ?? { tefillah: r.tefillah, time, season, days: [] }
-    if (!g.days.includes(r.day as MinyanDayKey)) g.days.push(r.day as MinyanDayKey)
-    weekly.set(key, g)
+    const groups = weekly.get(key) ?? []
+    let g = groups.find((x) => !x.days.includes(r.day as MinyanDayKey))
+    if (!g) groups.push((g = { tefillah: r.tefillah, time, season, days: [] }))
+    g.days.push(r.day as MinyanDayKey)
+    weekly.set(key, groups)
   }
   const order = (t: UpdateRow['tefillah'], time: string) => TEFILLAH_ORDER.indexOf(t) * 10_000 + (parseTimeToMinutes(time) || 0)
   const lines = [...weekly.values()]
+    .flat()
     .sort((a, b) => order(a.tefillah, a.time) - order(b.tefillah, b.time))
     .map((g) => `${TEFILLAH_LABELS[g.tefillah]} ${dayRuns(g.days)} ${g.time}${g.season}`)
   const once = [...dated]

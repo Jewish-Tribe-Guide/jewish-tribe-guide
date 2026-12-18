@@ -220,6 +220,12 @@ describe('what a full read found', () => {
     expect(timesReadLines(rows)).toEqual(['Shacharis Mon–Fri 7:00 AM', 'Shacharis Sun 8:00 AM', 'Mincha Sun 6:15 PM', 'Mincha Sun Oct 25 6:05 PM'])
   })
 
+  // Shomrai Emunah, Dec 18: two Shabbos Shacharis at 9:15 read as one.
+  it('gives two minyanim at one time on one day a line each', () => {
+    const rows = [row('sat', 'shacharis', '9:15 AM', 'new'), { ...row('sat', 'shacharis', '9:15 AM', 'new'), id: 'second' }, row('sun', 'shacharis', '9:15 AM', 'new')]
+    expect(timesReadLines(rows)).toEqual(['Shacharis Sun, Sat 9:15 AM', 'Shacharis Sat 9:15 AM'])
+  })
+
   // Seen on Mekor Habracha's page: "6:45am" beside "12:20 PM".
   it('writes every clock time the same way, and runs together days the page wrote differently', () => {
     const rows = [row('mon', 'shacharis', '6:45am'), row('thu', 'shacharis', '6:45 AM'), row('sat', 'mincha', '12:20 pm'), row('sun', 'maariv', '15 min before Sunset')]

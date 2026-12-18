@@ -221,6 +221,48 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toContain('"Online-Only Friday Night Services" gives "Online only"')
   })
 
+  // Shomrai Emunah, Dec 18: two Shabbos Shacharis at 9:15, each named.
+  it('keeps two minyanim at one time that say which they are', () => {
+    const text = 'Shabbos Shacharis: Main Shul 9:15 AM. Youth Minyan 9:15 AM. Shacharis 9:15 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['sat'], time: '9:15am', quote: 'Main Shul 9:15 AM', notes: 'Main Shul' },
+          { tefillah: 'shacharis', days: ['sat'], time: '9:15am', quote: 'Youth Minyan 9:15 AM', notes: 'Youth Minyan' },
+          // The same time again, with nothing to tell it apart: the summary's.
+          { tefillah: 'shacharis', days: ['sat'], time: '9:15am', quote: 'Shacharis 9:15 AM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.notes ?? null)).toEqual(['Main Shul', 'Youth Minyan'])
+  })
+
+  // Bais Medrash of Cedarhurst, Dec 18: "Week of December 20" came back to
+  // Shabbos the 26th, nine days with nothing on the last, and was dropped.
+  it('keeps a week said to run past its last dated time', () => {
+    const days = { today: '2026-12-18', days: ['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'].map((date) => ({ date, names: [] })) }
+    const text = 'Friday, December 18: Mincha: 4:21 PM\nMonday - Friday: 7:00 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'week',
+        from: '2026-12-18',
+        to: '2026-12-26',
+        times: [
+          { tefillah: 'mincha', date: '2026-12-18', time: '4:21 PM', quote: 'Mincha: 4:21 PM' },
+          { tefillah: 'shacharis', date: '2026-12-25', time: '7:00 AM', quote: 'Monday - Friday: 7:00 AM' },
+        ],
+      },
+      { text },
+      days,
+      id,
+    )
+    expect([r.kind, r.from, r.to, r.times.length]).toEqual(['week', '2026-12-18', '2026-12-25', 2])
+  })
+
   it('leaves a usual time’s note as the AI read it', () => {
     const text = 'Our Shabbat morning services are hybrid. Shabbat Shacharit 10:00 AM'
     const r = tidyRegularReading({ kind: 'schedule', times: [{ tefillah: 'shacharis', days: ['sat'], time: '10:00am', quote: 'Shabbat Shacharit 10:00 AM' }] }, { text }, DAYS, id)

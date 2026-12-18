@@ -320,7 +320,8 @@ Then "times", one entry per prayer time:
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu). A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
-- For "week": every time has "date", from the days above.
+- For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
+- Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "5:59pm", "30 min before shkiah", "at candle lighting"). Never work a time out or move it.
 - "notes": anything the message says about that one minyan ("following Kiddush"), else leave it out. When its own line or name says how it's held, say that too: "Online-Only Friday Night Services" gives "Online only", "Hybrid Shabbat Morning Services" gives "Hybrid".
@@ -364,6 +365,8 @@ function onDayNamed(date: string, quote: string): boolean {
   const named = DAY_NAMES.filter(([re]) => re.test(quote.toLowerCase())).map(([, n]) => n)
   return named.length !== 1 || new Date(`${date}T12:00:00Z`).getUTCDay() === named[0]
 }
+/** Both said, and not the same. */
+const differ = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && plain(a) !== plain(b)
 const seasonNote = (notes: string | undefined) => notes?.match(/\b(summer|winter)\s+only\b/i)?.[1].toLowerCase() ?? null
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
 
@@ -504,7 +507,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
         o.time === at.time &&
         o.anchor === at.anchor &&
         o.offsetMinutes === at.offsetMinutes &&
-        seasonNote(o.notes) === seasonNote(notes ?? undefined),
+        seasonNote(o.notes) === seasonNote(notes ?? undefined) &&
+        // Two that each say which they are, differently, are two minyanim
+        // at one time (Shomrai Emunah's two 9:15 Shabbos Shacharis, Dec 18).
+        !differ(o.where, where) &&
+        !differ(o.notes, notes),
     )
     if (twin) {
       twin.days = [...new Set([...twin.days, ...(date ? [] : weekdays)])]
@@ -539,6 +546,14 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   let from = typeof body.from === 'string' && ahead.has(body.from) ? body.from : (dated.find((d) => ahead.has(d)) ?? null)
   let to = typeof body.to === 'string' && ahead.has(body.to) ? body.to : ([...dated].reverse().find((d) => ahead.has(d)) ?? null)
   if (from && to && from > to) [from, to] = [to, from]
+  // A week runs no wider than its dated times: Bais Medrash's "Week of
+  // December 20" came back to Shabbos the 26th with no time on it, nine
+  // days, and was thrown away as no week (Dec 18).
+  const inRange = dated.filter((d) => ahead.has(d) && from && to && d >= from && d <= to)
+  if (body.kind === 'week' && inRange.length && from && to && datesBetween(from, to).at(-1) !== to) {
+    if (from < inRange[0]) from = inRange[0]
+    if (to > inRange.at(-1)!) to = inRange.at(-1)!
+  }
   // A week is its dated times: none, or more than 8 days, and it isn't one.
   if (kind === 'week' && (!from || !to || datesBetween(from, to).at(-1) !== to)) kind = 'schedule'
   const weekTimes = kind === 'week' ? times.filter((t) => t.date && t.date >= from! && t.date <= to!) : times

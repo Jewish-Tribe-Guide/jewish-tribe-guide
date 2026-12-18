@@ -54,6 +54,13 @@ export function keepUnread(update: TimesUpdate, inWords: readonly { tefillah: Te
   return { ...update, rows: update.rows.map((r) => (r.status === 'gone' && stays(r) ? { ...r, status: 'kept' as const } : r)) }
 }
 
+/** Every date from `from` to `to`, however many. */
+export function everyDate(from: string, to: string): string[] {
+  const out: string[] = []
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d)
+  return out
+}
+
 /** A reading's weekday-only times put on the week it's about: a page that
  *  says "this week" by weekday ("Mon–Fri 7:00") gives dates. */
 function onItsWeek(r: RegularReading, week: { from: string; to: string }): RegularReading {
@@ -121,7 +128,10 @@ export async function readShulPage(
   const span = { from: weeks[0].from, to: weeks.at(-1)!.to }
   const coords = listing.geo ?? where.mapCenter
   const info = await fetchDatesInfo({ latitude: coords.lat, longitude: coords.lng, timezone }, span.from, span.to)
-  const days = (from: string, to: string) => ({ today, days: datesBetween(from, to).map((date) => ({ date, names: info.names[date] ?? [] })) })
+  // Every day of the span, both weeks: datesBetween stops at eight, and a
+  // page read on a Friday was given Sunday as its last day, so its next
+  // week's times went unread (Bais Medrash, Dec 18).
+  const days = (from: string, to: string) => ({ today, days: everyDate(from, to).map((date) => ({ date, names: info.names[date] ?? [] })) })
   const sk = schedulesKey(key)
   let minyanim = regularMinyanim(listing[key])
   let schedules = readSchedules(listing[sk])

@@ -85,6 +85,14 @@ describe('chooseTimes', () => {
     ])
   })
 
+  // Shomrai Emunah, Dec 18: two Mincha & Maariv at 4:30, in two places,
+  // came out as one.
+  it('keeps a line a page gives twice, and one two pages each give once', () => {
+    const one = { url: 'https://shul.example/davening', lines: ['Mincha & Maariv Fri Dec 18 4:30 PM', 'Mincha & Maariv Fri Dec 18 4:30 PM'] }
+    const other = { url: 'https://shul.example/calendar', lines: ['Mincha & Maariv Fri Dec 18 4:30 PM'] }
+    expect(chooseTimes([other, one]).lines.map((l) => l.line)).toEqual(['Mincha & Maariv Fri Dec 18 4:30 PM', 'Mincha & Maariv Fri Dec 18 4:30 PM'])
+  })
+
   it('falls back to the home page when it is the only one with usual times', () => {
     expect(chooseTimes([home, calendar]).speaks).toEqual({ weekday: home.url, shabbos: home.url })
   })

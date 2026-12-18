@@ -101,7 +101,7 @@ export type PageRead = { url: string; lines: readonly string[] }
 export type ChosenLine = { line: string; from: string; part: TimesPart }
 
 /** The times a shul's pages give together: each usual part from the page
- *  that speaks for it, dated lines from every page, each line once. */
+ *  that speaks for it, dated lines from every page, each as often as one page gives it. */
 export function chooseTimes(pages: readonly PageRead[]): { speaks: Partial<Record<'weekday' | 'shabbos', string>>; lines: ChosenLine[] } {
   const all: PageParts[] = pages.map((p) => ({ url: p.url, parts: partsFromRead(p.lines) }))
   const speaks: Partial<Record<'weekday' | 'shabbos', string>> = {}
@@ -114,14 +114,21 @@ export function chooseTimes(pages: readonly PageRead[]): { speaks: Partial<Recor
       }
     }
   }
+  // Each line as many times as the page that gives it most: two pages
+  // with one time are one minyan, a page that lists it twice has two
+  // (Shomrai Emunah's two Mincha & Maariv at 4:30, Dec 18).
   const lines: ChosenLine[] = []
-  const seen = new Set<string>()
+  const kept = new Map<string, number>()
+  let onPage = new Map<string, number>()
   const keep = (line: string, from: string, part: TimesPart) => {
-    if (seen.has(line)) return
-    seen.add(line)
+    const n = (onPage.get(line) ?? 0) + 1
+    onPage.set(line, n)
+    if ((kept.get(line) ?? 0) >= n) return
+    kept.set(line, n)
     lines.push({ line, from, part })
   }
   for (const p of pages) {
+    onPage = new Map()
     for (const line of p.lines) {
       const parts = partsFromRead([line]).map((g) => g.part)
       if (parts.includes('week')) keep(line, p.url, 'week')
