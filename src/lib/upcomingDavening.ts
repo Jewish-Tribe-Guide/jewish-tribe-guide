@@ -246,9 +246,10 @@ export function minyanimOn(shuls: ShulMinyanim[], day: MinyanDayKey[], season: S
 }
 
 /** The tefillah a minyan counts as on Right now: a shul's combined
- *  "Mincha & Maariv" starts with Mincha, so it is one. */
+ *  "Mincha & Maariv" or "Mincha & Kabbalas Shabbos" starts with Mincha,
+ *  so it is one. */
 function countsAs(t: Tefillah): Tefillah {
-  return t === 'mincha_maariv' ? 'mincha' : t
+  return t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' ? 'mincha' : t
 }
 
 /** Right now's minyan row (board right-now-minyan-count-dec13; the user,

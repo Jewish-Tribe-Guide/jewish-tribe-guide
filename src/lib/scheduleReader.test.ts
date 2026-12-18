@@ -254,6 +254,26 @@ describe('reading a shul’s regular times', () => {
     expect(read('Shacharis 7:30am\nMincha/Maariv 4:30pm Belonofsky Sanctuary\nMincha/Maariv 4:30pm Small Beis Medrash\nMaariv 7:30pm')).toBe(2)
   })
 
+  // Great Neck's "Mincha and Kabbalat Shabbat 4:10pm" came back as Mincha,
+  // Mincha & Maariv and Kabbalas Shabbos on three of its pages (Dec 18).
+  // The user, Dec 18: name it the way the shul's own line does, from a
+  // fixed set of names.
+  it("names an evening minyan by its line's own words", () => {
+    const days = { today: '2026-12-17', days: [{ date: '2026-12-18', names: [] }] }
+    const read = (tefillah: string, quote: string) =>
+      tidyRegularReading({ kind: 'week', from: '2026-12-18', to: '2026-12-18', times: [{ tefillah, date: '2026-12-18', time: '4:10pm', quote }] }, { text: quote }, days, id).times[0]?.tefillah
+    expect(read('mincha', 'Mincha and Kabbalat Shabbat 4:10pm')).toBe('mincha_kabbalas_shabbos')
+    expect(read('mincha_maariv', 'Mincha / Kabbalat Shabbat / Ma’ariv 4:10pm')).toBe('mincha_kabbalas_shabbos')
+    expect(read('kabbalas_shabbos', 'Mincha & Kabbalas Shabbos : 4:10pm')).toBe('mincha_kabbalas_shabbos')
+    expect(read('mincha_maariv', 'Kabbalat Shabbat 4:10pm')).toBe('kabbalas_shabbos')
+    expect(read('mincha_maariv', 'Kabbalat Shabbat & Maariv 4:10pm')).toBe('kabbalas_shabbos')
+    expect(read('kabbalas_shabbos', 'Mincha 4:10pm')).toBe('mincha')
+    expect(read('mincha', 'Mincha/Maariv 4:10pm')).toBe('mincha_maariv')
+    // A line that names no prayer, or two times, leaves the AI's name.
+    expect(read('kabbalas_shabbos', 'Friday Night Services 4:10pm')).toBe('kabbalas_shabbos')
+    expect(read('mincha', 'Mincha 4:10pm Maariv 5:00pm')).toBe('mincha')
+  })
+
   // Great Neck's home page, Dec 18: "Early Minyan (Beit Midrash) : 7:30am"
   // came back as Mincha. A minyan in the morning whose line names no
   // afternoon or evening prayer is Shacharis.
@@ -571,8 +591,8 @@ describe('reading a shul’s regular times', () => {
       id,
     )
     expect(r.times.map((t) => `${t.days.join(',')} ${t.tefillah} ${t.notes ?? ''}`)).toEqual([
-      'fri mincha_maariv Summer only- with Kabbalas Shabbos',
-      'fri kabbalas_shabbos Winter only',
+      'fri mincha_kabbalas_shabbos Summer only',
+      'fri mincha_kabbalas_shabbos Winter only',
     ])
   })
 
@@ -805,7 +825,7 @@ describe('what the watch read wrong on Nov 25', () => {
     )
     expect(r.times.map((t) => [t.tefillah, t.days])).toEqual([
       ['mincha_maariv', ['mon', 'tue', 'wed', 'thu']],
-      ['mincha', ['fri']],
+      ['mincha_kabbalas_shabbos', ['fri']],
     ])
   })
 

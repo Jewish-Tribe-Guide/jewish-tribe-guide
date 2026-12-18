@@ -236,7 +236,7 @@ export function readZmanTime(time: string): { anchor: ZmanAnchor; offsetMinutes:
   return null
 }
 
-const EVENING: Tefillah[] = ['kabbalas_shabbos', 'mincha', 'maariv', 'mincha_maariv']
+const EVENING: Tefillah[] = ['kabbalas_shabbos', 'mincha_kabbalas_shabbos', 'mincha', 'maariv', 'mincha_maariv']
 
 /** A time as the guide keeps it, for a shul's regular times: a clock time
  *  (a bare "5:59" for Mincha is the afternoon, a bare "9:00" for Shacharis
@@ -315,7 +315,7 @@ First, what the message is:
 - "namesDates": for "week", true when the message itself writes calendar dates for these times, in a heading or beside them ("Friday, October 30", "Weekday Services: November 1 to November 6"), false when it gives only weekdays.
 
 Then "times", one entry per prayer time:
-- "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv, and so is one line naming several evening prayers held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM"): one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
+- "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
 - Only the shul's own davening, held every week as given. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names is a time with "date", at the time the message gives for those services, and "quote" is that date's own words. A phone or online call run by someone else, a class, a program or an event: leave it out.
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu). A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
@@ -412,6 +412,30 @@ function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quot
   return /minch|ma'?ariv|arvit|arbit|evening|kabbal/i.test(quote) ? tefillah : 'shacharis'
 }
 
+/** An evening minyan takes its name from the words of its own line, when
+ *  the line names its prayers and gives one time: Great Neck's "Mincha and
+ *  Kabbalat Shabbat 4:10pm" came back three ways on three pages (Dec 18).
+ *  The user, Dec 18: name it the way the shul does, from the fixed names.
+ *  Maariv after Kabbalas Shabbos goes without saying. */
+export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefillah | undefined {
+  if (!tefillah || !EVENING.includes(tefillah)) return tefillah
+  if ((quote.match(/\b\d{1,2}:\d\d|\b\d{1,2}\s*[ap]\.?m\b/gi) ?? []).length > 1) return tefillah
+  const mincha = /minch/i.test(quote)
+  const kabbalas = /kab+[ao]l/i.test(quote)
+  const maariv = /\bma['’]?ariv|\barvit|\barbit/i.test(quote)
+  if (kabbalas) return mincha ? 'mincha_kabbalas_shabbos' : 'kabbalas_shabbos'
+  if (mincha) return maariv ? 'mincha_maariv' : 'mincha'
+  return maariv ? 'maariv' : tefillah
+}
+
+/** The sentence or clause of `line` the quote is in, or the quote when
+ *  it spans more than one: Sons of Israel's "Mincha & Maariv: … shkiah.
+ *  Friday Mincha: …" is two minyanim on one line. */
+function clauseOf(line: string | null, quote: string): string {
+  const q = ` ${plain(quote)} `
+  return line?.split(/[;|]|\.\s+(?=[A-Z])/).find((c) => ` ${plain(c)} `.includes(q)) ?? quote
+}
+
 /** How often the message writes `quote` word for word, counting a box
  *  the page shows twice once: a line that comes again whole, beside the
  *  same line before or after it, is the same box again (Great Neck's
@@ -505,7 +529,9 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const x = t as Record<string, unknown>
     const time = str(x.time, MAX_TIME)
     const quote = typeof x.quote === 'string' ? x.quote.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
-    const tefillah = morningMinyan(TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote)
+    // Its name from the page's whole line where there is one: a quote can
+    // be a piece of it (Mekor's "Ma’ariv 7:00 PM").
+    const tefillah = namedByLine(morningMinyan(TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote), clauseOf(lineOf(written, quote), quote))
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
     const date = typeof x.date === 'string' && DATE_RE.test(x.date) && x.date >= today && x.date <= yearOn ? x.date : undefined
@@ -643,11 +669,17 @@ function joinEvening(times: ReadRegularTime[]): void {
     // Two of one tefillah at one time are two minyanim, not one Mincha &
     // Maariv: Sons of Israel's Teen Minyan and its Mincha, both 4:00pm
     // (Nov 25).
-    if (new Set(group.map((t) => t.tefillah)).size < 2 || !group.some((t) => t.tefillah !== 'kabbalas_shabbos')) continue
+    if (new Set(group.map((t) => t.tefillah)).size < 2) continue
     const [keep, ...rest] = group
-    const notes = [keep.notes, group.some((t) => t.tefillah === 'kabbalas_shabbos') && !/kabbal/i.test(keep.notes ?? '') ? 'with Kabbalas Shabbos' : null].filter(Boolean).join('- ')
+    // With Kabbalas Shabbos it's named for it (namedByLine): with Mincha
+    // too, Mincha & Kabbalas Shabbos.
+    const named = (...of: Tefillah[]) => group.some((t) => of.includes(t.tefillah))
+    const tefillah: Tefillah = named('kabbalas_shabbos', 'mincha_kabbalas_shabbos')
+      ? named('mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos') ? 'mincha_kabbalas_shabbos' : 'kabbalas_shabbos'
+      : 'mincha_maariv'
+    const notes = keep.notes ?? ''
     Object.assign(keep, {
-      tefillah: 'mincha_maariv',
+      tefillah,
       ...(notes ? { notes } : {}),
       ...(rest.some((t) => t.unsure) && !keep.unsure ? { unsure: rest.find((t) => t.unsure)!.unsure } : {}),
       ...(group.some((t) => t.signUp) ? { signUp: true } : {}),

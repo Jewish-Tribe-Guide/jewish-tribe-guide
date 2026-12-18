@@ -139,8 +139,11 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   (Shacharis, Kabbalas Shabbos, Mincha, Mincha & Maariv…) and the AI
   picks one, so "Mincha and Kabbalat Shabbat 4:10pm" came out as Mincha
   on one page, Mincha & Maariv on another and Kabbalas Shabbos on a
-  third. How to build it is not decided: the shul's own words on the
-  row, or the fixed names chosen by the line's words, not the AI.
+  third. Built Dec 18 (the user chose the fixed names, picked by the
+  line's words): a new name, Mincha & Kabbalas Shabbos; a line naming
+  only Kabbalat Shabbat (Maariv or not) is Kabbalas Shabbos; a line with
+  one time decides, a line with two leaves the AI's name. Mincha and
+  Kabbalas Shabbos searches and chips both find the new one.
 - **Times the schedule can't hold yet** (Dec 17, judging the watch
   trial). Raised while marking pages, as possibilities: "please call" for
   a minyan (B'nai Abraham: "Unless we need to relax our structure"), a

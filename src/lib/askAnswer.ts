@@ -108,7 +108,7 @@ function tefillahWords(tefillos: Tefillah[] | null): string {
   if (!tefillos) return 'minyan'
   // Asked for Maariv: the combined Mincha & Maariv is included as an answer,
   // but the question was about Maariv.
-  const asked = tefillos.filter((t) => t !== 'mincha_maariv')
+  const asked = tefillos.filter((t) => t !== 'mincha_maariv' && t !== 'mincha_kabbalas_shabbos')
   return (asked.length ? asked : tefillos).map((t) => TEFILLAH_LABELS[t]).join(' or ')
 }
 

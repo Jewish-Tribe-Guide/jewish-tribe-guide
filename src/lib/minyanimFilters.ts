@@ -15,9 +15,9 @@ import { dayKeysFor, type MinyanSchedule } from './useMinyanSchedule'
 
 export const TEFILLAH_CHOICES: readonly { label: string; tefillos: readonly Tefillah[] }[] = [
   { label: 'Shacharis', tefillos: ['shacharis'] },
-  { label: 'Mincha', tefillos: ['mincha', 'mincha_maariv'] },
+  { label: 'Mincha', tefillos: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos'] },
   { label: 'Maariv', tefillos: ['maariv', 'mincha_maariv'] },
-  { label: 'Kabbalas Shabbos', tefillos: ['kabbalas_shabbos'] },
+  { label: 'Kabbalas Shabbos', tefillos: ['kabbalas_shabbos', 'mincha_kabbalas_shabbos'] },
   { label: 'Mussaf', tefillos: ['shabbos_mussaf'] },
 ]
 
