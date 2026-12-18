@@ -26,8 +26,16 @@ if (!name) {
 const root = path.resolve('trials', name)
 const itemsDir = path.join(root, 'items')
 const marksFile = path.join(root, 'marks.json')
-const FETCHERS = ['ours', 'jina', 'firecrawl'] as const
+const FETCHERS = ['ours', 'jina', 'firecrawl']
 const LABEL: Record<string, string> = { ours: 'Ours', jina: 'Jina', firecrawl: 'Firecrawl' }
+/** Every contestant with a read on any page: the three fetchers, then a
+ *  model read.mts was given ("ours-claude-haiku-5-5", our copy read by
+ *  Claude), so a line only Claude gave waits here to be judged. */
+const contestants = (): string[] => {
+  const found = new Set(readdirSync(itemsDir).flatMap((id) => readdirSync(path.join(itemsDir, id)).flatMap((f) => f.match(/^read-(.+)\.json$/)?.[1] ?? [])))
+  return [...FETCHERS.filter((f) => found.delete(f)), ...[...found].sort()]
+}
+const labelOf = (c: string) => LABEL[c] ?? c.replace(/^ours-/, 'Ours read by ')
 
 /** A page is judged once saved with every line marked; `unseen` is the
  *  judge's "Can't see the page", which leaves it for later. */
@@ -53,7 +61,7 @@ function load(): Item[] {
     const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'))
     const by = new Map<string, string[]>()
     const failed: Record<string, string> = {}
-    for (const f of FETCHERS) {
+    for (const f of contestants()) {
       const file = path.join(dir, `read-${f}.json`)
       if (!existsSync(file)) continue
       const r = JSON.parse(readFileSync(file, 'utf8'))
@@ -139,7 +147,7 @@ document.getElementById('unseen').onclick=async()=>{await post({unseen:true});go
 }
 
 function scorePage(items: Item[]) {
-  const rows = FETCHERS.map((f) => {
+  const rows = contestants().map((f) => {
     let right = 0, wrong = 0, missedPages = 0, failed = 0, unjudged = 0
     for (const it of items) {
       const m = marks[it.id]
@@ -154,7 +162,7 @@ function scorePage(items: Item[]) {
       const others = it.lines.filter((l) => !l.by.includes(f) && m?.lines[l.line] === 'right').length
       if (!it.failed[f] && (others || m?.missed?.trim())) missedPages++
     }
-    return `<tr><td>${LABEL[f]}</td><td>${right}</td><td>${wrong}</td><td>${missedPages}</td><td>${failed}</td><td>${unjudged}</td></tr>`
+    return `<tr><td>${labelOf(f)}</td><td>${right}</td><td>${wrong}</td><td>${missedPages}</td><td>${failed}</td><td>${unjudged}</td></tr>`
   })
   const notSeen = items.filter(unseen).length
   return page('Score', `<div class="top"><a href="/">All pages</a><h1>Score${notSeen ? ` · ${notSeen} page${notSeen === 1 ? '' : 's'} you couldn’t see` : ''}</h1></div>
