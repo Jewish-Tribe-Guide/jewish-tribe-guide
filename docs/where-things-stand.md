@@ -349,7 +349,7 @@ yet. Woodmere's "5:45, 6:00, 6:30…" gave 5:45 alone about one read in
 three: the AI quoted each time with its label ("Weekday Shacharis:
 6:00"), which sits on the line above the times, so the quote check
 dropped all but the first. A label line with no time in it now counts
-as part of the line under it; 10 → 27 lines, in 9 reads of 10.
+as part of the line under it: 6 reads since, every one whole.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
