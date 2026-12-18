@@ -332,7 +332,11 @@ the first screen only, often under a cookie bar, and PDFs had none.
 `scripts/trial/shoot.ts` now takes the whole page, opens boxes that
 scroll inside, hides consent bars (in shadow roots too) without
 accepting them, and keeps PDFs; `reshoot.mts <trial>` retakes a trial's
-pictures. Second round waiting on the user. Hollywood Beach (judged in
+pictures. Judged Dec 18 (20 of 23 pages; San Diego's three left):
+111 right, 2 wrong, but times missed on about 12 pages. The misses are
+reading, not usual-vs-dated: our reader takes the first time of a list
+(Woodmere's "5:45, 6:00, 6:30…" became 5:45 alone) and skips whole
+sections (Bais Medrash's Mon–Thu, Hillcrest, Teaneck's newsletter). Hollywood Beach (judged in
 round one, 4 right): its weekday and Friday Mincha are "close to
 sunset, confirm by phone", which a schedule can't hold yet.
 
