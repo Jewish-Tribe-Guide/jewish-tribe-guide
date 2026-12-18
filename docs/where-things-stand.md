@@ -163,6 +163,11 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **The watch finds the right page on its own** (Dec 17): "does this have
   to be manual approval or can our watch get to a point where it figures
   this all out on its own?"
+- **The tracker finds shuls on its own** (Dec 18): "it would be cool if
+  our tracker is able to find shuls on its own but not sure if we're
+  there yet". New places in a community, not only new pages of places we
+  have. Not yet: first the watch has to read a shul it has never seen
+  (the fresh-shuls trial, Dec 18).
 - **Be more flexible with AI, less rigid structure** (Dec 17): "Part of me
   wonders if all of that was overkill and we should be more flexible with
   AI." Raised over the times the reader has nowhere to put (Rosh Chodesh,
@@ -300,6 +305,24 @@ Israel's home page, Sons of Israel's calendar), which is step 2's
 problem. Not solved: a page that only shows a site-wide calendar box
 (Beth Zion), and one page at two addresses (Chabad's Schedule.htm and
 article.asp?aid=1628794).
+
+Step 2 so far (Dec 18): Kesher Israel's home page isn't a blocker. Our
+copy has the same times as Jina's; the reader read them differently.
+Sons of Israel's `cal.php` is a real refusal. ShulCloud sites refuse
+curl outright, and our browser gets their home pages but not `cal.php`.
+We don't hide that it's the guide asking. Not decided: a normal visit
+(home page, then the calendar), Firecrawl for refused pages, or telling
+the admin the shul blocks automated reads.
+
+Fresh shuls (Dec 18): `scripts/trial/fresh.mts <trial>` runs the finder
+(`scripts/trial/finder.ts`, moved out of `find.mts`), the reader and
+`chooseTimes` on a list of websites it was never tuned on, and lays out
+each page that gave a time for the judging page. 16 shuls
+(`trials/2026-12-18-fresh-shuls`, the user's Bais Medrash and Woodmere
+plus 14 Young Israels from New York to San Diego): 14 gave times, 23
+pages to judge, not judged yet. Scarsdale gave none (its times are on
+`cal.php`), nor St. Louis (refused). `cal.php` was refused at five
+ShulCloud shuls.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
