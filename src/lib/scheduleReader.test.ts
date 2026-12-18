@@ -678,6 +678,30 @@ describe('what the watch read wrong on Nov 25', () => {
     expect(r.times.map((t) => `${t.date} ${t.time}`)).toEqual(['2026-10-08 7:00 AM', '2026-10-08 8:00 AM', '2026-10-09 7:00 AM', '2026-10-09 8:00 AM', '2026-10-09 9:00 AM'])
   })
 
+  // Dec 18, Young Israel of Woodmere's homepage: the label on its own line,
+  // the times on the next. One read in three the AI quoted each time with
+  // its label, and every time after the first was dropped.
+  it('Woodmere: a label on its own line and the times under it are one line', () => {
+    const text = 'Daily Davening Times\nWeekday Shacharis:\n5:45, 6:00, 6:30 and 7:00am\nSunday Mincha:\n1:00pm, 2:00pm'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['mon'], time: '5:45 AM', quote: 'Weekday Shacharis: 5:45' },
+          { tefillah: 'shacharis', days: ['mon'], time: '6:00 AM', quote: 'Weekday Shacharis: 6:00' },
+          { tefillah: 'shacharis', days: ['mon'], time: '7:00 AM', quote: 'Weekday Shacharis: 7:00am' },
+          { tefillah: 'mincha', days: ['sun'], time: '2:00 PM', quote: 'Sunday Mincha: 2:00pm' },
+          // Not under its label: still dropped.
+          { tefillah: 'mincha', days: ['sun'], time: '6:30 AM', quote: 'Sunday Mincha: 6:30' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => `${t.tefillah} ${t.time}`)).toEqual(['shacharis 5:45 AM', 'shacharis 6:00 AM', 'shacharis 7:00 AM', 'mincha 2:00 PM'])
+  })
+
   it('…but a quote still has to be one line’s words, in order', () => {
     const text = 'Shacharit: 7:00 AM/8:00 AM\nMincha: 9:00 PM'
     const r = tidyRegularReading(

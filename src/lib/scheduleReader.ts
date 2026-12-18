@@ -403,6 +403,12 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
   return add.length ? [...add, notes].filter(Boolean).join('; ') : notes
 }
 
+/** How often the message writes `quote` word for word. */
+export function timesWritten(written: string, quote: string): number {
+  const q = plain(quote)
+  return q ? ` ${plain(written)} `.split(` ${q} `).length - 1 : 0
+}
+
 /** Whether a quote is the message's own words: as written, or, where a
  *  line gives several times ("Shacharit: 7:00 AM/8:00 AM"), that line's
  *  words in order with the other times left out. Lower Merion's homepage,
@@ -410,23 +416,27 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
  *  words not in the text as written, and each line's second and third
  *  times were dropped. Only within one line, so a time still has to be
  *  beside its own words. */
-/** How often the message writes `quote` word for word. */
-export function timesWritten(written: string, quote: string): number {
-  const q = plain(quote)
-  return q ? ` ${plain(written)} `.split(` ${q} `).length - 1 : 0
-}
 
 export function quotedIn(written: string, quote: string): boolean {
   const q = plain(quote)
   if (!q) return false
   if (` ${plain(written)} `.includes(` ${q} `)) return true
   const want = q.split(' ')
-  return written.split('\n').some((line) => {
-    if (line.length > 200) return false
+  const lines = written.split('\n')
+  const inOrder = (line: string) => {
     const have = plain(line).split(' ')
     let i = 0
     for (const w of have) if (w === want[i]) i++
     return i === want.length
+  }
+  return lines.some((line, n) => {
+    if (line.length > 200) return false
+    if (inOrder(line)) return true
+    // A label on a line of its own ("Weekday Shacharis:") is the line of
+    // times under it's (Woodmere, Dec 18). Only a label with no time in
+    // it, so another line's time never passes.
+    const label = lines[n - 1]?.trim() ?? ''
+    return !!label && label.length <= 60 && !/\d/.test(label) && inOrder(`${label} ${line}`)
   })
 }
 
