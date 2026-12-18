@@ -125,6 +125,11 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Follow the schedule if there is one; usual times only if not**
+  (Dec 18, asked while judging fresh shuls: "how much of this is
+  gravy"). A simpler rule than keeping usual and dated apart: show what
+  the shul's page says now, read weekly; fall back to usual times only
+  for a shul that posts no schedule. Not decided.
 - **Times the schedule can't hold yet** (Dec 17, judging the watch
   trial). Raised while marking pages, as possibilities: "please call" for
   a minyan (B'nai Abraham: "Unless we need to relax our structure"), a
