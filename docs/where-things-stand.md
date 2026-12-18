@@ -320,9 +320,16 @@ Fresh shuls (Dec 18): `scripts/trial/fresh.mts <trial>` runs the finder
 each page that gave a time for the judging page. 16 shuls
 (`trials/2026-12-18-fresh-shuls`, the user's Bais Medrash and Woodmere
 plus 14 Young Israels from New York to San Diego): 14 gave times, 23
-pages to judge, not judged yet. Scarsdale gave none (its times are on
-`cal.php`), nor St. Louis (refused). `cal.php` was refused at five
-ShulCloud shuls.
+pages to judge. Scarsdale gave none (its times are on `cal.php`), nor
+St. Louis (refused). `cal.php` was refused at five ShulCloud shuls.
+The first judging round failed on the pictures, not the reads: each was
+the first screen only, often under a cookie bar, and PDFs had none.
+`scripts/trial/shoot.ts` now takes the whole page, opens boxes that
+scroll inside, hides consent bars (in shadow roots too) without
+accepting them, and keeps PDFs; `reshoot.mts <trial>` retakes a trial's
+pictures. Second round waiting on the user. Hollywood Beach (judged in
+round one, 4 right): its weekday and Friday Mincha are "close to
+sunset, confirm by phone", which a schedule can't hold yet.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 

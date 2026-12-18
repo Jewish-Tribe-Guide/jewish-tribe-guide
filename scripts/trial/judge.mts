@@ -53,7 +53,8 @@ type Item = { id: string; shul: string; url: string; lines: { line: string; by: 
  *  screenful), else ours. */
 function shotOf(dir: string): string | null {
   if (existsSync(path.join(dir, 'shot-firecrawl.png'))) return 'shot-firecrawl.png'
-  return existsSync(path.join(dir, 'shot.jpg')) ? 'shot.jpg' : null
+  if (existsSync(path.join(dir, 'shot.jpg'))) return 'shot.jpg'
+  return existsSync(path.join(dir, 'page.pdf')) ? 'page.pdf' : null
 }
 function load(): Item[] {
   return readdirSync(itemsDir).sort().map((id) => {
@@ -124,7 +125,7 @@ function itemPage(items: Item[], id: string) {
       }).join('')
     : '<p class="muted">No one read any times off this page.</p>'
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
-<div class="wrap"><div class="shot">${it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
+<div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
 <div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved.</p>${lines}
 <h3>What did they all miss?</h3><textarea id="missed" placeholder="A minyan on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. Leave empty if nothing.">${esc(m.missed ?? '')}</textarea>
 <p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no minyan times</label></p>
@@ -192,7 +193,7 @@ createServer(async (req, res) => {
     const dir = path.join(itemsDir, path.basename(url.pathname.slice(6)))
     const file = shotOf(dir)
     if (!file) return void res.writeHead(404).end()
-    res.setHeader('content-type', file.endsWith('.png') ? 'image/png' : 'image/jpeg')
+    res.setHeader('content-type', file.endsWith('.pdf') ? 'application/pdf' : file.endsWith('.png') ? 'image/png' : 'image/jpeg')
     res.end(readFileSync(path.join(dir, file)))
     return
   }
