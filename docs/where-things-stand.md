@@ -130,6 +130,11 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   gravy"). A simpler rule than keeping usual and dated apart: show what
   the shul's page says now, read weekly; fall back to usual times only
   for a shul that posts no schedule. Not decided.
+- **Mincha or Kabbalas Shabbos on Friday: one name, by rule** (Dec 18,
+  judging New Rochelle). Shuls write Friday's afternoon minyan
+  differently, people call it differently, and some non-Orthodox shuls
+  have no Mincha, so what we call it hasn't been consistent. "Something
+  for us to decide on as a rule maybe." Not decided.
 - **Times the schedule can't hold yet** (Dec 17, judging the watch
   trial). Raised while marking pages, as possibilities: "please call" for
   a minyan (B'nai Abraham: "Unless we need to relax our structure"), a
@@ -322,8 +327,20 @@ is an empty shell until its script runs (St. Louis's) is drawn in the
 browser now, as menu pages already were. Rerun (`trials/2026-12-18-
 blocked`, `trials/2026-12-18-stl`): Great Neck 48 lines, Plainview 23,
 New Rochelle 40, Scarsdale 7, St. Louis 9, all from pages that gave
-nothing before; not judged yet. Riverdale's `elements.html` is a real
-404, a dead link on their site.
+nothing before. Riverdale's `elements.html` is a real 404, a dead link
+on their site. Judged Dec 18: 108 lines right, 3 wrong; Scarsdale not
+judged (its picture is cut off on the right). Fixed from it: a box a
+page shows twice (Great Neck's home page has Shabbos in two) was read
+as two minyanim at every time, since the morning's "written twice" fix;
+now a line that comes again beside the same neighbour is the same box.
+And "Early Minyan : 7:30am" came back as Mincha; a morning minyan whose
+line names no afternoon prayer is Shacharis now. Left: Great Neck's
+month grid writes "29 Kislev 19" (the 29th, 19 Kislev), and the reader
+put two of Dec 5–6's times on Dec 19–20 (the model, not the page);
+missed lines (New Rochelle's Sunday 10pm Maariv, Plainview's 5:07
+Maariv, which is in a picture, not the page's words); St. Louis's
+winter Kabbalas Shabbos "at candle lighting" (times tied to candle
+lighting, below).
 
 Fresh shuls (Dec 18): `scripts/trial/fresh.mts <trial>` runs the finder
 (`scripts/trial/finder.ts`, moved out of `find.mts`), the reader and

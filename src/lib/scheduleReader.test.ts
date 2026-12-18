@@ -250,6 +250,33 @@ describe('reading a shul’s regular times', () => {
       tidyRegularReading({ kind: 'week', from: '2026-12-18', to: '2026-12-18', times: [time, time, time] }, { text }, days, id).times.length
     expect(read('Main Shul\nMincha/Maariv 4:30pm\nBeis Midrash\nMincha/Maariv 4:30pm')).toBe(2)
     expect(read('Mincha/Maariv 4:30pm')).toBe(1)
+    // Shomrai's own page: the line goes on to say where.
+    expect(read('Shacharis 7:30am\nMincha/Maariv 4:30pm Belonofsky Sanctuary\nMincha/Maariv 4:30pm Small Beis Medrash\nMaariv 7:30pm')).toBe(2)
+  })
+
+  // Great Neck's home page, Dec 18: "Early Minyan (Beit Midrash) : 7:30am"
+  // came back as Mincha. A minyan in the morning whose line names no
+  // afternoon or evening prayer is Shacharis.
+  it('reads an unnamed morning minyan as Shacharis', () => {
+    const days = { today: '2026-12-18', days: [{ date: '2026-12-19', names: [] }] }
+    const read = (tefillah: string, time: string, quote: string) =>
+      tidyRegularReading({ kind: 'week', from: '2026-12-19', to: '2026-12-19', times: [{ tefillah, date: '2026-12-19', time, quote }] }, { text: quote }, days, id).times[0]?.tefillah
+    expect(read('mincha', '7:30am', 'Early Minyan (Beit Midrash) : 7:30am')).toBe('shacharis')
+    expect(read('mincha', '11:45am', 'Early Mincha : 11:45am')).toBe('mincha')
+    expect(read('mincha', '1:30pm', 'Minyan : 1:30pm')).toBe('mincha')
+  })
+
+  // Great Neck's home page, Dec 18: Shabbos in "Tomorrow's Calendar" and
+  // again in a "Friday Night / Shabbat Day" box. A box shown twice is one
+  // schedule, not two minyanim at every time.
+  it('reads a box the page shows twice once', () => {
+    const days = { today: '2026-12-18', days: [{ date: '2026-12-19', names: [] }] }
+    const time = { tefillah: 'shacharis', date: '2026-12-19', time: '9:00am', quote: 'Shacharit : 9:00am' }
+    const box = 'Early Minyan : 7:30am\nContemporary Topics in Halacha : 8:25am\nShacharit : 9:00am\nMincha : 4:00pm'
+    const read = (text: string) =>
+      tidyRegularReading({ kind: 'week', from: '2026-12-19', to: '2026-12-19', times: [time, time] }, { text }, days, id).times.length
+    expect(read(`Tomorrow's Calendar\n${box}\nShabbat Day\n${box}`)).toBe(1)
+    expect(read(`Shabbat Day\nShacharit : 9:00am\nMincha : 4:00pm\nTeen Minyan\nShacharit : 9:00am\nMaariv : 5:05pm`)).toBe(2)
   })
 
   // Bais Medrash of Cedarhurst, Dec 18: "Week of December 20" came back to

@@ -403,10 +403,36 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
   return add.length ? [...add, notes].filter(Boolean).join('; ') : notes
 }
 
-/** How often the message writes `quote` word for word. */
+/** A minyan in the morning whose line names no afternoon or evening
+ *  prayer is Shacharis: Great Neck's "Early Minyan (Beit Midrash) :
+ *  7:30am" came back as Mincha (Dec 18). */
+function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quote: string): Tefillah | undefined {
+  const evening = tefillah === 'mincha' || tefillah === 'maariv' || tefillah === 'mincha_maariv'
+  if (!evening || !time || !/^\s*\d{1,2}(:\d\d)?\s*a\.?m\b/i.test(time)) return tefillah
+  return /minch|ma'?ariv|arvit|arbit|evening|kabbal/i.test(quote) ? tefillah : 'shacharis'
+}
+
+/** How often the message writes `quote` word for word, counting a box
+ *  the page shows twice once: a line that comes again whole, beside the
+ *  same line before or after it, is the same box again (Great Neck's
+ *  home page shows Shabbos in two boxes, Dec 18). A quote that runs over
+ *  several lines is counted in the whole text. */
 export function timesWritten(written: string, quote: string): number {
   const q = plain(quote)
-  return q ? ` ${plain(written)} `.split(` ${q} `).length - 1 : 0
+  if (!q) return 0
+  const count = (s: string) => ` ${s} `.split(` ${q} `).length - 1
+  const lines = written.split('\n').map(plain)
+  const kept: number[] = []
+  let n = 0
+  lines.forEach((line, i) => {
+    const here = count(line)
+    if (!here) return
+    const again = kept.some((j) => lines[j] === line && ((i > 0 && lines[j - 1] === lines[i - 1]) || (lines[j + 1] ?? null) === (lines[i + 1] ?? null)))
+    if (again) return
+    kept.push(i)
+    n += here
+  })
+  return n || count(plain(written))
 }
 
 /** Whether a quote is the message's own words: as written, or, where a
@@ -477,9 +503,9 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   for (const t of Array.isArray(body.times) ? body.times.slice(0, 80) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
-    const tefillah = TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined
     const time = str(x.time, MAX_TIME)
     const quote = typeof x.quote === 'string' ? x.quote.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
+    const tefillah = morningMinyan(TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote)
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
     const date = typeof x.date === 'string' && DATE_RE.test(x.date) && x.date >= today && x.date <= yearOn ? x.date : undefined
