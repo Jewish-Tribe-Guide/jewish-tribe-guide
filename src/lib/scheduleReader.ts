@@ -410,6 +410,12 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
  *  words not in the text as written, and each line's second and third
  *  times were dropped. Only within one line, so a time still has to be
  *  beside its own words. */
+/** How often the message writes `quote` word for word. */
+export function timesWritten(written: string, quote: string): number {
+  const q = plain(quote)
+  return q ? ` ${plain(written)} `.split(` ${q} `).length - 1 : 0
+}
+
 export function quotedIn(written: string, quote: string): boolean {
   const q = plain(quote)
   if (!q) return false
@@ -499,7 +505,13 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // Nor two lines of one date: a calendar lists each minyan once, so
     // Sons of Israel's "9:00am Sephardic Minyan" and "9:00am Main
     // Sanctuary Minyan" are two (Nov 25: they were one, with no name).
-    const twin = times.find(
+    // A dated line the page writes more than once, under two headings
+    // and with nothing else to tell them apart, is that many minyanim:
+    // Shomrai Emunah's davening page has "Mincha/Maariv 4:30pm" twice on
+    // Friday, in two places (Dec 18).
+    const sameLine = date ? times.filter((o) => o.date === date && o.tefillah === tefillah && o.quote === quote).length : 0
+    const twice = sameLine > 0 && written != null && sameLine < timesWritten(written, quote)
+    const twin = !twice && times.find(
       (o) =>
         o.tefillah === tefillah &&
         o.date === date &&

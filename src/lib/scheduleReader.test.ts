@@ -241,6 +241,17 @@ describe('reading a shul’s regular times', () => {
     expect(r.times.map((t) => t.notes ?? null)).toEqual(['Main Shul', 'Youth Minyan'])
   })
 
+  // Shomrai Emunah, Dec 18: "Mincha/Maariv 4:30pm" twice on Friday, under
+  // two places, came back twice with nothing else apart, and was one.
+  it('keeps a dated line as often as the page writes it, and no more', () => {
+    const days = { today: '2026-12-18', days: [{ date: '2026-12-18', names: [] }] }
+    const time = { tefillah: 'mincha_maariv', date: '2026-12-18', time: '4:30pm', quote: 'Mincha/Maariv 4:30pm' }
+    const read = (text: string) =>
+      tidyRegularReading({ kind: 'week', from: '2026-12-18', to: '2026-12-18', times: [time, time, time] }, { text }, days, id).times.length
+    expect(read('Main Shul\nMincha/Maariv 4:30pm\nBeis Midrash\nMincha/Maariv 4:30pm')).toBe(2)
+    expect(read('Mincha/Maariv 4:30pm')).toBe(1)
+  })
+
   // Bais Medrash of Cedarhurst, Dec 18: "Week of December 20" came back to
   // Shabbos the 26th, nine days with nothing on the last, and was dropped.
   it('keeps a week said to run past its last dated time', () => {

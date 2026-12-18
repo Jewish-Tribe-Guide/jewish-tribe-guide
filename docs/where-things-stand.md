@@ -339,6 +339,13 @@ reading, not usual-vs-dated: our reader takes the first time of a list
 sections (Bais Medrash's Mon–Thu, Hillcrest, Teaneck's newsletter). Hollywood Beach (judged in
 round one, 4 right): its weekday and Friday Mincha are "close to
 sunset, confirm by phone", which a schedule can't hold yet.
+Fixed the same day: on a Friday the reader was given the days only to
+Sunday (`datesBetween` stops at eight), so next week went unread, and
+two minyanim at one time were merged in three places. Rerun
+(`trials/2026-12-18-fresh-rerun`, 27 pages): Bais Medrash 17 → 60
+lines, Shomrai Emunah's davening page 20 → 52 with both 4:30s and both
+5:33s, Hillcrest 2 → 6, Riverdale's PDF 5 → 12, Orange 3 → 16. Not judged
+yet. Woodmere's "5:45, 6:00, 6:30…" still gives 5:45 alone.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
