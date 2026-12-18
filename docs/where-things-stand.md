@@ -267,6 +267,23 @@ getting past a site's "prove you're a person" screen is OK ("we're
 using it for good"); today's reader gives up there (`renderPage.ts`), and
 the three Philly shul sites that block us are part of the test.
 
+Step 3, Claude as the reader (Dec 17, 8bf4d53c): `scripts/trial/read.mts
+<trial> claude-…` reads the trial's pages with a Claude model in place of
+today's reader, and the judge page scores it beside the others. Built,
+not run: it needs the user to sign in to a Claude Console account.
+
+Step 4, finding the schedule page (Dec 18): `scheduleLinks`
+(`src/lib/schedulePages.ts`) ranks a shul website's links by what they
+say, as the menu watch finds a menu; `scripts/trial/find.mts <trial>`
+starts from each listing's website, follows the best three links one
+step, and scores the pages found against the ones admins picked. On the
+Dec 17 trial, every page that gave right times was in its shul's first
+six (15 of 15, all 10 shuls), with the home page first. Tuned on that
+same trial, so it needs fresh shuls before it counts. Trial only: no
+watch finds its own page yet. Not decided: which of the six a watch
+reads, and how it tells a shul's regular list from a newsletter (Beth
+Zion's).
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
