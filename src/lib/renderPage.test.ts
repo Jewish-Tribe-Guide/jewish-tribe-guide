@@ -45,8 +45,11 @@ describe('drawing a page as a browser does', () => {
   // Oct 21: why a page couldn't be drawn, for the admin's note.
   describe('says why a page couldn’t be drawn', () => {
     /** A browser whose one page answers as told. */
+    const told: { method: string; params: Record<string, unknown> }[] = []
     const browser = (answer: { status?: number; goto?: () => Promise<never>; url?: string; title?: string; html?: string }) => {
-      const page = {
+      told.length = 0
+      const page: Record<string, unknown> = {
+        context: () => ({ newCDPSession: async () => ({ send: async (method: string, params: Record<string, unknown>) => void told.push({ method, params }) }) }),
         goto: answer.goto ?? (async () => ({ status: () => answer.status ?? 200 })),
         waitForLoadState: async () => {},
         url: () => answer.url ?? 'https://cookies.example/',
@@ -92,6 +95,22 @@ describe('drawing a page as a browser does', () => {
       expect(o.locale).toBe('en-US')
       expect(o.extraHTTPHeaders['sec-ch-ua']).not.toMatch(/Headless/)
       expect(o.extraHTTPHeaders['sec-ch-ua']).toContain(`"Chromium";v="${o.userAgent.match(/Chrome\/(\d+)/)![1]}"`)
+    })
+
+    // Dec 18: a context's headers cover the first request only; on a
+    // redirect (ShulCloud's cal.php to /calendar) Chromium said
+    // "HeadlessChrome" again and was turned away. The real-browser proof is
+    // e2e/page-introduction.spec.ts.
+    it('says the same at the browser, so a redirect says it too', async () => {
+      browser({})
+      await draw()
+      expect(told).toHaveLength(1)
+      const { method, params } = told[0] as { method: string; params: { userAgent: string; userAgentMetadata: { brands: { brand: string; version: string }[] } } }
+      expect(method).toBe('Network.setUserAgentOverride')
+      expect(params.userAgent).toMatch(/PhillyJewishGuide/)
+      const brands = params.userAgentMetadata.brands.map((b) => b.brand)
+      expect(brands).toContain('Chromium')
+      expect(brands.join()).not.toMatch(/Headless/)
     })
 
     it('a page drawn is no trouble', async () => {

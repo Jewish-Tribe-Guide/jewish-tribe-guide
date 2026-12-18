@@ -89,6 +89,32 @@ export function browserIntroduction(now = Date.now()) {
   }
 }
 
+/** Says the same at the browser itself, for every request the page
+ *  makes. A context's headers cover only the first request: on a redirect
+ *  Chromium sends its own brand header again, "HeadlessChrome", and
+ *  ShulCloud's `cal.php`, which moves to `/calendar`, was turned away 406
+ *  at five shuls (the fresh-shuls trial, Dec 18). */
+export async function introducePage(page: import('playwright-core').Page, now = Date.now()): Promise<void> {
+  const major = String(chromeMajor(now))
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Network.setUserAgentOverride', {
+    userAgent: browserIntroduction(now).userAgent,
+    acceptLanguage: 'en-US',
+    userAgentMetadata: {
+      brands: [
+        { brand: 'Chromium', version: major },
+        { brand: 'Not_A Brand', version: '8' },
+      ],
+      fullVersion: `${major}.0.0.0`,
+      platform: 'macOS',
+      platformVersion: '',
+      architecture: '',
+      model: '',
+      mobile: false,
+    },
+  })
+}
+
 /** Why a page couldn't be drawn, from what the browser threw: a timeout,
  *  or its first line, short (the admin reads it in a note). */
 export function drawTrouble(err: unknown): Trouble {
@@ -139,6 +165,7 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       })
       await context.routeWebSocket(/.*/, (ws) => ws.close())
       const page = await context.newPage()
+      await introducePage(page)
       step('goto', url)
       const deadline = Date.now() + RENDER_TIMEOUT_MS
       const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: RENDER_TIMEOUT_MS })

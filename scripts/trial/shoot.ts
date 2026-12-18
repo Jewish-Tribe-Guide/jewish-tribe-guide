@@ -15,7 +15,7 @@
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Browser } from 'playwright'
-import { browserIntroduction } from '../../src/lib/renderPage'
+import { browserIntroduction, introducePage } from '../../src/lib/renderPage'
 
 const MAX_HEIGHT = 12_000
 
@@ -74,6 +74,7 @@ export async function shoot(browser: Browser, url: string, dir: string): Promise
       return 'pdf'
     }
     const p = await ctx.newPage()
+    await introducePage(p as never)
     await p.goto(url, { waitUntil: 'load', timeout: 45_000 })
     await p.waitForTimeout(3_000)
     await p.evaluate(openUp)

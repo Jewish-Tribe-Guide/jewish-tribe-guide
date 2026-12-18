@@ -102,14 +102,24 @@ export function calendarEmptyNote({ from, to, next }: CalendarEmpty): string {
  *  site's runs to thousands of words, crowding out the times in what the
  *  AI is given, and a new menu item isn't a change to the page.
  *  `pictures`: a shul's page, whose calendar may be posted as pictures. */
+/** Fewer characters of words than this, a page may be drawn by a script.
+ *  The menu reader's bar (menuReader's MIN_TEXT). */
+const SCRIPT_DRAWN_BELOW = 200
+
 export async function readListingPage(url: string, opts: { timezone: string; fetchImpl?: typeof fetch; now?: number; pictures?: boolean; trouble?: (t: Trouble) => void; render?: Render | null }): Promise<PageSource | null> {
   let refused = false
   const fetched = await fetchPublic(url, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS, trouble: (t) => ((refused ||= t.why === 'refused'), opts.trouble?.(t)) })
   // Turned the reader away (401, 403, 406, 429): drawn in a browser when the
   // caller can, as readMenuPage does (Nov 29). Chabad of the Main Line's
   // schedule answered the reader 403 and a browser in full.
-  const drawn = !fetched && refused && opts.render ? await opts.render(url, opts.trouble) : null
-  const page = fetched ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
+  // A page with almost no words may be drawn by a script, as the menu
+  // reader finds (findMenus): drawn too, and read as drawn if that has more.
+  // Young Israel of St. Louis's site is an empty <div id="react-entrypoint">
+  // until its script runs (Dec 18).
+  const words = (body: string) => htmlToText(body).length
+  const scriptDrawn = fetched?.type === 'html' && !isIcs(fetched.body) && words(fetched.body) < SCRIPT_DRAWN_BELOW
+  const drawn = opts.render && ((!fetched && refused) || scriptDrawn) ? await opts.render(url, opts.trouble) : null
+  const page = (fetched && !(scriptDrawn && drawn && words(drawn.body) > words(fetched.body)) ? fetched : null) ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
   if (!page) return null
   if (page.type === 'pdf') return { url: page.url, text: null, pdf: page.body }
   const today = dayInTimezone(opts.timezone, opts.now ?? Date.now())

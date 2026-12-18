@@ -313,11 +313,17 @@ article.asp?aid=1628794).
 
 Step 2 so far (Dec 18): Kesher Israel's home page isn't a blocker. Our
 copy has the same times as Jina's; the reader read them differently.
-Sons of Israel's `cal.php` is a real refusal. ShulCloud sites refuse
-curl outright, and our browser gets their home pages but not `cal.php`.
-We don't hide that it's the guide asking. Not decided: a normal visit
-(home page, then the calendar), Firecrawl for refused pages, or telling
-the admin the shul blocks automated reads.
+`cal.php` was not a refusal of us: it was our bug. It redirects to
+`/calendar`, and on a redirect Chromium sent its own brand header again,
+"HeadlessChrome", which ShulCloud answers 406. Our browser now says who
+it is at the browser itself (`introducePage`, `e2e/page-introduction.
+spec.ts`), redirects included, still naming the guide. And a page that
+is an empty shell until its script runs (St. Louis's) is drawn in the
+browser now, as menu pages already were. Rerun (`trials/2026-12-18-
+blocked`, `trials/2026-12-18-stl`): Great Neck 48 lines, Plainview 23,
+New Rochelle 40, Scarsdale 7, St. Louis 9, all from pages that gave
+nothing before; not judged yet. Riverdale's `elements.html` is a real
+404, a dead link on their site.
 
 Fresh shuls (Dec 18): `scripts/trial/fresh.mts <trial>` runs the finder
 (`scripts/trial/finder.ts`, moved out of `find.mts`), the reader and
@@ -326,7 +332,7 @@ each page that gave a time for the judging page. 16 shuls
 (`trials/2026-12-18-fresh-shuls`, the user's Bais Medrash and Woodmere
 plus 14 Young Israels from New York to San Diego): 14 gave times, 23
 pages to judge. Scarsdale gave none (its times are on `cal.php`), nor
-St. Louis (refused). `cal.php` was refused at five ShulCloud shuls.
+St. Louis. Both were ours to fix (step 2 above).
 The first judging round failed on the pictures, not the reads: each was
 the first screen only, often under a cookie bar, and PDFs had none.
 `scripts/trial/shoot.ts` now takes the whole page, opens boxes that

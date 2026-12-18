@@ -1078,6 +1078,38 @@ describe('runListingPageWatch: a mikvah’s sections, each filed on its own', ()
 
 // The user, Oct 20: a shul with its services on a calendar, not a page of
 // times (Leyv Ha-Ir, Rodeph Shalom). calendarFeed.test.ts reads the formats.
+// Dec 18: Young Israel of St. Louis's site is drawn by a script; a plain
+// fetch gets an empty <div id="react-entrypoint">, and the times only come
+// once it's drawn. It answered 200, so it was never drawn.
+describe('readListingPage: a page drawn by a script', () => {
+  const shell = '<html><head><title>Young Israel of St. Louis</title></head><body><div id="react-entrypoint"></div></body></html>'
+  const drawnPage = `<h1>Davening Schedule</h1><p>Weekdays Shacharit Mondays &amp; Thursdays: 6:30 AM</p><p>Tuesdays, Wednesdays, and Fridays: 6:40 AM</p><p>Mincha/Maariv 20 minutes before sunset</p>${'<p>Shabbat Day Shacharit Hashkama: 7:30 AM, Main Minyan: 9:00 AM</p>'.repeat(3)}`
+
+  it('is drawn in a browser and read as drawn', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: shell }))
+    const render = vi.fn(async (url: string) => ({ url, body: drawnPage }))
+    const got = await readListingPage(URL_, { timezone: 'America/Chicago', render })
+    expect(render).toHaveBeenCalledWith(URL_, undefined)
+    expect(got?.text).toContain('Mondays & Thursdays: 6:30 AM')
+  })
+
+  it('a page with its words already isn’t drawn', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: drawnPage }))
+    const render = vi.fn(async (url: string) => ({ url, body: drawnPage }))
+    await readListingPage(URL_, { timezone: 'America/Chicago', render })
+    expect(render).not.toHaveBeenCalled()
+  })
+
+  it('drawn and still empty, the page as fetched', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: shell }))
+    const got = await readListingPage(URL_, { timezone: 'America/Chicago', render: async (url: string) => ({ url, body: shell }) })
+    expect(got?.text ?? '').not.toContain('6:30')
+  })
+})
+
 describe('readListingPage: a page with a calendar', () => {
   const OCT_20 = Date.parse('2026-10-20T15:00:00Z')
   const feed = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=America/New_York:20261023T180000\r\nSUMMARY:Shabbat Evening Service\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'
