@@ -212,6 +212,51 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos/)
   })
 
+  // Young Israel of Hillcrest, Dec 19: its December calendar, a box for
+  // each date, came back as dated days some reads and as usual times
+  // guessed from the month others (17 to 26 lines).
+  it('tells the reader a calendar by date is a week, never the usual times', () => {
+    const [system] = regularMessages({ text: 'December 2026\n19 Shacharit 7:15, 8:00' }, DAYS, 'Young Israel of Hillcrest') as { content: string }[]
+    expect(system.content).toMatch(/A calendar laid out by date .* is "week"/)
+    expect(system.content).toContain('Never read the usual times from a calendar')
+    // Its Mon–Thu band was put on Friday one read in four.
+    expect(system.content).toContain('says nothing of Friday')
+  })
+
+  // The same calendar, read on Saturday the 19th with the days from
+  // Sunday the 13th listed as "the days ahead".
+  it('marks the days already over', () => {
+    const days = { today: '2026-12-19', days: ['2026-12-18', '2026-12-19'].map((date) => ({ date, names: [] })) }
+    const [system] = regularMessages({ text: 'Shacharit 7:15' }, days, 'Young Israel of Hillcrest') as { content: string }[]
+    expect(system.content).toMatch(/2026-12-18 \([^)]*\) \(past\)/)
+    expect(system.content).not.toMatch(/2026-12-19 \([^)]*\) \(past\)/)
+    // An old message still reads "this Shabbos" from the day it was sent.
+    const [old] = regularMessages({ text: 'Shacharit 7:15' }, { ...days, sentOn: '2026-12-18' }, 'Young Israel of Hillcrest') as { content: string }[]
+    expect(old.content).not.toContain('(past)')
+  })
+
+  it('reads a mark beside a time, "5:05(S)", as that minyan\'s note', () => {
+    const text = 'Shachari 7:15,\n8:00, 8:45(S), 8:45AM\nMa’ariv\n5:05(S), 5:10PM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['sat'], time: '8:45(S)', quote: '8:45(S)' },
+          { tefillah: 'shacharis', days: ['sat'], time: '8:45AM', quote: '8:45AM' },
+          { tefillah: 'maariv', days: ['sat'], time: '5:05(S)', quote: '5:05(S)' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.time, t.notes ?? null])).toEqual([
+      ['8:45am', '(S)'],
+      ['8:45AM', null],
+      ['5:05pm', '(S)'],
+    ])
+  })
+
   // Kol Tzedek's calendar, Nov 5: the AI took "Online-Only" and "Hybrid"
   // for the services' names, and the week said neither.
   it('keeps how a dated service is held when its own line says so', () => {

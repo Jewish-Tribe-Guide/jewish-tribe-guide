@@ -14,8 +14,8 @@ import { createHash } from 'node:crypto'
 // the words the AI was given and the model, and given back when the same
 // words are read again: a page reread because its week came due, or because
 // the listing changed, reads as it did. Only words that changed are read
-// afresh. Today's date is left out of the key: it is in the AI's
-// instructions, but the days listed after it (a week at a time) are kept, so
+// afresh. Today's date, and which days are past, are left out of the key:
+// they are in the AI's instructions, but the days listed after it (a week at a time) are kept, so
 // a new week is read afresh.
 //
 // Only the readings used by this read are kept, so what is saved stays the
@@ -35,7 +35,10 @@ export type ReadingMemo = {
 }
 
 export function readingKey(messages: readonly unknown[], model: string, today: string): string {
-  const words = JSON.stringify(messages).split(`Today is ${today}`).join('Today is …')
+  // A day gone by is marked "(past)" (regularMessages), so the same list
+  // reads differently each day: left out too, or a page would be read
+  // afresh every night of its week (Dec 19).
+  const words = JSON.stringify(messages).split(`Today is ${today}`).join('Today is …').split(' (past)').join('')
   return createHash('sha256').update(`${model}\n${words}`).digest('hex').slice(0, 32)
 }
 

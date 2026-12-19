@@ -295,11 +295,18 @@ Also say what the message is, as a whole:
 - "cancelled": each service it says outright is not held, in its own words: [{"date": "YYYY-MM-DD", "tefillah": "..." or null, "quote": "No Shabbat Services!"}], the date from the days above. A service it doesn't mention is not cancelled: leave it out. Else [].`
 
 export function regularMessages(source: ScheduleSource, { today, sentOn, days }: ReadingDays, shulName: string, { describe = false }: { describe?: boolean } = {}): unknown[] {
-  const list = days.map((d) => `${d.date} (${dateText(d.date, { weekday: true })})${d.names.length ? `: ${d.names.join(', ')}` : ''}`).join('\n')
+  const old = !!sentOn && sentOn < today
+  // A day before today is marked so, unless an old message needs it for
+  // its "this Shabbos": the days start on the week's Sunday, and listed
+  // as "the days ahead" Hillcrest's calendar was read from Sunday the
+  // 13th on a Saturday, a past week some reads (Dec 19).
+  const list = days
+    .map((d) => `${d.date} (${dateText(d.date, { weekday: true })})${d.names.length ? `: ${d.names.join(', ')}` : ''}${!old && d.date < today ? ' (past)' : ''}`)
+    .join('\n')
   const sent =
-    sentOn && sentOn < today
+    old
       ? `Today is ${today}, but the message was sent on ${sentOn} (${dateText(sentOn, { weekday: true })}): read "this Shabbos", "this week" and "tomorrow" from the day it was sent. The days from then:`
-      : `Today is ${today}. The days ahead:`
+      : `Today is ${today}. The days, those marked (past) already over, so read nothing for them:`
   const system = `You read a synagogue's prayer times from a message it sent, and list them exactly as given.
 
 ${sent}
@@ -322,10 +329,11 @@ Then "times", one entry per prayer time:
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
 - Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
+- A calendar laid out by date (a box for each date, a month or a week) is "week": each date's own times, for the dates above from today on, and a line running across a row of dates ("Mincha – Ma'ariv 4:20PM ✡ Late Ma'ariv 9:45PM") is on each of the dates it runs under, and no other: one across Monday to Thursday says nothing of Friday. A date that gives that prayer itself keeps its own. Never read the usual times from a calendar, however regular its times look.
 - Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "5:59pm", "30 min before shkiah", "at candle lighting"). Never work a time out or move it.
-- "notes": anything the message says about that one minyan ("following Kiddush"), else leave it out. When its own line or name says how it's held, say that too: "Online-Only Friday Night Services" gives "Online only", "Hybrid Shabbat Morning Services" gives "Hybrid". When there are two minyanim at one time on one day, the notes of each say what tells them apart, in the message's words: the room ("Social Hall"), the nusach ("Sephardi"), who it's for ("Teen minyan"), or how it's held ("Zoom"). Give a room or a nusach only then, never on every minyan. A minyan the message names by who it's for or how it's held ("Teen Minyan", "Zoom Minyan") says so in its notes either way. Write a short code out as the message spells it ("B" for "Belonofsky Sanctuary" when a key says so); never a code alone.
+- "notes": anything the message says about that one minyan ("following Kiddush"), else leave it out. When its own line or name says how it's held, say that too: "Online-Only Friday Night Services" gives "Online only", "Hybrid Shabbat Morning Services" gives "Hybrid". When there are two minyanim at one time on one day, the notes of each say what tells them apart, in the message's words: the room ("Social Hall"), the nusach ("Sephardi"), who it's for ("Teen minyan"), or how it's held ("Zoom"). Give a room or a nusach only then, never on every minyan. A minyan the message names by who it's for or how it's held ("Teen Minyan", "Zoom Minyan") says so in its notes either way. Write a short code out as the message spells it ("B" for "Belonofsky Sanctuary" when a key says so); never a code alone, except a mark written beside a time with no key to it ("5:05(S)"): "time" is "5:05" and "notes" is "(S)".
 - "season": "summer" or "winter" for a time held in one season only (a "Summer" or "Winter" label beside it, "during daylight saving time"), else leave it out. A minyan with a summer time and a winter time is two entries, one for each season, each with its own time exactly as written.
 - "signUp": true when the message says this minyan is held only if enough people come or sign up ("held when there is sufficient interest", "if we have a minyan", "please confirm you're coming"). A footnote marked with * applies to the times it marks, and only those. Otherwise leave it out.
 - "signUpLink": when the message gives a link to the group or form this minyan's people sign up or check in on (a WhatsApp group, a GroupMe, a sign-up form), that link exactly as written, the whole address. One link the message gives for its sign-up minyanim in general goes on each of them. Else leave it out.
@@ -372,6 +380,7 @@ const sameClock = (a: string, b: string) => {
   return Number.isFinite(x) && Number.isFinite(y) ? x === y : a === b
 }
 const differ = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && plain(a) !== plain(b)
+const markOf = (notes: string | null | undefined) => notes?.match(/^\([a-z]{1,3}\)/i)?.[0] ?? null
 const seasonNote = (notes: string | undefined) => notes?.match(/\b(summer|winter)\s+only\b/i)?.[1].toLowerCase() ?? null
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
 
@@ -532,7 +541,12 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   for (const t of Array.isArray(body.times) ? body.times.slice(0, 80) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
-    const time = str(x.time, MAX_TIME)
+    // A mark written beside a time, "5:05(S)", is that minyan's note:
+    // Young Israel of Hillcrest's calendar has an (S) minyan beside its
+    // main one all Shabbos, with no key to say what S is (Dec 19).
+    const given = str(x.time, MAX_TIME)
+    const marked = given?.match(/^(\d{1,2}:\d{2}\s*(?:[ap]\.?m\.?)?)\s*(\([a-z]{1,3}\))$/i)
+    const time = marked ? marked[1].trim() : given
     const quote = typeof x.quote === 'string' ? x.quote.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
     // Its name from the page's whole line where there is one: a quote can
     // be a piece of it (Mekor's "Ma’ariv 7:00 PM").
@@ -546,7 +560,8 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     if (date && !onDayNamed(date, quote)) continue
     // A time's season goes where the rest of the guide reads it, its note
     // ("Winter only", seasonFromNotes), unless the note already says.
-    const said = noteOf(x.notes, 120)
+    const noted = noteOf(x.notes, 120)
+    const said = marked && !noted?.includes(marked[2]) ? (noted ? `${marked[2]} ${noted}` : marked[2]) : noted
     const season = x.season === 'summer' || x.season === 'winter' ? x.season : null
     const seasoned = season && !/\b(?:summer|winter)\s+only\b/i.test(said ?? '') ? `${season === 'summer' ? 'Summer' : 'Winter'} only${said ? `- ${said}` : ''}` : said
     // A dated service held online only, or hybrid, says so when its own
@@ -594,7 +609,10 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
         // Two that each say which they are, differently, are two minyanim
         // at one time (Shomrai Emunah's two 9:15 Shabbos Shacharis, Dec 18).
         !differ(o.where, where) &&
-        !differ(o.notes, notes),
+        !differ(o.notes, notes) &&
+        // A minyan marked "(S)" beside its time is another minyan than
+        // the one at that time unmarked (Hillcrest's 8:45(S) and 8:45AM).
+        markOf(o.notes) === markOf(notes),
     )
     if (twin) {
       twin.days = [...new Set([...twin.days, ...(date ? [] : weekdays)])]

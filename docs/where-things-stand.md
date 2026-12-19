@@ -418,9 +418,15 @@ causes. Teaneck: weekday lines under a parsha heading are now read as
 usual times (6 of 6 reads), and one time written "7:00" and "7:00 AM"
 is one minyan (it had read 10 or 16). Hillcrest: the finder skips a
 page for months that are over (its September–October PDF, and posts
-for a Shabbos a year gone). Still open: Hillcrest's December calendar
-reads 17 to 26 lines, sometimes as dated weeks and sometimes as usual
-times, and its "3:55(S)" times aren't understood.
+for a Shabbos a year gone). Hillcrest's December calendar had read 17
+to 26 lines, sometimes as dated weeks and sometimes as usual times. Now
+a calendar by date is always a week, from today on, a band across a
+row goes on the dates it's drawn under, days gone by are marked
+(past), and "5:05(S)" is a minyan of its own at 5:05 with the note
+"(S)" (no key says what S is; the user doesn't know either). Eight
+rereads: 55 or 56 lines each, every (S) minyan kept. Still loose: one
+read of four put the 26th's Shabbos times on the 19th, and one gave
+the plain 8:45 a garbled note.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
