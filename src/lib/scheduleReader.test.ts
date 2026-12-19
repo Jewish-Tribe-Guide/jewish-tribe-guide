@@ -604,7 +604,7 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/footnote mark[^\n]*never on Friday/)
   })
 
-  it('leaves out a time counted from another of the message’s times', () => {
+  it('works out a time counted from another of the message’s times, and leaves out one it can’t', () => {
     const page = { text: '** Early Mincha - 2:30 PM; Sephardi - 5 minutes before listed time\nShabbos Mincha 4:25 PM' }
     const r = tidyRegularReading(
       {
@@ -618,7 +618,24 @@ describe('reading a shul’s regular times', () => {
       DAYS,
       id,
     )
-    expect(r.times.map((t) => t.time)).toEqual(['4:25 PM'])
+    expect(r.times.map((t) => [t.time, t.where ?? null])).toEqual([['4:25 PM', null], ['4:20 PM', 'Sephardi']])
+    // With nothing on that day to count from, or two times to choose
+    // between, it's no time anyone can come at.
+    const none = tidyRegularReading(
+      { kind: 'week', times: [{ tefillah: 'mincha', date: '2026-10-09', time: '5 minutes before listed time', quote: 'Sephardi - 5 minutes before listed time' }, { tefillah: 'mincha', date: '2026-10-10', time: '4:25 PM', quote: 'Shabbos Mincha 4:25 PM' }] },
+      page,
+      DAYS,
+      id,
+    )
+    expect(none.times.map((t) => t.time)).toEqual(['4:25 PM'])
+    // The usual times too, the AI's "where" left out: the quote names it.
+    const usual = tidyRegularReading(
+      { times: [{ tefillah: 'mincha', days: ['sun', 'mon'], time: '1:45 PM', quote: 'Mincha 1:45 PM' }, { tefillah: 'mincha', days: ['sun'], time: '10 minutes after listed time', quote: 'Sephardi - 10 minutes after listed time' }] },
+      { text: 'Mincha 1:45 PM\nSephardi - 10 minutes after listed time' },
+      DAYS,
+      id,
+    )
+    expect(usual.times.map((t) => [t.time, t.where ?? null])).toEqual([['1:45 PM', null], ['1:55 PM', 'Sephardi']])
   })
 
   // The Oct 21 shul pages dry run: what a website says that isn't a weekly

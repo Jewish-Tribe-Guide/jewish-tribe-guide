@@ -77,6 +77,50 @@ describe('readShulPage on a Friday', () => {
   })
 })
 
+// Young Israel of Riverdale's winter sheet, Dec 19: a row for each week,
+// read for this week alone, so its later weeks went unread until they
+// came. Read on a Tuesday, its weeks to six ahead are kept, each as that
+// week's times.
+describe('readShulPage of a table by week', () => {
+  it('keeps each week ahead the table gives, to the sixth', async () => {
+    const asked: string[] = []
+    const answer = {
+      kind: 'week',
+      times: [
+        { tefillah: 'mincha', date: '2026-12-19', time: '4:20 PM', quote: 'December 19 4:20' },
+        { tefillah: 'mincha', date: '2027-01-02', time: '4:30 PM', quote: 'January 2 4:30' },
+        { tefillah: 'mincha', date: '2027-01-23', time: '4:50 PM', quote: 'January 23 4:50' },
+      ],
+    }
+    const fake = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes('openai.com')) {
+        asked.push(String(init?.body))
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] }))
+      }
+      return new Response('{}', { status: 404 })
+    }) as typeof fetch
+    vi.stubGlobal('fetch', fake)
+    try {
+      const { readShulPage } = await import('./shulPageRead')
+      const listing = { id: 'yir', name: 'Young Israel of Riverdale', details: {} } as unknown as Parameters<typeof readShulPage>[0]
+      const category = { slug: 'shuls', detailFields: [] } as unknown as Parameters<typeof readShulPage>[1]
+      const got = await readShulPage(listing, category, 'minyanim', { text: 'Shabbos Mincha\nDecember 19 4:20\nJanuary 2 4:30\nJanuary 23 4:50\nJanuary 30 4:55' } as Parameters<typeof readShulPage>[3], 'https://shul.example/winter.pdf', {
+        apiKey: 'test',
+        where: { timezone: 'America/New_York', mapCenter: { lat: 40.9, lng: -73.9 } } as Parameters<typeof readShulPage>[5]['where'],
+        now: Date.parse('2026-12-15T15:00:00Z'),
+        fetchImpl: fake,
+      })
+      expect(asked.join('')).toContain('2027-01-23 (Sat')
+      expect(asked.join('')).not.toContain('2027-01-24')
+      expect(got.read).toEqual(expect.arrayContaining(['Mincha Sat Dec 19 4:20 PM', 'Mincha Sat Jan 2 4:30 PM', 'Mincha Sat Jan 23 4:50 PM']))
+      // Each its own week, not one schedule.
+      expect(Object.values(got.proposal?.weekLines ?? {}).map((l) => l.at(-1))).toEqual(['Not usual: Mincha Sat Dec 19 4:20 PM', 'Not usual: Mincha Sat Jan 2 4:30 PM', 'Not usual: Mincha Sat Jan 23 4:50 PM'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
 // Dec 19: a home page's box of usual-looking times ("Shabbat Vayigash:
 // Mincha M/T/W/TH 4:15 PM"), on a shul whose schedule page speaks for the
 // usual times, was left out whole: a change posted only in the box never

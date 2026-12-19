@@ -95,6 +95,18 @@ export function boxAsWeek(times: RegularReading['times'], left: ReadonlySet<'wee
   )
 }
 
+/** The weeks a shul's page is read for, Sunday to Shabbos: this one and
+ *  the next five. A table with a row for each week gives them all, and
+ *  each is kept as that week's times: Young Israel of Riverdale's winter
+ *  sheet was read for this week alone, and its later rows went unread
+ *  until their week came (Dec 19). A page of this week's times says
+ *  nothing of the rest. */
+export const PAGE_WEEKS = 6
+export function pageWeeks(today: string): { from: string; to: string }[] {
+  const sunday = calendarWeeks(today)[0].sunday
+  return Array.from({ length: PAGE_WEEKS }, (_, i) => ({ from: addDays(sunday, 7 * i), to: addDays(sunday, 7 * i + 6) }))
+}
+
 function onItsWeek(r: RegularReading, week: { from: string; to: string }): RegularReading {
   if (r.kind !== 'week') return r
   const from = r.from ?? week.from
@@ -156,7 +168,7 @@ export async function readShulPage(
 ): Promise<ShulPageReading> {
   const { timezone } = where
   const today = dayInTimezone(timezone, now)
-  const weeks = calendarWeeks(today).map((w) => ({ from: w.sunday, to: addDays(w.sunday, 6) }))
+  const weeks = pageWeeks(today)
   const span = { from: weeks[0].from, to: weeks.at(-1)!.to }
   const coords = listing.geo ?? where.mapCenter
   const info = await fetchDatesInfo({ latitude: coords.lat, longitude: coords.lng, timezone }, span.from, span.to)

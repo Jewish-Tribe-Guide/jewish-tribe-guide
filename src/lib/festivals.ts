@@ -28,7 +28,7 @@ export function festivalsFrom(items: readonly Item[]): Festival[] {
   for (const i of [...items].sort((a, b) => a.date.localeCompare(b.date))) {
     if (i.category !== 'holiday') continue
     const facts = readHebcalDay(i.title)
-    if (!facts || (!facts.yomTov && !facts.cholHamoed)) continue
+    if (!facts || (!facts.yomTov && !facts.cholHamoed && !facts.ownTimes)) continue
     const date = i.date.slice(0, 10)
     const day: CalendarDay = { date, ...facts }
     const last = out.at(-1)

@@ -63,6 +63,13 @@ describe('what a shul has on a date', () => {
     expect(resolveDay(regular, [sukkos], mon)).toEqual({ rows: [], skip: false, posting: { kind: 'regular' } })
   })
 
+  it('Tisha B’Av with nothing posted: the regular times, marked not posted', () => {
+    const av = factsFor('2027-08-12', [{ date: '2027-08-12', yomTov: false, cholHamoed: false, name: "Tisha B'Av", festival: "Tisha B'Av", ownTimes: true }], '2027-08-20')
+    expect(resolveDay(regular, [], av)).toEqual({ rows: [], skip: false, posting: { kind: 'not-posted', festival: "Tisha B'Av" } })
+    // A shul's "Yom Tov" rows aren't Tisha B'Av's.
+    expect(resolveDay([...regular, m('y', 'shacharis', ['yom_tov'], '9:00am')], [], av).posting).toEqual({ kind: 'not-posted', festival: "Tisha B'Av" })
+  })
+
   it('a festival day with nothing posted: the regular times, marked not posted, never presented as the festival’s', () => {
     expect(resolveDay(regular, [], sat).posting).toEqual({ kind: 'not-posted', festival: 'Sukkos' })
     expect(resolveDay(regular, [], thu).posting).toEqual({ kind: 'not-posted', festival: 'Sukkos' })

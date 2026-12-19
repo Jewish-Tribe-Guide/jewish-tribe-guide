@@ -125,6 +125,13 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Don't reread an unchanged page; let rereads vote** (Dec 19, on
+  keeping a table's future weeks). An unchanged page already skips its
+  read (`pageHash`), but a shul's page is reread weekly anyway
+  (`weeklyReadDue`), since reads count from today. With future weeks
+  kept, an unchanged page with a whole table could skip that too. And
+  rereads of one unchanged page that disagree could be weighed as votes
+  for the right read (asking three times helped only partly, Dec 19).
 - **Read a shul's events while reading its times?** (Dec 19, after
   judging fresh shuls.) Whether the watch that reads a shul's page should
   also pick up its events, or events are their own job. Not decided.
@@ -432,14 +439,20 @@ Dec 19, the rest of the misses:
   same tefillah, on the site (next seven days, Next minyan) and when a
   reading is compared. The reader is told to use those days, and reads
   "1:15 before Shabbos ends" (hours, and "Shabbos ends" is Havdalah).
+  Tisha B'Av is like Yom Tov: its usual weekday times aren't that
+  day's, so with no times posted for it the site says "not posted".
 - **A week read as the usual times.** A time whose own words name a
   date ("week of December 13", a "December 19" row) is never the usual
   times, and a table by week is read as this week's row (Woodmere,
-  Riverdale: both reread right, 1 of 1).
+  Riverdale: both reread right, 1 of 1). A shul's page is read for six
+  weeks (this one and five ahead, `pageWeeks`), and each week a table
+  gives is kept as that week's times: Riverdale's winter sheet reread to
+  Jan 23, Shomrai Emunah's fall sheet to its end, Jan 7.
 - **Footnotes.** "Shabbos Mincha**" with "** Early Mincha 2:30" is
   Shabbos's, never Friday's (Shomrai Emunah, 2 of 2 rereads). A time
   counted from another ("Sephardi: 5 minutes before listed time") is
-  left out rather than shown as text.
+  worked out from the listed time (Mincha 4:25 gives a Sephardi 4:20),
+  and left out only when there's no one listed time to count from.
 - **Plainview's announcements**: rereading the trial's copy gave
   Friday's Mincha 4:15 (1 of 1). Its Maariv 5:07 sits inside a
   scholar-in-residence flyer, so leaving it out is fair.

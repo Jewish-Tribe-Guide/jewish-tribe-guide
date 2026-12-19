@@ -15,6 +15,13 @@ describe('a Hebcal title, read as a day', () => {
     expect(readHebcalDay('Shavuot II')).toMatchObject({ yomTov: true, name: 'Shavuos' })
   })
 
+  it('Tisha B’Av: a day of its own times, not Yom Tov; its Erev an ordinary day', () => {
+    for (const t of ["Tish'a B'Av", "Tish'a B'Av (observed)", 'Tish’a B’Av']) {
+      expect(readHebcalDay(t), t).toEqual({ yomTov: false, cholHamoed: false, name: "Tisha B'Av", festival: "Tisha B'Av", ownTimes: true })
+    }
+    expect(readHebcalDay("Erev Tish'a B'Av")).toEqual({ yomTov: false, cholHamoed: false, name: "Erev Tisha B'Av", festival: "Tisha B'Av" })
+  })
+
   it('Chol HaMoed, however many apostrophes Hebcal uses', () => {
     for (const t of ['Sukkot VI (CH’’M)', "Sukkot VI (CH''M)", 'Pesach III (CH’M)']) {
       expect(readHebcalDay(t), t).toMatchObject({ yomTov: false, cholHamoed: true, name: 'Chol HaMoed' })

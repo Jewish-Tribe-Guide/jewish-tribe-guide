@@ -373,6 +373,46 @@ const NOT_EVERY_WEEK = /\b(?:once (?:a|per|each|every) month|twice (?:a|per) mon
 // Young Israel of Woodmere's homepage box and Young Israel of
 // Riverdale's season table by week were both read as every week (Dec 18).
 const COUNTED_FROM_ANOTHER = /\b(?:min(?:ute)?s?|hours?)\b.*\b(?:before|after|earlier|later|prior)\b/i
+const COUNTED_BY = /\b(\d{1,3})\s*(min(?:ute)?s?|hours?)\b.*?\b(before|after|earlier|later|prior)\b/i
+// "Sephardi - 5 minutes before listed time": who the counted time is for.
+const COUNTED_FOR = /^([a-z][a-z' ]{1,30}?)\s*(?:[-–—:(]|minyan\b)\s*\d/i
+
+/** How far a counted time is from the one it counts from, in minutes:
+ *  -5 for "5 minutes before listed time". */
+function countedBy(time: string): number | null {
+  const m = time.match(COUNTED_BY)
+  if (!m) return null
+  const n = Number(m[1]) * (/^h/i.test(m[2]) ? 60 : 1)
+  return /^(?:before|earlier|prior)$/i.test(m[3]) ? -n : n
+}
+
+/** A clock time in the guide's own way of writing it: "4:20 PM". */
+function clockText(minutes: number): string {
+  const m = ((minutes % 1440) + 1440) % 1440
+  const h = Math.floor(m / 60)
+  return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+/**
+ * Each time counted from another ("5 minutes before listed time") worked
+ * out from the time it counts from: the same tefillah's on that date, or
+ * on those weekdays, where the message gives one clock time for it. One
+ * it can't be worked out from is left out: no one can come at it.
+ */
+function workOutCounted(times: ReadRegularTime[], counted: Map<ReadRegularTime, number>): ReadRegularTime[] {
+  return times.flatMap((t) => {
+    const by = counted.get(t)
+    if (by === undefined) return [t]
+    const from = new Set(
+      times
+        .filter((o) => !counted.has(o) && !o.anchor && o.tefillah === t.tefillah && (t.date ? o.date === t.date : !o.date && t.days.every((d) => o.days.includes(d))))
+        .map((o) => parseTimeToMinutes(o.time))
+        .filter(Number.isFinite),
+    )
+    if (from.size !== 1) return []
+    return [{ ...t, time: clockText([...from][0] + by) }]
+  })
+}
 const NAMES_A_DATE = /\b(?:week of|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?\b)/i
 const NOT_DAVENING = /\b(?:dial|call|tehillim|class|classes|shiur|shiurim|study|lecture|program|event)\b/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -557,6 +597,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   // PDF's can't be, so neither gives one.
   const written = 'text' in source ? source.text : null
   const times: ReadRegularTime[] = []
+  const counted = new Map<ReadRegularTime, number>()
   for (const t of Array.isArray(body.times) ? body.times.slice(0, 80) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
@@ -599,15 +640,17 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const signUpLink = linkFromMessage(x.signUpLink, written, isGroupLink)
     const joinLink = linkFromMessage(x.joinLink, written, isJoinLink)
     const signUp = x.signUp === true || !!signUpLink
-    const where = str(x.where, 80)
+    const where = str(x.where, 80) ?? (COUNTED_FROM_ANOTHER.test(time) ? (quote.match(COUNTED_FOR)?.[1].trim() ?? null) : null)
     // The same time given twice (a page's summary and its detail) is one
     // time on all the days either gives, not a second minyan.
     const at = asRegularTime(tefillah, time)
     // "Sephardi - 5 minutes before listed time": a time counted from
-    // another of the message's times, not a zman, is no time anyone can
-    // come at, so it isn't a minyan row (Shomrai Emunah's sheet, Dec 18:
-    // a Mincha whose time read "5 minutes before listed time").
-    if (!at.anchor && !Number.isFinite(parseTimeToMinutes(at.time)) && COUNTED_FROM_ANOTHER.test(at.time)) continue
+    // another of the message's times, not a zman. It is worked out from
+    // that time once all are read (workOutCounted): Shomrai Emunah's
+    // sheet, Dec 18, gave it as a Mincha whose time read "5 minutes
+    // before listed time".
+    const by = !at.anchor && !Number.isFinite(parseTimeToMinutes(at.time)) && COUNTED_FROM_ANOTHER.test(at.time) ? countedBy(at.time) : undefined
+    if (by === null) continue
     // Not across seasons: 7:00 PM in summer and in winter is two times.
     // Nor two lines of one date: a calendar lists each minyan once, so
     // Sons of Israel's "9:00am Sephardic Minyan" and "9:00am Main
@@ -647,7 +690,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
       if (where && !twin.where) twin.where = where
       continue
     }
-    times.push({
+    const row: ReadRegularTime = {
       id: newId(),
       tefillah,
       days: date ? [] : weekdays,
@@ -662,8 +705,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
       ...(signUpLink ? { signUpLink } : {}),
       ...(joinLink ? { joinLink } : {}),
       ...(where ? { where } : {}),
-    })
+    }
+    times.push(row)
+    if (by !== undefined) counted.set(row, by)
   }
+  times.splice(0, times.length, ...workOutCounted(times, counted))
   joinEvening(times)
   namedApart(times)
   fridayOnItsOwn(times)

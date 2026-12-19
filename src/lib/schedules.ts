@@ -134,6 +134,8 @@ export type DateFacts = {
   /** Set when the calendar has said the date is a fast day (fastDayDates).
    *  Unset is "not known to be". */
   fastDay?: boolean
+  /** Tisha B'Av: a day of times of its own, not Yom Tov (jewishDays.ts). */
+  ownTimes?: true
 }
 
 /** The week's dates with Rosh Chodesh marked where the calendar says so:
@@ -156,7 +158,7 @@ export function factsFor(date: string, days: readonly CalendarDay[] | undefined,
   const known = !!days && !!daysThrough && date <= daysThrough
   const day = days?.find((d) => d.date === date)
   if (!known && !day) return { date, weekday, yomTov: null, cholHamoed: null, festival: null, name: null }
-  return { date, weekday, yomTov: !!day?.yomTov, cholHamoed: !!day?.cholHamoed, festival: day?.festival ?? null, name: day?.name ?? null }
+  return { date, weekday, yomTov: !!day?.yomTov, cholHamoed: !!day?.cholHamoed, festival: day?.festival ?? null, name: day?.name ?? null, ...(day?.ownTimes ? { ownTimes: true as const } : {}) }
 }
 
 /** A schedule's minyan held on this date. */
@@ -203,7 +205,7 @@ export function resolveDay(regular: readonly Minyan[], schedules: readonly Speci
   // Every addition but the one covering the day, if it's one.
   const alsoAdded = (covering && !isOneDayAddition(covering) ? additions : additions.slice(1)).flatMap((s) => rowsOn(s, d))
   const added = notUsual(alsoAdded)
-  const festival = d.yomTov || d.cholHamoed ? (d.festival ?? d.name) : null
+  const festival = d.yomTov || d.cholHamoed || d.ownTimes ? (d.festival ?? d.name) : null
   // A shul that already tags regular rows "Yom Tov" has posted for it.
   const taggedYomTov = d.yomTov === true && regular.some((m) => m.days.includes('yom_tov'))
   if (covering) {

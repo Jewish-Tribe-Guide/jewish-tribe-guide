@@ -23,6 +23,10 @@ export type DayFacts = {
   /** The festival it belongs to: "Sukkos" for Shemini Atzeres and
    *  Simchas Torah too, as a shul's Sukkos schedule covers them. */
   festival: string
+  /** A day the shul davens on times of its own, though it isn't Yom Tov:
+   *  Tisha B'Av. Its usual weekday times aren't that day's (Dec 19: with
+   *  nothing posted, it showed them as an ordinary day's). */
+  ownTimes?: true
 }
 
 /** Hebcal's festival names, as the guide writes them. Order matters:
@@ -44,6 +48,9 @@ const HOSHANA_RABBAH = /Hoshana Rab/i
 /** A Hebcal title read as a day of a festival, or null for anything else
  *  (Rosh Chodesh, Chanukah, a fast, a parsha, "Yom Kippur Katan"). */
 export function readHebcalDay(title: string): DayFacts | null {
+  // "Tish'a B'Av", "Tish'a B'Av (observed)" when Shabbos pushes it to Sunday.
+  const av = title.match(/^(Erev )?Tish.a B.Av\b/)
+  if (av) return av[1] ? { yomTov: false, cholHamoed: false, name: "Erev Tisha B'Av", festival: "Tisha B'Av" } : { yomTov: false, cholHamoed: false, name: "Tisha B'Av", festival: "Tisha B'Av", ownTimes: true }
   const erev = title.startsWith('Erev ')
   const rest = erev ? title.slice(5) : title
   const f = FESTIVALS.find((x) => rest === x.hebcal || rest.startsWith(`${x.hebcal} `))

@@ -652,8 +652,12 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       m.getResourceRowById.mockResolvedValue({ ...shul, details: { minyanim: [minyan, mon] } })
       m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/minyan', parts: [{ part: 'weekday', size: 6 }] }])
       const o = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })
-      expect(o).toMatchObject({ filed: 0, check: { note: 'Usual weekday times are left to https://lms.example/minyan.' } })
-      expect(m.submitListingUpdate).not.toHaveBeenCalled()
+      expect(o).toMatchObject({ check: { note: 'Usual weekday times are left to https://lms.example/minyan.' } })
+      // No usual part; only its Sunday Mincha, unlike the usual 6:15pm,
+      // asked as a week (boxAsWeek): Sunday is next week's, read since
+      // the page is read six weeks ahead (Dec 19).
+      expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['week'])
+      expect(m.submitListingUpdate.mock.calls[0][3]).toContain(BOX_QUESTION)
     })
 
     it('a page giving more of a part waiting replaces it, still pending', async () => {
