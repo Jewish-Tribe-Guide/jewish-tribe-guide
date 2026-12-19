@@ -414,11 +414,11 @@ skipped inside the week read. New Rochelle's and Plainview's month
 calendars now read every day to next Shabbos (2 of 2 each, Dec 19): a
 page was cut at 8,000 characters, before this week, and given a whole
 month the reader stopped at Wednesday, so a month of dated boxes is now
-read from this Sunday only (`monthGrid.ts`). Still skipped: Teaneck's
-and San Diego's home pages, read on a Friday, give their box's Mon–Thu
-times to no day (a "this week" box is spread over today to Shabbos
-only); your call whether such lines are next week's or the usual
-times. Plainview's announcements miss Friday's Mincha and Shabbos
+read from this Sunday only (`monthGrid.ts`). Teaneck's and San
+Diego's home pages lost their box's Mon–Thu in the trial (read Dec 18
+as a week, spread over Friday and Shabbos only); since the Dec 19
+parsha-heading rule both read the box as their usual times (2 of 2
+San Diego, 1 of 1 Teaneck), so no day is lost. Plainview's announcements miss Friday's Mincha and Shabbos
 Maariv, not looked at yet. Special days (Rosh Chodesh, fast days, legal
 holidays); rules tied to the day's times ("1:15 before Shabbos ends",
 "10 min after Shabbos ends", candle lighting in winter); two minyanim
