@@ -396,7 +396,8 @@ skipped inside the week read (New Rochelle stops at Wednesday,
 Plainview skips Shabbos); special days (Rosh Chodesh, fast days, legal
 holidays); rules tied to the day's times ("1:15 before Shabbos ends",
 "10 min after Shabbos ends", candle lighting in winter); two minyanim
-at one time in two rooms. Reads aren't steady either: Teaneck's home
+at one time in two rooms was not a miss: the reader gave both, and the
+judging page drew identical lines once (it shows ×2 now). Reads aren't steady either: Teaneck's home
 page gave 16 lines one read and 3 the next, Hillcrest's PDF 7 then 0.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged

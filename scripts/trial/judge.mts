@@ -47,7 +47,9 @@ const save = () => writeFileSync(marksFile, JSON.stringify(marks, null, 1))
 // times are listed first, then the dated ones.
 const DATED = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d/
 
-type Item = { id: string; shul: string; url: string; lines: { line: string; by: string[] }[]; failed: Record<string, string>; shot: string | null }
+// `times`: how often each reader gave the line. Two minyanim at one time
+// (two rooms) are two identical lines, and drawn once they looked like one.
+type Item = { id: string; shul: string; url: string; lines: { line: string; by: string[]; times: Record<string, number> }[]; failed: Record<string, string>; shot: string | null }
 
 /** Firecrawl's whole page where shots.mts took one (ours was blank or one
  *  screenful), else ours. */
@@ -60,7 +62,7 @@ function load(): Item[] {
   return readdirSync(itemsDir).sort().map((id) => {
     const dir = path.join(itemsDir, id)
     const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'))
-    const by = new Map<string, string[]>()
+    const by = new Map<string, Record<string, number>>()
     const failed: Record<string, string> = {}
     for (const f of contestants()) {
       const file = path.join(dir, `read-${f}.json`)
@@ -68,9 +70,13 @@ function load(): Item[] {
       const r = JSON.parse(readFileSync(file, 'utf8'))
       if (r.fetchFailed) failed[f] = 'couldn’t get the page'
       else if (r.readFailed) failed[f] = 'reader failed'
-      for (const line of (r.read ?? []) as string[]) by.set(line, [...(by.get(line) ?? []), f])
+      for (const line of (r.read ?? []) as string[]) {
+        const t = by.get(line) ?? {}
+        t[f] = (t[f] ?? 0) + 1
+        by.set(line, t)
+      }
     }
-    const lines = [...by].map(([line, b]) => ({ line, by: b })).sort((a, b) => Number(DATED.test(a.line)) - Number(DATED.test(b.line)))
+    const lines = [...by].map(([line, times]) => ({ line, by: Object.keys(times), times })).sort((a, b) => Number(DATED.test(a.line)) - Number(DATED.test(b.line)))
     return { id, shul: meta.shul, url: meta.url, lines, failed, shot: shotOf(dir) }
   })
 }
@@ -121,12 +127,12 @@ function itemPage(items: Item[], id: string) {
   const lines = it.lines.length
     ? it.lines.map((l) => {
         const v = m.lines[l.line]
-        return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}</span><button class="right ${v === 'right' ? 'on' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''}">Wrong</button></div>`
+        return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}${Math.max(...Object.values(l.times)) > 1 ? ` <b>×${Math.max(...Object.values(l.times))}</b>` : ''}</span><button class="right ${v === 'right' ? 'on' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''}">Wrong</button></div>`
       }).join('')
     : '<p class="muted">No one read any times off this page.</p>'
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
 <div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
-<div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved.</p>${lines}
+<div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved. ×2 is two minyanim at that time.</p>${lines}
 <h3>What did they all miss?</h3><textarea id="missed" placeholder="A minyan on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. Leave empty if nothing.">${esc(m.missed ?? '')}</textarea>
 <p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no minyan times</label></p>
 <p><button id="save">${next ? 'Save and next' : 'Save'}</button> <button id="unseen">Can’t see the page</button> <span class="muted" id="saved"></span></p></div></div>
@@ -155,9 +161,10 @@ function scorePage(items: Item[]) {
       if (it.failed[f]) failed++
       for (const l of it.lines.filter((l) => l.by.includes(f))) {
         const v = m?.lines[l.line]
-        if (v === 'right') right++
-        else if (v === 'wrong') wrong++
-        else unjudged++
+        const n = l.times[f] ?? 1
+        if (v === 'right') right += n
+        else if (v === 'wrong') wrong += n
+        else unjudged += n
       }
       // Right lines on the page this contestant didn't give, plus what everyone missed.
       const others = it.lines.filter((l) => !l.by.includes(f) && m?.lines[l.line] === 'right').length
