@@ -383,6 +383,22 @@ three: the AI quoted each time with its label ("Weekday Shacharis:
 dropped all but the first. A label line with no time in it now counts
 as part of the line under it: 6 reads since, every one whole.
 
+Reread Dec 18 with every fix above (`trials/2026-12-18-fresh-3`, 28
+pages, 412 lines; marks carried over from earlier rounds where the page
+and line were the same). Judged Dec 19: 333 right, 8 wrong, something
+missed on 18 pages, 63 lines not judged (Riverdale's dated page,
+Scarsdale's Shabbos, a San Diego page). Wrong: a week's times read as
+the usual ones (Woodmere's 4:20, Riverdale's dates as "Winter"); a page
+of Young Israel of West Hartford read as West Hempstead's (the finder
+left the shul's site); Great Neck's 5:05 as 5:02; Teaneck's 8:00 and
+Shomrai Emunah's Saturday 2:30 on Friday. Missed, most to least: days
+skipped inside the week read (New Rochelle stops at Wednesday,
+Plainview skips Shabbos); special days (Rosh Chodesh, fast days, legal
+holidays); rules tied to the day's times ("1:15 before Shabbos ends",
+"10 min after Shabbos ends", candle lighting in winter); two minyanim
+at one time in two rooms. Reads aren't steady either: Teaneck's home
+page gave 16 lines one read and 3 the next, Hillcrest's PDF 7 then 0.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
