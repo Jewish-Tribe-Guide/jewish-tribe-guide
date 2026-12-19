@@ -321,6 +321,7 @@ Then "times", one entry per prayer time:
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu). A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
+- Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
 - Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "5:59pm", "30 min before shkiah", "at candle lighting"). Never work a time out or move it.
@@ -366,6 +367,10 @@ function onDayNamed(date: string, quote: string): boolean {
   return named.length !== 1 || new Date(`${date}T12:00:00Z`).getUTCDay() === named[0]
 }
 /** Both said, and not the same. */
+const sameClock = (a: string, b: string) => {
+  const [x, y] = [parseTimeToMinutes(a), parseTimeToMinutes(b)]
+  return Number.isFinite(x) && Number.isFinite(y) ? x === y : a === b
+}
 const differ = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && plain(a) !== plain(b)
 const seasonNote = (notes: string | undefined) => notes?.match(/\b(summer|winter)\s+only\b/i)?.[1].toLowerCase() ?? null
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
@@ -578,7 +583,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
         o.tefillah === tefillah &&
         o.date === date &&
         (!date || o.quote === quote) &&
-        o.time === at.time &&
+        // One clock however it's written: Young Israel of Teaneck's
+        // "Sunday 7:00, 8:00 & 9:00" beside its "SUN 7:00/8:00/9:00 AM"
+        // came back "7:00" and "7:00 AM" in some reads, so the same three
+        // minyanim twice, 16 lines one read and 10 the next (Dec 19).
+        sameClock(o.time, at.time) &&
         o.anchor === at.anchor &&
         o.offsetMinutes === at.offsetMinutes &&
         seasonNote(o.notes) === seasonNote(notes ?? undefined) &&

@@ -29,6 +29,33 @@ const ONE_OCCASION = /\b(events?|\d{4} \d{2} \d{2}|high holi\w*|holidays?|rosh h
 
 export type ScheduleLink = { url: string; text: string; score: number }
 
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+
+/** A page for months that are over: its words name months and a year,
+ *  and the last of them ended before this month. Young Israel of
+ *  Hillcrest's home page links "calSeptemberOctober2026.pdf"; read in
+ *  December it gave 0 to 30 lines, a guess each time at what the usual
+ *  times were (Dec 19). Months with no year say nothing: a "December
+ *  schedule" may be every December's. */
+export function pastMonths(words: string, today: string): boolean {
+  // Whole names can be glued together ("calSeptemberOctober2026"); short
+  // ones ("Dec 6, 2025") and May only as words of their own.
+  const named = [...words.matchAll(/(january|february|march|april|june|july|august|september|october|november|december)|\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)\b/g)].map((m) => ({
+    month: m[1] ? MONTHS.indexOf(m[1]) : MONTHS.findIndex((n) => n.startsWith(m[2])),
+    end: m.index + m[0].length,
+  }))
+  // A year can be glued to a month ("October2026"), not to other digits.
+  const year = words.match(/(?<!\d)20\d\d(?!\d)/g)?.map(Number)
+  if (!named.length || !year?.length) return false
+  const last = named.at(-1)!.month
+  // A year written right after the last month is its own ("Dec 6, 2025"
+  // too); else the latest year the words name.
+  const after = words.slice(named.at(-1)!.end).match(/^\W*(?:\d{1,2}\W+)?(20\d\d)(?!\d)/)
+  const y = after ? Number(after[1]) : Math.max(...year)
+  const [ty, tm] = today.split('-').map(Number)
+  return y * 12 + last < ty * 12 + (tm - 1)
+}
+
 /** The words in a URL's path and query, as a link's text would say them. */
 function pathWords(url: URL): string {
   return decodeURIComponent(url.pathname + url.search)
@@ -45,7 +72,7 @@ function scoreOf(words: string): number {
 /** Links on a shul's page that may lead to its times, best first, each
  *  once at its best: by its text, else by its address (a little less). On
  *  the shul's own site only; never the page itself. */
-export function scheduleLinks(html: string, base: string): ScheduleLink[] {
+export function scheduleLinks(html: string, base: string, today = new Date().toISOString().slice(0, 10)): ScheduleLink[] {
   const page = new URL(base)
   page.hash = ''
   const own = siteOf(page.hostname)
@@ -69,6 +96,7 @@ export function scheduleLinks(html: string, base: string): ScheduleLink[] {
     let score = byText || scoreOf(pathWords(url)) * 0.9
     if (score === 0) continue
     if (ONE_OCCASION.test(`${text} ${pathWords(url)}`)) score *= 0.3
+    if (pastMonths(`${text} ${pathWords(url)}`, today)) continue
     const key = pageKey(url.toString())
     const before = found.get(key)
     if (!before || before.score < score) found.set(key, { url: url.toString(), text, score })

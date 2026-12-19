@@ -412,6 +412,15 @@ holidays); rules tied to the day's times ("1:15 before Shabbos ends",
 at one time in two rooms was not a miss: the reader gave both, and the
 judging page drew identical lines once (it shows ×2 now). Reads aren't steady either: Teaneck's home
 page gave 16 lines one read and 3 the next, Hillcrest's PDF 7 then 0.
+Dec 19: asking three times and keeping what two agree on helped only
+partly (Hillcrest still 8 to 17 lines), so it was set aside for the
+causes. Teaneck: weekday lines under a parsha heading are now read as
+usual times (6 of 6 reads), and one time written "7:00" and "7:00 AM"
+is one minyan (it had read 10 or 16). Hillcrest: the finder skips a
+page for months that are over (its September–October PDF, and posts
+for a Shabbos a year gone). Still open: Hillcrest's December calendar
+reads 17 to 26 lines, sometimes as dated weeks and sometimes as usual
+times, and its "3:55(S)" times aren't understood.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 

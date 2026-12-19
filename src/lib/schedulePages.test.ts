@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chooseTimes, pageKey, samePage, scheduleLinks } from './schedulePages'
+import { chooseTimes, pageKey, pastMonths, samePage, scheduleLinks } from './schedulePages'
 
 const home = 'https://www.shul.example/'
 
@@ -50,6 +50,19 @@ describe('scheduleLinks', () => {
 
   it('skips an address that is half a script', () => {
     expect(scheduleLinks(`<a href="' + esc(link) + '">Add this to your calendar</a>`, home)).toEqual([])
+  })
+
+  // Young Israel of Hillcrest, Dec 19: its September–October calendar,
+  // read in December, gave a different guess at the usual times each read.
+  it('leaves out a calendar for months that are over', () => {
+    const html = `
+      <a href="/wp-content/uploads/2026/09/calSeptemberOctober2026.pdf">Calendar</a>
+      <a href="/wp-content/uploads/2026/11/calNovemberDecember2026.pdf">Calendar</a>
+      <a href="/winter-schedule">Winter Schedule</a>`
+    expect(scheduleLinks(html, home, '2026-12-19').map((l) => l.url)).toEqual([
+      'https://www.shul.example/winter-schedule',
+      'https://www.shul.example/wp-content/uploads/2026/11/calNovemberDecember2026.pdf',
+    ])
   })
 
   it('gives a page linked twice once, at its best', () => {
@@ -111,5 +124,28 @@ describe('chooseTimes', () => {
 
   it('gives nothing when no page has times', () => {
     expect(chooseTimes([{ url: 'https://shul.example/', lines: [] }])).toEqual({ speaks: {}, lines: [] })
+  })
+})
+
+describe('pastMonths', () => {
+  const today = '2026-12-19'
+  it('is over when the last month named, in its year, has ended', () => {
+    expect(pastMonths('calseptemberoctober2026 pdf', today)).toBe(true)
+    expect(pastMonths('november 2026 schedule', today)).toBe(true)
+    expect(pastMonths('december 2025', today)).toBe(true)
+    // Hillcrest's home page, Dec 19: a Shabbos a year gone, linked as "minyan".
+    expect(pastMonths('young community minyan - shabbos, dec 6, 2025 @ 8:55 am', today)).toBe(true)
+    expect(pastMonths('uncategorized young community minyan shabbos nov 15 2025 855 am', today)).toBe(true)
+  })
+  it('is not over this month, ahead, or across the new year', () => {
+    expect(pastMonths('calnovemberdecember2026 pdf', today)).toBe(false)
+    expect(pastMonths('december january 2027', today)).toBe(false)
+    expect(pastMonths('2026 09 caljanuary2027 pdf', today)).toBe(false)
+  })
+  it('says nothing without both a month and a year', () => {
+    expect(pastMonths('september schedule', today)).toBe(false)
+    expect(pastMonths('wp content uploads 2025 03 winter schedule pdf', today)).toBe(false)
+    expect(pastMonths('mayan minyan 2025', today)).toBe(false)
+    expect(pastMonths('octagon decorations 2025', today)).toBe(false)
   })
 })

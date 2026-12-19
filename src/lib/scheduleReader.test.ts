@@ -202,6 +202,16 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/without days of their own are Sunday to Friday/)
   })
 
+  // Young Israel of Teaneck, Dec 19: its home page's "Davening Times" box,
+  // weekday lines with no dates under "Shabbat Vayigash / Candle Lighting
+  // 12/18", came back a week (every date past, nothing kept) three reads
+  // in four, the usual times the fourth.
+  it('tells the reader weekday lines under a parsha are the usual times', () => {
+    const [system] = regularMessages({ text: 'Shabbat Vayigash\nCandle Lighting 12/18 4:12 PM\nDavening Times\nShacharis- M/TH 6:20/7:05/8:00 AM (BM)' }, DAYS, 'Young Israel of Teaneck') as { content: string }[]
+    expect(system.content).toContain('Weekday lines are a week\'s only under a heading that dates the weekdays')
+    expect(system.content).toMatch(/A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos/)
+  })
+
   // Kol Tzedek's calendar, Nov 5: the AI took "Online-Only" and "Hybrid"
   // for the services' names, and the week said neither.
   it('keeps how a dated service is held when its own line says so', () => {
@@ -460,6 +470,25 @@ describe('reading a shul’s regular times', () => {
     )
     expect(r.times).toHaveLength(1)
     expect(r.times[0]).toMatchObject({ time: '10:00am', days: ['sat', 'sun'] })
+  })
+
+  // Young Israel of Teaneck, Dec 19: one Sunday time written "7:00 AM" in
+  // one box and "7:00" in another was two minyanim.
+  it('reads one time written two ways as one', () => {
+    const page = { text: 'Shacharis -SUN 7:00/8:00/9:00 AM (MS)\nSunday 7:00, 8:00 & 9:00' }
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['sun'], time: '7:00 AM', quote: 'Shacharis -SUN 7:00/8:00/9:00 AM (MS)' },
+          { tefillah: 'shacharis', days: ['sun'], time: '7:00', quote: 'Sunday 7:00, 8:00 & 9:00' },
+        ],
+      },
+      page,
+      DAYS,
+      id,
+    )
+    expect(r.times).toHaveLength(1)
   })
 
   // Mekor's newsletter, Oct 23: weekday minyanim footnoted "held when there
