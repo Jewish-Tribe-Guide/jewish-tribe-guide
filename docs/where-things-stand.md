@@ -418,7 +418,11 @@ read from this Sunday only (`monthGrid.ts`). Teaneck's and San
 Diego's home pages lost their box's Mon–Thu in the trial (read Dec 18
 as a week, spread over Friday and Shabbos only); since the Dec 19
 parsha-heading rule both read the box as their usual times (2 of 2
-San Diego, 1 of 1 Teaneck), so no day is lost. Plainview's announcements miss Friday's Mincha and Shabbos
+San Diego, 1 of 1 Teaneck), so no day is lost. Where such a box
+differs from the usual times and another page speaks for them, it is
+weighed as a week (each time on its next date, today to six days on)
+and, unless a calendar or newsletter settles it, asked of the admin:
+next week only, or the usual times now (`boxAsWeek`, Dec 19). Plainview's announcements miss Friday's Mincha and Shabbos
 Maariv, not looked at yet. Special days (Rosh Chodesh, fast days, legal
 holidays); rules tied to the day's times ("1:15 before Shabbos ends",
 "10 min after Shabbos ends", candle lighting in winter); two minyanim

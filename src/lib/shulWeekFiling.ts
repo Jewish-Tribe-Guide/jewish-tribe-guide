@@ -138,6 +138,7 @@ export function findingLines(f: Extract<Finding, { do: 'take' | 'ask' }>): strin
   if (f.do === 'take') return [`Their whole schedule for ${part}${heading}`, ...(f.asUsual ? ['The same as their usual times'] : []), ...f.quotes.map((q) => `They say: “${q}”`)]
   return [
     `${f.readAs}, for ${part}`,
+    ...(f.from.asks ? [f.from.asks] : []),
     ...f.extra.map((t) => `Not usual: ${timeLine(t)}`),
     ...f.different.map((d) => `At another time: ${timeLine(d.read)}, usually ${d.usual.time}`),
     ...f.missing.map((m) => `Not on it: ${TEFILLAH_LABELS[m.minyan.tefillah]} ${dateText(m.date, { weekday: true })}, usually ${m.minyan.time}`),

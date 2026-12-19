@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import { menuHash } from './menuWatch'
+import { BOX_QUESTION } from './shulPageRead'
 import { LISTING_PAGE_FOUND_CREATOR, LISTING_PAGE_WATCH_NAME, NOTES_READ_FROM } from './listingPageWatch'
 import type { WatchCheck } from './watches'
 import type { TimesUpdate } from './scheduleUpdate'
@@ -677,12 +678,15 @@ describe('runListingPageWatch: a shul’s page of times', () => {
         return { ...p, payload: { ...p.payload, source: { ...p.payload.source, note: `From their website, changed Oct 19: ${HOME}` } } }
       }
 
-      it('the home page doesn’t file a usual part another of its pages gives', async () => {
+      // A time unlike the usual on it is asked as a week (boxAsWeek):
+      // next week's, or the usual times now (Dec 19).
+      it('the home page doesn’t file a usual part another of its pages gives, and asks of a time unlike it', async () => {
         m.otherShulPages.mockResolvedValue([{ url: URL_, parts: [{ part: 'shabbos', size: 6 }] }])
         shabbosRead(sat('n', '9:00am'))
         const o = await runListingPageWatch(home, undefined, { apiKey: 'k', now: NOW })
-        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
-        expect(o).toMatchObject({ filed: 1, check: { note: expect.stringContaining(URL_) } })
+        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'week'])
+        expect(m.submitListingUpdate.mock.calls[1][3]).toContain(BOX_QUESTION)
+        expect(o).toMatchObject({ filed: 2, check: { note: expect.stringContaining(URL_) } })
       })
 
       it('it still files a part no other page gives', async () => {
@@ -694,8 +698,8 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       it('of two schedule pages, the one giving more of a part speaks for it', async () => {
         m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/shabbat', parts: [{ part: 'shabbos', size: 6 }] }])
         shabbosRead(sat('n', '9:00am'))
-        expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
-        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
+        expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
+        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'week'])
         m.submitListingUpdate.mockClear()
         m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/shabbat', parts: [{ part: 'shabbos', size: 1 }] }])
         shabbosRead(sat('n', '9:00am'), { ...sat('o', '5:00pm'), tefillah: 'mincha' })

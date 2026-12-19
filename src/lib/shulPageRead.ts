@@ -12,7 +12,7 @@ import { editSubmission } from '@/lib/editSubmission'
 import { TIMES_PART_LABELS, partsGiven, speaksFor, type PageParts, type PartGiven } from '@/lib/timesParts'
 import { usualBoxOf } from '@/lib/minyanimBox'
 import { timesReadLines } from '@/lib/listingPageWatch'
-import { calendarListsUsual, fromReading, weekFrom, type Finding, type SourceKind, type SourceRead } from '@/lib/shulTimes'
+import { calendarListsUsual, fromReading, weekFrom, type DatedTime, type Finding, type SourceKind, type SourceRead } from '@/lib/shulTimes'
 import { heldWeeks, newsletterGives, newsletterReads, withFindings } from '@/lib/shulWeekFiling'
 import type { CommunityPlace } from '@/lib/shulWeekReading'
 import type { CategoryConfig } from '@/lib/categories'
@@ -63,6 +63,38 @@ export function everyDate(from: string, to: string): string[] {
 
 /** A reading's weekday-only times put on the week it's about: a page that
  *  says "this week" by weekday ("Mon–Fri 7:00") gives dates. */
+/** What the admin is asked of a box that differs from the usual times. */
+export const BOX_QUESTION = 'Their schedule page says otherwise: next week only, or their usual times now?'
+
+/** A page's usual-looking times for a part another page speaks for, each
+ *  on the next date its weekday falls on, today to six days on: weighed
+ *  with the shul's sources as a week. A home page's box under a parsha
+ *  ("Shabbat Vayigash: Mincha M/T/W/TH 4:15 PM") reads as the usual
+ *  times, and where it differs from the shul's schedule page it may be
+ *  next week's or a new usual time (the user, Dec 19: kept open until a
+ *  source settles it). The same as the usual times, it files nothing; a
+ *  whole week from a calendar or newsletter wins; else it is asked. */
+export function boxAsWeek(times: RegularReading['times'], left: ReadonlySet<'weekday' | 'shabbos'>, today: string): DatedTime[] {
+  if (!left.size) return []
+  const dates = everyDate(today, addDays(today, 6))
+  return times.flatMap((t) =>
+    dates
+      .filter((date) => {
+        const part = usualBoxOf(weekdayOf(date), t)
+        return t.days.includes(weekdayOf(date)) && !!part && left.has(part)
+      })
+      .map((date) => ({
+        date,
+        tefillah: t.tefillah,
+        time: t.time,
+        ...(t.anchor ? { anchor: t.anchor } : {}),
+        ...(t.offsetMinutes != null ? { offsetMinutes: t.offsetMinutes } : {}),
+        ...(t.notes ? { notes: t.notes } : {}),
+        ...(t.quote ? { quote: t.quote } : {}),
+      })),
+  )
+}
+
 function onItsWeek(r: RegularReading, week: { from: string; to: string }): RegularReading {
   if (r.kind !== 'week') return r
   const from = r.from ?? week.from
@@ -147,6 +179,9 @@ export async function readShulPage(
   }
 
   const reads: SourceRead[] = []
+  // A box of usual-looking times on a page whose parts another page
+  // speaks for: weighed as a week, never filed as usual (boxAsWeek).
+  const boxReads: SourceRead[] = []
   let usualUpdate: TimesUpdate | null = null
   let spoken: TimesUpdate | null = null
   const leftTo: string[] = []
@@ -206,12 +241,18 @@ export async function readShulPage(
       // A part another page speaks for, this one files nothing of
       // (the shul rules review, step 3, Dec 3).
       const speaks = new Set<'weekday' | 'shabbos' | null>()
+      const left = new Set<'weekday' | 'shabbos'>()
       for (const given of partsGiven([usualUpdate])) {
         if (given.part === 'week') continue
         const to = speaksFor(watchUrl, given, otherPages)
-        if (to) leftTo.push(`${TIMES_PART_LABELS[given.part]} are left to ${to}.`)
-        else speaks.add(given.part)
+        if (to) {
+          leftTo.push(`${TIMES_PART_LABELS[given.part]} are left to ${to}.`)
+          left.add(given.part)
+        } else speaks.add(given.part)
       }
+      const box = boxAsWeek(undated, left, today)
+      const heading = r.heading ?? r.title
+      if (box.length) boxReads.push({ source: src('page'), shape: 'highlight', ...(heading ? { heading } : {}), shows: { from: today, to: addDays(today, 6) }, times: box, asks: BOX_QUESTION })
       if (speaks.size) {
         const whole = keepUnread(compareTimes(minyanim, { ...usualRead, complete: true }, { season, zmanim: info.zmanim, parts: speaks }), inWords)
         spoken = { ...whole, rows: whole.rows.filter((x) => speaks.has(usualBoxOf(x.day, x))) }
@@ -233,7 +274,7 @@ export async function readShulPage(
   const decided: Finding[] = []
   const gives = newsletterGives(schedules, today)
   for (const week of weeks) {
-    const sources = [...reads, ...otherReads.filter((r) => r.source.id !== url), ...newsletterReads([...schedules, ...waiting], week)]
+    const sources = [...reads, ...boxReads, ...otherReads.filter((r) => r.source.id !== url), ...newsletterReads([...schedules, ...waiting], week)]
     const ctx = { week, today, usual, held: heldWeeks([...schedules, ...waiting], week), zmanim: info.zmanim, newsletterGives: gives }
     const findings = weekFrom(sources, ctx)
     const mine = findings.filter((f) => f.do === 'nothing' || f.from.source.id === url)

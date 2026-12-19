@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { keepUnread } from './shulPageRead'
+import { BOX_QUESTION, keepUnread } from './shulPageRead'
 import type { TimesUpdate, UpdateRow } from './scheduleUpdate'
 
 const update = (rows: Partial<UpdateRow>[]): TimesUpdate => ({
@@ -74,5 +74,52 @@ describe('readShulPage on a Friday', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+// Dec 19: a home page's box of usual-looking times ("Shabbat Vayigash:
+// Mincha M/T/W/TH 4:15 PM"), on a shul whose schedule page speaks for the
+// usual times, was left out whole: a change posted only in the box never
+// reached anyone. It is weighed as a week now, and where it differs from
+// the usual times, the admin is asked which it is.
+describe('readShulPage with a box another page speaks for', () => {
+  const read = async (time: string) => {
+    const answer = {
+      kind: 'schedule',
+      complete: true,
+      heading: 'Shabbat Vayigash',
+      times: [{ tefillah: 'mincha_maariv', days: ['mon', 'tue', 'wed', 'thu'], time, quote: `Mincha/Maariv M/T/W/TH ${time}` }],
+    }
+    const fake = (async (input: RequestInfo | URL) =>
+      String(input).includes('openai.com')
+        ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] }))
+        : new Response('{}', { status: 404 })) as typeof fetch
+    vi.stubGlobal('fetch', fake)
+    try {
+      const { readShulPage } = await import('./shulPageRead')
+      const minyanim = [{ id: 'm', tefillah: 'mincha_maariv', days: ['mon', 'tue', 'wed', 'thu'], time: '4:15 PM' }]
+      const listing = { id: 'yiot', name: 'Young Israel', minyanim } as unknown as Parameters<typeof readShulPage>[0]
+      const category = { slug: 'shuls', detailFields: [] } as unknown as Parameters<typeof readShulPage>[1]
+      return await readShulPage(listing, category, 'minyanim', { text: `Shabbat Vayigash\nMincha/Maariv M/T/W/TH ${time}` } as Parameters<typeof readShulPage>[3], 'https://shul.example/', {
+        apiKey: 'test',
+        where: { timezone: 'America/New_York', mapCenter: { lat: 40.9, lng: -74 } } as Parameters<typeof readShulPage>[5]['where'],
+        now: Date.parse('2026-12-18T15:00:00Z'),
+        fetchImpl: fake,
+        otherPages: [{ url: 'https://shul.example/davening', parts: [{ part: 'weekday', size: 12 }] }],
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  }
+
+  it('asks whether a time unlike the usual is next week’s or the usual now', async () => {
+    const got = await read('4:30 PM')
+    const lines = Object.values(got.proposal?.weekLines ?? {}).flat()
+    expect(lines).toContain(BOX_QUESTION)
+    expect(lines).toContain('At another time: Mincha & Maariv Mon Dec 21 4:30 PM, usually 4:15 PM')
+  })
+
+  it('files nothing when the box is the usual times', async () => {
+    expect((await read('4:15 PM')).proposal).toBeNull()
   })
 })

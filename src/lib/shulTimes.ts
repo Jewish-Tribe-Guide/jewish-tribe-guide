@@ -60,6 +60,9 @@ export type SourceRead = {
   lastPosted?: string
   times: DatedTime[]
   cancelled?: Cancellation[]
+  /** What the admin is asked of it, when it may be either a week or the
+   *  usual times (boxAsWeek, shulPageRead.ts). */
+  asks?: string
 }
 
 /** Our copy of a part's week, as the listing has it. */
