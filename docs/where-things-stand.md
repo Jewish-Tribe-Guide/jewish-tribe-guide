@@ -125,6 +125,14 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Read a shul's events while reading its times?** (Dec 19, after
+  judging fresh shuls.) Whether the watch that reads a shul's page should
+  also pick up its events, or events are their own job. Not decided.
+- **Notes on a minyan that shares a time with another** (Dec 19, same
+  day: "two in the same", a room, "teen minyan", "Zoom"). The reader
+  keeps notes like "Online only" already, but is told to leave out a
+  room in the shul's own building, so Shomrai Emunah's two 5:33s read as
+  two identical lines. Asked whether it's needed for launch. Not decided.
 - **Follow the schedule if there is one; usual times only if not**
   (Dec 18, asked while judging fresh shuls: "how much of this is
   gravy"). A simpler rule than keeping usual and dated apart: show what
