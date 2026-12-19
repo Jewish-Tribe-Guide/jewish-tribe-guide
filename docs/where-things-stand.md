@@ -401,9 +401,10 @@ pages, 412 lines; marks carried over from earlier rounds where the page
 and line were the same). Judged Dec 19: 333 right, 8 wrong, something
 missed on 18 pages, 63 lines not judged (Riverdale's dated page,
 Scarsdale's Shabbos, a San Diego page). Wrong: a week's times read as
-the usual ones (Woodmere's 4:20, Riverdale's dates as "Winter"); a page
-of Young Israel of West Hartford read as West Hempstead's (the finder
-left the shul's site); Great Neck's 5:05 as 5:02; Teaneck's 8:00 and
+the usual ones (Woodmere's 4:20, Riverdale's dates as "Winter"); West
+Hempstead's three pages were West Hartford's (the trial's own list gave
+West Hempstead West Hartford's website, youngisraelwh.org; the finder
+never left the site); Great Neck's 5:05 as 5:02; Teaneck's 8:00 and
 Shomrai Emunah's Saturday 2:30 on Friday. Missed, most to least: days
 skipped inside the week read (New Rochelle stops at Wednesday,
 Plainview skips Shabbos); special days (Rosh Chodesh, fast days, legal
