@@ -4,7 +4,7 @@ import type { Proposal } from './messageReader'
 import type { SubmissionSource } from './submissionSource'
 import type { CheckFound, Watch } from './watches'
 import type { MenuSource } from './menuReader'
-import { seasonOf, type UpdateRow } from './scheduleUpdate'
+import { seasonFromNotes, seasonOf, type UpdateRow } from './scheduleUpdate'
 import { CALENDAR_HEADING } from './calendarFeed'
 import { formatDays, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type MinyanDayKey } from './davening'
 import { DAY_KEYS, fmt12, formatHoursSummary } from './hours'
@@ -218,7 +218,13 @@ function dayRuns(days: readonly MinyanDayKey[]): string {
 
 export function timesReadLines(rows: readonly UpdateRow[]): string[] {
   // Two minyanim at one time on one day are two lines, not one.
-  const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; days: MinyanDayKey[] }[]>()
+  // Its notes too, so two at one time say what tells them apart (Shomrai
+  // Emunah's two rooms, Dec 19); a season in them is said as the season.
+  const noted = (notes: string | undefined) => {
+    const n = seasonFromNotes({ notes }).notes
+    return n ? ` (${n})` : ''
+  }
+  const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; note: string; days: MinyanDayKey[] }[]>()
   const dated: UpdateRow[] = []
   for (const r of rows) {
     if (r.status === 'gone' || r.status === 'kept') continue
@@ -230,10 +236,11 @@ export function timesReadLines(rows: readonly UpdateRow[]): string[] {
     // "· Summer": a page that gives both seasons says which is which.
     const s = r.season ?? seasonOf({ notes: r.notes })
     const season = s ? ` · ${s === 'summer' ? 'Summer' : 'Winter'}` : ''
-    const key = `${r.tefillah} ${time}${season}`
+    const note = noted(r.notes)
+    const key = `${r.tefillah} ${time}${season}${note}`
     const groups = weekly.get(key) ?? []
     let g = groups.find((x) => !x.days.includes(r.day as MinyanDayKey))
-    if (!g) groups.push((g = { tefillah: r.tefillah, time, season, days: [] }))
+    if (!g) groups.push((g = { tefillah: r.tefillah, time, season, note, days: [] }))
     g.days.push(r.day as MinyanDayKey)
     weekly.set(key, groups)
   }
@@ -241,10 +248,10 @@ export function timesReadLines(rows: readonly UpdateRow[]): string[] {
   const lines = [...weekly.values()]
     .flat()
     .sort((a, b) => order(a.tefillah, a.time) - order(b.tefillah, b.time))
-    .map((g) => `${TEFILLAH_LABELS[g.tefillah]} ${dayRuns(g.days)} ${g.time}${g.season}`)
+    .map((g) => `${TEFILLAH_LABELS[g.tefillah]} ${dayRuns(g.days)} ${g.time}${g.season}${g.note}`)
   const once = [...dated]
     .sort((a, b) => a.day.localeCompare(b.day) || order(a.tefillah, a.time) - order(b.tefillah, b.time))
-    .map((r) => `${TEFILLAH_LABELS[r.tefillah]} ${dateText(r.day, { weekday: true })}${r.occasion ? ` (${r.occasion})` : ''} ${clockText(r.time)}`)
+    .map((r) => `${TEFILLAH_LABELS[r.tefillah]} ${dateText(r.day, { weekday: true })}${r.occasion ? ` (${r.occasion})` : ''} ${clockText(r.time)}${noted(r.notes)}`)
   return [...lines, ...once]
 }
 

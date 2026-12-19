@@ -132,7 +132,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   day: "two in the same", a room, "teen minyan", "Zoom"). The reader
   keeps notes like "Online only" already, but is told to leave out a
   room in the shul's own building, so Shomrai Emunah's two 5:33s read as
-  two identical lines. Asked whether it's needed for launch. Not decided.
+  two identical lines. Built Dec 19 ("Yes, do it now"): a room or
+  nusach is noted only to tell two at one time apart, who it's for or
+  how it's held always, codes written out; what a read found shows its
+  notes. Shomrai Emunah reread: every pair told apart, and its PDF's
+  Shabbos Mincha 4:25 and weekday Mincha/Maariv now read. Details
+  beyond that are part 2.
 - **Follow the schedule if there is one; usual times only if not**
   (Dec 18, asked while judging fresh shuls: "how much of this is
   gravy"). A simpler rule than keeping usual and dated apart: show what

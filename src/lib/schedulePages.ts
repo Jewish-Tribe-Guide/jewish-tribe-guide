@@ -100,6 +100,10 @@ export type PageRead = { url: string; lines: readonly string[] }
 /** A line kept, and the page it came from. */
 export type ChosenLine = { line: string; from: string; part: TimesPart }
 
+/** A read line without the note timesReadLines adds after its time:
+ *  "Maariv Sat Dec 19 5:33 PM (Social Hall)" is "Maariv Sat Dec 19 5:33 PM". */
+const withoutNote = (line: string) => line.match(/^(.*?(?:AM|PM)(?: · (?:Summer|Winter))?) \(.*\)$/)?.[1] ?? line
+
 /** The times a shul's pages give together: each usual part from the page
  *  that speaks for it, dated lines from every page, each as often as one page gives it. */
 export function chooseTimes(pages: readonly PageRead[]): { speaks: Partial<Record<'weekday' | 'shabbos', string>>; lines: ChosenLine[] } {
@@ -117,14 +121,17 @@ export function chooseTimes(pages: readonly PageRead[]): { speaks: Partial<Recor
   // Each line as many times as the page that gives it most: two pages
   // with one time are one minyan, a page that lists it twice has two
   // (Shomrai Emunah's two Mincha & Maariv at 4:30, Dec 18).
+  // Counted by the line without its note (Dec 19): two pages word one
+  // minyan's room differently, and it is still one minyan.
   const lines: ChosenLine[] = []
   const kept = new Map<string, number>()
   let onPage = new Map<string, number>()
   const keep = (line: string, from: string, part: TimesPart) => {
-    const n = (onPage.get(line) ?? 0) + 1
-    onPage.set(line, n)
-    if ((kept.get(line) ?? 0) >= n) return
-    kept.set(line, n)
+    const time = withoutNote(line)
+    const n = (onPage.get(time) ?? 0) + 1
+    onPage.set(time, n)
+    if ((kept.get(time) ?? 0) >= n) return
+    kept.set(time, n)
     lines.push({ line, from, part })
   }
   for (const p of pages) {

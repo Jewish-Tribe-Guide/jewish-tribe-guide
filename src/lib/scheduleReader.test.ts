@@ -186,6 +186,11 @@ describe('reading a shul’s regular times', () => {
     const [system] = regularMessages({ text }, DAYS, 'Mekor Habracha') as { content: string }[]
     expect(system.content).toContain('"signUpLink"')
     expect(system.content).toContain('"joinLink"')
+    // Shomrai Emunah, Dec 19: two minyanim at one time, told apart by room.
+    expect(system.content).toMatch(/two minyanim at one time.*notes/i)
+    expect(system.content).toMatch(/room or a nusach only then, never on every minyan/)
+    expect(system.content).toMatch(/never a code alone/)
+    expect(system.content).not.toMatch(/A room in the shul's own building \("in the chapel", "downstairs"\) is the shul itself: leave it out\./)
   })
 
   // Sons of Israel, Dec 4: under "Weekdays", beside "Sundays: 7:00am" and

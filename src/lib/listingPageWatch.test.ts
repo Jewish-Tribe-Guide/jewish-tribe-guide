@@ -226,6 +226,27 @@ describe('what a full read found', () => {
     expect(timesReadLines(rows)).toEqual(['Shacharis Sun, Sat 9:15 AM', 'Shacharis Sat 9:15 AM'])
   })
 
+  // Shomrai Emunah, Dec 19: two Maariv at 5:33 in two rooms read as two
+  // identical lines, so no one could tell them apart.
+  it('says what tells two minyanim at one time apart', () => {
+    const rows = [
+      { ...row('2026-12-19', 'maariv', '5:33 PM', 'new'), notes: 'Belonofsky Sanctuary' },
+      { ...row('2026-12-19', 'maariv', '5:33 PM', 'new'), id: 'second', notes: 'Large Beit Medrash, Sephardi' },
+      { ...row('sat', 'shacharis', '9:15 AM', 'new'), notes: 'Large Social Hall' },
+      { ...row('sat', 'shacharis', '9:15 AM', 'new'), id: 'teen', notes: 'Teen minyan' },
+      { ...row('sun', 'shacharis', '9:15 AM', 'new'), notes: 'Large Social Hall' },
+      // A season said in the notes is said once, as the season.
+      { ...row('fri', 'mincha', '7:00 PM', 'new'), notes: 'Summer only' },
+    ]
+    expect(timesReadLines(rows)).toEqual([
+      'Shacharis Sun, Sat 9:15 AM (Large Social Hall)',
+      'Shacharis Sat 9:15 AM (Teen minyan)',
+      'Mincha Fri 7:00 PM · Summer',
+      'Maariv Sat Dec 19 5:33 PM (Belonofsky Sanctuary)',
+      'Maariv Sat Dec 19 5:33 PM (Large Beit Medrash, Sephardi)',
+    ])
+  })
+
   // Seen on Mekor Habracha's page: "6:45am" beside "12:20 PM".
   it('writes every clock time the same way, and runs together days the page wrote differently', () => {
     const rows = [row('mon', 'shacharis', '6:45am'), row('thu', 'shacharis', '6:45 AM'), row('sat', 'mincha', '12:20 pm'), row('sun', 'maariv', '15 min before Sunset')]

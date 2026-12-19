@@ -93,6 +93,18 @@ describe('chooseTimes', () => {
     expect(chooseTimes([other, one]).lines.map((l) => l.line)).toEqual(['Mincha & Maariv Fri Dec 18 4:30 PM', 'Mincha & Maariv Fri Dec 18 4:30 PM'])
   })
 
+  // Shomrai Emunah, Dec 19: once lines said their room, the Sephardi 5:33
+  // came once from each page, worded differently, and was kept twice.
+  it('counts a line by its time, not its note', () => {
+    const davening = { url: 'https://shul.example/davening', lines: ['Maariv Sat Dec 19 5:33 PM (Belonofsky Sanctuary)', 'Maariv Sat Dec 19 5:33 PM (Large Beit Medrash Sephardi)', 'Mincha Sat Dec 19 4:25 PM'] }
+    const shorts = { url: 'https://shul.example/shorts.pdf', lines: ['Maariv Sat Dec 19 5:33 PM (Sephardi, Large Beis Medrash)', 'Mincha Sat Dec 19 4:25 PM (Belonofsky Sanctuary)', 'Mincha Sat Dec 19 4:25 PM (Sephardi, Large Beis Medrash)', 'Mincha Thu Nov 26 (Thanksgiving) 4:25 PM (Social Hall)'] }
+    expect(chooseTimes([davening, shorts]).lines.map((l) => l.line)).toEqual([
+      ...davening.lines,
+      'Mincha Sat Dec 19 4:25 PM (Sephardi, Large Beis Medrash)',
+      'Mincha Thu Nov 26 (Thanksgiving) 4:25 PM (Social Hall)',
+    ])
+  })
+
   it('falls back to the home page when it is the only one with usual times', () => {
     expect(chooseTimes([home, calendar]).speaks).toEqual({ weekday: home.url, shabbos: home.url })
   })

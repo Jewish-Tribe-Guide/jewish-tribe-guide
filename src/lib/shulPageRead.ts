@@ -245,7 +245,7 @@ export async function readShulPage(
   }
 
   const dated = reads.flatMap((r) => r.times.filter((t) => t.date >= span.from && t.date <= span.to))
-  const row = (t: (typeof dated)[number]): UpdateRow => ({ id: '', day: t.date, tefillah: t.tefillah, time: t.time, status: 'new' })
+  const row = (t: (typeof dated)[number]): UpdateRow => ({ id: '', day: t.date, tefillah: t.tefillah, time: t.time, ...(t.notes ? { notes: t.notes } : {}), status: 'new' })
   const read = [...timesReadLines(usualUpdate?.rows ?? []), ...timesReadLines(dated.map(row))]
   const parts = [...partsGiven(usualUpdate ? [usualUpdate] : []), ...(dated.length ? [{ part: 'week' as const, size: dated.length }] : [])]
   const note = [waitingNote(decided), ...leftTo, ...elsewhere.map((l) => `${l}.`)].filter(Boolean).join(' ') || undefined
