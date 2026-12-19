@@ -405,7 +405,11 @@ the usual ones (Woodmere's 4:20, Riverdale's dates as "Winter"); West
 Hempstead's three pages were West Hartford's (the trial's own list gave
 West Hempstead West Hartford's website, youngisraelwh.org; the finder
 never left the site); Great Neck's 5:05 as 5:02; Teaneck's 8:00 and
-Shomrai Emunah's Saturday 2:30 on Friday. Missed, most to least: days
+Shomrai Emunah's Saturday 2:30 on Friday. Since: Teaneck's "Weekday
+Mincha/Maariv 8:00" is no longer Friday's (fixed Dec 19, 3 of 3 rereads);
+Great Neck gave 5:05 in 5 of 5 rereads and Hillcrest's December in 4 of
+4; Shomrai Emunah's early Mincha 2:30 (a footnote under the table)
+lands on Shabbos the 19th in 1 of 4. Missed, most to least: days
 skipped inside the week read (New Rochelle stops at Wednesday,
 Plainview skips Shabbos); special days (Rosh Chodesh, fast days, legal
 holidays); rules tied to the day's times ("1:15 before Shabbos ends",

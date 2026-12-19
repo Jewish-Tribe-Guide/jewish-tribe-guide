@@ -327,6 +327,7 @@ Then "times", one entry per prayer time:
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu). A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
+- An evening time (Mincha, Maariv) under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's: Friday night is Shabbos. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
 - Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
 - A calendar laid out by date (a box for each date, a month or a week) is "week": each date's own times, for the dates above from today on, and a line running across a row of dates ("Mincha – Ma'ariv 4:20PM ✡ Late Ma'ariv 9:45PM") is on each of the dates it runs under, and no other: one across Monday to Thursday says nothing of Friday. A date that gives that prayer itself keeps its own. Never read the usual times from a calendar, however regular its times look.
@@ -732,6 +733,10 @@ function namedApart(times: ReadRegularTime[]): void {
   }
 }
 
+/** Whether a line names Friday: "Fri", "Friday", or F as a day ("M-F",
+ *  "T/W/F"). */
+const namesFriday = (quote: string) => /fri/i.test(quote) || /(?:^|[^A-Za-z])F(?:[^A-Za-z]|$)/.test(quote)
+
 /** A usual evening time for several days, Friday among them, isn't
  *  Friday's when the message gives Friday night its own time: Sons of
  *  Israel's "Weekdays: Approximately 15 minutes before shkiah" came back
@@ -740,6 +745,14 @@ function namedApart(times: ReadRegularTime[]): void {
  *  (fridayIsShabbos). */
 function fridayOnItsOwn(times: ReadRegularTime[]): void {
   const friday = (t: ReadRegularTime) => !t.date && EVENING.includes(t.tefillah) && fridayIsShabbos(t)
+  // A Maariv over several days is Friday night's only when its line names
+  // Friday: Teaneck's "Weekday Mincha/Maariv 8:00 pm" came back Monday to
+  // Friday, hours into Shabbos (Dec 18). A Mincha alone can be Friday
+  // afternoon's, so it keeps its days.
+  for (const t of times) {
+    if (!friday(t) || t.days.length < 2 || !t.days.includes('fri')) continue
+    if ((t.tefillah === 'maariv' || t.tefillah === 'mincha_maariv') && !namesFriday(t.quote)) t.days = t.days.filter((d) => d !== 'fri')
+  }
   if (!times.some((t) => friday(t) && t.days.length === 1 && t.days[0] === 'fri')) return
   for (const t of [...times]) {
     if (!friday(t) || t.days.length < 2 || !t.days.includes('fri')) continue

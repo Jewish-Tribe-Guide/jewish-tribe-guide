@@ -888,6 +888,38 @@ describe('what the watch read wrong on Nov 25', () => {
     expect(r.times.map((t) => t.days)).toEqual([['mon', 'tue', 'wed']])
   })
 
+  // Teaneck, Dec 18: "Weekday Mincha/Maariv 8:00 pm" came back Monday to
+  // Friday, so a Friday at 8 pm, hours into Shabbos (the user: "don't see
+  // this").
+  it('tells the reader a weekday evening time isn’t Friday night’s unless the line names Friday', () => {
+    const [system] = regularMessages({ text: 'Weekday Mincha/Maariv\n8:00 pm' }, DAYS, 'Young Israel of Teaneck') as { content: string }[]
+    expect(system.content).toContain('An evening time (Mincha, Maariv) under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday\'s')
+  })
+
+  it('…and drops Friday from a Maariv over several days when its line never names Friday', () => {
+    const text = 'Weekday Mincha/Maariv\n8:00 pm\nMincha/Maariv Sun–Fri 4:20 PM\nMaariv M-F 9:15 pm\nMincha 4:00 pm'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha_maariv', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '8:00 pm', quote: '8:00 pm' },
+          { tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], time: '4:20 PM', quote: 'Mincha/Maariv Sun–Fri 4:20 PM' },
+          { tefillah: 'maariv', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '9:15 pm', quote: 'Maariv M-F 9:15 pm' },
+          { tefillah: 'mincha', days: ['mon', 'fri'], time: '4:00 pm', quote: 'Mincha 4:00 pm' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.days)).toEqual([
+      ['mon', 'tue', 'wed', 'thu'],
+      ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'],
+      ['mon', 'tue', 'wed', 'thu', 'fri'],
+      ['mon', 'fri'],
+    ])
+  })
+
   it('Sons of Israel: a weekday evening time isn’t Friday’s when Friday night has its own', () => {
     const text = 'Weekdays: Approximately 15 minutes before shkiah.\nFriday: In the summer, Mincha followed by Kabbalat Shabbat takes place at 7:00pm.'
     const r = tidyRegularReading(
@@ -909,13 +941,13 @@ describe('what the watch read wrong on Nov 25', () => {
   })
 
   it('…and stays Friday’s when Friday night isn’t given apart, or it’s an early Mincha', () => {
-    const text = 'Weekdays: Mincha 1:30pm\nMincha/Maariv 15 min before sunset\nFriday: Kabbalat Shabbat 7:00pm'
+    const text = 'Weekdays: Mincha 1:30pm\nMincha/Maariv Mon & Fri 15 min before sunset\nFriday: Kabbalat Shabbat 7:00pm'
     const r = tidyRegularReading(
       {
         kind: 'schedule',
         times: [
           { tefillah: 'mincha', days: ['mon', 'fri'], time: '1:30pm', quote: 'Weekdays: Mincha 1:30pm' },
-          { tefillah: 'mincha_maariv', days: ['mon', 'fri'], time: '15 min before sunset', quote: 'Mincha/Maariv 15 min before sunset' },
+          { tefillah: 'mincha_maariv', days: ['mon', 'fri'], time: '15 min before sunset', quote: 'Mincha/Maariv Mon & Fri 15 min before sunset' },
         ],
       },
       { text },
