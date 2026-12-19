@@ -6,7 +6,7 @@ import type { CheckFound, Watch } from './watches'
 import type { MenuSource } from './menuReader'
 import { seasonFromNotes, seasonOf, type UpdateRow } from './scheduleUpdate'
 import { CALENDAR_HEADING } from './calendarFeed'
-import { formatDays, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type MinyanDayKey } from './davening'
+import { formatDays, isUsualDayKey, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type MinyanDayKey } from './davening'
 import { DAY_KEYS, fmt12, formatHoursSummary } from './hours'
 import { dateText } from './schedules'
 import { hoursSections } from './hoursSections'
@@ -230,7 +230,7 @@ export function timesReadLines(rows: readonly UpdateRow[]): string[] {
   const dated: UpdateRow[] = []
   for (const r of rows) {
     if (r.status === 'gone' || r.status === 'kept') continue
-    if (!(DAY_KEYS as readonly string[]).includes(r.day)) {
+    if (!isUsualDayKey(r.day)) {
       dated.push(r)
       continue
     }

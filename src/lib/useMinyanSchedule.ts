@@ -8,7 +8,7 @@ import { currentSeason, type Season } from '@/lib/season'
 import { DAY_KEYS, dayAndMinutesInTimezone, type DayKey } from '@/lib/hours'
 import type { MinyanDayKey } from '@/lib/davening'
 import { minyanimPage } from '@/lib/davening'
-import { dateKey, factsFor, readSchedules, withRoshChodesh, regularMinyanim, schedulesKey, shabbosIsOver, withSchedules, type DateFacts, type DayPosting } from '@/lib/schedules'
+import { dateKey, factsFor, readSchedules, withRoshChodesh, withFastDays, regularMinyanim, schedulesKey, shabbosIsOver, withSchedules, type DateFacts, type DayPosting } from '@/lib/schedules'
 import { dayInTimezone } from '@/lib/activity'
 import { listMinyanim, minyanimOn, type ShulMinyanim } from '@/lib/upcomingDavening'
 import type { AnswerSchedule } from '@/lib/askAnswer'
@@ -104,7 +104,7 @@ export function useMinyanSchedule(coords: LatLng | null, only?: readonly Directo
   // Today's Yom Tov answer is the converter's own (isYomTov); the days
   // ahead only fill in what it doesn't say.
   if (onCalendar[0] && typeof zmanimData?.isYomTov === 'boolean') onCalendar[0] = { ...onCalendar[0], yomTov: zmanimData.isYomTov }
-  const dates = withRoshChodesh(onCalendar, zmanimData?.isRoshChodesh, zmanimData?.roshChodeshDays)
+  const dates = withFastDays(withRoshChodesh(onCalendar, zmanimData?.isRoshChodesh, zmanimData?.roshChodeshDays), zmanimData?.fastDays)
 
   const posting: Record<string, Record<string, DayPosting>> = {}
   const shuls: ShulMinyanim[] = (listings ?? [])
@@ -149,7 +149,8 @@ export function useMinyanSchedule(coords: LatLng | null, only?: readonly Directo
 /** The day keys a date's minyanim match: its weekday, its own date (a
  *  special schedule's), Yom Tov when the calendar says so, a public
  *  holiday (worked out here, so always known), and Rosh Chodesh when the
- *  calendar has said it is (withRoshChodesh). Unknown is not Rosh Chodesh:
+ *  calendar has said it is (withRoshChodesh), and a fast day likewise
+ *  (withFastDays). Unknown is not Rosh Chodesh:
  *  "Next:" mustn't name a minyan that may not be running. */
 export function dayKeysFor(d: DateFacts): MinyanDayKey[] {
   const [y, m, day] = d.date.split('-').map(Number)
@@ -159,6 +160,7 @@ export function dayKeysFor(d: DateFacts): MinyanDayKey[] {
     ...(d.yomTov ? (['yom_tov'] as const) : []),
     ...(secularHoliday(new Date(y, m - 1, day)) ? (['holiday'] as const) : []),
     ...(d.roshChodesh ? (['rosh_chodesh'] as const) : []),
+    ...(d.fastDay ? (['fast_day'] as const) : []),
   ]
 }
 

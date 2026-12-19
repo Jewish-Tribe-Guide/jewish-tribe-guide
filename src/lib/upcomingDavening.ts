@@ -1,6 +1,6 @@
 import type { Season } from './season'
 import { outOfSeason } from './seasonPairs'
-import { fridayIsShabbos, isShabbosDay, joinAction, parseTimeToMinutes, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { fridayIsShabbos, isShabbosDay, joinAction, parseTimeToMinutes, stepsAsideOn, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import type { LatLng } from './geo'
 import type { ScheduledMinyan } from './schedules'
@@ -141,12 +141,18 @@ function collectCandidates(
 ): Candidate[] {
   const out: Candidate[] = []
   for (const shul of shuls) {
-    for (const row of shul.minyanim) {
-      if (!row.days.some((d) => dayKeys.includes(d))) continue
-      // A regular minyan a special schedule replaces on this date.
-      if (row.skipDates?.some((date) => dayKeys.includes(`date:${date}` as MinyanDayKey))) continue
-      // A summer/winter pair goes by its zman (seasonPairs.ts).
-      if (outOfSeason(row, shul.minyanim, season, anchors[anchorKey(shul.geo)])) continue
+    // The rows that could be held this date: its keys, no schedule
+    // replacing them, in season (a summer/winter pair goes by its zman,
+    // seasonPairs.ts).
+    const held = shul.minyanim.filter(
+      (row) =>
+        row.days.some((d) => dayKeys.includes(d)) &&
+        !row.skipDates?.some((date) => dayKeys.includes(`date:${date}` as MinyanDayKey)) &&
+        !outOfSeason(row, shul.minyanim, season, anchors[anchorKey(shul.geo)]),
+    )
+    for (const row of held) {
+      // A Rosh Chodesh, holiday or fast-day time stands in for the weekday's.
+      if (stepsAsideOn(row, held, dayKeys)) continue
 
       let time: string | null = null
       if (row.anchor) {

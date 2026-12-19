@@ -1,4 +1,7 @@
 import { formatDays, fridayIsShabbos, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+
+/** How a week table's note names a day a time is for beside the weekdays. */
+const SPECIAL_DAY_WORDS: Partial<Record<MinyanDayKey, string>> = { rosh_chodesh: 'Rosh Chodesh', holiday: 'public holidays', fast_day: 'fast days' }
 import type { Season } from './season'
 import { outOfSeason, seasonPartner } from './seasonPairs'
 import { resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
@@ -147,8 +150,8 @@ export function weekdayTable(minyanim: readonly Minyan[], season: Season | null,
     const days = m.days.filter((d) => WEEKDAYS.includes(d as DayKey) && onWeekday(m, d as DayKey)) as MinyanDayKey[]
     const note = noteText(m.notes)
     if (note) notes.push(`${formatDays(days)} ${TEFILLAH_LABELS[m.tefillah]}: ${note.charAt(0).toLowerCase()}${note.slice(1)}.`.replace(/\.\.$/, '.'))
-    const extra = m.days.filter((d) => d === 'rosh_chodesh' || d === 'holiday')
-    if (extra.length) notes.push(`${TEFILLAH_LABELS[m.tefillah]} ${timeText(m)} also on ${extra.map((d) => (d === 'holiday' ? 'public holidays' : 'Rosh Chodesh')).join(' and ')}.`)
+    const extra = m.days.filter((d) => d === 'rosh_chodesh' || d === 'holiday' || d === 'fast_day')
+    if (extra.length) notes.push(`${TEFILLAH_LABELS[m.tefillah]} ${timeText(m)} ${m.days.some((d) => WEEKDAYS.includes(d as DayKey)) ? 'also on' : 'on'} ${extra.map((d) => SPECIAL_DAY_WORDS[d]).join(' and ')}.`)
   }
 
   const offSeason = minyanim.filter((m) => out(m) && WEEKDAYS.some((d) => onWeekday(m, d)))

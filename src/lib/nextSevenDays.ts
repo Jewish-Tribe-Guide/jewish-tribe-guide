@@ -1,4 +1,4 @@
-import { TEFILLAH_ORDER, type MinyanDayKey } from './davening'
+import { TEFILLAH_ORDER, type MinyanDayKey, stepsAsideOn } from './davening'
 import { clockMinutes } from './clockMinutes'
 import { timeText } from './minyanText'
 import { outOfSeason } from './seasonPairs'
@@ -66,8 +66,10 @@ export function nextSevenDays({
   const sourceOf = (post: SpecialSchedule | undefined): DaySource => (!post ? 'usual' : post.kind === 'week' || isOneDayAddition(post) ? 'week' : 'special')
   const days: (NextDay & { source: DaySource; whole?: SpecialSchedule })[] = dates.map((d) => {
     const keys = keysFor(d)
-    const rows = minyanim
-      .filter((m) => m.days.some((k) => keys.includes(k)) && !m.skipDates?.includes(d.date) && !outOfSeason(m, minyanim, season, anchors))
+    const held = minyanim.filter((m) => m.days.some((k) => keys.includes(k)) && !m.skipDates?.includes(d.date) && !outOfSeason(m, minyanim, season, anchors))
+    // A Rosh Chodesh, holiday or fast-day time stands in for the weekday's.
+    const rows = held
+      .filter((m) => !stepsAsideOn(m, held, keys))
       .map((m): NextRow => {
         const post = m.schedule ? schedules.find((s) => s.name === m.schedule && s.from <= d.date && d.date <= s.to) : undefined
         return { minyan: m, time: (m.anchor ? resolveAnchorTime(m, anchors) : null) ?? timeText(m), source: sourceOf(post), ...(post ? { post } : {}) }

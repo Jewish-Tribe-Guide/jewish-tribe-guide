@@ -131,6 +131,9 @@ export type DateFacts = {
    *  today from the zmanim's isRoshChodesh, the days ahead from its
    *  roshChodeshDays. Unset is "not known to be", never a guess. */
   roshChodesh?: boolean
+  /** Set when the calendar has said the date is a fast day (fastDayDates).
+   *  Unset is "not known to be". */
+  fastDay?: boolean
 }
 
 /** The week's dates with Rosh Chodesh marked where the calendar says so:
@@ -139,6 +142,11 @@ export type DateFacts = {
  *  Rosh Chodesh minyan tomorrow was never offered as "Next". */
 export function withRoshChodesh(dates: readonly DateFacts[], today: boolean | undefined, ahead: readonly string[] | undefined): DateFacts[] {
   return dates.map((d, i) => ((i === 0 ? today : i > 0 && !!ahead?.includes(d.date)) ? { ...d, roshChodesh: true } : d))
+}
+
+/** The week's dates with the calendar's fast days marked. */
+export function withFastDays(dates: readonly DateFacts[], fastDays: readonly string[] | undefined): DateFacts[] {
+  return dates.map((d) => (fastDays?.includes(d.date) ? { ...d, fastDay: true } : d))
 }
 
 /** A date's facts from the calendar's days ahead (see jewishDays.ts).

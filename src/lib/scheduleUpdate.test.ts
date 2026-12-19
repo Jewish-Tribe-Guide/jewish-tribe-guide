@@ -464,3 +464,40 @@ describe('a whole usual schedule changes only the parts it gives', () => {
     expect(u.rows.filter((r) => r.status === 'gone').map((r) => `${r.day} ${r.tefillah}`)).toEqual(['fri mincha_maariv'])
   })
 })
+
+// Riverdale's page (Dec 19): "Rosh Chodesh: 6:20AM , 7:15AM" beside its
+// weekday times. Its Rosh Chodesh times are usual times, compared with the
+// listing's; a page silent on Rosh Chodesh says nothing about them.
+describe('times for Rosh Chodesh, fast days and public holidays', () => {
+  const listing: Minyan[] = [
+    { id: 'w', tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:30am' },
+    { id: 'rc', tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:15am' },
+    { id: 'h', tefillah: 'shacharis', days: ['holiday'], time: '8:00am' },
+  ]
+  const page = (times: ReadRegularTime[]): RegularReading => ({ ...WINTER, season: null, startsOn: null, complete: true, times })
+  const weekdays = t({ tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:30am' })
+
+  it('compares the times a page gives for them', () => {
+    const u = compareTimes(listing, page([weekdays, t({ tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:20AM' }), t({ tefillah: 'shacharis', days: ['fast_day'], time: '6:30 am' })]), { season: 'winter', newId })
+    const rows = u.rows.filter((r) => r.status !== 'kept').map((r) => `${r.day} ${r.time} ${r.status}`)
+    expect(rows).toEqual(['mon 6:30am same', 'thu 6:30am same', 'rosh_chodesh 6:20AM changed', 'fast_day 6:30 am new'])
+    const { minyanim, changes } = applyUpdate(listing, u, { newId })
+    expect(minyanim.filter((m) => m.days.some((d) => ['rosh_chodesh', 'fast_day', 'holiday'].includes(d))).map((m) => `${m.days.join(',')} ${m.time}`).sort()).toEqual([
+      'fast_day 6:30 am',
+      'holiday 8:00am',
+      'rosh_chodesh 6:20AM',
+    ])
+    expect(changes).toContain('Changed: shacharis · Rosh Chodesh · 6:20AM, was 6:15am')
+  })
+
+  it('leaves them alone when the page gives none', () => {
+    const u = compareTimes(listing, page([weekdays]), { season: 'winter', newId })
+    expect(changesAnything(u)).toBe(false)
+    expect(applyUpdate(listing, u, { newId }).minyanim.map((m) => m.id).sort()).toEqual(['h', 'rc', 'w'])
+  })
+
+  it('keeps them through a saved update', () => {
+    const u = compareTimes(listing, page([weekdays, t({ tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:20AM' })]), { season: 'winter', newId })
+    expect(cleanUpdate(JSON.parse(JSON.stringify(u)))?.rows.map((r) => r.day)).toEqual(u.rows.map((r) => r.day))
+  })
+})

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatStartsIn, minyanimLeftToday, nextMinyansAcross, nextUpcomingDavening, shulRowByShul, type ShulMinyanim } from './upcomingDavening'
+import { formatStartsIn, minyanimLeftToday, minyanimOn, nextMinyansAcross, nextUpcomingDavening, shulRowByShul, type ShulMinyanim } from './upcomingDavening'
 import type { Minyan } from './davening'
 import { geoKey } from './useZmanAnchors'
 
@@ -460,5 +460,14 @@ describe('minyanimLeftToday: Right now’s count of what’s left', () => {
 
   it('is null once nothing is left today', () => {
     expect(at(20, 0)).toBeNull()
+  })
+})
+
+describe('minyanimOn a special day (Dec 19)', () => {
+  const shul = (minyanim: Partial<Minyan>[]): ShulMinyanim => ({ id: 's', name: 'Mekor', geo: null, minyanim: minyanim.map((m, i) => ({ id: String(i), tefillah: 'shacharis', days: [], time: '', ...m }) as Minyan) })
+  it('on Thanksgiving, the holiday time is Thursday’s Shacharis, not one more beside it', () => {
+    const s = shul([{ days: ['sun', 'holiday'], time: '8:30am' }, { days: ['mon', 'thu'], time: '6:45am' }, { days: ['thu'], time: '1:30pm', tefillah: 'mincha' }])
+    expect(minyanimOn([s], ['thu', 'holiday'], null, {}).map((m) => m.time)).toEqual(['8:30am', '1:30pm'])
+    expect(minyanimOn([s], ['thu'], null, {}).map((m) => m.time)).toEqual(['6:45am', '1:30pm'])
   })
 })

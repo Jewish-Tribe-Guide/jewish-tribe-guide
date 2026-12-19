@@ -422,10 +422,30 @@ San Diego, 1 of 1 Teaneck), so no day is lost. Where such a box
 differs from the usual times and another page speaks for them, it is
 weighed as a week (each time on its next date, today to six days on)
 and, unless a calendar or newsletter settles it, asked of the admin:
-next week only, or the usual times now (`boxAsWeek`, Dec 19). Plainview's announcements miss Friday's Mincha and Shabbos
-Maariv, not looked at yet. Special days (Rosh Chodesh, fast days, legal
-holidays); rules tied to the day's times ("1:15 before Shabbos ends",
-"10 min after Shabbos ends", candle lighting in winter); two minyanim
+next week only, or the usual times now (`boxAsWeek`, Dec 19).
+
+Dec 19, the rest of the misses:
+- **Special days.** Fast days are a day of their own now, beside Rosh
+  Chodesh and legal holidays (`fast_day`: the minor fasts, from
+  Hebcal; not Tisha B'Av, not Ta'anit Bechorot). A Rosh Chodesh,
+  holiday or fast-day time stands in for that weekday's time for the
+  same tefillah, on the site (next seven days, Next minyan) and when a
+  reading is compared. The reader is told to use those days, and reads
+  "1:15 before Shabbos ends" (hours, and "Shabbos ends" is Havdalah).
+- **A week read as the usual times.** A time whose own words name a
+  date ("week of December 13", a "December 19" row) is never the usual
+  times, and a table by week is read as this week's row (Woodmere,
+  Riverdale: both reread right, 1 of 1).
+- **Footnotes.** "Shabbos Mincha**" with "** Early Mincha 2:30" is
+  Shabbos's, never Friday's (Shomrai Emunah, 2 of 2 rereads). A time
+  counted from another ("Sephardi: 5 minutes before listed time") is
+  left out rather than shown as text.
+- **Plainview's announcements**: rereading the trial's copy gave
+  Friday's Mincha 4:15 (1 of 1). Its Maariv 5:07 sits inside a
+  scholar-in-residence flyer, so leaving it out is fair.
+
+Still loose: one Hillcrest read of four put the 26th's Shabbos on the
+19th (not looked at). Two minyanim
 at one time in two rooms was not a miss: the reader gave both, and the
 judging page drew identical lines once (it shows ×2 now). Reads aren't steady either: Teaneck's home
 page gave 16 lines one read and 3 the next, Hillcrest's PDF 7 then 0.

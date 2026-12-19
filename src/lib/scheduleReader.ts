@@ -1,4 +1,4 @@
-import { formatAnchorRule, parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
+import { formatAnchorRule, isUsualDayKey, parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
 import { datesBetween, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { noteAiRead, type ModelUsage } from './aiReadLog'
@@ -108,8 +108,10 @@ function unhedged(time: string): string {
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/[.,;!]+$/, '')
-    .replace(/^(?:~|approx(?:\.|imately)?|around|about|ca\.?|circa)\s*/, '')
+    // A footnote mark: "candlelighting*" (St. Louis, Dec 19).
+    .replace(/[.,;!*†]+$/, '')
+    // A whole word only: "ca" isn't the start of "candle lighting" (Dec 19).
+    .replace(/^(?:~|(?:approx(?:imately)?|around|about|ca|circa)\b\.?)\s*/, '')
 }
 
 /** "15 min before" the zman, "10 minutes after", "within 10 minutes
@@ -117,8 +119,16 @@ function unhedged(time: string): string {
  *  "Within 10 minutes of" isn't read: it doesn't say before or after, and
  *  code doesn't pick one. */
 function minutesFrom(t: string, zman: string): number | null {
-  const m = t.match(new RegExp(`^(?:within )?(\\d{1,3}) ?(?:min(?:ute)?s?\\.?|m) (before|prior to|after|past|following) (?:the )?${zman}$`))
-  return m ? Number(m[1]) * (m[2] === 'before' || m[2] === 'prior to' ? -1 : 1) : null
+  // "1 hour before sunset" (San Diego), "1 hr & 15 minutes before
+  // Shabbat ends" (West Hartford, Dec 19), "an hour and a half".
+  const hrs = '(\\d|an|one) ?(?:hours?|hrs?\\.?)(?: ?(?:&|and) ?(\\d{1,2}|a half) ?(?:min(?:ute)?s?\\.?|m)?)?'
+  const mins = '(\\d{1,3}) ?(?:min(?:ute)?s?\\.?|m)'
+  const m = t.match(new RegExp(`^(?:within )?(?:${hrs}|${mins}) (before|prior to|after|past|following) (?:the )?${zman}$`))
+  if (!m) return null
+  const hours = m[1] === undefined ? 0 : /^\d$/.test(m[1]) ? Number(m[1]) : 1
+  const extra = m[2] === undefined ? 0 : m[2] === 'a half' ? 30 : Number(m[2])
+  const total = m[3] !== undefined ? Number(m[3]) : hours * 60 + extra
+  return total * (m[4] === 'before' || m[4] === 'prior to' ? -1 : 1)
 }
 
 /** "10 min before sunset", "15 minutes after shkia", "at sunset", "sunset":
@@ -218,7 +228,9 @@ export async function readSchedule(
 
 const ZMAN_WORDS: [ZmanAnchor, string][] = [
   ['candle_lighting', '(?:candle[ -]?lighting|licht ?bentsh(?:en|ing)|lighting)'],
-  ['havdalah', 'havdal(?:ah|a)'],
+  // "Shabbat ends", "the end of Shabbos" (San Diego, West Hartford, Dec 19):
+  // the time the guide gives as Havdalah.
+  ['havdalah', '(?:havdal(?:ah|a)|shab+(?:o|a)[st]h? ends|(?:the )?end of shab+(?:o|a)[st]h?)'],
 ]
 
 /** "At candle lighting", "10 min after candle lighting", "havdalah", and
@@ -325,11 +337,13 @@ Then "times", one entry per prayer time:
 - "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
 - Only the shul's own davening, held every week as given. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names is a time with "date", at the time the message gives for those services, and "quote" is that date's own words. A phone or online call run by someone else, a class, a program or an event: leave it out.
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
-- For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu). A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
+- For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
 - An evening time (Mincha, Maariv) under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's: Friday night is Shabbos. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
 - Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
+- A table with a row for each date or week ("Week of", "October 10", "December 19") is "week": only the rows for the days above, each time on its own date. Never the usual times, even under a season heading ("Winter 2026-2027").
+- A footnote mark ("*", "**") goes with the column or line it is written beside: "Shabbos Mincha**" with "** Early Mincha - 2:30 PM" is a Shabbos Mincha at 2:30 as well as the column's own time, on each Shabbos the table gives, never on Friday.
 - A calendar laid out by date (a box for each date, a month or a week) is "week": each date's own times, for the dates above from today on, and a line running across a row of dates ("Mincha – Ma'ariv 4:20PM ✡ Late Ma'ariv 9:45PM") is on each of the dates it runs under, and no other: one across Monday to Thursday says nothing of Friday. A date that gives that prayer itself keeps its own. Never read the usual times from a calendar, however regular its times look.
 - Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
@@ -354,9 +368,13 @@ Answer in JSON only: {"kind": "...", "complete": true, "season": null, "title": 
 }
 
 const NOT_EVERY_WEEK = /\b(?:once (?:a|per|each|every) month|twice (?:a|per) month|monthly|every other (?:week|shabbat|shabbos|friday|saturday)|(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)s? of (?:the|each|every)(?: english| hebrew)? month)\b/i
+// A time whose own words name a date ("for the week of December 13",
+// a table's "December 19" row) is that date's, never the usual times:
+// Young Israel of Woodmere's homepage box and Young Israel of
+// Riverdale's season table by week were both read as every week (Dec 18).
+const COUNTED_FROM_ANOTHER = /\b(?:min(?:ute)?s?|hours?)\b.*\b(?:before|after|earlier|later|prior)\b/i
+const NAMES_A_DATE = /\b(?:week of|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?\b)/i
 const NOT_DAVENING = /\b(?:dial|call|tehillim|class|classes|shiur|shiurim|study|lecture|program|event)\b/i
-const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
-const isWeekday = (d: unknown): d is (typeof WEEKDAYS)[number] => (WEEKDAYS as readonly unknown[]).includes(d)
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const DAY_NAMES: [RegExp, number][] = [
   [/\bsun(?:day)?\b/, 0],
@@ -555,7 +573,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
     const date = typeof x.date === 'string' && DATE_RE.test(x.date) && x.date >= today && x.date <= yearOn ? x.date : undefined
-    const weekdays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isWeekday))]
+    const weekdays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey))]
     if (!tefillah || !time || !quote || (!date && weekdays.length === 0)) continue
     if (written !== null && !quotedIn(written, quote)) continue
     if (date && !onDayNamed(date, quote)) continue
@@ -572,6 +590,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // were, whatever the AI was told (the Oct 21 dry run: a monthly young
     // families service, the OU's daily Tehillim call, a Tuesday class).
     if (!date && NOT_EVERY_WEEK.test(`${quote} ${notes ?? ''}`)) continue
+    if (!date && NAMES_A_DATE.test(quote)) continue
     if (tefillah === 'other' && NOT_DAVENING.test(`${quote} ${notes ?? ''}`)) continue
     const unsure = str(x.unsure, 200)
     const occasion = date ? str(x.occasion, 40) : null
@@ -584,6 +603,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // The same time given twice (a page's summary and its detail) is one
     // time on all the days either gives, not a second minyan.
     const at = asRegularTime(tefillah, time)
+    // "Sephardi - 5 minutes before listed time": a time counted from
+    // another of the message's times, not a zman, is no time anyone can
+    // come at, so it isn't a minyan row (Shomrai Emunah's sheet, Dec 18:
+    // a Mincha whose time read "5 minutes before listed time").
+    if (!at.anchor && !Number.isFinite(parseTimeToMinutes(at.time)) && COUNTED_FROM_ANOTHER.test(at.time)) continue
     // Not across seasons: 7:00 PM in summer and in winter is two times.
     // Nor two lines of one date: a calendar lists each minyan once, so
     // Sons of Israel's "9:00am Sephardic Minyan" and "9:00am Main

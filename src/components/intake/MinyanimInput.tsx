@@ -25,6 +25,7 @@ const DAY_SHORT: Record<MinyanDayKey, string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Holiday',
+  fast_day: 'Fast day',
 }
 
 // crypto.randomUUID(), not a sequential counter — a counter restarts at 1 on

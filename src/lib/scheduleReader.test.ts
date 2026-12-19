@@ -1,6 +1,7 @@
 import { aiReadsDuring, aiReadsFor, type AiRead } from './aiReadLog'
 import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
+import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
 import { asRegularTime, clipNote, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
@@ -570,6 +571,56 @@ describe('reading a shul’s regular times', () => {
     ])
   })
 
+  // Dec 18 trial: Young Israel of Woodmere's "Mincha-Maariv for the week
+  // of December 13" and Young Israel of Riverdale's table by week came
+  // back as every week's times.
+  it('never takes a time whose own words name a date as the usual times', () => {
+    const page = {
+      text: [
+        'Daily Weekday Mincha: 1:00pm and 3:00pm',
+        'Mincha-Maariv for the week of December 13 at 4:20pm',
+        'December 19 4:10 3:30 4:00 5:15 4:20',
+        'Sunday Mincha: 1:00pm, 2:00pm',
+      ].join('\n'),
+    }
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '1:00pm', quote: 'Daily Weekday Mincha: 1:00pm and 3:00pm' },
+          { tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], time: '4:20pm', quote: 'Mincha-Maariv for the week of December 13 at 4:20pm' },
+          { tefillah: 'mincha', days: ['sat'], time: '4:00', season: 'winter', quote: 'December 19 4:10 3:30 4:00 5:15 4:20' },
+          { tefillah: 'mincha', days: ['sun'], time: '2:00pm', quote: 'Sunday Mincha: 1:00pm, 2:00pm' },
+        ],
+      },
+      page,
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => `${t.tefillah} ${t.time}`)).toEqual(['mincha 1:00pm', 'mincha 2:00pm'])
+    // And the AI is told how a table by week, and a footnote, are read.
+    const [system] = regularMessages(page, DAYS, 'Young Israel of Riverdale') as { content: string }[]
+    expect(system.content).toMatch(/row for each date or week[^\n]*"week"/)
+    expect(system.content).toMatch(/footnote mark[^\n]*never on Friday/)
+  })
+
+  it('leaves out a time counted from another of the message’s times', () => {
+    const page = { text: '** Early Mincha - 2:30 PM; Sephardi - 5 minutes before listed time\nShabbos Mincha 4:25 PM' }
+    const r = tidyRegularReading(
+      {
+        kind: 'week',
+        times: [
+          { tefillah: 'mincha', date: '2026-10-10', time: '4:25 PM', quote: 'Shabbos Mincha 4:25 PM' },
+          { tefillah: 'mincha', date: '2026-10-10', time: '5 minutes before listed time', where: 'Sephardi', quote: 'Sephardi - 5 minutes before listed time' },
+        ],
+      },
+      page,
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.time)).toEqual(['4:25 PM'])
+  })
+
   // The Oct 21 shul pages dry run: what a website says that isn't a weekly
   // minyan, read as one.
   it('leaves out what isn’t the shul’s weekly davening: a monthly service, a call, a class', () => {
@@ -694,6 +745,39 @@ describe('reading a shul’s regular times', () => {
   it('a "week" with no dates it can place is read as a schedule', () => {
     const r = tidyRegularReading({ kind: 'week', times: [{ tefillah: 'shacharis', days: ['sat'], time: '9:00am', quote: 'Shacharis 9:00' }] }, { text: POST }, DAYS, id)
     expect(r.kind).toBe('schedule')
+  })
+
+  // Dec 19, four shuls' own words: hours, "Shabbat ends", a footnote mark.
+  it('reads a time an hour or more from its zman, and Shabbos ending as Havdalah', () => {
+    expect(readZmanTime('1 hour before sunset')).toEqual({ anchor: 'sunset', offsetMinutes: -60 })
+    expect(readZmanTime('~1 hr & 15 minutes before Shabbat ends')).toEqual({ anchor: 'havdalah', offsetMinutes: -75 })
+    expect(readZmanTime('about 10 minutes after Shabbat ends')).toEqual({ anchor: 'havdalah', offsetMinutes: 10 })
+    expect(readZmanTime('an hour and a half before the end of Shabbos')).toEqual({ anchor: 'havdalah', offsetMinutes: -90 })
+    expect(readZmanTime('candlelighting*')).toEqual({ anchor: 'candle_lighting', offsetMinutes: 0 })
+    expect(readZmanTime('Approximately 15 minutes before the earliest sunset of the week')).toBeNull()
+    expect(asRegularTime('mincha', '1 hour before sunset')).toEqual({ time: formatAnchorRule('sunset', -60), anchor: 'sunset', offsetMinutes: -60 })
+  })
+
+  // Riverdale, St. Louis, West Hartford (Dec 19): a time for Rosh Chodesh,
+  // fast days or legal holidays is a usual time of its own.
+  it('keeps the days whose times stand in for the weekday’s', () => {
+    const text = 'Rosh Chodesh: 6:20AM\nRosh Chodesh/Fast Days 6:30 am\nSundays & Legal Holidays* 8:00 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:20AM', quote: 'Rosh Chodesh: 6:20AM' },
+          { tefillah: 'shacharis', days: ['rosh_chodesh', 'fast_day'], time: '6:30 am', quote: 'Rosh Chodesh/Fast Days 6:30 am' },
+          { tefillah: 'shacharis', days: ['sun', 'holiday', 'yom_tov'], time: '8:00 AM', quote: 'Legal Holidays* 8:00 AM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.days)).toEqual([['rosh_chodesh'], ['rosh_chodesh', 'fast_day'], ['sun', 'holiday']])
+    const [system] = regularMessages({ text }, DAYS, 'Riverdale') as { content: string }[]
+    expect(system.content).toMatch(/rosh_chodesh \(Rosh Chodesh\), fast_day/)
   })
 
   it('knows the zmanim a time can be set from', () => {

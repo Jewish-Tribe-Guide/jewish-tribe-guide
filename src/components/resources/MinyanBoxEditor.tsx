@@ -40,6 +40,7 @@ const DAY_LABELS: Record<Minyan['days'][number], string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Holiday',
+  fast_day: 'Fast day',
 }
 /** A row of a week the shul sent out ('this_week') reads as Shabbos's or
  *  the week's, by its days. minyanText.ts's isShabbosRow, copied: the

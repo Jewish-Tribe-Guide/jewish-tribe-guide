@@ -96,7 +96,7 @@ export function isShabbosRow(m: Minyan): boolean {
 
 export type BoxGroup = { label: string; rows: Minyan[] }
 
-const DAY_ORDER: Minyan['days'] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'rosh_chodesh', 'yom_tov', 'holiday']
+const DAY_ORDER: Minyan['days'] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
 const firstDay = (m: Minyan) => Math.min(...m.days.map((d) => DAY_ORDER.indexOf(d)), DAY_ORDER.length)
 const atMinutes = (m: Minyan) => clockMinutes(m.time) ?? 24 * 60
 

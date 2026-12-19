@@ -1,6 +1,6 @@
 import type { ZmanimData, ZmanEntry } from '@/types'
 import { addDays, dayInTimezone } from './isoDay'
-import { roshChodeshDates, calendarDaysFrom, readHebcalDay } from './jewishDays'
+import { roshChodeshDates, fastDayDates, calendarDaysFrom, readHebcalDay } from './jewishDays'
 
 // ── Hebcal data layer ─────────────────────────────────────────────────────────
 //
@@ -463,6 +463,9 @@ export async function getZmanimData(coords: ZmanimCoords): Promise<ZmanimData> {
     // The days ahead that are Rosh Chodesh (nx=on above), for a shul's Rosh
     // Chodesh minyan tomorrow. Today's stays isRoshChodesh, the converter's.
     roshChodeshDays: roshChodeshDates(holidayCalendar.items ?? [], dateStr, addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS)),
+    // The fast days ahead (mf=on above), today's included, for a shul's
+    // fast-day minyan.
+    fastDays: fastDayDates(holidayCalendar.items ?? [], dateStr, addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS)),
     fastPeriod: findFastPeriod(holidayCalendar.items ?? [], timezone, windowEnd, nowMs, dateStr),
   }
 }

@@ -16,19 +16,47 @@ export type { Season }
 // Alias so callers can import ALL_DAYS from here instead of hours.
 export { DAY_KEYS as ALL_DAYS }
 
-/** A minyan's `days` can be a real weekday, or one of three pseudo-days a
+/** A minyan's `days` can be a real weekday, or one of five pseudo-days a
  *  shul posts a separate schedule for: Rosh Chodesh (a Jewish calendar
  *  event, not a weekday), Yom Tov (a full Jewish holiday day — Rosh
  *  Hashana, Yom Kippur, the first/last days of Sukkot and Pesach, Shmini
  *  Atzeret, Simchat Torah, Shavuot — not Erev Yom Tov or Chol HaMoed, which
  *  keep the regular weekday schedule), and a secular Holiday (July 4th,
- *  Thanksgiving, etc.). Kept distinct from the plain `DayKey` used for
+ *  Thanksgiving, etc.), and a Fast day (the minor fasts Hebcal lists:
+ *  Tzom Gedaliah, Asara B'Tevet, Ta'anit Esther, Shiva Asar B'Tammuz; not
+ *  Tisha B'Av, which shuls post as its own schedule, or Ta'anit Bechorot,
+ *  Dec 19). Kept distinct from the plain `DayKey` used for
  *  hours-of-operation, which only ever means a real weekday. */
-export type MinyanDayKey = DayKey | 'rosh_chodesh' | 'yom_tov' | 'holiday'
+export type MinyanDayKey = DayKey | 'rosh_chodesh' | 'yom_tov' | 'holiday' | 'fast_day'
 
 /** Every selectable "day" for a minyan, in display/sort order — real weekdays
- *  first, then the three pseudo-days. */
-export const ALL_MINYAN_DAYS: MinyanDayKey[] = [...DAY_KEYS, 'rosh_chodesh', 'yom_tov', 'holiday']
+ *  first, then the pseudo-days. */
+export const ALL_MINYAN_DAYS: MinyanDayKey[] = [...DAY_KEYS, 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
+
+/** The pseudo-days whose times stand in for the weekday's: on Rosh
+ *  Chodesh, a public holiday or a fast day, a shul's time for it is its
+ *  time for that tefillah, not one more beside the weekday's (Mekor's
+ *  Thanksgiving Shacharis is its Sunday 8:30, not that and Thursday's
+ *  6:45). Yom Tov isn't here: its rows already stand alone (resolveDay). */
+export const STANDS_IN_DAYS: readonly MinyanDayKey[] = ['rosh_chodesh', 'holiday', 'fast_day']
+
+/** The days a shul's usual times are kept by, in order: the weekdays,
+ *  then those whose times stand in for theirs. A source's "Rosh Chodesh
+ *  6:20" is a usual time like its "Monday 6:30" (Dec 19). */
+export const USUAL_DAY_KEYS: readonly MinyanDayKey[] = [...DAY_KEYS, ...STANDS_IN_DAYS]
+export const isUsualDayKey = (d: unknown): d is MinyanDayKey => (USUAL_DAY_KEYS as readonly unknown[]).includes(d)
+
+/** Whether a row a date's keys match steps aside for another row of the
+ *  same tefillah held for that date's special day (STANDS_IN_DAYS). Only a
+ *  row matched by its weekday alone steps aside: one tagged for the day
+ *  itself, or a schedule's (a week's, a dated one), stays. `others` are the rows that
+ *  could be held that date (in season). */
+export function stepsAsideOn(row: Pick<Minyan, 'tefillah' | 'days'> & { schedule?: string }, others: readonly Pick<Minyan, 'tefillah' | 'days'>[], keys: readonly MinyanDayKey[]): boolean {
+  const special = keys.filter((k) => STANDS_IN_DAYS.includes(k))
+  if (!special.length || row.schedule) return false
+  if (row.days.some((d) => special.includes(d) || String(d).startsWith('date:'))) return false
+  return others.some((o) => o !== row && o.tefillah === row.tefillah && o.days.some((d) => special.includes(d)))
+}
 
 function isRealDay(d: MinyanDayKey): d is DayKey {
   return (DAY_KEYS as string[]).includes(d)
@@ -80,7 +108,7 @@ const DAY_SHORT: Record<DayKey, string> = {
   sat: 'Sat',
 }
 
-const DAY_FULL: Record<MinyanDayKey, string> = {
+export const DAY_FULL: Record<MinyanDayKey, string> = {
   sun: 'Sunday',
   mon: 'Monday',
   tue: 'Tuesday',
@@ -91,6 +119,7 @@ const DAY_FULL: Record<MinyanDayKey, string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Holiday',
+  fast_day: 'Fast days',
 }
 
 /** The relative (sunset/candle-lighting/havdalah) mode only makes sense for

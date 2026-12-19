@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react'
 import type { DirectoryResource } from '@/types'
-import { parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type Tefillah } from '@/lib/davening'
+import { DAY_FULL, isUsualDayKey, parseTimeToMinutes, USUAL_DAY_KEYS, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type Tefillah } from '@/lib/davening'
 import { DAY_KEYS, dayLabel, type DayKey } from '@/lib/hours'
 import { dateText } from '@/lib/schedules'
 import { changesAnything, compareTimes, datesBetween, readAnything, seasonFromNotes, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
@@ -53,6 +53,7 @@ const dayName = (d: DayKey) => (d === 'sat' ? 'Shabbos' : dayLabel(d))
 /** "Friday", "Shabbos · Oct 10", "Thanksgiving · Thu Nov 26". */
 function dayHeading(day: string, kind: TimesUpdate['kind'], occasion?: string): string {
   if (isWeekday(day)) return dayName(day)
+  if (isUsualDayKey(day)) return DAY_FULL[day]
   const wd = new Date(`${day}T12:00:00Z`).getUTCDay()
   if (kind === 'week') return `${dayName(DAY_KEYS[wd])} · ${dateText(day)}`
   return `${occasion ? `${occasion} · ` : ''}${dateText(day, { weekday: true })}`
@@ -311,7 +312,7 @@ function TimesResult({
   const aLink = source !== null && 'text' in source && /https?:\/\/|www\./i.test(source.text)
 
   // Days in order: the week's dates, or Sunday to Shabbos then one-offs.
-  const days = week && u.from && u.to ? datesBetween(u.from, u.to) : [...DAY_KEYS, ...[...new Set(rows.map((r) => r.day).filter((d) => !isWeekday(d)))].sort()]
+  const days = week && u.from && u.to ? datesBetween(u.from, u.to) : [...USUAL_DAY_KEYS, ...[...new Set(rows.map((r) => r.day).filter((d) => !isUsualDayKey(d)))].sort()]
   // A week holds what was read: a usual time it left out isn't in it.
   const byDay = days.map((day) => ({ day, rows: rows.filter((r) => r.day === day && !(week && r.status === 'kept')) })).filter((d) => d.rows.length > 0)
 

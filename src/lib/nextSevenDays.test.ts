@@ -66,3 +66,23 @@ describe('nextSevenDays (Dec 16)', () => {
     expect(r.bands[0].posts.map((p) => p.name)).toEqual(['news', 'site'])
   })
 })
+
+describe('nextSevenDays on Rosh Chodesh, a public holiday and a fast day (Dec 19)', () => {
+  // Thu Oct 8 is the special day here; the rest are plain.
+  const on = (special: MinyanDayKey) => (d: DateFacts) => [d.weekday, ...(d.date === '2026-10-08' ? [special] : [])] as MinyanDayKey[]
+  const go = (special: MinyanDayKey, minyanim: ScheduledMinyan[]) => nextSevenDays({ minyanim, posting: {}, schedules: [], dates, keysFor: on(special), season: null, anchors: undefined })
+  const thursday = (r: ReturnType<typeof go>) => r.days[0].rows.map((x) => x.time)
+
+  it.each(['rosh_chodesh', 'holiday', 'fast_day'] as const)('a %s time stands in for the weekday’s, not beside it', (special) => {
+    // Riverdale: Mon–Fri 6:30, Rosh Chodesh 6:20; Mekor: Sunday and
+    // holidays 8:30, Thursday 6:45.
+    const r = go(special, [row('a', ['mon', 'tue', 'wed', 'thu', 'fri'], '6:30am'), row('b', [special], '6:20am'), row('m', ['thu'], '1:30pm', { tefillah: 'mincha' })])
+    expect(thursday(r)).toEqual(['6:20 AM', '1:30 PM'])
+    expect(r.days[1].rows.map((x) => x.time)).toEqual(['6:30 AM'])
+  })
+
+  it('a row tagged for the weekday and the special day stays, and a week’s row stays', () => {
+    const r = go('rosh_chodesh', [row('a', ['mon', 'thu', 'rosh_chodesh'], '7:15am'), row('b', ['rosh_chodesh'], '6:20am'), row('w', ['thu'], '8:00am', { schedule: 'This week' })])
+    expect(thursday(r)).toEqual(['6:20 AM', '7:15 AM', '8:00 AM'])
+  })
+})
