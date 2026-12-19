@@ -41,6 +41,7 @@ import { getReadings, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
+import { withinItsDays } from '@/lib/monthGrid'
 import { withoutTodaysDate } from '@/lib/todaysDateLine'
 import type { MenuReadBudget } from '@/lib/menuWatchRun'
 import type { CategoryConfig } from '@/lib/categories'
@@ -156,8 +157,10 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   // Its WhatsApp groups and Zoom links with their addresses, so the
   // reader can give a minyan its own (minyanLinks.ts). Without a line
   // that only says what day it is, so the page isn't new every night
-  // (todaysDateLine.ts).
-  const text = withoutTodaysDate(htmlToText(withMinyanLinks(page.body.replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
+  // (todaysDateLine.ts). A month of dated boxes only from this Sunday to
+  // the weeks read: its earlier days crowd the reader into stopping
+  // before Shabbos (monthGrid.ts).
+  const text = withoutTodaysDate(htmlToText(withMinyanLinks(withinItsDays(page.body, first, last).replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
   // Its phones and emails, read by code (contactRead.ts): in its words and
   // its tel: and mailto: links, its menus' included.
   const contacts = pageContacts(htmlToText(page.body), page.body)

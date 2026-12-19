@@ -258,6 +258,33 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     expect(m.readShulWeek).toHaveBeenCalledTimes(2)
   })
 
+  // Dec 19: a month calendar's text runs from the 1st, and cut at 8,000
+  // characters New Rochelle's stopped on the 9th and Plainview's partway
+  // through its month, so this week's days were never read.
+  // Dec 19: given New Rochelle's whole month, the reader stopped on
+  // Wednesday in 4 reads of 4; from this week's Sunday on, it read every
+  // day to next Shabbos.
+  it('a month of dated boxes is read from this week’s Sunday', async () => {
+    const day = (d: number) => `<td><a href="/cal.php?view=day&amp;cal_date=2026-10-${String(d).padStart(2, '0')}">${d}</a><ul><li>7:0${d % 10}am Shacharit on the ${d}th</li></ul></td>`
+    const month = Array.from({ length: 31 }, (_, i) => day(i + 1)).join('')
+    m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body><h2>October 2026</h2><a href="/cal.php?cal_date=2026-09-01">Prev</a><a href="/cal.php?cal_date=2026-11-01">Next</a><table><tr>${month}</tr></table></body></html>` })
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
+    expect(given).toContain('October 2026')
+    expect(given).toContain('Shacharit on the 18th')
+    expect(given).toContain('Shacharit on the 24th')
+    expect(given).not.toContain('Shacharit on the 17th')
+  })
+
+  it('a long page is read whole, a month calendar’s last days included', async () => {
+    const month = Array.from({ length: 30 }, (_, i) => `<p>${i + 1} December</p><p>7:00am Shacharit. 4:25pm Mincha/Maariv. ${'Daf Yomi with the rabbi after Maariv. '.repeat(10)}</p>`).join('')
+    m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body>${month}<p>31 December</p><p>6:45am Shacharit</p></body></html>` })
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = m.readShulWeek.mock.calls[0][2] as { text: string }
+    expect(given.text.length).toBeGreaterThan(12_000)
+    expect(given.text).toContain('6:45am Shacharit')
+  })
+
   it('weeklyReadDue: Friday and Saturday are their own; any other day, the Saturday before', () => {
     expect(['2026-10-25', '2026-10-26', '2026-10-29', '2026-10-30', '2026-10-31'].map(weeklyReadDue)).toEqual(['2026-10-24', '2026-10-24', '2026-10-24', '2026-10-30', '2026-10-31'])
   })

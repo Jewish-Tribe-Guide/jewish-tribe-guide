@@ -46,8 +46,10 @@ export const LISTING_PAGE_WATCH_CREATOR = 'listing pages'
 /** Who files its suggestions, as the queue says it. */
 export const LISTING_PAGE_WATCH_NAME = 'Their website (automated)'
 
-/** The longest page text the readers are given. */
-export const MAX_PAGE_TEXT = 8_000
+/** The longest page text the readers are given: the events reader's
+ *  (eventsPageReader.ts). 8,000 cut a month calendar, whose text runs from
+ *  the 1st, before this week (New Rochelle's and Plainview's, Dec 19). */
+export const MAX_PAGE_TEXT = 40_000
 
 /** The `created_by` of a page found from the listing's website by the
  *  morning's search (hoursJob.ts), not given by an admin. Read the same. */
