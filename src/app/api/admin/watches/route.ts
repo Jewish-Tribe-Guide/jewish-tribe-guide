@@ -57,7 +57,10 @@ import { NIGHT_KINDS } from '@/lib/nightKinds'
 // POST /api/admin/watches  body: { action: 'job-off' | 'job-on', kind }
 //      Turns a whole job off or on for this community (jobOff.ts).
 
-export const maxDuration = 60
+// 300: a calendar PDF with a band across its days is read again a week at
+// a time, after its whole read (calendarRows.ts): Hillcrest took ~56s here
+// and ran out of 60 on a Vercel preview (Dec 20).
+export const maxDuration = 300
 
 /** Checks an admin can run in ten minutes. */
 const CHECK_LIMIT = { limit: 20, windowSec: 600 }

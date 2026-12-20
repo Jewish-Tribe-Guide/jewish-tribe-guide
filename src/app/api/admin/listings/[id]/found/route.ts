@@ -20,7 +20,10 @@ import { loadSyncableListing, syncOneListing } from '@/lib/syncListing'
 // POST { action: 'take' }              all of it on the listing, as approving
 //                                      each on To do would, in the order filed.
 
-export const maxDuration = 60
+// 300: a calendar PDF with a band across its days is read again a week at
+// a time, after its whole read (calendarRows.ts): Hillcrest took ~56s here
+// and ran out of 60 on a Vercel preview (Dec 20).
+export const maxDuration = 300
 
 export const GET = adminRead(async (_request: NextRequest, { community }, ctx: RouteContext<'/api/admin/listings/[id]/found'>) => {
   const { id } = await ctx.params

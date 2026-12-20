@@ -14,7 +14,10 @@ import type { MekorEntry } from '@/lib/mekorWatch'
 // *13). Body: { category, slot, url?, draft }; slot is page, email, site, menu,
 // refuah, eruv, eruv-email or kosher. Answers with what to fill in, and saves nothing (readNow.ts).
 
-export const maxDuration = 60
+// 300: a calendar PDF with a band across its days is read again a week at
+// a time, after its whole read (calendarRows.ts): Hillcrest took ~56s here
+// and ran out of 60 on a Vercel preview (Dec 20).
+export const maxDuration = 300
 
 /** As the job pages' Check now: each is pages and an AI read. */
 const LIMIT = { limit: 20, windowSec: 600 }
