@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayName, withinItsDays } from '@/lib/monthGrid'
+import { dayName, nextMonthLink, withinItsDays } from '@/lib/monthGrid'
 
 const box = (date: string, words = 'Shacharit 7:00am') => `<td><a href="/cal?date=${date}">${date.slice(-2)}</a><p>${words} ${date}</p></td>`
 const days = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `2026-12-${String(from + i).padStart(2, '0')}`)
@@ -52,5 +52,14 @@ describe('withinItsDays', () => {
 
   it('names a day as a person writes it', () => {
     expect(dayName('2027-01-03')).toBe('Sunday, January 3, 2027')
+  })
+})
+
+describe('nextMonthLink', () => {
+  // ShulCloud's calendars, Dec 19.
+  it('finds the page’s own "Next Month" link, and no other', () => {
+    const html = '<a href="https://other.example/cal?m=1">Next Month</a><a href="/calendar?date_start=specific+date&amp;date_start_date=2027-01-01" class="next_link">Next Month</a><a href="/news">Next</a>'
+    expect(nextMonthLink(html, 'https://www.yinr.org/cal.php')).toBe('https://www.yinr.org/calendar?date_start=specific+date&date_start_date=2027-01-01')
+    expect(nextMonthLink('<a href="/calendar?m=2">Next Week</a>', 'https://www.yinr.org/cal.php')).toBeNull()
   })
 })

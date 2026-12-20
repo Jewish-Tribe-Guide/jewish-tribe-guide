@@ -45,27 +45,65 @@ const DATED = /<[a-z][a-z0-9]*\b[^>]*?\b(?:href="[^"]*?|data-date=")(\d{4}-\d\d-
  * their Dec 6-10).
  */
 export function withinItsDays(html: string, from: string, to: string): string {
-  const found: { date: string; at: number }[] = []
+  const month = monthIn(html)
+  const boxes = month && boxesOf(html, month, from, to)
+  return boxes === null || !month ? html : html.slice(0, month[0].at) + boxes
+}
+
+/** The month's last dated box, when the page is a month of boxes. */
+export function monthEnd(html: string): string | null {
+  return monthIn(html)?.at(-1)?.date ?? null
+}
+
+/** Only the boxes from `from` to `to`, each opening with its date, when the
+ *  page is a month of boxes and has any of those days: the next month's
+ *  page, read on from where this month's ends. */
+export function monthBoxes(html: string, from: string, to: string): string | null {
+  const month = monthIn(html)
+  return month && boxesOf(html, month, from, to)
+}
+
+/** Where a month page links to the next month: a link that says "Next
+ *  Month", on the page's own site (ShulCloud's calendars, Dec 19). */
+export function nextMonthLink(html: string, pageUrl: string): string | null {
+  for (const m of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"[^>]*>((?:(?!<\/a>)[\s\S]){0,200})<\/a>/gi)) {
+    if (!/^\s*next\s+month\s*[›»>]?\s*$/i.test(htmlToText(m[2]))) continue
+    try {
+      const url = new URL(m[1].replace(/&amp;/g, '&'), pageUrl)
+      if (url.host === new URL(pageUrl).host && url.href !== pageUrl) return url.href
+    } catch {}
+  }
+  return null
+}
+
+type Mark = { date: string; at: number }
+
+/** The month's boxes, in page order, or null when it isn't a month. */
+function monthIn(html: string): Mark[] | null {
+  const found: Mark[] = []
   for (const m of html.matchAll(DATED)) if (!found.some((x) => x.date === m[1])) found.push({ date: m[1], at: m.index })
   // The longest run of days one after another: the month's own boxes,
   // without its links to the months before and after.
-  let marks: typeof found = []
-  for (let i = 0, run: typeof found = []; i < found.length; i++) {
+  let marks: Mark[] = []
+  for (let i = 0, run: Mark[] = []; i < found.length; i++) {
     run = run.length && found[i].date === nextDay(run.at(-1)!.date) ? [...run, found[i]] : [found[i]]
     if (run.length > marks.length) marks = run
   }
-  if (marks.length < MONTH_DAYS) return html
+  if (marks.length < MONTH_DAYS) return null
   const [gridStart, gridEnd] = [marks[0].at, marks.at(-1)!.at]
   const text = (part: string) => htmlToText(part.replace(FORM_CHOICES, ' '))
   const [grid, page] = [text(html.slice(gridStart, gridEnd)), text(html)]
   const times = (t: string) => t.match(CLOCK)?.length ?? 0
-  if (grid.length < GRID_SHARE * page.length && !(times(page) && times(grid) >= GRID_SHARE * times(page))) return html
+  if (grid.length < GRID_SHARE * page.length && !(times(page) && times(grid) >= GRID_SHARE * times(page))) return null
+  return marks
+}
+
+function boxesOf(html: string, marks: Mark[], from: string, to: string): string | null {
   const start = marks.find((x) => x.date >= from)
-  if (!start) return html
+  if (!start) return null
   const end = marks.find((x) => x.date > to)
   const kept = marks.filter((x) => x.at >= start.at && (!end || x.at < end.at))
-  const boxes = kept.map((x, i) => `<p>${dayName(x.date)}:</p>` + html.slice(x.at, kept[i + 1]?.at ?? end?.at ?? html.length))
-  return html.slice(0, gridStart) + boxes.join('')
+  return kept.map((x, i) => `<p>${dayName(x.date)}:</p>` + html.slice(x.at, kept[i + 1]?.at ?? end?.at ?? html.length)).join('')
 }
 
 /** "Sunday, December 20, 2026", as a person would write the day. */
@@ -73,6 +111,6 @@ export function dayName(date: string): string {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 }
 
-function nextDay(date: string): string {
+export function nextDay(date: string): string {
   return new Date(Date.parse(`${date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 }

@@ -41,7 +41,7 @@ import { getReadings, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
-import { withinItsDays } from '@/lib/monthGrid'
+import { monthBoxes, monthEnd, nextDay, nextMonthLink, withinItsDays } from '@/lib/monthGrid'
 import { withoutTodaysDate } from '@/lib/todaysDateLine'
 import type { MenuReadBudget } from '@/lib/menuWatchRun'
 import type { CategoryConfig } from '@/lib/categories'
@@ -162,7 +162,9 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   // before Shabbos (monthGrid.ts). To the last week a shul's page is read
   // for (pageWeeks): cut at the feed's two weeks, New Rochelle's month
   // stopped at Dec 26 when six were asked (Dec 19).
-  const text = withoutTodaysDate(htmlToText(withMinyanLinks(withinItsDays(page.body, first, pageWeeks(today).at(-1)!.to).replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
+  const readTo = pageWeeks(today).at(-1)!.to
+  const month = withinItsDays(page.body, first, readTo) + (await laterMonths(page.body, page.url, readTo, opts))
+  const text = withoutTodaysDate(htmlToText(withMinyanLinks(month.replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
   // Its phones and emails, read by code (contactRead.ts): in its words and
   // its tel: and mailto: links, its menus' included.
   const contacts = pageContacts(htmlToText(page.body), page.body)
@@ -175,6 +177,26 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   }
   const got = withCalendar(page.url, text, entries, weeks, calendar !== null)
   return got && { ...got, contacts, ...(calendarEmpty ? { calendarEmpty } : {}), ...(calendar ? { calendar } : {}) }
+}
+
+/** A month page's next months, as far as `to`: their boxes from the day
+ *  after the last one read. A month page shows one month, so New
+ *  Rochelle's December stopped at Jan 2 of the six weeks asked (Dec 19).
+ *  Each comes the way a page does: fetched, or drawn when the reader is
+ *  turned away (ShulCloud's are). At most two: six weeks span three
+ *  months at most. */
+async function laterMonths(body: string, url: string, to: string, opts: { fetchImpl?: typeof fetch; render?: Render | null; trouble?: (t: Trouble) => void }): Promise<string> {
+  let [html, at, more] = [body, url, '']
+  for (let n = 0; n < 2; n++) {
+    const end = monthEnd(html)
+    const next = end && end < to ? nextMonthLink(html, at) : null
+    if (!end || !next) break
+    const got = (await fetchPublic(next, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS }).catch(() => null)) ?? (opts.render ? await opts.render(next, opts.trouble).catch(() => null) : null)
+    const boxes = got && 'body' in got && typeof got.body === 'string' ? monthBoxes(got.body, nextDay(end), to) : null
+    if (!got || !boxes) break
+    ;[html, at, more] = [got.body as string, next, more + boxes]
+  }
+  return more
 }
 
 /** The calendar's services with the join links their own pages give: a

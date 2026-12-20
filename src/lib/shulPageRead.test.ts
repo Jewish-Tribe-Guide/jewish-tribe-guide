@@ -82,14 +82,13 @@ describe('readShulPage on a Friday', () => {
 // came. Read on a Tuesday, its weeks to six ahead are kept, each as that
 // week's times.
 describe('readShulPage of a table by week', () => {
-  it('keeps each week ahead the table gives, to the sixth', async () => {
+  it('keeps next week’s times the table gives, and no later week’s', async () => {
     const asked: string[] = []
     const answer = {
       kind: 'week',
       times: [
         { tefillah: 'mincha', date: '2026-12-19', time: '4:20 PM', quote: 'December 19 4:20' },
-        { tefillah: 'mincha', date: '2027-01-02', time: '4:30 PM', quote: 'January 2 4:30' },
-        { tefillah: 'mincha', date: '2027-01-23', time: '4:50 PM', quote: 'January 23 4:50' },
+        { tefillah: 'mincha', date: '2026-12-26', time: '4:25 PM', quote: 'December 26 4:25' },
       ],
     }
     const fake = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -104,17 +103,17 @@ describe('readShulPage of a table by week', () => {
       const { readShulPage } = await import('./shulPageRead')
       const listing = { id: 'yir', name: 'Young Israel of Riverdale', details: {} } as unknown as Parameters<typeof readShulPage>[0]
       const category = { slug: 'shuls', detailFields: [] } as unknown as Parameters<typeof readShulPage>[1]
-      const got = await readShulPage(listing, category, 'minyanim', { text: 'Shabbos Mincha\nDecember 19 4:20\nJanuary 2 4:30\nJanuary 23 4:50\nJanuary 30 4:55' } as Parameters<typeof readShulPage>[3], 'https://shul.example/winter.pdf', {
+      const got = await readShulPage(listing, category, 'minyanim', { text: 'Shabbos Mincha\nDecember 19 4:20\nDecember 26 4:25\nJanuary 2 4:30' } as Parameters<typeof readShulPage>[3], 'https://shul.example/winter.pdf', {
         apiKey: 'test',
         where: { timezone: 'America/New_York', mapCenter: { lat: 40.9, lng: -73.9 } } as Parameters<typeof readShulPage>[5]['where'],
         now: Date.parse('2026-12-15T15:00:00Z'),
         fetchImpl: fake,
       })
-      expect(asked.join('')).toContain('2027-01-23 (Sat')
-      expect(asked.join('')).not.toContain('2027-01-24')
-      expect(got.read).toEqual(expect.arrayContaining(['Mincha Sat Dec 19 4:20 PM', 'Mincha Sat Jan 2 4:30 PM', 'Mincha Sat Jan 23 4:50 PM']))
+      expect(asked.join('')).toContain('2026-12-26 (Sat')
+      expect(asked.join('')).not.toContain('2026-12-27')
+      expect(got.read).toEqual(expect.arrayContaining(['Mincha Sat Dec 19 4:20 PM', 'Mincha Sat Dec 26 4:25 PM']))
       // Each its own week, not one schedule.
-      expect(Object.values(got.proposal?.weekLines ?? {}).map((l) => l.at(-1))).toEqual(['Not usual: Mincha Sat Dec 19 4:20 PM', 'Not usual: Mincha Sat Jan 2 4:30 PM', 'Not usual: Mincha Sat Jan 23 4:50 PM'])
+      expect(Object.values(got.proposal?.weekLines ?? {}).map((l) => l.at(-1))).toEqual(['Not usual: Mincha Sat Dec 19 4:20 PM', 'Not usual: Mincha Sat Dec 26 4:25 PM'])
     } finally {
       vi.unstubAllGlobals()
     }

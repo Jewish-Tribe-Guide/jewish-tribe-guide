@@ -280,14 +280,30 @@ describe('runListingPageWatch: a shul’s page of times', () => {
 
   // Dec 19: cut at the feed's two weeks, New Rochelle's month stopped at
   // Dec 26 though a shul's page is read for six.
-  it('a month of dated boxes is read for every week a shul page is', async () => {
+  it('a month of dated boxes is read for both weeks a shul page is', async () => {
     const day = (iso: string) => `<td><a href="/cal.php?view=day&amp;cal_date=${iso}">${iso.slice(-2)}</a><ul><li>7:00am Shacharit on ${iso}</li></ul></td>`
     const dates = Array.from({ length: 61 }, (_, i) => new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10))
     m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body><table><tr>${dates.map(day).join('')}</tr></table></body></html>` })
     await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
     const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
-    expect(given).toContain('Shacharit on 2026-11-28')
-    expect(given).not.toContain('Shacharit on 2026-11-29')
+    expect(given).toContain('Shacharit on 2026-10-31')
+    expect(given).not.toContain('Shacharit on 2026-11-01')
+  })
+
+  // Dec 19: a month page shows one month, so read late in a month its
+  // next week isn't there. Its "Next Month" is read on.
+  it('a month page is read on into the next month, to the weeks a shul page is read for', async () => {
+    const day = (iso: string) => `<td><a href="/cal.php?view=day&amp;cal_date=${iso}">${iso.slice(-2)}</a><ul><li>7:00am Shacharit on ${iso}</li></ul></td>`
+    const days = (from: number, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 8, from + i)).toISOString().slice(0, 10))
+    const body = (next: string, from: number, n: number) => `<html><body><a href="/cal.php?month=${next}" class="next_link">Next Month</a><table><tr>${days(from, n).map(day).join('')}</tr></table></body></html>`
+    // This month's boxes end Saturday Oct 24; the next page's run from Oct 25.
+    m.fetchPublic.mockImplementation(async (url: string) => ({ ...page, url, body: url.includes('month=b') ? body('c', 55, 35) : body('b', 27, 28) }))
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
+    expect(given).toContain('Shacharit on 2026-10-24')
+    expect(given).toContain('Sunday, October 25, 2026:')
+    expect(given).toContain('Shacharit on 2026-10-31')
+    expect(given).not.toContain('Shacharit on 2026-11-01')
   })
 
   it('a long page is read whole, a month calendar’s last days included', async () => {

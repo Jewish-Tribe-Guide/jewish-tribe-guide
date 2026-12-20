@@ -581,7 +581,7 @@ function lineOf(written: string | null, quote: string): string | null {
 }
 
 /** The most times one reading keeps: six weeks of a shul's month calendar
- *  (shulPageRead's PAGE_WEEKS) at up to ten a day. A cap of 80 stopped
+ *  at up to ten a day, more than shulPageRead's PAGE_WEEKS asks. A cap of 80 stopped
  *  New Rochelle's month at Dec 30 (Dec 19). */
 const MOST_TIMES = 420
 

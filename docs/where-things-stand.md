@@ -125,6 +125,9 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Speed of the nightly reads, once there are many communities** (Dec 19,
+  a later worry, after the reads are reliable): spread pages over several
+  nights if one night's run gets too long. Not looked into.
 - **Don't reread an unchanged page; let rereads vote** (Dec 19, on
   keeping a table's future weeks). An unchanged page already skips its
   read (`pageHash`), but a shul's page is reread weekly anyway
@@ -534,8 +537,13 @@ and fast-day times. Of those, New Rochelle's stop was a cap: a reading kept
 its first 80 times. It keeps 420 now (six weeks at up to ten a day), and
 the page reads through Jan 2, all it shows. Forest Hills dropped
 nothing: its home page gave Dec 20 and 26, the same times, so they show
-under the home page. A month page shows one month: later weeks would
-mean reading its next month too (not built).
+under the home page. A month page shows one month, so it now reads on
+through its "Next Month" link when the weeks asked run past it.
+
+A shul page is read for two weeks now, this one and next, not six (the
+user, Dec 19: "Yes, two weeks"). A visitor sees the next seven days and
+each page is read again weekly; six weeks made a month's read so long
+the AI stopped partway (New Rochelle's at Jan 2 of Jan 23).
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 

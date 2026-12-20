@@ -96,12 +96,12 @@ export function boxAsWeek(times: RegularReading['times'], left: ReadonlySet<'wee
 }
 
 /** The weeks a shul's page is read for, Sunday to Shabbos: this one and
- *  the next five. A table with a row for each week gives them all, and
- *  each is kept as that week's times: Young Israel of Riverdale's winter
- *  sheet was read for this week alone, and its later rows went unread
- *  until their week came (Dec 19). A page of this week's times says
- *  nothing of the rest. */
-export const PAGE_WEEKS = 6
+ *  next. A visitor sees the next seven days, and the page is read again
+ *  each week, so a later week is read when it comes. Six weeks (Dec 19,
+ *  for Riverdale's table of weeks) made a month calendar's read so long
+ *  the AI stopped partway: New Rochelle's at Jan 2 of Jan 23. A page of
+ *  this week's times says nothing of the next. */
+export const PAGE_WEEKS = 2
 export function pageWeeks(today: string): { from: string; to: string }[] {
   const sunday = calendarWeeks(today)[0].sunday
   return Array.from({ length: PAGE_WEEKS }, (_, i) => ({ from: addDays(sunday, 7 * i), to: addDays(sunday, 7 * i + 6) }))
