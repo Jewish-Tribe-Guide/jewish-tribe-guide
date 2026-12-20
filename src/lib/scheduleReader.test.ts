@@ -1163,6 +1163,24 @@ describe('what the watch read wrong on Nov 25', () => {
     ])
   })
 
+  it("B'nai Abraham: an evening minyan with no days and no time, only \"call to find out\", is a weekday one", () => {
+    const text = 'Evening – Mincha & Maariv:\nPlease call (215) 238-2100 to find out if there will be an evening minyan.\nFriday night services – 10 minutes before sundown\nShacharis: by arrangement'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha_maariv', time: 'Call to find out', quote: 'Please call (215) 238-2100 to find out if there will be an evening minyan.' },
+          // Never for a time it can read: that one needs its days.
+          { tefillah: 'mincha_maariv', time: '10 minutes before sundown', quote: 'Friday night services – 10 minutes before sundown' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.tefillah, t.days, t.time])).toEqual([['mincha_maariv', ['sun', 'mon', 'tue', 'wed', 'thu'], 'Call to find out']])
+  })
+
   it('…while a usual time given twice (summary and detail) is still one', () => {
     const text = 'Weekdays: 8:15am\nOur 8:15 weekday Shacharit operates in partnership with Politz Day School.'
     const r = tidyRegularReading(

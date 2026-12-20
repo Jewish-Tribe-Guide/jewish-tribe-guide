@@ -1,4 +1,4 @@
-import { formatAnchorRule, isUsualDayKey, parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
+import { formatAnchorRule, isUsualDayKey, type MinyanDayKey, parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
 import { datesBetween, type DayZmanim, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { noteAiRead, type ModelUsage } from './aiReadLog'
@@ -642,6 +642,19 @@ function lineOf(written: string | null, quote: string): string | null {
  *  New Rochelle's month at Dec 30 (Dec 19). */
 const MOST_TIMES = 420
 
+/** A usual minyan the message gives for no days and with no time, only
+ *  words in place of one, is a weekday one: B'nai Abraham's "Evening –
+ *  Mincha & Maariv: Please call (215) 238-2100 to find out if there will
+ *  be an evening minyan" came back with no days and was dropped, so the
+ *  listing said there was none (Dec 20). Friday's evening is Kabbalas
+ *  Shabbos and Shabbos has its own. */
+function unsaidDays(tefillah: Tefillah | undefined, time: string): MinyanDayKey[] {
+  if (Number.isFinite(parseTimeToMinutes(time)) || readSunsetTime(time) !== null || FROM_A_ZMAN.test(time)) return []
+  if (tefillah === 'mincha' || tefillah === 'maariv' || tefillah === 'mincha_maariv') return ['sun', 'mon', 'tue', 'wed', 'thu']
+  if (tefillah === 'shacharis') return ['sun', 'mon', 'tue', 'wed', 'thu', 'fri']
+  return []
+}
+
 /**
  * What the AI said about a shul's regular times, kept to what holds up: a
  * known tefillah, real weekdays or a date among the days ahead, a time,
@@ -682,7 +695,8 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // Nor from a line about Chol HaMoed that names no festival.
     const line = lineOf(written, quote) ?? quote
     const notYomTov = SECULAR_HOLIDAYS.test(quote) || (CHOL_HAMOED.test(line) && !FESTIVAL.test(line))
-    const weekdays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey).filter((d) => !(notYomTov && d === 'yom_tov')))]
+    const givenDays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey).filter((d) => !(notYomTov && d === 'yom_tov')))]
+    const weekdays = givenDays.length || date || body.kind === 'week' || !time ? givenDays : unsaidDays(tefillah, time)
     if (!tefillah || !time || !quote || (!date && weekdays.length === 0)) continue
     if (written !== null && !quotedIn(written, quote)) continue
     if (date && !onDayNamed(date, quote)) continue
