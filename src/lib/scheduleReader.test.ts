@@ -1258,3 +1258,31 @@ describe('a time counted from a zman', () => {
     expect(r.times.map((t) => [[...t.days].sort().join(' '), t.anchor ?? null, t.where ?? null])).toEqual([['fri sat', 'sunset', null]])
   })
 })
+
+// Dec 19, Young Israel of West Hartford's calendar: "I think 8:15
+// shacharit club should be on there for sundays".
+describe('a davening named as a club', () => {
+  it('tells the reader it is a minyan, not a program', () => {
+    const [system] = regularMessages({ text: '8:15am Sunday Morning Shacharit Club' }, DAYS, 'Young Israel of West Hartford') as { content: string }[]
+    expect(system.content).toContain('A davening the shul names as a club or a group\'s ("8:15am Sunday Morning Shacharit Club"')
+  })
+})
+
+describe('two minyanim at one time on a calendar date', () => {
+  it('names the club and leaves the plain Shacharit unnamed', () => {
+    const text = 'Sunday, October 11, 2026:\n8:15am Shacharit\n8:15am Sunday Morning Shacharit Club'
+    const r = tidyRegularReading(
+      {
+        kind: 'week',
+        times: [
+          { tefillah: 'shacharis', date: '2026-10-11', time: '8:15am', quote: '8:15am Shacharit' },
+          { tefillah: 'shacharis', date: '2026-10-11', time: '8:15am', quote: '8:15am Sunday Morning Shacharit Club' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.notes ?? null)).toEqual([null, 'Sunday Morning Shacharit Club'])
+  })
+})

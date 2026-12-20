@@ -347,7 +347,7 @@ First, what the message is:
 
 Then "times", one entry per prayer time:
 - "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
-- Only the shul's own davening, held every week as given. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names is a time with "date", at the time the message gives for those services, and "quote" is that date's own words. A phone or online call run by someone else, a class, a program or an event: leave it out.
+- Only the shul's own davening, held every week as given. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names is a time with "date", at the time the message gives for those services, and "quote" is that date's own words. A phone or online call run by someone else, a class, a program or an event: leave it out. A davening the shul names as a club or a group's ("8:15am Sunday Morning Shacharit Club", "Teen Minyan") is its own minyan, even beside another at that time: list it, its name in "notes".
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
@@ -583,7 +583,9 @@ function nameInQuote(quote: string): string | null {
     .replace(/\b\d{1,2}(?::\d{2})?\s*(?:[ap]\.?\s*m\b\.?)?/gi, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s:,;–—-]+|[\s:,;–—-]+$/g, '')
-  return name && name.length <= 40 && /[a-z]/i.test(name) ? name : null
+  // Only a tefillah's own name ("8:15am Shacharit") names no minyan.
+  const bare = /^(?:shachari[ts]|mincha(?:h)?|ma['’]?ariv|mincha\s*[/&]\s*ma['’]?ariv)$/i.test(name)
+  return name && !bare && name.length <= 40 && /[a-z]/i.test(name) ? name : null
 }
 
 /** The message's line a time was read from, when it's one service's line
