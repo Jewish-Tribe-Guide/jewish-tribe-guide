@@ -42,8 +42,9 @@ export const STANDS_IN_DAYS: readonly MinyanDayKey[] = ['rosh_chodesh', 'holiday
 
 /** The days a shul's usual times are kept by, in order: the weekdays,
  *  then those whose times stand in for theirs. A source's "Rosh Chodesh
- *  6:20" is a usual time like its "Monday 6:30" (Dec 19). */
-export const USUAL_DAY_KEYS: readonly MinyanDayKey[] = [...DAY_KEYS, ...STANDS_IN_DAYS]
+ *  6:20" is a usual time like its "Monday 6:30" (Dec 19), and so is its
+ *  "Shabbos & Holidays 9:00" (Yom Tov; West Hempstead, Dec 20). */
+export const USUAL_DAY_KEYS: readonly MinyanDayKey[] = [...DAY_KEYS, 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
 export const isUsualDayKey = (d: unknown): d is MinyanDayKey => (USUAL_DAY_KEYS as readonly unknown[]).includes(d)
 
 /** Whether a row a date's keys match steps aside for another row of the

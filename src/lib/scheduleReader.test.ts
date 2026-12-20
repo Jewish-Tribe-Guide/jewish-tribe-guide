@@ -675,6 +675,43 @@ describe('reading a shul’s regular times', () => {
     expect(usual.times.map((t) => [t.time, t.where ?? null])).toEqual([['1:45 PM', null], ['1:55 PM', 'Sephardi']])
   })
 
+  // Dec 20: West Hempstead's weekday Mincha/Maariv was dropped on every run
+  // (taken for a time counted from another minyan's), its "Holidays" (Yom
+  // Tov) were read as legal holidays, and Hollywood Beach's minyanim with
+  // no clock time were left out.
+  it('keeps a time counted from a zman it can’t work out, Yom Tov days, and a minyan with no time', () => {
+    const page = {
+      text: [
+        'MINCHA & MAARIV',
+        'Approximately 15 minutes before the earliest sunset of the week',
+        'Shacharit',
+        '9:00 am',
+        'MON – THURS MINCHAH: Confirm by phone. Minyan is not always a certainty.',
+      ].join('\n'),
+    }
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: 'Approximately 15 minutes before the earliest sunset of the week', quote: 'Approximately 15 minutes before the earliest sunset of the week' },
+          { tefillah: 'shacharis', days: ['sat', 'yom_tov'], time: '9:00 am', quote: 'Shacharit\n9:00 am' },
+          { tefillah: 'mincha', days: ['mon', 'tue', 'wed', 'thu'], time: 'Confirm by phone', notes: 'Minyan is not always a certainty.', quote: 'MON – THURS MINCHAH: Confirm by phone.' },
+        ],
+      },
+      page,
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => `${t.tefillah} ${t.days.join(',')} ${t.time}`)).toEqual([
+      'mincha_maariv sun,mon,tue,wed,thu Approximately 15 minutes before the earliest sunset of the week',
+      'shacharis sat,yom_tov 9:00 am',
+      'mincha mon,tue,wed,thu Confirm by phone',
+    ])
+    const [system] = regularMessages(page, DAYS, 'Young Israel of West Hempstead') as { content: string }[]
+    expect(system.content).toMatch(/yom_tov \(Yom Tov[^\n]*"Holidays" beside "Secular Holidays"/)
+    expect(system.content).toMatch(/A minyan the message names with no time[^\n]*still an entry/)
+  })
+
   // The Oct 21 shul pages dry run: what a website says that isn't a weekly
   // minyan, read as one.
   it('leaves out what isn’t the shul’s weekly davening: a monthly service, a call, a class', () => {
@@ -831,7 +868,7 @@ describe('reading a shul’s regular times', () => {
     )
     expect(r.times.map((t) => t.days)).toEqual([['rosh_chodesh'], ['rosh_chodesh', 'fast_day'], ['sun', 'holiday']])
     const [system] = regularMessages({ text }, DAYS, 'Riverdale') as { content: string }[]
-    expect(system.content).toMatch(/rosh_chodesh \(Rosh Chodesh\), fast_day/)
+    expect(system.content).toMatch(/rosh_chodesh \(Rosh Chodesh\), yom_tov \([^\n]*\), fast_day/)
   })
 
   it('knows the zmanim a time can be set from', () => {
@@ -1322,11 +1359,11 @@ describe('a time counted from a zman', () => {
   })
 })
 
-// Dec 19, Young Israel of West Hartford's calendar: "I think 8:15
+// Dec 19, Young Israel of West Hempstead's calendar: "I think 8:15
 // shacharit club should be on there for sundays".
 describe('a davening named as a club', () => {
   it('tells the reader it is a minyan, not a program', () => {
-    const [system] = regularMessages({ text: '8:15am Sunday Morning Shacharit Club' }, DAYS, 'Young Israel of West Hartford') as { content: string }[]
+    const [system] = regularMessages({ text: '8:15am Sunday Morning Shacharit Club' }, DAYS, 'Young Israel of West Hempstead') as { content: string }[]
     expect(system.content).toContain('A davening the shul names as a club or a group\'s ("8:15am Sunday Morning Shacharit Club"')
   })
 })

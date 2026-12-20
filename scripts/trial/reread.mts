@@ -3,7 +3,10 @@
 // mark, so only the lines that changed wait to be judged. Every picture is
 // taken again too, so it shows the page as it was read.
 //
-//   npx tsx scripts/trial/reread.mts <judged-trial> <new-trial>
+//   npx tsx scripts/trial/reread.mts <judged-trial> <new-trial> [item-id…]
+//
+// With item ids, and the new trial already there, rereads just those
+// pages in it (after a run cut short).
 //
 // Like fresh.mts, it takes the shul category and reader settings from a
 // saved Philly item and never touches the database (the guard refuses it).
@@ -37,11 +40,12 @@ if (!from || !to) {
 }
 const oldRoot = path.resolve('trials', from)
 const root = path.resolve('trials', to)
-if (existsSync(root)) {
+const only = process.argv.slice(4)
+if (existsSync(root) && !only.length) {
   console.error(`${root} already exists.`)
   process.exit(1)
 }
-cpSync(oldRoot, root, { recursive: true })
+if (!existsSync(root)) cpSync(oldRoot, root, { recursive: true })
 const itemsDir = path.join(root, 'items')
 
 const base = path.resolve('trials', '2026-12-17-shul-times', 'items')
@@ -56,19 +60,29 @@ const renderer = pageRenderer()
 const browser = await chromium.launch({ headless: true })
 let changed = 0
 try {
-  for (const id of readdirSync(itemsDir).sort()) {
+  for (const id of readdirSync(itemsDir).sort().filter((i) => !only.length || only.includes(i))) {
     const dir = path.join(itemsDir, id)
     const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8')) as { url: string; shul: string; where: typeof model.where }
     const before: string[] = JSON.parse(readFileSync(path.join(dir, 'read-ours.json'), 'utf8')).read ?? []
     const listing = { id: `fresh-${slug(meta.shul)}`, category: model.listing.category, name: meta.shul, anchorId: 'all', distance: 0, address: '', details: {} }
-    let read: string[] = []
-    try {
-      const source = await readListingPage(meta.url, { timezone: meta.where.timezone, pictures: true, render: renderer.render })
-      if (source) read = (await readPageFor(listing as never, model.category, model.reads, source, { apiKey, communityName: meta.shul, where: meta.where, watchUrl: meta.url })).read
-    } catch (err) {
-      console.log(`${id}: failed: ${err instanceof Error ? err.message : err}`)
-      continue
+    let got: string[] | null = null
+    // OpenAI's rate limit (429) stopped the first run at page 21: wait it out.
+    for (let attempt = 1; got === null && attempt <= 5; attempt++) {
+      try {
+        const source = await readListingPage(meta.url, { timezone: meta.where.timezone, pictures: true, render: renderer.render })
+        got = source ? (await readPageFor(listing as never, model.category, model.reads, source, { apiKey, communityName: meta.shul, where: meta.where, watchUrl: meta.url })).read : []
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        if (!/429/.test(msg) || attempt === 5) {
+          console.log(`${id}: failed: ${msg}`)
+          break
+        }
+        console.log(`${id}: 429, waiting ${attempt} min`)
+        await new Promise((r) => setTimeout(r, attempt * 60_000))
+      }
     }
+    if (got === null) continue
+    const read: string[] = got
     writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read }, null, 1))
     for (const old of ['shot.jpg', 'page.pdf', 'shot-firecrawl.png']) rmSync(path.join(dir, old), { force: true })
     await shoot(browser, meta.url, dir)
@@ -79,6 +93,12 @@ try {
     const gone = before.filter((l) => !now.has(l))
     const added = read.filter((l) => !before.includes(l))
     if (m) {
+      // A line judged right is still right with its note gone.
+      const bare = (l: string) => l.replace(/ \(.*\)$/, '')
+      for (const l of added) {
+        const was = before.find((o) => o !== l && bare(o) === l)
+        if (was && m.lines[was] === 'right') m.lines[l] = 'right'
+      }
       for (const l of Object.keys(m.lines)) if (!now.has(l)) delete m.lines[l]
       if (read.some((l) => !m.lines[l])) m.saved = false
     }

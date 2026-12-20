@@ -41,18 +41,35 @@ export type ShulPageReading = {
   shulReads: SourceRead[]
 }
 
+/** A minyan the page gives in words: what it says, as written. */
+export type InWords = { tefillah: Tefillah; days: readonly string[]; time?: string; notes?: string; quote?: string }
+
 /** The listing's minyan stays where the page gives that tefillah that day
  *  only in words (a time it can't read as one): the page still has it.
  *  So does one the listing itself gives in words ("Call to Confirm"),
  *  unless the page gives that tefillah that day a time: a page can't be
  *  checked against it, and Chabad's "please call to find out if there
- *  will be an evening minyan" read as nothing at all (Dec 4). */
-export function keepUnread(update: TimesUpdate, inWords: readonly { tefillah: Tefillah; days: readonly string[] }[]): TimesUpdate {
+ *  will be an evening minyan" read as nothing at all (Dec 4).
+ *
+ *  A minyan the page gives only in words that nothing on the listing
+ *  covers is added as written: Hollywood Beach's "Friday Minchah: Close
+ *  to sunset. For exact time, inquire by phone." is a minyan the page
+ *  names, and leaving it off said there was none (the user, Dec 20). */
+export function keepUnread(update: TimesUpdate, inWords: readonly InWords[], newId: () => string = () => crypto.randomUUID()): TimesUpdate {
   const said = (r: TimesUpdate['rows'][number]) => inWords.some((t) => t.days.includes(r.day) && sameMinyan(t.tefillah, r.tefillah))
   const listedInWords = (r: TimesUpdate['rows'][number]) => !r.anchor && !Number.isFinite(parseTimeToMinutes(r.time))
   const timed = (r: TimesUpdate['rows'][number]) => update.rows.some((x) => x.status !== 'gone' && x.day === r.day && sameMinyan(x.tefillah, r.tefillah))
   const stays = (r: TimesUpdate['rows'][number]) => said(r) || (listedInWords(r) && !timed(r))
-  return { ...update, rows: update.rows.map((r) => (r.status === 'gone' && stays(r) ? { ...r, status: 'kept' as const } : r)) }
+  const rows = update.rows.map((r) => (r.status === 'gone' && stays(r) ? { ...r, status: 'kept' as const } : r))
+  const covered = (day: string, tefillah: Tefillah) => rows.some((x) => x.status !== 'gone' && x.day === day && sameMinyan(x.tefillah, tefillah))
+  for (const t of inWords) {
+    if (!t.time) continue
+    for (const day of t.days) {
+      if (covered(day, t.tefillah)) continue
+      rows.push({ id: newId(), day, tefillah: t.tefillah, time: t.time, ...(t.notes ? { notes: t.notes } : {}), ...(t.quote ? { quote: t.quote } : {}), status: 'new' })
+    }
+  }
+  return { ...update, rows }
 }
 
 /** Every date from `from` to `to`, however many. */
@@ -285,7 +302,9 @@ export async function readShulPage(
       if (box.length) boxReads.push({ source: src('page'), shape: 'highlight', ...(heading ? { heading } : {}), shows: { from: today, to: addDays(today, 6) }, times: box, asks: BOX_QUESTION })
       if (speaks.size) {
         const whole = keepUnread(compareTimes(minyanim, { ...usualRead, complete: true }, { season, zmanim: info.zmanim, parts: speaks }), inWords)
-        spoken = { ...whole, rows: whole.rows.filter((x) => speaks.has(usualBoxOf(x.day, x))) }
+        // Its Yom Tov times go with whatever it speaks for: no other part
+        // holds them (West Hempstead's "Shabbat & Holidays", Dec 20).
+        spoken = { ...whole, rows: whole.rows.filter((x) => speaks.has(usualBoxOf(x.day, x)) || x.day === 'yom_tov') }
       }
     }
   }

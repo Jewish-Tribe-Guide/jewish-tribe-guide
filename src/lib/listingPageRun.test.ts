@@ -613,13 +613,18 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     // minutes of the time for Havdalah", and its Teen Mincha/Maariv
     // "concurrent to the main sanctuary's schedule", filed in place of
     // the listing's times from Havdalah and sunset.
-    it('a usual time in words, not a clock or a rule, isn’t filed', async () => {
+    // Since Dec 20 a time in words is filed where the listing has nothing
+    // for that day and tefillah (Hollywood Beach's "Close to sunset"), and
+    // never in place of a time it has.
+    it('a usual time in words, not a clock or a rule, never replaces a time', async () => {
       shabbosRead(
         { ...sat('h', 'within 5 minutes of the time for Havdalah'), tefillah: 'maariv' },
         { ...sat('c', 'concurrent to the main sanctuary’s schedule for Mincha and Maariv'), tefillah: 'mincha_maariv' },
       )
-      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
-      expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
+      expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'shabbos'])
+      const [, , filed] = m.submitListingUpdate.mock.calls[1]
+      expect(filed.details.minyanim.map((x: { time: string }) => x.time)).toEqual(['6:15pm', 'within 5 minutes of the time for Havdalah'])
       // Nor does the listing's own minyan come off for it: the page still
       // has its Teen Mincha, in words.
       m.submitListingUpdate.mockClear()

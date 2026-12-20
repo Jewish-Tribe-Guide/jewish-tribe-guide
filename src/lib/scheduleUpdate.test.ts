@@ -490,6 +490,15 @@ describe('times for Rosh Chodesh, fast days and public holidays', () => {
     expect(changes).toContain('Changed: shacharis · Rosh Chodesh · 6:20AM, was 6:15am')
   })
 
+  // West Hempstead's "Shabbat & Holidays … Shacharit 9:00 am" (Dec 20): the
+  // Yom Tov days are usual times too, and a page's are kept.
+  it('keeps a page’s Yom Tov times', () => {
+    const u = compareTimes(listing, page([weekdays, t({ tefillah: 'shacharis', days: ['sat', 'yom_tov'], time: '9:00 am' })]), { season: 'winter', newId })
+    expect(u.rows.filter((r) => r.status === 'new').map((r) => `${r.day} ${r.time}`)).toEqual(['sat 9:00 am', 'yom_tov 9:00 am'])
+    const { minyanim } = applyUpdate(listing, u, { newId })
+    expect(minyanim.filter((m) => m.days.includes('yom_tov')).map((m) => `${m.days.join(',')} ${m.time}`)).toEqual(['sat,yom_tov 9:00 am'])
+  })
+
   it('leaves them alone when the page gives none', () => {
     const u = compareTimes(listing, page([weekdays]), { season: 'winter', newId })
     expect(changesAnything(u)).toBe(false)

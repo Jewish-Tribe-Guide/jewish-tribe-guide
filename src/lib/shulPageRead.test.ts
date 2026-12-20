@@ -29,6 +29,14 @@ describe('keepUnread', () => {
     expect(keepUnread(update([{ day: 'sun', time: '4:30 PM' }]), []).rows[0].status).toBe('gone')
   })
 
+  // Hollywood Beach (Dec 20): "FRIDAY MINCHAH: Close to sunset. For
+  // exact time, inquire by phone." was left off, as if there were none.
+  it('adds a minyan the page gives only in words that nothing covers', () => {
+    let n = 0
+    const got = keepUnread(update([{ day: 'sun', time: '4:30 PM', status: 'same' }]), [{ tefillah: 'mincha_maariv', days: ['sun', 'fri'], time: 'Close to sunset', notes: 'For exact time, inquire by phone.' }], () => `n${n++}`)
+    expect(got.rows.map((r) => `${r.day} ${r.time} ${r.status} ${r.notes ?? ''}`.trim())).toEqual(['sun 4:30 PM same', 'fri Close to sunset new For exact time, inquire by phone.'])
+  })
+
   it('keeps a minyan the page gives that day only in words', () => {
     const got = keepUnread(update([{ day: 'sun', time: '4:30 PM' }]), [{ tefillah: 'mincha_maariv', days: ['sun'] }])
     expect(got.rows[0].status).toBe('kept')

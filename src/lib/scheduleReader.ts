@@ -45,8 +45,10 @@ export type ScheduleSource = { text: string } | { image: string; mime: string } 
 
 const MAX_TEXT = 8_000
 /** Room for a rule in words: "Approximately 15 minutes before candle
- *  lighting." is 48 characters, and cut at 40 it was no rule at all. */
-const MAX_TIME = 60
+ *  lighting." is 48 characters, and cut at 40 it was no rule at all;
+ *  West Hempstead's "Approximately 15 minutes before the earliest sunset
+ *  of the week" is 66 (Dec 20). */
+const MAX_TIME = 80
 
 /** The user's message: the intro, then what was sent. */
 function messageContent(intro: string, source: ScheduleSource): unknown {
@@ -349,7 +351,7 @@ Then "times", one entry per prayer time:
 - "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
 - Only the shul's own davening, held every week as given. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names is a time with "date", at the time the message gives for those services, and "quote" is that date's own words. A phone or online call run by someone else, a class, a program or an event: leave it out. A davening the shul names as a club or a group's ("8:15am Sunday Morning Shacharit Club", "Teen Minyan") is its own minyan, even beside another at that time: list it, its name in "notes".
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
-- For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
+- For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), yom_tov (Yom Tov, the Jewish festivals: "Yom Tov", "Chag", and "Holidays" when the message means them: "Shabbat & Holidays" is sat and yom_tov, and so is "Holidays" beside "Secular Holidays" or "Legal Holidays"), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday, "Secular Holidays" is holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
 - A Mincha or Maariv under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's, at any hour ("Daily Weekday Mincha: 1:00pm"): a shul's Friday Mincha is part of its Shabbos and often differs. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
@@ -361,6 +363,7 @@ Then "times", one entry per prayer time:
 - Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "5:59pm", "30 min before shkiah", "at candle lighting"). Never work a time out or move it.
+- A minyan the message names with no time ("Mon–Thurs Minchah: Confirm by phone", "Friday Minchah: Close to sunset, inquire by phone") is still an entry: "time" is what it says in place of one, as written and short ("Close to sunset", "Call to confirm"), and the rest goes in "notes".
 - "notes": anything the message says about that one minyan ("following Kiddush"), else leave it out. When its own line or name says how it's held, say that too: "Online-Only Friday Night Services" gives "Online only", "Hybrid Shabbat Morning Services" gives "Hybrid". When there are two minyanim at one time on one day, the notes of each say what tells them apart, in the message's words: the room ("Social Hall"), the nusach ("Sephardi"), who it's for ("Teen minyan"), or how it's held ("Zoom"). Give a room only then, never on every minyan. A minyan the message names by its nusach, who it's for, how it's held or its own room ("Sephardic Minyan", "8:45am Sephardic", "Teen Minyan", "Young Professionals Minyan", "Beis Medrash Minyan", "Zoom Minyan") says so in its notes either way: "Sephardic", "Young Professionals". Write a short code out as the message spells it ("B" for "Belonofsky Sanctuary" when a key says so); never a code alone, except a mark written beside a time with no key to it ("5:05(S)"): "time" is "5:05" and "notes" is "(S)".
 - "season": "summer" or "winter" for a time held in one season only (a "Summer" or "Winter" label beside it, "during daylight saving time"), else leave it out. A minyan with a summer time and a winter time is two entries, one for each season, each with its own time exactly as written.
 - "signUp": true when the message says this minyan is held only if enough people come or sign up ("held when there is sufficient interest", "if we have a minyan", "please confirm you're coming"). A footnote marked with * applies to the times it marks, and only those. Otherwise leave it out.
@@ -386,6 +389,13 @@ const NOT_EVERY_WEEK = /\b(?:once (?:a|per|each|every) month|twice (?:a|per) mon
 // Young Israel of Woodmere's homepage box and Young Israel of
 // Riverdale's season table by week were both read as every week (Dec 18).
 const COUNTED_FROM_ANOTHER = /\b(?:min(?:ute)?s?|hours?)\b.*\b(?:before|after|earlier|later|prior)\b/i
+// A time counted from a zman is never counted from another minyan's,
+// even one this reader can't work out: West Hempstead's "Approximately 15
+// minutes before the earliest sunset of the week" was taken for one, had
+// no time to count from, and was dropped on every run (Dec 20).
+const FROM_A_ZMAN = new RegExp(`\\b(?:${SUNSET}|candle ?lighting|havdalah|shabb(?:at|os) ends|tzeis|nightfall|sunrise|netz|plag|chatzos)\\b`, 'i')
+const SECULAR_HOLIDAYS = /\b(?:legal|secular|public|national|civil)\s+holidays?\b/i
+const countedFromAnother = (time: string) => COUNTED_FROM_ANOTHER.test(time) && !FROM_A_ZMAN.test(time)
 const COUNTED_BY = /\b(\d{1,3})\s*(min(?:ute)?s?|hours?)\b.*?\b(before|after|earlier|later|prior)\b/i
 // "Sephardi - 5 minutes before listed time": who the counted time is for.
 const COUNTED_FOR = /^([a-z][a-z' ]{1,30}?)\s*(?:[-–—:(]|minyan\b)\s*\d/i
@@ -643,7 +653,10 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
     const date = typeof x.date === 'string' && DATE_RE.test(x.date) && x.date >= today && x.date <= yearOn ? x.date : undefined
-    const weekdays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey))]
+    // Yom Tov never from a line about the other holidays: "Sundays & Legal
+    // Holidays" is no festival (Riverdale, Dec 19).
+    const secular = SECULAR_HOLIDAYS.test(quote)
+    const weekdays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey).filter((d) => !(secular && d === 'yom_tov')))]
     if (!tefillah || !time || !quote || (!date && weekdays.length === 0)) continue
     if (written !== null && !quotedIn(written, quote)) continue
     if (date && !onDayNamed(date, quote)) continue
@@ -676,13 +689,13 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // before listed time"); never a time counted from a zman, whose line
     // names only its tefillah: Hollywood Beach's "SHABBAT MINCHAH: 20 min.
     // before sunset" came out "at SHABBAT MINCHAH" (Dec 19).
-    const where = str(x.where, 80) ?? (!at.anchor && COUNTED_FROM_ANOTHER.test(time) ? (quote.match(COUNTED_FOR)?.[1].trim() ?? null) : null)
+    const where = str(x.where, 80) ?? (!at.anchor && countedFromAnother(time) ? (quote.match(COUNTED_FOR)?.[1].trim() ?? null) : null)
     // "Sephardi - 5 minutes before listed time": a time counted from
     // another of the message's times, not a zman. It is worked out from
     // that time once all are read (workOutCounted): Shomrai Emunah's
     // sheet, Dec 18, gave it as a Mincha whose time read "5 minutes
     // before listed time".
-    const by = !at.anchor && !Number.isFinite(parseTimeToMinutes(at.time)) && COUNTED_FROM_ANOTHER.test(at.time) ? countedBy(at.time) : undefined
+    const by = !at.anchor && !Number.isFinite(parseTimeToMinutes(at.time)) && countedFromAnother(at.time) ? countedBy(at.time) : undefined
     if (by === null) continue
     // Not across seasons: 7:00 PM in summer and in winter is two times.
     // Nor two lines of one date: a calendar lists each minyan once, so

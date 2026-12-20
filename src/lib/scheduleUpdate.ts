@@ -1,6 +1,6 @@
 import { DAY_KEYS, type DayKey } from './hours'
 import { addDays } from './isoDay'
-import { DAY_FULL, formatAnchorRule, isUsualDayKey, STANDS_IN_DAYS, USUAL_DAY_KEYS, parseTimeToMinutes, sameMinyan, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
+import { DAY_FULL, formatAnchorRule, isUsualDayKey, USUAL_DAY_KEYS, parseTimeToMinutes, sameMinyan, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
 import { dateText, saturdayOf, signUpGroup, type ScheduleDay, type ScheduleMinyan, type SpecialSchedule } from './schedules'
 import type { Season } from './season'
 import { isJoinLink } from './calendarFeed'
@@ -416,10 +416,10 @@ function compareRaw(
     }
   } else {
     for (const day of DAY_KEYS) pair(day, day, reading.times.filter((t) => !t.date && t.days.includes(day)))
-    // Rosh Chodesh, fast days and public holidays only where the source
+    // Rosh Chodesh, Yom Tov, fast days and public holidays only where the source
     // gives a time for them: one that doesn't says nothing of them (a
     // source changes only what it covers, Nov 19).
-    for (const day of STANDS_IN_DAYS) {
+    for (const day of USUAL_DAY_KEYS.filter((d) => !(DAY_KEYS as readonly string[]).includes(d))) {
       const read = reading.times.filter((t) => !t.date && t.days.includes(day))
       if (read.length) pair(day, day, read)
     }

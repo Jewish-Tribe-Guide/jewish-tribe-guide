@@ -204,7 +204,9 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   usual time if it has an end date?" Few shuls give an end date; "it's
   not crazy that a usual time could fall off". To think through before
   building end dates.
-- **Maybe one schedule on a shul's page, not two** (Dec 17). "I'm
+- **One schedule on a shul's page, not two** (Dec 17; DECIDED and BUILT
+  Dec 20, the user: "I thought we were doing one calendar like google
+  maps", then yes to dropping the fold). "I'm
   wondering if people want to see two calendars": the next-7-days list
   plus the "Usual weekly schedule" fold. Raised as a question; would
   change Dec 16's fold below the week. Google Maps shows one hours list
@@ -616,6 +618,23 @@ Hillcrest's mark is on its read from before week cutting. Wrong:
   not found". Whether "Daily Weekday Mincha" includes Friday is open.
 - Riverdale's 9:00 Maariv with a garbled note "(Ma'ariv - &)".
 - Teaneck's 8:00 Mincha & Maariv: the old summer list still on the page.
+
+Judged again after the Friday/Motzei Shabbos Maariv fix (707c84fd, the
+user, Dec 20): 733 right, 4 wrong, 4 missed (99% right, 99% found).
+Three fixes from that round (Dec 20, the user: yes to each):
+- **A minyan a page names with no time is kept** ("Confirm by phone",
+  "Close to sunset", Hollywood Beach), added only on a day and tefillah
+  no timed row covers. So the watch now files such a time where the
+  listing has none (since Nov 25 it never did).
+- **"Holidays" beside "Secular Holidays" is Yom Tov** (West Hempstead);
+  "Secular/Legal Holidays" stays a legal holiday. Yom Tov times are kept
+  as usual times now.
+- **"15 minutes before the earliest sunset of the week" was dropped on
+  every run**: it read as counted from another minyan, and with none to
+  count from was thrown away. A time counted from a zman is kept as said.
+Reread into `trials/2026-12-20-words`: 22 of 32 pages changed, mostly
+the AI's run-to-run wording (a room or note kept or dropped); waiting on
+the user's marks.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
