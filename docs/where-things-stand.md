@@ -591,9 +591,11 @@ gave fewer times than the whole read keeps the whole read's (one read
 in three lost a week's Monday–Thursday Shacharis); with that, 3 of 3
 reads gave every Shacharis and Sunday's band. Costs: one read more for
 each banded week (Hillcrest: 6 reads, about a third of one Sol read), and
-`@napi-rs/canvas` (native, ~36MB on Linux) to draw the PDF. Not yet
-seen working on a Vercel preview (needs an admin sign-in there). A
-calendar sent as a picture, not a PDF, isn't cut yet.
+`@napi-rs/canvas` (native, ~36MB on Linux) to draw the PDF. Seen
+working on a Vercel preview (Dec 20): Read now gave Sunday the 27th its
+4:25 and 9:45, in 56s. It first ran out of Read now's 60s, so the admin
+routes that can read a page now get 300 (`pageReadRoutesTime.test.ts`).
+A calendar sent as a picture, not a PDF, isn't cut yet.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
