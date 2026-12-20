@@ -510,3 +510,20 @@ describe('times for Rosh Chodesh, fast days and public holidays', () => {
     expect(cleanUpdate(JSON.parse(JSON.stringify(u)))?.rows.map((r) => r.day)).toEqual(u.rows.map((r) => r.day))
   })
 })
+
+// Kesher Israel's page, Dec 20: "Shabbat service 9:30AM - 11:30AM". The
+// listing's 9:30 ended at 11:45, and the matched time kept that note.
+describe('a usual time that ends at another time', () => {
+  const listing: Minyan[] = [{ id: 'm3', tefillah: 'shacharis', days: ['sat'], time: '9:30am', notes: 'Ends at 11:45am' }]
+  const read = (notes: string): RegularReading => ({ kind: 'schedule', complete: true, season: null, title: null, startsOn: null, from: null, to: null, times: [t({ tefillah: 'shacharis', days: ['sat'], time: '9:30AM', notes })] })
+
+  it('is a change to the end, in the listing’s words', () => {
+    const u = compareTimes(listing, read('until 11:30AM; in our shul'), { season: null, newId })
+    expect(u.rows.map((r) => [r.status, r.time, r.notes])).toEqual([['changed', '9:30am', 'Ends at 11:30am']])
+    expect(applyUpdate(listing, u, { newId }).minyanim.map((m) => [m.days, m.time, m.notes])).toEqual([[['sat'], '9:30am', 'Ends at 11:30am']])
+  })
+
+  it('is no change when the end is the same, or the source doesn’t say', () => {
+    for (const notes of ['until 11:45 AM', 'in our shul']) expect(compareTimes(listing, read(notes), { season: null, newId }).rows.map((r) => [r.status, r.notes])).toEqual([['same', 'Ends at 11:45am']])
+  })
+})

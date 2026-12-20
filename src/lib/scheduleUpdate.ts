@@ -251,6 +251,11 @@ function pairDay(
       continue
     }
     const [c] = cur.splice(i, 1)
+    const ended = r.date ? null : newEnd(c.row, r)
+    if (ended) {
+      out.push({ ...rowFrom(c.row, day, newId), notes: ended, status: 'changed', was: c.row.time, rowId: c.row.id, quote: r.quote, ...linksOf(r), ...timeOf(r, c.row) })
+      continue
+    }
     out.push({ ...rowFrom(c.row, day, newId), ...datedNotes(r), status: 'same', quote: r.quote, ...(r.unsure ? { unsure: r.unsure } : {}), ...(r.signUp ? { signUp: true as const } : {}), ...linksOf(r), ...timeOf(r, c.row) })
   }
   left.sort((a, b) => sortKey(a, zm) - sortKey(b, zm))
@@ -274,6 +279,21 @@ function pairDay(
   }
   for (const c of cur) out.push({ ...rowFrom(c.row, day, newId), status: complete ? 'gone' : 'kept' })
   return out
+}
+
+/** When a minyan ends, written in a note ("Ends at 11:45am", "until
+ *  11:30AM"). */
+const END_IN_NOTE = /\b(?:ends?(?: at)?|until|till)\s+(\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?)/i
+/** The listing's note with the end the source gives, when both say when
+ *  it ends and they differ; else null. A usual time's note stays the
+ *  listing's, since the reader words it afresh each read, but an end time
+ *  is a fact: Kesher Israel's page has its Shabbat service "9:30AM -
+ *  11:30AM", and the listing's "Ends at 11:45am" stood (Dec 20). */
+function newEnd(row: Minyan, r: ReadRegularTime): string | null {
+  const had = row.notes?.match(END_IN_NOTE)
+  const now = r.notes?.match(END_IN_NOTE)
+  if (!had || !now || parseTimeToMinutes(had[1]) === parseTimeToMinutes(now[1])) return null
+  return row.notes!.replace(had[1], now[1].replace(/\s+/g, '').toLowerCase())
 }
 
 /** A dated time's note is what its own date says, never the usual

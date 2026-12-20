@@ -535,6 +535,10 @@ describe('reading a shul’s regular times', () => {
     ])
     const [system] = regularMessages(page, DAYS, 'The Little Shul') as { content: string }[]
     expect(system.content).toContain('unless the message names its dates')
+    // Dec 20: on Dec 20 the page's next dates were Jan 9 and Feb 6, past
+    // the days listed, and it was read as a "week" highlight with no times.
+    expect(system.content).toMatch(/each date it names from today on is a time with "date", even a date past the days above/)
+    expect(system.content).toMatch(/the message is then "schedule"[^.]*never "week"/)
   })
 
   it('reads the same time given twice as one, on every day either gives', () => {
@@ -1134,6 +1138,15 @@ describe('what the watch read wrong on Nov 25', () => {
       ['mincha', '4:05pm', 'Teen Minyan'],
       ['mincha', '4:05pm', null],
     ])
+  })
+
+  // Kesher Israel, Dec 20: its only Shabbos time is a "This week's events"
+  // box, whose kiddush was last Shabbos's, and it was left out on 4 of 4
+  // reads, leaving the listing's old end time standing.
+  it('asks for a This week\'s Shabbat service beside usual weekday times as the usual Shabbos', () => {
+    const [system] = regularMessages({ text: 'Daily minyan\nThis week\'s events\nShabbat service\n9:30AM - 11:30AM' }, DAYS, 'Kesher Israel') as { content: string }[]
+    expect(system.content).toMatch(/not a program or an event, even listed under a heading of events/)
+    expect(system.content).toMatch(/a Shabbos service in a box headed only "This week's"[^.]*it is days \["sat"\], even when the box mentions a Shabbos already over/)
   })
 
   it('Sons of Israel: a teen Mincha/Maariv at the main minyan\'s times stays its own Mincha and Maariv', () => {
