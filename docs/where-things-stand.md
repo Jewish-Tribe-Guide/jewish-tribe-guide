@@ -125,6 +125,11 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Google is worth paying for** (Dec 20): minyanim and Google closures
+  are what set us apart (others post broad, stale times); the user would
+  rather not cheap out on Google, since a closed place should show as
+  closed and we use their maps anyway. Not looked into: what Google
+  costs today, and checking every place more often.
 - **Speed of the nightly reads, once there are many communities** (Dec 19,
   a later worry, after the reads are reliable): spread pages over several
   nights if one night's run gets too long. Not looked into.
