@@ -189,7 +189,7 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toContain('"joinLink"')
     // Shomrai Emunah, Dec 19: two minyanim at one time, told apart by room.
     expect(system.content).toMatch(/two minyanim at one time.*notes/i)
-    expect(system.content).toMatch(/room or a nusach only then, never on every minyan/)
+    expect(system.content).toMatch(/Give a room only then, never on every minyan/)
     expect(system.content).toMatch(/never a code alone/)
     expect(system.content).not.toMatch(/A room in the shul's own building \("in the chapel", "downstairs"\) is the shul itself: leave it out\./)
   })
@@ -1158,5 +1158,51 @@ describe('what the shul watch asks besides the times (DESCRIBE)', () => {
     const system = (describe: boolean) => (regularMessages({ text: email }, DAYS, 'Kol Tzedek', { describe }) as { content: string }[])[0].content
     expect(system(false)).not.toContain('"shape"')
     expect(system(true)).toContain('"shape"')
+  })
+})
+
+// Dec 19: "should say 8:45 is sephardic" (New Rochelle's calendar) and
+// "we should say 8:30 is sephardic minyan" (Forest Hills' Shabbos page).
+describe('a minyan known by its nusach, who it is for or its room', () => {
+  it('tells the reader to say so, two at one time or not', () => {
+    const [system] = regularMessages({ text: '8:45am Sephardic' }, DAYS, 'Young Israel of New Rochelle') as { content: string }[]
+    expect(system.content).toContain('A minyan the message names by its nusach, who it\'s for, how it\'s held or its own room ("Sephardic Minyan", "8:45am Sephardic"')
+  })
+
+  it('says it when the reader left the note out, from a line of one time', () => {
+    const text =
+      'Saturday, October 10, 2026:\n7:30am Hashkama\n8:45am Sephardic\n9:00am Main Shul\n' +
+      'We have a Sephardic Minyan, the Tiffereth Shalom Minyan, which takes place in the Ballroom at 8:30AM.\n' +
+      'We have a Young Professionals Minyan in the Gluck Beis Medrash at 9:30AM.\n' +
+      '9:10am Young Prof. Minyan\n' +
+      'Teen Minyan 10:00am\n' +
+      'Shacharis 6:30 Sephardi, 7:00 Main'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', date: '2026-10-10', time: '8:45am', quote: '8:45am Sephardic' },
+          { tefillah: 'shacharis', date: '2026-10-10', time: '9:00am', quote: '9:00am Main Shul' },
+          { tefillah: 'shacharis', days: ['sat'], time: '8:30AM', quote: 'which takes place in the Ballroom at 8:30AM' },
+          { tefillah: 'shacharis', days: ['sat'], time: '9:30AM', quote: 'We have a Young Professionals Minyan in the Gluck Beis Medrash at 9:30AM' },
+          { tefillah: 'shacharis', days: ['sun'], time: '9:10am', quote: '9:10am Young Prof. Minyan' },
+          { tefillah: 'shacharis', days: ['sun'], time: '10:00am', quote: 'Teen Minyan 10:00am', notes: 'Teen Minyan' },
+          { tefillah: 'shacharis', days: ['mon'], time: '6:30', quote: 'Shacharis 6:30 Sephardi, 7:00 Main' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.time, t.notes ?? null])).toEqual([
+      ['8:45am', 'Sephardic'],
+      ['9:00am', null],
+      ['8:30AM', 'Sephardic'],
+      ['9:30AM', 'Young Professionals, Beis Medrash'],
+      ['9:10am', 'Young Professionals'],
+      ['10:00am', 'Teen Minyan'],
+      // Two times on its line: which one is Sephardi isn't the line's to say.
+      ['6:30am', null],
+    ])
   })
 })

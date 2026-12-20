@@ -361,7 +361,7 @@ Then "times", one entry per prayer time:
 - Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "5:59pm", "30 min before shkiah", "at candle lighting"). Never work a time out or move it.
-- "notes": anything the message says about that one minyan ("following Kiddush"), else leave it out. When its own line or name says how it's held, say that too: "Online-Only Friday Night Services" gives "Online only", "Hybrid Shabbat Morning Services" gives "Hybrid". When there are two minyanim at one time on one day, the notes of each say what tells them apart, in the message's words: the room ("Social Hall"), the nusach ("Sephardi"), who it's for ("Teen minyan"), or how it's held ("Zoom"). Give a room or a nusach only then, never on every minyan. A minyan the message names by who it's for or how it's held ("Teen Minyan", "Zoom Minyan") says so in its notes either way. Write a short code out as the message spells it ("B" for "Belonofsky Sanctuary" when a key says so); never a code alone, except a mark written beside a time with no key to it ("5:05(S)"): "time" is "5:05" and "notes" is "(S)".
+- "notes": anything the message says about that one minyan ("following Kiddush"), else leave it out. When its own line or name says how it's held, say that too: "Online-Only Friday Night Services" gives "Online only", "Hybrid Shabbat Morning Services" gives "Hybrid". When there are two minyanim at one time on one day, the notes of each say what tells them apart, in the message's words: the room ("Social Hall"), the nusach ("Sephardi"), who it's for ("Teen minyan"), or how it's held ("Zoom"). Give a room only then, never on every minyan. A minyan the message names by its nusach, who it's for, how it's held or its own room ("Sephardic Minyan", "8:45am Sephardic", "Teen Minyan", "Young Professionals Minyan", "Beis Medrash Minyan", "Zoom Minyan") says so in its notes either way: "Sephardic", "Young Professionals". Write a short code out as the message spells it ("B" for "Belonofsky Sanctuary" when a key says so); never a code alone, except a mark written beside a time with no key to it ("5:05(S)"): "time" is "5:05" and "notes" is "(S)".
 - "season": "summer" or "winter" for a time held in one season only (a "Summer" or "Winter" label beside it, "during daylight saving time"), else leave it out. A minyan with a summer time and a winter time is two entries, one for each season, each with its own time exactly as written.
 - "signUp": true when the message says this minyan is held only if enough people come or sign up ("held when there is sufficient interest", "if we have a minyan", "please confirm you're coming"). A footnote marked with * applies to the times it marks, and only those. Otherwise leave it out.
 - "signUpLink": when the message gives a link to the group or form this minyan's people sign up or check in on (a WhatsApp group, a GroupMe, a sign-up form), that link exactly as written, the whole address. One link the message gives for its sign-up minyanim in general goes on each of them. Else leave it out.
@@ -730,6 +730,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   times.splice(0, times.length, ...workOutCounted(times, counted))
   joinEvening(times)
   namedApart(times)
+  knownAs(times, written)
   fridayOnItsOwn(times)
   const dated = times.filter((t) => t.date).map((t) => t.date!).sort()
   let kind: RegularReading['kind'] = body.kind === 'week' ? 'week' : 'schedule'
@@ -804,6 +805,39 @@ function joinEvening(times: ReadRegularTime[]): void {
       ...(!keep.where && rest.some((t) => t.where) ? { where: rest.find((t) => t.where)!.where } : {}),
     })
     for (const t of rest) times.splice(times.indexOf(t), 1)
+  }
+}
+
+/** What a minyan is known as, beyond its time: its nusach, who it's for,
+ *  its own room. Written out as the page names it. */
+const KNOWN_AS: [RegExp, (m: string) => string][] = [
+  [/\b(?:Sephard(?:i|ic)?|Sefard(?:i|ic)?|Ashkenaz(?:i|ic)?|Nusach Ari|Edot Mizrach|Edut Mizrach)\b/i, (m) => m.replace(/\b\w/g, (c) => c.toUpperCase())],
+  [/\bYoung Prof(?:essionals?|s?\.)(?=\W|$)/i, () => 'Young Professionals'],
+  [/\b(?:Teen|Youth|Beginners?)\b/i, (m) => m[0].toUpperCase() + m.slice(1).toLowerCase()],
+  [/\b(?:Beis|Bais|Beit|Bet) (?:Midrash|Medrash|Hamidrash)\b/i, (m) => m.replace(/\b\w/g, (c) => c.toUpperCase())],
+]
+
+/** A minyan its own line names by its nusach, who it's for or its own
+ *  room says so, as the reader is told and didn't always: Forest Hills'
+ *  "a Sephardic Minyan… in the Ballroom at 8:30AM" and New Rochelle's
+ *  "8:45am Sephardic" came back with no note (the user, Dec 19: "should
+ *  say 8:45 is sephardic"). Only a line of one time: a paragraph of
+ *  several says nothing of which. */
+function knownAs(times: ReadRegularTime[], written: string | null): void {
+  for (const t of times) {
+    if (t.notes) continue
+    const line = clauseOf(lineOf(written, t.quote), t.quote)
+    for (const text of new Set([t.quote, line])) {
+      if ((text.match(/\b\d{1,2}:\d{2}/g) ?? []).length > 1) continue
+      const names = KNOWN_AS.flatMap(([re, say]) => {
+        const m = text.match(re)?.[0]
+        return m ? [say(m)] : []
+      })
+      if (names.length) {
+        t.notes = names.join(', ')
+        break
+      }
+    }
   }
 }
 
