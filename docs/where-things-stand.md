@@ -634,8 +634,18 @@ Three fixes from that round (Dec 20, the user: yes to each):
   every run**: it read as counted from another minyan, and with none to
   count from was thrown away. A time counted from a zman is kept as said.
 Reread into `trials/2026-12-20-words`: 22 of 32 pages changed, mostly
-the AI's run-to-run wording (a room or note kept or dropped); waiting on
-the user's marks.
+the AI's run-to-run wording (a room or note kept or dropped). Judged
+Dec 20: 719 right, 6 wrong, 2 missed (99% right, 100% found); 140 lines
+left unjudged (Great Neck's /calendar, the same calendar as cal.php;
+Riverdale's zemanim PDF; Shomrai Emunah's two PDFs). Wrong:
+- Hillcrest's Friday Dec 25 Mincha taken from Dec 11's cell (3:00 early
+  Mincha, 4:10, 4:15; the calendar says 4:15 and 4:20). Three earlier
+  rounds read it right, so a run-to-run slip, not a new rule.
+- Riverdale's Sunday (the fast's own schedule): a second 9:00 Maariv,
+  "Late Maariv II", on both its pages. The user: only one.
+- Teaneck's 8:00 Mincha & Maariv again (the old summer list).
+San Diego's Friday Mincha and Kabbalas Shabbos are last week's, so not
+read on purpose (reads start this Sunday).
 
 The "…: check the group first" box under a shul's times is gone (Dec 20,
 Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
