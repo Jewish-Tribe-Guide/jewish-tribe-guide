@@ -5,9 +5,9 @@
 // Opens http://localhost:4317. Each page is the shul's page as it was
 // saved (a screenshot, and a link to it live) beside every line any
 // contestant read off it, each line once and with no name on it, so the
-// judge marks what's true, not whose it is. Right or Wrong per line, and
-// what everyone missed in words, or "Can't see the page" to leave it for
-// later. Marks go to trials/<name>/marks.json as they're made; /score adds
+// judge marks what's true, not whose it is. Right or Wrong per line, the
+// times everyone missed (one a line, counted), notes, or "Can't see the
+// page" to leave it for later. Marks go to trials/<name>/marks.json as they're made; /score adds
 // them up per contestant.
 //
 // One round: the usual times and this week's dated ones together, as the
@@ -17,6 +17,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
+import { countMissed } from './countMissed'
 
 const name = process.argv[2]
 if (!name) {
@@ -39,7 +40,9 @@ const labelOf = (c: string) => LABEL[c] ?? c.replace(/^ours-/, 'Ours read by ')
 
 /** A page is judged once saved with every line marked; `unseen` is the
  *  judge's "Can't see the page", which leaves it for later. */
-type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: string; noTimes?: boolean; saved?: boolean; unseen?: boolean }>
+// `missed` was one box for missed times and comments alike (to Dec 19); it
+// shows as the notes now. `missedTimes` is one missed time a line, counted.
+type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: string; missedTimes?: string; noTimes?: boolean; saved?: boolean; unseen?: boolean }>
 const marks: Marks = existsSync(marksFile) ? JSON.parse(readFileSync(marksFile, 'utf8')) : {}
 const save = () => writeFileSync(marksFile, JSON.stringify(marks, null, 1))
 
@@ -133,7 +136,8 @@ function itemPage(items: Item[], id: string) {
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
 <div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
 <div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved. ×2 is two minyanim at that time.</p>${lines}
-<h3>What did they all miss?</h3><textarea id="missed" placeholder="A minyan on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. Leave empty if nothing.">${esc(m.missed ?? '')}</textarea>
+<h3>Missed times <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="One a line: a time on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. ×3 at the end for one missed on three days. Leave empty if nothing.">${esc(m.missedTimes ?? '')}</textarea>
+<h3>Notes</h3><textarea id="missed" placeholder="Anything else about this page.">${esc(m.missed ?? '')}</textarea>
 <p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no minyan times</label></p>
 <p><button id="save">${next ? 'Save and next' : 'Save'}</button> <button id="unseen">Can’t see the page</button> <span class="muted" id="saved"></span></p></div></div>
 <script>
@@ -144,9 +148,12 @@ document.querySelectorAll('.line').forEach(row=>row.querySelectorAll('button').f
   row.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   post({line:row.dataset.line,value:v});
 }));
+const mt=document.getElementById('missedTimes'),mc=document.getElementById('missedCount');
+const count=()=>{const n=mt.value.split('\\n').map(l=>l.trim()).filter(Boolean).reduce((n,l)=>n+Number((l.match(/[×x]\\s*(\\d+)$/i)||[])[1]||1),0);mc.textContent=n?n+' missed':'';};
+mt.oninput=count;count();
 const go=()=>{${next ? `location.href='/item/${next.id}'` : `location.href='/'`}};
 document.getElementById('save').onclick=async()=>{
-  await post({missed:document.getElementById('missed').value,noTimes:document.getElementById('noTimes').checked,saved:true,unseen:false});
+  await post({missed:document.getElementById('missed').value,missedTimes:mt.value,noTimes:document.getElementById('noTimes').checked,saved:true,unseen:false});
   go();
 };
 document.getElementById('unseen').onclick=async()=>{await post({unseen:true});go();};
@@ -155,7 +162,7 @@ document.getElementById('unseen').onclick=async()=>{await post({unseen:true});go
 
 function scorePage(items: Item[]) {
   const rows = contestants().map((f) => {
-    let right = 0, wrong = 0, missedPages = 0, failed = 0, unjudged = 0
+    let right = 0, wrong = 0, missed = 0, failed = 0, unjudged = 0
     for (const it of items) {
       const m = marks[it.id]
       if (it.failed[f]) failed++
@@ -166,15 +173,16 @@ function scorePage(items: Item[]) {
         else if (v === 'wrong') wrong += n
         else unjudged += n
       }
-      // Right lines on the page this contestant didn't give, plus what everyone missed.
+      // Right lines on the page this contestant didn't give, plus the times everyone missed.
       const others = it.lines.filter((l) => !l.by.includes(f) && m?.lines[l.line] === 'right').length
-      if (!it.failed[f] && (others || m?.missed?.trim())) missedPages++
+      if (!it.failed[f]) missed += others + countMissed(m?.missedTimes)
     }
-    return `<tr><td>${labelOf(f)}</td><td>${right}</td><td>${wrong}</td><td>${missedPages}</td><td>${failed}</td><td>${unjudged}</td></tr>`
+    const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '–')
+    return `<tr><td>${labelOf(f)}</td><td>${right}</td><td>${wrong}</td><td>${missed}</td><td>${pct(right, right + wrong)}</td><td>${pct(right, right + missed)}</td><td>${failed}</td><td>${unjudged}</td></tr>`
   })
   const notSeen = items.filter(unseen).length
   return page('Score', `<div class="top"><a href="/">All pages</a><h1>Score${notSeen ? ` · ${notSeen} page${notSeen === 1 ? '' : 's'} you couldn’t see` : ''}</h1></div>
-<table><tr><th></th><th>Right lines</th><th>Wrong lines</th><th>Pages with something missed</th><th>Pages it couldn’t get</th><th>Not judged yet</th></tr>${rows.join('')}</table>`)
+<table><tr><th></th><th>Right lines</th><th>Wrong lines</th><th>Missed times</th><th>Right of what it gave</th><th>Found of what's there</th><th>Pages it couldn’t get</th><th>Not judged yet</th></tr>${rows.join('')}</table>`)
 }
 
 const PORT = 4317
@@ -189,6 +197,7 @@ createServer(async (req, res) => {
     const m = (marks[id] ??= { lines: {}, missed: '' })
     if (b.line) m.lines[b.line] = b.value
     if ('missed' in b) m.missed = b.missed
+    if ('missedTimes' in b) m.missedTimes = b.missedTimes
     if ('noTimes' in b) m.noTimes = b.noTimes
     if ('saved' in b) m.saved = b.saved
     if ('unseen' in b) m.unseen = b.unseen
