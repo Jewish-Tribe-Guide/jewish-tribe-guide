@@ -665,6 +665,48 @@ describe('reading a shul’s regular times', () => {
       id,
     )
     expect(none.times.map((t) => t.time)).toEqual(['4:25 PM'])
+    // Dec 20: never from another time in its own footnote. Shomrai
+    // Emunah's Shabbos had the footnote's Early Mincha beside the
+    // column's, and the Sephardi Mincha was dropped on every round.
+    const sheet = { text: 'Shabbos Mincha** 4:30 PM\n* Friday Mincha –Sephardi - 5 minutes before listed time\n** Early Mincha - 2:30 PM; Sephardi - 5 minutes before listed time; regular Mincha 15 minutes earlier when there is a Shalosh Seudos.' }
+    const shabbos = tidyRegularReading(
+      {
+        kind: 'week',
+        times: [
+          { tefillah: 'mincha', date: '2026-10-10', time: '2:30 PM', notes: 'Early Mincha', quote: 'Early Mincha - 2:30 PM' },
+          { tefillah: 'mincha', date: '2026-10-10', time: '5 minutes before listed time', quote: 'Sephardi - 5 minutes before listed time' },
+          { tefillah: 'mincha', date: '2026-10-10', time: '4:30 PM', quote: 'Shabbos Mincha** 4:30 PM' },
+        ],
+      },
+      sheet,
+      DAYS,
+      id,
+    )
+    expect(shabbos.times.map((t) => [t.time, t.where ?? null])).toEqual([['2:30 PM', null], ['4:25 PM', 'Sephardi'], ['4:30 PM', null]])
+    // A PDF has no text to tell the footnote's lines by: the AI names the
+    // listed time it counts from, and only a time of that day is taken.
+    const pdf = (named: string) =>
+      tidyRegularReading(
+        {
+          kind: 'week',
+          times: [
+            { tefillah: 'mincha', date: '2026-10-10', time: '2:30 PM', quote: 'Early Mincha - 2:30 PM' },
+            { tefillah: 'mincha', date: '2026-10-10', time: `5 minutes before listed time${named}`, quote: 'Sephardi - 5 minutes before listed time' },
+            { tefillah: 'mincha', date: '2026-10-10', time: '4:30 PM', quote: 'Shabbos Mincha** 4:30 PM' },
+          ],
+        },
+        { pdf: 'x' },
+        DAYS,
+        id,
+      ).times.map((t) => t.time)
+    expect(pdf(' [4:30 PM]')).toEqual(['2:30 PM', '4:25 PM', '4:30 PM'])
+    expect(pdf(' [5:00 PM]')).toEqual(['2:30 PM', '4:30 PM'])
+    expect(pdf('')).toEqual(['2:30 PM', '4:30 PM'])
+    // And the AI is told a footnote can name several minyanim, and that a
+    // weekday column in a table by week is never Shabbos's.
+    const [system] = regularMessages(sheet, DAYS, 'Young Israel Shomrai Emunah') as { content: string }[]
+    expect(system.content).toMatch(/A footnote can name several minyanim[^\n]*a Sephardi Mincha at "5 minutes before listed time \[4:30 PM\]"[^\n]*in brackets/)
+    expect(system.content).toMatch(/column of weekday times \("Weekly Mincha"[^\n]*never Shabbos's[^\n]*"Week Of December 26"[^\n]*leave that column out/)
     // The usual times too, the AI's "where" left out: the quote names it.
     const usual = tidyRegularReading(
       { times: [{ tefillah: 'mincha', days: ['sun', 'mon'], time: '1:45 PM', quote: 'Mincha 1:45 PM' }, { tefillah: 'mincha', days: ['sun'], time: '10 minutes after listed time', quote: 'Sephardi - 10 minutes after listed time' }] },

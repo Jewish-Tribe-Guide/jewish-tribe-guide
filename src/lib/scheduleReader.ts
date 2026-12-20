@@ -358,7 +358,8 @@ Then "times", one entry per prayer time:
 - A Shabbos box with no date of its own ("Friday Night", "Shabbat Day") is the coming Shabbos, the first not already over. On a Shabbos a page often gives today's times ("Today's Calendar", "Today") beside such a box: that box is next Shabbos, never a second set for today, and today's box stays today's. Candle lighting and Shabbos ends move a few minutes a week, and a shul's own run a few minutes off the days above, so compare which is later, never which is nearest: the box whose Shabbos ends later is the later week.
 - Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
 - A table with a row for each date or week ("Week of", "October 10", "December 19") is "week": only the rows for the days above, each time on its own date. Never the usual times, even under a season heading ("Winter 2026-2027").
-- A footnote mark ("*", "**") goes with the column or line it is written beside: "Shabbos Mincha**" with "** Early Mincha - 2:30 PM" is a Shabbos Mincha at 2:30 as well as the column's own time, on each Shabbos the table gives, never on Friday.
+- In such a table a column of weekday times ("Weekly Mincha", "Weekday Mincha", "Mincha/Maariv") is never Shabbos's, even in a row dated by its Shabbos. It is on weekdays only when its row names them (a range of dates, "December 21 - 24"); a row dated by one day ("Week Of December 26") doesn't say whether the weekdays before it or after it: leave that column out.
+- A footnote mark ("*", "**") goes with the column or line it is written beside: "Shabbos Mincha**" with "** Early Mincha - 2:30 PM" is a Shabbos Mincha at 2:30 as well as the column's own time, on each Shabbos the table gives, never on Friday. A footnote can name several minyanim, one after another: each is its own entry. "** Early Mincha - 2:30 PM; Sephardi - 5 minutes before listed time; regular Mincha 15 minutes earlier when there is a Shalosh Seudos" is a Mincha at 2:30, a Sephardi Mincha at "5 minutes before listed time [4:30 PM]", and the column's own time with the last part in its notes. A time counted from another of the message's times is written as it is, with the time it counts from after it in brackets, from that row: "5 minutes before listed time [4:30 PM]". Never work it out.
 - A calendar laid out by date (a box for each date, a month or a week) is "week": each date's own times, for the dates above from today on, and a line running across a row of dates ("Mincha – Ma'ariv 4:20PM ✡ Late Ma'ariv 9:45PM") is on each of the dates it runs under, and no other: one across Monday to Thursday says nothing of Friday. A date it runs under that gives the same service in its own box keeps its own instead (a fast day's "Mincha – Ma'ariv 3:55PM" over the band's 4:20). A date it runs under keeps its other times as well: "EARLY MINCHA 12:40PM" in Sunday's box, over a band that starts under Sunday, is one more Mincha, and the band's times are Sunday's too. A calendar gives only the dates it has a box for: never carry its weeks on past its last date, into a month it doesn't show. Never read the usual times from a calendar, however regular its times look.
 - Every time the message lists, in every section: a line with several times ("6:00, Neitz, 7:00 & 8:00 AM") is one entry per time, and two minyanim at one time (in two rooms, or two places) are two entries.
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. Friday night's Mincha, Maariv or Kabbalas Shabbos is on the Friday.
@@ -422,18 +423,34 @@ function clockText(minutes: number): string {
  * on those weekdays, where the message gives one clock time for it. One
  * it can't be worked out from is left out: no one can come at it.
  */
-function workOutCounted(times: ReadRegularTime[], counted: Map<ReadRegularTime, number>): ReadRegularTime[] {
+function workOutCounted(times: ReadRegularTime[], counted: Map<ReadRegularTime, number>, written: string | null): ReadRegularTime[] {
   return times.flatMap((t) => {
     const by = counted.get(t)
     if (by === undefined) return [t]
+    // Never from a time in its own footnote: "listed time" is the
+    // table's. Shomrai Emunah's "** Early Mincha - 2:30 PM; Sephardi - 5
+    // minutes before listed time" had two Shabbos Minchas to choose from,
+    // and its Sephardi one was dropped on every round (Dec 20).
+    // Its words can be on more than one line (Friday's footnote says the
+    // same), so it's any time whose own line holds them.
+    const words = ` ${plain(t.quote)} `
     const from = new Set(
       times
         .filter((o) => !counted.has(o) && !o.anchor && o.tefillah === t.tefillah && (t.date ? o.date === t.date : !o.date && t.days.every((d) => o.days.includes(d))))
+        .filter((o) => {
+          const line = lineOf(written, o.quote)
+          return line === null || !` ${plain(line)} `.includes(words)
+        })
         .map((o) => parseTimeToMinutes(o.time))
         .filter(Number.isFinite),
     )
-    if (from.size !== 1) return []
-    return [{ ...t, time: clockText([...from][0] + by) }]
+    // The listed time it counts from, where the AI names it ("5 minutes
+    // before listed time [4:30 PM]"): only one of that day's own times.
+    // A PDF has no lines to tell the footnote's times by (Dec 20).
+    const named = parseTimeToMinutes(t.time.match(/\[([^\]]+)\]\s*$/)?.[1] ?? '')
+    const base = from.has(named) ? named : from.size === 1 ? [...from][0] : null
+    if (base === null) return []
+    return [{ ...t, time: clockText(base + by) }]
   })
 }
 const NAMES_A_DATE = /\b(?:week of|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?\b)/i
@@ -756,7 +773,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     if (marked) besideTime.add(row)
     if (by !== undefined) counted.set(row, by)
   }
-  times.splice(0, times.length, ...workOutCounted(times, counted))
+  times.splice(0, times.length, ...workOutCounted(times, counted, written))
   joinEvening(times)
   unmarkedTwice(times, besideTime)
   namedApart(times)

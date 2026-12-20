@@ -654,6 +654,13 @@ read on purpose (reads start this Sunday).
   Friday's one-clause note is read right. Missed on every round of this
   sheet; their Shabbos Shorts sheet has it. The user: "This is really
   impressive" otherwise.
+- Both fixed Dec 20 (the user: "Yes, fix both"). A weekday column in a
+  table by week is never Shabbos's, and is left out when its row doesn't
+  say which weekdays. The Sephardi Mincha was read every time but
+  dropped: two Shabbos Minchas to count from (the footnote's own 2:30).
+  Now never from a time in its own footnote, and the AI names the listed
+  time it counts from ("[4:30 PM]"), taken only if it's one of that day's.
+  Reread twice (trials/2026-12-20-footnote): both pages right both times.
 
 The "…: check the group first" box under a shul's times is gone (Dec 20,
 Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
