@@ -6,8 +6,8 @@ import { drawPdfPage, joinWeeks, weekPictures } from '@/lib/calendarRows'
 import { fetchDatesInfo } from '@/lib/dateZmanim'
 import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
-import { currentSeason } from '@/lib/season'
-import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
+import { currentSeason, type Season } from '@/lib/season'
+import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonFromNotes, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
 import { editSubmission } from '@/lib/editSubmission'
 import { TIMES_PART_LABELS, fridayMinchaMissing, partsGiven, speaksFor, type PageParts, type PartGiven } from '@/lib/timesParts'
@@ -55,18 +55,25 @@ export type InWords = { tefillah: Tefillah; days: readonly string[]; time?: stri
  *  covers is added as written: Hollywood Beach's "Friday Minchah: Close
  *  to sunset. For exact time, inquire by phone." is a minyan the page
  *  names, and leaving it off said there was none (the user, Dec 20). */
+const otherSeason = (a: Season | undefined, b: Season | undefined) => !!a && !!b && a !== b
+
 export function keepUnread(update: TimesUpdate, inWords: readonly InWords[], newId: () => string = () => crypto.randomUUID()): TimesUpdate {
   const said = (r: TimesUpdate['rows'][number]) => inWords.some((t) => t.days.includes(r.day) && sameMinyan(t.tefillah, r.tefillah))
   const listedInWords = (r: TimesUpdate['rows'][number]) => !r.anchor && !Number.isFinite(parseTimeToMinutes(r.time))
   const timed = (r: TimesUpdate['rows'][number]) => update.rows.some((x) => x.status !== 'gone' && x.day === r.day && sameMinyan(x.tefillah, r.tefillah))
   const stays = (r: TimesUpdate['rows'][number]) => said(r) || (listedInWords(r) && !timed(r))
   const rows = update.rows.map((r) => (r.status === 'gone' && stays(r) ? { ...r, status: 'kept' as const } : r))
-  const covered = (day: string, tefillah: Tefillah) => rows.some((x) => x.status !== 'gone' && x.day === day && sameMinyan(x.tefillah, tefillah))
+  // Another season's time doesn't cover it: Sons of Israel's winter
+  // Friday, "within 5 minutes of candle-lighting", beside its summer
+  // 7:00pm (Dec 20).
+  const covered = (day: string, t: InWords, season: Season | undefined) =>
+    rows.some((x) => x.status !== 'gone' && x.day === day && sameMinyan(x.tefillah, t.tefillah) && !otherSeason(seasonOf(x), season))
   for (const t of inWords) {
     if (!t.time) continue
+    const { season, notes } = seasonFromNotes<{ season?: Season; notes?: string }>({ notes: t.notes })
     for (const day of t.days) {
-      if (covered(day, t.tefillah)) continue
-      rows.push({ id: newId(), day, tefillah: t.tefillah, time: t.time, ...(t.notes ? { notes: t.notes } : {}), ...(t.quote ? { quote: t.quote } : {}), status: 'new' })
+      if (covered(day, t, season)) continue
+      rows.push({ id: newId(), day, tefillah: t.tefillah, time: t.time, ...(season ? { season } : {}), ...(notes ? { notes } : {}), ...(t.quote ? { quote: t.quote } : {}), status: 'new' })
     }
   }
   return { ...update, rows }

@@ -37,6 +37,27 @@ describe('keepUnread', () => {
     expect(got.rows.map((r) => `${r.day} ${r.time} ${r.status} ${r.notes ?? ''}`.trim())).toEqual(['sun 4:30 PM same', 'fri Close to sunset new For exact time, inquire by phone.'])
   })
 
+  // Sons of Israel (Dec 20): "During the rest of the year, services begin
+  // within 5 minutes of candle-lighting" was left off: the summer 7:00pm
+  // on Friday counted as covering it.
+  it("adds one season's time in words beside another season's clock time", () => {
+    let n = 0
+    const got = keepUnread(
+      update([{ day: 'fri', tefillah: 'mincha_kabbalas_shabbos', time: '7:00 PM', season: 'summer', status: 'same' }]),
+      [{ tefillah: 'mincha_kabbalas_shabbos', days: ['fri'], time: 'within 5 minutes of candle-lighting', notes: 'Winter only' }],
+      () => `n${n++}`,
+    )
+    expect(got.rows.map((r) => `${r.day} ${r.time} ${r.season ?? ''} ${r.notes ?? ''}`.trim())).toEqual(['fri 7:00 PM summer', 'fri within 5 minutes of candle-lighting winter'])
+  })
+
+  it('still leaves one off when that season has a time that day', () => {
+    const got = keepUnread(
+      update([{ day: 'fri', tefillah: 'mincha_kabbalas_shabbos', time: '4:15 PM', notes: 'Winter only', status: 'same' }]),
+      [{ tefillah: 'mincha_kabbalas_shabbos', days: ['fri'], time: 'within 5 minutes of candle-lighting', notes: 'Winter only' }],
+    )
+    expect(got.rows).toHaveLength(1)
+  })
+
   it('keeps a minyan the page gives that day only in words', () => {
     const got = keepUnread(update([{ day: 'sun', time: '4:30 PM' }]), [{ tefillah: 'mincha_maariv', days: ['sun'] }])
     expect(got.rows[0].status).toBe('kept')
