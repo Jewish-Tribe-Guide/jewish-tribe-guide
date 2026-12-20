@@ -140,7 +140,7 @@ const changed = { ...watch, pageHash: 'old' }
 // says (fridayMinchaMissing).
 const NO_FRIDAY = 'Friday Mincha not found.'
 const NOW = Date.parse('2026-10-20T11:00:00Z')
-// Next week is read from Thursday on (calendarWeeks).
+// Next week is read too (calendarWeeks).
 const THU_OCT_22 = Date.parse('2026-10-22T11:00:00Z')
 /** NOW's week's Sunday: a shul's page read this week (readWeek), as
  *  checks before Oct 26 kept it. */
@@ -1236,10 +1236,10 @@ describe('readListingPage: a page with a calendar', () => {
     const monthly = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:s\r\nDTSTART;TZID=America/New_York:20140705T100000\r\nRRULE:FREQ=MONTHLY;BYDAY=1SA\r\nSUMMARY:Sabbath Service\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'
     const words = `<iframe src="https://calendar.google.com/calendar/embed?src=thelittleshul%40gmail.com&amp;ctz=America%2FNew_York"></iframe><p>${'The Little Shul, a small egalitarian congregation in Queen Village. '.repeat(4)}</p>`
     m.fetchPublic.mockImplementation(async (url: string) => (url === URL_ ? { url, type: 'html', body: words } : { url, type: 'html', body: monthly }))
-    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: OCT_20 }))?.calendarEmpty).toEqual({ from: '2026-10-18', to: '2026-10-24', next: { date: '2026-11-07', time: '10:00 AM', title: 'Sabbath Service' } })
+    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: OCT_20 }))?.calendarEmpty).toEqual({ from: '2026-10-18', to: '2026-10-31', next: { date: '2026-11-07', time: '10:00 AM', title: 'Sabbath Service' } })
     m.readShulWeek.mockResolvedValue({ update: { ...moved, rows: [] }, model: 'cheap' })
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: OCT_20, full: true })).toMatchObject({
-      check: { result: 'nothing', note: 'Their calendar has no services Oct 18 – Oct 24. Next: Sat Nov 7, 10:00 AM, Sabbath Service.' },
+      check: { result: 'nothing', note: 'Their calendar has no services Oct 18 – Oct 31. Next: Sat Nov 7, 10:00 AM, Sabbath Service.' },
     })
   })
 
@@ -1251,8 +1251,8 @@ describe('readListingPage: a page with a calendar', () => {
     const words = `<iframe src="https://calendar.google.com/calendar/embed?src=thelittleshul%40gmail.com"></iframe><p>${'The Little Shul, a small egalitarian congregation in Queen Village. '.repeat(4)}</p>`
     m.fetchPublic.mockImplementation(async (url: string) => (url === URL_ ? { url, type: 'html', body: words } : { url, type: 'html', body: monthly }))
     const SAT_NIGHT = Date.parse('2026-10-25T03:30:00Z')
-    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: SAT_NIGHT }))?.calendarEmpty?.from).toBe('2026-10-18')
-    expect((await readListingPage(URL_, { timezone: 'Asia/Jerusalem', now: SAT_NIGHT }))?.calendarEmpty?.from).toBe('2026-10-25')
+    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: SAT_NIGHT }))?.calendar?.weeks[0].sunday).toBe('2026-10-18')
+    expect((await readListingPage(URL_, { timezone: 'Asia/Jerusalem', now: SAT_NIGHT }))?.calendar?.weeks[0].sunday).toBe('2026-10-25')
   })
 
   it('a page with no calendar and next to no words isn’t readable', async () => {
@@ -1368,13 +1368,16 @@ describe('runListingPageWatch: a shul’s calendar, a week at a time', () => {
     expect((out as { check: WatchCheck }).check.note).toContain('Their newsletter usually gives Shabbos')
   })
 
-  it('its fingerprint stays the same all week, and changes when next week is added on Thursday', async () => {
+  // Next week is read every day since Dec 20, so the fingerprint moves on
+  // Sunday, with the weeks, and not on Thursday.
+  it('its fingerprint stays the same all week, and changes with the week', async () => {
     const { readListingPage } = await import('./listingPageRun')
     const at = async (iso: string) => menuHash((await readListingPage(URL_, { timezone: 'America/New_York', now: Date.parse(iso) }))!)
-    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-21T14:00:00Z')) // Tue, Wed
-    expect(await at('2026-10-21T14:00:00Z')).not.toBe(await at('2026-10-22T14:00:00Z')) // Thu
+    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-22T14:00:00Z')) // Tue, Thu
+    expect(await at('2026-10-22T14:00:00Z')).not.toBe(await at('2026-10-25T14:00:00Z')) // the next Sunday
     const tue = await readListingPage(URL_, { timezone: 'America/New_York', now: Date.parse('2026-10-20T14:00:00Z') })
-    expect(tue?.weeks).toEqual([{ sunday: '2026-10-18', from: '2026-10-20', to: '2026-10-24', lines: ['2026-10-20', '2026-10-22', '2026-10-23', '2026-10-24'].map((d) => expect.stringMatching(new RegExp(`^${d}`))) }])
+    expect(tue?.weeks?.[0]).toEqual({ sunday: '2026-10-18', from: '2026-10-20', to: '2026-10-24', lines: ['2026-10-20', '2026-10-22', '2026-10-23', '2026-10-24'].map((d) => expect.stringMatching(new RegExp(`^${d}`))) })
+    expect(tue?.weeks?.[1]).toMatchObject({ sunday: '2026-10-25', from: '2026-10-25', to: '2026-10-31' })
   })
 
   // The user, Oct 22: the watch "didn't pick up on … zoom link for 8:10
@@ -1516,8 +1519,8 @@ describe('a shul’s month posted as pictures', () => {
   it('its fingerprint changes when a picture is replaced, and from week to week', async () => {
     const { readListingPage } = await import('./listingPageRun')
     const at = async (iso: string) => menuHash((await readListingPage(URL_, { timezone: 'America/New_York', now: Date.parse(iso), pictures: true }))!)
-    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-21T14:00:00Z')) // Tue, Wed
-    expect(await at('2026-10-21T14:00:00Z')).not.toBe(await at('2026-10-22T14:00:00Z')) // Thu: next week added
+    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-22T14:00:00Z')) // Tue, Thu
+    expect(await at('2026-10-22T14:00:00Z')).not.toBe(await at('2026-10-25T14:00:00Z')) // the next Sunday
     const before = await at('2026-10-22T14:00:00Z')
     serve('open', pictureHtml('https://images.squarespace-cdn.com/content/v1/mi/Oct.+calendar+2026+v2.png'))
     expect(await at('2026-10-22T14:00:00Z')).not.toBe(before)
