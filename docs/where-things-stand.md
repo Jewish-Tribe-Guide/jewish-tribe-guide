@@ -703,8 +703,11 @@ shows as a change (26dc6edf); a watch reads new words twice and keeps
 the reading only when two agree, a third deciding (17ad880b). Rechecked
 live: Sons of Israel 3 of 3 Sunday to Thursday, B'nai Abraham 3 of 3,
 Rodeph Shalom 2 of 2 with Dec 24 right and Dec 31 read.
-Your call: Shivtei Yeshuron's calendar says its next minyan is Jan 2,
-its home page Jan 9. The reader takes the calendar. Which is right?
+Shivtei Yeshuron: Jan 9, not Jan 2 (the user, Dec 20). Its home page
+lists the dates ("1st Saturday... Holiday weekends, the second
+Saturday"); its calendar repeats the 1st Saturday regardless. Both are
+watched, so the listing would get both dates. Proposed: watch the home
+page only (a live setting; needs a go-ahead).
 
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
