@@ -42,13 +42,24 @@ vi.mock('@/lib/useZmanAnchors', async (original) => {
 /** The next-seven-days list's days as they read, top to bottom. */
 const nextDays = () => [...screen.getByTestId('davening-next-days-list').querySelectorAll('[data-testid="davening-next-day"]')].map((d) => d.textContent)
 
-/** Opens the "Usual weekly schedule" fold under the next seven days, where
- *  the usual boxes are (Dec 16: the list shows on every shul with times). */
-const openUsual = () => fireEvent.click(screen.getByTestId('davening-usual-fold'))
+/** The usual boxes draw only before the page knows the time (the server's
+ *  HTML, what a crawler or a page without JavaScript gets): once it does,
+ *  the next seven days' list is the one schedule (Dec 20, the "Usual
+ *  weekly schedule" fold dropped). Set before rendering, it draws the
+ *  card as the server does, with no week schedule yet. */
+const beforeTime = vi.hoisted(() => ({ value: false }))
+vi.mock('@/lib/useMinyanSchedule', async (original) => {
+  const real = await original<typeof import('@/lib/useMinyanSchedule')>()
+  return { ...real, useMinyanSchedule: (...a: Parameters<typeof real.useMinyanSchedule>) => (beforeTime.value ? (real.useMinyanSchedule(...a), null) : real.useMinyanSchedule(...a)) }
+})
+const usualBoxes = () => {
+  beforeTime.value = true
+}
 
 afterEach(() => {
   cleanup()
   zmanAnchors.value = null
+  beforeTime.value = false
 })
 
 const shuls = makeCategory({ id: 'synagogue', label: 'Synagogue', detailFields: [{ key: 'minyanim', label: 'Davening Times', type: 'minyanim' }] })
@@ -76,7 +87,7 @@ describe('a shul’s card over Yom Tov (step 4)', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('with its schedule: a box of the schedule’s times, saying whose and until when, the usual times folded under it', () => {
+  it('with its schedule: a box of the schedule’s times, saying whose and until when, and no usual times under it', () => {
     const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim, minyanim_schedules: [sukkos] })
     renderWithProviders(<DaveningCard item={shul} minyanim={minyanim} schedules={[sukkos]} category={shuls} />, { content: { categories: [shuls] } })
     const box = screen.getByTestId('davening-special-box')
@@ -84,10 +95,8 @@ describe('a shul’s card over Yom Tov (step 4)', () => {
     expect(within(box).getByTestId('davening-special')).toHaveTextContent('In place of their usual times until Sun Oct 4')
     expect(box).toHaveTextContent('Mincha & Maariv6:30 PM')
     expect(within(box).getByTestId('davening-special-all')).toHaveTextContent('Yom Tov daysShacharis9:00 AM · Yizkor on Shemini Atzeres')
-    // The usual weekday times, folded: not 7:45 PM until asked.
-    const folded = screen.getByTestId('davening-folded')
-    // Nov 19 (board 5e): the fold is its name; why it's folded is inside.
-    expect(folded).toHaveTextContent(/^Usual weekday times$/)
+    // Dec 20: the list is the one schedule; no usual times folded under it.
+    expect(screen.queryByTestId('davening-folded')).not.toBeInTheDocument()
     expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
     // The next seven days take the schedule's times while it applies, the
     // usual ones after it.
@@ -100,9 +109,6 @@ describe('a shul’s card over Yom Tov (step 4)', () => {
       'Tue 6Shacharis 7:00 AMMaariv 7:45 PM',
       'Wed 7Shacharis 7:00 AMMaariv 7:45 PM',
     ])
-    fireEvent.click(folded)
-    expect(screen.getByTestId('davening-weekday')).toHaveTextContent('7:45 PM')
-    expect(screen.getByTestId('davening-fold-reason')).toHaveTextContent('Not now: the Sukkos 5787 times above replace them')
   })
 
   it('without one: the regular times, marked “may not apply”, and a way to add them', () => {
@@ -176,8 +182,8 @@ describe('a shul’s usual times, two boxes under the next seven days (Oct 6, De
   ]
   const show = (times: unknown[]) => {
     const shul = makeListing({ id: 'k', name: 'Shul', category: 'synagogue', minyanim: times })
+    usualBoxes()
     renderWithProviders(<DaveningCard item={shul} minyanim={times} category={shuls} />, { content: { categories: [shuls] } })
-    openUsual()
   }
   const boxes = () => [...screen.getByTestId('listing-davening').querySelectorAll('[data-testid="davening-weekday"], [data-testid="davening-shabbos"]')].map((e) => e.getAttribute('data-testid'))
 
@@ -185,19 +191,21 @@ describe('a shul’s usual times, two boxes under the next seven days (Oct 6, De
   // "can't we just not nag"). Adding them is Edit or "+ Add", as anything.
   // Nov 19 (board 7e): a row a day, Sunday to Friday, no longer days with
   // the same times merged ("Mon, Thu").
-  it('the week as one table, a row a day, today marked; no Shabbos box asking for Shabbos times', () => {
+  it('the week as one table, a row a day; no Shabbos box asking for Shabbos times', () => {
     at('2026-10-06T17:30:00-04:00') // Tue
     show(lowerMerion)
     const table = screen.getByTestId('davening-week-table')
     expect([...table.querySelectorAll('tbody tr')].map((r) => r.textContent)).toEqual([
       'Sun7:30, 8:30 AM10 min before sunset',
       'Mon6:45, 8:00 AM10 min before sunset',
-      'TueToday7:00, 8:00 AM10 min before sunset',
+      // Not today marked: these boxes draw only before the page knows the
+      // day (Dec 20).
+      'Tue7:00, 8:00 AM10 min before sunset',
       'Wed7:00, 8:00 AM10 min before sunset',
       'Thu6:45, 8:00 AM10 min before sunset',
       'Fri7:00, 8:00 AM–',
     ])
-    expect(table.querySelector('[data-today]')).toHaveTextContent(/^TueToday/)
+    expect(table.querySelector('[data-today]')).toBeNull()
     // No more switching between today-and-tomorrow and the week.
     expect(screen.queryByRole('button', { name: /The whole week|Today and tomorrow/ })).not.toBeInTheDocument()
     expect(boxes()).toEqual(['davening-weekday'])
@@ -206,8 +214,8 @@ describe('a shul’s usual times, two boxes under the next seven days (Oct 6, De
 
   // Oct 26 put Shabbos first once the week's last weekday minyan had
   // started. The next seven days, from today, do that job now (Dec 16), so
-  // the fold keeps the week's order: the weekdays, then Shabbos.
-  it('Shabbos in the order it happens, written as the shul gives it, this season’s; the weekdays first, any day', () => {
+  // the usual boxes (the server's HTML, Dec 20) keep the week's order.
+  it('Shabbos in the order it happens, written as the shul gives it; the weekdays first, any day', () => {
     for (const iso of ['2026-10-06T17:30:00-04:00', '2026-10-09T08:00:00-04:00', '2026-10-10T15:00:00-04:00']) {
       cleanup()
       at(iso)
@@ -217,9 +225,11 @@ describe('a shul’s usual times, two boxes under the next seven days (Oct 6, De
     expect([...screen.getByTestId('davening-shabbos-lines').children].map((l) => l.textContent)).toEqual([
       // Nov 19 (board 7e): Friday night and Shabbos, the times to the right.
       'Friday nightMincha & Maarivat candle lighting, never after 7:00 PM',
-      'ShabbosShacharis9:15 AMMincha & Maariv30 min before sunset',
+      // Every season's, before the page knows which it is (Dec 20).
+      'ShabbosShacharis9:15 AMMinchaFollowing Kiddush12:20 PMMincha & Maariv30 min before sunset',
     ])
-    expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('In winter, also Mincha 12:20 PM, following Kiddush.')
+    // So no "In winter, also…" note repeating a line it shows.
+    expect(screen.getByTestId('davening-shabbos')).not.toHaveTextContent('In winter, also')
   })
 
   it('a Shabbos-only shul: one box, notes as “Until”, and nothing asking for weekday times', () => {
@@ -300,16 +310,18 @@ describe('the next seven days (Dec 16)', () => {
 
   // The user, Dec 16: "Yes, always show it". Most shuls never post a
   // week, so a list shown only beside one left most pages on the old boxes.
-  it('before this week’s comes in: the same list, from the usual times, the usual boxes folded under it', () => {
+  it('before this week’s comes in: the same list, from the usual times, and no second schedule under it', () => {
     show(before)
     expect(screen.getByTestId('davening-next-days')).toHaveTextContent(/^Minyanim · next 7 days/)
     expect(days()[0]).toMatch(/^Today/)
     expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
     expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
     expect(screen.queryByTestId('davening-fold-reason')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByTestId('davening-usual-fold'))
-    expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('Shacharis9:15 AM')
-    expect(screen.getByTestId('davening-shabbos')).not.toHaveAttribute('data-muted')
+    // Dec 20: one list, as Google Maps shows one list of hours; the usual
+    // times are the days it fills, not a "Usual weekly schedule" as well.
+    expect(screen.queryByTestId('davening-usual-fold')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-folded')).not.toBeInTheDocument()
+    expect(days().join(' ')).toContain('Shacharis 9:15 AM')
   })
 
   it('a shul that has never sent one out: the list from its usual times, “Update their times” under it', () => {
@@ -383,19 +395,21 @@ describe('the next seven days (Dec 16)', () => {
     expect(screen.queryByTestId('davening-day-sheet')).not.toBeInTheDocument()
   })
 
-  it('the usual weekly schedule, folded under it, opens plain and folds again', () => {
+  // The user, Dec 20: "yes" to one 7-day list like Google Maps. A week
+  // posted or not, no "Usual weekly schedule" under it; before the page
+  // knows the time (the server's HTML) the usual boxes are all there is.
+  it('no usual weekly schedule under it, a week posted or not; the usual boxes only before the time is known', () => {
     show([...before, bereishis])
-    const fold = screen.getByTestId('davening-usual-fold')
-    expect(fold).toHaveTextContent(/^Usual weekly schedule$/)
-    expect(fold).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(fold)
-    expect(fold).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.queryByTestId('davening-usual-fold')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('davening-folded')).not.toBeInTheDocument()
+    cleanup()
+    usualBoxes()
+    show([...before, bereishis])
+    expect(screen.queryByTestId('davening-next-days')).not.toBeInTheDocument()
     expect(screen.getByTestId('davening-shabbos')).toHaveTextContent('Shacharis9:15 AM')
     expect(screen.getByTestId('davening-weekday')).toHaveTextContent('6:45 AM')
-    expect(screen.queryByTestId('davening-fold-reason')).not.toBeInTheDocument()
-    expect(screen.getByTestId('davening-shabbos')).not.toHaveAttribute('data-muted')
-    fireEvent.click(fold)
-    expect(screen.queryByTestId('davening-shabbos')).not.toBeInTheDocument()
   })
 
   // The user, Dec 16: "Checked" and a date, as Shtetly says it; the source
@@ -590,8 +604,8 @@ describe('a date per box (Oct 6)', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-06T17:30:00-04:00'))
     const shul = makeListing({ id: '0b6c4c1e-2f55-4a8e-9d57-3b7f0d6f4a21', name: 'Mekor Habracha', category: 'synagogue', minyanim: times, ...over })
+    usualBoxes()
     renderWithProviders(<DaveningCard item={shul} minyanim={times} category={shuls} />, { content: { categories: [shuls] } })
-    openUsual()
   }
 
   it('each box says when its own times were confirmed, the listing’s date where that’s later', () => {
@@ -611,8 +625,8 @@ describe('a date per box (Oct 6)', () => {
 
   it('“Update their times” sits beside the date and opens in that box; there’s no separate button at the end', () => {
     show()
-    // The list's own, and one beside each box's date.
-    expect(screen.getAllByRole('button', { name: 'Update their times' })).toHaveLength(3)
+    // One beside each box's date (no list yet, before the time is known).
+    expect(screen.getAllByRole('button', { name: 'Update their times' })).toHaveLength(2)
     fireEvent.click(within(screen.getByTestId('davening-weekday')).getByRole('button', { name: 'Update their times' }))
     expect(within(screen.getByTestId('davening-weekday')).getByTestId('update-times')).toBeInTheDocument()
     expect(screen.queryByTestId('davening-confirm')).not.toBeInTheDocument()
@@ -641,8 +655,8 @@ describe('“Update their times” on a category page', () => {
       </TellAboutContext.Provider>,
       { content: { categories: [shuls] } },
     )
-    openUsual()
-    fireEvent.click(within(screen.getByTestId('davening-weekday')).getByRole('button', { name: 'Update their times' }))
+    // Under the next seven days, the one schedule (Dec 20).
+    fireEvent.click(within(screen.getByTestId('davening-next-days')).getByRole('button', { name: 'Update their times' }))
     expect(tellAbout).toHaveBeenCalledWith(shul, undefined, { times: true })
     expect(screen.queryByTestId('update-times')).not.toBeInTheDocument()
   })
@@ -671,8 +685,10 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
     const link = within(box).getByRole('link', { name: 'Say you’re coming' })
     expect(link).toHaveAttribute('href', 'https://chat.whatsapp.com/Late1')
     expect(link).toHaveAttribute('target', '_blank')
-    // In the usual weekday table, folded under the list.
-    openUsual()
+    // In the usual weekday table, as the server draws it (Dec 20).
+    cleanup()
+    usualBoxes()
+    show([...minyanim, lateMaariv])
     const marked = screen.getAllByTestId('sign-up-time')
     // A row a day, Sunday to Thursday (board 7e, Nov 19).
     expect(marked.map((m) => m.textContent)).toEqual(Array(5).fill('9:45 PM (check group first)'))
@@ -703,8 +719,8 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
   })
 
   it('on Shabbos, the line carries the mark', () => {
+    usualBoxes()
     show([...minyanim, { id: 's', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }, { id: 'h', tefillah: 'shacharis', days: ['sat'], time: '7:30am', signUp: { link: 'https://chat.whatsapp.com/Hash' } }])
-    openUsual()
     expect(screen.getByTestId('davening-shabbos-lines')).toHaveTextContent('ShacharisCheck group first7:30 AM')
     expect(within(screen.getByTestId('davening-shabbos')).getByTestId('sign-up-box')).toHaveTextContent('Shacharis 7:30 AM: check the group first')
   })
@@ -714,12 +730,12 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
   // again under the table that lists them; and no time is marked.
   it('every minyan in a box of times: “All weekday times”, and none marked', () => {
     const group = { link: 'https://chat.whatsapp.com/Week' }
+    usualBoxes()
     show([
       { id: 'a', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:00am', signUp: group },
       { id: 'b', tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '7:45pm', signUp: group },
       { id: 'c', tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
     ])
-    openUsual()
     const week = screen.getByTestId('davening-weekday')
     expect(within(week).getByTestId('sign-up-box')).toHaveTextContent(/^All weekday times: check the group firstThey only run on days enough people sign up\. Their other times are regular\.Say you’re coming$/)
     expect(screen.queryByTestId('sign-up-time')).not.toBeInTheDocument()
@@ -753,8 +769,8 @@ describe('a minyan people can join from home (Oct 22)', () => {
   afterEach(() => vi.useRealTimers())
 
   it('in the usual weekday table: under it, naming the minyan; and on a Shabbos line', () => {
+    usualBoxes()
     show([{ ...usual[0], joinLink: 'https://www.youtube.com/@rodephshalom/live' }, { ...usual[1], joinLink: ZOOM }])
-    openUsual()
     expect(within(screen.getByTestId('davening-weekday')).getByRole('link', { name: 'Join Thu Shacharis on Zoom' })).toHaveAttribute('href', ZOOM)
     expect(within(screen.getByTestId('davening-shabbos-lines')).getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/@rodephshalom/live')
   })
@@ -778,8 +794,8 @@ describe('a note that says to phone', () => {
       { id: 'p2', tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '4:15pm', notes: 'In the small room' },
     ]
     const shul = makeListing({ id: 'hb', name: 'Shul', category: 'synagogue', phone: '9545551234', minyanim: times })
+    usualBoxes()
     renderWithProviders(<DaveningCard item={shul} minyanim={times} category={shuls} />, { content: { categories: [shuls] } })
-    fireEvent.click(screen.getByTestId('davening-usual-fold'))
     const links = screen.getAllByRole('link', { name: '(954) 555-1234' })
     expect(links.length).toBeGreaterThan(0)
     for (const a of links) expect(a).toHaveAttribute('href', 'tel:9545551234')

@@ -37,8 +37,8 @@ const UpdateTimesBox = dynamic(() => import('./UpdateTimesBox'), { loading: () =
 /** A shul's main thing (agreed Oct 6): its usual times as two boxes, “Usual
  *  weekday times” (one small table, today marked) and “Usual Shabbos times”
  *  (in the order Shabbos happens), each written as the shul gives them, with
- *  this week's clock time in grey where the guide knows it, folded under the
- *  next seven days' list as the "Usual weekly schedule" (Dec 16). See
+ *  this week's clock time in grey where the guide knows it. Under the next
+ *  seven days' list they show only as the days it fills (Dec 20). See
  *  weekTable.ts.
  *
  *  Over a Yom Tov (step 4, agreed Oct 1): the shul's special schedule in its
@@ -63,7 +63,7 @@ export default function DaveningCard({
   category?: CategoryConfig
   /** Edit under a usual box (Oct 10): that box's times alone, in a plain
    *  editor (BoxEditSheet). Without it, "Update their times" as before. */
-  onEditBox?: (box: MinyanBox, title: string, weeks?: readonly string[]) => void
+  onEditBox?: (box: MinyanBox | null, title: string, weeks?: readonly string[]) => void
 }) {
   const [adding, setAdding] = useState(false)
   const [sent, setSent] = useState(false)
@@ -331,7 +331,14 @@ export default function DaveningCard({
   // change; the user, Nov 10). A Yes confirms the whole place, so every
   // part's date moves with it.
   const nextFoot = onEditBox ? (
-    <FreshnessFooter resourceId={item.id} confirmedAt={listDate} onEdit={() => onEditBox('this_week', 'This week’s schedule', weekPosts.map((p) => p.id))} />
+    <FreshnessFooter
+      resourceId={item.id}
+      confirmedAt={listDate}
+      // This week's times when the list shows a week; else the usual times
+      // the list is made of, all of them, since they no longer show as
+      // two boxes of their own (Dec 20).
+      onEdit={() => (weekPosts.length > 0 ? onEditBox('this_week', 'This week’s schedule', weekPosts.map((p) => p.id)) : onEditBox(null, 'Usual times'))}
+    />
   ) : (
     <div className="flex flex-wrap items-baseline gap-x-1.5">
       <FreshnessFooter resourceId={item.id} confirmedAt={listDate} ask={false} />
@@ -365,22 +372,6 @@ export default function DaveningCard({
         anchor={() => (dayOpenRows ? nextList.current?.querySelector<HTMLElement>(`[data-date="${dayOpenRows.date}"]`) ?? null : null)}
       />
     </Card>
-  )
-  const usualBoxes = [weekBox.open, shabbosBox.open].filter(Boolean)
-  const usualFold = merged && usualBoxes.length > 0 && (
-    <div key="usual" className="space-y-3.5">
-      <button
-        type="button"
-        onClick={() => setUnfolded((u) => ({ ...u, usual: !u.usual }))}
-        aria-expanded={!!unfolded.usual}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-left"
-        data-testid="davening-usual-fold"
-      >
-        <span className="text-base font-extrabold text-slate-900">Usual weekly schedule</span>
-        <ChevronRightIcon className={`h-5 w-5 shrink-0 text-slate-400 ${unfolded.usual ? '-rotate-90' : ''}`} />
-      </button>
-      {unfolded.usual && usualBoxes}
-    </div>
   )
   return (
     <div className="space-y-3.5" data-testid="listing-davening">
@@ -417,9 +408,18 @@ export default function DaveningCard({
           <SpecialTimes phone={item.phone} schedule={specialSchedule} />
         </Card>
       )}
-      {merged ? [merged, usualFold] : [weekBox.open, shabbosBox.open]}
-      {weekBox.fold}
-      {shabbosBox.fold}
+      {/* One list, as Google Maps shows one list of hours (the user, Dec
+          20: "yes" to dropping the "Usual weekly schedule" fold): the
+          usual times fill the days no week covers, and aren't shown again
+          as a second schedule. */}
+      {merged || (
+        <>
+          {weekBox.open}
+          {shabbosBox.open}
+          {weekBox.fold}
+          {shabbosBox.fold}
+        </>
+      )}
       {!week && !shab && (
         <Card title="Davening times" testId="davening-none">
           <p className="pt-0.5 text-[0.90625rem] text-slate-700">No davening times listed yet.</p>

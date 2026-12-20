@@ -81,10 +81,9 @@ test('a box’s Edit on a listing: Back closes it and stays on the listing', { t
   await page.goto(`/${community}/${found!.category}?item=${found!.id}`)
   await ready(page)
   const listing = page.getByTestId('listing-page')
-  // The usual boxes are folded under the next seven days (Dec 16).
-  await listing.getByTestId('davening-usual-fold').click()
-  await listing.getByTestId('davening-shabbos').getByRole('button', { name: 'Edit', exact: true }).click()
-  const box = page.getByRole('dialog', { name: 'Usual Shabbos times' })
+  // One list of the next seven days (Dec 20): its Edit.
+  await listing.getByTestId('davening-next-days').getByRole('button', { name: 'Edit', exact: true }).click()
+  const box = page.getByRole('dialog', { name: /^(Usual times|This week’s schedule)$/ })
   await backClosesIt(page, box, 'edit-box')
   // The sheet's own Close steps back over its entry, to the listing's page.
   await box.getByRole('button', { name: 'Close', exact: true }).click()

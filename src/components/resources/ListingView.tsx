@@ -506,7 +506,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       minyanim={item[f.key]}
       schedules={item[schedulesKey(f.key)]}
       category={category}
-      onEditBox={editBox ? (box, title, weeks) => editBox({ title, fields: [f], minyanimBox: box, writing: minyanWriting, weeks }) : undefined}
+      onEditBox={editBox ? (box, title, weeks) => editBox({ title, fields: [f], minyanimBox: box ?? undefined, writing: minyanWriting, weeks }) : undefined}
     />
   )
   const itemsBox = itemsF ? <ItemsCard field={itemsF} found={found} api={itemApi} menuUrl={menuUrlOf(item)} onEdit={editItems} add={addItems} /> : null

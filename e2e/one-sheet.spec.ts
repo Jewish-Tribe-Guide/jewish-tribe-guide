@@ -9,7 +9,7 @@ import { categories, categoryAddButton, categoryWithListings, defaultCommunity, 
 // Read-only: it opens the edit and goes back without sending.
 test('Edit under a listing’s box is the one sheet, over the listing’s page, and Close returns to it where it was', { tag: '@mobile' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
-  // A shul with usual Shabbos times: its "Usual Shabbos times" box has an Edit.
+  // A shul with usual Shabbos times: its next seven days have an Edit.
   let found: { category: string; id: string; name: string } | null = null
   for (const c of await categories(request, community)) {
     const fields = (c as { detailFields?: { key: string; type: string }[] }).detailFields ?? []
@@ -32,15 +32,15 @@ test('Edit under a listing’s box is the one sheet, over the listing’s page, 
   // is the window's.
   const listing = page.getByTestId('listing-page')
   await expect(listing.getByRole('heading', { name: found!.name, exact: true })).toBeVisible()
-  // The usual boxes are folded under the next seven days (Dec 16).
-  await listing.getByTestId('davening-usual-fold').click()
-  const edit = listing.getByTestId('davening-shabbos').getByRole('button', { name: 'Edit', exact: true })
+  // One list of the next seven days (Dec 20): its Edit, the week's times
+  // or the usual ones.
+  const edit = listing.getByTestId('davening-next-days').getByRole('button', { name: 'Edit', exact: true })
   await edit.scrollIntoViewIfNeeded()
   const scrolled = await page.evaluate(() => window.scrollY)
   expect(scrolled).toBeGreaterThan(0)
 
   await edit.click()
-  const box = page.getByRole('dialog', { name: 'Usual Shabbos times' })
+  const box = page.getByRole('dialog', { name: /^(Usual times|This week’s schedule)$/ })
   await expect(box).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(1)
 
