@@ -61,7 +61,7 @@ function useOpenMinyan(openKey: string | null, items: readonly DirectoryResource
   return {
     item,
     day,
-    shul: { name: item.name, href: routes.listing(community.slug, category.id, listingSlug(item)), where, directions },
+    shul: { name: item.name, href: routes.listing(community.slug, category.id, listingSlug(item)), where, directions, phone: item.phone },
     checked: dayChecked(item, day.rows),
     tapped: at.minyanId,
   }

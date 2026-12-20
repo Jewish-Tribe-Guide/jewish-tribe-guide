@@ -765,3 +765,25 @@ describe('a minyan people can join from home (Oct 22)', () => {
   })
 })
 
+
+// Dec 19, the user on Young Israel of Hollywood Beach's "Confirm by
+// phone": "can we put the phone number there?" The listing's own number,
+// as a link, after a note that sends you to the phone and gives none.
+describe('a note that says to phone', () => {
+  it("gives the shul's number after it, and nothing after any other note", () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-21T09:00:00-05:00'))
+    const times = [
+      { id: 'p1', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:00am', notes: 'Confirm by phone. Minyan is not always a certainty.' },
+      { id: 'p2', tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '4:15pm', notes: 'In the small room' },
+    ]
+    const shul = makeListing({ id: 'hb', name: 'Shul', category: 'synagogue', phone: '9545551234', minyanim: times })
+    renderWithProviders(<DaveningCard item={shul} minyanim={times} category={shuls} />, { content: { categories: [shuls] } })
+    fireEvent.click(screen.getByTestId('davening-usual-fold'))
+    const links = screen.getAllByRole('link', { name: '(954) 555-1234' })
+    expect(links.length).toBeGreaterThan(0)
+    for (const a of links) expect(a).toHaveAttribute('href', 'tel:9545551234')
+    expect(screen.getByTestId('davening-weekday')).toHaveTextContent('confirm by phone. Minyan is not always a certainty. (954) 555-1234')
+    vi.useRealTimers()
+  })
+})

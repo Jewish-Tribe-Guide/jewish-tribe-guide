@@ -17,6 +17,7 @@ import { useContributions } from '@/lib/communityContext'
 import { ChevronRightIcon, PlusIcon } from '@/components/icons'
 import dynamic from 'next/dynamic'
 import { TellAboutContext } from './tellAbout'
+import NoteWithPhone from './NoteWithPhone'
 import DaveningTimes from './DaveningTimes'
 import { Card } from './listingParts'
 import FreshnessFooter from './FreshnessFooter'
@@ -275,6 +276,7 @@ export default function DaveningCard({
               ...week.notes,
               week.otherSeason,
             ]}
+            phone={item.phone}
           />
           {/* A cell holds times: the way to join one from home goes under
               the table, naming it. */}
@@ -298,7 +300,7 @@ export default function DaveningCard({
         rows.some((m) => m.season && isShabbosRow(m)),
         <Card key="shabbos" title={shabbosFold ? undefined : 'Usual Shabbos times'} testId="davening-shabbos" footer={foot('shabbos-usual', 'shabbos')} muted={!!shabbosFold}>
           {shabbosFold}
-          <ShabbosRows items={usualShabbosItems(shab.lines, anchors, today)} marks={!shab.lines.every((l) => l.row.signUp)} />
+          <ShabbosRows phone={item.phone} items={usualShabbosItems(shab.lines, anchors, today)} marks={!shab.lines.every((l) => l.row.signUp)} />
           <Notes lines={[shab.otherSeason]} />
           {!allSignUp &&
             signUpBoxes([...new Set(shab.lines.filter((l) => l.row.signUp).map((l) => l.row))], {
@@ -357,6 +359,7 @@ export default function DaveningCard({
         day={dayOpenRows}
         resourceId={item.id}
         place={item.name}
+        phone={item.phone}
         checked={dayOpenRows ? dayChecked(item, dayOpenRows.rows) : undefined}
         onClose={() => setDayOpenDate(null)}
         anchor={() => (dayOpenRows ? nextList.current?.querySelector<HTMLElement>(`[data-date="${dayOpenRows.date}"]`) ?? null : null)}
@@ -411,7 +414,7 @@ export default function DaveningCard({
           <p className="text-[0.84375rem] font-semibold text-green-700" data-testid="davening-special">
             {specialSchedule.mode === 'replace' ? 'In place of their usual times' : 'As well as their usual times'} until {dateText(specialSchedule.to, { weekday: true })}
           </p>
-          <SpecialTimes schedule={specialSchedule} />
+          <SpecialTimes phone={item.phone} schedule={specialSchedule} />
         </Card>
       )}
       {merged ? [merged, usualFold] : [weekBox.open, shabbosBox.open]}
@@ -493,13 +496,15 @@ function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: strin
 const weekdayOf = (date: string): DayKey => DAY_KEYS[new Date(`${date}T12:00:00Z`).getUTCDay()]
 
 
-function Notes({ lines }: { lines: (string | null | undefined)[] }) {
+function Notes({ lines, phone }: { lines: (string | null | undefined)[]; phone?: string }) {
   const shown = lines.filter((l): l is string => !!l)
   if (shown.length === 0) return null
   return (
     <div className="mt-2 space-y-1 text-[0.8125rem] leading-snug text-muted">
       {shown.map((l) => (
-        <p key={l}>{l}</p>
+        <p key={l}>
+          <NoteWithPhone text={l} phone={phone} />
+        </p>
       ))}
     </div>
   )
@@ -618,7 +623,7 @@ function usualShabbosItems(lines: readonly ShabbosLine[], anchors: AnchorTimes |
  *  (board 5e). No candle lighting or havdalah, though the board drew them
  *  in grey: the city's times, not the shul's, and on the home page (the
  *  user, Oct 27, and again Nov 20). */
-function ShabbosRows({ items, marks = true }: { items: readonly ShabbosItem[]; marks?: boolean }) {
+function ShabbosRows({ items, marks = true, phone }: { items: readonly ShabbosItem[]; marks?: boolean; phone?: string }) {
   const groups = (
     [
       ['friday', 'Friday night'],
@@ -638,7 +643,11 @@ function ShabbosRows({ items, marks = true }: { items: readonly ShabbosItem[]; m
               <span className="min-w-0">
                 <span className="font-semibold text-slate-900">{i.name}</span>
                 {i.row?.signUp && marks && <SignUpMark className="ml-1.5 align-[1px]" />}
-                {i.sub && <span className="mt-px block text-[0.78125rem] font-medium text-slate-500">{i.sub}</span>}
+                {i.sub && (
+                  <span className="mt-px block text-[0.78125rem] font-medium text-slate-500">
+                    <NoteWithPhone text={i.sub} phone={phone} />
+                  </span>
+                )}
                 {i.row && <JoinLink link={i.row.joinLink} className="mt-0.5 block text-[0.875rem]" />}
               </span>
               <span className="text-right font-bold whitespace-nowrap text-slate-900 tabular-nums">{i.time}</span>
@@ -652,7 +661,7 @@ function ShabbosRows({ items, marks = true }: { items: readonly ShabbosItem[]; m
 
 
 /** Every time in a special schedule, by the days it's held on. */
-function SpecialTimes({ schedule }: { schedule: SpecialSchedule }) {
+function SpecialTimes({ schedule, phone }: { schedule: SpecialSchedule; phone?: string }) {
   const groups = new Map<string, SpecialSchedule['minyanim']>()
   for (const m of schedule.minyanim) {
     const label = m.on.map(scheduleDayText).join(', ')
@@ -661,14 +670,14 @@ function SpecialTimes({ schedule }: { schedule: SpecialSchedule }) {
   return (
     <div className="mt-1" data-testid="davening-special-all">
       {[...groups].map(([label, rows]) => (
-        <SpecialDay key={label} label={label} rows={rows} />
+        <SpecialDay key={label} label={label} rows={rows} phone={phone} />
       ))}
     </div>
   )
 }
 
 /** One day's times in a schedule, under its name. */
-function SpecialDay({ label, rows }: { label: string; rows: SpecialSchedule['minyanim'] }) {
+function SpecialDay({ label, rows, phone }: { label: string; rows: SpecialSchedule['minyanim']; phone?: string }) {
   return (
     <div className="border-t border-slate-100 py-1.5 first:border-t-0">
       <p className="text-[0.8125rem] font-semibold text-muted">{label}</p>
@@ -681,7 +690,12 @@ function SpecialDay({ label, rows }: { label: string; rows: SpecialSchedule['min
               <span className="font-semibold text-slate-900">{TEFILLAH_LABELS[m.tefillah]}</span>
               <span className="text-slate-900">
                 <b>{timeText(m)}</b>
-                {note ? <span className="text-muted"> · {note}</span> : null}
+                {note ? (
+                  <span className="text-muted">
+                    {' · '}
+                    <NoteWithPhone text={note} phone={phone} />
+                  </span>
+                ) : null}
                 <JoinLink link={m.joinLink} className="block text-[0.875rem]" />
               </span>
             </div>

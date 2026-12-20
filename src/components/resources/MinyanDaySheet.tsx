@@ -11,6 +11,7 @@ import MobileSheet from './MobileSheet'
 import ActionDialog from './ActionDialog'
 import { JoinLink } from './JoinLink'
 import FreshnessFooter from './FreshnessFooter'
+import NoteWithPhone from './NoteWithPhone'
 import RowPopover, { PopoverHeading } from './RowPopover'
 
 // ── A day's minyanim at one shul, in a sheet ────────────────────────────────
@@ -34,6 +35,8 @@ export type DaySheetShul = {
   /** How far and where: "0.2 mi · Rittenhouse". */
   where: string | null
   directions: string | null
+  /** Its number, after a note that says to phone. */
+  phone?: string
 }
 
 export const dayTitle = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -44,6 +47,7 @@ export function DaySheetBody({
   day,
   resourceId,
   place,
+  phone,
   shul,
   tapped,
   checked,
@@ -51,6 +55,8 @@ export function DaySheetBody({
 }: {
   day: DaySheetDay
   resourceId: string
+  /** The shul's number, after a note that says to phone. */
+  phone?: string
   /** The shul's name in grey under the date (its own page). */
   place?: string
   shul?: DaySheetShul
@@ -91,7 +97,11 @@ export function DaySheetBody({
             data-tapped={hit || undefined}
           >
             {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
-            {sub && <span className="block text-[0.8125rem] leading-snug text-slate-600">{sub}</span>}
+            {sub && (
+              <span className="block text-[0.8125rem] leading-snug text-slate-600">
+                <NoteWithPhone text={sub} phone={phone ?? shul?.phone} />
+              </span>
+            )}
             <JoinLink link={r.minyan.joinLink} what={TEFILLAH_LABELS[r.minyan.tefillah]} className="mt-0.5 block text-[0.875rem]" />
           </div>
         )
@@ -131,6 +141,7 @@ export default function MinyanDaySheet({
   day,
   resourceId,
   place,
+  phone,
   shul,
   tapped,
   checked,
@@ -140,6 +151,7 @@ export default function MinyanDaySheet({
   day: DaySheetDay | null
   resourceId: string
   place?: string
+  phone?: string
   shul?: DaySheetShul
   tapped?: string | null
   checked?: string
@@ -149,7 +161,7 @@ export default function MinyanDaySheet({
 }) {
   const isMobile = useIsMobile()
   const title = shul ? shul.name : day ? dayTitle(day.date) : ''
-  const inside = day && <DaySheetBody day={day} resourceId={resourceId} place={place} shul={shul} tapped={tapped} checked={checked} onClose={shul && isMobile ? onClose : undefined} />
+  const inside = day && <DaySheetBody day={day} resourceId={resourceId} place={place} phone={phone} shul={shul} tapped={tapped} checked={checked} onClose={shul && isMobile ? onClose : undefined} />
   return isMobile ? (
     // With the shul, its name heads the sheet as a link, so the sheet's own
     // title row goes (titleHidden) and the ✕ is the body's.
@@ -169,7 +181,7 @@ export default function MinyanDaySheet({
       return (
         <RowPopover anchor={anchor} anchorKey={`${day.date}/${tapped ?? ''}`} title={shul ? `${shul.name}, ${dayTitle(day.date)}` : dayTitle(day.date)} onClose={onClose} fallback={dialog}>
           {!shul && <PopoverHeading title={dayTitle(day.date)} onClose={onClose} />}
-          <DaySheetBody day={day} resourceId={resourceId} place={shul ? undefined : ''} shul={shul} tapped={tapped} checked={checked} onClose={shul ? onClose : undefined} />
+          <DaySheetBody day={day} resourceId={resourceId} place={shul ? undefined : ''} phone={phone} shul={shul} tapped={tapped} checked={checked} onClose={shul ? onClose : undefined} />
         </RowPopover>
       )
     })()
