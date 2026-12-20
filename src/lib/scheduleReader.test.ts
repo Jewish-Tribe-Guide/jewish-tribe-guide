@@ -1597,11 +1597,12 @@ describe('a Sephardic shul’s names for its prayers', () => {
 
 describe('what the fresh trial read wrong on Dec 20', () => {
   const [system] = regularMessages({ text: 'Shacharit 7:15' }, DAYS, 'a shul') as { content: string }[]
-  // Park Avenue: "Morning minyan is held … at 9:00 am on the following
-  // holidays: Martin Luther King Jr. Day Presidents' Day Memorial Day …"
-  // was left out; the rule only knew "Legal Holidays" by that name.
-  it('takes a list of named public holidays as the holiday day', () => {
-    expect(system.content).toMatch(/Martin Luther King Jr\. Day.*holiday/)
+  // Park Avenue lists the holidays its minyanim are held on by name. The
+  // site's "holiday" is its own fixed set (secularHolidays.ts: Veterans
+  // Day in, Christmas Eve out), so such a list isn't read as it: the dates
+  // that fall in the read come back as dates.
+  it('never takes a shul’s own list of holidays as the site’s holiday day', () => {
+    expect(system.content).not.toMatch(/following holidays/)
   })
   // ASBI's newcomers' guide: "9:00 - 9:25 Preliminary blessings and Psalms.
   // 9:25 - 9:45 Shacharit …" came back as two Shacharis minyanim. The

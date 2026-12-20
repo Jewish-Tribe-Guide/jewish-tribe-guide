@@ -753,7 +753,7 @@ bulletin's times. Park Avenue gives its holiday minyanim as dates
 (Christmas Eve evening, Christmas, New Year's Eve and Day, online only),
 which is right, but its in-person list (MLK Day, Presidents' Day…) is
 left out: those have no fixed date. Reading the lists as the site's
-"holiday" day was tried and undone: that day is a fixed set of 11
+"holiday" day was tried and taken out again: that day is a fixed set of 11
 public holidays (`secularHolidays.ts`) with Veterans Day and without
 Christmas Eve, so it would be wrong both ways. Open: date named
 holidays in code, or let a shul give its own holiday list.
