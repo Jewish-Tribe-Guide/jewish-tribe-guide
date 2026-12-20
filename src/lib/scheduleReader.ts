@@ -648,6 +648,9 @@ const MOST_TIMES = 420
  *  be an evening minyan" came back with no days and was dropped, so the
  *  listing said there was none (Dec 20). Friday's evening is Kabbalas
  *  Shabbos and Shabbos has its own. */
+/** A line naming a day of the week, Shabbos, or days of their own. */
+const NAMES_A_DAY = /\b(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?s?\b|\b(?:shabb?[ao][st]h?|weekdays?|daily|every ?day|rosh chodesh|holidays?|yom tov|festivals?)\b/i
+
 function unsaidDays(tefillah: Tefillah | undefined, time: string): MinyanDayKey[] {
   if (Number.isFinite(parseTimeToMinutes(time)) || readSunsetTime(time) !== null || FROM_A_ZMAN.test(time)) return []
   if (tefillah === 'mincha' || tefillah === 'maariv' || tefillah === 'mincha_maariv') return ['sun', 'mon', 'tue', 'wed', 'thu']
@@ -696,7 +699,14 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const line = lineOf(written, quote) ?? quote
     const notYomTov = SECULAR_HOLIDAYS.test(quote) || (CHOL_HAMOED.test(line) && !FESTIVAL.test(line))
     const givenDays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey).filter((d) => !(notYomTov && d === 'yom_tov')))]
-    const weekdays = givenDays.length || date || body.kind === 'week' || !time ? givenDays : unsaidDays(tefillah, time)
+    // Words in place of a time, on a line that names no day, given for
+    // weekdays and Shabbos at once, are the weekdays': one read in three
+    // gave B'nai Abraham's "call to find out" Saturday too, over Shabbos's
+    // own time (Dec 20). Under a Shabbos heading it's Saturday's alone,
+    // and stays.
+    const mixed = givenDays.includes('sat') && givenDays.some((d) => ['sun', 'mon', 'tue', 'wed', 'thu'].includes(d))
+    const unsaid = mixed && !date && body.kind !== 'week' && time && !NAMES_A_DAY.test(line) ? unsaidDays(tefillah, time) : []
+    const weekdays = unsaid.length ? unsaid : givenDays.length || date || body.kind === 'week' || !time ? givenDays : unsaidDays(tefillah, time)
     if (!tefillah || !time || !quote || (!date && weekdays.length === 0)) continue
     if (written !== null && !quotedIn(written, quote)) continue
     if (date && !onDayNamed(date, quote)) continue
@@ -1087,7 +1097,45 @@ export async function readRegular(
 ): Promise<RegularReading & { model: string }> {
   const messages = regularMessages(source, days, shulName, { describe })
   const kept = memo?.recall(messages, model, days.today)
-  const raw = kept !== undefined ? kept : await callReader(messages, { apiKey, model, fetchImpl })
-  if (kept === undefined && raw !== null) memo?.keep(messages, model, days.today, raw)
+  if (kept !== undefined) return { ...tidyRegularReading(kept, source, days, newId), model }
+  // Only the watch's reads, which are kept: a paste goes to a person.
+  if (!memo) return { ...tidyRegularReading(await callReader(messages, { apiKey, model, fetchImpl }), source, days, newId), model }
+  const { raw, agreed } = await agreedReading(() => callReader(messages, { apiKey, model, fetchImpl }), (r) => readingSignature(tidyRegularReading(r, source, days, () => '')))
+  if (agreed) memo.keep(messages, model, days.today, raw)
   return { ...tidyRegularReading(raw, source, days, newId), model }
+}
+
+/** What a reading says, for telling whether two readings agree: each
+ *  time's tefillah, days, date and time, and whether its note names a
+ *  season. Not the quotes or a note's other words, which the AI words
+ *  afresh each time. */
+export function readingSignature(r: RegularReading): string {
+  const times = r.times.map((t) =>
+    [t.tefillah, [...t.days].sort().join(','), t.date ?? '', t.anchor ? `${t.anchor}${t.offsetMinutes ?? 0}` : parseTimeToMinutes(t.time) ?? t.time, t.occasion ? 'o' : '', t.notes?.match(/\b(winter|summer)\b/i)?.[1].toLowerCase() ?? ''].join('|'),
+  )
+  return JSON.stringify([r.kind, r.complete, r.season, [...times].sort()])
+}
+
+/**
+ * The AI doesn't read one page the same way twice, and the memo
+ * (readingMemo.ts) keeps whichever reading came first for as long as the
+ * words stand. In the Philly trial (Dec 20) single reads, now and then,
+ * gave Sons of Israel's Sunday-Thursday as Monday-Thursday, merged its
+ * Shabbos 8:00 with Sunday's, read B'nai Abraham's Friday Mincha as
+ * Kabbalas Shabbos and dropped a Friday's Winter. So words read afresh
+ * are read twice, at once; when the two disagree, a third decides. With
+ * no two alike, the first is used but not kept, so the next read asks
+ * again rather than standing on it.
+ */
+export async function agreedReading(read: () => Promise<unknown>, signature: (raw: unknown) => string): Promise<{ raw: unknown; agreed: boolean }> {
+  const [a, b] = await Promise.all([read(), read()])
+  if (a === null || b === null) return { raw: a ?? b, agreed: false }
+  const sa = signature(a)
+  if (sa === signature(b)) return { raw: a, agreed: true }
+  const c = await read()
+  if (c === null) return { raw: a, agreed: false }
+  const sc = signature(c)
+  if (sc === sa) return { raw: a, agreed: true }
+  if (sc === signature(b)) return { raw: b, agreed: true }
+  return { raw: a, agreed: false }
 }

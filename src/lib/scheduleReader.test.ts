@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { asRegularTime, clipNote, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { asRegularTime, clipNote, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -1006,23 +1006,47 @@ describe('reading a shul’s regular times', () => {
   it('the same words, kept from the last read, get the same reading without asking again', async () => {
     // Answers that differ, as the AI's did: the quote is the page's own.
     const answer = (day: string) => Response.json({ choices: [{ message: { content: JSON.stringify({ kind: 'schedule', times: [{ tefillah: 'shacharis', days: [day], time: '9:00', quote: 'Shacharis 9:00' }] }) } }] })
-    const fetchImpl = vi.fn().mockResolvedValueOnce(answer('sun')).mockResolvedValueOnce(answer('mon')).mockResolvedValueOnce(answer('tue'))
+    const fetchImpl = vi.fn()
+    for (const day of ['sun', 'sun', 'mon', 'tue', 'mon', 'wed']) fetchImpl.mockResolvedValueOnce(answer(day))
     const opts = { apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch, newId: id }
     const first = readingMemo(null)
     expect((await readRegular({ text: POST }, DAYS, 'SOI', { ...opts, memo: first })).times[0].days).toEqual(['sun'])
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
     // Read again the next day, the page unchanged: no new answer.
     const nextDay = readingMemo(first.used())
     expect((await readRegular({ text: POST }, { ...DAYS, today: '2026-10-14' }, 'SOI', { ...opts, memo: nextDay })).times[0].days).toEqual(['sun'])
-    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
     expect(nextDay.used()).toEqual(first.used())
     // Other words are read afresh, and only what this read used is kept.
+    // The two reads disagree (mon, tue), and a third (mon) decides.
     const changed = readingMemo(nextDay.used())
     expect((await readRegular({ text: `${POST}\nKiddush follows` }, DAYS, 'SOI', { ...opts, memo: changed })).times[0].days).toEqual(['mon'])
+    expect(fetchImpl).toHaveBeenCalledTimes(5)
     expect(Object.values(changed.used())).toHaveLength(1)
     expect(Object.keys(changed.used())).not.toEqual(Object.keys(first.used()))
-    // No memo: asked every time, as the paste box is.
-    await readRegular({ text: POST }, DAYS, 'SOI', opts)
-    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    // No memo: asked once each time, as the paste box is.
+    expect((await readRegular({ text: POST }, DAYS, 'SOI', opts)).times[0].days).toEqual(['wed'])
+    expect(fetchImpl).toHaveBeenCalledTimes(6)
+  })
+
+  // Dec 20, the Philly trial: single reads now and then gave Sons of
+  // Israel's Sunday-Thursday as Monday-Thursday, and the memo kept it.
+  it('keeps no reading when no two of three agree, so the next read asks again', async () => {
+    const answer = (day: string) => Response.json({ choices: [{ message: { content: JSON.stringify({ kind: 'schedule', times: [{ tefillah: 'shacharis', days: [day], time: '9:00', quote: 'Shacharis 9:00' }] }) } }] })
+    const fetchImpl = vi.fn()
+    for (const day of ['sun', 'mon', 'tue']) fetchImpl.mockResolvedValueOnce(answer(day))
+    const memo = readingMemo(null)
+    expect((await readRegular({ text: POST }, DAYS, 'SOI', { apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch, newId: id, memo })).times[0].days).toEqual(['sun'])
+    expect(memo.used()).toEqual({})
+  })
+
+  it('counts readings alike by their times, not their wording', () => {
+    const text = 'Friday Mincha 4:15 / 4:30'
+    const read = (time: string, notes?: string, quote = 'Friday Mincha') => tidyRegularReading({ kind: 'schedule', times: [{ tefillah: 'mincha', days: ['fri'], time, notes, quote }] }, { text }, DAYS, id)
+    expect(read('4:15 PM').times).toHaveLength(1)
+    expect(readingSignature(read('4:15 PM', 'Winter; in the chapel', 'Mincha 4:15'))).toBe(readingSignature(read('4:15pm', 'winter, chapel', 'Friday Mincha 4:15')))
+    expect(readingSignature(read('4:15 PM', 'Winter'))).not.toBe(readingSignature(read('4:15 PM')))
+    expect(readingSignature(read('4:15 PM'))).not.toBe(readingSignature(read('4:30 PM')))
   })
 })
 
@@ -1192,6 +1216,28 @@ describe('what the watch read wrong on Nov 25', () => {
       id,
     )
     expect(r.times.map((t) => [t.tefillah, t.days, t.time])).toEqual([['mincha_maariv', ['sun', 'mon', 'tue', 'wed', 'thu'], 'Call to find out']])
+  })
+
+  it("B'nai Abraham: …even when the AI gives it Shabbos too; under a Shabbos heading it stays Shabbos's", () => {
+    // Dec 20: one read in three gave it Sun-Thu and Sat, over Shabbos's own time.
+    const text = 'Evening – Mincha & Maariv:\nPlease call (215) 238-2100 to find out if there will be an evening minyan.\nShabbat\nMincha: call for the time'
+    const quote = 'Please call (215) 238-2100 to find out if there will be an evening minyan.'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'sat'], time: 'Call to find out', quote },
+          { tefillah: 'mincha', days: ['sat'], time: 'Call for the time', quote: 'Mincha: call for the time' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.tefillah, t.days])).toEqual([
+      ['mincha_maariv', ['sun', 'mon', 'tue', 'wed', 'thu']],
+      ['mincha', ['sat']],
+    ])
   })
 
   it('…while a usual time given twice (summary and detail) is still one', () => {
