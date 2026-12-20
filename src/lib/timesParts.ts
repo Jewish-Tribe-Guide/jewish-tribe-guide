@@ -1,4 +1,4 @@
-import { isShabbosDay, type Minyan, type Tefillah } from './davening'
+import { DAY_FULL, isShabbosDay, type Minyan, type Tefillah } from './davening'
 import { addDays } from './isoDay'
 import { mergeMinyanimBox, minyanimForBox } from './minyanimBox'
 import { seasonFromNotes } from './scheduleUpdate'
@@ -209,6 +209,7 @@ export function partsGiven(updates: readonly { kind: string; rows: readonly { da
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
 const KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+const SPECIAL_DAYS = ['rosh_chodesh', 'fast_day', 'holiday'] as const
 const MONTH_DAY = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* \d{1,2}\b/
 
 /** A read line for one date ("Shacharis Thu Oct 22 8:10 AM"): this week's,
@@ -231,6 +232,14 @@ export function partsFromRead(lines: readonly string[]): PartGiven[] {
         const to = m[2] ? SHORT_DAYS.indexOf(m[2] as (typeof SHORT_DAYS)[number]) : from
         for (let i = from; i <= to; i++) days.add(KEYS[i])
       }
+      // "Shacharis Rosh Chodesh, Fast days 6:30 AM" names no weekday, and
+      // was never kept (West Hempstead, Dec 19): its days stand in for
+      // weekdays, so it is the weekdays' part.
+      // "Daily" is all seven (Riverdale's "Shacharis Daily, Holiday 7:30
+      // AM", dropped the same way). Read before the time, not in a note.
+      const daysText = time ? line.slice(0, line.indexOf(time)) : line
+      for (const key of SPECIAL_DAYS) if (daysText.includes(DAY_FULL[key])) days.add(key)
+      if (/\bDaily\b/.test(daysText)) for (const key of KEYS) days.add(key)
       return [...new Set([...days].map((d) => rowPart(d, { tefillah, time }, false)))]
     }),
   )

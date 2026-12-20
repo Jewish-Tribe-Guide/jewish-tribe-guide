@@ -98,6 +98,24 @@ describe('chooseTimes', () => {
     ])
   })
 
+  // West Hempstead, Dec 19: its schedule page's Rosh Chodesh and fast-day
+  // Shacharis named no weekday, so no part kept it.
+  it('keeps a Rosh Chodesh, fast-day or holiday time with the weekdays', () => {
+    const page = { url: 'https://shul.example/minyan-schedule', lines: ['Shacharis Rosh Chodesh, Fast days 6:30 AM', 'Shacharis Holiday 8:15 AM', 'Shacharis Mon, Thu 6:40 AM', 'Shacharis Sat 9:00 AM'] }
+    const { speaks, lines } = chooseTimes([page])
+    expect(speaks.weekday).toBe(page.url)
+    expect(lines.map((l) => l.line)).toEqual(page.lines)
+    expect(lines.slice(0, 2).map((l) => l.part)).toEqual(['weekday', 'weekday'])
+  })
+
+  // Riverdale, Dec 19: "Daily" named no weekday either.
+  it('keeps a Daily time, for the weekdays and Shabbos', () => {
+    const page = { url: 'https://shul.example/davening', lines: ['Shacharis Daily, Holiday 7:30 AM'] }
+    const { speaks, lines } = chooseTimes([page])
+    expect(speaks).toEqual({ weekday: page.url, shabbos: page.url })
+    expect(lines.map((l) => l.line)).toEqual(page.lines)
+  })
+
   // Shomrai Emunah, Dec 18: two Mincha & Maariv at 4:30, in two places,
   // came out as one.
   it('keeps a line a page gives twice, and one two pages each give once', () => {
