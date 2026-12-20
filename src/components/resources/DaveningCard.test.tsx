@@ -474,7 +474,9 @@ describe('the next seven days (Dec 16)', () => {
     // Monday's usual 6:45, a day past the week, keeps its own group.
     const mon = screen.getAllByTestId('davening-next-day').find((d) => d.getAttribute('data-date') === '2026-10-12')!
     expect(mon.textContent).toBe('Mon 12Shacharis 6:45 AMSign-upOnline')
-    expect(screen.getByTestId('sign-up-box')).toHaveTextContent('Say you’re coming')
+    // Its button is also in the day's sheet (Dec 20).
+    fireEvent.click(mon)
+    expect(within(screen.getByTestId('davening-day-sheet')).getByRole('link', { name: 'Say you’re coming' })).toHaveAttribute('href', 'https://chat.whatsapp.com/Mekor')
   })
 
   it('a week’s own join link: an Online mark on its line, the link in its day', () => {
@@ -663,9 +665,11 @@ describe('“Update their times” on a category page', () => {
 })
 
 // Oct 16: a minyan that only runs on days enough people sign up in its
-// WhatsApp group. Its time is marked where it's shown, and a box under the
-// times names it, says the shul's other times are regular, and has one
-// button to its group (or someone to text, for an invite-only group).
+// WhatsApp group. Its time is marked where it's shown, and tapping it opens
+// the day's sheet, which says so and has one button to its group (or
+// someone to text, for an invite-only group). The box that named them under
+// the times is gone (the user, Dec 20: "Yes, take it off"), except on top of
+// a place where every minyan is one.
 describe('a minyan that only runs when enough sign up (Oct 16)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -678,17 +682,28 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
   }
   const lateMaariv = { id: 'l', tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '9:45pm', signUp: { link: 'https://chat.whatsapp.com/Late1' } }
 
-  it('one of several: its time marked, and a box naming it, the rest regular, with its group’s link', () => {
+  // The day the sheet opens on: Tuesday Oct 6, today.
+  const openToday = () => {
+    const tue = screen.getAllByTestId('davening-next-day').find((d) => d.getAttribute('data-date') === '2026-10-06')!
+    fireEvent.click(tue)
+    return screen.getByTestId('davening-day-sheet')
+  }
+
+  it('one of several: its time marked, no box under the list, the button in the day’s sheet', () => {
     show([...minyanim, lateMaariv])
-    const box = screen.getByTestId('sign-up-box')
-    expect(box).toHaveTextContent('Maariv 9:45 PM: check the group firstIt only runs on days enough people sign up. Their other times are regular.')
-    const link = within(box).getByRole('link', { name: 'Say you’re coming' })
+    expect(screen.queryByTestId('sign-up-box')).not.toBeInTheDocument()
+    const tue = screen.getAllByTestId('davening-next-day').find((d) => d.getAttribute('data-date') === '2026-10-06')!
+    expect(tue).toHaveTextContent('Maariv 9:45 PMSign-up')
+    const sheet = openToday()
+    expect(sheet).toHaveTextContent('Runs only if enough people sign up.')
+    const link = within(sheet).getByRole('link', { name: 'Say you’re coming' })
     expect(link).toHaveAttribute('href', 'https://chat.whatsapp.com/Late1')
     expect(link).toHaveAttribute('target', '_blank')
     // In the usual weekday table, as the server draws it (Dec 20).
     cleanup()
     usualBoxes()
     show([...minyanim, lateMaariv])
+    expect(screen.queryByTestId('sign-up-box')).not.toBeInTheDocument()
     const marked = screen.getAllByTestId('sign-up-time')
     // A row a day, Sunday to Thursday (board 7e, Nov 19).
     expect(marked.map((m) => m.textContent)).toEqual(Array(5).fill('9:45 PM (check group first)'))
@@ -702,14 +717,14 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
 
   it('an invite-only group: someone to text, the number written out', () => {
     show([...minyanim, { ...lateMaariv, signUp: { name: 'Moshe', phone: '215-555-0142' } }])
-    const box = screen.getByTestId('sign-up-box')
+    const box = openToday()
     expect(within(box).getByRole('link', { name: 'Text Moshe to be added' })).toHaveAttribute('href', 'sms:2155550142')
     expect(box).toHaveTextContent('215-555-0142')
   })
 
   it('a link that isn’t a web link is never a button', () => {
     show([...minyanim, { ...lateMaariv, signUp: { link: 'javascript:alert(1)' } }])
-    expect(within(screen.getByTestId('sign-up-box')).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(openToday()).queryByRole('link', { name: /coming|Text/ })).not.toBeInTheDocument()
   })
 
   it('a regular shul has neither', () => {
@@ -722,13 +737,13 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
     usualBoxes()
     show([...minyanim, { id: 's', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }, { id: 'h', tefillah: 'shacharis', days: ['sat'], time: '7:30am', signUp: { link: 'https://chat.whatsapp.com/Hash' } }])
     expect(screen.getByTestId('davening-shabbos-lines')).toHaveTextContent('ShacharisCheck group first7:30 AM')
-    expect(within(screen.getByTestId('davening-shabbos')).getByTestId('sign-up-box')).toHaveTextContent('Shacharis 7:30 AM: check the group first')
+    expect(screen.queryByTestId('sign-up-box')).not.toBeInTheDocument()
   })
 
-  // The user, Oct 16: when every minyan in a box of times is one, the box
-  // under it says so once, "All weekday times", rather than naming them all
-  // again under the table that lists them; and no time is marked.
-  it('every minyan in a box of times: “All weekday times”, and none marked', () => {
+  // Oct 16 put one "All weekday times" box under a table whose times were
+  // all sign-up, and marked none. With no box under the times (Dec 20),
+  // each is marked, as anywhere else.
+  it('every weekday time sign-up, but not Shabbos: each marked, no box', () => {
     const group = { link: 'https://chat.whatsapp.com/Week' }
     usualBoxes()
     show([
@@ -736,19 +751,8 @@ describe('a minyan that only runs when enough sign up (Oct 16)', () => {
       { id: 'b', tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '7:45pm', signUp: group },
       { id: 'c', tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
     ])
-    const week = screen.getByTestId('davening-weekday')
-    expect(within(week).getByTestId('sign-up-box')).toHaveTextContent(/^All weekday times: check the group firstThey only run on days enough people sign up\. Their other times are regular\.Say you’re coming$/)
-    expect(screen.queryByTestId('sign-up-time')).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('davening-shabbos')).queryByTestId('sign-up-box')).not.toBeInTheDocument()
-  })
-
-  it('…but each named when they sign up in different groups', () => {
-    show([
-      { id: 'a', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:00am', signUp: { link: 'https://chat.whatsapp.com/One' } },
-      { id: 'b', tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '7:45pm', signUp: { link: 'https://chat.whatsapp.com/Two' } },
-      { id: 'c', tefillah: 'shacharis', days: ['sat'], time: '9:00am' },
-    ])
-    expect(screen.getAllByTestId('sign-up-box').map((b) => b.querySelector('p')!.textContent)).toEqual(['Shacharis 7:00 AM: check the group first', 'Maariv 7:45 PM: check the group first'])
+    expect(screen.queryByTestId('sign-up-box')).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('sign-up-time').length).toBeGreaterThan(0)
   })
 })
 

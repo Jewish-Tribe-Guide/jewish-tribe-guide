@@ -269,7 +269,7 @@ export default function DaveningCard({
         rows.some((m) => m.season && !isShabbosRow(m)),
         <Card key="week" title={weekFold ? undefined : 'Usual weekday times'} testId="davening-weekday" footer={foot('week', 'weekday')} muted={!!weekFold}>
           {weekFold}
-          <WeekTable table={week} today={today} marks={!week.everySignUp} />
+          <WeekTable table={week} today={today} marks={!allSignUp} />
           <Notes
             lines={[
               ...ruleLinesToday(week.rules, today, anchors),
@@ -283,7 +283,6 @@ export default function DaveningCard({
           {week.joins.map((m) => (
             <JoinLink key={m.id} link={m.joinLink} what={`${formatDays(m.days.filter((d) => d !== 'sat'))} ${TEFILLAH_LABELS[m.tefillah]}`.trim()} className="mt-2 block text-[0.875rem]" />
           ))}
-          {!allSignUp && signUpBoxes(week.signUps, { section: week.everySignUp ? 'All weekday times' : undefined})}
           {updateIn('week')}
         </Card>,
       )
@@ -300,12 +299,8 @@ export default function DaveningCard({
         rows.some((m) => m.season && isShabbosRow(m)),
         <Card key="shabbos" title={shabbosFold ? undefined : 'Usual Shabbos times'} testId="davening-shabbos" footer={foot('shabbos-usual', 'shabbos')} muted={!!shabbosFold}>
           {shabbosFold}
-          <ShabbosRows phone={item.phone} items={usualShabbosItems(shab.lines, anchors, today)} marks={!shab.lines.every((l) => l.row.signUp)} />
+          <ShabbosRows phone={item.phone} items={usualShabbosItems(shab.lines, anchors, today)} marks={!allSignUp} />
           <Notes lines={[shab.otherSeason]} />
-          {!allSignUp &&
-            signUpBoxes([...new Set(shab.lines.filter((l) => l.row.signUp).map((l) => l.row))], {
-              section: shab.lines.every((l) => l.row.signUp) ? 'All Shabbos times' : undefined,
-            })}
           {updateIn('shabbos-usual')}
         </Card>,
       )
@@ -313,16 +308,16 @@ export default function DaveningCard({
 
   // Each part once, the open boxes in the order of the clock, then the
   // usual ones this week's replace, folded, weekdays first (board 5e).
-  // Every minyan in the list, a week's and the usual ones on the days it
-  // doesn't reach: each its own sign-up group, never borrowed (Nov 5).
-  const nextRows = next?.days.flatMap((d) => d.rows.map((r) => r.minyan)) ?? []
-  const nextSignUps = [...new Map(nextRows.filter((m) => m.signUp).map((m) => [m.id, m])).values()]
   // One line under the whole list (board "Checked only", Dec 16): Checked
   // and a date, the OLDER of its parts' dates, so the list never says it's
   // fresher than it is. A week's part is dated when it was posted, or the
   // date the shul's website last gave the week (THIS_WEEK_SECTION) or a
   // person the whole place, if later; the usual times by their own boxes.
   // Who gave each date is the admin's (boxDate's source), not said here.
+  // A time in the list is marked unless every one is sign-up (the box on
+  // top then says it once). The place's usual times can all be while a
+  // posted week's aren't.
+  const nextRows = next?.days.flatMap((d) => d.rows.map((r) => r.minyan)) ?? []
   const weekPosts = next?.bands.filter((b) => b.source === 'week').flatMap((b) => b.posts) ?? []
   const usualDays = next?.bands.filter((b) => b.source === 'usual').flatMap((b) => b.days.flatMap((d) => d.rows.map((r) => r.minyan))) ?? []
   const listDate = nextDaysChecked(item, { weekPosts, usual: usualDays })
@@ -359,7 +354,6 @@ export default function DaveningCard({
         )}
       </div>
       {updateIn('next')}
-      {!allSignUp && signUpBoxes(nextSignUps, {})}
       {/* The day's own Checked (board "Tapping a minyan", Dec 16); no
           name or Directions, which the page already has. */}
       <MinyanDaySheet
@@ -377,7 +371,7 @@ export default function DaveningCard({
     <div className="space-y-3.5" data-testid="listing-davening">
       {/* Every minyan here only runs when enough sign up: one box, on top,
           for the place, rather than one under each box of times. */}
-      {allSignUp && signUpBoxes(rows, { place: true })}
+      {allSignUp && signUpBoxes(rows)}
       {notPosted && !specialSchedule && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3" data-testid="davening-not-posted">
           <p className="text-[0.90625rem] font-bold text-caution">{notPosted.festival} times not posted</p>
@@ -510,34 +504,23 @@ function Notes({ lines, phone }: { lines: (string | null | undefined)[]; phone?:
   )
 }
 
-/** Under a box of times with minyanim that only run when enough sign up:
- *  which, and where to sign up. One box per place people sign up (almost
- *  always one), named as the box's times say them: "Maariv 9:45 PM"; or,
- *  when every minyan in the box is one and they sign up in one place, the
- *  box's `section` ("All weekday times"). `place`: every minyan at the
- *  place is one, and one box on top speaks for it. */
-function signUpBoxes(minyanim: Minyan[], { section, place = false }: { section?: string; place?: boolean }) {
+/** On top of a place where every minyan only runs when enough sign up:
+ *  one box for the place, a box a group people sign up in (almost always
+ *  one). Where only some do, each row is marked and the tapped minyan's
+ *  sheet says so and has the button (the user, Dec 20: "Yes, take it
+ *  off"), so nothing under the list repeats it. */
+function signUpBoxes(minyanim: Minyan[]) {
   const hrefOf = (m: Minyan) => (m.signUp && signUpAction(m.signUp)?.href) ?? ''
   const groups = new Map<string, Minyan[]>()
   for (const m of minyanim) groups.set(hrefOf(m), [...(groups.get(hrefOf(m)) ?? []), m])
-  const whole = !!section && groups.size === 1
-  return [...groups].flatMap(([key, g]) => {
-    const named = g
-    return [
-      <SignUpBox
-        key={key}
-        names={[...new Set(named.map((m) => `${TEFILLAH_LABELS[m.tefillah]} ${timeText(m)}`))]}
-        section={whole ? section : undefined}
-        signUp={g[0].signUp!}
-        allSignUp={place}
-      />,
-    ]
-  })
+  return [...groups].map(([key, g]) => (
+    <SignUpBox key={key} names={[...new Set(g.map((m) => `${TEFILLAH_LABELS[m.tefillah]} ${timeText(m)}`))]} signUp={g[0].signUp!} allSignUp />
+  ))
 }
 
 /** The week as one small table, a column a tefillah, today's row marked. */
-/** `marks` false when every time in it only runs when enough sign up:
- *  the box under it says so once, for all of them. */
+/** `marks` false when every minyan at the place only runs when enough
+ *  sign up: the box on top says so once, for all of them. */
 function WeekTable({ table, today, marks = true }: { table: NonNullable<ReturnType<typeof weekdayTable>>; today: DayKey | null; marks?: boolean }) {
   return (
     <table className="mt-1 w-full text-[0.90625rem]" style={{ borderCollapse: 'separate', borderSpacing: 0 }} data-testid="davening-week-table">

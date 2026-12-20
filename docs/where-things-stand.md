@@ -125,10 +125,6 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
-- **Sign-up note only in the tapped minyan's sheet** (Dec 20, Mekor): take
-  the "…: check the group first" box off the shul page; each row already
-  has a Sign-up mark and the sheet says it and has the button. Asked as
-  a question.
 
 - **Google is worth paying for** (Dec 20): minyanim and Google closures
   are what set us apart (others post broad, stale times); the user would
@@ -640,6 +636,11 @@ Three fixes from that round (Dec 20, the user: yes to each):
 Reread into `trials/2026-12-20-words`: 22 of 32 pages changed, mostly
 the AI's run-to-run wording (a room or note kept or dropped); waiting on
 the user's marks.
+
+The "…: check the group first" box under a shul's times is gone (Dec 20,
+Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
+the tapped day's sheet says it and has the button. The box stays on top
+of a place where every minyan is sign-up.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
