@@ -141,13 +141,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   still unsure, look elsewhere on the site to confirm.
 - **A phone number on "confirm by phone"** (Dec 19, judging Hollywood
   Beach): a minyan whose note says to call ahead should carry the
-  number to call.
+  number to call. Built Dec 20 (5356e58a): the listing's own number,
+  as a link, after any note that says to phone and gives none.
 - **Is Friday's Mincha the weekday one?** (Dec 19, judging Woodmere):
   when a page gives weekday Mincha and says nothing of Friday, flag it
-  rather than guess, and look on the shul's other pages.
+  rather than guess, and look on the shul's other pages. Built Dec 19
+  (8bb9db64): a weekday Mincha isn't Friday's unless the page says so,
+  and a read with none for Friday says "Friday Mincha not found".
 - **A kiddush note as its own row?** (Dec 19, San Diego: "in the
   winters it is after kiddush"): should a time that moves by season be
-  a row of its own?
+  a row of its own? Decided Dec 19: it stays a note, since the page
+  gives no time for it.
 - **Read a shul's events while reading its times?** (Dec 19, after
   judging fresh shuls.) Whether the watch that reads a shul's page should
   also pick up its events, or events are their own job. Not decided.
@@ -510,10 +514,14 @@ calendars, whose pictures cut off the right side). Wrong, by cause:
   page is read for, not two (New Rochelle's stopped at Dec 26).
 - **A Shabbos box read on Shabbos put on next week** (Great Neck's and
   Forest Hills' home pages, 12 lines: Vayigash's times on Dec 25–26).
-  Not fixed yet.
+  Judged right after all (below); an undated Shabbos box beside today's
+  is now read as next week's (8a7482f2).
 - **Teaneck's home box** (7 usual lines): the user reads "MS"/"BM" as
   rooms of the same minyanim, not minyanim of their own, and can't find
-  its 8:00 Maariv. Not looked at yet.
+  its 8:00 Maariv. Rooms: a usual time given with its room and again
+  without is one minyan now (8298045c). The 8:00 Mincha/Maariv is on
+  that page, in an old summer list ("Candle Lighting 7/31 7:55") left
+  up; nothing general can tell it's stale.
 - One each: San Diego's Friday Mincha & Kabbalas Shabbos on Shabbos;
   St. Louis's Mincha & Maariv "Mon–Thu" (the user thinks Sun–Thu, not
   sure); Riverdale's Maariv with a needless "(Sunday – Thursday)" note;
