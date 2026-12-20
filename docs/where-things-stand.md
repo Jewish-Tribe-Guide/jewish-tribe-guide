@@ -680,7 +680,29 @@ Missed: Rodeph Shalom's and Society Hill's next week (Dec 27–Jan 2),
 Sons of Israel's winter Friday Mincha, Motzei Shabbos Maariv and teen
 Mincha/Maariv, Chabad of the Main Line's Shabbos Mincha/Maariv at
 candle lighting, B'nai Abraham's "call to find out" Mincha/Maariv,
-Shivtei Yeshuron's Jan 9 minyan. Not looked into yet.
+Shivtei Yeshuron's Jan 9 minyan.
+
+Looked into and fixed (Dec 20, the user: "Yes, fix them"):
+- The repeats were mostly the other fetchers' copies (Jina, Firecrawl)
+  shown beside ours. Our reader alone: 97 right, 4 wrong.
+- Mekor's 8:30 is right: the page gives it for "Major secular holidays".
+- Chol HaMoed is no longer Yom Tov (21e2b980).
+- Calendars read this week and next every day (4182c6f2). Before, next
+  week was read only from Thursday (the Oct 20 rule), so Rodeph Shalom
+  and Society Hill lost Dec 27–Jan 2 on a Sunday read.
+- A minyan given as a zman with no clock time is kept (21e2b980):
+  Chabad's Friday and Shabbos Mincha at candle lighting, 3 reads of 3.
+- Sons of Israel's winter Friday was read, then left off because the
+  summer 7:00pm counted as covering it (96f7fcee). Reread: winter
+  Friday, Sun–Thu, Rosh Chodesh 6:30 and Maariv by Havdalah all there.
+Still open: Sons of Israel's teen minyan; B'nai Abraham's "call to find
+out"; Shivtei Yeshuron's Jan 9; Kesher's 11:30; reads that vary from
+run to run (Sons of Israel Mon–Thu once in 3, Rodeph Shalom's Dec 24
+8:10 as "Other" once), which the reading memo then keeps as first read.
+
+Sentry, Dec 20: "Failed to load votes" and "Failed to load site
+settings", both at Dec 19 11:21 PM, the database answering with an HTML
+page. Looks like a short outage on Supabase's side; not looked into.
 
 The "…: check the group first" box under a shul's times is gone (Dec 20,
 Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
