@@ -132,6 +132,15 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   kept, an unchanged page with a whole table could skip that too. And
   rereads of one unchanged page that disagree could be weighed as votes
   for the right read (asking three times helped only partly, Dec 19).
+- **A phone number on "confirm by phone"** (Dec 19, judging Hollywood
+  Beach): a minyan whose note says to call ahead should carry the
+  number to call.
+- **Is Friday's Mincha the weekday one?** (Dec 19, judging Woodmere):
+  when a page gives weekday Mincha and says nothing of Friday, flag it
+  rather than guess, and look on the shul's other pages.
+- **A kiddush note as its own row?** (Dec 19, San Diego: "in the
+  winters it is after kiddush"): should a time that moves by season be
+  a row of its own?
 - **Read a shul's events while reading its times?** (Dec 19, after
   judging fresh shuls.) Whether the watch that reads a shul's page should
   also pick up its events, or events are their own job. Not decided.
@@ -477,6 +486,36 @@ row goes on the dates it's drawn under, days gone by are marked
 rereads: 55 or 56 lines each, every (S) minyan kept. Still loose: one
 read of four put the 26th's Shabbos times on the 19th, and one gave
 the plain 8:45 a garbled note.
+
+Reread Dec 19 with every fix above (`trials/2026-12-19-fresh-4`, 32
+pages, 713 lines, marks carried where page and line were the same).
+Judged Dec 19: 567 right, 42 wrong, 104 not judged (Riverdale's
+zemanim PDF, too confusing to judge; Scarsdale's and San Diego's month
+calendars, whose pictures cut off the right side). Wrong, by cause:
+- **A month calendar's first row read as this week** (West Hartford's
+  and Great Neck's ShulCloud months, 14 lines). The month was never
+  cut: Great Neck's filters' drop-downs and West Hartford's long menu
+  outweighed the boxes. A drop-down's choices no longer count as
+  words, and a month holding half a page's times is cut even when it
+  isn't half its words. Each box now opens with its date written out
+  ("Sunday, December 20, 2026:"), since ShulCloud's "20 Tevet 10"
+  doesn't say it to a reader. A month is cut to all six weeks a shul's
+  page is read for, not two (New Rochelle's stopped at Dec 26).
+- **A Shabbos box read on Shabbos put on next week** (Great Neck's and
+  Forest Hills' home pages, 12 lines: Vayigash's times on Dec 25–26).
+  Not fixed yet.
+- **Teaneck's home box** (7 usual lines): the user reads "MS"/"BM" as
+  rooms of the same minyanim, not minyanim of their own, and can't find
+  its 8:00 Maariv. Not looked at yet.
+- One each: San Diego's Friday Mincha & Kabbalas Shabbos on Shabbos;
+  St. Louis's Mincha & Maariv "Mon–Thu" (the user thinks Sun–Thu, not
+  sure); Riverdale's Maariv with a needless "(Sunday – Thursday)" note;
+  Shomrai Emunah's Mon–Thu 4:15.
+Missed: rooms and kinds in brackets (Simcha Hall, Beis Midrash, Young
+Professional, Sephardic), Rosh Chodesh and fast-day Shacharis (West
+Hempstead's 6:40, Riverdale's 6:20 and 7:15), "15 minutes before
+sunset" Mincha, some weekday Shacharis (Riverdale, San Diego, Plainview,
+Hillcrest) and Friday Mincha (Hollywood Beach).
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 

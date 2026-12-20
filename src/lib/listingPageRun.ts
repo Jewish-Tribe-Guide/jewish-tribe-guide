@@ -36,7 +36,7 @@ import { hoursSections, readSectionSource, splitSections, type HoursSection, typ
 import { CONTACT_SECTION, contactBoxName, contactFields, googleKeeps, pageContacts, readContacts, type ContactField, type ContactReading, type PageContacts } from '@/lib/contactRead'
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { THEIR_WEBSITE } from '@/lib/sourceNames'
-import { readShulPage } from '@/lib/shulPageRead'
+import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import type { SourceRead } from '@/lib/shulTimes'
@@ -159,8 +159,10 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   // that only says what day it is, so the page isn't new every night
   // (todaysDateLine.ts). A month of dated boxes only from this Sunday to
   // the weeks read: its earlier days crowd the reader into stopping
-  // before Shabbos (monthGrid.ts).
-  const text = withoutTodaysDate(htmlToText(withMinyanLinks(withinItsDays(page.body, first, last).replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
+  // before Shabbos (monthGrid.ts). To the last week a shul's page is read
+  // for (pageWeeks): cut at the feed's two weeks, New Rochelle's month
+  // stopped at Dec 26 when six were asked (Dec 19).
+  const text = withoutTodaysDate(htmlToText(withMinyanLinks(withinItsDays(page.body, first, pageWeeks(today).at(-1)!.to).replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
   // Its phones and emails, read by code (contactRead.ts): in its words and
   // its tel: and mailto: links, its menus' included.
   const contacts = pageContacts(htmlToText(page.body), page.body)

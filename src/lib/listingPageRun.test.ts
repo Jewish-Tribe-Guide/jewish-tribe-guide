@@ -275,6 +275,19 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     expect(given).toContain('Shacharit on the 18th')
     expect(given).toContain('Shacharit on the 24th')
     expect(given).not.toContain('Shacharit on the 17th')
+    expect(given).toContain('Sunday, October 18, 2026:')
+  })
+
+  // Dec 19: cut at the feed's two weeks, New Rochelle's month stopped at
+  // Dec 26 though a shul's page is read for six.
+  it('a month of dated boxes is read for every week a shul page is', async () => {
+    const day = (iso: string) => `<td><a href="/cal.php?view=day&amp;cal_date=${iso}">${iso.slice(-2)}</a><ul><li>7:00am Shacharit on ${iso}</li></ul></td>`
+    const dates = Array.from({ length: 61 }, (_, i) => new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10))
+    m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body><table><tr>${dates.map(day).join('')}</tr></table></body></html>` })
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
+    expect(given).toContain('Shacharit on 2026-11-28')
+    expect(given).not.toContain('Shacharit on 2026-11-29')
   })
 
   it('a long page is read whole, a month calendar’s last days included', async () => {

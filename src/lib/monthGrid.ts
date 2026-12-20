@@ -17,16 +17,32 @@ import { htmlToText } from '@/lib/menuReader'
 /** Fewer dated boxes than this, it isn't a month. */
 const MONTH_DAYS = 21
 
-/** The dated boxes must hold at least this share of the page's words, so a
- *  small calendar beside a page's own times never cuts the page away. */
+/** The dated boxes must hold at least this share of the page's words, or
+ *  of its clock times, so a small calendar beside a page's own times never
+ *  cuts the page away. Times too: West Hartford's month of minyanim was
+ *  48% of its words beside a long menu, but nearly all its times (Dec 19). */
 const GRID_SHARE = 0.5
+
+const CLOCK = /\b\d{1,2}:\d\d(?!\d)/g
+
+/** A drop-down's choices are a form, never the page's words: ShulCloud's
+ *  calendar carries its filters' date choices twice ("_ months from now"),
+ *  enough to make Great Neck's month under half its words (Dec 19). */
+const FORM_CHOICES = /<select\b[\s\S]*?<\/select\s*>/gi
 
 const DATED = /<[a-z][a-z0-9]*\b[^>]*?\b(?:href="[^"]*?|data-date=")(\d{4}-\d\d-\d\d)\b[^>]*>/gi
 
 /**
  * The page with only its boxes from `from` to `to`, and what comes before
- * the first box (the month's heading). Unchanged when it isn't a month of
- * boxes one day after another, or the days asked for are all of it.
+ * the first box (the month's heading), each box opening with its own date
+ * written out. Unchanged when it isn't a month of boxes one day after
+ * another.
+ *
+ * The date is written out because a box's own heading doesn't say it to
+ * a reader: ShulCloud's reads "20 Tevet 10", the day of the month beside
+ * the Hebrew date, and the AI took the month's first row for the first
+ * week asked (Dec 19: Great Neck's and West Hartford's Dec 20-24 were
+ * their Dec 6-10).
  */
 export function withinItsDays(html: string, from: string, to: string): string {
   const found: { date: string; at: number }[] = []
@@ -40,12 +56,21 @@ export function withinItsDays(html: string, from: string, to: string): string {
   }
   if (marks.length < MONTH_DAYS) return html
   const [gridStart, gridEnd] = [marks[0].at, marks.at(-1)!.at]
-  if (htmlToText(html.slice(gridStart, gridEnd)).length < GRID_SHARE * htmlToText(html).length) return html
+  const text = (part: string) => htmlToText(part.replace(FORM_CHOICES, ' '))
+  const [grid, page] = [text(html.slice(gridStart, gridEnd)), text(html)]
+  const times = (t: string) => t.match(CLOCK)?.length ?? 0
+  if (grid.length < GRID_SHARE * page.length && !(times(page) && times(grid) >= GRID_SHARE * times(page))) return html
   const start = marks.find((x) => x.date >= from)
   if (!start) return html
   const end = marks.find((x) => x.date > to)
-  if (start.at === gridStart && !end) return html
-  return html.slice(0, gridStart) + html.slice(start.at, end?.at ?? html.length)
+  const kept = marks.filter((x) => x.at >= start.at && (!end || x.at < end.at))
+  const boxes = kept.map((x, i) => `<p>${dayName(x.date)}:</p>` + html.slice(x.at, kept[i + 1]?.at ?? end?.at ?? html.length))
+  return html.slice(0, gridStart) + boxes.join('')
+}
+
+/** "Sunday, December 20, 2026", as a person would write the day. */
+export function dayName(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 }
 
 function nextDay(date: string): string {
