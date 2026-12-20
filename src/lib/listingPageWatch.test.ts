@@ -226,6 +226,16 @@ describe('what a full read found', () => {
     expect(timesReadLines(rows)).toEqual(['Shacharis Sun, Sat 9:15 AM', 'Shacharis Sat 9:15 AM'])
   })
 
+  // Teaneck, Dec 20: a mark the page writes in brackets, "(BM)", came out
+  // "((BM))".
+  it("doesn't bracket a note twice", () => {
+    const rows = [
+      { ...row('mon', 'shacharis', '7:05 AM', 'new'), notes: '(BM)' },
+      { ...row('2026-12-20', 'maariv', '5:05 PM', 'new'), notes: '(S) at the back' },
+    ]
+    expect(timesReadLines(rows)).toEqual(['Shacharis Mon 7:05 AM (BM)', 'Maariv Sun Dec 20 5:05 PM (S) at the back'])
+  })
+
   // Shomrai Emunah, Dec 19: two Maariv at 5:33 in two rooms read as two
   // identical lines, so no one could tell them apart.
   it('says what tells two minyanim at one time apart', () => {

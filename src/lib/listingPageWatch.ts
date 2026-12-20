@@ -224,7 +224,10 @@ export function timesReadLines(rows: readonly UpdateRow[]): string[] {
   // Emunah's two rooms, Dec 19); a season in them is said as the season.
   const noted = (notes: string | undefined) => {
     const n = seasonFromNotes({ notes }).notes
-    return n ? ` (${n})` : ''
+    if (!n) return ''
+    // A mark the page writes in brackets, "(BM)", keeps its own (Teaneck,
+    // Dec 20: "((BM))").
+    return /^\(/.test(n) ? ` ${n}` : ` (${n})`
   }
   const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; note: string; days: MinyanDayKey[] }[]>()
   const dated: UpdateRow[] = []
