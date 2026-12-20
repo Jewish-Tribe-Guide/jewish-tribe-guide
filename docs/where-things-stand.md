@@ -574,9 +574,18 @@ reader's calendar rule spelled out for this case or not. Sent our own
 sharp picture of the page in place of the PDF, it did 3 of 5. One read
 in three also copied Friday the 25th onto Jan 1, a date the December
 calendar hasn't got; the rule now says a calendar gives only its own
-dates (0 of 7 since). Not fixed: the Sunday miss. Ways to try, none
-chosen: send PDFs as our own pictures (3 of 5 isn't reliable either),
-cut a calendar into its week rows, or a stronger model.
+dates (0 of 7 since). The Sunday miss is fixed by reading a calendar
+PDF a week at a time (Dec 20, the user: "Try week by week";
+`src/lib/calendarRows.ts`): a PDF whose reading gives dated times is
+drawn as a picture, cut at the lines across its grid into week rows,
+each with the row of weekday names on top, and each week read apart;
+a week's times replace the whole read's for its dates. Sunday the 27th
+got its band in 4 of 4 reads (one more timed out, five run at once).
+Only a page ruled into seven days down each row is cut, so a ruled
+table of times (Shomrai Emunah's fall times lost its Shabbos mornings
+cut) is read whole. Costs: about 6 reads for a month in place of 1, and
+`@napi-rs/canvas` (native, ~36MB on Linux) to draw the PDF. A calendar
+sent as a picture, not a PDF, isn't cut yet.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 

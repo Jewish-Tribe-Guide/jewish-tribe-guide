@@ -2,6 +2,7 @@ import { fetchPublic } from '@/lib/menuReader'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import { readRegular } from '@/lib/scheduleReader'
+import { drawPdfPage, joinWeeks, weekPictures } from '@/lib/calendarRows'
 import { fetchDatesInfo } from '@/lib/dateZmanim'
 import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
@@ -190,6 +191,16 @@ export async function readShulPage(
     return { ...r, times }
   }
 
+  const byWeeks = async (whole: RegularReading & { model: string }, pdf: string) => {
+    const png = await drawPdfPage(Buffer.from(pdf, 'base64'))
+    const pictures = png ? await weekPictures(png) : null
+    if (!pictures) return whole
+    const weeks = await Promise.all(
+      pictures.map((p) => readRegular({ image: p.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null)),
+    )
+    return joinWeeks(whole, weeks)
+  }
+
   const reads: SourceRead[] = []
   // A box of usual-looking times on a page whose parts another page
   // speaks for: weighed as a week, never filed as usual (boxAsWeek).
@@ -228,7 +239,14 @@ export async function readShulPage(
       reads.push({ ...got, times: linked })
     }
   } else {
-    const raw = await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo })
+    const whole = await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo })
+    // A calendar PDF is read again a week at a time (calendarRows.ts): read
+    // whole, the band across a row of dates was dropped from the date it
+    // starts under (Hillcrest's Sunday, Dec 20). Only one that gives times
+    // by date: a table of usual times has lines across it too, and its rows
+    // read apart would lose their columns. (Hillcrest's own reading calls it
+    // a "schedule", so its kind can't tell.)
+    const raw = source.text === null && whole.times.some((t) => t.date) ? await byWeeks(whole, source.pdf!) : whole
     const r = onItsWeek(await notHeldElsewhere(raw), { from: today, to: weeks[0].to })
     reads.push(fromReading(r, src(r.complete ? 'schedule' : 'page'), { week: span }))
     // Its usual times, compared as they always were: never a calendar's.

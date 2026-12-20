@@ -53,11 +53,19 @@ const nextConfig: NextConfig = {
   // itself by paths tracing can miss (it traced 87 of its files). So both
   // are listed whole for the routes that read menus. (Both are already left
   // unbundled: they're on Next's own serverExternalPackages list.)
+  //
+  // The shul watch draws a calendar PDF as a picture to read it a week at a
+  // time (src/lib/calendarRows.ts), with @napi-rs/canvas: a native module,
+  // left unbundled here, whose build for the machine is a package of its
+  // own that it loads by a name tracing can miss.
+  serverExternalPackages: ['@napi-rs/canvas'],
   outputFileTracingIncludes: Object.fromEntries(
     ['/api/admin/main-dishes', '/api/admin/watches', '/api/cron/watches'].map((route) => [
       route,
       ['./node_modules/@sparticuz/chromium/**', './node_modules/playwright-core/**'],
     ]).concat([
+      // Any route that may read a shul's page (Read now, the watches, cron).
+      ['/api/**/*', ['./node_modules/@napi-rs/canvas/**', './node_modules/@napi-rs/canvas-linux-x64-gnu/**']],
       // The Gmail script, read at run time and handed out filled in for the
       // community (newsletterScript.ts): a path tracing can't see.
       ['/api/admin/watches/newsletters', ['./scripts/newsletter-apps-script.js']],

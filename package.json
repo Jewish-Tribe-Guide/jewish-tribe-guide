@@ -37,6 +37,7 @@
     "test:everything": "node scripts/test-everything.mjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@sentry/nextjs": "11.20.0",
     "@sparticuz/chromium": "153.0.0",
     "@supabase/supabase-js": "^2.119.2",
