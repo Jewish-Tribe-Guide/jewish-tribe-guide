@@ -15,7 +15,7 @@
 // was which).
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
 import { countMissed } from './countMissed'
 
@@ -62,7 +62,8 @@ function shotOf(dir: string): string | null {
   return existsSync(path.join(dir, 'page.pdf')) ? 'page.pdf' : null
 }
 function load(): Item[] {
-  return readdirSync(itemsDir).sort().map((id) => {
+  // A page the trial is still writing has no meta.json yet: left out until it does.
+  return readdirSync(itemsDir).sort().filter((id) => existsSync(path.join(itemsDir, id, 'meta.json'))).map((id) => {
     const dir = path.join(itemsDir, id)
     const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'))
     const by = new Map<string, Record<string, number>>()
@@ -186,7 +187,8 @@ function scorePage(items: Item[]) {
 }
 
 const PORT = 4317
-createServer(async (req, res) => {
+// A failure on one request answers it with the error; the server stays up.
+async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', 'http://x')
   const items = load()
   if (req.method === 'POST' && url.pathname.startsWith('/mark/')) {
@@ -214,7 +216,17 @@ createServer(async (req, res) => {
     return
   }
   res.setHeader('content-type', 'text/html; charset=utf-8')
-  if (url.pathname.startsWith('/item/')) res.end(itemPage(items, url.pathname.slice(6)))
+  const itemId = url.pathname.startsWith('/item/') ? url.pathname.slice(6) : null
+  // An id that isn't (or isn't yet) a page goes back to the list rather than stopping the server.
+  if (itemId && !items.some((x) => x.id === itemId)) return void res.writeHead(302, { location: '/' }).end()
+  if (itemId) res.end(itemPage(items, itemId))
   else if (url.pathname === '/score') res.end(scorePage(items))
   else res.end(listPage(items))
-}).listen(PORT, () => console.log(`Judge at http://localhost:${PORT}`))
+}
+createServer((req, res) =>
+  handle(req, res).catch((e) => {
+    console.error(e)
+    if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
+    res.end(String(e))
+  }),
+).listen(PORT, () => console.log(`Judge at http://localhost:${PORT}`))
