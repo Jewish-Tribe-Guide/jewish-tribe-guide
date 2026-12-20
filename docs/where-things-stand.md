@@ -664,8 +664,23 @@ read on purpose (reads start this Sunday).
 
 Philly's own shuls next (Dec 20, the user: "let's do that"): the pages
 admins set on live, read with today's reader, no page finding
-(`trials/2026-12-20-philly`, 28 pages, read-only). Waiting for the
-user's marks. Finding its own pages stays trial-only until decided.
+(`trials/2026-12-20-philly`, 28 pages, read-only). Finding its own
+pages stays trial-only until decided. Judged Dec 20: 107 right, 16
+wrong (87%, against 99% out of town), about 12 misses written. The
+user: "these non orthodox shuls are so hard". Wrong:
+- **The same minyan more than once** (most of the 16): Sons of
+  Israel's weekday 8:15 three times with different notes, Mincha &
+  Maariv as both Mon–Thu and Sun–Thu, its Shabbos 9:00 and Mincha
+  twice; Kol Tzedek's Friday and Shabbos twice.
+- **Kinds of day mislabelled**: Sons of Israel's weekday 8:15 and
+  Chol Hamoed as Yom Tov; Mekor's 8:30 as Holiday; BZBI's "most
+  Federal holidays" and a Yom Tov 9:30.
+- Kesher Israel's Shabbos ends 11:30, not 11:45.
+Missed: Rodeph Shalom's and Society Hill's next week (Dec 27–Jan 2),
+Sons of Israel's winter Friday Mincha, Motzei Shabbos Maariv and teen
+Mincha/Maariv, Chabad of the Main Line's Shabbos Mincha/Maariv at
+candle lighting, B'nai Abraham's "call to find out" Mincha/Maariv,
+Shivtei Yeshuron's Jan 9 minyan. Not looked into yet.
 
 The "…: check the group first" box under a shul's times is gone (Dec 20,
 Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
