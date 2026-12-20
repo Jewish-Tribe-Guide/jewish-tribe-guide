@@ -706,8 +706,11 @@ Rodeph Shalom 2 of 2 with Dec 24 right and Dec 31 read.
 Shivtei Yeshuron: Jan 9, not Jan 2 (the user, Dec 20). Its home page
 lists the dates ("1st Saturday... Holiday weekends, the second
 Saturday"); its calendar repeats the 1st Saturday regardless. Both are
-watched, so the listing would get both dates. Proposed: watch the home
-page only (a live setting; needs a go-ahead).
+watched, so the listing would get both dates. Decided (the user, Dec
+20): when two of a place's sources give different dates, or its dated
+times run out with nothing ahead, it goes to the admin, not a rule
+picking one, "unless we can be good enough to realize that in this case
+the homepage is the right one". Not built. Shivtei's watch unchanged.
 
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
