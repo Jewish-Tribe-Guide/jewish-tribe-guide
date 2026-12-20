@@ -125,6 +125,11 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Sign-up note only in the tapped minyan's sheet** (Dec 20, Mekor): take
+  the "…: check the group first" box off the shul page; each row already
+  has a Sign-up mark and the sheet says it and has the button. Asked as
+  a question.
+
 - **Google is worth paying for** (Dec 20): minyanim and Google closures
   are what set us apart (others post broad, stale times); the user would
   rather not cheap out on Google, since a closed place should show as
