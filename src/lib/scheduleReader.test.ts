@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { asRegularTime, clipNote, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { asRegularTime, clipNote, namedByLine, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -1579,5 +1579,34 @@ describe('two minyanim at one time on a calendar date', () => {
       id,
     )
     expect(r.times.map((t) => t.notes ?? null)).toEqual([null, 'Sunday Morning Shacharit Club'])
+  })
+})
+
+describe('a Sephardic shul’s names for its prayers', () => {
+  // Shearith Israel's "Thurs (Dec 24) Early Minha/Arbit: 4:25 pm" came
+  // back as Maariv: the line's own words were matched for "Minch" only
+  // (fresh trial, Dec 20).
+  it('reads Minha/Arbit as Mincha and Maariv', () => {
+    expect(namedByLine('maariv', 'Thurs (Dec 24) Early Minha/Arbit: 4:25 pm')).toBe('mincha_maariv')
+    expect(namedByLine('maariv', 'Minha 4:05 pm')).toBe('mincha')
+  })
+  it('never takes a minhag for Mincha', () => {
+    expect(namedByLine('maariv', 'Arbit, as is our minhag, 6:30 pm')).toBe('maariv')
+  })
+})
+
+describe('what the fresh trial read wrong on Dec 20', () => {
+  const [system] = regularMessages({ text: 'Shacharit 7:15' }, DAYS, 'a shul') as { content: string }[]
+  // Park Avenue: "Morning minyan is held … at 9:00 am on the following
+  // holidays: Martin Luther King Jr. Day Presidents' Day Memorial Day …"
+  // was left out; the rule only knew "Legal Holidays" by that name.
+  it('takes a list of named public holidays as the holiday day', () => {
+    expect(system.content).toMatch(/Martin Luther King Jr\. Day.*holiday/)
+  })
+  // ASBI's newcomers' guide: "9:00 - 9:25 Preliminary blessings and Psalms.
+  // 9:25 - 9:45 Shacharit …" came back as two Shacharis minyanim. The
+  // user: "this is one minyan … it's just explaining the parts of davening".
+  it('reads a service’s order of parts as no minyan of its own', () => {
+    expect(system.content).toMatch(/parts of one service.*not a minyan/i)
   })
 })

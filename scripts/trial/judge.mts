@@ -52,7 +52,7 @@ const DATED = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d/
 
 // `times`: how often each reader gave the line. Two minyanim at one time
 // (two rooms) are two identical lines, and drawn once they looked like one.
-type Item = { id: string; shul: string; url: string; lines: { line: string; by: string[]; times: Record<string, number> }[]; failed: Record<string, string>; shot: string | null }
+type Item = { id: string; shul: string; url: string; lines: { line: string; by: string[]; times: Record<string, number> }[]; failed: Record<string, string>; shot: string | null; text: string | null }
 
 /** Firecrawl's whole page where shots.mts took one (ours was blank or one
  *  screenful), else ours. */
@@ -81,7 +81,7 @@ function load(): Item[] {
       }
     }
     const lines = [...by].map(([line, times]) => ({ line, by: Object.keys(times), times })).sort((a, b) => Number(DATED.test(a.line)) - Number(DATED.test(b.line)))
-    return { id, shul: meta.shul, url: meta.url, lines, failed, shot: shotOf(dir) }
+    return { id, shul: meta.shul, url: meta.url, lines, failed, shot: shotOf(dir), text: existsSync(path.join(dir, 'read-text.txt')) ? readFileSync(path.join(dir, 'read-text.txt'), 'utf8') : null }
   })
 }
 
@@ -137,6 +137,7 @@ function itemPage(items: Item[], id: string) {
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
 <div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
 <div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved. ×2 is two minyanim at that time.</p>${lines}
+${it.text ? `<details><summary>What the reader read (a calendar's next weeks aren't in the picture)</summary><pre style="white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:12px">${esc(it.text)}</pre></details>` : ''}
 <h3>Missed times <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="One a line: a time on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. ×3 at the end for one missed on three days. Leave empty if nothing.">${esc(m.missedTimes ?? '')}</textarea>
 <h3>Notes</h3><textarea id="missed" placeholder="Anything else about this page.">${esc(m.missed ?? '')}</textarea>
 <p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no minyan times</label></p>

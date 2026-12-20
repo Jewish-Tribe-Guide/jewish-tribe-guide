@@ -12,6 +12,9 @@ import { partsFromRead, speaksFor, type PageParts, type TimesPart } from './time
 const SAYS: [RegExp, number][] = [
   // The times themselves.
   [/\b(minyan(im|s)?|davening|daven|tefill(ot|os|ah|oth)|prayer (times|schedule|services)|service (times|schedule)|davening times|minyan times)\b/, 5],
+  // This week's bulletin gives this week's times whole, ahead of a
+  // calendar: Shaare Tefilla's are only there (Dec 20).
+  [/\bthis week[’']?s?\b.*\b(bulletin|newsletter|schedule)\b/, 4.5],
   [/\b(services|worship|schedule|times)\b/, 4],
   // Where a week's are posted.
   [/\b(calendar|shabbat|shabbos|this week|weekly)\b/, 3],
@@ -26,6 +29,18 @@ const NEVER = /\b(donat\w*|give|giving|login|log in|sign in|member(ship)?|join u
  *  timetable (Rodeph Shalom's calendar lists a page per morning minyan;
  *  Chabad's home page links its Sukkos schedule). Kept, well below. */
 const ONE_OCCASION = /\b(events?|\d{4} \d{2} \d{2}|high holi\w*|holidays?|rosh hashan\w*|yom kippur|sukk(ot|os)|simchat torah|chanukah|hanukkah|purim|pesach|passover|shavu(ot|os)|tisha b\W?av|selich(ot|os))\b/
+
+/** Where a shul's site keeps its files: ShulCloud's PDFs (a week's
+ *  bulletin) are on its own host, not the shul's (Shaare Tefilla, Dec 20). */
+const FILE_HOST = /(^|\.)shulcloud\.com$/
+
+/** A calendar's other months and weeks are the calendar itself: its
+ *  address with a date in the query (ShulCloud's
+ *  "calendar?date_start_date=2027-01-01"). */
+function withoutDate(url: URL): URL {
+  if (/\d{4}-\d{2}-\d{2}/.test(decodeURIComponent(url.search))) url.search = ''
+  return url
+}
 
 export type ScheduleLink = { url: string; text: string; score: number }
 
@@ -88,8 +103,10 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     } catch {
       continue
     }
-    if (!/^https?:$/.test(url.protocol) || siteOf(url.hostname) !== own) continue
+    if (!/^https?:$/.test(url.protocol)) continue
+    if (siteOf(url.hostname) !== own && !(FILE_HOST.test(url.hostname) && /\.pdf$/i.test(url.pathname))) continue
     url.hash = ''
+    withoutDate(url)
     if (samePage(url.toString(), page.toString())) continue
     const text = htmlToText(m[3]).replace(/\s+/g, ' ').trim().toLowerCase()
     const byText = scoreOf(text)

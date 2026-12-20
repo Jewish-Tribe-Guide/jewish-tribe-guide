@@ -350,8 +350,8 @@ First, what the message is:
 Then "times", one entry per prayer time:
 - "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
 - Only the shul's own davening, held every week as given. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names from today on is a time with "date", even a date past the days above, at the time the message gives for those services, and "quote" is that date's own words; the message is then "schedule", since those dates are how the shul holds its services, never "week". A phone or online call run by someone else, a class, a program or an event: leave it out. A davening the shul names as a club or a group's ("8:15am Sunday Morning Shacharit Club", "Teen Minyan") is its own minyan, even beside another at that time: list it, its name in "notes". One said to be held at the same time as another ("Teen Mincha/Maariv takes place each Shabbat concurrent to the main sanctuary's schedule") is an entry for each of those times, written as that minyan's are ("45 minutes before shkiya"), its name in "notes".
-- A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event, even listed under a heading of events ("This week's events: Shabbat service 9:30AM - 11:30AM"). When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
-- For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), yom_tov (Yom Tov, the Jewish festivals: "Yom Tov", "Chag", and "Holidays" when the message means them: "Shabbat & Holidays" is sat and yom_tov, and so is "Holidays" beside "Secular Holidays" or "Legal Holidays"), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday, "Secular Holidays" is holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. Chol HaMoed is not Yom Tov and has no day of its own here: "Rosh Chodesh and Chol HaMoed: 6:30am" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
+- A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event, even listed under a heading of events ("This week's events: Shabbat service 9:30AM - 11:30AM"). When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30"). A service laid out part by part ("9:00 - 9:25 Preliminary blessings and Psalms. 9:25 - 9:45 Shacharit, the morning service … 9:45 Torah reading") is the parts of one service, not a minyan for each part: one entry, at the first part's start.
+- For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), yom_tov (Yom Tov, the Jewish festivals: "Yom Tov", "Chag", and "Holidays" when the message means them: "Shabbat & Holidays" is sat and yom_tov, and so is "Holidays" beside "Secular Holidays" or "Legal Holidays"), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday, "Secular Holidays" is holiday, and so is a list of named public holidays given one time: "at 9:00 am on the following holidays: Martin Luther King Jr. Day, Presidents' Day, Memorial Day" is holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. Chol HaMoed is not Yom Tov and has no day of its own here: "Rosh Chodesh and Chol HaMoed: 6:30am" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
 - A Mincha or Maariv under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's, at any hour ("Daily Weekday Mincha: 1:00pm"): a shul's Friday Mincha is part of its Shabbos and often differs. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
@@ -526,7 +526,7 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
 function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quote: string): Tefillah | undefined {
   const evening = tefillah === 'mincha' || tefillah === 'maariv' || tefillah === 'mincha_maariv'
   if (!evening || !time || !/^\s*\d{1,2}(:\d\d)?\s*a\.?m\b/i.test(time)) return tefillah
-  return /minch|ma'?ariv|arvit|arbit|evening|kabbal/i.test(quote) ? tefillah : 'shacharis'
+  return /minch|\bminha\b|ma'?ariv|arvit|arbit|evening|kabbal/i.test(quote) ? tefillah : 'shacharis'
 }
 
 /** An evening minyan takes its name from the words of its own line, when
@@ -540,7 +540,9 @@ export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefi
   // … concurrent to the main sanctuary's schedule" gives none, and its
   // Mincha and its Maariv are at two times (Sons of Israel, Dec 20).
   if ((quote.match(/\b\d{1,2}:\d\d|\b\d{1,2}\s*[ap]\.?m\b/gi) ?? []).length !== 1) return tefillah
-  const mincha = /minch/i.test(quote)
+  // "Minha" too, as Sephardic shuls write it: Shearith Israel's "Early
+  // Minha/Arbit: 4:25 pm" came back as Maariv (Dec 20).
+  const mincha = /minch|\bminha\b/i.test(quote)
   const kabbalas = /kab+[ao]l/i.test(quote)
   const maariv = /\bma['’]?ariv|\barvit|\barbit/i.test(quote)
   if (kabbalas) return mincha ? 'mincha_kabbalas_shabbos' : 'kabbalas_shabbos'
@@ -626,7 +628,7 @@ function nameInQuote(quote: string): string | null {
   const rest = name
     .replace(/\b(?:sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(?:day|s|nesday|rsday|urday)?\b\.?/gi, ' ')
     .replace(/^[\s:,;&–—-]+|[\s:,;&–—-]+$/g, '')
-  const bare = !rest || /^(?:shachari[ts]|mincha(?:h)?|ma['’]?ariv|mincha\s*[/&]\s*ma['’]?ariv)$/i.test(rest)
+  const bare = !rest || /^(?:shachari[ts]|minc?ha(?:h)?|ma['’]?ariv|arbit|minc?ha\s*[/&]\s*(?:ma['’]?ariv|arbit))$/i.test(rest)
   return name && !bare && name.length <= 40 && /[a-z]/i.test(name) ? name : null
 }
 
@@ -968,7 +970,7 @@ function minyanBeside(times: ReadRegularTime[]): void {
     if (!t.notes) t.notes = nameInQuote(t.quote) ?? undefined
   }
 }
-const PRAYER_NAMED = /shac?h[ae]r|minch|ma['’]?ariv|arvit|arbit|kab+[ao]l|musaf|neilah|selichos|selichot/i
+const PRAYER_NAMED = /shac?h[ae]r|minch|\bminha\b|ma['’]?ariv|arvit|arbit|kab+[ao]l|musaf|neilah|selichos|selichot/i
 
 /** Two minyanim at one time on one date, told apart by their names: one
  *  with no note takes its name from its line ("Sephardic Minyan"), so the

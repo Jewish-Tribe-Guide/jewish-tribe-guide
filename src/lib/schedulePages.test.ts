@@ -167,3 +167,26 @@ describe('pastMonths', () => {
     expect(pastMonths('octagon decorations 2025', today)).toBe(false)
   })
 })
+
+describe('pages the fresh trial missed (Dec 20)', () => {
+  // Shaare Tefilla, Dallas: its times are only in "This Week's Shabbat
+  // Bulletin", a PDF ShulCloud keeps on its own file host, and the finder
+  // spent five of its six pages on the calendar's other months and weeks.
+  const home = 'https://www.shaaretefilla.org/'
+  it('keeps the week’s bulletin, a PDF on the site’s file host, ahead of the calendar', () => {
+    const html = `<a href="/calendar">View Calendar</a>
+      <a href="https://images.shulcloud.com/95/uploads/5787-Bulletins/Vayechi.pdf">Click Here For This Week's Shabbat Bulletin</a>
+      <a href="https://www.ou.org/guide.pdf">Shabbat guide</a>`
+    const links = scheduleLinks(html, home, '2026-12-20')
+    expect(links[0].url).toBe('https://images.shulcloud.com/95/uploads/5787-Bulletins/Vayechi.pdf')
+    // Another site's PDF is not the shul's.
+    expect(links.map((l) => l.url)).not.toContain('https://www.ou.org/guide.pdf')
+  })
+  it('takes a calendar’s other months and weeks as the calendar itself', () => {
+    const cal = 'https://www.shaaretefilla.org/calendar'
+    const html = ['2026-11-01', '2027-01-01', '2026-12-13'].map((d) => `<a href="/calendar?date_start=specific+date&date_start_x=0&date_start_date=${d}">next month</a>`).join('')
+    expect(scheduleLinks(html, cal, '2026-12-20')).toEqual([])
+    const fromHome = scheduleLinks(`<a href="/calendar">View Calendar</a>${html}`, home, '2026-12-20')
+    expect(fromHome.map((l) => l.url)).toEqual([cal])
+  })
+})

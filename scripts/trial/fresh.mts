@@ -68,7 +68,7 @@ try {
     console.log(`\n${s.shul}  (${s.website}${found.drawn ? ', drawn' : ''})`)
     if (!found.home) console.log('  couldn’t open the website')
 
-    const pages: { url: string; lines: string[]; how: string }[] = []
+    const pages: { url: string; lines: string[]; how: string; text?: string }[] = []
     for (const c of found.candidates.slice(0, READ)) {
       try {
         const source = await readListingPage(c.url, { timezone: where.timezone, pictures: true, render: renderer.render })
@@ -77,7 +77,7 @@ try {
           continue
         }
         const r = await readPageFor(listing as never, model.category, model.reads, source, { apiKey, communityName: s.shul, where, watchUrl: c.url })
-        pages.push({ url: c.url, lines: r.read, how: 'read' })
+        pages.push({ url: c.url, lines: r.read, how: 'read', text: source.text ?? undefined })
       } catch (err) {
         pages.push({ url: c.url, lines: [], how: `failed: ${err instanceof Error ? err.message : err}` })
       }
@@ -102,6 +102,11 @@ try {
       // its homepage, and read as days the reader dropped).
       const whole = pages.find((p) => p.url === url)?.lines ?? []
       writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: whole }, null, 1))
+      // The words the reader was given, beside the screenshot: a calendar's
+      // are its feed and its next months, which no picture of the page
+      // shows (Dec 20: Adas Israel's read ran to Jan 1, its shot from Dec 25).
+      const text = pages.find((p) => p.url === url)?.text
+      if (text) writeFileSync(path.join(dir, 'read-text.txt'), text)
       await shoot(browser, url, dir)
     }
     results.push({ ...s, home: found.home, candidates: found.candidates.slice(0, READ), speaks, pages: pages.map((p) => ({ url: p.url, how: p.how, lines: p.lines })), kept: lines })
