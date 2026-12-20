@@ -132,6 +132,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   kept, an unchanged page with a whole table could skip that too. And
   rereads of one unchanged page that disagree could be weighed as votes
   for the right read (asking three times helped only partly, Dec 19).
+- **Tell which Shabbos by its Havdalah time** (Dec 19, judging Forest
+  Hills and West Hartford): a page's "Shabbos ends 5:24" against this
+  week's real zmanim (5:20 today) says the box is next week's. When
+  still unsure, look elsewhere on the site to confirm.
 - **A phone number on "confirm by phone"** (Dec 19, judging Hollywood
   Beach): a minyan whose note says to call ahead should carry the
   number to call.
@@ -516,6 +520,17 @@ Professional, Sephardic), Rosh Chodesh and fast-day Shacharis (West
 Hempstead's 6:40, Riverdale's 6:20 and 7:15), "15 minutes before
 sunset" Mincha, some weekday Shacharis (Riverdale, San Diego, Plainview,
 Hillcrest) and Friday Mincha (Hollywood Beach).
+
+Reread the five month-calendar shuls Dec 19 after that fix
+(`trials/2026-12-19-fresh-5`, 13 pages, 286 lines): 283 right, 3 wrong.
+Every calendar line was right; Great Neck's and Forest Hills' home
+boxes on Dec 25–26 were judged right after all (their Shabbos-ends time
+is next week's). Wrong: West Hempstead's (West Hartford's) /services
+put a Shabbos on today that is probably next week's. Missed: Forest
+Hills' Dec 20 and Dec 26, New Rochelle's month after Dec 30, some of
+Plainview's Shacharis, West Hartford's Sunday 8:15 Shacharit Club,
+Sephardic notes (Forest Hills 8:30, New Rochelle 8:45), Rosh Chodesh
+and fast-day times.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
