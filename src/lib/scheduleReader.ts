@@ -1,5 +1,5 @@
 import { formatAnchorRule, isUsualDayKey, parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
-import { datesBetween, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
+import { datesBetween, type DayZmanim, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { noteAiRead, type ModelUsage } from './aiReadLog'
 import { isGroupLink, linkFromMessage } from './minyanLinks'
@@ -294,7 +294,19 @@ export function asRegularTime(tefillah: Tefillah, time: string): { time: string;
  *  `sentOn`, for a message sent before today (a newsletter read days
  *  later): its "this Shabbos" is the one after it was sent, so the days
  *  start there, and a time on a day already past is left out. */
-export type ReadingDays = { today: string; sentOn?: string; days: { date: string; names: string[] }[] }
+export type ReadingDays = { today: string; sentOn?: string; days: { date: string; names: string[]; zmanim?: DayZmanim }[] }
+
+/** A Friday's candle lighting and a Shabbos's end, as the days list
+ *  writes them: they tell an undated Shabbos box which week it is.
+ *  West Hempstead's page beside "Today's Calendar" (Shabbos ends 5:09)
+ *  has a "Shabbat Day" box ending 5:13, next week's, read as today's on
+ *  a Saturday (Dec 19). A shul's own times run a few minutes off ours, so
+ *  these say only "about". */
+function zmanimText(z: DayZmanim | undefined): string {
+  const clock = (m: number) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`
+  const parts = [z?.candleLighting !== undefined && `candle lighting about ${clock(z.candleLighting)}`, z?.havdalah !== undefined && `Shabbos ends about ${clock(z.havdalah)}`].filter(Boolean)
+  return parts.length ? ` [${parts.join(', ')}]` : ''
+}
 
 /** What the shul watch asks besides the times (shulTimes.ts): what the
  *  message is as a whole, the heading its times sit under, and what it
@@ -313,7 +325,7 @@ export function regularMessages(source: ScheduleSource, { today, sentOn, days }:
   // as "the days ahead" Hillcrest's calendar was read from Sunday the
   // 13th on a Saturday, a past week some reads (Dec 19).
   const list = days
-    .map((d) => `${d.date} (${dateText(d.date, { weekday: true })})${d.names.length ? `: ${d.names.join(', ')}` : ''}${!old && d.date < today ? ' (past)' : ''}`)
+    .map((d) => `${d.date} (${dateText(d.date, { weekday: true })})${d.names.length ? `: ${d.names.join(', ')}` : ''}${zmanimText(d.zmanim)}${!old && d.date < today ? ' (past)' : ''}`)
     .join('\n')
   const sent =
     old
@@ -341,6 +353,7 @@ Then "times", one entry per prayer time:
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
 - An evening time (Mincha, Maariv) under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's: Friday night is Shabbos. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
+- A Shabbos box with no date of its own ("Friday Night", "Shabbat Day") is the coming Shabbos, the first not already over. On a Shabbos a page often gives today's times ("Today's Calendar", "Today") beside such a box: that box is next Shabbos, never a second set for today, and today's box stays today's. Candle lighting and Shabbos ends move a few minutes a week, and a shul's own run a few minutes off the days above, so compare which is later, never which is nearest: the box whose Shabbos ends later is the later week.
 - Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
 - A table with a row for each date or week ("Week of", "October 10", "December 19") is "week": only the rows for the days above, each time on its own date. Never the usual times, even under a season heading ("Winter 2026-2027").
 - A footnote mark ("*", "**") goes with the column or line it is written beside: "Shabbos Mincha**" with "** Early Mincha - 2:30 PM" is a Shabbos Mincha at 2:30 as well as the column's own time, on each Shabbos the table gives, never on Friday.

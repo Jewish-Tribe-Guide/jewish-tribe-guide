@@ -194,6 +194,25 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).not.toMatch(/A room in the shul's own building \("in the chapel", "downstairs"\) is the shul itself: leave it out\./)
   })
 
+  // West Hempstead, Dec 19: "Today's Calendar" (Shabbos ends 5:09) beside a
+  // "Shabbat Day" box ending 5:13, read on a Saturday as both today's.
+  it('gives each Friday’s candle lighting and each Shabbos’s end, to date an undated Shabbos box', () => {
+    const days = {
+      today: '2026-12-19',
+      days: [
+        { date: '2026-12-19', names: ['Parashat Vayigash'], zmanim: { havdalah: 17 * 60 + 9 } },
+        { date: '2026-12-25', names: [], zmanim: { candleLighting: 16 * 60 + 7 } },
+        { date: '2026-12-26', names: ['Parashat Vayechi'], zmanim: { havdalah: 17 * 60 + 13 } },
+      ],
+    }
+    const [system] = regularMessages({ text: 'Shabbat Day\nMaariv & Shabbat Ends : 5:13pm' }, days, 'Young Israel of West Hempstead') as { content: string }[]
+    expect(system.content).toContain('2026-12-19 (Sat Dec 19): Parashat Vayigash [Shabbos ends about 5:09 PM]')
+    expect(system.content).toContain('[candle lighting about 4:07 PM]')
+    expect(system.content).toContain('[Shabbos ends about 5:13 PM]')
+    expect(system.content).toMatch(/that box is next Shabbos, never a second set for today/)
+    expect(system.content).toMatch(/compare which is later, never which is nearest/)
+  })
+
   // New Rochelle, Dec 19: its month calendar came back with 80 times and
   // stopped at Dec 30, two of the six weeks a shul page is read for.
   it('keeps six weeks of a busy calendar, not the first 80 times', () => {

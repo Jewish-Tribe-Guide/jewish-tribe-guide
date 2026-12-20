@@ -175,7 +175,7 @@ export async function readShulPage(
   // Every day of the span, both weeks: datesBetween stops at eight, and a
   // page read on a Friday was given Sunday as its last day, so its next
   // week's times went unread (Bais Medrash, Dec 18).
-  const days = (from: string, to: string) => ({ today, days: everyDate(from, to).map((date) => ({ date, names: info.names[date] ?? [] })) })
+  const days = (from: string, to: string) => ({ today, days: everyDate(from, to).map((date) => ({ date, names: info.names[date] ?? [], ...(info.zmanim[date] ? { zmanim: info.zmanim[date] } : {}) })) })
   const sk = schedulesKey(key)
   let minyanim = regularMinyanim(listing[key])
   let schedules = readSchedules(listing[sk])
