@@ -913,6 +913,32 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/rosh_chodesh \(Rosh Chodesh\), yom_tov \([^\n]*\), fast_day/)
   })
 
+  // Sons of Israel (Dec 20): "Rosh Chodesh and Chol HaMoed: 6:30am &
+  // 8:15am" was filed as Yom Tov, which has no Shacharis at 6:30.
+  it('never takes Chol HaMoed for Yom Tov', () => {
+    const text = 'SHACHARIT\nRosh Chodesh and Chol HaMoed: 6:30am & 8:15am\nYom Tov and Chol HaMoed: 9:00am'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['rosh_chodesh', 'yom_tov'], time: '6:30am', quote: '6:30am' },
+          { tefillah: 'shacharis', days: ['yom_tov'], time: '8:15am', quote: 'Chol HaMoed: 6:30am & 8:15am' },
+          { tefillah: 'shacharis', days: ['yom_tov'], time: '9:00am', quote: 'Yom Tov and Chol HaMoed: 9:00am' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.time, t.days])).toEqual([['6:30am', ['rosh_chodesh']], ['9:00am', ['yom_tov']]])
+    const [system] = regularMessages({ text }, DAYS, 'Sons of Israel') as { content: string }[]
+    expect(system.content).toMatch(/Chol HaMoed is not Yom Tov/)
+    expect(system.content).toMatch(/"the rest of the year"[^\n]*winter/)
+    // Chabad of the Main Line (Dec 20): its Friday and Shabbos Mincha "at
+    // candle lighting" came in one read of three.
+    expect(system.content).toMatch(/A time given as a zman, with no clock time, is that minyan's time all the same, and its entry is never left out/)
+  })
+
   it('knows the zmanim a time can be set from', () => {
     expect(readZmanTime('10 min after candle lighting')).toEqual({ anchor: 'candle_lighting', offsetMinutes: 10 })
     expect(readZmanTime('At Havdalah')).toEqual({ anchor: 'havdalah', offsetMinutes: 0 })
