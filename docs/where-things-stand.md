@@ -635,9 +635,8 @@ Three fixes from that round (Dec 20, the user: yes to each):
   count from was thrown away. A time counted from a zman is kept as said.
 Reread into `trials/2026-12-20-words`: 22 of 32 pages changed, mostly
 the AI's run-to-run wording (a room or note kept or dropped). Judged
-Dec 20: 719 right, 6 wrong, 2 missed (99% right, 100% found); 140 lines
-left unjudged (Great Neck's /calendar, the same calendar as cal.php;
-Riverdale's zemanim PDF; Shomrai Emunah's two PDFs). Wrong:
+Dec 20, every page: 857 right, 8 wrong, 3 missed (99% right, 100%
+found). Great Neck's /calendar is the same calendar as cal.php. Wrong:
 - Hillcrest's Friday Dec 25 Mincha taken from Dec 11's cell (3:00 early
   Mincha, 4:10, 4:15; the calendar says 4:15 and 4:20). Three earlier
   rounds read it right, so a run-to-run slip, not a new rule.
@@ -646,6 +645,15 @@ Riverdale's zemanim PDF; Shomrai Emunah's two PDFs). Wrong:
 - Teaneck's 8:00 Mincha & Maariv again (the old summer list).
 San Diego's Friday Mincha and Kabbalas Shabbos are last week's, so not
 read on purpose (reads start this Sunday).
+- Riverdale's winter sheet: its "Weekly Mincha" column (4:20, 4:25) read
+  as a second Shabbos Mincha. It is the weekday Mincha; which week a
+  "Week of" row means (the days before its Shabbos or after) the sheet
+  doesn't say, and the user couldn't tell either.
+- Missed: Shomrai Emunah's fall sheet, the Shabbos Sephardi Mincha "5
+  minutes before listed time" (4:25). Its footnote has three clauses;
+  Friday's one-clause note is read right. Missed on every round of this
+  sheet; their Shabbos Shorts sheet has it. The user: "This is really
+  impressive" otherwise.
 
 The "…: check the group first" box under a shul's times is gone (Dec 20,
 Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
