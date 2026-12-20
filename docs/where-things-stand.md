@@ -553,6 +553,18 @@ user, Dec 19: "Yes, two weeks"). A visitor sees the next seven days and
 each page is read again weekly; six weeks made a month's read so long
 the AI stopped partway (New Rochelle's at Jan 2 of Jan 23).
 
+Reread all 16 shuls Dec 20 (`trials/2026-12-20-final`, 32 pages): 554
+right, 14 wrong, 14 misses written. Calendar pages looked like they
+dropped whole days (Great Neck's and Forest Hills' Dec 20, 21 and 26,
+Plainview's weekday Shacharis, most of Shomrai Emunah's sheet). They
+didn't: each page read alone gives every day. The judging page showed a
+time only under the first of a shul's pages that gave it, so Great
+Neck's calendar showed 40 of its 53 lines. It shows each page's whole
+reading now, and this trial's 13 such pages were rebuilt from the saved
+reads, so they have unjudged lines, and some misses written against
+them are now shown. The one real miss found looking: Hillcrest's Dec 27
+4:25 Mincha/Maariv and 9:45 Maariv, not read from its PDF.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
