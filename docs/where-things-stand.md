@@ -662,6 +662,11 @@ read on purpose (reads start this Sunday).
   time it counts from ("[4:30 PM]"), taken only if it's one of that day's.
   Reread twice (trials/2026-12-20-footnote): both pages right both times.
 
+Philly's own shuls next (Dec 20, the user: "let's do that"): the pages
+admins set on live, read with today's reader, no page finding
+(`trials/2026-12-20-philly`, 28 pages, read-only). Waiting for the
+user's marks. Finding its own pages stays trial-only until decided.
+
 The "…: check the group first" box under a shul's times is gone (Dec 20,
 Mekor; the user: "Yes, take it off"). Each sign-up row keeps its mark, and
 the tapped day's sheet says it and has the button. The box stays on top
