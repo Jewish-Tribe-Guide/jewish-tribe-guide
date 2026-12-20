@@ -351,7 +351,7 @@ Then "times", one entry per prayer time:
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event. When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30").
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
-- An evening time (Mincha, Maariv) under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's: Friday night is Shabbos. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
+- A Mincha or Maariv under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday's, at any hour ("Daily Weekday Mincha: 1:00pm"): a shul's Friday Mincha is part of its Shabbos and often differs. It is Friday's only when its line names Friday ("Sun–Fri", "M–F").
 - For "week": every time has "date", from the days above. A line under a week that gives weekdays instead of dates ("Monday - Friday: 6:00, 7:00 & 8:00 AM", "Mincha (Mon – Thurs): 4:30 PM") is on each of those days of the week it's under: one entry for each date and each time. "to" is the last date with a time.
 - A Shabbos box with no date of its own ("Friday Night", "Shabbat Day") is the coming Shabbos, the first not already over. On a Shabbos a page often gives today's times ("Today's Calendar", "Today") beside such a box: that box is next Shabbos, never a second set for today, and today's box stays today's. Candle lighting and Shabbos ends move a few minutes a week, and a shul's own run a few minutes off the days above, so compare which is later, never which is nearest: the box whose Shabbos ends later is the later week.
 - Weekday lines are a week's only under a heading that dates the weekdays ("Week of December 20", "Weekday Services: November 1 to November 6", "This week"). A parsha, "This Shabbos" or a candle-lighting date dates only Shabbos: weekday lines under it with no dates of their own ("Davening Times", "Shacharis - M/TH 6:20 AM") are the usual times, "schedule", with "days".
@@ -840,6 +840,16 @@ function fridayOnItsOwn(times: ReadRegularTime[]): void {
   for (const t of times) {
     if (!friday(t) || t.days.length < 2 || !t.days.includes('fri')) continue
     if ((t.tefillah === 'maariv' || t.tefillah === 'mincha_maariv') && !namesFriday(t.quote)) t.days = t.days.filter((d) => d !== 'fri')
+  }
+  // A Mincha over the weekdays is Friday's only when its line names
+  // Friday, at any hour: Woodmere's "Daily Weekday Mincha: 1:00pm and
+  // 3:00pm" came back Sunday to Friday, and a shul's Friday Mincha is part
+  // of its Shabbos and often differs (the user, Dec 19). Not assumed; the
+  // watch says it found none (fridayMinchaMissing).
+  const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri'] as const
+  for (const t of times) {
+    if (t.date || t.tefillah !== 'mincha' || !weekdays.every((d) => t.days.includes(d))) continue
+    if (!namesFriday(t.quote)) t.days = t.days.filter((d) => d !== 'fri')
   }
   if (!times.some((t) => friday(t) && t.days.length === 1 && t.days[0] === 'fri')) return
   for (const t of [...times]) {

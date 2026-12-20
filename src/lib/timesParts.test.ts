@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Minyan } from './davening'
 import type { SpecialSchedule } from './schedules'
-import { isHomePage, pageOfNote, partKey, partLines, partSize, partsFromRead, partsGiven, readPartSource, rebasePart, speaksFor, splitParts, weekChangesTimes, withPart } from './timesParts'
+import { fridayMinchaMissing, fridayMinchaMissingFromRead, isHomePage, pageOfNote, partKey, partLines, partSize, partsFromRead, partsGiven, readPartSource, rebasePart, speaksFor, splitParts, weekChangesTimes, withPart } from './timesParts'
 
 const K = 'minyanim'
 const SK = 'minyanim_schedules'
@@ -247,5 +247,28 @@ describe('a home page and the shul’s schedule page (Nov 23)', () => {
     expect(pageOfNote('From their website, changed Oct 19: https://soi.example/')).toBe('https://soi.example/')
     expect(pageOfNote('pasted by a person')).toBeNull()
     expect(pageOfNote(undefined)).toBeNull()
+  })
+})
+
+// Woodmere, Dec 19: weekday Mincha, nothing for Friday. Never assumed from
+// the weekdays'; the watch says it found none.
+describe('fridayMinchaMissing', () => {
+  it('is true for a weekday Mincha with none on Friday', () => {
+    expect(fridayMinchaMissing([{ tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu'] }])).toBe(true)
+    expect(fridayMinchaMissing([{ tefillah: 'mincha_maariv', days: ['mon', 'tue'] }, { tefillah: 'shacharis', days: ['fri'] }])).toBe(true)
+  })
+  it('is false when Friday has a Mincha or Kabbalas Shabbos', () => {
+    expect(fridayMinchaMissing([{ tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'] }])).toBe(false)
+    expect(fridayMinchaMissing([{ tefillah: 'mincha', days: ['mon'] }, { tefillah: 'kabbalas_shabbos', days: ['fri'] }])).toBe(false)
+    expect(fridayMinchaMissing([{ tefillah: 'mincha', days: ['mon'] }, { tefillah: 'mincha_kabbalas_shabbos', days: ['fri'] }])).toBe(false)
+  })
+  it('is false with no weekday Mincha to go by', () => {
+    expect(fridayMinchaMissing([{ tefillah: 'shacharis', days: ['mon', 'tue'] }, { tefillah: 'mincha', days: ['sat'] }])).toBe(false)
+  })
+  it('reads the same from read lines, dated lines aside', () => {
+    expect(fridayMinchaMissingFromRead(['Mincha Sun–Thu 1:00 PM', 'Maariv Sun–Thu 8:00 PM', 'Mincha Fri Dec 25 4:20 PM'])).toBe(true)
+    expect(fridayMinchaMissingFromRead(['Mincha Sun–Thu 1:00 PM', 'Mincha & Kabbalas Shabbos Fri 4:20 PM'])).toBe(false)
+    expect(fridayMinchaMissingFromRead(['Mincha Daily 1:00 PM'])).toBe(false)
+    expect(fridayMinchaMissingFromRead(['Shacharis Mon–Fri 6:30 AM'])).toBe(false)
   })
 })

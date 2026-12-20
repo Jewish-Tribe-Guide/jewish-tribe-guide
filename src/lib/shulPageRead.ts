@@ -9,7 +9,7 @@ import { currentSeason } from '@/lib/season'
 import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
 import { editSubmission } from '@/lib/editSubmission'
-import { TIMES_PART_LABELS, partsGiven, speaksFor, type PageParts, type PartGiven } from '@/lib/timesParts'
+import { TIMES_PART_LABELS, fridayMinchaMissing, partsGiven, speaksFor, type PageParts, type PartGiven } from '@/lib/timesParts'
 import { usualBoxOf } from '@/lib/minyanimBox'
 import { timesReadLines } from '@/lib/listingPageWatch'
 import { calendarListsUsual, fromReading, weekFrom, type DatedTime, type Finding, type SourceKind, type SourceRead } from '@/lib/shulTimes'
@@ -301,7 +301,10 @@ export async function readShulPage(
   const row = (t: (typeof dated)[number]): UpdateRow => ({ id: '', day: t.date, tefillah: t.tefillah, time: t.time, ...(t.notes ? { notes: t.notes } : {}), status: 'new' })
   const read = [...timesReadLines(usualUpdate?.rows ?? []), ...timesReadLines(dated.map(row))]
   const parts = [...partsGiven(usualUpdate ? [usualUpdate] : []), ...(dated.length ? [{ part: 'week' as const, size: dated.length }] : [])]
-  const note = [waitingNote(decided), ...leftTo, ...elsewhere.map((l) => `${l}.`)].filter(Boolean).join(' ') || undefined
+  // A page that speaks for the usual times and leaves the shul with a
+  // weekday Mincha and none on Friday: said, never filled in (Dec 20).
+  const noFriday = spoken && fridayMinchaMissing(minyanim) ? 'Friday Mincha not found.' : ''
+  const note = [waitingNote(decided), ...leftTo, ...elsewhere.map((l) => `${l}.`), noFriday].filter(Boolean).join(' ') || undefined
   const proposal = changes.length ? { submission: editSubmission(category, listing, { [key]: minyanim, [sk]: schedules }), lines: changes, keys: [key, sk], weekLines } : null
   // Kept only when it says something of a date: a calendar's empty week
   // does, a page of usual times doesn't.

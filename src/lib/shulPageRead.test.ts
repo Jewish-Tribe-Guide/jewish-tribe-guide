@@ -166,3 +166,38 @@ describe('readShulPage with a box another page speaks for', () => {
     expect((await read('4:15 PM')).proposal).toBeNull()
   })
 })
+
+describe('readShulPage with no Friday Mincha', () => {
+  const read = async (times: { tefillah: string; days: string[]; time: string; quote: string }[]) => {
+    const answer = { kind: 'schedule', complete: true, times }
+    const fake = (async (input: RequestInfo | URL) =>
+      String(input).includes('openai.com')
+        ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] }))
+        : new Response('{}', { status: 404 })) as typeof fetch
+    vi.stubGlobal('fetch', fake)
+    try {
+      const { readShulPage } = await import('./shulPageRead')
+      const listing = { id: 'w', name: 'Woodmere', minyanim: [] } as unknown as Parameters<typeof readShulPage>[0]
+      const category = { slug: 'shuls', detailFields: [] } as unknown as Parameters<typeof readShulPage>[1]
+      return await readShulPage(listing, category, 'minyanim', { text: times.map((t) => t.quote).join('\n') } as Parameters<typeof readShulPage>[3], 'https://shul.example/', {
+        apiKey: 'test',
+        where: { timezone: 'America/New_York', mapCenter: { lat: 40.6, lng: -73.7 } } as Parameters<typeof readShulPage>[5]['where'],
+        now: Date.parse('2026-12-16T15:00:00Z'),
+        fetchImpl: fake,
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  }
+  const weekdays = { tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '6:30 AM', quote: 'Weekday Shacharis 6:30 AM' }
+
+  it('says so when the usual times give a weekday Mincha and none on Friday', async () => {
+    const got = await read([weekdays, { tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], time: '1:00 PM', quote: 'Daily Weekday Mincha: 1:00pm' }])
+    expect(got.note).toContain('Friday Mincha not found.')
+  })
+
+  it('says nothing when Friday has one', async () => {
+    const got = await read([weekdays, { tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], time: '1:00 PM', quote: 'Mincha Sun–Fri 1:00 PM' }])
+    expect(got.note ?? '').not.toContain('Friday Mincha')
+  })
+})

@@ -34,6 +34,7 @@ const { readListingPage, readPageFor } = await import('../../src/lib/listingPage
 const { pageRenderer } = await import('../../src/lib/renderPage')
 const { shoot } = await import('./shoot')
 const { chooseTimes } = await import('../../src/lib/schedulePages')
+const { fridayMinchaMissingFromRead } = await import('../../src/lib/timesParts')
 const { findPages } = await import('./finder')
 
 const name = process.argv[2]
@@ -91,7 +92,9 @@ try {
       const dir = path.join(itemsDir, id)
       mkdirSync(dir, { recursive: true })
       writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: new Date().toISOString(), where }, null, 1))
-      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: lines.filter((l) => l.from === url).map((l) => l.line) }, null, 1))
+      // The watch's note, on the page that speaks for the weekdays.
+      const noFriday = url === speaks.weekday && fridayMinchaMissingFromRead(lines.map((l) => l.line)) ? ['Note: Friday Mincha not found'] : []
+      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...lines.filter((l) => l.from === url).map((l) => l.line), ...noFriday] }, null, 1))
       await shoot(browser, url, dir)
     }
     results.push({ ...s, home: found.home, candidates: found.candidates.slice(0, READ), speaks, pages: pages.map((p) => ({ url: p.url, how: p.how, lines: p.lines })), kept: lines })

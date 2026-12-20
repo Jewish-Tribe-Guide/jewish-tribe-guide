@@ -136,6 +136,9 @@ const html = `<html><body><h1>Davening times</h1><p>Sunday Mincha 6:05pm. ${'Our
 const page = { url: URL_, type: 'html', body: html }
 const watch = { communityId: 'philly', url: URL_, resourceId: 's1', pageHash: null as string | null }
 const changed = { ...watch, pageHash: 'old' }
+// The shul here gives a Sunday Mincha and no Friday one, which the watch
+// says (fridayMinchaMissing).
+const NO_FRIDAY = 'Friday Mincha not found.'
 const NOW = Date.parse('2026-10-20T11:00:00Z')
 // Next week is read from Thursday on (calendarWeeks).
 const THU_OCT_22 = Date.parse('2026-10-22T11:00:00Z')
@@ -369,7 +372,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       ok: true,
       filed: 1,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'differs', read: ['Mincha Sun 6:05 PM'], differences: ['Changed: mincha · Sun · 6:05pm, was 6:15pm'], queue: 'filed', parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY },
+      check: { what: 'times', from: 'page', result: 'differs', read: ['Mincha Sun 6:05 PM'], differences: ['Changed: mincha · Sun · 6:05pm, was 6:15pm'], queue: 'filed', parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY, note: NO_FRIDAY },
     })
     expect(m.readShulWeek).toHaveBeenCalledWith({ name: 'Lower Merion Synagogue' }, 'minyanim', { text: expect.stringContaining('Sunday Mincha 6:05pm') }, 'k', expect.anything())
     expect(m.fetchDatesInfo.mock.calls[0][0]).toEqual({ latitude: PHILLY.mapCenter.lat, longitude: PHILLY.mapCenter.lng, timezone: PHILLY.timezone })
@@ -397,7 +400,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     m.readShulWeek.mockResolvedValue({ update: moved, model: 'cheap', elsewhere: ['Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel'] })
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({
       filed: 1,
-      check: { note: 'Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel.' },
+      check: { note: `Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel. ${NO_FRIDAY}` },
     })
   })
 
@@ -409,7 +412,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       ok: true,
       filed: 0,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, readWeek: TODAY },
+      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, readWeek: TODAY, note: NO_FRIDAY },
     })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
     expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
@@ -792,7 +795,7 @@ describe('runListingPageWatch: "Check now", the full check', () => {
       ok: true,
       filed: 0,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY },
+      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY, note: NO_FRIDAY },
     })
     expect(m.readShulWeek).toHaveBeenCalled()
     expect(m.submitListingUpdate).not.toHaveBeenCalled()

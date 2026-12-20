@@ -1025,7 +1025,7 @@ describe('what the watch read wrong on Nov 25', () => {
   // this").
   it('tells the reader a weekday evening time isn’t Friday night’s unless the line names Friday', () => {
     const [system] = regularMessages({ text: 'Weekday Mincha/Maariv\n8:00 pm' }, DAYS, 'Young Israel of Teaneck') as { content: string }[]
-    expect(system.content).toContain('An evening time (Mincha, Maariv) under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday\'s')
+    expect(system.content).toContain('A Mincha or Maariv under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday\'s, at any hour')
   })
 
   it('…and drops Friday from a Maariv over several days when its line never names Friday', () => {
@@ -1050,6 +1050,27 @@ describe('what the watch read wrong on Nov 25', () => {
       ['mon', 'tue', 'wed', 'thu', 'fri'],
       ['mon', 'fri'],
     ])
+  })
+
+  // Woodmere, Dec 19: "Daily Weekday Mincha: 1:00pm and 3:00pm" came back
+  // Sunday to Friday. A Friday Mincha is never assumed from the weekdays'.
+  it('drops Friday from a weekday Mincha at any hour when its line never names Friday', () => {
+    const text = 'Sunday Mincha:\n1:00pm, 2:00pm, 3:00pm\nDaily Weekday Mincha: 1:00pm and 3:00pm\nMincha Sun–Fri 1:30 PM\nMincha Mon & Fri 12:30 PM'
+    const sunFri = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri']
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha', days: sunFri, time: '1:00pm', quote: 'Daily Weekday Mincha: 1:00pm and 3:00pm' },
+          { tefillah: 'mincha', days: sunFri, time: '1:30 PM', quote: 'Mincha Sun–Fri 1:30 PM' },
+          { tefillah: 'mincha', days: ['mon', 'fri'], time: '12:30 PM', quote: 'Mincha Mon & Fri 12:30 PM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.days)).toEqual([['sun', 'mon', 'tue', 'wed', 'thu'], sunFri, ['mon', 'fri']])
   })
 
   it('Sons of Israel: a weekday evening time isn’t Friday’s when Friday night has its own', () => {
