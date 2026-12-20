@@ -581,10 +581,18 @@ export function quotedIn(written: string, quote: string): boolean {
 function nameInQuote(quote: string): string | null {
   const name = quote
     .replace(/\b\d{1,2}(?::\d{2})?\s*(?:[ap]\.?\s*m\b\.?)?/gi, ' ')
+    // What joined the times ("5:00 & 9:00") and the days they're on
+    // ("Sunday – Thursday") name no minyan: Riverdale's "Ma’ariv - 5:00 &
+    // 9:00 p.m." came out a 9:00 Maariv noted "Ma’ariv - &" (Dec 20).
+    .replace(/(?:^|\s)(?:&|and|,)(?=\s|$)/gi, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/^[\s:,;–—-]+|[\s:,;–—-]+$/g, '')
-  // Only a tefillah's own name ("8:15am Shacharit") names no minyan.
-  const bare = /^(?:shachari[ts]|mincha(?:h)?|ma['’]?ariv|mincha\s*[/&]\s*ma['’]?ariv)$/i.test(name)
+    .replace(/^[\s:,;&–—-]+|[\s:,;&–—-]+$/g, '')
+  // Only a tefillah's own name ("8:15am Shacharit"), or only days, names
+  // no minyan; days beside a name stay ("Sunday Morning Shacharit Club").
+  const rest = name
+    .replace(/\b(?:sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(?:day|s|nesday|rsday|urday)?\b\.?/gi, ' ')
+    .replace(/^[\s:,;&–—-]+|[\s:,;&–—-]+$/g, '')
+  const bare = !rest || /^(?:shachari[ts]|mincha(?:h)?|ma['’]?ariv|mincha\s*[/&]\s*ma['’]?ariv)$/i.test(rest)
   return name && !bare && name.length <= 40 && /[a-z]/i.test(name) ? name : null
 }
 
@@ -881,10 +889,26 @@ function namedApart(times: ReadRegularTime[]): void {
     const name = nameInQuote(t.quote)
     if (name) t.notes = name
   }
+  // Two lines that still name nothing are one minyan said twice, a day's
+  // own line and the week's ("Sunday – Thursday 9:00 p.m."): Riverdale's
+  // Sunday 9:00 Maariv came out twice (Dec 20). One line written twice
+  // stays two (the same quote, which the reading already counted).
+  const kept = new Set<string>()
+  const once = times.filter((t) => {
+    if (!t.date || t.notes || (count.get(at(t)) ?? 0) < 2) return true
+    const k = `${at(t)}|${t.quote}`
+    if ([...kept].some((o) => o.startsWith(`${at(t)}|`) && o !== k)) return false
+    kept.add(k)
+    return true
+  })
+  times.splice(0, times.length, ...once)
 }
 
 /** Whether a line names Friday: "Fri", "Friday", or F as a day ("M-F",
  *  "T/W/F"). */
+/** Whether a line names Saturday night: "Sat", "Saturday", "Motzei
+ *  Shabbos", "Motzash", or Shabbos itself. */
+const namesSaturdayNight = (quote: string) => /\bsat|shab+[ao]s|shab+at|mo[tz]+[ae]?i|motzash/i.test(quote)
 const namesFriday = (quote: string) => /fri/i.test(quote) || /(?:^|[^A-Za-z])F(?:[^A-Za-z]|$)/.test(quote)
 
 /** A usual evening time for several days, Friday among them, isn't
@@ -913,6 +937,24 @@ function fridayOnItsOwn(times: ReadRegularTime[]): void {
     if (t.date || t.tefillah !== 'mincha' || !weekdays.every((d) => t.days.includes(d))) continue
     if (!namesFriday(t.quote)) t.days = t.days.filter((d) => d !== 'fri')
   }
+  // A weekday Maariv is Motzei Shabbos's only when its line names it:
+  // Woodmere's "Daily Maariv: 6:00pm … 9:30pm" came back Sunday to
+  // Thursday and Saturday (the user, Dec 20).
+  for (const t of times) {
+    if (t.date || t.tefillah !== 'maariv' || t.days.length < 2 || !t.days.includes('sat')) continue
+    if (!namesSaturdayNight(t.quote)) t.days = t.days.filter((d) => d !== 'sat')
+  }
+  // A dated Maariv on a Friday, given by a line that also gives it on
+  // the other weekdays and never names Friday, is a weekday's spread onto
+  // Friday night, when a late Maariv "isn't a thing" (the user, Dec 20):
+  // Bais Medrash's "Simcha Hall: 9:15 PM" and "10:00 PM", under a week
+  // whose Shacharis runs Monday to Friday, came back on Friday the 25th.
+  const onFriday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() === 5
+  const spread = times.filter(
+    (t) => t.date && t.tefillah === 'maariv' && onFriday(t.date) && !namesFriday(t.quote) &&
+      times.some((o) => o.date && o.date !== t.date && !onFriday(o.date) && o.tefillah === 'maariv' && o.quote === t.quote && sameClock(o.time, t.time)),
+  )
+  if (spread.length) times.splice(0, times.length, ...times.filter((t) => !spread.includes(t)))
   if (!times.some((t) => friday(t) && t.days.length === 1 && t.days[0] === 'fri')) return
   for (const t of [...times]) {
     if (!friday(t) || t.days.length < 2 || !t.days.includes('fri')) continue

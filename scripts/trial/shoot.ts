@@ -18,6 +18,7 @@ import type { Browser } from 'playwright'
 import { browserIntroduction, introducePage } from '../../src/lib/renderPage'
 
 const MAX_HEIGHT = 12_000
+const MAX_WIDTH = 3_000
 
 /** Runs in the page: unbox scrolling and hide overlays. */
 function openUp(): void {
@@ -88,7 +89,10 @@ export async function shoot(browser: Browser, url: string, dir: string): Promise
     })
     await p.waitForTimeout(800)
     const height = Math.min(await p.evaluate(() => document.documentElement.scrollHeight), MAX_HEIGHT)
-    await p.screenshot({ path: path.join(dir, 'shot.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: 0, y: 0, width: 1200, height } })
+    // As wide as the page: a calendar wider than the window was cut off
+    // at its right side, Scarsdale's and San Diego's (Dec 20).
+    const width = Math.min(Math.max(1200, await p.evaluate(() => document.documentElement.scrollWidth)), MAX_WIDTH)
+    await p.screenshot({ path: path.join(dir, 'shot.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: 0, y: 0, width, height } })
     return 'shot'
   } catch (err) {
     console.log(`  no picture of ${url}: ${err instanceof Error ? err.message.split('\n')[0] : err}`)

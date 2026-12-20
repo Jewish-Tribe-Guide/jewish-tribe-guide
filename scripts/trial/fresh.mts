@@ -91,15 +91,17 @@ try {
       const id = `${String(++n).padStart(2, '0')}-${slug(s.shul)}`
       const dir = path.join(itemsDir, id)
       mkdirSync(dir, { recursive: true })
-      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: new Date().toISOString(), where }, null, 1))
-      // The watch's note, on the page that speaks for the weekdays.
-      const noFriday = url === speaks.weekday && fridayMinchaMissingFromRead(lines.map((l) => l.line)) ? ['Note: Friday Mincha not found'] : []
+      // The watch's note, on the page that speaks for the weekdays. A note
+      // for the admin, not a line of times: as a line it was judged as one
+      // (Dec 20), and the site never shows it to a visitor.
+      const note = url === speaks.weekday && fridayMinchaMissingFromRead(lines.map((l) => l.line)) ? 'Friday Mincha not found.' : undefined
+      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: new Date().toISOString(), where, note }, null, 1))
       // The page's whole reading, judged against the page: a line another
       // of the shul's pages also gave is still this page's (Dec 20: Great
       // Neck's calendar showed 40 of its 53 lines, the rest credited to
       // its homepage, and read as days the reader dropped).
       const whole = pages.find((p) => p.url === url)?.lines ?? []
-      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...whole, ...noFriday] }, null, 1))
+      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: whole }, null, 1))
       await shoot(browser, url, dir)
     }
     results.push({ ...s, home: found.home, candidates: found.candidates.slice(0, READ), speaks, pages: pages.map((p) => ({ url: p.url, how: p.how, lines: p.lines })), kept: lines })

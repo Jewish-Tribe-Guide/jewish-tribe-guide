@@ -1034,6 +1034,63 @@ describe('what the watch read wrong on Nov 25', () => {
     expect(system.content).toContain('A Mincha or Maariv under "Weekday", "Weekdays" or "Daily" with no days of its own is never Friday\'s, at any hour')
   })
 
+  // The Dec 20 round, as the user judged it.
+  const WEEK = { today: '2026-12-20', days: ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'].map((date) => ({ date, names: [] })) }
+  it('Woodmere: a daily Maariv isn’t Motzei Shabbos’s unless its line says so', () => {
+    const text = 'Daily Maariv: 6:00pm, 6:30pm\nMaariv Sun–Thu & Motzei Shabbos 10:00pm'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'sat'], time: '6:00pm', quote: 'Daily Maariv: 6:00pm' },
+          { tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'sat'], time: '10:00pm', quote: 'Maariv Sun–Thu & Motzei Shabbos 10:00pm' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.days)).toEqual([
+      ['sun', 'mon', 'tue', 'wed', 'thu'],
+      ['sun', 'mon', 'tue', 'wed', 'thu', 'sat'],
+    ])
+  })
+
+  it('Bais Medrash: a week’s late Maariv isn’t put on Friday night when its line gives it every weekday', () => {
+    const text = 'Shacharis:\nMonday - Friday: 6:00 AM\nLate Ma’ariv:\nSimcha Hall: 9:15 PM\nFriday, December 25: Maariv: 4:40 PM'
+    const late = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'].map((date) => ({ tefillah: 'maariv', date, time: '9:15 PM', quote: 'Simcha Hall: 9:15 PM' }))
+    const r = tidyRegularReading(
+      { kind: 'week', from: '2026-12-21', to: '2026-12-25', times: [...late, { tefillah: 'maariv', date: '2026-12-25', time: '4:40 PM', quote: 'Friday, December 25: Maariv: 4:40 PM' }] },
+      { text },
+      WEEK,
+      id,
+    )
+    expect(r.times.map((t) => `${t.date} ${t.time}`)).toEqual(['2026-12-21 9:15 PM', '2026-12-22 9:15 PM', '2026-12-23 9:15 PM', '2026-12-24 9:15 PM', '2026-12-25 4:40 PM'])
+  })
+
+  it('Riverdale: one Maariv said by its day’s line and the week’s is one, with no note made of what’s left', () => {
+    const text = 'Sunday - 10Th TEVES SCHEDULE\nMa’ariv - 5:00 & 9:00 p.m.\nLate Maariv II:\nSunday – Thursday 9:00 p.m.'
+    const r = tidyRegularReading(
+      {
+        kind: 'week',
+        from: '2026-12-20',
+        to: '2026-12-21',
+        times: [
+          { tefillah: 'maariv', date: '2026-12-20', time: '9:00 PM', quote: 'Ma’ariv - 5:00 & 9:00 p.m.' },
+          { tefillah: 'maariv', date: '2026-12-20', time: '9:00 PM', quote: 'Sunday – Thursday 9:00 p.m.' },
+          { tefillah: 'maariv', date: '2026-12-21', time: '9:00 PM', quote: 'Sunday – Thursday 9:00 p.m.' },
+        ],
+      },
+      { text },
+      WEEK,
+      id,
+    )
+    expect(r.times.map((t) => [t.date, t.time, t.notes ?? null])).toEqual([
+      ['2026-12-20', '9:00 PM', null],
+      ['2026-12-21', '9:00 PM', null],
+    ])
+  })
+
   it('…and drops Friday from a Maariv over several days when its line never names Friday', () => {
     const text = 'Weekday Mincha/Maariv\n8:00 pm\nMincha/Maariv Sun–Fri 4:20 PM\nMaariv M-F 9:15 pm\nMincha 4:00 pm'
     const r = tidyRegularReading(
