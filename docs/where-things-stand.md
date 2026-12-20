@@ -731,6 +731,33 @@ does. When every dated source's last date has gone by (a day's grace,
 for time zones), To do shows "No upcoming dates" with Read it again
 and Give the page with its times. Shivtei's watch unchanged.
 
+Fresh shuls, round two (Dec 20; the user: "Let's do a fresh shul trial
+round first", "Yes, pick 12"): 12 shuls out of town that we had never read,
+picked by Claude, pages found by the finder (`trials/2026-12-20-fresh-12`).
+Judged by the user: 271 right, 4 wrong, 1 missed. Houston's UOS has its
+times only in a members' calendar, so it gave nothing. Fixed (976b7006,
+5 tests red first):
+- Shearith Israel's "Early Minha/Arbit" (Dec 24) came back as Maariv:
+  the Sephardic spellings are Mincha now.
+- ASBI's newcomers' guide laid Shabbos morning out part by part and gave
+  two minyanim. The user: "it's just explaining the parts of davening".
+- Park Avenue's 9:00 on holidays was missed.
+- Dallas's times are only in its weekly bulletin, a PDF on ShulCloud's
+  file host, which the finder dropped as off-site while five of its six
+  pages were dates of one calendar. Both fixed in the finder.
+- The judging page now shows the words the reader read: a calendar's
+  feed and next weeks aren't in its screenshot (Adas Israel, Shearith).
+Reread the six (`trials/2026-12-20-fresh-12-reread`): Shearith's Dec 24
+is Mincha & Maariv, ASBI's guide gives one 9:00, Dallas gives the
+bulletin's times. Park Avenue gives its holiday minyanim as dates
+(Christmas Eve evening, Christmas, New Year's Eve and Day, online only),
+which is right, but its in-person list (MLK Day, Presidents' Day…) is
+left out: those have no fixed date. Reading the lists as the site's
+"holiday" day was tried and undone: that day is a fixed set of 11
+public holidays (`secularHolidays.ts`) with Veterans Day and without
+Christmas Eve, so it would be wrong both ways. Open: date named
+holidays in code, or let a shul give its own holiday list.
+
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
 page. Looks like a short outage on Supabase's side; not looked into.
