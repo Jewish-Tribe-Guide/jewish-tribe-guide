@@ -659,10 +659,14 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const signUpLink = linkFromMessage(x.signUpLink, written, isGroupLink)
     const joinLink = linkFromMessage(x.joinLink, written, isJoinLink)
     const signUp = x.signUp === true || !!signUpLink
-    const where = str(x.where, 80) ?? (COUNTED_FROM_ANOTHER.test(time) ? (quote.match(COUNTED_FOR)?.[1].trim() ?? null) : null)
     // The same time given twice (a page's summary and its detail) is one
     // time on all the days either gives, not a second minyan.
     const at = asRegularTime(tefillah, time)
+    // Who a time counted from another is for ("Sephardi - 5 minutes
+    // before listed time"); never a time counted from a zman, whose line
+    // names only its tefillah: Hollywood Beach's "SHABBAT MINCHAH: 20 min.
+    // before sunset" came out "at SHABBAT MINCHAH" (Dec 19).
+    const where = str(x.where, 80) ?? (!at.anchor && COUNTED_FROM_ANOTHER.test(time) ? (quote.match(COUNTED_FOR)?.[1].trim() ?? null) : null)
     // "Sephardi - 5 minutes before listed time": a time counted from
     // another of the message's times, not a zman. It is worked out from
     // that time once all are read (workOutCounted): Shomrai Emunah's

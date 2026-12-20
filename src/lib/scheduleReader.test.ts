@@ -1236,3 +1236,25 @@ describe('a usual time given with its room and again without', () => {
     ])
   })
 })
+
+// Dec 19: Hollywood Beach's Shabbos Mincha came out "at SHABBAT MINCHAH"
+// and San Diego's Friday Mincha "at Mincha" ("don't need at SHABBAT
+// MINCHAH as a comment").
+describe('a time counted from a zman', () => {
+  it('names no one it is for from its line', () => {
+    const text = 'SHABBAT MINCHAH: 20 min. before sunset.\nMincha – 20 min. before sunset'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha', days: ['sat'], time: '20 min. before sunset', quote: 'SHABBAT MINCHAH: 20 min. before sunset' },
+          { tefillah: 'mincha', days: ['fri'], time: '20 min. before sunset', quote: 'Mincha – 20 min. before sunset' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [[...t.days].sort().join(' '), t.anchor ?? null, t.where ?? null])).toEqual([['fri sat', 'sunset', null]])
+  })
+})
