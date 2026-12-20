@@ -695,10 +695,16 @@ Looked into and fixed (Dec 20, the user: "Yes, fix them"):
 - Sons of Israel's winter Friday was read, then left off because the
   summer 7:00pm counted as covering it (96f7fcee). Reread: winter
   Friday, Sun–Thu, Rosh Chodesh 6:30 and Maariv by Havdalah all there.
-Still open: Sons of Israel's teen minyan; B'nai Abraham's "call to find
-out"; Shivtei Yeshuron's Jan 9; Kesher's 11:30; reads that vary from
-run to run (Sons of Israel Mon–Thu once in 3, Rodeph Shalom's Dec 24
-8:10 as "Other" once), which the reading memo then keeps as first read.
+Also fixed (Dec 20, the user: "Fix the rest of them too"): Sons of
+Israel's teen minyan stays its own (4551dae5); B'nai Abraham's "call to
+find out" is Sunday to Thursday (96aab269); Shivtei Yeshuron's list of
+service dates is read as the schedule, and Kesher's Shabbos ending 11:30
+shows as a change (26dc6edf); a watch reads new words twice and keeps
+the reading only when two agree, a third deciding (17ad880b). Rechecked
+live: Sons of Israel 3 of 3 Sunday to Thursday, B'nai Abraham 3 of 3,
+Rodeph Shalom 2 of 2 with Dec 24 right and Dec 31 read.
+Your call: Shivtei Yeshuron's calendar says its next minyan is Jan 2,
+its home page Jan 9. The reader takes the calendar. Which is right?
 
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
