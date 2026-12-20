@@ -7,6 +7,7 @@ import type { EditorRow } from '@/lib/editorRows'
 import { isWebsite } from '@/lib/listingView'
 import { didntLoad, menuDidntLoad } from '@/lib/watchJobs'
 import { linkBroken } from '@/lib/linkCheck'
+import { NO_UPCOMING, timesRanOut } from '@/lib/watchPlaces'
 import type { Watch } from '@/lib/watches'
 import { whyNoLoad } from '@/lib/whyNoLoad'
 import type { Change, ReadStep, Stop } from './openedPlaceBoxes'
@@ -29,6 +30,7 @@ export type BrokenKind =
   | 'google-missing'
   | 'google-stopped'
   | 'times-read'
+  | 'times-out'
   | 'hours-read'
   | 'refuah-load'
   | 'refuah-missing'
@@ -43,6 +45,7 @@ export function brokenKind(label: string): BrokenKind | null {
   if (label === 'Google not found') return 'google-missing'
   if (label.startsWith('Google stopped answering')) return 'google-stopped'
   if (label === 'Times can’t be read') return 'times-read'
+  if (label === NO_UPCOMING) return 'times-out'
   if (label === 'Hours can’t be read') return 'hours-read'
   if (label === 'Refuah didn’t load') return 'refuah-load'
   if (label === 'Not found on Refuah') return 'refuah-missing'
@@ -206,6 +209,29 @@ export function brokenView(id: string, label: string, jobs: Jobs, now: number): 
       answers: [
         { label: 'Find it on Google', act: { kind: 'find-google' } },
         { label: kind === 'google-missing' ? 'Not on Google' : 'Stop using Google', act: { kind: 'not-on-google' } },
+      ],
+    }
+  }
+
+  // Its dated times have all gone by (Shivtei Yeshuron's homepage, Dec 20):
+  // the page that had the last of them, read again or replaced.
+  if (kind === 'times-out') {
+    const last = shul ? timesRanOut(shul, now) : null
+    const w = shul?.pages.map((p) => p.watch).find((x) => x.active && x.lastCheck?.shulReads?.some((r) => r.source.id === last?.source.id)) ?? shul?.pages.find((p) => p.watch.active)?.watch
+    const url = last && /^https?:/.test(last.source.id) ? last.source.id : (w?.url ?? null)
+    return {
+      kind,
+      field: 'minyanim',
+      source: {
+        name: url ? shortUrl(url) : 'Its website',
+        rest: '',
+        failed: last?.lastPosted ? `nothing after ${day(`${last.lastPosted}T12:00:00`)}` : 'no upcoming dates',
+        url,
+        why: 'Its next dates aren’t up yet, or they’ve moved to another page',
+      },
+      answers: [
+        { label: 'Read it again', act: { kind: 'read', steps: [{ job: 'times', resourceId: id }] } },
+        ...(w ? [{ label: 'Give the page with its times', act: { kind: 'give', change: { kind: 'page', job: 'times', replaces: w.id }, label: 'The page with its times' } } satisfies BrokenAnswer] : []),
       ],
     }
   }

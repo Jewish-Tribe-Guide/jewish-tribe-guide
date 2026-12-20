@@ -710,7 +710,16 @@ watched, so the listing would get both dates. Decided (the user, Dec
 20): when two of a place's sources give different dates, or its dated
 times run out with nothing ahead, it goes to the admin, not a rule
 picking one, "unless we can be good enough to realize that in this case
-the homepage is the right one". Not built. Shivtei's watch unchanged.
+the homepage is the right one". Built Dec 20: a week's finding from a
+calendar or a schedule carries any other dated source that says
+otherwise, and the admin's item lists it ("But thelittleshul.org says:
+Shacharis Sat Jan 9 10:00 AM", or "has no minyan then"); a schedule
+that matches the usual times still goes to the admin when another
+source disagrees. A newsletter is never set beside others. A page of
+dates alone now counts as dated through its last date, as a calendar
+does. When every dated source's last date has gone by (a day's grace,
+for time zones), To do shows "No upcoming dates" with Read it again
+and Give the page with its times. Shivtei's watch unchanged.
 
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML

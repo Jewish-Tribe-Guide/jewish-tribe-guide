@@ -311,6 +311,20 @@ describe('placeTroubles', () => {
     expect(run(shul({ stopped })).has('c')).toBe(false)
     expect(run(shul({})).get('c')).toEqual(['Times can’t be read'])
   })
+
+  // Shivtei Yeshuron, Dec 20: its homepage lists the Shabbosos it meets,
+  // and the user asked what happens when those run out. To do says so.
+  it('a shul whose dated times have all gone by has no upcoming dates', () => {
+    const at = new Date(NOW).toISOString()
+    const day = (ms: number) => new Date(NOW + ms * 86_400_000).toISOString().slice(0, 10)
+    const read = (last: string) => ({ source: { id: 'https://www.thelittleshul.org/', kind: 'schedule', label: 'https://www.thelittleshul.org/', at }, shape: 'schedule', shows: { from: last, to: last }, times: [{ date: last, tefillah: 'shacharis', time: '10:00 AM' }], lastPosted: last })
+    const watch = (last: string) => ({ id: 'w', url: 'https://www.thelittleshul.org/', active: true, lastRunAt: at, lastOkAt: at, lastCheck: { at, what: 'times', from: 'x', result: 'agrees', read: [], differences: [], queue: null, shulReads: [read(last)] } }) as unknown as Watch
+    const run = (last: string) => placeTroubles({ google: null, dishes: null, hours: null, times: [{ id: 's', name: 'Shivtei Yeshuron', href: '/s', pages: [{ watch: watch(last) }], off: false }], sites: null, hospitals: null, links: null }, NOW)
+    expect(run(day(-3)).get('s')).toEqual(['No upcoming dates'])
+    // The last date itself, anywhere in the world, isn't gone by yet.
+    expect(run(day(0)).has('s')).toBe(false)
+    expect(run(day(20)).has('s')).toBe(false)
+  })
 })
 
 describe('kindSourcesText', () => {
