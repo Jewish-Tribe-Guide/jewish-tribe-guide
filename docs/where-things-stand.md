@@ -597,6 +597,21 @@ working on a Vercel preview (Dec 20): Read now gave Sunday the 27th its
 routes that can read a page now get 300 (`pageReadRoutesTime.test.ts`).
 A calendar sent as a picture, not a PDF, isn't cut yet.
 
+Judged Dec 20 (the user, `trials/2026-12-20-final`): 673 right, 13
+wrong, 9 missed (98% right of what it gave, 99% found); 6 pages left
+unjudged (161 lines: Great Neck's and Plainview's second copies,
+Riverdale's zemanim PDF, Shomrai Emunah's fall sheet, Scarsdale's and
+San Diego's calendars, whose pictures still cut off the right side).
+Hillcrest's mark is on its read from before week cutting. Wrong:
+- **A weekday Maariv put on Friday night or Motzei Shabbos** (10 of
+  13): Bais Medrash's 9:15 and 10:00 on Friday (the user: a late Maariv
+  on Friday night "isn't a thing"; the list without days meant Sunday),
+  Woodmere's "Daily Maariv" read as Sun–Thu and Sat.
+- **A reader's doubt shown as a line**: Woodmere's "Note: Friday Mincha
+  not found". Whether "Daily Weekday Mincha" includes Friday is open.
+- Riverdale's 9:00 Maariv with a garbled note "(Ma'ariv - &)".
+- Teaneck's 8:00 Mincha & Maariv: the old summer list still on the page.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like
