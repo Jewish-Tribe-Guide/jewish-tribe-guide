@@ -590,7 +590,7 @@ months have one; the rest are read once, as before. A date whose week
 gave fewer times than the whole read keeps the whole read's (one read
 in three lost a week's Monday–Thursday Shacharis); with that, 3 of 3
 reads gave every Shacharis and Sunday's band. Costs: one read more for
-each banded week (a fifth of a Sol read for Hillcrest), and
+each banded week (Hillcrest: 6 reads, about a third of one Sol read), and
 `@napi-rs/canvas` (native, ~36MB on Linux) to draw the PDF. Not yet
 seen working on a Vercel preview (needs an admin sign-in there). A
 calendar sent as a picture, not a PDF, isn't cut yet.
