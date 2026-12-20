@@ -126,6 +126,12 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Menus may not be worth it at scale** (Dec 20): the user may drop
+  the menu watch as data grows, but is open to it if it's easy with
+  what's built. My view: leave it as it is (built, cheap, an AI read only
+  on a change), invest no more. Also asked: after shuls, mikvahs and
+  restaurants next; my suggestion was a mikvah trial, then kosher lists
+  any agency can use (only Keystone-K, KCL and Mekor are read today).
 - **Google is worth paying for** (Dec 20): minyanim and Google closures
   are what set us apart (others post broad, stale times); the user would
   rather not cheap out on Google, since a closed place should show as
