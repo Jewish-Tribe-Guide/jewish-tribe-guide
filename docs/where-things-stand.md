@@ -530,7 +530,12 @@ put a Shabbos on today that is probably next week's. Missed: Forest
 Hills' Dec 20 and Dec 26, New Rochelle's month after Dec 30, some of
 Plainview's Shacharis, West Hartford's Sunday 8:15 Shacharit Club,
 Sephardic notes (Forest Hills 8:30, New Rochelle 8:45), Rosh Chodesh
-and fast-day times.
+and fast-day times. Of those, New Rochelle's stop was a cap: a reading kept
+its first 80 times. It keeps 420 now (six weeks at up to ten a day), and
+the page reads through Jan 2, all it shows. Forest Hills dropped
+nothing: its home page gave Dec 20 and 26, the same times, so they show
+under the home page. A month page shows one month: later weeks would
+mean reading its next month too (not built).
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 

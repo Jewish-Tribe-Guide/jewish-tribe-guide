@@ -580,6 +580,11 @@ function lineOf(written: string | null, quote: string): string | null {
   return written?.split('\n').find((l) => l.length <= 200 && ` ${plain(l)} `.includes(q)) ?? null
 }
 
+/** The most times one reading keeps: six weeks of a shul's month calendar
+ *  (shulPageRead's PAGE_WEEKS) at up to ten a day. A cap of 80 stopped
+ *  New Rochelle's month at Dec 30 (Dec 19). */
+const MOST_TIMES = 420
+
 /**
  * What the AI said about a shul's regular times, kept to what holds up: a
  * known tefillah, real weekdays or a date among the days ahead, a time,
@@ -598,7 +603,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   const written = 'text' in source ? source.text : null
   const times: ReadRegularTime[] = []
   const counted = new Map<ReadRegularTime, number>()
-  for (const t of Array.isArray(body.times) ? body.times.slice(0, 80) : []) {
+  for (const t of Array.isArray(body.times) ? body.times.slice(0, MOST_TIMES) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
     // A mark written beside a time, "5:05(S)", is that minyan's note:

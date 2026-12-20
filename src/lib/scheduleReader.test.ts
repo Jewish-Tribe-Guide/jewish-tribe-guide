@@ -194,6 +194,18 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).not.toMatch(/A room in the shul's own building \("in the chapel", "downstairs"\) is the shul itself: leave it out\./)
   })
 
+  // New Rochelle, Dec 19: its month calendar came back with 80 times and
+  // stopped at Dec 30, two of the six weeks a shul page is read for.
+  it('keeps six weeks of a busy calendar, not the first 80 times', () => {
+    const dates = Array.from({ length: 42 }, (_, i) => new Date(Date.parse('2026-12-20T12:00:00Z') + i * 86_400_000).toISOString().slice(0, 10))
+    const times = dates.flatMap((date, i) => ['6:30am', '7:00am', '8:00am', '4:10pm', '8:00pm', '9:00pm', '9:30pm'].map((time, j) => ({
+      tefillah: j < 3 ? 'shacharis' : j === 3 ? 'mincha' : 'maariv', date, time, quote: `${time} minyan ${i}`,
+    })))
+    const text = times.map((t) => t.quote).join('\n')
+    const r = tidyRegularReading({ kind: 'week', times }, { text }, { today: '2026-12-20', days: dates.map((date) => ({ date, names: [] })) }, id)
+    expect(r.times).toHaveLength(times.length)
+  })
+
   // Sons of Israel, Dec 4: under "Weekdays", beside "Sundays: 7:00am" and
   // "Weekdays: 6:45am", "MINCHA/MAARIV Approximately 15 minutes before
   // shkiah" came back Monday to Friday, and Sunday's was proposed off.
