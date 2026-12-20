@@ -12,9 +12,18 @@ import sharp from 'sharp'
 // A row line is told from the band's box by its length: the band's box spans
 // the weekdays (two thirds of the width, Hillcrest's 0.63–0.75), a row line
 // the whole grid (0.93).
+//
+// Only a week with a band is read again (Dec 20, the user: cut only where
+// reading whole fails): a calendar without one is read whole, as before, and
+// a week read on its own can drop things too. A band is a line inside the
+// week, unbroken, longer than two and a half days: Hillcrest's run three
+// days or more (0.39–0.65 of the width), its text never past 0.27, and the
+// box Friday and Shabbos share (two days, 0.27) isn't one.
 
 /** A strip of the picture, top to bottom, in pixels. */
 export type Strip = { top: number; bottom: number }
+/** A week's row, and whether a band runs across its days. */
+export type WeekRow = Strip & { band: boolean }
 
 /** How dark a pixel must be to count as ink (0 black, 255 white). */
 const INK = 128
@@ -32,13 +41,17 @@ const DAY_LINE = 0.6
  *  least, less one where two days share a box (Hillcrest's last Friday and
  *  Shabbos, given to the shul office's details). */
 const MIN_DAY_LINES = 6
+/** A band's line is longer than this many of the seven days. */
+const BAND_DAYS = 2.5
+/** A row's own lines, top and bottom, are this far from its edges at most. */
+const EDGE = 8
 
 /**
  * The calendar's heading (its title and its row of weekday names) and its
  * week rows, from a greyscale picture's pixels (one byte a pixel, row by
  * row). Null when it isn't a grid of weeks.
  */
-export function findWeekRows(pixels: Uint8Array, width: number, height: number): { heading: Strip; rows: Strip[] } | null {
+export function findWeekRows(pixels: Uint8Array, width: number, height: number): { heading: Strip; rows: WeekRow[] } | null {
   const share: number[] = []
   for (let y = 0; y < height; y++) {
     let ink = 0
@@ -87,19 +100,32 @@ export function findWeekRows(pixels: Uint8Array, width: number, height: number):
   }
   const weeks = rows.filter((r) => dayLines(r) >= MIN_DAY_LINES).length
   if (weeks < Math.max(MIN_ROWS, rows.length / 2)) return null
-  return { heading: { top: 0, bottom: rows[0].top }, rows }
+  const band = (row: Strip) => {
+    for (let y = row.top + EDGE; y < row.bottom - EDGE; y++) {
+      let run = 0
+      for (let x = 0; x < width; x++) {
+        run = pixels[y * width + x] < INK ? run + 1 : 0
+        if (run > width * longest * (BAND_DAYS / 7)) return true
+      }
+    }
+    return false
+  }
+  return { heading: { top: 0, bottom: rows[0].top }, rows: rows.map((r) => ({ ...r, band: band(r) })) }
 }
 
-/** The picture of each week: the calendar's heading over that week's row.
- *  Null when the picture isn't a grid of weeks. */
+/** The picture of each week with a band: the calendar's heading over that
+ *  week's row. Null when the picture isn't a grid of weeks, or no week has
+ *  a band. */
 export async function weekPictures(png: Buffer): Promise<Buffer[] | null> {
   const { data, info } = await sharp(png).flatten({ background: '#ffffff' }).greyscale().raw().toBuffer({ resolveWithObject: true })
   const found = findWeekRows(new Uint8Array(data), info.width, info.height)
   if (!found) return null
   const { heading } = found
+  const banded = found.rows.filter((r) => r.band)
+  if (!banded.length) return null
   const top = await sharp(png).flatten({ background: '#ffffff' }).extract({ left: 0, top: heading.top, width: info.width, height: heading.bottom - heading.top }).png().toBuffer()
   return Promise.all(
-    found.rows.map(async (row) => {
+    banded.map(async (row) => {
       const h = row.bottom - row.top
       const week = await sharp(png).flatten({ background: '#ffffff' }).extract({ left: 0, top: row.top, width: info.width, height: h }).png().toBuffer()
       const tall = heading.bottom - heading.top
@@ -128,11 +154,21 @@ export async function drawPdfPage(pdf: Buffer): Promise<Buffer | null> {
 
 /** A calendar's reading, its weeks read one at a time: the whole page's
  *  reading, with the dated times each week's picture gave in place of its
- *  own. A week whose read failed keeps the whole page's times for its dates. */
+ *  own. A week whose read failed keeps the whole page's times for its dates,
+ *  and so does a date its week gave fewer times for: a reading drops times,
+ *  it seldom makes them up (Hillcrest, Dec 20: one read of a week lost four
+ *  days' Shacharis the whole page had). */
 export function joinWeeks<R extends { times: readonly { date?: string | null }[]; cancelled?: readonly unknown[] }>(whole: R, weeks: readonly (R | null)[]): R {
   const read = weeks.filter((w): w is R => !!w)
-  const covered = new Set(read.flatMap((w) => w.times.flatMap((t) => (t.date ? [t.date] : []))))
-  const times = [...whole.times.filter((t) => !t.date || !covered.has(t.date)), ...read.flatMap((w) => w.times.filter((t) => !!t.date))]
+  const count = (times: readonly { date?: string | null }[]) => {
+    const n = new Map<string, number>()
+    for (const t of times) if (t.date) n.set(t.date, (n.get(t.date) ?? 0) + 1)
+    return n
+  }
+  const before = count(whole.times)
+  const after = count(read.flatMap((w) => w.times))
+  const fromWeek = (date: string) => (after.get(date) ?? 0) >= (before.get(date) ?? 0) && after.has(date)
+  const times = [...whole.times.filter((t) => !t.date || !fromWeek(t.date)), ...read.flatMap((w) => w.times.filter((t) => !!t.date && fromWeek(t.date)))]
   const cancelled = [...(whole.cancelled ?? []), ...read.flatMap((w) => w.cancelled ?? [])]
   return { ...whole, times, ...(cancelled.length ? { cancelled } : {}) } as R
 }

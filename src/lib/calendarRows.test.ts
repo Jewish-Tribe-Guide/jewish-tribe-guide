@@ -12,15 +12,18 @@ function page(width: number, height: number, lines: [number, number, number][], 
 }
 
 // Hillcrest's December, in miniature: a title, the grid's top line, a short
-// row of weekday names, five week rows, and in each week the evening band's
-// box, which spans Monday to Thursday only.
+// row of weekday names, five week rows, and in the first three weeks the
+// evening band's box, which spans Monday to Thursday only.
 const W = 700
 // Seven days a week: the grid's two sides and six lines between, from its
 // top line to its bottom.
 const DAYS: [number, number, number][] = [20, 114, 208, 302, 396, 490, 584, 677].map((x) => [x, 80, 683])
 const grid = (y: number): [number, number, number] => [y, 20, 680]
 const band = (y: number): [number, number, number] => [y, 120, 560]
-const LINES = [grid(60), grid(80), grid(200), grid(320), grid(440), grid(560), grid(680), band(180), band(190), band(300), band(310), band(420), band(430)]
+const GRID = [grid(60), grid(80), grid(200), grid(320), grid(440), grid(560), grid(680)]
+const LINES = [...GRID, band(180), band(190), band(300), band(310), band(420), band(430)]
+// The box Friday and Shabbos share, in the last week: two days wide.
+const SHARED = [[580, 490, 680], [620, 490, 680]] as [number, number, number][]
 
 describe('findWeekRows', () => {
   it('cuts a month into its weeks along the lines that span the grid, not the band', () => {
@@ -34,6 +37,12 @@ describe('findWeekRows', () => {
     ])
     // The title and the weekday names head every week.
     expect(found?.heading).toEqual({ top: 0, bottom: 81 })
+  })
+
+  it('marks the weeks a band runs across', () => {
+    const found = findWeekRows(page(W, 720, [...LINES, ...SHARED]), W, 720)
+    // A box two days wide, as Friday and Shabbos share, isn't a band.
+    expect(found?.rows.map((r) => r.band)).toEqual([true, true, true, false, false])
   })
 
   it('a grid without a row of weekday names starts its weeks at its top line', () => {
@@ -60,9 +69,15 @@ describe('weekPictures', () => {
   it('gives each week under the heading, as a picture', async () => {
     const png = await sharp(Buffer.from(page(W, 720, LINES)), { raw: { width: W, height: 720, channels: 1 } }).png().toBuffer()
     const weeks = await weekPictures(png)
-    expect(weeks).toHaveLength(5)
+    // Only the weeks with a band: the others read whole well enough.
+    expect(weeks).toHaveLength(3)
     const meta = await sharp(weeks![0]).metadata()
     expect([meta.width, meta.height]).toEqual([W, 81 + 120])
+  })
+
+  it('a calendar without a band is read whole', async () => {
+    const png = await sharp(Buffer.from(page(W, 720, [...GRID, ...SHARED])), { raw: { width: W, height: 720, channels: 1 } }).png().toBuffer()
+    expect(await weekPictures(png)).toBeNull()
   })
 })
 
@@ -80,5 +95,13 @@ describe('joinWeeks', () => {
     const whole = { times: [t('2026-12-20', '7:00 AM'), t('2026-12-27', '7:00 AM')] }
     const week = { times: [t('2026-12-20', '8:00 AM')] }
     expect(joinWeeks(whole, [week, null]).times).toEqual([t('2026-12-27', '7:00 AM'), t('2026-12-20', '8:00 AM')])
+  })
+
+  it("keeps the whole page's times for a date its week's read gave fewer of", () => {
+    // Hillcrest, Dec 20: one read of the week of the 20th gave Monday to
+    // Thursday only their Mincha, where the whole page had four Shacharis too.
+    const whole = { times: [t('2026-12-21', '6:15 AM'), t('2026-12-21', '7:15 AM'), t('2026-12-21', '4:20 PM'), t('2026-12-27', '7:00 AM')] }
+    const week = { times: [t('2026-12-21', '4:20 PM'), t('2026-12-27', '7:00 AM'), t('2026-12-27', '4:25 PM')] }
+    expect(joinWeeks(whole, [week]).times).toEqual([t('2026-12-21', '6:15 AM'), t('2026-12-21', '7:15 AM'), t('2026-12-21', '4:20 PM'), t('2026-12-27', '7:00 AM'), t('2026-12-27', '4:25 PM')])
   })
 })
