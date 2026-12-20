@@ -1206,3 +1206,33 @@ describe('a minyan known by its nusach, who it is for or its room', () => {
     ])
   })
 })
+
+// Dec 19, Young Israel of Teaneck: "I wouldn't say they are separate
+// minyanim" of its summary's (MS)/(BM) times and its list below.
+describe('a usual time given with its room and again without', () => {
+  it('is one minyan, with its room; a day only the plain one gives stays', () => {
+    const text = 'Shacharis- SUN 7:00/8:00 AM (MS)\nShacharis- M/TH 7:05 AM (BM)\nWeekday Shacharit\nSunday 7:00, 8:00\nMonday 7:05\nThursday 7:05\nFriday 7:05'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['sun'], time: '7:00 AM', notes: '(MS)', quote: 'SUN 7:00/8:00 AM (MS)' },
+          { tefillah: 'shacharis', days: ['sun'], time: '8:00 AM', notes: '(MS)', quote: 'SUN 7:00/8:00 AM (MS)' },
+          { tefillah: 'shacharis', days: ['mon', 'thu'], time: '7:05 AM', notes: '(BM)', quote: 'M/TH 7:05 AM (BM)' },
+          { tefillah: 'shacharis', days: ['sun'], time: '7:00', quote: 'Sunday 7:00, 8:00' },
+          { tefillah: 'shacharis', days: ['sun'], time: '8:00', quote: 'Sunday 7:00, 8:00' },
+          { tefillah: 'shacharis', days: ['mon', 'thu', 'fri'], time: '7:05', quote: 'Friday 7:05' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.days.join(' '), t.time, t.notes ?? null])).toEqual([
+      ['sun', '7:00 AM', '(MS)'],
+      ['sun', '8:00 AM', '(MS)'],
+      ['mon thu', '7:05 AM', '(BM)'],
+      ['fri', '7:05am', null],
+    ])
+  })
+})

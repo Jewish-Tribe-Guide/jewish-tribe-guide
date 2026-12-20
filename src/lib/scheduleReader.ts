@@ -616,6 +616,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   const written = 'text' in source ? source.text : null
   const times: ReadRegularTime[] = []
   const counted = new Map<ReadRegularTime, number>()
+  const besideTime = new Set<ReadRegularTime>()
   for (const t of Array.isArray(body.times) ? body.times.slice(0, MOST_TIMES) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
@@ -725,10 +726,12 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
       ...(where ? { where } : {}),
     }
     times.push(row)
+    if (marked) besideTime.add(row)
     if (by !== undefined) counted.set(row, by)
   }
   times.splice(0, times.length, ...workOutCounted(times, counted))
   joinEvening(times)
+  unmarkedTwice(times, besideTime)
   namedApart(times)
   knownAs(times, written)
   fridayOnItsOwn(times)
@@ -805,6 +808,25 @@ function joinEvening(times: ReadRegularTime[]): void {
       ...(!keep.where && rest.some((t) => t.where) ? { where: rest.find((t) => t.where)!.where } : {}),
     })
     for (const t of rest) times.splice(times.indexOf(t), 1)
+  }
+}
+
+/** A usual time with no note on days a marked one at the same clock
+ *  covers is that minyan written without its room: Young Israel of
+ *  Teaneck's summary gives "SUN 7:00/8:00/9:00 AM (MS)" and its list
+ *  below "Sunday 7:00, 8:00 & 9:00", one set of minyanim (the user, Dec
+ *  19: "I wouldn't say they are separate minyanim"). Its other days stay.
+ *  Not a mark written beside its time, or a dated time: Hillcrest's
+ *  "8:45(S), 8:45AM" is two minyanim. */
+function unmarkedTwice(times: ReadRegularTime[], besideTime: ReadonlySet<ReadRegularTime>): void {
+  for (const t of [...times]) {
+    if (t.date || t.notes) continue
+    const marked = times.filter((o) => o !== t && !o.date && markOf(o.notes) && !besideTime.has(o) && o.tefillah === t.tefillah && sameClock(o.time, t.time) && o.anchor === t.anchor && o.offsetMinutes === t.offsetMinutes)
+    if (!marked.length) continue
+    const left = t.days.filter((d) => !marked.some((o) => o.days.includes(d)))
+    if (left.length === t.days.length) continue
+    if (left.length) t.days = left
+    else times.splice(times.indexOf(t), 1)
   }
 }
 
