@@ -126,6 +126,10 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Should this be a skill?** (Dec 20, asked during the fresh-12 trial).
+  My view: not the watches (they run on the server unattended); the
+  trial round (pick shuls, fresh.mts, judge, score, fix red-first,
+  reread) could be a project skill once a round runs the same way twice.
 - **Menus may not be worth it at scale** (Dec 20): the user may drop
   the menu watch as data grows, but is open to it if it's easy with
   what's built. My view: leave it as it is (built, cheap, an AI read only
