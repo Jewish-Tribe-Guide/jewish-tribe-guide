@@ -565,6 +565,19 @@ reads, so they have unjudged lines, and some misses written against
 them are now shown. The one real miss found looking: Hillcrest's Dec 27
 4:25 Mincha/Maariv and 9:45 Maariv, not read from its PDF.
 
+Why (looked into Dec 20): its calendar draws each week's evening times
+as one band across the week's row ("Mincha – Ma'ariv 4:25PM ✡ Late
+Ma'ariv 9:45PM"), and the last week's starts under Sunday the 27th,
+whose box also has an early Mincha. The AI puts the band on Monday to
+Thursday only: 0 of 10 reads of the PDF gave Sunday the band, with the
+reader's calendar rule spelled out for this case or not. Sent our own
+sharp picture of the page in place of the PDF, it did 3 of 5. One read
+in three also copied Friday the 25th onto Jan 1, a date the December
+calendar hasn't got; the rule now says a calendar gives only its own
+dates (0 of 7 since). Not fixed: the Sunday miss. Ways to try, none
+chosen: send PDFs as our own pictures (3 of 5 isn't reliable either),
+cut a calendar into its week rows, or a stronger model.
+
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
 `docs/boards/desktop-home-feed-dec16.html`, from the user's Twitter-like

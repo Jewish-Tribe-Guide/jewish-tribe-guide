@@ -253,6 +253,12 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toContain('Never read the usual times from a calendar')
     // Its Mon–Thu band was put on Friday one read in four.
     expect(system.content).toContain('says nothing of Friday')
+    // Dec 20: its band under Sun 27 to Thu 31 was left off Sunday, whose
+    // box has an early Mincha, 3 reads of 3; and one read of 3 copied
+    // Friday the 25th onto Jan 1, a date the December calendar hasn't got.
+    expect(system.content).toContain('A date it runs under keeps its other times as well')
+    expect(system.content).toContain('gives the same service in its own box keeps its own instead')
+    expect(system.content).toContain('A calendar gives only the dates it has a box for')
   })
 
   // The same calendar, read on Saturday the 19th with the days from
