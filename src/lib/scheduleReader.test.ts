@@ -1114,6 +1114,55 @@ describe('what the watch read wrong on Nov 25', () => {
     ])
   })
 
+  it('Sons of Israel: a calendar line naming only a minyan is a minyan of the prayer beside it', () => {
+    const text = 'Calendar\n4:05pm Teen Minyan\nJoin for Mincha, stay for special Seudah Shlishit just for teens.\n4:05pm Mincha\n10:00am Youth Groups'
+    const r = tidyRegularReading(
+      {
+        kind: 'week',
+        from: '2026-10-10',
+        to: '2026-10-10',
+        times: [
+          { tefillah: 'other', date: '2026-10-10', time: '4:05pm', quote: '4:05pm Teen Minyan', notes: 'Teen Minyan' },
+          { tefillah: 'mincha', date: '2026-10-10', time: '4:05pm', quote: '4:05pm Mincha' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.tefillah, t.time, t.notes ?? null])).toEqual([
+      ['mincha', '4:05pm', 'Teen Minyan'],
+      ['mincha', '4:05pm', null],
+    ])
+  })
+
+  it('Sons of Israel: a teen Mincha/Maariv at the main minyan\'s times stays its own Mincha and Maariv', () => {
+    const text =
+      'SHABBAT MINCHA/MAARIV\nShabbat afternoon mincha begins approximately 45 minutes before shkiya and is followed by Seudah Shlishit. Maariv takes place within 5 minutes of the time for Havdalah.\nSHABBAT TEEN MINCHA/MAARIV\nTeen Mincha/Maariv takes place each Shabbat concurrent to the main sanctuary’s schedule for Mincha and Maariv.'
+    const teen = 'Teen Mincha/Maariv takes place each Shabbat concurrent to the main sanctuary’s schedule for Mincha and Maariv.'
+    const notes = 'Teen minyan'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha', days: ['sat'], time: 'approximately 45 minutes before shkiya', quote: 'Shabbat afternoon mincha begins approximately 45 minutes before shkiya' },
+          { tefillah: 'maariv', days: ['sat'], time: 'within 5 minutes of the time for Havdalah', quote: 'Maariv takes place within 5 minutes of the time for Havdalah.' },
+          { tefillah: 'mincha', days: ['sat'], time: 'approximately 45 minutes before shkiya', notes, quote: teen },
+          { tefillah: 'maariv', days: ['sat'], time: 'within 5 minutes of the time for Havdalah', notes, quote: teen },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.tefillah, t.notes ?? null])).toEqual([
+      ['mincha', null],
+      ['maariv', null],
+      ['mincha', 'Teen minyan'],
+      ['maariv', 'Teen minyan'],
+    ])
+  })
+
   it('…while a usual time given twice (summary and detail) is still one', () => {
     const text = 'Weekdays: 8:15am\nOur 8:15 weekday Shacharit operates in partnership with Politz Day School.'
     const r = tidyRegularReading(
@@ -1334,6 +1383,7 @@ describe('what the shul watch asks besides the times (DESCRIBE)', () => {
 describe('a minyan known by its nusach, who it is for or its room', () => {
   it('tells the reader to say so, two at one time or not', () => {
     const [system] = regularMessages({ text: '8:45am Sephardic' }, DAYS, 'Young Israel of New Rochelle') as { content: string }[]
+    expect(system.content).toMatch(/held at the same time as another .*concurrent to the main sanctuary's schedule.*an entry for each of those times/)
     expect(system.content).toContain('A minyan the message names by its nusach, who it\'s for, how it\'s held or its own room ("Sephardic Minyan", "8:45am Sephardic"')
   })
 
