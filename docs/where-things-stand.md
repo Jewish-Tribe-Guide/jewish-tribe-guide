@@ -583,9 +583,17 @@ a week's times replace the whole read's for its dates. Sunday the 27th
 got its band in 4 of 4 reads (one more timed out, five run at once).
 Only a page ruled into seven days down each row is cut, so a ruled
 table of times (Shomrai Emunah's fall times lost its Shabbos mornings
-cut) is read whole. Costs: about 6 reads for a month in place of 1, and
-`@napi-rs/canvas` (native, ~36MB on Linux) to draw the PDF. A calendar
-sent as a picture, not a PDF, isn't cut yet.
+cut) is read whole. And only the weeks with a band are read again (the
+user, Dec 20: "Yes, do that"): a line inside a week running unbroken
+past two and a half days. Of the trial's PDFs only Hillcrest's two
+months have one; the rest are read once, as before. A date whose week
+gave fewer times than the whole read keeps the whole read's (one read
+in three lost a week's Monday–Thursday Shacharis); with that, 3 of 3
+reads gave every Shacharis and Sunday's band. Costs: one read more for
+each banded week (a fifth of a Sol read for Hillcrest), and
+`@napi-rs/canvas` (native, ~36MB on Linux) to draw the PDF. Not yet
+seen working on a Vercel preview (needs an admin sign-in there). A
+calendar sent as a picture, not a PDF, isn't cut yet.
 
 ### Board T (Dec 16): T6's sides and a T5 middle BUILT, unmerged
 
