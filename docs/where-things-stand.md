@@ -757,6 +757,13 @@ left out: those have no fixed date. Reading the lists as the site's
 public holidays (`secularHolidays.ts`) with Veterans Day and without
 Christmas Eve, so it would be wrong both ways. Open: date named
 holidays in code, or let a shul give its own holiday list.
+Central Synagogue's "Shacharis Sat 9:30" was marked wrong (the user:
+"it's only some Saturdays"). Its worship page says "Shabbat Services:
+Fridays, 6:00 pm, Saturdays, 9:30 am" plainly, and the reader quoted that
+line; the "Select Saturdays, 9:30" service below it was left out, as it
+should be. Its calendar has an 11:30 on Jan 23. We copy what a source
+says, so this isn't a reader fault: the page is wrong about its own
+Saturdays. Left as is.
 
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
