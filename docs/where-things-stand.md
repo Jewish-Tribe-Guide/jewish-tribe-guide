@@ -143,8 +143,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   that; the open part is only whether identical lines collapse.)
   Decided Dec 21, the user: "make yuntif look the same as regular for
   now". So boards 1–4 are not built: no "3 services", every minyan
-  its own line. Still different: the holiday box shown before the
-  holiday reaches the list (day name above, times with notes inline).
+  its own line. (Corrected the same day: no holiday box shows beside
+  the list. The box appears only on today or tomorrow, and only when
+  the list itself has nothing to show; a holiday further off isn't
+  shown until it reaches the list.)
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
   aware and we're not feeding you some outdated thing"). Drawn on
