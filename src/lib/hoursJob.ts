@@ -66,6 +66,25 @@ export const isFoundHoursPage = (w: Pick<Watch, 'createdBy'>) => w.createdBy ===
 export const PAGE_STOPPED_CREATOR = 'listing pages (stopped)'
 export const isStoppedPage = (w: Pick<Watch, 'createdBy'>) => w.createdBy === PAGE_STOPPED_CREATOR
 
+/** A page a search found that the AI has read as nothing this many
+ *  times running is stopped, as an admin's "Stop reading this page" does
+ *  (Dec 21, the user: "Yes, add it"). The finder's own checks drop what
+ *  plainly isn't the place's hours or times; this drops what got past them
+ *  and still never says any. Only fresh reads count: an unchanged page's
+ *  carried check keeps its own date. A page given by hand is never stopped. */
+export const NOTHING_READS_STOP = 3
+export function stopsAfterNothing<U extends { lastCheck?: Watch['lastCheck'] }>(
+  watch: Pick<Watch, 'createdBy' | 'lastCheck'>,
+  update: U,
+): U & Partial<Pick<Watch, 'createdBy' | 'active'>> {
+  const check = update.lastCheck
+  if (!check || !isFoundHoursPage(watch) || check.at === watch.lastCheck?.at) return update
+  if (check.result !== 'nothing') return { ...update, lastCheck: { ...check, nothingReads: 0 } }
+  const nothingReads = (watch.lastCheck?.nothingReads ?? (watch.lastCheck?.result === 'nothing' ? 1 : 0)) + 1
+  const counted = { ...update, lastCheck: { ...check, nothingReads } }
+  return nothingReads >= NOTHING_READS_STOP ? { ...counted, createdBy: PAGE_STOPPED_CREATOR, active: false } : counted
+}
+
 /** A place's last search of its website, kept as a watch that's never
  *  read: `lastRunAt` when, `lastError` why it left the place with no page
  *  (the user, Oct 22: the job's page shows what was done, not search

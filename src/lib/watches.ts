@@ -97,6 +97,9 @@ export type WatchCheck = {
    *  listing both stay as they were, a page that agreed still agrees, and
    *  the daily run dates the listing again without the AI (Oct 23). */
   listedAs?: string
+  /** A page a search found: how many of its reads running, each a fresh
+   *  one, found nothing on it (stopsAfterNothing in hoursJob.ts). */
+  nothingReads?: number
   /** A shul's page: the AI's readings of it, by the words it was given
    *  (readingMemo.ts), so the same words are read the same way next time.
    *  Kept off the watch as the store hands it out: getReadings. */

@@ -22,6 +22,7 @@ import {
   NO_WEBSITE,
   hoursSearchedUrl,
   searchDue,
+  stopsAfterNothing,
 } from './hoursJob'
 import { LISTING_PAGE_WATCH_CREATOR } from './listingPageWatch'
 import type { Watch, WatchCheck } from './watches'
@@ -53,6 +54,35 @@ describe('looksLikeHours', () => {
     expect(looksLikeHours({ text: 'Appointments', pdf: null })).toBe(false)
     expect(looksLikeHours({ text: 'Contact an attendant on duty for an appointment.', pdf: null })).toBe(true)
     expect(looksLikeHours({ text: 'Please schedule your appointment at least 48 hours ahead of time.', pdf: null })).toBe(true)
+  })
+})
+
+describe('stopsAfterNothing', () => {
+  const read = (result: WatchCheck['result'], h: number) => ({ lastCheck: { ...check(result), at: ago(h) } })
+  // Each night's update applied to the watch, as runAndRecord does.
+  const nights = (w: Watch, results: WatchCheck['result'][]) =>
+    results.reduce((cur, r, i) => ({ ...cur, ...stopsAfterNothing(cur, read(r, 100 - i)) }) as Watch, w)
+
+  it('stops a found page the AI read as nothing three times running', () => {
+    const w = nights(watch({ lastCheck: null }), ['nothing', 'nothing', 'nothing'])
+    expect(w).toMatchObject({ createdBy: PAGE_STOPPED_CREATOR, active: false })
+    expect(w.lastCheck?.nothingReads).toBe(3)
+  })
+
+  it('keeps one read as nothing twice, and starts again after a read that found something', () => {
+    expect(nights(watch({ lastCheck: null }), ['nothing', 'nothing'])).toMatchObject({ createdBy: HOURS_FOUND_CREATOR, active: true })
+    expect(nights(watch({ lastCheck: null }), ['nothing', 'nothing', 'agrees', 'nothing', 'nothing'])).toMatchObject({ createdBy: HOURS_FOUND_CREATOR, active: true })
+  })
+
+  it('counts a fresh read only, not the last read carried to an unchanged page', () => {
+    const once = nights(watch({ lastCheck: null }), ['nothing', 'nothing'])
+    const carried = stopsAfterNothing(once, { lastCheck: once.lastCheck })
+    expect(carried).toEqual({ lastCheck: once.lastCheck })
+  })
+
+  it('starts again after an unreadable read, and never stops a page given by hand', () => {
+    expect(nights(watch({ lastCheck: null }), ['nothing', 'unreadable', 'nothing', 'nothing'])).toMatchObject({ active: true })
+    expect(nights(watch({ lastCheck: null, createdBy: LISTING_PAGE_WATCH_CREATOR }), ['nothing', 'nothing', 'nothing'])).toMatchObject({ active: true, createdBy: LISTING_PAGE_WATCH_CREATOR })
   })
 })
 
