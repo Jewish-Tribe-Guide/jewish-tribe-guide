@@ -770,6 +770,18 @@ their own. Central reread 3 times: weekday 8:00 kept, the usual Fri 6:00
 and Sat 9:30 gone (the sentence covers both), Dec 25, Dec 26 and Jan 23
 read as dates every time.
 
+Mikvah trial, Dec 20 (`trials/2026-12-20-mikvah-10`,
+`scripts/trial/mikvah.mts`): 11 mikvahs from other cities, a name and a
+website each, found and read as the live hours watch does. **9 of 11
+sites turned the plain reader away (403/406)**, and the live search for a
+place's hours pages (`searchHoursPages`) never draws a page in a browser,
+so it would find nothing on them; the shul finder and the nightly read
+do draw. The trial drew them: 9 of 11 then gave hours or notes (Englewood
+didn't load at all; Natick gave nothing). 12 pages wait on the user's
+judging. Most pages give notes ("by appointment, 48 hours ahead",
+"sunrise to 50 minutes before sunset") rather than clock hours. Open:
+draw refused sites in the hours search too.
+
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
 page. Looks like a short outage on Supabase's side; not looked into.
