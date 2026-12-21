@@ -127,18 +127,33 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 
 
 - **Holiday times drawn like the next 7 days** (Dec 21, drawing
-  https://claude.ai/artifact/HUnJQbhHtRn3oKY7BAMARg, four boards, not
+  https://claude.ai/artifact/HUnJQbhHtRn3oKY7BAMARg, six boards, not
   built). A day is one row with notes behind ›; same-time services as
-  one line marked "3 services"; no day shown twice (the box holds only
-  the days after the list, and goes once the holiday is all in it). My
-  lean; the user hasn't decided.
+  one line marked "3 services". Board 6 replaces board 3: when a
+  holiday starts within the 7 days, the list runs to its last day
+  ("Minyanim · through Simchas Torah", up to ~15 rows for Pesach), and
+  the holiday box shows a holiday only before it reaches the list. So
+  no day is shown twice. My lean; the user hasn't decided.
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
-  aware and we're not feeding you some outdated thing"). The calendar
-  already marks each date (`DateFacts`: Yom Tov, Chol HaMoed, Rosh
-  Chodesh, fast day). My view: name it only with what the times are —
-  the shul's own for that day, or "usual times" when we have nothing
-  else — so the name never vouches for times nobody checked.
+  aware and we're not feeding you some outdated thing"). Drawn on
+  board 5. The calendar already marks each date (`DateFacts`: Yom Tov,
+  Chol HaMoed, Rosh Chodesh, fast day). The name sits above the day's
+  times: green when the shul gave times for that day, grey "Chol
+  HaMoed · usual times" when we have nothing else, so the name never
+  vouches for times nobody checked.
+- **Every minyan's room, not only to tell two apart** (Dec 21 trial
+  `2026-12-21-rooms`, 32 pages, reader prompt changed for the run only,
+  not kept). 145 minyanim gained a note, mostly real rooms (Bais
+  Medrash / Simcha Hall, Belonofsky Sanctuary, Beit Midrash), plus
+  some that aren't rooms ("Shabbat Ends", "for more details see this
+  week's announcements"). New Rochelle came through as the page's
+  codes (BM, MP1, SH). 66 notes were reworded, some merged with the
+  minyan's name ("Early Minyan; Beit Midrash", "Sephardi; Large Beis
+  Medrash"); Great Neck lost 48 names it had kept before. Not ready:
+  the rule needs to keep rooms apart from names and drop non-rooms
+  first. An unchanged page still reads the same (`readingMemo.ts`), so
+  rewording only shows on a page that changed.
 - **Should this be a skill?** (Dec 20, asked during the fresh-12 trial).
   My view: not the watches (they run on the server unattended); the
   trial round (pick shuls, fresh.mts, judge, score, fix red-first,
