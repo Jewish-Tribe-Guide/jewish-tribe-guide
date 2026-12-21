@@ -141,6 +141,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   "regardless schedules should be the same"; maybe every minyan on the
   first page, and click only for details. (The 7-day list already does
   that; the open part is only whether identical lines collapse.)
+  Decided Dec 21, the user: "make yuntif look the same as regular for
+  now". So boards 1–4 are not built: no "3 services", every minyan
+  its own line. Still different: the holiday box shown before the
+  holiday reaches the list (day name above, times with notes inline).
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
   aware and we're not feeding you some outdated thing"). Drawn on
