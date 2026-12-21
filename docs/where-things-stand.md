@@ -131,9 +131,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   because I know for philly that is the main source"). No shul's or
   app's copy of a list (Young Israel of Cherry Hill's, Kosher Connect).
   Philly's places by hechsher on dev, Dec 21: Keystone-K 35, IKC 24,
-  Cherry-K 6, KCL 4, OU, cRc, Star-K and Tartikov 1 each. Next to try:
-  IKC's own list (ikckosher.com, drawn by script; not yet known
-  whether it lists places).
+  Cherry-K 6, KCL 4, OU, cRc, Star-K and Tartikov 1 each.
+  Copies can still point the way (the user, Dec 21: "we could use them
+  to help us point to more sources"): read which agencies a guide
+  names, then read each agency's own list. Kosher Map NYC's vegan
+  dashboard named IKC, Lighthouse K, Cup K, RAM and VKM. IKC's own
+  list (ikckosher.com/en/clients) is plain HTML with addresses, about
+  26 places in Pennsylvania, most of them in Philly. OU's list is
+  opt-in and has one PA place. cRc's and Star-K's are their home cities.
 - **Which store has kosher chicken or beef right now** (Dec 21, the
   user: "people in my neighborhood want to know which store currently
   has chicken. which store currently has beef stew or whatever").
