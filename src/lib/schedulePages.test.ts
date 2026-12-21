@@ -241,6 +241,11 @@ describe('a mikvah’s pages, found by the same finder (Dec 20)', () => {
     ])
   })
 
+  it('never a page for brides: her appointments are by day, not the mikvah’s hours (Ohel Leah, Dec 21)', () => {
+    const brides = `<a href="/brides/">Mikvah for Brides</a><a href="/kallah-appointments/">Kallah appointments</a><a href="/hours">Hours</a>`
+    expect(scheduleLinks(brides, home, '2026-12-20', MIKVAH_LINK_WORDS).map((l) => l.url)).toEqual(['https://www.mikvah.example/hours'])
+  })
+
   it('still ranks a shul’s by a shul’s words when given none', () => {
     expect(scheduleLinks(html, home, '2026-12-20').map((l) => l.url)).toEqual(['https://www.mikvah.example/minyan'])
   })

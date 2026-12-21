@@ -11,6 +11,7 @@ import {
   hoursWatchChanges,
   homePageReads,
   homePageWatchChanges,
+  hoursPagesToRead,
   looksLikeHours,
   ownSiteCategories,
   siteGap,
@@ -46,6 +47,36 @@ describe('looksLikeHours', () => {
   it('is a page that books by appointment: its note is all it says of its hours (Mei Shalva, Oct 22)', () => {
     expect(looksLikeHours({ text: 'Schedule your appointment (48 hours advance notice would be appreciated)', pdf: null })).toBe(true)
     expect(looksLikeHours({ text: 'On Shabbos, by appointment only, one hour after candle-lighting time.', pdf: null })).toBe(true)
+  })
+  it('is not a page that only mentions an appointment (Ohel Leah’s What to expect, Dec 21)', () => {
+    expect(looksLikeHours({ text: 'If you prefer to pay online before your appointment, you can.', pdf: null })).toBe(false)
+    expect(looksLikeHours({ text: 'Appointments', pdf: null })).toBe(false)
+    expect(looksLikeHours({ text: 'Contact an attendant on duty for an appointment.', pdf: null })).toBe(true)
+    expect(looksLikeHours({ text: 'Please schedule your appointment at least 48 hours ahead of time.', pdf: null })).toBe(true)
+  })
+})
+
+describe('hoursPagesToRead', () => {
+  const page = (text: string) => ({ text, pdf: null })
+  const footer = 'Appointments\nSchedule your appointment (48 hours advance notice would be appreciated)'
+
+  // Mei Shalva's pages as the Dec 21 dry run read them.
+  it('reads a footer’s hours from the first page with it, not from every page', () => {
+    expect(hoursPagesToRead([
+      page(`Welcome\n${footer}`),
+      page(`Mikvah appointments are $30.\nSchedule your appointment online\n${footer}`),
+      page(`What is a Mikvah?\nA mikvah is a pool.\n${footer}`),
+      page(`Contact Us\n215-555-0100\n${footer}`),
+    ])).toEqual([true, true, false, false])
+  })
+
+  it('reads a page with hours of its own, a Contact us page too (LMC’s winter and summer hours)', () => {
+    expect(hoursPagesToRead([
+      page('The mikvah will be open from 7:30PM – 9:30PM every weeknight.'),
+      page('Contact Us\n7:30-9:30 PM (Winter)\n8:30-10:30 PM (Summer)\nThe mikvah will be open from 7:30PM – 9:30PM every weeknight.'),
+      null,
+      { text: null, pdf: 'JVBERi0' },
+    ])).toEqual([true, true, false, true])
   })
 })
 

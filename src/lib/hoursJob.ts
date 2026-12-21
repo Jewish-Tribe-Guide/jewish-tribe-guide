@@ -128,13 +128,31 @@ const CLOCK_TIME = /\b\d{1,2}(:\d\d)?\s*(am|pm|a\.m\.|p\.m\.)/i
 /** Booking ahead: a mikvah whose hours are "by appointment, 48 hours
  *  ahead" has no clock time, and its note is all its page says (Mei
  *  Shalva, Oct 22). */
-const BY_APPOINTMENT = /\bappointments?\b/i
+const BY_APPOINTMENT = /\b(by appointment|appointments? only|(schedule|make|book)\w* (an |your )?appointments?|for an appointment)\b/i
 
 /** Whether a page may give weekly hours or a section's note: a clock time
  *  in its words, or booking by appointment. A PDF can't be told without
  *  reading it, so it may. */
 export function looksLikeHours(source: { text: string | null; pdf: string | null }): boolean {
   return source.pdf !== null || CLOCK_TIME.test(source.text ?? '') || BY_APPOINTMENT.test(source.text ?? '')
+}
+
+/** Which of a mikvah's pages (home page first, then its links, best
+ *  first) to read its hours from: each that looksLikeHours by its own
+ *  lines. A line on several pages (a footer's "Schedule your appointment",
+ *  a menu's "Appointments") counts for the first page with it only, so a
+ *  Contact us or What is a mikvah page that has nothing else isn't read
+ *  (the Dec 21 dry run read Mei Shalva's both, and the user: "drop the
+ *  noise pages"). LMC's Contact us stays: its winter and summer hours are
+ *  on no other page. */
+export function hoursPagesToRead(sources: readonly ({ text: string | null; pdf: string | null } | null)[]): boolean[] {
+  const seen = new Set<string>()
+  return sources.map((s) => {
+    if (!s) return false
+    const own = (s.text ?? '').split('\n').map((l) => l.trim()).filter((l) => l && !seen.has(l))
+    own.forEach((l) => seen.add(l))
+    return looksLikeHours({ text: own.join('\n'), pdf: s.pdf })
+  })
 }
 
 /** What a davening time is called beside its clock time. */

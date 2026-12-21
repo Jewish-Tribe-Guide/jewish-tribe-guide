@@ -13,7 +13,7 @@ import { findPages } from '@/lib/pageFinder'
 import { pageRenderer } from '@/lib/renderPage'
 import { MIKVAH_LINK_WORDS, SHUL_LINK_WORDS } from '@/lib/schedulePages'
 import type { Render } from '@/lib/menuReader'
-import { HOURS_FOUND_CREATOR, HOURS_SEARCHED_CREATOR, PAGE_JOBS, foundPageLabel, homePageWatchChanges, hoursJobCategories, ownSiteCategories, hoursSearchedUrl, hoursWatchChanges, isHoursOff, isHoursSearched, jobWords, looksLikeHours, searchDue, searchReason, timesPagesToRead, type PageJob } from '@/lib/hoursJob'
+import { HOURS_FOUND_CREATOR, HOURS_SEARCHED_CREATOR, PAGE_JOBS, foundPageLabel, homePageWatchChanges, hoursJobCategories, ownSiteCategories, hoursSearchedUrl, hoursWatchChanges, isHoursOff, isHoursSearched, jobWords, hoursPagesToRead, searchDue, searchReason, timesPagesToRead, type PageJob } from '@/lib/hoursJob'
 import { isListingPageWatch } from '@/lib/listingPageWatch'
 import { runAndRecord } from '@/lib/watchRunner'
 import { siteCategories } from '@/lib/watchFindings'
@@ -47,7 +47,7 @@ export async function fetchHome(url: string): Promise<{ url: string; body: strin
  *  (pageFinder.ts): its home page drawn in a browser when a plain request
  *  is turned away, its links ranked by what they say, and a step further
  *  on the best few. The best FINDER_READS are opened, each kept if it has
- *  a clock time on it (looksLikeHours), a shul's if it has a davening time
+ *  a clock time of its own (hoursPagesToRead), a shul's if it has a davening time
  *  and isn't another copy of a calendar (timesPagesToRead). One that
  *  doesn't open is `unloaded`. Until Dec 21 the search read only the home
  *  page's links, never drawing a page, so it found nothing on a site that
@@ -73,7 +73,7 @@ export async function searchHoursPages(website: string, timezone: string, reach:
     const read = reach.readPage ?? ((u: string) => readListingPage(u, { timezone, pictures: job === 'times', render }))
     const pages = finder.candidates.slice(0, FINDER_READS).map((c) => ({ url: c.url, link: c.text === '(home page)' ? null : c.text || null }))
     const sources = await fewAtATime(pages, PAGES_AT_ONCE, (p) => read(p.url).catch(() => null))
-    const keep = job === 'times' ? timesPagesToRead(sources) : sources.map((s) => !!s && looksLikeHours(s))
+    const keep = job === 'times' ? timesPagesToRead(sources) : hoursPagesToRead(sources)
     return {
       found: pages.filter((_, i) => keep[i]),
       unloaded: pages.filter((_, i) => !sources[i]).map((p) => p.url),

@@ -116,7 +116,9 @@ export const MIKVAH_LINK_WORDS: LinkWords = {
   ],
   // A mikvah's site is often its shul's (New Rochelle, Scarsdale): the
   // shul's davening times aren't the mikvah's hours.
-  never: /\b(minyan\w*|davening|daven|services|shabbat|shabbos|donat\w*|give|giving|login|log in|sign in|dues|pay\w*|shop|store|cart|jobs?|careers?|blog|news|gallery|photos|sponsor\w*|dedicat\w*|privacy|terms)\b/,
+  // A bride's appointments are her own, by day, not the mikvah's hours
+  // (Ohel Leah's "Mikvah for Brides", Dec 21).
+  never: /\b(brides?|bridal|kallah|kallot|minyan\w*|davening|daven|services|shabbat|shabbos|donat\w*|give|giving|login|log in|sign in|dues|pay\w*|shop|store|cart|jobs?|careers?|blog|news|gallery|photos|sponsor\w*|dedicat\w*|privacy|terms)\b/,
   oneOccasion: /\b(events?|\d{4} \d{2} \d{2})\b/,
 }
 
