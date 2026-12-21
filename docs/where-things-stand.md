@@ -137,7 +137,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   runs to the festival's last day when it is on by day seven, and the
   holiday box and its "may not apply" sentence step aside. Boards 1–4
   (one row per day with notes behind ›, same-time services as "3
-  services") are drawn only, not built.
+  services") are drawn only, not built. The user, Dec 21, not certain:
+  "regardless schedules should be the same"; maybe every minyan on the
+  first page, and click only for details. (The 7-day list already does
+  that; the open part is only whether identical lines collapse.)
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
   aware and we're not feeding you some outdated thing"). Drawn on
