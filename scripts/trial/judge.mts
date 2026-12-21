@@ -13,11 +13,20 @@
 // One round: the usual times and this week's dated ones together, as the
 // page gives them (Dec 17: judging them apart left the judge asking which
 // was which).
+//
+// JUDGE_KIND=places is the wording for a trial that reads places off a
+// list (the kosher list trial, Dec 21), and JUDGE_PORT runs a second judge
+// beside another.
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
 import { countMissed } from './countMissed'
+
+const PLACES = process.env.JUDGE_KIND === 'places'
+const W = PLACES
+  ? { none: 'No one read any places off this page.', hint: '', missed: 'Missed places', missedHint: 'One a line: a place on the list that isn’t above, e.g. Cherry Grill. Leave empty if nothing.', noTimes: 'This page gives no list of places' }
+  : { none: 'No one read any times off this page.', hint: ' ×2 is two minyanim at that time.', missed: 'Missed times', missedHint: 'One a line: a time on the page that isn’t above, e.g. Maariv Sun–Thu 8:00 PM. ×3 at the end for one missed on three days. Leave empty if nothing.', noTimes: 'This page gives no minyan times' }
 
 const name = process.argv[2]
 if (!name) {
@@ -133,14 +142,14 @@ function itemPage(items: Item[], id: string) {
         const v = m.lines[l.line]
         return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}${Math.max(...Object.values(l.times)) > 1 ? ` <b>×${Math.max(...Object.values(l.times))}</b>` : ''}</span><button class="right ${v === 'right' ? 'on' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''}">Wrong</button></div>`
       }).join('')
-    : '<p class="muted">No one read any times off this page.</p>'
+    : `<p class="muted">${W.none}</p>`
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
 <div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
-<div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved. ×2 is two minyanim at that time.</p>${lines}
+<div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved.${W.hint}</p>${lines}
 ${it.text ? `<details><summary>What the reader read (a calendar's next weeks aren't in the picture)</summary><pre style="white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:12px">${esc(it.text)}</pre></details>` : ''}
-<h3>Missed times <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="One a line: a time on the page that isn't above, e.g. Maariv Sun–Thu 8:00 PM. ×3 at the end for one missed on three days. Leave empty if nothing.">${esc(m.missedTimes ?? '')}</textarea>
+<h3>${W.missed} <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="${W.missedHint}">${esc(m.missedTimes ?? '')}</textarea>
 <h3>Notes</h3><textarea id="missed" placeholder="Anything else about this page.">${esc(m.missed ?? '')}</textarea>
-<p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> This page gives no minyan times</label></p>
+<p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> ${W.noTimes}</label></p>
 <p><button id="save">${next ? 'Save and next' : 'Save'}</button> <button id="unseen">Can’t see the page</button> <span class="muted" id="saved"></span></p></div></div>
 <script>
 const id=${JSON.stringify(id)};
@@ -187,7 +196,7 @@ function scorePage(items: Item[]) {
 <table><tr><th></th><th>Right lines</th><th>Wrong lines</th><th>Missed times</th><th>Right of what it gave</th><th>Found of what's there</th><th>Pages it couldn’t get</th><th>Not judged yet</th></tr>${rows.join('')}</table>`)
 }
 
-const PORT = 4317
+const PORT = Number(process.env.JUDGE_PORT ?? 4317)
 // A failure on one request answers it with the error; the server stays up.
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', 'http://x')

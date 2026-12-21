@@ -1,0 +1,275 @@
+// The kosher list trial (Dec 21): can one general reader read any kosher
+// agency's own list of the places it certifies, and read it right? The
+// user, Dec 21: "I'm curious to see if we can get into all of these
+// websites and how accurately we read them."
+//
+//   npx tsx scripts/trial/kosherLists.mts <trial-name>
+//
+// Reads trials/<name>/lists.json: [{ agency, url }]. For each list: get the
+// page as the watches do (a plain request, a browser when that's refused or
+// comes back near empty, a PDF's words when it's a PDF), give its words to
+// the reader in pieces, and lay out every place it read for the judging
+// page (judge.mts <name>), with a screenshot of the page.
+//
+// Two checks need no judge, written to trials/<name>/summary.json:
+// - every place read is looked for in the page's own words, so a place
+//   the reader made up shows as "not on the page";
+// - where the guide already has a tested reader for the list (Keystone-K,
+//   Mekor, KCL), its names are compared with the general reader's, both
+//   ways.
+//
+// Reads only: nothing here reaches the database (the guard below refuses it).
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { chromium } from 'playwright'
+import { extractText, getDocumentProxy } from 'unpdf'
+
+if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+const apiKey = process.env.OPENAI_API_KEY
+if (!apiKey) {
+  console.error('Needs OPENAI_API_KEY.')
+  process.exit(1)
+}
+const realFetch = globalThis.fetch
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const target = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+  if (target.includes('supabase')) throw new Error(`Trial: refused ${target}`)
+  return realFetch(input, init)
+}) as typeof fetch
+
+const { htmlToText } = await import('../../src/lib/menuReader')
+const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
+const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
+const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
+const { parseKeystoneList } = await import('../../src/lib/keystoneWatch')
+const { parseMekorList } = await import('../../src/lib/mekorWatch')
+const { readKclList } = await import('../../src/lib/kclRun')
+
+const name = process.argv[2]
+if (!name) {
+  console.error('Usage: npx tsx scripts/trial/kosherLists.mts <trial-name>')
+  process.exit(1)
+}
+const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
+const root = path.resolve('trials', name)
+const itemsDir = path.join(root, 'items')
+mkdirSync(itemsDir, { recursive: true })
+const lists: { agency: string; url: string }[] = JSON.parse(readFileSync(path.join(root, 'lists.json'), 'utf8'))
+const only = process.argv[3]
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** Letters and digits only, for finding a name in the page's words. */
+const bare = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '')
+
+type Got = { how: 'plain' | 'browser' | 'pdf'; text: string; html: string | null; finalUrl: string } | { how: 'failed'; why: string }
+
+const renderer = pageRenderer()
+
+async function get(url: string, browserOnly = false): Promise<Got> {
+  let plainWhy = browserOnly ? 'a plain fetch read no places' : ''
+  if (!browserOnly) try {
+    const res = await fetch(url, { headers: WATCH_FETCH_HEADERS, redirect: 'follow', signal: AbortSignal.timeout(30_000) })
+    const type = res.headers.get('content-type') ?? ''
+    if (res.ok && (type.includes('pdf') || url.toLowerCase().endsWith('.pdf'))) {
+      const { text } = await extractText(await getDocumentProxy(new Uint8Array(await res.arrayBuffer())), { mergePages: true })
+      return { how: 'pdf', text: Array.isArray(text) ? text.join('\n') : text, html: null, finalUrl: res.url }
+    }
+    const html = await res.text()
+    const title = /<title[^>]*>([^<]*)/i.exec(html)?.[1] ?? ''
+    const text = htmlToText(html)
+    if (res.ok && !isChallenge(title, html) && text.length > 1500) return { how: 'plain', text, html, finalUrl: res.url }
+    plainWhy = res.ok ? `only ${text.length} characters` : `answered ${res.status}`
+  } catch (err) {
+    plainWhy = err instanceof Error ? err.message : String(err)
+  }
+  if (!renderer.render) return { how: 'failed', why: plainWhy }
+  let trouble = ''
+  const drawn = await renderer.render(url, (t) => (trouble = t.why))
+  if (!drawn) return { how: 'failed', why: `${plainWhy}; in a browser: ${trouble || 'nothing'}` }
+  return { how: 'browser', text: htmlToText(drawn.body), html: drawn.body, finalUrl: drawn.url }
+}
+
+type Place = { name: string; address?: string; city?: string; state?: string; kind?: string; notes?: string; agency?: string }
+type Reading = { places: Place[]; stated_count?: number | null; updated?: string | null; notes?: string | null }
+
+const PROMPT = `You are reading part of a kosher certification agency's own web page or PDF: its list of the places it certifies (restaurants, bakeries, caterers, stores, takeout, food trucks, factories, and so on).
+
+List every place in this part, exactly as the page gives it. For each:
+- name: the place's name as the page spells it
+- address: the street address as given, or "" if none
+- city: the city or town as given, or ""
+- state: the state, province or country as given, or ""
+- kind: what the page calls it (Restaurant, Bakery, Caterer, Manufacturing facility…), or ""
+- notes: anything the page says about its kosher status (Meat, Dairy, Pareve, Pas Yisroel, Cholov Yisroel, "bar drinks not supervised", closed for renovation…), in few words, or ""
+- agency: the agency the page says supervises it, only if this page names an agency per place, else ""
+
+Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
+
+Also give stated_count if the page says how many places it lists ("Showing 76 of 76"), and updated if it gives a date the list was updated or printed; else null.
+
+Answer as JSON: {"places":[...],"stated_count":null,"updated":null}`
+
+/** Pieces of the page's words, cut at line ends, small enough that a
+ *  reading of one comes back whole. */
+function pieces(text: string, size = 24_000): string[] {
+  const out: string[] = []
+  let cur = ''
+  for (const line of text.split('\n')) {
+    if (cur.length + line.length > size && cur) {
+      out.push(cur)
+      cur = ''
+    }
+    cur += line + '\n'
+  }
+  if (cur.trim()) out.push(cur)
+  return out
+}
+
+async function readPiece(agency: string, url: string, text: string, n: number, of: number): Promise<Reading> {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: PROMPT },
+        { role: 'user', content: `${agency}'s list, ${url}. Part ${n} of ${of}:\n\n${text}` },
+      ],
+    }),
+    signal: AbortSignal.timeout(240_000),
+  })
+  const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] }
+  if (!res.ok) throw new Error(`${res.status} ${body.error?.message ?? ''}`)
+  const raw = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as Reading
+  return { places: Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : [], stated_count: raw.stated_count ?? null, updated: raw.updated ?? null }
+}
+
+const line = (p: Place) => [p.name, [p.address, p.city, p.state].filter(Boolean).join(', '), p.kind, p.notes, p.agency && `Agency: ${p.agency}`].filter((x) => x && String(x).trim()).join(' · ')
+
+/** The guide's tested reader for this list, where it has one: its names. */
+async function testedNames(url: string, got: Got): Promise<{ by: string; names: string[] } | null> {
+  if (got.how === 'failed') return null
+  if (url.includes('keystone-k.org') && got.html) return { by: 'the Keystone-K watch', names: parseKeystoneList(got.html).map((e) => e.name) }
+  if (url.includes('mekorhabracha.org') && got.html) return { by: 'the Mekor watch', names: parseMekorList(got.html).entries.map((e) => e.name) }
+  if (url.includes('kclkashrus.org')) {
+    const r = await readKclList('https://www.kclkashrus.org/')
+    return 'error' in r ? null : { by: 'the KCL watch', names: r.entries.map((e) => e.name) }
+  }
+  return null
+}
+
+const browser = await chromium.launch({ headless: true })
+const summary: Record<string, unknown>[] = existsSync(path.join(root, 'summary.json')) ? JSON.parse(readFileSync(path.join(root, 'summary.json'), 'utf8')) : []
+try {
+  for (const l of lists) {
+    if (only && slug(l.agency) !== only) continue
+    const id = slug(l.agency)
+    const dir = path.join(itemsDir, id)
+    mkdirSync(dir, { recursive: true })
+    console.log(`\n${l.agency}  (${l.url})`)
+    // The page as the list is first fetched (PDF first, as KCL's home links it).
+    let target = l.url
+    if (l.url.includes('kclkashrus.org')) {
+      const home = await get(l.url)
+      const { kclListLink } = await import('../../src/lib/kclWatch')
+      const pdf = home.how !== 'failed' && home.html ? kclListLink(home.html, l.url) : null
+      if (pdf) target = pdf
+    }
+    let got = await get(target)
+    const row: Record<string, unknown> = { agency: l.agency, url: target, how: got.how }
+    if (got.how === 'failed') {
+      console.log(`  couldn’t get it: ${got.why}`)
+      row.why = got.why
+      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ fetchFailed: true, why: got.why, read: [] }, null, 1))
+    } else {
+      console.log(`  got it (${got.how}), ${got.text.length} characters`)
+      writeFileSync(path.join(dir, 'read-text.txt'), got.text)
+      const readAll = async (text: string) => {
+        const parts = pieces(text)
+        const places: Place[] = []
+        let stated: number | null = null
+        let updated: string | null = null
+        let failed = 0
+        for (const [i, part] of parts.entries()) {
+          try {
+            const r = await readPiece(l.agency, target, part, i + 1, parts.length)
+            places.push(...r.places)
+            stated ??= r.stated_count ?? null
+            updated ??= r.updated ?? null
+            console.log(`  part ${i + 1}/${parts.length}: ${r.places.length} places`)
+          } catch (err) {
+            failed++
+            console.log(`  part ${i + 1}/${parts.length} failed: ${err instanceof Error ? err.message : err}`)
+          }
+        }
+        return { parts, places, stated, updated, failed }
+      }
+      let r = await readAll(got.text)
+      // A list drawn by the page's own script (OU's) leaves a plain fetch
+      // only the menus: no places, so ask a browser for it.
+      if (!r.places.length && got.how === 'plain') {
+        const drawn = await get(target, true)
+        if (drawn.how === 'browser') {
+          console.log(`  no places in the plain page; in a browser, ${drawn.text.length} characters`)
+          got = drawn
+          row.how = 'browser'
+          writeFileSync(path.join(dir, 'read-text.txt'), got.text)
+          r = await readAll(got.text)
+        }
+      }
+      const { parts, places, stated, updated, failed } = r
+      // A place cut across two pieces can come back twice: once is enough.
+      const seen = new Set<string>()
+      const unique = places.filter((p) => {
+        // One place is one name at one address: a page that shows each place
+        // twice (a card and a map pin, two languages) words its kind two ways.
+        const k = `${bare(p.name)}|${bare(p.address ?? '')}|${bare(p.city ?? '')}`
+        return seen.has(k) ? false : (seen.add(k), true)
+      })
+      const words = bare(got.text)
+      const notOnPage = unique.filter((p) => !words.includes(bare(p.name)))
+      row.places = unique.length
+      row.statedCount = stated
+      row.updated = updated
+      row.partsFailed = failed
+      row.parts = parts.length
+      row.namesNotOnPage = notOnPage.map((p) => p.name)
+      const tested = await testedNames(target, got)
+      if (tested) {
+        const ours = new Set(unique.map((p) => bare(p.name)))
+        const theirs = new Set(tested.names.map(bare))
+        row.tested = {
+          by: tested.by,
+          count: tested.names.length,
+          missedByGeneral: tested.names.filter((n) => !ours.has(bare(n))),
+          onlyGeneral: unique.map((p) => p.name).filter((n) => !theirs.has(bare(n))),
+        }
+      }
+      console.log(`  ${unique.length} places${stated ? ` (page says ${stated})` : ''}; ${notOnPage.length} names not found in the page's words`)
+      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: unique.map(line), places: unique, readFailed: failed === parts.length }, null, 1))
+    }
+    writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: l.agency, url: target }, null, 1))
+    // A picture of the page, for the judge. PDFs are opened live.
+    if (got.how === 'plain' || got.how === 'browser') {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+      try {
+        await page.goto(got.finalUrl, { waitUntil: 'load', timeout: 45_000 })
+        await page.waitForTimeout(2000)
+        await page.screenshot({ path: path.join(dir, 'shot.jpg'), fullPage: true, type: 'jpeg', quality: 55 }).catch(() => page.screenshot({ path: path.join(dir, 'shot.jpg'), type: 'jpeg', quality: 55 }))
+      } catch (err) {
+        console.log(`  no screenshot: ${err instanceof Error ? err.message.split('\n')[0] : err}`)
+      } finally {
+        await page.close()
+      }
+    }
+    const at = summary.findIndex((s) => s.agency === l.agency)
+    if (at >= 0) summary[at] = row
+    else summary.push(row)
+    writeFileSync(path.join(root, 'summary.json'), JSON.stringify(summary, null, 1))
+  }
+} finally {
+  await browser.close()
+  await renderer.close()
+}
