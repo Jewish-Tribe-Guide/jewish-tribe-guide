@@ -34,10 +34,12 @@ for (const c of cats ?? []) {
   if (f) hechsherKey.set(c.id, f.key)
 }
 const { data: rows } = await db.from('resource').select('id, name, address, category, details, status').eq('community_id', community.id).eq('status', 'approved').in('category', [...hechsherKey.keys()])
-type Ours = { id: string; name: string; address: string; certs: string[] }
+// Store Type and Food Type by Philly's keys: the trial's shortcut, where a
+// watch would find them by what the fields hold.
+type Ours = { id: string; name: string; address: string; certs: string[]; storeType: string; foodType: string }
 const ours: Ours[] = (rows ?? []).map((r) => {
   const v = (r.details as Record<string, unknown>)[hechsherKey.get(r.category)!]
-  return { id: r.id, name: r.name, address: r.address ?? '', certs: (Array.isArray(v) ? v : v ? [v] : []).map(String) }
+  return { id: r.id, name: r.name, address: r.address ?? '', certs: (Array.isArray(v) ? v : v ? [v] : []).map(String), storeType: String((r.details as Record<string, unknown>).foodType ?? ''), foodType: String((r.details as Record<string, unknown>).t ?? '') }
 })
 console.log(`${ours.length} Philly listings on a page with a Hechsher field`)
 
@@ -77,7 +79,7 @@ function sameName(a: string, b: string, atOneAddress = false): boolean {
   return (atOneAddress || short.length / long.length >= 0.6) && short.every((w) => long.includes(w))
 }
 
-type Place = { name: string; address?: string; city?: string; state?: string; agency?: string }
+type Place = { name: string; address?: string; city?: string; state?: string; agency?: string; store_type?: string; food_type?: string }
 const LISTS: { item: string; agency: string; cert: RegExp; keep?: (p: Place) => boolean; ourCert: RegExp | null }[] = [
   { item: 'keystone-k', agency: 'Keystone-K', cert: /keystone/i, ourCert: /keystone/i },
   // Mekor names every agency in Center City; Philly's IKC places are kept here (the user, Dec 21).
@@ -99,6 +101,16 @@ for (const l of LISTS) {
   const lines: string[] = []
   const matched = new Set<string>()
   let byAddress = 0, byName = 0, none = 0, unsure = 0
+  const fresh: Place[] = []
+  const facts = { agree: 0, differ: 0, oursEmpty: 0, listEmpty: 0 }
+  /** What the list says of a field beside what our listing has. */
+  const compare = (label: string, theirs: string | undefined, mine: string): string => {
+    if (!theirs) return (facts.listEmpty++, '')
+    if (!mine) return (facts.oursEmpty++, `${label}: list ${theirs}, ours empty`)
+    // Ours can hold more than one choice (Restaurant and Catering).
+    if (mine.toLowerCase().split(',').map((x) => x.trim()).includes(theirs.toLowerCase())) return (facts.agree++, `${label} agrees`)
+    return (facts.differ++, `${label}: list ${theirs}, ours ${mine}`)
+  }
   for (const p of places) {
     const where = [p.address, p.city].filter(Boolean).join(', ')
     const key = streetKey(p.address ?? '')
@@ -119,10 +131,12 @@ for (const l of LISTS) {
     if (hit) {
       matched.add(hit.id)
       how.startsWith('same address') ? byAddress++ : byName++
-      lines.push(`${p.name} (${where || 'no address'}) → ours: ${hit.name} (${hit.address.split(',').slice(0, 2).join(',') || 'no address'}), ${how}`)
+      const said = [compare('Food Type', p.food_type, hit.foodType), compare('Store Type', p.store_type, hit.storeType)].filter(Boolean).join('; ')
+      lines.push(`${p.name} (${where || 'no address'}) → ours: ${hit.name} (${hit.address.split(',').slice(0, 2).join(',') || 'no address'}), ${how}${said ? `. ${said}` : ''}`)
     } else {
       none++
       lines.push(`${p.name} (${where || 'no address'}) → none of ours`)
+      fresh.push(p)
     }
   }
   const notOnList = l.ourCert ? ours.filter((o) => o.certs.some((c) => l.ourCert!.test(c)) && !matched.has(o.id)) : []
@@ -130,10 +144,12 @@ for (const l of LISTS) {
   const dir = path.join(root, 'items', l.item)
   mkdirSync(dir, { recursive: true })
   writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: lines }, null, 1))
+  // The places we don't have, for the Google step (kosherGoogle.mts).
+  writeFileSync(path.join(dir, 'new.json'), JSON.stringify(fresh, null, 1))
   const shot = path.resolve('trials', readTrial, 'items', l.item, 'shot.jpg')
   if (existsSync(shot)) writeFileSync(path.join(dir, 'shot.jpg'), readFileSync(shot))
   writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: `${l.agency}: matching`, url: JSON.parse(readFileSync(path.resolve('trials', readTrial, 'items', l.item, 'meta.json'), 'utf8')).url }, null, 1))
-  const row = { agency: l.agency, places: places.length, byAddress, byName, unsure, none, oursNotOnList: notOnList.length }
+  const row = { agency: l.agency, places: places.length, byAddress, byName, unsure, none, oursNotOnList: notOnList.length, facts }
   console.log(row)
   out.push(row)
 }

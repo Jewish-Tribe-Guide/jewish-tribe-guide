@@ -90,7 +90,15 @@ async function get(url: string, browserOnly = false): Promise<Got> {
   return { how: 'browser', text: htmlToText(drawn.body), html: drawn.body, finalUrl: drawn.url }
 }
 
-type Place = { name: string; address?: string; city?: string; state?: string; kind?: string; notes?: string; agency?: string }
+type Place = {
+  name: string; address?: string; city?: string; state?: string; kind?: string; notes?: string; agency?: string
+  store_type?: string; food_type?: string; all_kosher?: boolean | null; not_kosher?: string; still_certified?: boolean | null
+}
+
+// A listing's own choices, as Philly's food page has them (Dec 21). The
+// watch would take them from the page's fields; the trial writes them out.
+const STORE_TYPES = ['Restaurant', 'Bakery', 'Ice Cream & Treats', 'Catering', 'Scheduled Deliveries', 'Food Truck']
+const FOOD_TYPES = ['Meat', 'Dairy', 'Parve']
 type Reading = { places: Place[]; stated_count?: number | null; updated?: string | null; notes?: string | null }
 
 const PROMPT = `You are reading part of a kosher certification agency's own web page or PDF: its list of the places it certifies (restaurants, bakeries, caterers, stores, takeout, food trucks, factories, and so on).
@@ -103,6 +111,11 @@ List every place in this part, exactly as the page gives it. For each:
 - kind: what the page calls it (Restaurant, Bakery, Caterer, Manufacturing facility…), or ""
 - notes: anything the page says about its kosher status (Meat, Dairy, Pareve, Pas Yisroel, Cholov Yisroel, "bar drinks not supervised", closed for renovation…), in few words, or ""
 - agency: the agency the page says supervises it, only if this page names an agency per place, else ""
+- store_type: one of ${STORE_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page's words for the place plainly say it; a grocery, a supermarket, a factory or a product is none of these, so ""
+- food_type: one of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page says the place is meat (fleishig), dairy (milchig, chalav, cholov) or pareve; else ""
+- all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
+- not_kosher: what the page says isn't under the supervision, in few words, or ""
+- still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
 
 Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
 
@@ -146,7 +159,17 @@ async function readPiece(agency: string, url: string, text: string, n: number, o
   return { places: Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : [], stated_count: raw.stated_count ?? null, updated: raw.updated ?? null }
 }
 
-const line = (p: Place) => [p.name, [p.address, p.city, p.state].filter(Boolean).join(', '), p.kind, p.notes, p.agency && `Agency: ${p.agency}`].filter((x) => x && String(x).trim()).join(' · ')
+// The fields a listing would get, then what's left of the page's words.
+const line = (p: Place) =>
+  [
+    p.name,
+    [p.address, p.city, p.state].filter(Boolean).join(', '),
+    p.store_type || (p.kind && `(${p.kind})`),
+    p.food_type,
+    p.all_kosher === false && `not everything kosher${p.not_kosher ? `: ${p.not_kosher}` : ''}`,
+    p.notes,
+    p.agency && `Agency: ${p.agency}`,
+  ].filter((x) => x && String(x).trim()).join(' · ')
 
 /** The guide's tested reader for this list, where it has one: its names. */
 async function testedNames(url: string, got: Got): Promise<{ by: string; names: string[] } | null> {
@@ -222,7 +245,10 @@ try {
       const { parts, places, stated, updated, failed } = r
       // A place cut across two pieces can come back twice: once is enough.
       const seen = new Set<string>()
-      const unique = places.filter((p) => {
+      // A place the list says is no longer certified isn't one it certifies
+      // (the user, Dec 21, on OU's "no longer OU certified").
+      const dropped = places.filter((p) => p.still_certified === false)
+      const unique = places.filter((p) => p.still_certified !== false).filter((p) => {
         // One place is one name at one address: a page that shows each place
         // twice (a card and a map pin, two languages) words its kind two ways.
         const k = `${bare(p.name)}|${bare(p.address ?? '')}|${bare(p.city ?? '')}`
@@ -236,6 +262,7 @@ try {
       row.partsFailed = failed
       row.parts = parts.length
       row.namesNotOnPage = notOnPage.map((p) => p.name)
+      row.leftOut = dropped.map(line)
       const tested = await testedNames(target, got)
       if (tested) {
         const ours = new Set(unique.map((p) => bare(p.name)))
@@ -248,7 +275,7 @@ try {
         }
       }
       console.log(`  ${unique.length} places${stated ? ` (page says ${stated})` : ''}; ${notOnPage.length} names not found in the page's words`)
-      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: unique.map(line), places: unique, readFailed: failed === parts.length }, null, 1))
+      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...unique.map(line), ...dropped.map((p) => `Left out, no longer certified: ${line(p)}`)], places: unique, readFailed: failed === parts.length }, null, 1))
     }
     writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: l.agency, url: target }, null, 1))
     // A picture of the page, for the judge. PDFs are opened live.

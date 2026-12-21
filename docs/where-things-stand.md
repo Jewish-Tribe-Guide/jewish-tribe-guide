@@ -126,6 +126,15 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **A kosher watch fills Meat/Dairy, Store Type and the hechsher**
+  (Dec 21, the user: "just like nussach and denomination if we can get
+  the other aspects of a place from the watch like a meat dairy or
+  listing the certiciation on the listing"), and turns each place on
+  a list into a real place through Google. Trial results above.
+- **Food products on a kosher list** (Dec 21, the user: "do we want to
+  be adding food products or just restaurants?"), from Lighthouse's
+  list. My recommendation: places you can walk into only; a product
+  isn't a listing. Not decided.
 - **Kosher lists: the agency's own, nothing else** (decided Dec 21,
   the user: "I only want the source itself. mekor is an exception
   because I know for philly that is the main source"). No shul's or
@@ -136,8 +145,8 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   to help us point to more sources"): read which agencies a guide
   names, then read each agency's own list. Kosher Map NYC's vegan
   dashboard named IKC, Lighthouse K, Cup K, RAM and VKM. IKC's own
-  list (ikckosher.com/en/clients) is plain HTML with addresses, about
-  26 places in Pennsylvania, most of them in Philly, but for Philly
+  list (ikckosher.com/en/clients) is plain HTML with addresses, 23
+  to 26 places in Pennsylvania (two readings), most of them in Philly, but for Philly
   Mekor's page is the current copy of IKC's places (the user, Dec 21:
   "for philly it's kept on mekor's website"): Mekor has six IKC
   places IKC's list lacks (Casa Borinqueña, Cheezy Vegan, Rita's South
@@ -149,6 +158,31 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   often"), so being listed never shows a place is open; that comes
   from Google's status and the place's own site. OU's list is
   opt-in and has one PA place. cRc's and Star-K's are their home cities.
+- **Kosher list trial, Dec 21** (scripts/trial/kosherLists.mts,
+  kosherMatch.mts, kosherGoogle.mts; reads only). Ten agency lists
+  read, no invented names. The user judged the first round: nothing
+  wrong on Keystone-K, Mekor, IKC or Star-K. OU's line for a place
+  "no longer OU certified" is now left out. Three judge pictures
+  misled: cRc's is Cloudflare's check page (the reading got through a
+  browser), KCL's is a PDF with no picture, and VKM's carousel isn't
+  in the full-page shot though its places are in the page text. OU's
+  page shows only 10 places until searched.
+  Filling a place's other facts from the list, like nussach: of the
+  Philly places we already have, the list's Meat/Dairy/Parve and Store
+  Type agree with ours 99 times and differ 9, but most lists say
+  neither for most places (Keystone-K gives one for 28 of 76 facts).
+  The differences are mostly the list calling a bagel shop a Bakery
+  where ours says Restaurant. A real watch would need a field marker
+  for Food Type and Store Type (today the trial uses Philly's keys).
+  Turning a reading into a real place: Google's Find Place gives the
+  same place for nearly every line with a street address (Keystone-K,
+  Mekor, IKC, cRc, Star-K, OU). A list with names only (KCL, VKM,
+  Lighthouse) is not safe: Google matched "Sweet Clouds" to Louisiana,
+  "Heavenly Sweets" to Michigan, "Al-Andalus" to a mosque, "Plant City"
+  to a city. Such a list needs the agency's town and a check that the
+  answer is a food place in that area. Google also catches closed
+  ones the list still has: Kilwins on 13th St and Z Candy Bar
+  (permanently), Rita's Roosevelt Mall (temporarily).
 - **Which store has kosher chicken or beef right now** (Dec 21, the
   user: "people in my neighborhood want to know which store currently
   has chicken. which store currently has beef stew or whatever").
