@@ -147,6 +147,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   the list. The box appears only on today or tomorrow, and only when
   the list itself has nothing to show; a holiday further off isn't
   shown until it reaches the list.)
+  The user, Dec 21: two same-time minyanim shouldn't look the same with
+  nothing to tell them apart, but "3 services" costs a tap and too much
+  text crowds the row. Proposed: only when two lines would read the
+  same, the note's words (a room, "Family") go after the time in grey,
+  as a station board shows the platform; one line with a count only
+  when there's nothing to tell them apart. Not decided.
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
   aware and we're not feeding you some outdated thing"). Drawn on
