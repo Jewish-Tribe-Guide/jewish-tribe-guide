@@ -140,11 +140,15 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   already; their lists could be movements' directories (Chabad, OU,
   USCJ, URJ). Not decided.
 - **A short description on every food place** (Dec 21, the user: "can
-  we also add a short description of each place?"). Google's summary
-  fills it today, when Google has one: 45 of Philly's 74 live food
-  listings. The agency lists rarely describe a place. For the rest,
-  the place's own website could be read for one, and for Meat/Dairy,
-  which the lists mostly leave out. Not decided.
+  we also add a short description of each place?"). Food has two:
+  Description, Google's summary, filled on its own when Google has
+  one (45 of Philly's 74 live food listings), and Short Description,
+  the few words under the name ("Bagel Shop", 27 characters at most),
+  on all 74 but written by a person; nothing fills it, so a place
+  found on a list arrives without one. It could be drafted from
+  Google's summary and kind of place, the list's Store Type and the
+  place's own website, for an admin to OK. The website read could
+  also give Meat/Dairy, which the lists mostly leave out. Not decided.
 - **Food products on a kosher list** (Dec 21, the user: "do we want to
   be adding food products or just restaurants?"), from Lighthouse's
   list. My recommendation: places you can walk into only; a product
