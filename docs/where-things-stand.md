@@ -131,6 +131,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   the other aspects of a place from the watch like a meat dairy or
   listing the certiciation on the listing"), and turns each place on
   a list into a real place through Google. Trial results above.
+- **Every place has the same three layers; an authority's list is
+  where new ones are found** (Dec 21, the user: "certiciation is
+  probably where we'll find our restaruants from so it might be the
+  intro in most cases"). Google is the place, its own website fills
+  what Google lacks, and an authority's list is how we learn it
+  exists: the hechsher agency for food. Shuls have the first two
+  already; their lists could be movements' directories (Chabad, OU,
+  USCJ, URJ). Not decided.
 - **A short description on every food place** (Dec 21, the user: "can
   we also add a short description of each place?"). Google's summary
   fills it today, when Google has one: 45 of Philly's 74 live food
