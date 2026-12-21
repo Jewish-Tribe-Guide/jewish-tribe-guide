@@ -116,7 +116,8 @@ const CONCEPTS: Record<Concept, { words: string[]; category: string[] }> = {
   },
   synagogue: {
     words: ['shul', 'synagogue', 'synagogues', 'daven', 'minyan', 'mincha', 'maariv', 'shacharis', 'pray',
-      'praying', 'prayer', 'prayers', 'mussaf', 'musaf', 'service', 'services'],
+      'praying', 'prayer', 'prayers', 'mussaf', 'musaf', 'service', 'services', 'selichos', 'selichot', 'slichot',
+      'nidre', 'nidrei', 'neilah', 'neila', 'shofar', 'megillah', 'megilla'],
     category: ['synagogue', 'shul'],
   },
   grocery: {
@@ -407,8 +408,24 @@ const TEFILLAH_WORDS: Record<string, Tefillah[] | null> = {
   shacharis: ['shacharis'],
   mincha: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos'],
   maariv: ['maariv', 'mincha_maariv'],
-  mussaf: ['shabbos_mussaf'],
-  musaf: ['shabbos_mussaf'],
+  // Shabbos's Mussaf and a Yom Tov's (Dec 21).
+  mussaf: ['shabbos_mussaf', 'mussaf'],
+  musaf: ['shabbos_mussaf', 'mussaf'],
+  // The holiday services, by name (Dec 21). "Kol" alone is no prayer
+  // (Kol Tzedek is a shul): "kol nidre" is read as one word first.
+  selicho: ['selichos'],
+  selichot: ['selichos'],
+  slicho: ['selichos'],
+  slichot: ['selichos'],
+  kolnidre: ['kol_nidre'],
+  nidre: ['kol_nidre'],
+  nidrei: ['kol_nidre'],
+  neilah: ['neilah'],
+  neila: ['neilah'],
+  shofar: ['shofar'],
+  megillah: ['megillah'],
+  megilla: ['megillah'],
+  megila: ['megillah'],
   minyan: null,
   minyanim: null,
   daven: null,
@@ -726,7 +743,7 @@ export function parseAsk(input: string): AskQuery {
   // Compared by what `replace` removed rather than with `.test()`: both
   // patterns are global, and a global regex's `.test()` keeps its position
   // between calls, so the next query would be checked from the wrong place.
-  const typed = plainWords(clock.rest).join(' ')
+  const typed = plainWords(clock.rest).join(' ').replace(/\bkol (nidrei?)\b/g, 'kolnidre')
   // "Sort by distance", "nearest first": the order, not words to find, and
   // the same order as "near me" (fixes table, Sep 28: it found nothing).
   const sortedNear = typed.replace(SORT_NEAREST, ' ')

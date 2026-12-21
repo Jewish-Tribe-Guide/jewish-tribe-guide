@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { signUpAction, TEFILLAH_LABELS } from '@/lib/davening'
+import { minyanName, signUpAction } from '@/lib/davening'
 import type { NextRow } from '@/lib/nextSevenDays'
 import { noteText } from '@/lib/weekTable'
 import { useIsMobile } from '@/lib/useIsMobile'
@@ -87,7 +87,9 @@ export function DaySheetBody({
         </p>
       )}
       {day.rows.map((r) => {
-        const sub = [r.minyan.signUp ? 'Runs only if enough people sign up.' : null, noteText(r.minyan.notes)].filter(Boolean).join(' ')
+        // An "other" time is called by its note ("Yizkor"), not shown twice.
+        const { name, note } = minyanName(r.minyan)
+        const sub = [r.minyan.signUp ? 'Runs only if enough people sign up.' : null, noteText(note)].filter(Boolean).join(' ')
         const hit = !!tapped && r.minyan.id === tapped
         return (
           <div
@@ -96,13 +98,13 @@ export function DaySheetBody({
             data-testid="day-sheet-row"
             data-tapped={hit || undefined}
           >
-            {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
+            {name} <span className="font-semibold tabular-nums">{r.time}</span>
             {sub && (
               <span className="block text-[0.8125rem] leading-snug text-slate-600">
                 <NoteWithPhone text={sub} phone={phone ?? shul?.phone} />
               </span>
             )}
-            <JoinLink link={r.minyan.joinLink} what={TEFILLAH_LABELS[r.minyan.tefillah]} className="mt-0.5 block text-[0.875rem]" />
+            <JoinLink link={r.minyan.joinLink} what={name} className="mt-0.5 block text-[0.875rem]" />
           </div>
         )
       })}

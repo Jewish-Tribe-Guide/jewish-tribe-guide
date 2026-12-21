@@ -26,3 +26,17 @@ describe('the board sheet\'s Directions', () => {
     expect(screen.getByTestId('day-sheet-directions')).not.toHaveAttribute('data-primary')
   })
 })
+
+// Dec 21: an "Other" time is called by its name, once ("Yizkor 11:00 AM"),
+// never "Other" with the name under it.
+describe('an Other time', () => {
+  it('shows by its name, not twice', () => {
+    const other: DaySheetDay = {
+      date: '2026-09-21',
+      rows: [{ minyan: { id: 'y', tefillah: 'other', days: ['mon'], time: '11:00am', notes: 'Yizkor' }, time: '11:00 AM', source: 'usual' }],
+    }
+    render(<DaySheetBody day={other} resourceId="mekor" shul={shul} />)
+    const row = screen.getByTestId('day-sheet-row')
+    expect(row).toHaveTextContent(/^Yizkor 11:00 AM$/)
+  })
+})

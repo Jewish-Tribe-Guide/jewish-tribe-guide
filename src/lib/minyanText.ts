@@ -69,7 +69,7 @@ export const SHABBOS_PART_LABELS: Record<ShabbosPart, string> = {
 
 export function partOf(m: Minyan, day: 'fri' | 'sat'): ShabbosPart {
   if (day === 'fri') return 'friday'
-  if (m.tefillah === 'shacharis' || m.tefillah === 'shabbos_mussaf') return 'morning'
+  if (['selichos', 'shacharis', 'shofar', 'mussaf', 'shabbos_mussaf'].includes(m.tefillah)) return 'morning'
   if (m.tefillah === 'maariv' || m.anchor === 'havdalah') return 'motzei'
   return 'afternoon'
 }

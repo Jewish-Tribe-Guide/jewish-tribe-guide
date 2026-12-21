@@ -60,7 +60,7 @@ describe('what the AI read, kept to what holds up', () => {
         times: [
           { tefillah: 'shacharis', on: ['2026-12-25'], time: '9:00am', quote: 'Shacharis 9:00' },
           { tefillah: 'shacharis', on: ['2026-09-26', 'someday'], time: '9:00am', quote: 'Shacharis 9:00' },
-          { tefillah: 'mussaf', on: ['2026-09-26'], time: '10:30am', quote: 'Shacharis 9:00' },
+          { tefillah: 'hallel', on: ['2026-09-26'], time: '10:30am', quote: 'Shacharis 9:00' },
         ],
       },
       sukkos,

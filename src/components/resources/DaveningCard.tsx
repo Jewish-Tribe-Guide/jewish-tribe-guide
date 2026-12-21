@@ -2,7 +2,7 @@
 
 import { useContext, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { formatDays, joinAction, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
+import { formatDays, joinAction, minyanName, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { nextSevenDays, type NextRow } from '@/lib/nextSevenDays'
 import { useSheetForInAddress } from './useSheetInAddress'
@@ -440,7 +440,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 /** Whether a row has more than its time to say: a note, a way to join
  *  online, or a group to sign up in. */
-const hasMore = (r: NextRow) => !!noteText(r.minyan.notes) || !!joinAction(r.minyan.joinLink) || !!r.minyan.signUp
+const hasMore = (r: NextRow) => !!noteText(minyanName(r.minyan).note) || !!joinAction(r.minyan.joinLink) || !!r.minyan.signUp
 
 export function GreyMark({ children }: { children: ReactNode }) {
   return (
@@ -466,7 +466,7 @@ function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: strin
         {rows.length === 0 && <span className="text-[0.9375rem] text-muted">No minyan</span>}
         {rows.map((r) => (
           <span key={`${r.minyan.id}-${from}`} className="text-[0.9375rem] text-slate-900">
-            {TEFILLAH_LABELS[r.minyan.tefillah]} <span className="font-semibold tabular-nums">{r.time}</span>
+            {minyanName(r.minyan).name} <span className="font-semibold tabular-nums">{r.time}</span>
             {marks && r.minyan.signUp && <GreyMark>Sign-up</GreyMark>}
             {joinAction(r.minyan.joinLink) && <GreyMark>Online</GreyMark>}
           </span>
@@ -589,9 +589,10 @@ function shabbosClock(row: Minyan, onDay: 'fri' | 'sat', today: DayKey | null, a
 /** A line for a minyan: its clock time this week with the rule under the
  *  name, or the rule itself as the time where the clock isn't known. */
 function itemOf(key: string, group: ShabbosItem['group'], row: Minyan, when: string, at: string | null): ShabbosItem {
-  const note = noteText(row.notes)
+  const { name, note: notes } = minyanName(row)
+  const note = noteText(notes)
   const sub = [at ? `${capital(when)}, this week` : null, note].filter(Boolean).join(' · ') || null
-  return { key, group, name: TEFILLAH_LABELS[row.tefillah], time: at ?? when, sub, row }
+  return { key, group, name, time: at ?? when, sub, row }
 }
 
 /** The usual Shabbos's lines, Friday night and then Shabbos. */
@@ -667,10 +668,11 @@ function SpecialDay({ label, rows, phone }: { label: string; rows: SpecialSchedu
       {[...rows]
         .sort((a, b) => TEFILLAH_ORDER.indexOf(a.tefillah) - TEFILLAH_ORDER.indexOf(b.tefillah) || (clockMinutes(a.time) ?? 1440) - (clockMinutes(b.time) ?? 1440))
         .map((m) => {
-          const note = noteText(m.notes)
+          const { name, note: notes } = minyanName(m)
+          const note = noteText(notes)
           return (
             <div key={m.id} className="grid grid-cols-[9.5rem_1fr] gap-2.5 py-0.5 text-[0.9375rem]">
-              <span className="font-semibold text-slate-900">{TEFILLAH_LABELS[m.tefillah]}</span>
+              <span className="font-semibold text-slate-900">{name}</span>
               <span className="text-slate-900">
                 <b>{timeText(m)}</b>
                 {note ? (

@@ -71,22 +71,50 @@ export type Tefillah =
   | 'mincha'
   | 'maariv'
   | 'mincha_maariv'
+  | 'mussaf'
+  | 'selichos'
+  | 'kol_nidre'
+  | 'neilah'
+  | 'shofar'
+  | 'megillah'
   | 'other'
 
 /** Canonical tefillah display order. */
 export const TEFILLAH_ORDER: Tefillah[] = [
+  // The holiday services (Dec 21) sit where the day has them.
+  'selichos',
   'shacharis',
   'kabbalas_shabbos',
   // Friday's "Mincha and Kabbalat Shabbat", named as the shul's line
   // names it (Dec 18).
   'mincha_kabbalas_shabbos',
+  'shofar',
+  'mussaf',
   'shabbos_mussaf',
   'mincha',
+  'neilah',
   // Mincha/Maariv before a later Maariv: the order of the day (Nov 23).
   'mincha_maariv',
+  'kol_nidre',
   'maariv',
+  'megillah',
   'other',
 ]
+
+/** The services a holiday has and a usual week doesn't, people look up by
+ *  name (Dec 21): only a holiday's schedule offers them. */
+export const HOLIDAY_TEFILLOS: readonly Tefillah[] = ['selichos', 'shofar', 'mussaf', 'neilah', 'kol_nidre', 'megillah']
+
+/** What a shul's usual week offers: no holiday services, and no Shabbos
+ *  Mussaf (left out since Jul 30; a row that has one keeps it). */
+export const USUAL_TEFILLOS: readonly Tefillah[] = TEFILLAH_ORDER.filter((t) => !HOLIDAY_TEFILLOS.includes(t) && t !== 'shabbos_mussaf')
+
+/** A time's name and the note under it: an "other" time is called what
+ *  its note says ("Yizkor"), never "Other" (Dec 21). */
+export function minyanName(m: { tefillah: Tefillah; notes?: string }): { name: string; note: string | undefined } {
+  const note = m.notes?.trim() || undefined
+  return m.tefillah === 'other' && note ? { name: note, note: undefined } : { name: TEFILLAH_LABELS[m.tefillah], note }
+}
 
 export const TEFILLAH_LABELS: Record<Tefillah, string> = {
   shacharis: 'Shacharis',
@@ -96,6 +124,12 @@ export const TEFILLAH_LABELS: Record<Tefillah, string> = {
   mincha: 'Mincha',
   maariv: 'Maariv',
   mincha_maariv: 'Mincha & Maariv',
+  mussaf: 'Mussaf',
+  selichos: 'Selichos',
+  kol_nidre: 'Kol Nidre',
+  neilah: 'Neilah',
+  shofar: 'Shofar',
+  megillah: 'Megillah',
   other: 'Other',
 }
 

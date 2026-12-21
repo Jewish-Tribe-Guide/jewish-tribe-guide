@@ -6,6 +6,7 @@ import {
   type Minyan,
   type MinyanDayKey,
   TEFILLAH_ORDER,
+  USUAL_TEFILLOS,
   TEFILLAH_LABELS,
   ALL_MINYAN_DAYS,
   SEASON_LABELS,
@@ -161,7 +162,7 @@ export default function MinyanimInput({ label, value, onChange, days: dayChoices
                 }}
                 className={inputClass}
               >
-                {TEFILLAH_ORDER.filter((t) => t !== 'shabbos_mussaf' || t === row.tefillah).map((t) => (
+                {TEFILLAH_ORDER.filter((t) => USUAL_TEFILLOS.includes(t) || t === row.tefillah).map((t) => (
                   <option key={t} value={t}>
                     {TEFILLAH_LABELS[t]}
                   </option>
