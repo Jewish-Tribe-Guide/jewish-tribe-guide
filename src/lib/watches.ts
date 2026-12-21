@@ -80,6 +80,10 @@ export type WatchCheck = {
   /** A shul's page: the parts of its times it gave (timesParts.ts), for
    *  Shul times' Reads to name it by. */
   parts?: PartGiven[]
+  /** A page read for hours (a mikvah's): the hours fields it gave, so its
+   *  place's other pages leave those sections' notes to it
+   *  (notesFromHoursPage, Dec 21). */
+  hoursGiven?: string[]
   /** A Refuah watch's: the guide's entries it knows came from Refuah, by
    *  field and name (refuahWatch.ts), so only those are ever taken off. */
   refuahHad?: string[]

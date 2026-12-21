@@ -37,7 +37,7 @@ import { CONTACT_SECTION, contactBoxName, contactFields, googleKeeps, pageContac
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { THEIR_WEBSITE } from '@/lib/sourceNames'
 import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
-import { getReadings, otherShulPages, otherShulReads } from '@/lib/watchStore'
+import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
@@ -62,6 +62,7 @@ import {
   pageCheck,
   pageReadBoxes,
   pageReadsFor,
+  notesFromHoursPage,
   sameNoteAsListed,
   type PageReads,
 } from '@/lib/listingPageWatch'
@@ -282,6 +283,8 @@ export type PageReading = {
   parts?: PartGiven[]
   /** A shul's page, as sources (shulPageRead.ts): kept on its check. */
   shulReads?: SourceRead[]
+  /** A page read for hours: the hours fields it gave (notesFromHoursPage). */
+  hoursGiven?: string[]
 }
 
 /** The last morning a shul's page was due its read, changed or not (the
@@ -310,6 +313,7 @@ export async function readPageFor(
     others,
     otherReads = [],
     otherPages = [],
+    hoursElsewhere = [],
     watchUrl,
     waiting = [],
     where,
@@ -328,6 +332,8 @@ export async function readPageFor(
     otherReads?: readonly SourceRead[]
     /** A shul's other pages and the parts each gave (speaksFor). */
     otherPages?: readonly PageParts[]
+    /** The place's other pages read for hours, and the hours each gave. */
+    hoursElsewhere?: readonly { url: string; hours: readonly string[] }[]
     /** The watch's own address, which otherPages know it by. */
     watchUrl?: string
     /** Weeks waiting in To do: the newsletter's, and other pages'. */
@@ -352,12 +358,14 @@ export async function readPageFor(
     buildCatalog([listing], [offered]),
     { apiKey, communityName, about: listing.id, fetchImpl },
   )
-  const changes = sameNoteAsListed(hoursReads(reading.proposals, listing.id, reads.keys, reads.notes), reads.notes, listing)
+  const owned = notesFromHoursPage(hoursReads(reading.proposals, listing.id, reads.keys, reads.notes), hoursSections(category, reads.keys), hoursElsewhere)
+  const changes = sameNoteAsListed(owned.changes, reads.notes, listing)
   const lines = hoursReadLines(changes, category)
-  if (changes.length === 0) return { read: lines, proposal: null }
+  const given = { hoursGiven: owned.given, ...(owned.left.length ? { note: owned.left.map((l) => `${l.label} notes left to ${l.url}, which gives the hours.`).join(' ') } : {}) }
+  if (changes.length === 0) return { read: lines, proposal: null, ...given }
   const { values, unread } = readFieldChanges(category, listing, changes)
   const { submission, lines: edits } = fieldsEdit(category, listing, values)
-  return { read: lines, proposal: edits.length ? { submission, lines: edits, keys: [...reads.keys, ...reads.notes] } : null, ...(unread.length ? { unread } : {}) }
+  return { read: lines, proposal: edits.length ? { submission, lines: edits, keys: [...reads.keys, ...reads.notes] } : null, ...(unread.length ? { unread } : {}), ...given }
 }
 
 /** What the page would change on the listing, or nothing. */
@@ -616,8 +624,9 @@ async function readAndFileOnce(
     })
     const shul = reads.kind === 'times' && !!listing.id
     const [otherReads, otherPages] = shul ? await Promise.all([otherShulReads(watch.communityId, listing.id, watch.url), otherShulPages(watch.communityId, listing.id, watch.url)]) : [[], []]
+    const hoursElsewhere = reads.kind === 'hours' && listing.id ? await otherHoursPages(watch.communityId, listing.id, watch.url) : []
     const others = () => listApprovedResources(watch.communityId, { withHidden: true })
-    reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, otherPages, watchUrl: watch.url, waiting, memo })
+    reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, otherPages, hoursElsewhere, watchUrl: watch.url, waiting, memo })
   } catch (err) {
     return { ok: false, error: `${changed ? 'The page changed, and the AI' : 'The AI'} couldn’t read it (${err instanceof Error ? err.message : String(err)})` }
   }
@@ -627,6 +636,7 @@ async function readAndFileOnce(
   const check = (queue: WatchCheck['queue'], also?: string) => ({
     ...pageCheck(reads.kind, checkFrom(source, { pictures: !!source.pictures?.length }), reading.read, { differences: proposal?.lines ?? [], queue, note: [reading.note, also].filter(Boolean).join(' ') || undefined, unread: reading.unread, parts: reading.parts }),
     ...(shulReads?.length ? { shulReads } : {}),
+    ...(reading.hoursGiven ? { hoursGiven: reading.hoursGiven } : {}),
   })
   if (!proposal || opts.compareOnly) return { ok: true, filed: 0, pageHash, check: check(null) }
   // A shul's times: filed as the parts they change, each on its own.

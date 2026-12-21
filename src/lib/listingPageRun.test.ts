@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   fetchDatesInfo: vi.fn(),
   otherShulReads: vi.fn(),
   otherShulPages: vi.fn(),
+  otherHoursPages: vi.fn(),
   left: [] as string[],
   readMessage: vi.fn(),
   submitListingUpdate: vi.fn(),
@@ -85,7 +86,7 @@ vi.mock('@/lib/heldElsewhere', () => ({ leaveOutHeldElsewhere: async (times: unk
 // Zmanim and the days' names: none needed, and none fetched.
 vi.mock('@/lib/dateZmanim', () => ({ fetchDatesInfo: m.fetchDatesInfo }))
 // No other page of the shul's has been read, unless a test says.
-vi.mock('@/lib/watchStore', () => ({ otherShulReads: m.otherShulReads, otherShulPages: m.otherShulPages, getReadings: async () => ({}) }))
+vi.mock('@/lib/watchStore', () => ({ otherShulReads: m.otherShulReads, otherShulPages: m.otherShulPages, otherHoursPages: m.otherHoursPages, getReadings: async () => ({}) }))
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate, replacePendingSuggestion: m.replacePendingSuggestion }))
 vi.mock('@/lib/email', () => ({}))
@@ -198,6 +199,7 @@ beforeEach(() => {
   m.fetchDatesInfo.mockResolvedValue({ zmanim: {}, names: {} })
   m.otherShulReads.mockResolvedValue([])
   m.otherShulPages.mockResolvedValue([])
+  m.otherHoursPages.mockResolvedValue([])
 })
 
 describe('runListingPageWatch: a shul’s page of times', () => {
@@ -1068,6 +1070,29 @@ describe('runListingPageWatch: a mikvah’s sections, each filed on its own', ()
     expect(source.text).toContain(`Women’s Notes: ${NOTE}`)
     expect(catalog.categories[0].fields.map((f: { key: string }) => f.key)).toContain('women_s_notes')
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
+  })
+
+  // Lower Merion (Dec 21): its home page gives the women's hours and notes;
+  // its appointments and FAQ pages gave the women's notes again in other
+  // words, so each read replaced the home page's. The user: the page that
+  // gives a kind's hours owns that kind's notes.
+  it('a page without a section’s hours leaves its notes to the page that gives them', async () => {
+    m.otherHoursPages.mockResolvedValue([{ url: 'https://lmc.example/', hours: ['women_s_hours'] }])
+    m.readMessage.mockResolvedValue(reading([{ key: 'women_s_notes', value: 'Appointments are highly recommended.' }, men]))
+    expect(await run()).toMatchObject({ ok: true, filed: 1, check: { hoursGiven: ['men_s_hours'], note: expect.stringContaining('Women’s notes left to https://lmc.example/') } })
+    expect(m.submitListingUpdate.mock.calls.map((c) => c[2].source.section.section)).toEqual(['menTevillah'])
+    expect(m.otherHoursPages).toHaveBeenCalledWith(expect.anything(), 'mk', URL_)
+  })
+
+  it('with no page giving that section’s hours, a page’s notes for it still stand; one that gives the hours gives the notes', async () => {
+    m.otherHoursPages.mockResolvedValue([{ url: 'https://lmc.example/men', hours: ['men_s_hours'] }])
+    m.readMessage.mockResolvedValue(reading([{ key: 'women_s_notes', value: 'Appointments are highly recommended.' }]))
+    expect(await run()).toMatchObject({ ok: true, filed: 1, check: { hoursGiven: [] } })
+    m.submitListingUpdate.mockClear()
+    m.otherHoursPages.mockResolvedValue([{ url: 'https://lmc.example/faq', hours: ['women_s_hours'] }])
+    m.readMessage.mockResolvedValue(reading([women, { key: 'women_s_notes', value: 'Call before 9 PM.' }]))
+    expect(await run()).toMatchObject({ ok: true, filed: 1, check: { hoursGiven: ['women_s_hours'] } })
+    expect(m.submitListingUpdate.mock.calls[0][2].details.women_s_notes).toBe('Call before 9 PM.')
   })
 
   it('files a changed note as its section’s', async () => {

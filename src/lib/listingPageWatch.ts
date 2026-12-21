@@ -163,6 +163,31 @@ export function hoursReads(proposals: Proposal[], listingId: string, keys: reado
   )
 }
 
+/** A section's notes come from the page that gives its hours (the user,
+ *  Dec 21). Lower Merion's home page gives the women's hours and notes,
+ *  and its appointments and FAQ pages each gave the women's notes again
+ *  in other words, so every read replaced the last one's. A page that
+ *  doesn't give a section's hours drops its notes for that section when
+ *  another of the place's pages last gave them; with no such page its
+ *  notes stand. `left`: what it dropped, and to which page. */
+export function notesFromHoursPage(
+  changes: FieldRead[],
+  sections: readonly { label: string; hours: string | null; notes: string | null }[],
+  elsewhere: readonly { url: string; hours: readonly string[] }[],
+): { changes: FieldRead[]; given: string[]; left: { label: string; url: string }[] } {
+  const given = sections.flatMap((s) => (s.hours && changes.some((c) => c.key === s.hours) ? [s.hours] : []))
+  const left: { label: string; url: string }[] = []
+  const drop = new Set<string>()
+  for (const s of sections) {
+    if (!s.notes || !s.hours || given.includes(s.hours) || !changes.some((c) => c.key === s.notes)) continue
+    const owner = elsewhere.find((p) => p.hours.includes(s.hours!))
+    if (!owner) continue
+    drop.add(s.notes)
+    left.push({ label: s.label, url: owner.url })
+  }
+  return { changes: changes.filter((c) => !drop.has(c.key)), given, left }
+}
+
 /** A section's note as read, or the listing's own when the two say the
  *  same in the same words: Lower Merion's page sets its paragraphs a blank
  *  line apart, the listing one line, and that read as a change (Oct 22). */
