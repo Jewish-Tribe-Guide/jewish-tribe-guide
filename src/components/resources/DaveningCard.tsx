@@ -2,9 +2,9 @@
 
 import { useContext, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { formatDays, joinAction, minyanName, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
+import { formatDays, isSephardi, joinAction, minyanName, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
-import { nextSevenDays, type NextRow } from '@/lib/nextSevenDays'
+import { nextSevenDays, type DayNote, type NextRow } from '@/lib/nextSevenDays'
 import { useSheetForInAddress } from './useSheetInAddress'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from '@/lib/useZmanAnchors'
 import { dateText, readSchedules, regularMinyanim, scheduleDayText, thisWeeksDays, type DayPosting, type SpecialSchedule } from '@/lib/schedules'
@@ -136,7 +136,7 @@ export default function DaveningCard({
   // left most pages on the old boxes). A place with no times at all keeps
   // its "No davening times" box, not seven "No minyan" days.
   const shul = schedule?.shuls.find((s) => s.id === item.id)
-  const next = schedule && shul ? nextSevenDays({ minyanim: shul.minyanim, posting: schedule.posting[item.id], schedules, dates: schedule.week, keysFor: dayKeysFor, season, anchors }) : null
+  const next = schedule && shul ? nextSevenDays({ minyanim: shul.minyanim, posting: schedule.posting[item.id], schedules, dates: schedule.listDates, keysFor: dayKeysFor, season, anchors }) : null
   const showList = !!next && (next.hasWeek || next.days.some((d) => d.rows.length > 0))
 
   // The usual times a schedule replaces fold to one line under it.
@@ -346,11 +346,15 @@ export default function DaveningCard({
   )
   const dayOpenDay = dayOpenDate ? next?.days.find((d) => d.date === dayOpenDate && d.rows.some(hasMore)) : undefined
   const dayOpenRows = dayOpenDay ? { date: dayOpenDay.date, rows: dayOpenDay.rows } : null
+  // A festival on by the seventh day runs the list on to its last
+  // (listDatesFrom), and the title names where it ends.
+  const lastDate = schedule && schedule.listDates.length > 7 ? schedule.listDates.at(-1) : undefined
+  const listTitle = lastDate?.name ? `Minyanim · through ${lastDate.name}` : 'Minyanim · next 7 days'
   const merged = showList && next && todayDate && (
-    <Card key="next" title="Minyanim · next 7 days" testId="davening-next-days" footer={nextFoot}>
+    <Card key="next" title={listTitle} testId="davening-next-days" footer={nextFoot}>
       <div ref={nextList} className="mt-1" data-testid="davening-next-days-list">
         {next.bands.flatMap((band) =>
-          band.days.map((d) => <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} todayDate={todayDate} marks={!nextRows.every((m) => m.signUp)} onOpen={() => setDayOpenDate(dayOpenDate === d.from ? null : d.from)} />),
+          band.days.map((d) => <NextDayLine key={d.from} from={d.from} to={d.to} rows={d.rows} note={d.note} todayDate={todayDate} marks={!nextRows.every((m) => m.signUp)} onOpen={() => setDayOpenDate(dayOpenDate === d.from ? null : d.from)} />),
         )}
       </div>
       {updateIn('next')}
@@ -375,7 +379,9 @@ export default function DaveningCard({
       {notPosted && !specialSchedule && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3" data-testid="davening-not-posted">
           <p className="text-[0.90625rem] font-bold text-caution">{notPosted.festival} times not posted</p>
-          <p className="mt-0.5 text-[0.84375rem] leading-snug text-amber-900">These are their usual times. They may not apply during {notPosted.festival}.</p>
+          {/* The list says it day by day (DayNote): Yom Tov "No times
+              posted", the other days "Usual times". */}
+          {!merged && <p className="mt-0.5 text-[0.84375rem] leading-snug text-amber-900">These are their usual times. They may not apply during {notPosted.festival}.</p>}
           {canAdd &&
             (sent ? (
               <p role="status" className="mt-2 text-[0.84375rem] font-semibold text-emerald-700">
@@ -394,7 +400,9 @@ export default function DaveningCard({
             ))}
         </div>
       )}
-      {specialSchedule && (
+      {/* A holiday's times are in the list, as each day's (Dec 21: one
+          list, never both). */}
+      {specialSchedule && !merged && (
         <Card title={specialSchedule.name} testId="davening-special-box">
           <p className="text-[0.84375rem] font-semibold text-green-700" data-testid="davening-special">
             {specialSchedule.mode === 'replace' ? 'In place of their usual times' : 'As well as their usual times'} until {dateText(specialSchedule.to, { weekday: true })}
@@ -450,7 +458,7 @@ export function GreyMark({ children }: { children: ReactNode }) {
   )
 }
 
-function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: string; to: string; rows: NextRow[]; todayDate: string; marks: boolean; onOpen: () => void }) {
+function NextDayLine({ from, to, rows, note, todayDate, marks, onOpen }: { from: string; to: string; rows: NextRow[]; note?: DayNote; todayDate: string; marks: boolean; onOpen: () => void }) {
   // "Thu 17", as the drawing has it; a range by weekdays alone.
   const label = (date: string, full: boolean) => {
     if (date === todayDate) return 'Today'
@@ -461,16 +469,33 @@ function NextDayLine({ from, to, rows, todayDate, marks, onOpen }: { from: strin
   const more = rows.some(hasMore)
   const body = (
     <>
-      <span className="text-[0.9375rem] font-bold text-slate-900">{day}</span>
+      <span className="text-[0.9375rem] font-bold text-slate-900">
+        {day}
+        {/* The day's name under the date, in plain colour, as Google Maps
+            names a holiday under the weekday (Dec 21). */}
+        {note && (
+          <span className="block text-[0.8125rem] leading-snug font-normal text-slate-600" data-testid="next-day-name">
+            {note.name}
+          </span>
+        )}
+      </span>
       <span className="flex flex-col gap-0.5">
-        {rows.length === 0 && <span className="text-[0.9375rem] text-muted">No minyan</span>}
+        {rows.length === 0 && <span className="text-[0.9375rem] text-muted">{note?.noTimes ? 'No times posted' : 'No minyan'}</span>}
         {rows.map((r) => (
           <span key={`${r.minyan.id}-${from}`} className="text-[0.9375rem] text-slate-900">
             {minyanName(r.minyan).name} <span className="font-semibold tabular-nums">{r.time}</span>
             {marks && r.minyan.signUp && <GreyMark>Sign-up</GreyMark>}
             {joinAction(r.minyan.joinLink) && <GreyMark>Online</GreyMark>}
+            {isSephardi(r.minyan) && <GreyMark>Sephardi</GreyMark>}
           </span>
         ))}
+        {/* Whose times these are on a named day: green the shul's own,
+            grey only the usual ones ("Holiday hours" under the hours). */}
+        {note?.mark && (
+          <span className={`text-[0.8125rem] font-semibold ${note.mark.own ? 'text-emerald-700' : 'text-muted'}`} data-testid="next-day-times-mark" data-own={note.mark.own || undefined}>
+            {note.mark.text}
+          </span>
+        )}
       </span>
       {more ? <ChevronRightIcon className="h-4.5 w-4.5 self-center text-slate-400" /> : <span />}
     </>

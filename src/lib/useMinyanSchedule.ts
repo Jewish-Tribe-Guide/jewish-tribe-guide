@@ -13,6 +13,7 @@ import { dayInTimezone } from '@/lib/activity'
 import { listMinyanim, minyanimOn, type ShulMinyanim } from '@/lib/upcomingDavening'
 import type { AnswerSchedule } from '@/lib/askAnswer'
 import { useZmanim } from '@/lib/useZmanim'
+import { LIST_REACH_DAYS } from '@/lib/listReach'
 import { secularHoliday } from '@/lib/secularHolidays'
 import { useZmanAnchors, COMMUNITY_SPOT, geoKey } from '@/lib/useZmanAnchors'
 import type { AnchorTimes } from '@/lib/useZmanAnchors'
@@ -39,6 +40,9 @@ export type MinyanSchedule = {
   tomorrow: DateFacts
   /** Today and the six days after it. */
   week: DateFacts[]
+  /** A shul's list of minyanim: the week, and when a festival runs past
+   *  its last day, on to the festival's end (listDatesFrom). */
+  listDates: DateFacts[]
   /** Whose times each shul has today and tomorrow, by listing id and date:
    *  a special schedule's, or regular ones where a festival has none posted
    *  (see schedules.ts). */
@@ -98,20 +102,22 @@ export function useMinyanSchedule(coords: LatLng | null, only?: readonly Directo
   const onCalendar =
     todayDate === null
       ? []
-      : Array.from({ length: 7 }, (_, i) =>
+      : Array.from({ length: LIST_REACH_DAYS }, (_, i) =>
           factsFor(new Date(Date.parse(`${todayDate}T12:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10), zmanimData?.days, zmanimData?.daysThrough),
         )
   // Today's Yom Tov answer is the converter's own (isYomTov); the days
   // ahead only fill in what it doesn't say.
   if (onCalendar[0] && typeof zmanimData?.isYomTov === 'boolean') onCalendar[0] = { ...onCalendar[0], yomTov: zmanimData.isYomTov }
-  const dates = withFastDays(withRoshChodesh(onCalendar, zmanimData?.isRoshChodesh, zmanimData?.roshChodeshDays), zmanimData?.fastDays)
+  const reach = withFastDays(withRoshChodesh(onCalendar, zmanimData?.isRoshChodesh, zmanimData?.roshChodeshDays), zmanimData?.fastDays, zmanimData?.fastDayNames)
+  const dates = reach.slice(0, 7)
+  const listDates = listDatesFrom(reach)
 
   const posting: Record<string, Record<string, DayPosting>> = {}
   const shuls: ShulMinyanim[] = (listings ?? [])
     .filter((l) => l.category in categoryFieldKey)
     .map((l) => {
       const key = categoryFieldKey[l.category]
-      const applied = withSchedules(regularMinyanim(l[key]), readSchedules(l[schedulesKey(key)]), dates)
+      const applied = withSchedules(regularMinyanim(l[key]), readSchedules(l[schedulesKey(key)]), listDates)
       posting[l.id] = applied.posting
       return { id: l.id, name: l.name, geo: l.geo, minyanim: applied.minyanim }
     })
@@ -143,7 +149,20 @@ export function useMinyanSchedule(coords: LatLng | null, only?: readonly Directo
   const lit = zmanimData?.shabbos?.candleLighting
   const candleLighting = lit?.iso ? { time: lit.time, iso: lit.iso } : null
 
-  return { linkCategoryId, shuls, anchors, now, todayKey, tomorrowKey, todayDayKeys, tomorrowDayKeys, today, tomorrow, week: dates, posting, nowMinutes, season, shabbosOver, candleLighting }
+  return { linkCategoryId, shuls, anchors, now, todayKey, tomorrowKey, todayDayKeys, tomorrowDayKeys, today, tomorrow, week: dates, listDates, posting, nowMinutes, season, shabbosOver, candleLighting }
+}
+
+/** The dates a shul's list shows (the user, Dec 21: "I like the one
+ *  list"): today and the six days after it, and when the seventh is part
+ *  of a festival (Yom Tov or Chol HaMoed), on to the festival's last day,
+ *  so a holiday is one list rather than split over two. Sukkos starting on
+ *  the seventh day runs to Simchas Torah, 15 dates. A date the calendar
+ *  doesn't know (null) ends it. */
+export function listDatesFrom(dates: readonly DateFacts[]): DateFacts[] {
+  const inFestival = (d: DateFacts | undefined) => !!d && (d.yomTov === true || d.cholHamoed === true)
+  let end = Math.min(7, dates.length)
+  while (end > 0 && end < dates.length && inFestival(dates[end - 1]) && inFestival(dates[end])) end++
+  return dates.slice(0, end)
 }
 
 /** The day keys a date's minyanim match: its weekday, its own date (a

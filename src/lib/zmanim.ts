@@ -1,6 +1,7 @@
 import type { ZmanimData, ZmanEntry } from '@/types'
 import { addDays, dayInTimezone } from './isoDay'
-import { roshChodeshDates, fastDayDates, calendarDaysFrom, readHebcalDay } from './jewishDays'
+import { LIST_REACH_DAYS } from './listReach'
+import { roshChodeshDates, fastDayDates, fastDayNames, calendarDaysFrom, readHebcalDay } from './jewishDays'
 
 // ── Hebcal data layer ─────────────────────────────────────────────────────────
 //
@@ -398,7 +399,10 @@ export async function getZmanimData(coords: ZmanimCoords): Promise<ZmanimData> {
   // genuinely still in progress.
   const nowMs = Date.now()
   const windowEnd = addDays(dateStr, lookaheadDays(dayOfWeek))
-  const holidayUrl = `${HEBCAL_BASE}/hebcal?cfg=json&v=1&start=${addDays(dateStr, -1)}&end=${addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS)}&${geo}&c=on&maj=on&min=off&mod=off&s=off&mf=on&nx=on&d=off&o=off&F=off&D=off`
+  // The days a shul's list can show (LIST_REACH_DAYS), or the card's
+  // window and its padding, whichever reaches further.
+  const calendarEnd = [addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS), addDays(dateStr, LIST_REACH_DAYS)].sort().at(-1)!
+  const holidayUrl = `${HEBCAL_BASE}/hebcal?cfg=json&v=1&start=${addDays(dateStr, -1)}&end=${calendarEnd}&${geo}&c=on&maj=on&min=off&mod=off&s=off&mf=on&nx=on&d=off&o=off&F=off&D=off`
 
   const [zmanim, shabbat, converter, holidayCalendar] = await Promise.all([
     fetchJson<HebcalZmanim>(zmanimUrl),
@@ -458,14 +462,17 @@ export async function getZmanimData(coords: ZmanimCoords): Promise<ZmanimData> {
     // Each festival day from today to the end of what was asked for, so a
     // page can name the days ahead ("Fri · Hoshana Rabbah") and a shul's
     // Yom Tov times can apply tomorrow too, not only today.
-    days: calendarDaysFrom(holidayCalendar.items ?? [], dateStr, addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS)),
-    daysThrough: addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS),
+    days: calendarDaysFrom(holidayCalendar.items ?? [], dateStr, calendarEnd),
+    daysThrough: calendarEnd,
     // The days ahead that are Rosh Chodesh (nx=on above), for a shul's Rosh
     // Chodesh minyan tomorrow. Today's stays isRoshChodesh, the converter's.
-    roshChodeshDays: roshChodeshDates(holidayCalendar.items ?? [], dateStr, addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS)),
+    roshChodeshDays: roshChodeshDates(holidayCalendar.items ?? [], dateStr, calendarEnd),
     // The fast days ahead (mf=on above), today's included, for a shul's
     // fast-day minyan.
-    fastDays: fastDayDates(holidayCalendar.items ?? [], dateStr, addDays(windowEnd, HOLIDAY_QUERY_PAD_DAYS)),
+    fastDays: fastDayDates(holidayCalendar.items ?? [], dateStr, calendarEnd),
+    // Each fast's name, as Hebcal gives it ("Tzom Gedaliah"), for the
+    // list to name the day.
+    fastDayNames: fastDayNames(holidayCalendar.items ?? [], dateStr, calendarEnd),
     fastPeriod: findFastPeriod(holidayCalendar.items ?? [], timezone, windowEnd, nowMs, dateStr),
   }
 }

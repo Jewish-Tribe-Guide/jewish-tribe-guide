@@ -86,3 +86,48 @@ describe('nextSevenDays on Rosh Chodesh, a public holiday and a fast day (Dec 19
     expect(thursday(r)).toEqual(['6:20 AM', '7:15 AM', '8:00 AM'])
   })
 })
+
+describe('nextSevenDays names a special day and says whose times it has (Dec 21)', () => {
+  // Thu Oct 8 is the special day; its facts and day keys as dayKeysFor gives them.
+  const at = (facts: Partial<DateFacts>, extraKeys: MinyanDayKey[] = []) => {
+    const ds = dates.map((d) => (d.date === '2026-10-08' ? { ...d, ...facts } : d))
+    return (minyanim: ScheduledMinyan[], schedules: SpecialSchedule[] = []) =>
+      nextSevenDays({ minyanim, posting: {}, schedules, dates: ds, keysFor: (d) => [d.weekday, ...(d.date === '2026-10-08' ? extraKeys : [])] as MinyanDayKey[], season: null, anchors: undefined })
+  }
+  const thursday = (r: ReturnType<typeof nextSevenDays>) => ({ times: r.days[0].rows.map((x) => x.time), note: r.days[0].note })
+  const sukkos = { yomTov: true, festival: 'Sukkos', name: 'Sukkos' }
+
+  it('a Yom Tov with only the weekday’s times has no times posted, not the weekday’s', () => {
+    const r = at(sukkos, ['yom_tov'])([row('a', ['thu'], '6:45am')])
+    expect(thursday(r)).toEqual({ times: [], note: { name: 'Sukkos', mark: null, noTimes: true } })
+  })
+
+  it('a Yom Tov with the shul’s own Yom Tov times, or a schedule’s, shows them, marked green', () => {
+    expect(thursday(at(sukkos, ['yom_tov'])([row('a', ['thu'], '6:45am'), row('y', ['yom_tov'], '9:00am')]))).toEqual({
+      times: ['9:00 AM'],
+      note: { name: 'Sukkos', mark: { own: true, text: 'Holiday times' } },
+    })
+    const yt = post('Sukkos 5787', '2026-10-08', '2026-10-08', { kind: undefined })
+    expect(thursday(at(sukkos, ['yom_tov'])([row('a', ['thu'], '6:45am', { skipDates: ['2026-10-08'] }), row('s', ['thu'], '8:30am', { schedule: 'Sukkos 5787' })], [yt])).note?.mark).toEqual({ own: true, text: 'Holiday times' })
+  })
+
+  it('Chol HaMoed, Erev Yom Tov, a fast and Rosh Chodesh keep the usual times, marked grey', () => {
+    const usual = [row('a', ['thu'], '6:45am')]
+    expect(thursday(at({ cholHamoed: true, festival: 'Sukkos', name: 'Chol HaMoed' })(usual)).note).toEqual({ name: 'Chol HaMoed', mark: { own: false, text: 'Usual times' } })
+    expect(thursday(at({ festival: 'Sukkos', name: 'Erev Sukkos' })(usual)).note?.name).toBe('Erev Sukkos')
+    expect(thursday(at({ fastDay: true, fastName: 'Tzom Gedaliah' }, ['fast_day'])(usual))).toEqual({ times: ['6:45 AM'], note: { name: 'Tzom Gedaliah', mark: { own: false, text: 'Usual times' } } })
+    expect(thursday(at({ roshChodesh: true }, ['rosh_chodesh'])(usual)).note).toEqual({ name: 'Rosh Chodesh', mark: { own: false, text: 'Usual times' } })
+  })
+
+  it('a fast’s or Rosh Chodesh’s own times are marked green, named for the day', () => {
+    expect(thursday(at({ fastDay: true }, ['fast_day'])([row('a', ['thu'], '6:45am'), row('f', ['fast_day'], '6:30am')])).note).toEqual({ name: 'Fast day', mark: { own: true, text: 'Fast day times' } })
+    expect(thursday(at({ roshChodesh: true }, ['rosh_chodesh'])([row('r', ['rosh_chodesh'], '6:20am')])).note?.mark).toEqual({ own: true, text: 'Rosh Chodesh times' })
+    expect(thursday(at({ yomTov: false, festival: "Tisha B'Av", name: "Tisha B'Av", ownTimes: true })([row('t', ['thu'], '7:00am', { schedule: 'TB', tefillah: 'shacharis' })], [post('TB', '2026-10-08', '2026-10-08', { kind: undefined })])).note?.mark?.text).toBe('Fast day times')
+  })
+
+  it('a named day with no minyan says only “No minyan”, and isn’t run into the empty days beside it', () => {
+    const r = at({ cholHamoed: true, festival: 'Sukkos', name: 'Chol HaMoed' })([row('a', ['mon'], '6:45am')])
+    expect(r.days[0].note).toEqual({ name: 'Chol HaMoed', mark: null })
+    expect(read(r)).toEqual([['usual', '08:', '09–11:', '12:6:45 AM', '13–14:']])
+  })
+})

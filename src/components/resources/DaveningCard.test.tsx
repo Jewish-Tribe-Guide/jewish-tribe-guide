@@ -87,38 +87,69 @@ describe('a shul’s card over Yom Tov (step 4)', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('with its schedule: a box of the schedule’s times, saying whose and until when, and no usual times under it', () => {
+  it('with its schedule: its times in the list, each day named and marked as the shul’s own, and no box beside it', () => {
     const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim, minyanim_schedules: [sukkos] })
     renderWithProviders(<DaveningCard item={shul} minyanim={minyanim} schedules={[sukkos]} category={shuls} />, { content: { categories: [shuls] } })
-    const box = screen.getByTestId('davening-special-box')
-    expect(within(box).getByRole('heading', { name: 'Sukkos 5787' })).toBeInTheDocument()
-    expect(within(box).getByTestId('davening-special')).toHaveTextContent('In place of their usual times until Sun Oct 4')
-    expect(box).toHaveTextContent('Mincha & Maariv6:30 PM')
-    expect(within(box).getByTestId('davening-special-all')).toHaveTextContent('Yom Tov daysShacharis9:00 AM · Yizkor on Shemini Atzeres')
+    // Dec 21: one list, never the holiday's box beside it.
+    expect(screen.queryByTestId('davening-special-box')).not.toBeInTheDocument()
     // Dec 20: the list is the one schedule; no usual times folded under it.
     expect(screen.queryByTestId('davening-folded')).not.toBeInTheDocument()
     expect(screen.queryByTestId('davening-weekday')).not.toBeInTheDocument()
     // The next seven days take the schedule's times while it applies, the
-    // usual ones after it.
+    // day named under its date and "Holiday times" with them; the usual
+    // ones after it, unmarked.
     expect(nextDays()).toEqual([
-      'TodayShacharis 6:45 AMMincha & Maariv 6:30 PM',
-      'Fri 2Shacharis 6:45 AMMincha & Maariv 6:30 PM',
-      'Sat 3Shacharis 9:00 AM',
-      'Sun 4Shacharis 9:00 AM',
+      'TodayChol HaMoedShacharis 6:45 AMMincha & Maariv 6:30 PMHoliday times',
+      'Fri 2Hoshana RabbahShacharis 6:45 AMMincha & Maariv 6:30 PMHoliday times',
+      'Sat 3Shemini AtzeresShacharis 9:00 AMHoliday times',
+      'Sun 4Simchas TorahShacharis 9:00 AMHoliday times',
       'Mon 5Shacharis 7:00 AMMaariv 7:45 PM',
       'Tue 6Shacharis 7:00 AMMaariv 7:45 PM',
       'Wed 7Shacharis 7:00 AMMaariv 7:45 PM',
     ])
   })
 
-  it('without one: the regular times, marked “may not apply”, and a way to add them', () => {
+  it('without one: Chol HaMoed’s usual times marked so, Yom Tov “No times posted”, and a way to add them', () => {
     const shul = makeListing({ id: 'k', name: 'Kesher Israel', category: 'synagogue', minyanim })
     renderWithProviders(<DaveningCard item={shul} minyanim={minyanim} category={shuls} />, { content: { categories: [shuls] } })
     const note = screen.getByTestId('davening-not-posted')
     expect(note).toHaveTextContent('Sukkos times not posted')
-    expect(note).toHaveTextContent('These are their usual times. They may not apply during Sukkos.')
+    // The list says it day by day, so the box doesn't.
+    expect(note).not.toHaveTextContent('may not apply')
     expect(within(note).getByRole('button', { name: 'Know their Sukkos times? Add them' })).toBeInTheDocument()
-    expect(screen.getByTestId('listing-davening')).toHaveTextContent('7:45 PM')
+    expect(nextDays().slice(0, 5)).toEqual([
+      'TodayChol HaMoedShacharis 7:00 AMMaariv 7:45 PMUsual times',
+      'Fri 2Hoshana RabbahShacharis 7:00 AMUsual times',
+      'Sat 3Shemini AtzeresNo times posted',
+      'Sun 4Simchas TorahNo times posted',
+      'Mon 5Shacharis 7:00 AMMaariv 7:45 PM',
+    ])
+    const marks = screen.getAllByTestId('next-day-times-mark')
+    expect(marks.map((m) => m.dataset.own ?? 'usual')).toEqual(['usual', 'usual'])
+  })
+
+  it('a festival on by the seventh day runs the list on to its last, named in the title (Dec 21)', () => {
+    vi.setSystemTime(new Date('2026-09-27T09:00:00-04:00')) // Sun Sep 27: day seven is Shemini Atzeres, Simchas Torah after it
+    const shul = makeListing({ id: 'k', name: 'Mekor Habracha', category: 'synagogue', minyanim, minyanim_schedules: [sukkos] })
+    renderWithProviders(<DaveningCard item={shul} minyanim={minyanim} schedules={[sukkos]} category={shuls} />, { content: { categories: [shuls] } })
+    expect(within(screen.getByTestId('davening-next-days')).getByRole('heading')).toHaveTextContent('Minyanim · through Simchas Torah')
+    expect(nextDays()).toHaveLength(8)
+    expect(nextDays().at(-1)).toBe('Sun 4Simchas TorahShacharis 9:00 AMHoliday times')
+    cleanup()
+    // Thu Sep 24: day seven is Wed Sep 30, before this calendar's festival
+    // days (it names them from Oct 1), so seven days and the usual title.
+    vi.setSystemTime(new Date('2026-09-24T09:00:00-04:00'))
+    renderWithProviders(<DaveningCard item={shul} minyanim={minyanim} schedules={[sukkos]} category={shuls} />, { content: { categories: [shuls] } })
+    expect(within(screen.getByTestId('davening-next-days')).getByRole('heading')).toHaveTextContent('Minyanim · next 7 days')
+    expect(nextDays()).toHaveLength(7)
+  })
+
+  it('a Sephardi minyan is tagged on its row, as an online one is (Dec 21)', () => {
+    vi.setSystemTime(new Date('2026-10-06T09:00:00-04:00'))
+    const both = [...minyanim, { id: 's', tefillah: 'shacharis', days: ['tue'], time: '6:15am', notes: 'Sephardic Minyan, In the Chapel' }]
+    const shul = makeListing({ id: 'k', name: 'Kesher Israel', category: 'synagogue', minyanim: both })
+    renderWithProviders(<DaveningCard item={shul} minyanim={both} category={shuls} />, { content: { categories: [shuls] } })
+    expect(nextDays()[0]).toBe('TodayShacharis 6:15 AMSephardiShacharis 7:00 AMMaariv 7:45 PM')
   })
 
   it('no way to add them where edits are off', () => {
@@ -527,10 +558,11 @@ describe('this week’s one-day additions (Oct 20)', () => {
     expect(nextDays()).toContain('Thu 15Shacharis 7:00 AMShacharis 8:10 AM')
   })
 
-  it('leaves a Yom Tov schedule its own box, the same day', () => {
+  it('sits beside a Yom Tov schedule’s times in the one list, the same day', () => {
     show('2026-10-01T10:00:00-04:00', [sukkos, day('2026-10-01', 'Thu Oct 1')]) // Chol HaMoed
-    expect(screen.getByTestId('davening-special-box')).toHaveTextContent('Sukkos 5787')
-    expect(screen.getByTestId('davening-next-days')).toHaveTextContent('Shacharis 8:10 AM')
+    expect(screen.queryByTestId('davening-special-box')).not.toBeInTheDocument()
+    expect(nextDays()[0]).toContain('Shacharis 8:10 AM')
+    expect(nextDays()[0]).toContain('Holiday times')
   })
 
   it('the list’s Edit opens it', () => {

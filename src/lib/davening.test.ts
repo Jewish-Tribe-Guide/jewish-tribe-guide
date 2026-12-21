@@ -6,6 +6,7 @@ import {
   formatDays,
   groupByTefillah,
   isMinyanim,
+  isSephardi,
   mergeSameDayTimes,
   parseTimeToMinutes,
   type Minyan,
@@ -406,5 +407,17 @@ describe('joining a minyan from home', () => {
   it('says where in a summary, for the moderator', async () => {
     const { formatMinyanimSummary } = await import('./davening')
     expect(formatMinyanimSummary([{ id: 'a', tefillah: 'shacharis', days: ['thu'], time: '8:10 AM', joinLink: 'https://upenn.zoom.us/j/97084263584' }])).toBe('Shacharis · Thu · 8:10 AM · Online: upenn.zoom.us/j/97084263584')
+  })
+})
+
+describe('isSephardi (Dec 21)', () => {
+  it('reads a Sephardi minyan from its note, as shuls write it', () => {
+    for (const notes of ['Sephardic Minyan', 'Shacharit: / / (Sephardic Minyan) /', 'Sephardic Minyan, In the Chapel', 'Sefardi', 'Edot HaMizrach']) {
+      expect(isSephardi({ tefillah: 'shacharis', notes })).toBe(true)
+    }
+  })
+  it('not Nusach Sfard, which is Chassidic, and not when the note is the minyan’s name', () => {
+    for (const notes of ['Nusach Sfard', 'Sephard', 'Beis Midrash', undefined]) expect(isSephardi({ tefillah: 'shacharis', notes })).toBe(false)
+    expect(isSephardi({ tefillah: 'other', notes: 'Sephardic Minyan' })).toBe(false)
   })
 })

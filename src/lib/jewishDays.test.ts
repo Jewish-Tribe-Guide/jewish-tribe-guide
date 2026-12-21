@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarDaysFrom, fastDayDates, readHebcalDay, roshChodeshDates } from './jewishDays'
+import { calendarDaysFrom, fastDayDates, fastDayNames, readHebcalDay, roshChodeshDates } from './jewishDays'
 
 // Titles exactly as Hebcal sends them (checked against its API, Oct 1 2026),
 // curly apostrophes and all.
@@ -99,5 +99,25 @@ describe('fastDayDates (Dec 19)', () => {
   it('names the minor fasts, not the firstborn’s, not Tisha B’Av, and only in the range', () => {
     expect(fastDayDates(items, '2026-12-19', '2027-12-31')).toEqual(['2026-12-20', '2027-07-22'])
     expect(fastDayDates(items, '2026-12-21', '2027-07-01')).toEqual([])
+  })
+})
+
+describe('fastDayNames (Dec 21)', () => {
+  it('names each fast as the guide writes it, for under its date in a shul’s list', () => {
+    const items = [
+      { category: 'holiday', subcat: 'fast', title: 'Asara B’Tevet', date: '2026-12-20' },
+      { category: 'holiday', subcat: 'fast', title: 'Ta’anit Bechorot', date: '2027-04-21' },
+      { category: 'holiday', subcat: 'fast', title: 'Tzom Gedaliah', date: '2027-10-04' },
+      { category: 'holiday', subcat: 'fast', title: 'Ta’anit Esther', date: '2027-03-11' },
+      { category: 'holiday', subcat: 'fast', title: 'Tzom Tammuz', date: '2027-07-22' },
+      { category: 'holiday', subcat: 'fast', title: 'Some New Fast', date: '2027-08-01' },
+    ]
+    expect(fastDayNames(items, '2026-12-19', '2027-12-31')).toEqual({
+      '2026-12-20': 'Asarah B’Teves',
+      '2027-10-04': 'Tzom Gedaliah',
+      '2027-03-11': 'Taanis Esther',
+      '2027-07-22': '17 Tammuz',
+      '2027-08-01': 'Fast day',
+    })
   })
 })

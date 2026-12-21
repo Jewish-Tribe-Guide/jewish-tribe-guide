@@ -67,6 +67,8 @@ export type ZmanimData = {
   /** The minor fast days in what the calendar was asked for (fastDayDates),
    *  for a shul's fast-day minyan. Unset on an older cached answer. */
   fastDays?: string[]
+  /** Each of those fasts' names by date ("Tzom Gedaliah"). */
+  fastDayNames?: Record<string, string>
   /** The next Yom Tov period landing within the lookahead window (see
    *  lib/zmanim.ts's own `lookaheadDays` doc for how far ahead that is) —
    *  `null` when there isn't one, which is the common case most weeks. */

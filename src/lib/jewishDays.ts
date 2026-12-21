@@ -104,6 +104,28 @@ export function fastDayDates(items: readonly { category: string; title: string; 
   return [...dates].sort()
 }
 
+/** Hebcal's minor fasts, as the guide writes them (Shabbos, Sukkos): short,
+ *  for under a date in a shul's list. */
+const FAST_NAMES: [RegExp, string][] = [
+  [/^Tzom Gedal/i, 'Tzom Gedaliah'],
+  [/^Asara B/i, 'Asarah B’Teves'],
+  [/^Ta.anit Esther/i, 'Taanis Esther'],
+  [/^Tzom Tammuz|^17 (of )?Tamm/i, '17 Tammuz'],
+]
+
+/** Each fast day's name by date, as fastDayDates finds them, in the
+ *  guide's spelling ("Asarah B’Teves"); "Fast day" for one it doesn't
+ *  know. */
+export function fastDayNames(items: readonly { category: string; title: string; date: string; subcat?: string }[], from: string, to: string): Record<string, string> {
+  const names: Record<string, string> = {}
+  for (const i of items) {
+    if (i.category !== 'holiday' || i.subcat !== 'fast' || NOT_A_FAST_DAY.test(i.title)) continue
+    const date = i.date.slice(0, 10)
+    if (date >= from && date <= to) names[date] ??= FAST_NAMES.find(([re]) => re.test(i.title))?.[1] ?? 'Fast day'
+  }
+  return names
+}
+
 export function roshChodeshDates(items: readonly { category: string; title: string; date: string }[], from: string, to: string): string[] {
   const dates = new Set<string>()
   for (const i of items) {

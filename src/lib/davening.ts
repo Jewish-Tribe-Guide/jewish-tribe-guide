@@ -116,6 +116,14 @@ export function minyanName(m: { tefillah: Tefillah; notes?: string }): { name: s
   return m.tefillah === 'other' && note ? { name: note, note: undefined } : { name: TEFILLAH_LABELS[m.tefillah], note }
 }
 
+/** A minyan whose note says it's Sephardi ("Sephardic Minyan, In the
+ *  Chapel"), for a grey Sephardi tag on its row, as Online has (Dec 21).
+ *  Not "Sfard" or "Sephard" alone: that is the Chassidic nusach. Not when
+ *  the note is already the minyan's name (an "other" time). */
+export function isSephardi(m: { tefillah: Tefillah; notes?: string }): boolean {
+  return m.tefillah !== 'other' && /sephardi|sefardi|sefaradi|mizrach/i.test(m.notes ?? '')
+}
+
 export const TEFILLAH_LABELS: Record<Tefillah, string> = {
   shacharis: 'Shacharis',
   kabbalas_shabbos: 'Kabbalas Shabbos',

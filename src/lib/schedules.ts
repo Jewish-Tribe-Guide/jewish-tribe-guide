@@ -134,6 +134,8 @@ export type DateFacts = {
   /** Set when the calendar has said the date is a fast day (fastDayDates).
    *  Unset is "not known to be". */
   fastDay?: boolean
+  /** The fast's name, when the calendar gave it ("Tzom Gedaliah"). */
+  fastName?: string
   /** Tisha B'Av: a day of times of its own, not Yom Tov (jewishDays.ts). */
   ownTimes?: true
 }
@@ -147,8 +149,8 @@ export function withRoshChodesh(dates: readonly DateFacts[], today: boolean | un
 }
 
 /** The week's dates with the calendar's fast days marked. */
-export function withFastDays(dates: readonly DateFacts[], fastDays: readonly string[] | undefined): DateFacts[] {
-  return dates.map((d) => (fastDays?.includes(d.date) ? { ...d, fastDay: true } : d))
+export function withFastDays(dates: readonly DateFacts[], fastDays: readonly string[] | undefined, names?: Readonly<Record<string, string>>): DateFacts[] {
+  return dates.map((d) => (fastDays?.includes(d.date) ? { ...d, fastDay: true, ...(names?.[d.date] ? { fastName: names[d.date] } : {}) } : d))
 }
 
 /** A date's facts from the calendar's days ahead (see jewishDays.ts).
