@@ -191,6 +191,28 @@ describe('pages the fresh trial missed (Dec 20)', () => {
   })
 })
 
+describe('pages the Philly dry run kept wrongly (Dec 20)', () => {
+  it('leaves out a page for a Jewish year that is over', () => {
+    const html = `<a href="/events-1/selichot-5786">Selichot</a>
+      <a href="/calendar/high-holidays-5785">High Holidays</a>
+      <a href="/worship/hhd5786">High Holy Days services</a>
+      <a href="/worship/">Services</a>
+      <a href="https://images.shulcloud.com/95/uploads/5787-Bulletins/Vayechi.pdf">This week's Shabbat bulletin</a>`
+    expect(scheduleLinks(html, 'https://shul.example/', '2026-12-20').map((l) => l.url).sort()).toEqual([
+      'https://images.shulcloud.com/95/uploads/5787-Bulletins/Vayechi.pdf',
+      'https://shul.example/worship/',
+    ])
+  })
+  it('takes a calendar’s day links as the page itself (Ohel Leah’s appointments)', () => {
+    const html = ['', '?daynum=19&month=dec&yr=2026', '?daynum=27&month=dec&yr=2026']
+      .map((q) => `<a href="/make-an-appointment/${q}">Make an appointment</a>`)
+      .join('')
+    expect(scheduleLinks(html, 'https://mikvah.example/', '2026-12-20', MIKVAH_LINK_WORDS).map((l) => l.url)).toEqual([
+      'https://mikvah.example/make-an-appointment/',
+    ])
+  })
+})
+
 describe('a mikvah’s pages, found by the same finder (Dec 20)', () => {
   const home = 'https://www.mikvah.example/'
   const html = `<a href="/donate">Donate</a><a href="/ladies-mikveh/">Ladies Mikveh</a><a href="/keilim">Keilim</a><a href="/hours">Hours</a><a href="/minyan">Minyan times</a><a href="/contact-us">Contact us</a>`

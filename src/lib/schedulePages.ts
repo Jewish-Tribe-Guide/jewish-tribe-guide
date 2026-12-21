@@ -34,12 +34,29 @@ const ONE_OCCASION = /\b(events?|\d{4} \d{2} \d{2}|high holi\w*|holidays?|rosh h
  *  bulletin) are on its own host, not the shul's (Shaare Tefilla, Dec 20). */
 const FILE_HOST = /(^|\.)shulcloud\.com$/
 
-/** A calendar's other months and weeks are the calendar itself: its
+/** A calendar's other months, weeks and days are the calendar itself: its
  *  address with a date in the query (ShulCloud's
- *  "calendar?date_start_date=2027-01-01"). */
+ *  "calendar?date_start_date=2027-01-01"), or a day, month or year asked
+ *  for by name (Ohel Leah's "make-an-appointment/?daynum=19&month=dec&yr=2026",
+ *  Dec 20, three pages of the six read). */
 function withoutDate(url: URL): URL {
-  if (/\d{4}-\d{2}-\d{2}/.test(decodeURIComponent(url.search))) url.search = ''
+  const dateKey = [...url.searchParams.keys()].some((k) => /^(day\w*|month|mon|yr|year|date\w*|week\w*)$/i.test(k))
+  if (dateKey || /\d{4}-\d{2}-\d{2}/.test(decodeURIComponent(url.search))) url.search = ''
   return url
+}
+
+/** A page for a Jewish year that is over: "selichot-5786", "hhd5786",
+ *  "high-holidays-5785" read in 5787 (the Philly dry run, Dec 20, kept
+ *  all three as schedules, and BZBI's 5786 High Holy Days page in place
+ *  of its services page). This year's and next year's stay. */
+export function pastJewishYear(words: string, today: string): boolean {
+  const years = words.match(/(?<!\d)5[78]\d\d(?!\d)/g)?.map(Number)
+  if (!years?.length) return false
+  const part = new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', timeZone: 'UTC' })
+    .formatToParts(new Date(`${today}T12:00:00Z`))
+    .find((p) => p.type === 'year')
+  const now = Number(part?.value)
+  return Number.isFinite(now) && Math.max(...years) < now
 }
 
 export type ScheduleLink = { url: string; text: string; score: number }
@@ -140,6 +157,7 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     if (score === 0) continue
     if (words.oneOccasion.test(`${text} ${pathWords(url)}`)) score *= 0.3
     if (pastMonths(`${text} ${pathWords(url)}`, today)) continue
+    if (pastJewishYear(`${text} ${pathWords(url)}`, today)) continue
     const key = pageKey(url.toString())
     const before = found.get(key)
     if (!before || before.score < score) found.set(key, { url: url.toString(), text, score })

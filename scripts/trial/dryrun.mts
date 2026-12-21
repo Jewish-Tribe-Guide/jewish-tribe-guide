@@ -73,15 +73,17 @@ for (const job of ['times', 'hours'] as const) {
     const off = watches.some((w) => w.resourceId === p.id && isHoursOff(w))
     const row: Row = { job, place: p.name, website, off, watched, today: { pages: [], error: null, ms: 0 }, finder: { pages: [], candidates: [], drawn: false, home: null, ms: 0 } }
     if (!website) return row
+    // The new finder first (Dec 20): Leyv Ha-Ir's site answered 429 to
+    // whichever came second.
     let t = Date.now()
-    const got = await searchHoursPages(website, TIMEZONE, {}, job).catch((e) => ({ error: String(e) }))
-    row.today = { pages: 'error' in got ? [] : got.found.map((f) => f.url), error: 'error' in got ? got.error : null, ms: Date.now() - t }
-    t = Date.now()
     const found = await findPages(p.name, website, render, job === 'times' ? SHUL_LINK_WORDS : MIKVAH_LINK_WORDS).catch(() => null)
     const candidates = (found?.candidates ?? []).slice(0, READ).map((c) => c.url)
     const sources = await fewAtATime(candidates, 3, (u) => readListingPage(u, { timezone: TIMEZONE, pictures: job === 'times', render }).catch(() => null))
     const keep = job === 'times' ? timesPagesToRead(sources) : sources.map((s) => !!s && looksLikeHours(s))
     row.finder = { pages: candidates.filter((_, i) => keep[i]), candidates, drawn: !!found?.drawn, home: found?.home ?? null, ms: Date.now() - t }
+    t = Date.now()
+    const got = await searchHoursPages(website, TIMEZONE, {}, job).catch((e) => ({ error: String(e) }))
+    row.today = { pages: 'error' in got ? [] : got.found.map((f) => f.url), error: 'error' in got ? got.error : null, ms: Date.now() - t }
     console.log(`  ${p.name}: watched ${watched.length}, today ${row.today.pages.length} (${(row.today.ms / 1000).toFixed(0)}s), finder ${row.finder.pages.length} (${(row.finder.ms / 1000).toFixed(0)}s)`)
     return row
   })
