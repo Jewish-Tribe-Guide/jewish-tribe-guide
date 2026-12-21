@@ -125,10 +125,17 @@ export function hoursNowIntro(name: string, category: Pick<CategoryConfig, 'deta
   return [
     `What the guide lists for ${name} now, only so you can tell which hours the page gives:`,
     ...lines,
-    'Give every weekly hours the page states, the ones that match the guide too, and only what the page says. Leave out a day whose time is set by candle lighting, sunset or appointment: weekly hours can’t hold it.',
+    'Give every weekly hours the page states, the ones that match the guide too, and only what the page says. Leave out a day whose time is set by sunrise, sunset, candle lighting or appointment: weekly hours can’t hold it.',
+    // Mikvahs that say what they don't do (Dec 20): Scarsdale's "We do not
+    // allow Toiveling" read as a keilim note, Adat Yeshurun's "exclusively
+    // a women's mikvah" as a men's one; either would show the section as
+    // offered. Beth Jacob's community mikvah page gave its women's mikvah
+    // men's and keilim notes.
+    'When the page says the mikvah doesn’t offer a section (no keilim, women only), give nothing for that section, not even a note.',
+    `Only what the page says of ${name}: a page about another mikvah, even one run by the same shul, gives nothing.`,
     ...(notes.length
       ? [
-          'Give each section’s notes too: what its hours can’t hold (by appointment, how far ahead to book, times set by candle lighting, Motzei Shabbos, where the entrance is), in the page’s own words. When the guide’s note already says what the page says, give the guide’s note unchanged.',
+          'Give each section’s notes too: what its hours can’t hold (by appointment, how far ahead to book, times set by sunrise, sunset or candle lighting, Motzei Shabbos, where the entrance is, a door code), all of them together in one note, in the page’s own words. When the guide’s note already says what the page says, give the guide’s note unchanged.',
         ]
       : []),
   ].join('\n')
@@ -141,12 +148,17 @@ export function listingPageLabel(name: string, reads: PageReads): string {
 /** The hours changes the message reader read for this listing, and only
  *  hours: a page's phone or address is for another day. A page that names
  *  no other place is about this one, so a proposal for no place counts. */
+/** Hours with both ends, or closed. One end only is half of what the
+ *  page said: Denver's "Sun-Thu: Sunrise to Noon" read as "closes 12:00
+ *  PM" (Dec 20). Its notes carry it in the page's words instead. */
+const wholeHours = (h: { open?: string | null; close?: string | null; closed?: boolean }) => h.closed || (!!h.open && !!h.close)
+
 export function hoursReads(proposals: Proposal[], listingId: string, keys: readonly string[], notes: readonly string[] = []): FieldRead[] {
   const wanted = new Set(keys)
   const noted = new Set(notes)
   return proposals.flatMap((p) =>
     p.kind === 'fields' && (p.listingId === listingId || (p.listingId === null && !p.ask))
-      ? p.changes.filter((c) => (wanted.has(c.key) && c.hours) || (noted.has(c.key) && typeof c.value === 'string' && c.value.trim() !== ''))
+      ? p.changes.filter((c) => (wanted.has(c.key) && c.hours && wholeHours(c.hours)) || (noted.has(c.key) && typeof c.value === 'string' && c.value.trim() !== ''))
       : [],
   )
 }

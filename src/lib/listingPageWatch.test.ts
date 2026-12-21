@@ -138,6 +138,13 @@ describe('hoursReads', () => {
     expect(out).toEqual([women])
   })
 
+  it('drops hours read with one end only: "Sunrise to Noon" isn’t "closes 12:00 PM" (Denver, Dec 20)', () => {
+    const half = { key: 'men_s_hours', hours: { days: ['sun' as const], open: null, close: '12:00', closed: false, when: 'every_week' as const } }
+    const opens = { key: 'men_s_hours', hours: { days: ['sat' as const], open: '06:00', close: null, closed: false, when: 'every_week' as const } }
+    const closed = { key: 'women_s_hours', hours: { days: ['fri' as const], open: null, close: null, closed: true, when: 'every_week' as const } }
+    expect(hoursReads([fields('m1', [half, opens, closed, women])], 'm1', ['men_s_hours', 'women_s_hours'])).toEqual([closed, women])
+  })
+
   it('takes hours read for no place as this one’s, but not one it asked about', () => {
     expect(hoursReads([fields(null, [women])], 'm1', ['women_s_hours'])).toEqual([women])
     const asked = { ...fields(null, [women]), ask: { question: 'Which?', choices: [] } } as Proposal
@@ -337,6 +344,16 @@ describe('what a full read found', () => {
     const intro = hoursNowIntro('Mei Shalva', one, ['women_s_hours'], { women_s_notes: ' By appointment. ' }, ['women_s_notes'])
     expect(intro).toContain('Women’s Hours: none listed\nWomen’s Notes: By appointment.')
     expect(intro).toContain('When the guide’s note already says what the page says, give the guide’s note unchanged.')
+  })
+
+  it('tells it a time set by sunrise goes in the notes, a section the mikvah doesn’t offer gets nothing, and another mikvah’s page gives nothing (Dec 20)', () => {
+    const one = makeCategory({ detailFields: [{ key: 'men_s_hours', label: 'Men’s Hours', type: 'hours' }, { key: 'men_s_notes', label: 'Men’s Notes', type: 'textarea' }] })
+    const intro = hoursNowIntro('Southeast Mikvah', one, ['men_s_hours'], {}, ['men_s_notes'])!
+    expect(intro).toContain('Leave out a day whose time is set by sunrise, sunset, candle lighting or appointment')
+    expect(intro).toContain('times set by sunrise, sunset or candle lighting')
+    expect(intro).toContain('all of them together in one note')
+    expect(intro).toContain('When the page says the mikvah doesn’t offer a section (no keilim, women only), give nothing for that section, not even a note.')
+    expect(intro).toContain('Only what the page says of Southeast Mikvah: a page about another mikvah')
   })
 
   it('says a note it read in a line, cut short when it’s long', () => {
