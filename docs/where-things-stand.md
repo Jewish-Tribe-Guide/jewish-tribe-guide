@@ -126,6 +126,11 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Read a shul's nusach and denomination from its website** (Dec 21,
+  an idea: "getting nussach from a shul would be cool. or a
+  denomination"). Also asked Dec 21: can we read Instacart for a
+  grocery's kosher items (Firecrawl-style tools say they get through
+  any site)? Not tried.
 - **Watch grocery stores' kosher items** (Dec 21, an idea; the user
   "not sure how realistic that is"). Keep a grocery's kosher item list
   current from what the store itself shows. Today nothing watches a
