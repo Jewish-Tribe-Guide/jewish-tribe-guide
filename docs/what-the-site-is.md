@@ -365,6 +365,14 @@ admins stop using them, they can go.
 spends a few minutes a week in To do; no fact goes stale without saying
 so.
 
+**Parked (Dec 21): how admin is laid out.** Talked through and not
+settled: whether sources get a list of their own (a Sources or "What we
+read" tab like Places, filters for shared or one place's own) or live
+in Places (every source on a place; a shared list on its owner, hidden
+from visitors if they wouldn't look it up), and one Add that takes
+anything. The user: the watch working well comes first, the wrapping
+later.
+
 **Open:** removing builder screens or leaving them; how a watch earns
 writing on its own; switching off one source; the Pages it reads
 drawing becoming "What it reads".
