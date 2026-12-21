@@ -126,6 +126,16 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Add a place by its name, and it builds itself** (Dec 21, an idea;
+  the end state still being talked through, nothing drawn). Give a name
+  (and a newsletter if you know one): Google gives the basics, the
+  website search finds and reads its pages, a newsletter is found and
+  signed up for (decided: on its own, no OK each time; a form with a
+  robot check goes to To do), a person checks the listing once and
+  publishes, and every source it used stays watched. Watches becomes a
+  short list of sources (own websites, Google, others' lists, things
+  sent), never kinds of place; a source is added on the place ("What it
+  reads"), and is read only for that place's fields.
 - **See every page a place's watch reads, in admin** (Dec 21, drawn:
   https://claude.ai/artifact/T1dcYVAVMqVPzjxSjznBYA, six boards, not
   built). A "Pages it reads" card on the place, with stopped pages ("By
