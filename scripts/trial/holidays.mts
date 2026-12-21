@@ -40,6 +40,7 @@ const { pageRenderer } = await import('../../src/lib/renderPage')
 const { scheduleLinks, holidaySeason, samePage } = await import('../../src/lib/schedulePages')
 const { fetchFestivals } = await import('../../src/lib/festivals')
 const { readSchedule } = await import('../../src/lib/scheduleReader')
+const { minyanName } = await import('../../src/lib/davening')
 const { load, DEEPER } = await import('./finder')
 const { fewAtATime } = await import('../../src/lib/fewAtATime')
 
@@ -63,7 +64,7 @@ const NAMES: Record<string, RegExp> = {
 const { render, close } = pageRenderer()
 const { places } = await hoursJobPlaces(COMMUNITY, 'times')
 
-type Read = { festival: string; days: { date: string; times: { tefillah: string; time: string; quote: string; unsure?: string; on: string[] }[] }[]; missing: string | null; error?: string }
+type Read = { festival: string; days: { date: string; times: { tefillah: string; name: string; notes?: string; time: string; quote: string; unsure?: string; on: string[] }[] }[]; missing: string | null; error?: string }
 type Page = { url: string; text: string; kind: 'text' | 'pdf' | 'images' | 'none'; reads: Read[] }
 const rows = await fewAtATime(places, 3, async (p) => {
   const website = websiteOf(p)
@@ -90,7 +91,7 @@ const rows = await fewAtATime(places, 3, async (p) => {
         const dates = [...new Set(r.times.flatMap((t) => t.on))].sort()
         page.reads.push({
           festival: f.name,
-          days: dates.map((d) => ({ date: d, times: r.times.filter((t) => t.on.includes(d)).map((t) => ({ tefillah: t.tefillah, time: t.time, quote: t.quote, unsure: t.unsure, on: t.on })) })),
+          days: dates.map((d) => ({ date: d, times: r.times.filter((t) => t.on.includes(d)).map((t) => ({ tefillah: t.tefillah, name: minyanName(t).name, notes: t.notes, time: t.time, quote: t.quote, unsure: t.unsure, on: t.on })) })),
           missing: r.missing,
         })
       } catch (e) {
@@ -128,7 +129,7 @@ ${rows
                       : `<table>${rd.days
                           .map(
                             (d) => `<tr><td colspan="3"><b>${day(d.date)}</b></td></tr>${d.times
-                              .map((t) => `<tr><td>${esc(t.tefillah)}</td><td>${esc(t.time)}</td><td class="q">“${esc(t.quote)}”${t.unsure ? `<div class="u">Unsure: ${esc(t.unsure)}</div>` : ''}</td></tr>`)
+                              .map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.time)}</td><td class="q">“${esc(t.quote)}”${t.unsure ? `<div class="u">Unsure: ${esc(t.unsure)}</div>` : ''}</td></tr>`)
                               .join('')}`,
                           )
                           .join('')}</table>`

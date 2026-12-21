@@ -68,6 +68,25 @@ describe('the holiday reader names them', () => {
     expect(system.content).toMatch(/Mussaf on Yom Tov[^.]*is mussaf/)
   })
 
+  // Dec 21 rerun: told it could put Yizkor "in notes of the nearest
+  // prayer", the reader hid Yizkor and Hakafos under Shacharis and Maariv,
+  // and filled notes with classes, Daf Yomi and kiddush lunches.
+  it('gives Yizkor and Hakafos their own named time, and leaves programs out', () => {
+    const [system] = scheduleMessages({ text: 'x' }, yomKippur, 'BZBI') as { content: string }[]
+    expect(system.content).toMatch(/Yizkor, Tashlich and Hakafos with a time of their own are their own entry/)
+    expect(system.content).not.toMatch(/notes" of the nearest prayer/)
+    expect(system.content).toMatch(/Daf Yomi[^.]*leave it out, and never put it in another time's "notes"/)
+  })
+
+  // The same rerun, after that change: BZBI's "8:30 AM Service in Goldberg
+  // Sanctuary" came back as an "other" named for it, and "approximately
+  // 10:30am" was kept as the time.
+  it('reads a plain "Service" as the prayer of its hour, and a time without "approximately"', () => {
+    const [system] = scheduleMessages({ text: 'x' }, yomKippur, 'BZBI') as { content: string }[]
+    expect(system.content).toMatch(/A service named for no prayer[^.]*shacharis in the morning/)
+    expect(system.content).toContain('"approximately 10:30am" or "~6:50pm" gives "10:30am" or "6:50pm"')
+  })
+
   it("the weekly reader isn't offered them", () => {
     const [system] = regularMessages({ text: 'x' }, { today: '2026-12-20', days: [{ date: '2026-12-20', names: [] }] }, 'BZBI') as { content: string }[]
     expect(system.content).not.toContain('kol_nidre')
