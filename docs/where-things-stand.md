@@ -126,6 +126,19 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Holiday times drawn like the next 7 days** (Dec 21, drawing
+  https://claude.ai/artifact/HUnJQbhHtRn3oKY7BAMARg, four boards, not
+  built). A day is one row with notes behind ›; same-time services as
+  one line marked "3 services"; no day shown twice (the box holds only
+  the days after the list, and goes once the holiday is all in it). My
+  lean; the user hasn't decided.
+- **Name the day on the 7-day list** (Dec 21, the user: put Chol
+  Hamoed under the date, "even fast days", "to acknowledge that we're
+  aware and we're not feeding you some outdated thing"). The calendar
+  already marks each date (`DateFacts`: Yom Tov, Chol HaMoed, Rosh
+  Chodesh, fast day). My view: name it only with what the times are —
+  the shul's own for that day, or "usual times" when we have nothing
+  else — so the name never vouches for times nobody checked.
 - **Should this be a skill?** (Dec 20, asked during the fresh-12 trial).
   My view: not the watches (they run on the server unattended); the
   trial round (pick shuls, fresh.mts, judge, score, fix red-first,
