@@ -137,7 +137,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   names, then read each agency's own list. Kosher Map NYC's vegan
   dashboard named IKC, Lighthouse K, Cup K, RAM and VKM. IKC's own
   list (ikckosher.com/en/clients) is plain HTML with addresses, about
-  26 places in Pennsylvania, most of them in Philly. OU's list is
+  26 places in Pennsylvania, most of them in Philly, but for Philly
+  Mekor's page is the current copy of IKC's places (the user, Dec 21:
+  "for philly it's kept on mekor's website"): Mekor has six IKC
+  places IKC's list lacks (Casa Borinqueña, Cheezy Vegan, Rita's South
+  St, Say She Ate, Luhv N 12th, Dottie's Rochelle Ave); only IKC's has
+  Kilwins on 13th St. OU's list is
   opt-in and has one PA place. cRc's and Star-K's are their home cities.
 - **Which store has kosher chicken or beef right now** (Dec 21, the
   user: "people in my neighborhood want to know which store currently
