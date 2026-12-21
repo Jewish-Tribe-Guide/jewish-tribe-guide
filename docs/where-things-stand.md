@@ -126,6 +126,13 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Which store has kosher chicken or beef right now** (Dec 21, the
+  user: "people in my neighborhood want to know which store currently
+  has chicken. which store currently has beef stew or whatever").
+  Live stock of a few kosher meat brands at local stores. Ways in,
+  none tried: a store's own site where it shows stock per store, the
+  delivery day a store or butcher announces, and quick reports from
+  people that fade after a day (GasBuddy-style).
 - **Read a shul's nusach and denomination from its website** (Dec 21,
   an idea: "getting nussach from a shul would be cool. or a
   denomination"). Also asked Dec 21: can we read Instacart for a
