@@ -1665,3 +1665,32 @@ describe('the evening before a holiday (holiday trial, Dec 21)', () => {
     expect(r.times).toEqual([])
   })
 })
+
+describe('candle lighting and Havdalah are not prayers (holiday trial, Dec 21)', () => {
+  // The Shtiebel's Sukkot page, as the trial read it: both came through as
+  // "other" prayer times.
+  const page = 'After 7:31pm: Candle lighting\n9:00am: Shacharit Followed by Full Kiddush Lunch\n7:29pm: Havdalah\n6:35 PM Candle Lighting/Mincha/Kabbolos Shabbos\nYom Tov ends 7:30pm'
+
+  it('the reader is told to leave them out', () => {
+    const [system] = scheduleMessages({ text: page }, sukkos, 'The Shtiebel') as { content: string }[]
+    expect(system.content).toMatch(/Candle lighting, Havdalah[^.]*are not prayers: leave them out/)
+  })
+
+  it('a time that is only candle lighting or Havdalah is dropped; a prayer held at candle lighting stays', () => {
+    const r = tidyScheduleReading(
+      {
+        times: [
+          { tefillah: 'other', on: ['2026-09-26'], time: 'After 7:31pm', quote: 'After 7:31pm: Candle lighting' },
+          { tefillah: 'other', on: ['2026-09-27'], time: '7:29pm', notes: 'Havdalah', quote: '7:29pm: Havdalah' },
+          { tefillah: 'other', on: ['2026-09-27'], time: '7:30pm', quote: 'Yom Tov ends 7:30pm' },
+          { tefillah: 'shacharis', on: ['2026-09-26'], time: '9:00am', quote: '9:00am: Shacharit Followed by Full Kiddush Lunch' },
+          { tefillah: 'mincha_kabbalas_shabbos', on: ['2026-10-02'], time: '6:35pm', quote: '6:35 PM Candle Lighting/Mincha/Kabbolos Shabbos' },
+        ],
+      },
+      sukkos,
+      { text: page },
+      id,
+    )
+    expect(r.times.map((t) => t.tefillah)).toEqual(['shacharis', 'mincha_kabbalas_shabbos'])
+  })
+})

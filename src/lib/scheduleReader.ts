@@ -86,7 +86,7 @@ The holiday: ${f.name}. Its days:
 ${daysList(f)}
 
 Rules:
-- One entry per prayer time. "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv. Anything that isn't a prayer (Yizkor, Hakafos, a kiddush, a class) goes in "notes" of the nearest prayer, or as tefillah "other" with the name in "notes".
+- One entry per prayer time. "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv. Candle lighting, Havdalah and "Yom Tov ends" are not prayers: leave them out (the site shows them from the calendar). A prayer held at candle lighting ("Candle Lighting/Mincha") is that prayer. Anything else that isn't a prayer (Yizkor, Hakafos, a kiddush, a class) goes in "notes" of the nearest prayer, or as tefillah "other" with the name in "notes".
 - "on" lists the days it's held, as dates from the list above (YYYY-MM-DD). Use "yom_tov" only when the schedule says the time is for every Yom Tov day of the holiday, and "chol_hamoed" only when it's for every Chol HaMoed day. When the schedule names particular days ("Yom Tov (Sat 9/26, Sun 9/27)", "first days"), list exactly those dates, never "yom_tov".
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. A time on the night before a day ("Fri night", "erev", "eve of", "Leil") goes on the date it falls on, the earlier one: Mincha or Maariv the night Shemini Atzeres begins, when that night is Fri Oct 2, is on Fri Oct 2.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "6:30pm", "10 min before sunset"). Never work a time out or move it.
@@ -196,6 +196,7 @@ export function tidyScheduleReading(raw: unknown, f: Festival, source: ScheduleS
     if (!tefillah || !time || !quote || on.length === 0) continue
     if (text !== null && !text.includes(` ${plain(quote)} `)) continue
     const notes = noteOf(x.notes, 120) ?? undefined
+    if (tefillah === 'other' && onlyAZman(`${notes ?? ''} ${quote}`)) continue
     const unsure = typeof x.unsure === 'string' && x.unsure.trim() ? x.unsure.trim().slice(0, 200) : undefined
     times.push({ id: newId(), tefillah, on: [...new Set(on)], ...asGuideTime(tefillah, time), ...(notes ? { notes } : {}), quote, checked: text !== null, ...(unsure ? { unsure } : {}) })
   }
@@ -219,6 +220,16 @@ export function tidyScheduleReading(raw: unknown, f: Festival, source: ScheduleS
     times,
     missing,
   }
+}
+
+/** Candle lighting, Havdalah or a Yom Tov's end, and no prayer with it:
+ *  the Shtiebel's "After 7:31pm: Candle lighting" came through as an
+ *  "other" prayer time (holiday trial, Dec 21). The site shows them from
+ *  the calendar. */
+const ZMAN_ONLY = /\b(?:candle[ -]?lighting|light candles|havdal(?:ah|a)|(?:yom tov|shabb(?:at|os)|holiday|chag|fast) ends)\b/i
+const PRAYER = /\b(?:shacharit|shacharis|mincha|minchah|maariv|ma'ariv|arvit|kabbal(?:at|as|os)|service|services|davening|tefill(?:ah|a|os|ot))\b/i
+function onlyAZman(words: string): boolean {
+  return ZMAN_ONLY.test(words) && !PRAYER.test(words)
 }
 
 export async function readSchedule(
