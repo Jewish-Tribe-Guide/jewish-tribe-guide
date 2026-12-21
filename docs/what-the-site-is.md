@@ -319,6 +319,56 @@ match, kept true by the watches.
   fixed and built from real listings. The AI planner stays not now. This
   is the visitor's core only; residents' is the board and the You tab.
 
+## Where admin is heading (Dec 21, the direction, not decided)
+
+Talked through with the user on Dec 21, before drawing anything. The
+direction they agreed with; still being thought about, and nothing here
+is built.
+
+**The goal.** Every fact on the site stays true without anyone retyping
+it, and a new place, category or community is set up by naming it.
+Building and upkeep are automated as much as possible.
+
+**The admin does two things:** chooses what belongs (places,
+categories) and settles the exceptions (sources that disagree, a page
+that can't be read, a place that may have closed).
+
+**Screens show what exists; changes start by telling.**
+- To do: what waits for the admin.
+- Places: every place, and what's read for it ("What it reads": pages,
+  newsletters, lists). A source is added here, on its place.
+- Site: how the site is laid out (categories, home, look).
+- A box at the top of every admin screen to ask for anything: "add
+  Kesher Israel", "make a category for bakeries", "watch the Kosher
+  Council's list". The AI builds it from what the site already has
+  (existing fields first, so communities look the same) and shows the
+  draft before it goes live.
+- No Watches tab. To an admin it is one watch keeping every place true
+  from whatever sources it has. Whether it ran is one line in To do, a
+  breakage is a To do item, and pausing it is a setting in Site.
+- A list that feeds many places (a kosher agency's) most likely sits on
+  its owner as a place of its own (open: or a "Lists we read" page).
+
+**Building a place.** Google gives the basics; the website search finds
+and reads its pages for the fields it has; a newsletter is found and
+signed up for on its own (decided Dec 21; a form with a robot check goes
+to To do); a person looks once and publishes; every source stays
+watched, read only for its own place's fields. It never supplies a
+fact: what no source gives stays empty and says so.
+
+**Hand edits stay for now.** Asking takes seconds to a minute and the
+watches read overnight, so a fact the admin already knows is quicker to
+type. Builder screens stay until telling is faster and trusted; once
+admins stop using them, they can go.
+
+**How we'll know:** adding a place takes about a minute; an admin
+spends a few minutes a week in To do; no fact goes stale without saying
+so.
+
+**Open:** removing builder screens or leaving them; how a watch earns
+writing on its own; switching off one source; the Pages it reads
+drawing becoming "What it reads".
+
 ## Open questions
 
 - **Is it a guide with a map, or a map app?** Some visitors love the map
