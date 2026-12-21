@@ -133,7 +133,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   holiday starts within the 7 days, the list runs to its last day
   ("Minyanim · through Simchas Torah", up to ~15 rows for Pesach), and
   the holiday box shows a holiday only before it reaches the list. So
-  no day is shown twice. My lean; the user hasn't decided.
+  no day is shown twice. The user likes the one list (Dec 21); not
+  yet a go-ahead to build. Open (Dec 21, asked): on a special day with
+  no times of its own, usual times or "No times posted"? My view: by
+  the kind of day. Yom Tov: "No times posted" (weekday times are
+  surely wrong). Chol HaMoed, fast days, Rosh Chodesh, Erev Yom Tov:
+  usual times, labelled so.
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
   aware and we're not feeding you some outdated thing"). Drawn on
