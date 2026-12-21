@@ -184,7 +184,9 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     url.hash = ''
     withoutDate(url)
     if (samePage(url.toString(), page.toString())) continue
-    const text = htmlToText(m[3]).replace(/\s+/g, ' ').trim().toLowerCase()
+    // As the link says it, for a found page's name; matched in lower case.
+    const said = htmlToText(m[3]).replace(/\s+/g, ' ').trim()
+    const text = said.toLowerCase()
     const byText = scoreOf(text, words)
     let score = byText || scoreOf(pathWords(url), words) * 0.9
     if (score === 0) continue
@@ -198,7 +200,7 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     if (pastJewishYear(`${text} ${pathWords(url)}`, today)) continue
     const key = pageKey(url.toString())
     const before = found.get(key)
-    if (!before || before.score < score) found.set(key, { url: url.toString(), text, score })
+    if (!before || before.score < score) found.set(key, { url: url.toString(), text: said, score })
   }
   return [...found.values()].sort((a, b) => b.score - a.score)
 }

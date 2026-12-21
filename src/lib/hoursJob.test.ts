@@ -17,6 +17,10 @@ import {
   timesPagesToRead,
   PAGE_STOPPED_CREATOR,
   sourceLine,
+  HOURS_SEARCHED_CREATOR,
+  NO_WEBSITE,
+  hoursSearchedUrl,
+  searchDue,
 } from './hoursJob'
 import { LISTING_PAGE_WATCH_CREATOR } from './listingPageWatch'
 import type { Watch, WatchCheck } from './watches'
@@ -283,5 +287,45 @@ describe('hoursSection', () => {
       { pages: [], off: true },
     ]
     expect(hoursCounts(places, NOW)).toEqual({ checked: 1, toCheck: 1, cantRead: 1, didntLoad: 1, waiting: 0, off: 1 })
+  })
+})
+
+// Dec 21: the morning run searched every place's website every night. A
+// search now stands until there's a reason to look again.
+describe('searchDue', () => {
+  const place = { id: 'lmc', website: 'http://lmcmikvah.org/' }
+  const record = (daysAgo: number, lastError: string | null, website: string | null = place.website) =>
+    watch({ id: 's', url: hoursSearchedUrl('lmc', 'hours'), createdBy: HOURS_SEARCHED_CREATOR, active: false, lastRunAt: ago(daysAgo * 24), lastError, pageHash: website })
+  const page = (over: Partial<Watch> = {}) => watch({ id: 'p', url: 'https://lmcmikvah.org/mens-mikvah/', ...over })
+
+  it('searches a place never searched', () => {
+    expect(searchDue(place, 'hours', [], NOW)).toBe('new')
+    expect(searchDue(place, 'hours', [page()], NOW)).toBe('new')
+    // Another job's search, or another place's, isn't this one's.
+    expect(searchDue(place, 'hours', [{ ...record(1, null), url: hoursSearchedUrl('lmc', 'times') }], NOW)).toBe('new')
+    expect(searchDue(place, 'hours', [{ ...record(1, null), url: hoursSearchedUrl('mei', 'hours') }], NOW)).toBe('new')
+  })
+
+  it('leaves a search that found pages for three months', () => {
+    expect(searchDue(place, 'hours', [record(1, null), page()], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(89, null), page()], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(90, null), page()], NOW)).toBe('due')
+  })
+
+  it('looks again sooner at a site with nothing on it, and sooner still at one that didn’t open', () => {
+    expect(searchDue(place, 'hours', [record(29, 'Read its website: no hours on it.')], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(30, 'Read its website: no hours on it.')], NOW)).toBe('due')
+    expect(searchDue({ ...place, website: null }, 'hours', [record(30, NO_WEBSITE, null)], NOW)).toBe('due')
+    expect(searchDue(place, 'hours', [record(6, 'Its website wouldn’t open: it couldn’t be reached.')], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(7, 'Its website took too long to read.')], NOW)).toBe('due')
+  })
+
+  it('searches at once when its website changed or a page it found broke', () => {
+    expect(searchDue(place, 'hours', [record(1, null, 'http://old.example/')], NOW)).toBe('website changed')
+    expect(searchDue({ ...place, website: null }, 'hours', [record(1, null)], NOW)).toBe('website changed')
+    expect(searchDue(place, 'hours', [record(1, null), page({ failingSince: ago(30) })], NOW)).toBe('page broken')
+    // A page turned off, or added by hand, isn't the search's to redo.
+    expect(searchDue(place, 'hours', [record(1, null), page({ failingSince: ago(30), active: false })], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(1, null), page({ failingSince: ago(30), createdBy: 'admin' })], NOW)).toBeNull()
   })
 })

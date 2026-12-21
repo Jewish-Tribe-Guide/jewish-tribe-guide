@@ -278,7 +278,9 @@ describe('POST /api/admin/watches/hours', () => {
     m.addWatch.mockImplementationOnce(async (_c: string, x: Partial<Watch>) => w({ id: 'keilim', lastRunAt: null, lastCheck: null, ...x }))
     const body = await (await POST(req('POST', { action: 'check', resourceId: LMC }))).json()
     expect(m.searchHoursPages).toHaveBeenCalledWith('http://lmcmikvah.org/', 'America/New_York', undefined, 'hours')
-    expect(m.addWatch).toHaveBeenCalledTimes(1)
+    // The new page, and (Dec 21) the search kept, pages found or not, so
+    // the morning run knows when it's due again.
+    expect(m.addWatch.mock.calls.map((c) => c[1].createdBy)).toEqual([HOURS_FOUND_CREATOR, HOURS_SEARCHED_CREATOR])
     expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: 'https://lmcmikvah.org/keilim/', resourceId: LMC, createdBy: HOURS_FOUND_CREATOR }))
     // Nothing read in this request: Sons of Israel's four pages, read by
     // the AI in one, passed the host's 60s (Oct 22).
@@ -311,13 +313,15 @@ describe('POST /api/admin/watches/hours', () => {
     m.addWatch.mockImplementation(async (_c: string, x: Partial<Watch>) => w({ id: 'searched', lastRunAt: null, lastCheck: null, ...x }))
     expect(await (await POST(req('POST', { action: 'check', resourceId: MEI }))).json()).toMatchObject({ pages: [], reason: 'Read its website: no weekly hours on it.' })
     expect(m.addWatch).toHaveBeenCalledWith('philly', { kind: 'website', url: hoursSearchedUrl(MEI, 'hours'), resourceId: MEI, label: 'Mikvah Mei Shalva: hours searched', createdBy: HOURS_SEARCHED_CREATOR, active: false })
-    expect(m.updateWatch).toHaveBeenCalledWith('philly', 'searched', { lastRunAt: expect.any(String), lastError: 'Read its website: no weekly hours on it.' })
-    // Found one later: what it said goes.
+    expect(m.updateWatch).toHaveBeenCalledWith('philly', 'searched', { lastRunAt: expect.any(String), lastError: 'Read its website: no weekly hours on it.', pageHash: 'https://philamikvah.org/' })
+    // Found one later: what it said goes, and the search is kept (Dec 21).
     m.listWatches.mockResolvedValue({ watches: [w({ id: 'searched', url: hoursSearchedUrl(MEI, 'hours'), resourceId: MEI, createdBy: HOURS_SEARCHED_CREATOR, active: false })], available: true })
     m.searchHoursPages.mockResolvedValue({ found: [{ url: 'https://philamikvah.org/hours', link: 'Hours' }], unloaded: [] })
     m.addWatch.mockImplementation(async (_c: string, x: Partial<Watch>) => w({ id: 'found', lastRunAt: null, lastCheck: null, ...x }))
+    m.updateWatch.mockClear()
     await POST(req('POST', { action: 'check', resourceId: MEI }))
-    expect(m.removeWatch).toHaveBeenCalledWith('philly', 'searched')
+    expect(m.removeWatch).not.toHaveBeenCalled()
+    expect(m.updateWatch).toHaveBeenCalledWith('philly', 'searched', { lastRunAt: expect.any(String), lastError: null, pageHash: 'https://philamikvah.org/' })
   })
 
   it('check: not a place that’s turned off', async () => {

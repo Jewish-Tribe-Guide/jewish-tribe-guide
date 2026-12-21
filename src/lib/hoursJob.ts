@@ -66,10 +66,12 @@ export const isFoundHoursPage = (w: Pick<Watch, 'createdBy'>) => w.createdBy ===
 export const PAGE_STOPPED_CREATOR = 'listing pages (stopped)'
 export const isStoppedPage = (w: Pick<Watch, 'createdBy'>) => w.createdBy === PAGE_STOPPED_CREATOR
 
-/** What the last search of a place's website said when it found no page
+/** A place's last search of its website, kept as a watch that's never
+ *  read: `lastRunAt` when, `lastError` why it left the place with no page
  *  (the user, Oct 22: the job's page shows what was done, not search
- *  again): kept as a watch that's never read, `lastRunAt` when and
- *  `lastError` why. One per place and job; gone once it has a page. */
+ *  again), null when it found one, and `pageHash` the website searched.
+ *  One per place and job. Since Dec 21 it is kept when a page was found
+ *  too, so the morning run searches only places due (searchDue). */
 export const HOURS_SEARCHED_CREATOR = 'hours search'
 export const hoursSearchedUrl = (resourceId: string, job: PageJob) => `https://guide.invalid/hours-search/${job}/${resourceId}`
 export const isHoursSearched = (w: Pick<Watch, 'createdBy'>) => w.createdBy === HOURS_SEARCHED_CREATOR
@@ -78,6 +80,34 @@ export const isHoursSearched = (w: Pick<Watch, 'createdBy'>) => w.createdBy === 
 export const NO_WEBSITE = 'No website on Google.'
 /** A place its search hasn't reached yet. */
 export const NOT_SEARCHED = 'Not searched yet.'
+
+/** How long a search stands, by what it found: pages (a site's pages
+ *  move seldom, and a broken one asks again sooner); nothing on a site
+ *  that opened; a site that didn't open or took too long. */
+export const SEARCH_STANDS_DAYS = { found: 90, none: 30, failed: 7 } as const
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Why a place's website is searched again tonight, or null when its last
+ *  search stands (Dec 21: the morning run searched every place every
+ *  night; now only a place with a reason). `now`: for tests. */
+export function searchDue(
+  place: { id: string; website: string | null },
+  job: PageJob,
+  watches: readonly Watch[],
+  now = Date.now(),
+): 'new' | 'website changed' | 'page broken' | 'due' | null {
+  const url = hoursSearchedUrl(place.id, job)
+  const record = watches.find((w) => isHoursSearched(w) && w.url === url)
+  // Searched before records were kept for places with pages: their pages
+  // stand in for one (its first search under this rule is due anyway).
+  if (!record?.lastRunAt) return 'new'
+  if ((record.pageHash ?? null) !== (place.website ?? null)) return 'website changed'
+  if (watches.some((w) => w.resourceId === place.id && isFoundHoursPage(w) && w.active && w.failingSince)) return 'page broken'
+  const reason = record.lastError
+  const days = reason === null ? SEARCH_STANDS_DAYS.found : reason === NO_WEBSITE || reason.startsWith('Read its website') ? SEARCH_STANDS_DAYS.none : SEARCH_STANDS_DAYS.failed
+  return now - Date.parse(record.lastRunAt) >= days * DAY_MS ? 'due' : null
+}
 
 /** Why a search of a place's website left it with no page: `got` is the
  *  search (null when it ran out of time), `pages` how many it has after.

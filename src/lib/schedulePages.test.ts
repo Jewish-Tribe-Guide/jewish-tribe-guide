@@ -67,7 +67,7 @@ describe('scheduleLinks', () => {
 
   it('gives a page linked twice once, at its best', () => {
     const html = '<a href="/worship">Learn more</a><a href="/worship/">Worship</a>'
-    expect(scheduleLinks(html, home)).toEqual([{ url: 'https://www.shul.example/worship/', text: 'worship', score: 4 }])
+    expect(scheduleLinks(html, home)).toEqual([{ url: 'https://www.shul.example/worship/', text: 'Worship', score: 4 }])
   })
 })
 

@@ -136,7 +136,7 @@ async function searchFor(slug: string, place: DirectoryResource, watches: readon
     if (w) added.push(w)
   }
   const reason = searchReason(website, got, has + added.length, job)
-  await recordSearch(slug, place, job, reason, watches)
+  await recordSearch(slug, place, job, reason, watches, website)
   return { added, reason }
 }
 

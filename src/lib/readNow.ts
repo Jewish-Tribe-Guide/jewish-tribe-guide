@@ -7,6 +7,7 @@ import { compareKeystone, entryFor, type KeystoneEntry } from './keystoneWatch'
 import { KOSHER_LIST_NAMES } from './kosherJob'
 import { readListingPage, readPageFor } from './listingPageRun'
 import { pageRenderer } from './renderPage'
+import type { Render } from './menuReader'
 import { pageReadsFor } from './listingPageWatch'
 import type { CommunityPlace } from './shulWeekReading'
 import { compareMekor, matchEntries, type GuideListing, type MekorEntry } from './mekorWatch'
@@ -63,10 +64,30 @@ export async function readPageNow(category: CategoryConfig, draft: ReadNowDraft,
   const reads = pageReadsFor(category)
   if (!reads) return { state: 'none' }
   const website = websiteOf(category, draft)
+  if (!url && !website) return { state: 'none' }
+  // A page that turns the reader away is drawn in a browser, as the nightly
+  // read does (Dec 17: Read now on Sons of Israel's page failed while the
+  // watch could read it). The search draws in the same one (Dec 21).
+  const { render, close } = pageRenderer()
+  try {
+    return await readPagesNow(category, draft, reads, url, website, render, { apiKey, communityName, where })
+  } finally {
+    await close()
+  }
+}
+
+async function readPagesNow(
+  category: CategoryConfig,
+  draft: ReadNowDraft,
+  reads: NonNullable<ReturnType<typeof pageReadsFor>>,
+  url: string | null,
+  website: string,
+  render: Render | null,
+  { apiKey, communityName, where }: { apiKey: string; communityName: string; where: CommunityPlace },
+): Promise<ReadNowAnswer> {
   let urls = url ? [url] : []
   if (!url) {
-    if (!website) return { state: 'none' }
-    const search = await searchHoursPages(website, where.timezone, {}, reads.kind)
+    const search = await searchHoursPages(website, where.timezone, { render }, reads.kind)
     if (!search || 'error' in search) return { state: 'failed' }
     urls = search.found.slice(0, MAX_PAGES).map((p) => p.url)
     if (!urls.length) return { state: 'none' }
@@ -75,10 +96,6 @@ export async function readPageNow(category: CategoryConfig, draft: ReadNowDraft,
   let details = { ...draft.details }
   let phone = draft.phone
   let opened = 0
-  // A page that turns the reader away is drawn in a browser, as the nightly
-  // read does (Dec 17: Read now on Sons of Israel's page failed while the
-  // watch could read it).
-  const { render, close } = pageRenderer()
   const read = (u: string) => readListingPage(u, { timezone: where.timezone, pictures: reads.kind === 'times', render }).catch(() => null)
   for (const u of urls) {
     const source = await read(u)
@@ -97,7 +114,6 @@ export async function readPageNow(category: CategoryConfig, draft: ReadNowDraft,
       }
     }
   }
-  await close()
   return opened ? answer(draft, phone, details) : { state: 'failed' }
 }
 
