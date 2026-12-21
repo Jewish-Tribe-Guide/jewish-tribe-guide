@@ -1,6 +1,6 @@
 // The mikvah trial (Dec 20): mikvahs the guide has never read, given as a
-// name and a website only. For each: find its pages of hours as the live
-// watch does (searchHoursPages), read each with the mikvah category's
+// name and a website only. For each: find its pages of hours with the
+// shul finder and a mikvah's words (finder.ts), read each with the mikvah category's
 // hours and notes (readPageFor), and lay out every page that gave a line
 // for the judging page, with a screenshot.
 //
@@ -30,10 +30,12 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch
 
 const { readListingPage, readPageFor } = await import('../../src/lib/listingPageRun')
-const { searchHoursPages } = await import('../../src/lib/hoursJobRun')
+const { findPages } = await import('./finder')
+const { MIKVAH_LINK_WORDS } = await import('../../src/lib/schedulePages')
+/** The finder's best pages read, as the shul trial reads them. */
+const READ = 6
 const { shoot } = await import('./shoot')
 const { pageRenderer } = await import('../../src/lib/renderPage')
-const { fetchHome } = await import('../../src/lib/hoursJobRun')
 
 const name = process.argv[2]
 if (!name) {
@@ -60,23 +62,18 @@ try {
     const where = { timezone: m.timezone, mapCenter: { lat: 0, lng: 0 } }
     const listing = { id: `trial-${slug(m.mikvah)}`, category: category.id, name: m.mikvah, anchorId: 'all', distance: 0, address: '', details: { website: m.website } }
     console.log(`\n${m.mikvah}  (${m.website})`)
-    let drawn = false
-    const search = await searchHoursPages(m.website, m.timezone, {
-      fetchHome: async (u) => {
-        const plain = await fetchHome(u)
-        if (!('error' in plain)) return plain
-        const d = renderer.render ? await renderer.render(u) : null
-        if (d) drawn = true
-        return d ?? plain
-      },
-      readPage: (u) => readListingPage(u, { timezone: m.timezone, render: renderer.render ?? null }),
-    })
+    // The shul finder, with a mikvah's words (Dec 20, the user: one
+    // finder for every kind of place): the home page, its links ranked,
+    // a step deeper, a refused page drawn in a browser.
+    const found = await findPages(m.mikvah, m.website, renderer.render, MIKVAH_LINK_WORDS)
+    const drawn = found.drawn
     if (drawn) console.log('  (drawn in a browser)')
-    if ('error' in search) {
-      console.log(`  couldn’t open: ${search.error}`)
-      results.push({ ...m, error: search.error, pages: [] })
+    if (!found.home) {
+      console.log('  couldn’t open')
+      results.push({ ...m, error: 'couldn’t open', pages: [] })
       continue
     }
+    const search = { found: found.candidates.slice(0, READ), unloaded: [] as string[] }
     const pages: { url: string; lines: string[]; how: string; text?: string }[] = []
     for (const p of search.found) {
       try {

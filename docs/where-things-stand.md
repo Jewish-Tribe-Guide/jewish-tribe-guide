@@ -782,6 +782,8 @@ judging. Most pages give notes ("by appointment, 48 hours ahead",
 "sunrise to 50 minutes before sunset") rather than clock hours. Open:
 draw refused sites in the hours search too.
 
+Mikvah trial rerun, Dec 20 (the user: one finder for every kind of place). The same 11 mikvahs went through the shul finder (`scripts/trial/finder.ts`), with a mikvah's link words (`MIKVAH_LINK_WORDS` in `schedulePages.ts`; a shul's davening pages kept out, since a mikvah's site is often its shul's). It found a little more than the live hours search plus drawing: 9 of 11 mikvahs, 14 pages (New Rochelle and Oakland's community mikvah page added). Trial `2026-12-20-mikvah-finder`, waiting on the user's judging. Next, once judged: the live watch uses this one finder for shuls and mikvahs, in place of `searchHoursPages`.
+
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML
 page. Looks like a short outage on Supabase's side; not looked into.

@@ -4,7 +4,7 @@
 // trial's answer key) and fresh.mts (shuls the guide doesn't have).
 
 import { publicFetch, MENU_FETCH_HEADERS } from '../../src/lib/menuReader'
-import { scheduleLinks, samePage, type ScheduleLink } from '../../src/lib/schedulePages'
+import { scheduleLinks, samePage, SHUL_LINK_WORDS, type LinkWords, type ScheduleLink } from '../../src/lib/schedulePages'
 
 /** How many of the home page's best links are opened for theirs. */
 export const DEEPER = 3
@@ -31,7 +31,7 @@ async function load(url: string, render: Render): Promise<{ url: string; html: s
 
 export type Found = { shul: string; website: string; home: string | null; drawn: boolean; candidates: ScheduleLink[] }
 
-export async function findPages(shul: string, website: string, render: Render): Promise<Found> {
+export async function findPages(shul: string, website: string, render: Render, words: LinkWords = SHUL_LINK_WORDS): Promise<Found> {
   const home = await load(website, render)
   if (!home) return { shul, website, home: null, drawn: false, candidates: [] }
   const all = new Map<string, ScheduleLink>()
@@ -42,11 +42,11 @@ export async function findPages(shul: string, website: string, render: Render): 
   }
   // The home page itself first: it is often the schedule.
   add({ url: home.url, text: '(home page)', score: 6 })
-  const first = scheduleLinks(home.html, home.url)
+  const first = scheduleLinks(home.html, home.url, undefined, words)
   first.forEach(add)
   for (const l of first.slice(0, DEEPER)) {
     const page = await load(l.url, render)
-    if (page) scheduleLinks(page.html, page.url).forEach((d) => add({ ...d, text: `${l.text} › ${d.text}`, score: d.score * 0.8 }))
+    if (page) scheduleLinks(page.html, page.url, undefined, words).forEach((d) => add({ ...d, text: `${l.text} › ${d.text}`, score: d.score * 0.8 }))
   }
   const candidates = [...all.values()].sort((a, b) => b.score - a.score)
   return { shul, website, home: home.url, drawn: home.drawn, candidates }

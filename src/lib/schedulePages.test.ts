@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chooseTimes, pageKey, pastMonths, samePage, scheduleLinks } from './schedulePages'
+import { chooseTimes, MIKVAH_LINK_WORDS, pageKey, pastMonths, samePage, scheduleLinks } from './schedulePages'
 
 const home = 'https://www.shul.example/'
 
@@ -188,5 +188,23 @@ describe('pages the fresh trial missed (Dec 20)', () => {
     expect(scheduleLinks(html, cal, '2026-12-20')).toEqual([])
     const fromHome = scheduleLinks(`<a href="/calendar">View Calendar</a>${html}`, home, '2026-12-20')
     expect(fromHome.map((l) => l.url)).toEqual([cal])
+  })
+})
+
+describe('a mikvah’s pages, found by the same finder (Dec 20)', () => {
+  const home = 'https://www.mikvah.example/'
+  const html = `<a href="/donate">Donate</a><a href="/ladies-mikveh/">Ladies Mikveh</a><a href="/keilim">Keilim</a><a href="/hours">Hours</a><a href="/minyan">Minyan times</a><a href="/contact-us">Contact us</a>`
+
+  it('ranks a mikvah’s hours pages by a mikvah’s words, not a shul’s', () => {
+    expect(scheduleLinks(html, home, '2026-12-20', MIKVAH_LINK_WORDS).map((l) => l.url)).toEqual([
+      'https://www.mikvah.example/hours',
+      'https://www.mikvah.example/ladies-mikveh/',
+      'https://www.mikvah.example/keilim',
+      'https://www.mikvah.example/contact-us',
+    ])
+  })
+
+  it('still ranks a shul’s by a shul’s words when given none', () => {
+    expect(scheduleLinks(html, home, '2026-12-20').map((l) => l.url)).toEqual(['https://www.mikvah.example/minyan'])
   })
 })

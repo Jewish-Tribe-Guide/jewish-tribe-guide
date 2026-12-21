@@ -44,6 +44,32 @@ function withoutDate(url: URL): URL {
 
 export type ScheduleLink = { url: string; text: string; score: number }
 
+/** What a kind of place's links say when they lead to what its watch
+ *  reads: a shul's to its times, a mikvah's to its hours. The finder is
+ *  the same for both (Dec 20, the user: one finder, its words swapped). */
+export type LinkWords = { says: readonly (readonly [RegExp, number])[]; never: RegExp; oneOccasion: RegExp }
+
+export const SHUL_LINK_WORDS: LinkWords = { says: SAYS, never: NEVER, oneOccasion: ONE_OCCASION }
+
+/** A mikvah's: its page of hours, then the pages it gives one kind of
+ *  hours on (women's, men's, keilim), then booking, then where hours
+ *  sometimes are. Contact pages count here: a small mikvah's hours are
+ *  often only there (hoursPages.ts's HOURS_WORDS, which this replaces). */
+export const MIKVAH_LINK_WORDS: LinkWords = {
+  says: [
+    [/\b(hours|schedule|times|open)\b/, 5],
+    [/\b(women|womens|women[’']s|ladies|men|mens|men[’']s)\b/, 4],
+    [/\b(keilim|kelim|kailim|dishes|utensils|vessels)\b/, 3.5],
+    [/\b(appointments?|book|booking|reservations?)\b/, 3],
+    [/\b(mikvah|mikveh|mikva|mikvaot)\b/, 2],
+    [/\b(faqs?|contact|contact us|visit|visiting|what to expect|info|information)\b/, 1],
+  ],
+  // A mikvah's site is often its shul's (New Rochelle, Scarsdale): the
+  // shul's davening times aren't the mikvah's hours.
+  never: /\b(minyan\w*|davening|daven|services|shabbat|shabbos|donat\w*|give|giving|login|log in|sign in|dues|pay\w*|shop|store|cart|jobs?|careers?|blog|news|gallery|photos|sponsor\w*|dedicat\w*|privacy|terms)\b/,
+  oneOccasion: /\b(events?|\d{4} \d{2} \d{2})\b/,
+}
+
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
 /** A page for months that are over: its words name months and a year,
@@ -78,16 +104,16 @@ function pathWords(url: URL): string {
     .replace(/[-_/.=&?+]+/g, ' ')
 }
 
-function scoreOf(words: string): number {
-  if (NEVER.test(words)) return 0
-  for (const [says, score] of SAYS) if (says.test(words)) return score
+function scoreOf(text: string, words: LinkWords): number {
+  if (words.never.test(text)) return 0
+  for (const [says, score] of words.says) if (says.test(text)) return score
   return 0
 }
 
 /** Links on a shul's page that may lead to its times, best first, each
  *  once at its best: by its text, else by its address (a little less). On
  *  the shul's own site only; never the page itself. */
-export function scheduleLinks(html: string, base: string, today = new Date().toISOString().slice(0, 10)): ScheduleLink[] {
+export function scheduleLinks(html: string, base: string, today = new Date().toISOString().slice(0, 10), words: LinkWords = SHUL_LINK_WORDS): ScheduleLink[] {
   const page = new URL(base)
   page.hash = ''
   const own = siteOf(page.hostname)
@@ -109,10 +135,10 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     withoutDate(url)
     if (samePage(url.toString(), page.toString())) continue
     const text = htmlToText(m[3]).replace(/\s+/g, ' ').trim().toLowerCase()
-    const byText = scoreOf(text)
-    let score = byText || scoreOf(pathWords(url)) * 0.9
+    const byText = scoreOf(text, words)
+    let score = byText || scoreOf(pathWords(url), words) * 0.9
     if (score === 0) continue
-    if (ONE_OCCASION.test(`${text} ${pathWords(url)}`)) score *= 0.3
+    if (words.oneOccasion.test(`${text} ${pathWords(url)}`)) score *= 0.3
     if (pastMonths(`${text} ${pathWords(url)}`, today)) continue
     const key = pageKey(url.toString())
     const before = found.get(key)
