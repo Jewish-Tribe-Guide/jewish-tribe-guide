@@ -1617,3 +1617,51 @@ describe('what the fresh trial read wrong on Dec 20', () => {
     expect(system.content).toMatch(/parts of one service.*not a minyan/i)
   })
 })
+
+describe('the evening before a holiday (holiday trial, Dec 21)', () => {
+  // BZBI's High Holy Days page gave Kol Nidre on Sun Sep 20 and Erev Rosh
+  // Hashanah on Fri Sep 11; the reader was told only the festival's own
+  // days, so both were dropped.
+  const yomKippur: Festival = {
+    festival: 'Yom Kippur',
+    name: 'Yom Kippur 5787',
+    from: '2026-09-21',
+    to: '2026-09-21',
+    days: [{ date: '2026-09-21', yomTov: true, cholHamoed: false, name: 'Yom Kippur', festival: 'Yom Kippur' }],
+  }
+  const page = 'Kol Nidre: Sunday, September 20 6:30 PM Kol Nidre in Goldberg Sanctuary\nMonday 9:00 AM Service in Goldberg Sanctuary'
+
+  it('is one of the days the reader is told, as Erev', () => {
+    const [system] = scheduleMessages({ text: page }, yomKippur, 'BZBI') as { content: string }[]
+    expect(system.content).toContain('2026-09-20 (Sun Sep 20): Erev Yom Kippur')
+  })
+
+  it('keeps a time on it, and the schedule starts that day', () => {
+    const r = tidyScheduleReading(
+      {
+        times: [
+          { tefillah: 'maariv', on: ['2026-09-20'], time: '6:30pm', notes: 'Kol Nidre', quote: '6:30 PM Kol Nidre in Goldberg Sanctuary' },
+          { tefillah: 'shacharis', on: ['2026-09-21'], time: '9:00am', quote: '9:00 AM Service in Goldberg Sanctuary' },
+        ],
+      },
+      yomKippur,
+      { text: page },
+      id,
+    )
+    expect(r.schedule.minyanim.map((m) => [m.tefillah, m.on, m.time])).toEqual([
+      ['maariv', ['2026-09-20'], '6:30pm'],
+      ['shacharis', ['2026-09-21'], '9:00am'],
+    ])
+    expect(r.schedule).toMatchObject({ from: '2026-09-20', to: '2026-09-21' })
+  })
+
+  it('a schedule with nothing on it starts on the festival, as before', () => {
+    const r = tidyScheduleReading({ times: [{ tefillah: 'shacharis', on: ['2026-09-21'], time: '9:00am', quote: '9:00 AM Service in Goldberg Sanctuary' }] }, yomKippur, { text: page }, id)
+    expect(r.schedule.from).toBe('2026-09-21')
+  })
+
+  it('but not two days before', () => {
+    const r = tidyScheduleReading({ times: [{ tefillah: 'maariv', on: ['2026-09-19'], time: '6:30pm', quote: '6:30 PM Kol Nidre in Goldberg Sanctuary' }] }, yomKippur, { text: page }, id)
+    expect(r.times).toEqual([])
+  })
+})

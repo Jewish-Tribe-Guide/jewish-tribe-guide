@@ -183,7 +183,13 @@ export type ScheduledMinyan = Minyan & {
  *  where a festival has none posted ("Sukkos"), or plainly its regular ones. */
 export type DayPosting = { kind: 'schedule'; name: string; thisWeek?: true } | { kind: 'not-posted'; festival: string } | { kind: 'regular' }
 
-export type DayResolution = { rows: ScheduledMinyan[]; skip: boolean; posting: DayPosting }
+export type DayResolution = {
+  rows: ScheduledMinyan[]
+  skip: boolean
+  posting: DayPosting
+  /** Usual times that stay on a day whose others step aside. */
+  kept?: Minyan[]
+}
 
 /**
  * What a shul has on one date: the schedule rows held that day (keyed to
@@ -206,11 +212,20 @@ export function resolveDay(regular: readonly Minyan[], schedules: readonly Speci
   const alsoAdded = (covering && !isOneDayAddition(covering) ? additions : additions.slice(1)).flatMap((s) => rowsOn(s, d))
   const added = notUsual(alsoAdded)
   const festival = d.yomTov || d.cholHamoed || d.ownTimes ? (d.festival ?? d.name) : null
+  // The day before a festival, as the calendar names it ("Erev Yom Kippur").
+  const erev = !festival && d.name?.startsWith('Erev ') === true
   // A shul that already tags regular rows "Yom Tov" has posted for it.
   const taggedYomTov = d.yomTov === true && regular.some((m) => m.days.includes('yom_tov'))
   if (covering) {
     const week = covering.kind === 'week'
     const rows = covering.mode === 'replace' ? rowsOn(covering, d) : notUsual(rowsOn(covering, d))
+    // Erev Yom Kippur in a Yom Kippur schedule, for its Kol Nidre: the day
+    // is a weekday, so the schedule's prayers take the place of the same
+    // usual ones and the rest stay (holiday trial, Dec 21).
+    if (rows.length > 0 && erev && covering.mode === 'replace' && !week && !covering.whole) {
+      const kept = usual.filter((m) => !rows.some((r) => samePrayer(r.tefillah, m.tefillah)))
+      return { rows: [...rows, ...notAmong(rows, alsoAdded)], skip: true, posting: { kind: 'schedule', name: covering.name }, kept }
+    }
     // Nor one of a week's own times again: BZBI's pasted week gave that
     // Shabbos 9:30 beside the newsletter's one-day 9:30 (the user, Oct 23).
     // Every week the shul sent out is "This week's times", a Shabbos-only one
@@ -226,12 +241,18 @@ export function resolveDay(regular: readonly Minyan[], schedules: readonly Speci
     // for Oct 18 – Oct 24 times not posted" on Kol Tzedek's Thursday (the
     // user, Oct 22).
     if (covering.whole) return { rows: added, skip: true, posting: { kind: 'schedule', name: covering.name, thisWeek: true } }
-    if (covering.mode === 'replace' && week && !festival) return { rows: added, skip: false, posting: added.length > 0 ? { kind: 'schedule', name: additions[0].name } : { kind: 'regular' } }
+    if (covering.mode === 'replace' && (week || erev) && !festival) return { rows: added, skip: false, posting: added.length > 0 ? { kind: 'schedule', name: additions[0].name } : { kind: 'regular' } }
     if (covering.mode === 'replace') return { rows: added, skip: false, posting: { kind: 'not-posted', festival: festival ?? covering.name } }
     if (added.length > 0) return { rows: added, skip: false, posting: { kind: 'schedule', name: additions[0].name } }
   }
   if (festival && !taggedYomTov) return { rows: [], skip: false, posting: { kind: 'not-posted', festival } }
   return { rows: [], skip: false, posting: { kind: 'regular' } }
+}
+
+/** Mincha/Maariv is Mincha and Maariv both. */
+function samePrayer(a: Minyan['tefillah'], b: Minyan['tefillah']): boolean {
+  const parts = (t: Minyan['tefillah']): string[] => (t === 'mincha_maariv' ? ['mincha', 'maariv'] : [t])
+  return parts(a).some((x) => parts(b).includes(x))
 }
 
 /** Of the schedules covering a date, the one whose times it has: one
@@ -290,7 +311,7 @@ export function withSchedules(
       const reg = regular.filter(own)
       const sch = half ? schedules.filter((s) => !s.parts || s.parts.includes(half.part)).map((s) => ({ ...s, minyanim: s.minyanim.filter(own) })) : schedules
       const r = resolveDay(reg, sch, d)
-      if (r.skip) for (const m of reg) skip.set(m, [...(skip.get(m) ?? []), d.date])
+      if (r.skip) for (const m of reg) if (!r.kept?.includes(m)) skip.set(m, [...(skip.get(m) ?? []), d.date])
       extra.push(...r.rows)
       found.push(r.posting)
     }

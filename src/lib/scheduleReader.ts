@@ -65,7 +65,16 @@ function messageContent(intro: string, source: ScheduleSource): unknown {
 /** The festival's days, as the AI is told them: each date with its name, so
  *  "Shemini Atzeres" in a message is a date, and "Yom Tov" a known set. */
 function daysList(f: Festival): string {
-  return f.days.map((d) => `${d.date} (${dateText(d.date, { weekday: true })}): ${d.name}${d.yomTov ? ', Yom Tov' : d.cholHamoed ? ', Chol HaMoed' : ''}`).join('\n')
+  const erev = eveOf(f)
+  return `${erev} (${dateText(erev, { weekday: true })}): Erev ${f.festival}\n` + f.days.map((d) => `${d.date} (${dateText(d.date, { weekday: true })}): ${d.name}${d.yomTov ? ', Yom Tov' : d.cholHamoed ? ', Chol HaMoed' : ''}`).join('\n')
+}
+
+/** The day before the festival's first: its evening is the festival's
+ *  first night (Kol Nidre, Erev Rosh Hashanah), which a shul's holiday
+ *  schedule gives and the festival's own days leave out (holiday trial,
+ *  Dec 21: BZBI's Kol Nidre was dropped). */
+export function eveOf(f: Festival): string {
+  return new Date(Date.parse(`${f.from}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
 }
 
 const TEFILLOS = TEFILLAH_ORDER.map((t) => `${t} (${TEFILLAH_LABELS[t]})`).join(', ')
@@ -169,7 +178,8 @@ const plain = (s: string) =>
  */
 export function tidyScheduleReading(raw: unknown, f: Festival, source: ScheduleSource, newId: () => string): ScheduleReading {
   const body = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
-  const dates = new Set(f.days.map((d) => d.date))
+  const erev = eveOf(f)
+  const dates = new Set([erev, ...f.days.map((d) => d.date)])
   const hasYomTov = f.days.some((d) => d.yomTov)
   const hasChm = f.days.some((d) => d.cholHamoed)
   const text = 'text' in source ? ` ${plain(source.text)} ` : null
@@ -194,7 +204,7 @@ export function tidyScheduleReading(raw: unknown, f: Festival, source: ScheduleS
     schedule: {
       id: newId(),
       name: f.name,
-      from: f.from,
+      from: times.some((t) => t.on.includes(erev)) ? erev : f.from,
       to: f.to,
       mode: 'replace',
       minyanim: times.map(({ id, tefillah, on, time, anchor, offsetMinutes, notes }) => ({
