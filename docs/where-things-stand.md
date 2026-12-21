@@ -133,6 +133,8 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   none tried: a store's own site where it shows stock per store, the
   delivery day a store or butcher announces, and quick reports from
   people that fade after a day (GasBuddy-style).
+  The user, Dec 21: after restaurants and events ("third"); menus and
+  grocery items "cool but maybe aren't so likely/easy".
 - **Read a shul's nusach and denomination from its website** (Dec 21,
   an idea: "getting nussach from a shul would be cool. or a
   denomination"). Also asked Dec 21: can we read Instacart for a
