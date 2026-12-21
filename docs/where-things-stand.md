@@ -126,6 +126,11 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Admin by telling, not by builder screens** (Dec 21, an idea, still
+  being thought through). Automate building and upkeep as much as
+  possible; an admin tells the AI or a ready skill "make a category for
+  bakeries" instead of using screens built to set one up. Manual ways
+  maybe kept for one-offs or admins who prefer them, maybe taken out.
 - **Add a place by its name, and it builds itself** (Dec 21, an idea;
   the end state still being talked through, nothing drawn). Give a name
   (and a newsletter if you know one): Google gives the basics, the
