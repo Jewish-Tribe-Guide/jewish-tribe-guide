@@ -126,6 +126,10 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Watch grocery stores' kosher items** (Dec 21, an idea; the user
+  "not sure how realistic that is"). Keep a grocery's kosher item list
+  current from what the store itself shows. Today nothing watches a
+  grocery's items (`docs/watches.md`, "What nothing watches").
 - **Admin by telling, not by builder screens** (Dec 21, an idea, still
   being thought through). Automate building and upkeep as much as
   possible; an admin tells the AI or a ready skill "make a category for
