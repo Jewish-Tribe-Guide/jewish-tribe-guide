@@ -201,6 +201,22 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   answer is a food place in that area. Google also catches closed
   ones the list still has: Kilwins on 13th St and Z Candy Bar
   (permanently), Rita's Roosevelt Mall (temporarily).
+- **Food website trial, Dec 21** (scripts/trial/foodSites.mts, reads
+  only; judge on port 4321). The AI read each food place's own site
+  (home, About and Menu pages) and drafted its Short Description and
+  Meat/Dairy. For Philly's 74 live places, 70 sites were read. 17
+  drafts match what a person wrote word for word, and most of the rest
+  are close ("Bagel Bakery" for "Bagel Shop"). The drafts lose what
+  people chose to put first: "Meat Catering" becomes "Catering &
+  Gourmet Market", "BBQ Delivery" becomes "BBQ Smokehouse", and
+  "Vegan Dine In" becomes "Cocktail Bar & Small Plates". Joy Cafe's
+  draft says Vegan where ours says Dairy. Meat/Dairy: only 8 sites say
+  it, and all 8 agree with ours, so a site is a sure source when it
+  speaks but mostly silent. The 14 new places from the lists that
+  Google matched by name and street number include several that
+  aren't places to eat (a Temple's student centre, a children's meal
+  program, a tofu factory), so a watch would also need to tell those
+  apart.
 - **Which store has kosher chicken or beef right now** (Dec 21, the
   user: "people in my neighborhood want to know which store currently
   has chicken. which store currently has beef stew or whatever").
