@@ -133,12 +133,11 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   holiday starts within the 7 days, the list runs to its last day
   ("Minyanim · through Simchas Torah", up to ~15 rows for Pesach), and
   the holiday box shows a holiday only before it reaches the list. So
-  no day is shown twice. The user likes the one list (Dec 21); not
-  yet a go-ahead to build. Open (Dec 21, asked): on a special day with
-  no times of its own, usual times or "No times posted"? My view: by
-  the kind of day. Yom Tov: "No times posted" (weekday times are
-  surely wrong). Chol HaMoed, fast days, Rosh Chodesh, Erev Yom Tov:
-  usual times, labelled so.
+  no day is shown twice. Board 6 BUILT Dec 21 (a504e8ad): the list
+  runs to the festival's last day when it is on by day seven, and the
+  holiday box and its "may not apply" sentence step aside. Boards 1–4
+  (one row per day with notes behind ›, same-time services as "3
+  services") are drawn only, not built.
 - **Name the day on the 7-day list** (Dec 21, the user: put Chol
   Hamoed under the date, "even fast days", "to acknowledge that we're
   aware and we're not feeding you some outdated thing"). Drawn on
@@ -157,7 +156,13 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   becomes a grey tag on the 7-day row like Online; on Yom Tov with no
   times of its own the list says "No times posted", on Chol HaMoed,
   fasts, Rosh Chodesh and Erev Yom Tov it shows the usual times,
-  labelled. Not built.
+  labelled. BUILT Dec 21 (a504e8ad): the name under the date in plain
+  colour; beside the times a green "Holiday times", "Fast day times"
+  (Tisha B'Av too) or "Rosh Chodesh times" when the shul gave its own
+  (my wording), grey "Usual times" when not; on Yom Tov with its own
+  times the weekday's usual rows are dropped. Sephardi tag from the
+  note ("Sephardi/Sefardi/Mizrach", not "Sfard"), never on an "other"
+  time.
 - **Every minyan's room, not only to tell two apart** (Dec 21 trial
   `2026-12-21-rooms`, 32 pages, reader prompt changed for the run only,
   not kept). 145 minyanim gained a note, mostly real rooms (Bais
