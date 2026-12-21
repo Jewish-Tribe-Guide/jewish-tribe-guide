@@ -126,6 +126,14 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **See every page a place's watch reads, in admin** (Dec 21, an idea,
+  not decided). On the place in Places, a list of all its pages: each
+  page, what its last read found (hours or times, nothing, nothing three
+  times running and stopped), with Stop and Read it again, so an admin can
+  see too many or too few pages. Today a place's opened page shows one
+  source line per box (the page that gave it, else the first page read),
+  not the full set. The user also feels the admin needs a general pass
+  after the reader changes.
 - **Holiday times drawn like the next 7 days** (Dec 21, drawing
   https://claude.ai/artifact/HUnJQbhHtRn3oKY7BAMARg, six boards, not
   built). A day is one row with notes behind ›; same-time services as
