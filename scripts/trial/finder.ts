@@ -13,7 +13,7 @@ type Render = ((url: string) => Promise<{ url: string; body: string } | null>) |
 
 /** A page's HTML and where it ended up: a plain fetch, else drawn in a
  *  browser when the fetch fails or the page has hardly any links. */
-async function load(url: string, render: Render): Promise<{ url: string; html: string; drawn: boolean } | null> {
+export async function load(url: string, render: Render): Promise<{ url: string; html: string; drawn: boolean } | null> {
   let got: { url: string; html: string } | null = null
   // Where the address lands: a moved site's old address can refuse a
   // browser that its new one lets in (Sons of Israel's).
