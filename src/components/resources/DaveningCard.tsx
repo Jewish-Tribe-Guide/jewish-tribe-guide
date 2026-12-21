@@ -4,7 +4,7 @@ import { useContext, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { formatDays, isSephardi, joinAction, minyanName, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
-import { nextSevenDays, type DayNote, type NextRow } from '@/lib/nextSevenDays'
+import { dayLines, nextSevenDays, type DayNote, type NextRow } from '@/lib/nextSevenDays'
 import { useSheetForInAddress } from './useSheetInAddress'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from '@/lib/useZmanAnchors'
 import { dateText, readSchedules, regularMinyanim, scheduleDayText, thisWeeksDays, type DayPosting, type SpecialSchedule } from '@/lib/schedules'
@@ -481,9 +481,12 @@ function NextDayLine({ from, to, rows, note, todayDate, marks, onOpen }: { from:
       </span>
       <span className="flex flex-col gap-0.5">
         {rows.length === 0 && <span className="text-[0.9375rem] text-muted">{note?.noTimes ? 'No times posted' : 'No minyan'}</span>}
-        {rows.map((r) => (
-          <span key={`${r.minyan.id}-${from}`} className="text-[0.9375rem] text-slate-900">
+        {dayLines(rows).map(({ row: r, tell, count }) => (
+          <span key={`${r.minyan.id}-${from}`} className="text-[0.9375rem] text-slate-900" data-testid="next-day-line">
             {minyanName(r.minyan).name} <span className="font-semibold tabular-nums">{r.time}</span>
+            {/* Only beside another line that would read the same (Dec 21). */}
+            {tell && <span className="text-muted" data-testid="next-day-tell"> {tell}</span>}
+            {count && <span className="text-muted"> · {count} minyanim</span>}
             {marks && r.minyan.signUp && <GreyMark>Sign-up</GreyMark>}
             {joinAction(r.minyan.joinLink) && <GreyMark>Online</GreyMark>}
             {isSephardi(r.minyan) && <GreyMark>Sephardi</GreyMark>}

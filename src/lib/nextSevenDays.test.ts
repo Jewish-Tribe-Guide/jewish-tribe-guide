@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextSevenDays } from './nextSevenDays'
+import { dayLines, nextSevenDays, type NextRow } from './nextSevenDays'
 import type { DateFacts, DayPosting, ScheduledMinyan, SpecialSchedule } from './schedules'
 import type { MinyanDayKey } from './davening'
 
@@ -129,5 +129,32 @@ describe('nextSevenDays names a special day and says whose times it has (Dec 21)
     const r = at({ cholHamoed: true, festival: 'Sukkos', name: 'Chol HaMoed' })([row('a', ['mon'], '6:45am')])
     expect(r.days[0].note).toEqual({ name: 'Chol HaMoed', mark: null })
     expect(read(r)).toEqual([['usual', '08:', '09–11:', '12:6:45 AM', '13–14:']])
+  })
+})
+
+describe('dayLines tells same-time minyanim apart (Dec 21)', () => {
+  const line = (id: string, time: string, notes?: string, tefillah = 'shacharis') =>
+    ({ minyan: { id, tefillah, days: ['sun'], time, notes }, time, source: 'usual' }) as NextRow
+  const read = (rows: NextRow[]) => dayLines(rows).map((l) => [l.row.minyan.id, l.tell ?? '', l.count ?? 1].join(':'))
+
+  it('a normal day gains no words, notes or not', () => {
+    expect(read([line('a', '7:00 AM', 'In the chapel'), line('b', '1:45 PM', undefined, 'mincha')])).toEqual(['a::1', 'b::1'])
+  })
+
+  it('two lines that would read the same each carry their note', () => {
+    expect(read([line('a', '9:00 AM', 'Main Sanctuary'), line('b', '9:00 AM', 'beit Midrash'), line('c', '10:00 AM', 'Family')])).toEqual([
+      'a:Main Sanctuary:1',
+      'b:Beit Midrash:1',
+      'c::1',
+    ])
+  })
+
+  it('ones with nothing to tell them apart are one line with a count', () => {
+    expect(read([line('a', '9:00 AM'), line('b', '9:00 AM')])).toEqual(['a::2'])
+    expect(read([line('a', '9:00 AM', 'Main'), line('b', '9:00 AM', 'main'), line('c', '9:00 AM', 'Youth')])).toEqual(['a:Main:2', 'c:Youth:1'])
+  })
+
+  it('a different prayer at the same time is not a clash', () => {
+    expect(read([line('a', '6:00 PM', 'Upstairs'), line('b', '6:00 PM', 'Downstairs', 'maariv')])).toEqual(['a::1', 'b::1'])
   })
 })

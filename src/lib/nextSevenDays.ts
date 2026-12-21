@@ -1,6 +1,6 @@
-import { TEFILLAH_ORDER, type MinyanDayKey, stepsAsideOn } from './davening'
+import { TEFILLAH_ORDER, type MinyanDayKey, minyanName, stepsAsideOn } from './davening'
 import { clockMinutes } from './clockMinutes'
-import { timeText } from './minyanText'
+import { noteText, timeText } from './minyanText'
 import { outOfSeason } from './seasonPairs'
 import { resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import { isOneDayAddition, type DateFacts, type DayPosting, type ScheduledMinyan, type SpecialSchedule } from './schedules'
@@ -131,4 +131,30 @@ export function dayNote(d: DateFacts, own: boolean): DayNote | null {
   if (own) return { name, mark: { own: true, text: ownText } }
   if (d.yomTov === true) return { name, mark: null, noTimes: true }
   return { name, mark: { own: false, text: 'Usual times' } }
+}
+
+/** One line of a day on the list: a minyan, and how it's told apart.
+ *  Two minyanim that would read the same (the same prayer at the same
+ *  time, say three rooms on Yom Tov) each carry their note after the time
+ *  (`tell`), as a station board prints the platform beside two trains at
+ *  the same time; a normal day gains no words. Ones with nothing to tell
+ *  them apart (the same note, or none) are one line with a `count`
+ *  (Dec 21, the user: every minyan on the first screen, never two that
+ *  look the same, and no more text than that needs). */
+export type DayLine = { row: NextRow; tell?: string; count?: number }
+
+export function dayLines(rows: NextRow[]): DayLine[] {
+  const reads = (r: NextRow) => `${minyanName(r.minyan).name}|${r.time}`
+  const told = (r: NextRow) => noteText(minyanName(r.minyan).note) ?? ''
+  const lines: DayLine[] = []
+  const at = new Map<string, DayLine>()
+  for (const row of rows) {
+    const key = `${reads(row)}|${told(row).toLowerCase()}`
+    const same = at.get(key)
+    if (same) same.count = (same.count ?? 1) + 1
+    else at.set(key, lines[lines.push({ row }) - 1])
+  }
+  const clash = new Map<string, number>()
+  for (const l of lines) clash.set(reads(l.row), (clash.get(reads(l.row)) ?? 0) + 1)
+  return lines.map((l) => (clash.get(reads(l.row))! > 1 && told(l.row) ? { ...l, tell: told(l.row) } : l))
 }

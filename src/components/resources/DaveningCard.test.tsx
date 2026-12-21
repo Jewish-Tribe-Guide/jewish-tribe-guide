@@ -152,6 +152,15 @@ describe('a shul’s card over Yom Tov (step 4)', () => {
     expect(nextDays()[0]).toBe('TodayShacharis 6:15 AMSephardiShacharis 7:00 AMMaariv 7:45 PM')
   })
 
+  it('two minyanim at the same time each say which, on the first screen (Dec 21)', () => {
+    vi.setSystemTime(new Date('2026-10-06T09:00:00-04:00'))
+    const rooms = [...minyanim, { id: 'b1', tefillah: 'shacharis', days: ['tue'], time: '7:00am', notes: 'Beit Midrash' }]
+    const shul = makeListing({ id: 'k', name: 'Kesher Israel', category: 'synagogue', minyanim: rooms })
+    renderWithProviders(<DaveningCard item={shul} minyanim={rooms} category={shuls} />, { content: { categories: [shuls] } })
+    expect(screen.getAllByTestId('next-day-tell').map((e) => e.textContent?.trim())).toContain('Beit Midrash')
+    expect(nextDays()[0]).toContain('Shacharis 7:00 AM Beit Midrash')
+  })
+
   it('no way to add them where edits are off', () => {
     const closed = makeCategory({ ...shuls, capabilities: { add: true, report: true, directorySearch: true, map: true, edit: false } })
     const shul = makeListing({ id: 'k', name: 'Kesher Israel', category: 'synagogue', minyanim })
