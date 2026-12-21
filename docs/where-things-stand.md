@@ -147,6 +147,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   times: green when the shul gave times for that day, grey "Chol
   HaMoed · usual times" when we have nothing else, so the name never
   vouches for times nobody checked.
+  Where the name goes (Dec 21, the user: "I think google maps does it
+  under the day"). Checked on Google Maps (Target, Philadelphia, Dec
+  21): the day's name sits under the weekday in brackets, "Friday
+  (Christmas)", plain colour, and the hours carry a green "Holiday
+  hours" under them. My suggestion from that: the name under the date,
+  and the green or grey mark goes with the times instead.
+  Decided by the user, no drawing needed: Sephardi (a minyan's nusach)
+  becomes a grey tag on the 7-day row like Online; on Yom Tov with no
+  times of its own the list says "No times posted", on Chol HaMoed,
+  fasts, Rosh Chodesh and Erev Yom Tov it shows the usual times,
+  labelled. Not built.
 - **Every minyan's room, not only to tell two apart** (Dec 21 trial
   `2026-12-21-rooms`, 32 pages, reader prompt changed for the run only,
   not kept). 145 minyanim gained a note, mostly real rooms (Bais
