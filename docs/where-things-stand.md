@@ -126,6 +126,14 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Kosher lists: the agency's own, nothing else** (decided Dec 21,
+  the user: "I only want the source itself. mekor is an exception
+  because I know for philly that is the main source"). No shul's or
+  app's copy of a list (Young Israel of Cherry Hill's, Kosher Connect).
+  Philly's places by hechsher on dev, Dec 21: Keystone-K 35, IKC 24,
+  Cherry-K 6, KCL 4, OU, cRc, Star-K and Tartikov 1 each. Next to try:
+  IKC's own list (ikckosher.com, drawn by script; not yet known
+  whether it lists places).
 - **Which store has kosher chicken or beef right now** (Dec 21, the
   user: "people in my neighborhood want to know which store currently
   has chicken. which store currently has beef stew or whatever").
