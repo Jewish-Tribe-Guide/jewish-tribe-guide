@@ -126,8 +126,13 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
-- **See every page a place's watch reads, in admin** (Dec 21, an idea,
-  not decided). On the place in Places, a list of all its pages: each
+- **See every page a place's watch reads, in admin** (Dec 21, drawn:
+  https://claude.ai/artifact/T1dcYVAVMqVPzjxSjznBYA, six boards, not
+  built). A "Pages it reads" card on the place, with stopped pages ("By
+  itself" or "By you"), "Searched <date> · next by <date>" and the
+  reason a place has no pages, which the route already sends and no
+  screen shows. Also drawn: a box says its watch is off instead of
+  "Nothing". New and the user's calls: Search now, the Given tag. On the place in Places, a list of all its pages: each
   page, what its last read found (hours or times, nothing, nothing three
   times running and stopped), with Stop and Read it again, so an admin can
   see too many or too few pages. Today a place's opened page shows one
