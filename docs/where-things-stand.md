@@ -131,6 +131,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   the other aspects of a place from the watch like a meat dairy or
   listing the certiciation on the listing"), and turns each place on
   a list into a real place through Google. Trial results above.
+- **A short description on every food place** (Dec 21, the user: "can
+  we also add a short description of each place?"). Google's summary
+  fills it today, when Google has one: 45 of Philly's 74 live food
+  listings. The agency lists rarely describe a place. For the rest,
+  the place's own website could be read for one, and for Meat/Dairy,
+  which the lists mostly leave out. Not decided.
 - **Food products on a kosher list** (Dec 21, the user: "do we want to
   be adding food products or just restaurants?"), from Lighthouse's
   list. My recommendation: places you can walk into only; a product
