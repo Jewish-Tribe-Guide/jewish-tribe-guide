@@ -41,10 +41,10 @@ describe('scheduleLinks', () => {
       <a href="/event/morning-minyan/2026-12-21/">Morning Minyan</a>
       <a href="/high-holidays">High Holiday Schedule of Services</a>
       <a href="/calendar/">Calendar</a>`
-    expect(scheduleLinks(html, home).map((l) => l.url)).toEqual([
+    // In December the High Holidays page isn't the schedule at all (Dec 21).
+    expect(scheduleLinks(html, home, '2026-12-20').map((l) => l.url)).toEqual([
       'https://www.shul.example/calendar/',
       'https://www.shul.example/event/morning-minyan/2026-12-21/',
-      'https://www.shul.example/high-holidays',
     ])
   })
 
@@ -210,6 +210,21 @@ describe('pages the Philly dry run kept wrongly (Dec 20)', () => {
     expect(scheduleLinks(html, 'https://mikvah.example/', '2026-12-20', MIKVAH_LINK_WORDS).map((l) => l.url)).toEqual([
       'https://mikvah.example/make-an-appointment/',
     ])
+  })
+})
+
+describe('a holiday’s page counts only around its holiday (Dec 21)', () => {
+  const html = `<a href="/worship/">Services</a>
+    <a href="/worship/hhd5786/">High Holy Days 2026/5787</a>
+    <a href="/calendar/chanukah">Chanukah</a>
+    <a href="/calendar/holidays-sukkot">Sukkot</a>`
+  const on = (today: string) => scheduleLinks(html, 'https://shul.example/', today).map((l) => [l.url.replace('https://shul.example', ''), l.score])
+  it('leaves out this year’s holidays once they are over (BZBI’s High Holy Days won over its services page)', () => {
+    expect(on('2026-12-20')).toEqual([['/worship/', 4]])
+  })
+  it('takes a holiday’s page in the month before it, as the schedule, not held down', () => {
+    expect(on('2026-11-20')).toEqual([['/worship/', 4], ['/calendar/chanukah', 2.7]])
+    expect(on('2026-09-20').map(([u]) => u)).toEqual(['/worship/', '/worship/hhd5786/', '/calendar/holidays-sukkot'])
   })
 })
 

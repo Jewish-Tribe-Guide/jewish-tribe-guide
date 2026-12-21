@@ -45,6 +45,39 @@ function withoutDate(url: URL): URL {
   return url
 }
 
+/** Each holiday's days in the Jewish calendar (month as Intl's Hebrew
+ *  calendar names it), for a page named for it. */
+const HOLIDAYS: [RegExp, [string, number, number][]][] = [
+  [/\b(high holi\w*|selich(ot|os))\b|\bhhd\d*\b/, [['Elul', 20, 29], ['Tishri', 1, 23]]],
+  [/\brosh hashan\w*\b/, [['Tishri', 1, 2]]],
+  [/\byom kippur\b/, [['Tishri', 10, 10]]],
+  [/\b(sukk(ot|os)|simchat torah|shemini atzeret)\b/, [['Tishri', 15, 23]]],
+  [/\b(chanukah|hanukkah)\b/, [['Kislev', 25, 30], ['Tevet', 1, 3]]],
+  [/\bpurim\b/, [['Adar', 14, 15], ['Adar II', 14, 15]]],
+  [/\b(pesach|passover)\b/, [['Nisan', 15, 22]]],
+  [/\bshavu(ot|os)\b/, [['Sivan', 6, 7]]],
+  [/\btisha b\W?av\b/, [['Av', 9, 10]]],
+]
+/** How far ahead of a holiday its page is the schedule. */
+const HOLIDAY_AHEAD_DAYS = 30
+
+/** Whether a page named for a holiday is in season: 'in' from a month
+ *  before the holiday to its last day, 'out' the rest of the year, null
+ *  for a page named for none. */
+export function holidaySeason(words: string, today: string): 'in' | 'out' | null {
+  const named = HOLIDAYS.filter(([re]) => re.test(words))
+  if (!named.length) return null
+  const hebrew = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric', timeZone: 'UTC' })
+  const start = Date.parse(`${today}T12:00:00Z`)
+  for (let i = 0; i <= HOLIDAY_AHEAD_DAYS; i++) {
+    const parts = hebrew.formatToParts(new Date(start + i * 86_400_000))
+    const month = parts.find((p) => p.type === 'month')?.value
+    const day = Number(parts.find((p) => p.type === 'day')?.value)
+    if (named.some(([, days]) => days.some(([m, from, to]) => m === month && day >= from && day <= to))) return 'in'
+  }
+  return 'out'
+}
+
 /** A page for a Jewish year that is over: "selichot-5786", "hhd5786",
  *  "high-holidays-5785" read in 5787 (the Philly dry run, Dec 20, kept
  *  all three as schedules, and BZBI's 5786 High Holy Days page in place
@@ -155,7 +188,12 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     const byText = scoreOf(text, words)
     let score = byText || scoreOf(pathWords(url), words) * 0.9
     if (score === 0) continue
-    if (words.oneOccasion.test(`${text} ${pathWords(url)}`)) score *= 0.3
+    // A holiday's own page is the schedule in the month before it and
+    // while it lasts, and not at all the rest of the year (Dec 21, the
+    // user: "when we do we'd want the holiday schedule to show").
+    const season = holidaySeason(`${text} ${pathWords(url)}`, today)
+    if (season === 'out') continue
+    if (season === null && words.oneOccasion.test(`${text} ${pathWords(url)}`)) score *= 0.3
     if (pastMonths(`${text} ${pathWords(url)}`, today)) continue
     if (pastJewishYear(`${text} ${pathWords(url)}`, today)) continue
     const key = pageKey(url.toString())
