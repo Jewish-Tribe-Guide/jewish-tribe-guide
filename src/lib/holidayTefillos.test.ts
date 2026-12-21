@@ -81,6 +81,23 @@ describe('the holiday reader names them', () => {
   // The same rerun, after that change: BZBI's "8:30 AM Service in Goldberg
   // Sanctuary" came back as an "other" named for it, and "approximately
   // 10:30am" was kept as the time.
+  // Dec 21 rerun: Chabad of the Main Line's every time carried "Morning
+  // Services" or "Afternoon Services", which tell a visitor nothing.
+  it('drops notes that only say it is a service', () => {
+    const f = { name: 'Rosh Hashanah', festival: 'Rosh Hashanah', from: '2026-09-12', to: '2026-09-13', days: [{ date: '2026-09-12', yomTov: true }, { date: '2026-09-13', yomTov: true }] } as unknown as Festival
+    let i = 0
+    const t = (tefillah: string, notes: string) => ({ tefillah, time: '9:00am', quote: '9:00am Services', on: ['2026-09-12'], notes })
+    const r = tidyScheduleReading(
+      { times: [t('shacharis', 'Morning Services'), t('mincha', 'Afternoon Services'), t('maariv', 'Evening Services'), t('shacharis', 'Shacharis'), t('shacharis', 'Family Service'), t('shacharis', 'Kahaner Auditorium')] },
+      f,
+      { kind: 'photo' } as never,
+      () => String(i++),
+    )
+    expect(r.times.map((x) => x.notes)).toEqual([undefined, undefined, undefined, undefined, 'Family Service', 'Kahaner Auditorium'])
+    const [system] = scheduleMessages({ text: 'x' }, f, 'BZBI') as { content: string }[]
+    expect(system.content).toContain('Never a note that only says it\'s a service')
+  })
+
   it('reads a plain "Service" as the prayer of its hour, and a time without "approximately"', () => {
     const [system] = scheduleMessages({ text: 'x' }, yomKippur, 'BZBI') as { content: string }[]
     expect(system.content).toMatch(/A service named for no prayer[^.]*shacharis in the morning/)

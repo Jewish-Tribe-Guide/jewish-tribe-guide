@@ -90,7 +90,7 @@ The holiday: ${f.name}. Its days:
 ${daysList(f)}
 
 Rules:
-- One entry per prayer time. "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv. Kol Nidre is kol_nidre (Kol Nidre), not maariv; Neilah is neilah; Selichos (Slichot) is selichos; shofar blowing is shofar; a Megillah reading (Esther, or Eicha on Tisha B'Av) is megillah. Mussaf on Yom Tov or Rosh Hashanah is mussaf; shabbos_mussaf only on a Shabbos that isn't Yom Tov. Candle lighting, Havdalah and "Yom Tov ends" are not prayers: leave them out (the site shows them from the calendar). A prayer held at candle lighting ("Candle Lighting/Mincha") is that prayer. A service named for no prayer ("Service", "Morning Services", "Family Service") is the day's prayer at that hour: shacharis in the morning, mincha in the afternoon, maariv at night, with what tells it apart in "notes" ("Family Service", "Kahaner Auditorium"). Yizkor, Tashlich and Hakafos with a time of their own are their own entry, tefillah "other", with the name as the schedule writes it in "notes" ("Yizkor", "Children's Hakafos"): an "other" always has its name. A kiddush, a meal, a reception, a class, Daf Yomi, learning, saying Tehillim, a concert or any other program is not a prayer: leave it out, and never put it in another time's "notes".
+- One entry per prayer time. "tefillah" is one of: ${TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv. Kol Nidre is kol_nidre (Kol Nidre), not maariv; Neilah is neilah; Selichos (Slichot) is selichos; shofar blowing is shofar; a Megillah reading (Esther, or Eicha on Tisha B'Av) is megillah. Mussaf on Yom Tov or Rosh Hashanah is mussaf; shabbos_mussaf only on a Shabbos that isn't Yom Tov. Candle lighting, Havdalah and "Yom Tov ends" are not prayers: leave them out (the site shows them from the calendar). A prayer held at candle lighting ("Candle Lighting/Mincha") is that prayer. A service named for no prayer ("Service", "Morning Services", "Family Service") is the day's prayer at that hour: shacharis in the morning, mincha in the afternoon, maariv at night, with what tells it apart in "notes" ("Family Service", "Kahaner Auditorium"). Never a note that only says it's a service ("Morning Services", "Evening Services"): leave "notes" out. Yizkor, Tashlich and Hakafos with a time of their own are their own entry, tefillah "other", with the name as the schedule writes it in "notes" ("Yizkor", "Children's Hakafos"): an "other" always has its name. A kiddush, a meal, a reception, a class, Daf Yomi, learning, saying Tehillim, a concert or any other program is not a prayer: leave it out, and never put it in another time's "notes".
 - "on" lists the days it's held, as dates from the list above (YYYY-MM-DD). Use "yom_tov" only when the schedule says the time is for every Yom Tov day of the holiday, and "chol_hamoed" only when it's for every Chol HaMoed day. When the schedule names particular days ("Yom Tov (Sat 9/26, Sun 9/27)", "first days"), list exactly those dates, never "yom_tov".
 - Dates are calendar days, midnight to midnight, not Jewish days that start at nightfall. A time on the night before a day ("Fri night", "erev", "eve of", "Leil") goes on the date it falls on, the earlier one: Mincha or Maariv the night Shemini Atzeres begins, when that night is Fri Oct 2, is on Fri Oct 2.
 - "time" exactly as written, with am/pm when you can tell it ("9:00am", "6:30pm", "10 min before sunset"). Never work a time out or move it. Only the time: "approximately 10:30am" or "~6:50pm" gives "10:30am" or "6:50pm", and is unsure.
@@ -202,7 +202,8 @@ export function tidyScheduleReading(raw: unknown, f: Festival, source: ScheduleS
     // An "other" always has its name (Dec 21): the AI's, or else the
     // page's own words around the time ("11:00am Yizkor"). With none, it
     // would show as "Other 7:00pm", which tells no one anything.
-    const notes = noteOf(x.notes, 120) ?? (tefillah === 'other' ? nameInQuote(quote) ?? undefined : undefined)
+    const given = noteOf(x.notes, 120)
+    const notes = tefillah === 'other' ? given ?? nameInQuote(quote) ?? undefined : given && !saysNothing(given) ? given : undefined
     if (tefillah === 'other' && (!notes || onlyAZman(`${notes} ${quote}`))) continue
     const unsure = typeof x.unsure === 'string' && x.unsure.trim() ? x.unsure.trim().slice(0, 200) : undefined
     times.push({ id: newId(), tefillah, on: [...new Set(on)], ...asGuideTime(tefillah, time), ...(notes ? { notes } : {}), quote, checked: text !== null, ...(unsure ? { unsure } : {}) })
@@ -237,6 +238,14 @@ const ZMAN_ONLY = /\b(?:candle[ -]?lighting|light candles|havdal(?:ah|a)|(?:yom 
 const PRAYER = /\b(?:shacharit|shacharis|mincha|minchah|maariv|ma'ariv|arvit|kabbal(?:at|as|os)|service|services|davening|tefill(?:ah|a|os|ot))\b/i
 function onlyAZman(words: string): boolean {
   return ZMAN_ONLY.test(words) && !PRAYER.test(words)
+}
+
+/** Notes that only say it's a service ("Morning Services", "Evening
+ *  Services", "Shacharis"): Chabad of the Main Line's every time carried
+ *  one (holiday trial, Dec 21). The prayer's own name already says it. */
+const SERVICE_WORD = /\b(?:the|and|of|morning|afternoon|evening|night|nightly|daily|weekday|holiday|yom tov|services?|davening|prayers?|minyan(?:im)?|tefill(?:ah|a|os|ot)|shacharit|shacharis|mincha|minchah|maariv|ma['’]ariv|arvit|mussaf|musaf)\b/gi
+function saysNothing(notes: string): boolean {
+  return notes.replace(SERVICE_WORD, ' ').replace(/[\s,;:&/·.–—-]+/g, '') === ''
 }
 
 export async function readSchedule(
