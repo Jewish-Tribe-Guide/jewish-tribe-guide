@@ -763,7 +763,12 @@ Fridays, 6:00 pm, Saturdays, 9:30 am" plainly, and the reader quoted that
 line; the "Select Saturdays, 9:30" service below it was left out, as it
 should be. Its calendar has an 11:30 on Jan 23. We copy what a source
 says, so this isn't a reader fault: the page is wrong about its own
-Saturdays. Left as is.
+Saturdays. The user, on whether to drop a usual time the page says to
+check the calendar for: "Yes, drop it". Built: the reader leaves out
+times a page says change week to week, and reads its calendar's dates on
+their own. Central reread 3 times: weekday 8:00 kept, the usual Fri 6:00
+and Sat 9:30 gone (the sentence covers both), Dec 25, Dec 26 and Jan 23
+read as dates every time.
 
 Sentry, Dec 20: "Failed to load votes" and "Failed to load site
 settings", both at Dec 19 11:21 PM, the database answering with an HTML

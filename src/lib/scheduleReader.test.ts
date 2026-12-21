@@ -1604,6 +1604,12 @@ describe('what the fresh trial read wrong on Dec 20', () => {
   it('never takes a shul’s own list of holidays as the site’s holiday day', () => {
     expect(system.content).not.toMatch(/following holidays/)
   })
+  // Central Synagogue: "Saturdays, 9:30 am … Please check our calendar
+  // for an exact schedule each week". Its calendar had an 11:30 on Jan 23,
+  // and the site showed the usual 9:30 beside it. The user: "drop it".
+  it('leaves out a usual time the shul says to check its calendar for each week', () => {
+    expect(system.content).toMatch(/check our calendar for an exact schedule each week.*leave out/)
+  })
   // ASBI's newcomers' guide: "9:00 - 9:25 Preliminary blessings and Psalms.
   // 9:25 - 9:45 Shacharit …" came back as two Shacharis minyanim. The
   // user: "this is one minyan … it's just explaining the parts of davening".
