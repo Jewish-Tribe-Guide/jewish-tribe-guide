@@ -149,6 +149,36 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   the other aspects of a place from the watch like a meat dairy or
   listing the certiciation on the listing"), and turns each place on
   a list into a real place through Google. Trial results above.
+- **Kosher standards as a field of their own, read from the
+  certificate** (Dec 22, the user: "should we add that field like we
+  added the specialty fields for minyanim… cholov yisroel… yoshon
+  maybe"; "I actually see Bishul Yisroel Sepharadi from VKM"). Like the
+  holiday prayers got names of their own, so search finds "cholov
+  yisroel pizza" and the reader knows which words count. Proposed list:
+  Cholov Yisroel / Cholov Stam, Pas Yisroel, Yoshon, Glatt, Bais Yosef,
+  Bishul Yisroel (Sephardi), greens checked. Plain Bishul Yisroel likely
+  comes with any restaurant hechsher (my understanding, not a ruling),
+  so the Sephardi level is the one worth showing. VKM's certificates
+  list these outright (Rafaeli's Palace: Bishul Yisroel, Sepharadi on
+  request, greens checked, Pas Yisroel, Kemach Yoshon, Glatt). Next:
+  reread the saved certificates for these, plus more of VKM's and other
+  agencies', before adding any field (a field on live is a production
+  write, asked first).
+- **Guess Store Type, as the short description is drafted** (Dec 22,
+  the user: "VKM also gives the type of the place… we'd want to try to
+  get/guess those"). Today the list reader takes it only when the list
+  plainly says it; nothing guesses it. Agency pages like VKM's also give
+  a paragraph about the place worth reading for the short description.
+  Proposed: one Food reader trial that reads the agency page, the
+  certificate, the place's site and Google's kinds together and drafts
+  Store Type, short description, Meat/Dairy/Parve and the standards.
+- **A mikvah's sections read, not only filled** (Dec 22, the user:
+  "yes"). The watch reads each section's hours, notes and phone, but
+  which sections a mikvah has (Women's, Men's, Keilim) is ticked by a
+  person, so a new section or a new mikvah is never noticed. Being
+  tried: the reader says which it offers, with the page's words.
+  Appointment Required stays in the notes (my call; not on Philly's
+  mikvah page).
 - **Every place has the same three layers; an authority's list is
   where new ones are found** (Dec 21, the user: "certiciation is
   probably where we'll find our restaruants from so it might be the
