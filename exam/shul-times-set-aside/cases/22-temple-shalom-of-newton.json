@@ -130,6 +130,9 @@
    "Shacharis Sat Jan 2 8:45 AM"
   ],
   "wrong": [],
+  "rightElsewhere": [
+   "Shacharis Sat Dec 26 8:45 AM (followed by Torah Study at 9:30 a.m.)"
+  ],
   "missed": [
    "Shacharis Sat Dec 26 8:45 AM",
    "Jan 2’s \"8:45am Minyan and Torah Study\" was read; Dec 26’s, the same entry, was not."
@@ -137,7 +140,8 @@
   "byClaude": [
    "Kabbalas Shabbos Fri Dec 25 6:30 PM",
    "Kabbalas Shabbos Fri Jan 1 6:30 PM",
-   "Shacharis Sat Jan 2 8:45 AM"
+   "Shacharis Sat Jan 2 8:45 AM",
+   "Shacharis Sat Dec 26 8:45 AM (followed by Torah Study at 9:30 a.m.)"
   ]
  },
  "judgedIn": [

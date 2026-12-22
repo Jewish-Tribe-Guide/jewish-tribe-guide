@@ -1,21 +1,10 @@
 {
- "ranAt": "2026-12-22T22:16:47.383Z",
- "commit": "e050ccb7",
+ "ranAt": "2026-12-22T22:48:02.429Z",
+ "commit": "8e5dfd77",
  "cases": {
   "01-beth-el-the-heights-synagogue": {
    "read": [
-    "Shacharis Sat 9:15 AM (Services are also streamed for those not attending in person.)"
-   ]
-  },
-  "04-the-park-synagogue": {
-   "read": [
-    "Shacharis Mon\u2013Fri 7:30 AM (Hybrid)",
-    "Shacharis Sun 8:30 AM (Hybrid)",
-    "Shacharis Sat 9:30 AM (Hybrid; In Person ONLY this weekend - 12/25 & 12/26)",
-    "Kabbalas Shabbos Fri 6:00 PM (Hybrid; Check Weekly Wrap for Zoom Link*; In Person ONLY this weekend - 12/25 & 12/26)",
-    "Mincha Sat 12:15 PM (In-Person Only; After Kiddush)",
-    "Maariv Sun 5:30 PM (Zoom Only)",
-    "Maariv Mon\u2013Thu 6:00 PM (Hybrid)"
+    "Shacharis Sat 9:15 AM (Streamed for those not attending in person)"
    ]
   },
   "02-kol-halev-cleveland-s-reconstructionist-jewish-community": {
@@ -23,21 +12,38 @@
     "Other Wed Dec 23 8:30 AM (until 8:45 AM)",
     "Shacharis Sat Dec 26 10:15 AM (until 12:15 PM; Member led)",
     "Other Wed Dec 30 8:30 AM (until 8:45 AM)",
-    "Shacharis Sat Jan 2 10:15 AM (member led; until 12:15 PM)"
+    "Shacharis Sat Jan 2 10:15 AM (until 12:15 PM; member led)"
+   ]
+  },
+  "03-kol-halev-cleveland-s-reconstructionist-jewish-community": {
+   "read": [
+    "Shacharis Sat 10:15 AM (nearly every Saturday; Most of our services are available on Zoom)",
+    "Kabbalas Shabbos Fri 6:00 PM (most months (schedule varies); until 6:30 p.m.; can be watched on Zoom, at a member’s home)"
+   ]
+  },
+  "04-the-park-synagogue": {
+   "read": [
+    "Shacharis Mon–Fri 7:30 AM (In-Person & Zoom)",
+    "Shacharis Sun 8:30 AM (In-Person & Zoom)",
+    "Shacharis Sat 9:30 AM (In-Person & Zoom; In Person ONLY this weekend - 12/25 & 12/26)",
+    "Kabbalas Shabbos Fri 6:00 PM (In-Person & Zoom; In Person ONLY this weekend - 12/25 & 12/26; Check Weekly Wrap for Zoom Link*)",
+    "Mincha Sat 12:15 PM (In-Person Only; In-Person After Kiddush)",
+    "Maariv Sun 5:30 PM (Zoom Only)",
+    "Maariv Mon–Thu 6:00 PM (In-Person & Zoom)"
+   ]
+  },
+  "05-the-park-synagogue": {
+   "read": [
+    "Shacharis Sat 9:30 AM (In Person ONLY this weekend - 12/25 & 12/26)",
+    "Kabbalas Shabbos Fri 6:00 PM (In Person ONLY this weekend - 12/25 & 12/26)"
    ]
   },
   "06-the-park-synagogue": {
    "read": []
   },
-  "03-kol-halev-cleveland-s-reconstructionist-jewish-community": {
-   "read": [
-    "Shacharis Sat 10:15 AM (nearly every Saturday (check our calendar for details); Most of our services are available on Zoom)",
-    "Kabbalas Shabbos Sat 6:00 PM (most months (schedule varies); until 6:30 p.m.; can be watched on Zoom, at a member\u2019s home)"
-   ]
-  },
   "07-temple-emanu-el": {
    "read": [
-    "Kabbalas Shabbos Fri 6:15 PM (Services are in-person and live streamed.)"
+    "Kabbalas Shabbos Fri 6:15 PM (In-person and live streamed)"
    ]
   },
   "08-green-road-synagogue": {
@@ -52,52 +58,74 @@
     "Maariv Wed Dec 23 9:30 PM"
    ]
   },
-  "05-the-park-synagogue": {
-   "read": [
-    "Shacharis Sat 9:30 AM (In Person ONLY this weekend - 12/25 & 12/26; All Services are available via Zoom or dial in.)",
-    "Kabbalas Shabbos Fri 6:00 PM (In Person ONLY this weekend - 12/25 & 12/26; All Services are available via Zoom or dial in.)"
-   ]
-  },
   "09-green-road-synagogue": {
    "read": [
-    "Shacharis Tue Dec 22 6:40 AM",
+    "Shacharis Tue Dec 22 6:40 AM (Weekday Shacharit)",
     "Shacharis Tue Dec 22 7:30 AM",
     "Mincha & Maariv Tue Dec 22 4:50 PM",
     "Maariv Tue Dec 22 9:30 PM",
-    "Shacharis Wed Dec 23 6:40 AM",
+    "Shacharis Wed Dec 23 6:40 AM (Weekday Shacharit)",
     "Shacharis Wed Dec 23 7:30 AM",
     "Mincha & Maariv Wed Dec 23 4:50 PM",
     "Maariv Wed Dec 23 9:30 PM",
-    "Shacharis Thu Dec 24 6:40 AM",
+    "Shacharis Thu Dec 24 6:40 AM (Weekday Shacharit)",
     "Shacharis Thu Dec 24 7:30 AM",
     "Mincha & Maariv Thu Dec 24 4:50 PM",
     "Shacharis Fri Dec 25 8:00 AM",
-    "Shacharis Sat Dec 26 7:30 AM (Hashkama)",
-    "Shacharis Sat Dec 26 9:00 AM (Shabbat Main Minyan)",
+    "Shacharis Sat Dec 26 7:30 AM (Hashkama Minyan)",
+    "Shacharis Sat Dec 26 9:00 AM (Main Minyan)",
     "Shacharis Sat Dec 26 9:30 AM (Ruchani Minyan)",
     "Mincha Sat Dec 26 4:35 PM",
     "Shacharis Sun Dec 27 8:00 AM",
     "Mincha & Maariv Sun Dec 27 4:55 PM",
-    "Shacharis Mon Dec 28 6:40 AM",
+    "Shacharis Mon Dec 28 6:40 AM (Weekday Shacharit)",
     "Shacharis Mon Dec 28 7:30 AM",
     "Mincha & Maariv Mon Dec 28 4:55 PM",
     "Maariv Mon Dec 28 9:30 PM",
-    "Shacharis Tue Dec 29 6:40 AM",
+    "Shacharis Tue Dec 29 6:40 AM (Weekday Shacharit)",
     "Shacharis Tue Dec 29 7:30 AM",
     "Mincha & Maariv Tue Dec 29 4:55 PM",
     "Maariv Tue Dec 29 9:30 PM",
-    "Shacharis Wed Dec 30 6:40 AM",
+    "Shacharis Wed Dec 30 6:40 AM (Weekday Shacharit)",
     "Shacharis Wed Dec 30 7:30 AM",
     "Mincha & Maariv Wed Dec 30 4:55 PM",
     "Maariv Wed Dec 30 9:30 PM",
-    "Shacharis Thu Dec 31 6:40 AM",
+    "Shacharis Thu Dec 31 6:40 AM (Weekday Shacharit)",
     "Shacharis Thu Dec 31 7:30 AM",
     "Mincha & Maariv Thu Dec 31 4:55 PM",
     "Shacharis Fri Jan 1 8:00 AM",
-    "Shacharis Sat Jan 2 7:30 AM (Hashkama)",
-    "Shacharis Sat Jan 2 9:00 AM (Shabbat Main Minyan)",
+    "Shacharis Sat Jan 2 7:30 AM (Hashkama Minyan)",
+    "Shacharis Sat Jan 2 9:00 AM (Main Minyan)",
     "Shacharis Sat Jan 2 9:30 AM (Ruchani Minyan)",
     "Mincha Sat Jan 2 4:40 PM"
+   ]
+  },
+  "10-b-nai-jeshurun-congregation": {
+   "read": [
+    "Shacharis Mon–Fri 7:15 AM (Torah read Monday and Thursday; always followed by l’chayims and breakfast)",
+    "Shacharis Sun, Holiday 8:00 AM (Always followed by l’chayims and breakfast)",
+    "Maariv Sun–Thu 6:00 PM",
+    "Shacharis Sat Dec 26 9:00 AM",
+    "Maariv Sat Dec 26 6:00 PM"
+   ]
+  },
+  "11-b-nai-jeshurun-congregation": {
+   "read": [
+    "Shacharis Mon–Fri 7:15 AM",
+    "Shacharis Sun 8:00 AM",
+    "Shacharis Sat 9:00 AM",
+    "Other Daily 6:00 PM",
+    "Shacharis Sat Dec 26 9:00 AM (Meeting ID #9333 3898 986)",
+    "Shacharis Sat Jan 2 9:00 AM"
+   ]
+  },
+  "12-b-nai-jeshurun-congregation": {
+   "read": [
+    "Shacharis Mon–Fri 7:15 AM",
+    "Shacharis Sun 8:00 AM",
+    "Shacharis Sat 9:00 AM (in person, via livestream, or on Zoom)",
+    "Kabbalas Shabbos Fri 6:00 PM (Zoom)",
+    "Maariv Sat 6:00 PM"
    ]
   },
   "13-beachwood-kehilla": {
@@ -128,41 +156,29 @@
     "Mincha Sat Jan 2 4:45 PM"
    ]
   },
-  "12-b-nai-jeshurun-congregation": {
-   "read": [
-    "Shacharis Mon\u2013Fri 7:15 AM",
-    "Shacharis Sun 8:00 AM",
-    "Shacharis Sat 9:00 AM (In person, via livestream, or on Zoom)",
-    "Kabbalas Shabbos Fri 6:00 PM (Service styles vary throughout the year and may include special musical or themed worship experiences.)",
-    "Maariv Sun\u2013Thu 6:00 PM"
-   ]
-  },
-  "11-b-nai-jeshurun-congregation": {
-   "read": [
-    "Shacharis Mon\u2013Fri 7:15 AM",
-    "Shacharis Sun 8:00 AM",
-    "Shacharis Sat 9:00 AM",
-    "Other Daily 6:00 PM",
-    "Shacharis Sat Dec 26 9:00 AM",
-    "Shacharis Sat Jan 2 9:00 AM"
-   ]
-  },
-  "10-b-nai-jeshurun-congregation": {
-   "read": [
-    "Shacharis Mon\u2013Fri 7:15 AM (Torah reading on Monday and Thursday)",
-    "Shacharis Sun, Holiday 8:00 AM",
-    "Maariv Sun\u2013Thu 6:00 PM (Evening Minyan)",
-    "Shacharis Sat Dec 26 9:00 AM",
-    "Maariv Sat Dec 26 6:00 PM"
-   ]
-  },
   "14-temple-israel-of-boston": {
+   "read": [
+    "Maariv Tue Dec 22 6:15 PM",
+    "Maariv Wed Dec 23 6:15 PM",
+    "Maariv Thu Dec 24 6:15 PM",
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+    "Shacharis Sat Dec 26 9:00 AM (until 11:00 AM)",
+    "Maariv Sun Dec 27 6:15 PM (until 7:15 PM)",
+    "Maariv Mon Dec 28 6:15 PM (until 7:15 PM)",
+    "Maariv Tue Dec 29 6:15 PM (until 7:15 PM)",
+    "Maariv Wed Dec 30 6:15 PM (until 7:15 PM)",
+    "Maariv Thu Dec 31 6:15 PM (until 7:15 PM)",
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM (until 7:30 PM)",
+    "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM; Torah Study)"
+   ]
+  },
+  "15-temple-israel-of-boston": {
    "read": [
     "Maariv Tue Dec 22 6:15 PM (until 7:15 PM)",
     "Maariv Wed Dec 23 6:15 PM (until 7:15 PM)",
     "Maariv Thu Dec 24 6:15 PM (until 7:15 PM)",
     "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
-    "Shacharis Sat Dec 26 9:00 AM (and Torah Study; until 11:00 AM)",
+    "Shacharis Sat Dec 26 9:00 AM (until 11:00 AM)",
     "Maariv Sun Dec 27 6:15 PM (until 7:15 PM)",
     "Maariv Mon Dec 28 6:15 PM (until 7:15 PM)",
     "Maariv Tue Dec 29 6:15 PM (until 7:15 PM)",
@@ -172,20 +188,33 @@
     "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM)"
    ]
   },
-  "15-temple-israel-of-boston": {
+  "16-young-israel-of-brookline": {
    "read": [
-    "Other Tue Dec 22 6:15 PM (Evening Minyan; until 7:15 PM)",
-    "Other Wed Dec 23 6:15 PM (Evening Minyan; until 7:15 PM)",
-    "Other Thu Dec 24 6:15 PM (Evening Minyan; until 7:15 PM)",
-    "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
-    "Shacharis Sat Dec 26 9:00 AM (Torah Study; until 11:00 AM)",
-    "Maariv Sun Dec 27 6:15 PM (until 7:15 PM)",
-    "Maariv Mon Dec 28 6:15 PM (until 7:15 PM)",
-    "Maariv Tue Dec 29 6:15 PM (until 7:15 PM)",
-    "Maariv Wed Dec 30 6:15 PM (until 7:15 PM)",
-    "Maariv Thu Dec 31 6:15 PM (until 7:15 PM)",
-    "Kabbalas Shabbos Fri Jan 1 6:00 PM (until 7:30 PM)",
-    "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM; Torah Study)"
+    "Shacharis Tue Dec 22 6:30 AM",
+    "Shacharis Tue Dec 22 7:30 AM",
+    "Mincha Tue Dec 22 4:00 PM (Mincha (Monday-Thursday))",
+    "Mincha Tue Dec 22 4:00 PM (In-Shul or on Zoom.)",
+    "Maariv Tue Dec 22 4:25 PM (Maariv (Sunday-Thursday))",
+    "Maariv Tue Dec 22 4:25 PM (In-Shul or on Zoom. We will then continue with Maariv.)",
+    "Shacharis Wed Dec 23 6:30 AM",
+    "Shacharis Wed Dec 23 7:30 AM",
+    "Mincha Wed Dec 23 4:00 PM (Mincha (Monday-Thursday))",
+    "Mincha Wed Dec 23 4:00 PM (In-Shul or on Zoom.)",
+    "Maariv Wed Dec 23 4:25 PM (Maariv (Sunday-Thursday))",
+    "Maariv Wed Dec 23 4:25 PM (In-Shul or on Zoom. We will then continue with Maariv.)",
+    "Shacharis Thu Dec 24 6:20 AM",
+    "Shacharis Thu Dec 24 7:30 AM",
+    "Mincha Thu Dec 24 4:00 PM (Mincha (Monday-Thursday))",
+    "Mincha Thu Dec 24 4:00 PM (In-Shul or on Zoom.)",
+    "Maariv Thu Dec 24 4:25 PM (Maariv (Sunday-Thursday))",
+    "Maariv Thu Dec 24 4:25 PM (In-Shul or on Zoom. We will then continue with Maariv.)",
+    "Shacharis Fri Dec 25 7:15 AM",
+    "Shacharis Fri Dec 25 8:30 AM",
+    "Mincha Fri Dec 25 4:05 PM",
+    "Shacharis Sat Dec 26 7:00 AM",
+    "Shacharis Sat Dec 26 9:00 AM",
+    "Mincha Sat Dec 26 3:40 PM",
+    "Maariv Sat Dec 26 4:55 PM"
    ]
   },
   "17-young-israel-of-brookline": {
@@ -214,107 +243,68 @@
     "Maariv Sat Dec 26 4:55 PM"
    ]
   },
-  "20-congregation-kehillath-israel": {
+  "18-young-israel-of-brookline": {
    "read": [
-    "Shacharis Mon\u2013Fri 7:00 AM (Online and in person)",
-    "Mincha Mon\u2013Thu 12:00 PM (Mishna Learning; Online only)",
-    "Maariv Mon\u2013Thu 7:00 PM (Online and in person)"
+    "Shacharis Mon, Thu 6:20 AM",
+    "Shacharis Tue, Wed, Fri 6:30 AM",
+    "Shacharis Sat 7:00 AM",
+    "Shacharis Sun 7:15 AM",
+    "Shacharis Mon–Fri 7:30 AM",
+    "Shacharis Sun 8:30 AM",
+    "Shacharis Sat 9:00 AM"
    ]
   },
   "19-congregation-kehillath-israel": {
    "read": [
-    "Shacharis Tue Dec 22 7:00 AM",
-    "Mincha Tue Dec 22 12:00 PM (Mishna Learning)",
-    "Maariv Tue Dec 22 7:00 PM",
-    "Shacharis Wed Dec 23 7:00 AM",
-    "Mincha Wed Dec 23 12:00 PM (Mishna Learning)",
-    "Maariv Wed Dec 23 7:00 PM",
-    "Shacharis Thu Dec 24 7:00 AM",
-    "Mincha Thu Dec 24 12:00 PM (Mishna Learning)",
-    "Maariv Thu Dec 24 7:00 PM",
-    "Shacharis Fri Dec 25 8:00 AM",
-    "Kabbalas Shabbos Fri Dec 25 4:05 PM",
-    "Mincha Fri Dec 25 12:00 PM (Mishna Learning)",
+    "Shacharis Tue Dec 22 7:00 AM (Join on Zoom)",
+    "Mincha Tue Dec 22 12:00 PM (Mishna Learning; Join on Zoom)",
+    "Maariv Tue Dec 22 7:00 PM (Join on Zoom)",
+    "Shacharis Wed Dec 23 7:00 AM (Join on Zoom)",
+    "Mincha Wed Dec 23 12:00 PM (Mishna Learning; Join on Zoom)",
+    "Maariv Wed Dec 23 7:00 PM (Join on Zoom)",
+    "Shacharis Thu Dec 24 7:00 AM (Join on Zoom)",
+    "Mincha Thu Dec 24 12:00 PM (Mishna Learning; Join on Zoom)",
+    "Maariv Thu Dec 24 7:00 PM (Join on Zoom)",
+    "Shacharis Fri Dec 25 8:00 AM (Join on Zoom)",
+    "Kabbalas Shabbos Fri Dec 25 4:05 PM (KICKS; Join on Zoom)",
+    "Mincha Fri Dec 25 12:00 PM (Mishna Learning; Join on Zoom)",
     "Shacharis Sat Dec 26 9:00 AM",
-    "Mincha Sat Dec 26 3:59 PM",
-    "Maariv Sat Dec 26 4:40 PM",
-    "Shacharis Sun Dec 27 8:00 AM",
-    "Maariv Sun Dec 27 7:00 PM"
+    "Mincha Sat Dec 26 3:59 PM (Join on Zoom)",
+    "Maariv Sat Dec 26 4:40 PM (Join on Zoom)",
+    "Shacharis Sun Dec 27 8:00 AM (Join on Zoom)",
+    "Maariv Sun Dec 27 7:00 PM (Join on Zoom)"
    ]
   },
-  "16-young-israel-of-brookline": {
+  "20-congregation-kehillath-israel": {
    "read": [
-    "Shacharis Tue Dec 22 6:30 AM",
-    "Shacharis Tue Dec 22 7:30 AM",
-    "Mincha Tue Dec 22 4:00 PM",
-    "Maariv Tue Dec 22 4:25 PM",
-    "Maariv Tue Dec 22 10:00 PM (YIB 10PM Maariv WhatsApp Group)",
-    "Shacharis Wed Dec 23 6:30 AM",
-    "Shacharis Wed Dec 23 7:30 AM",
-    "Mincha Wed Dec 23 4:00 PM",
-    "Maariv Wed Dec 23 4:25 PM",
-    "Maariv Wed Dec 23 10:00 PM (YIB 10PM Maariv WhatsApp Group)",
-    "Shacharis Thu Dec 24 6:20 AM",
-    "Shacharis Thu Dec 24 7:30 AM",
-    "Mincha Thu Dec 24 4:00 PM",
-    "Maariv Thu Dec 24 4:25 PM",
-    "Maariv Thu Dec 24 10:00 PM (YIB 10PM Maariv WhatsApp Group)",
-    "Shacharis Fri Dec 25 7:15 AM",
-    "Shacharis Fri Dec 25 8:30 AM"
+    "Shacharis Mon–Fri 7:00 AM (Online and in person)",
+    "Mincha Mon–Thu 12:00 PM (Mishna Learning; Online only)",
+    "Maariv Mon–Thu 7:00 PM (Online and in person)"
    ]
   },
   "21-congregation-kehillath-israel": {
    "read": [
-    "Shacharis Sat 8:45 AM (Early start; Some congregants begin with Pesukei DeZimrah. Times are approximate and vary a little from week to week.)",
-    "Kabbalas Shabbos Fri 6:00 PM (KICKS: KI Community Kabbalat Shabbat)"
-   ]
-  },
-  "18-young-israel-of-brookline": {
-   "read": [
-    "Shacharis Mon\u2013Fri 6:00 AM (Sephardic Community, at 74 Corey Rd, Brookline, MA 02446)",
-    "Shacharis Mon, Thu 6:10 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Tue, Wed, Fri 6:15 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Mon, Thu 6:20 AM (Young Israel)",
-    "Shacharis Sun 6:30 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Mon\u2013Fri 6:30 AM (Maimonides, at 34 Philbrick Rd (near Rt. 9), Brookline, MA 02445)",
-    "Shacharis Tue, Wed, Fri 6:30 AM (Young Israel)",
-    "Shacharis Sat 6:55 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Sun 7:00 AM (Sephardic Community, at 74 Corey Rd, Brookline, MA 02446)",
-    "Shacharis Mon\u2013Fri 7:00 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Sat 7:00 AM (Young Israel)",
-    "Shacharis Sun 7:15 AM (Young Israel)",
-    "Shacharis Sun\u2013Fri 7:15 AM (Kollel, at 62 Cummings Rd, Brighton, MA 02135)",
-    "Shacharis Sun 7:30 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Mon\u2013Fri 7:30 AM (Young Israel)",
-    "Shacharis Sun 8:00 AM (Maimonides, at 34 Philbrick Rd (near Rt. 9), Brookline, MA 02445)",
-    "Shacharis Mon\u2013Fri 8:00 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Sat 8:00 AM (Kollel, at 62 Cummings Rd, Brighton, MA 02135)",
-    "Shacharis Sat 8:15 AM (Sephardic Community, at 74 Corey Rd, Brookline, MA 02446)",
-    "Shacharis Sun 8:30 AM (Young Israel)",
-    "Shacharis Sat 8:30 AM (Maimonides, at 34 Philbrick Rd (near Rt. 9), Brookline, MA 02445)",
-    "Shacharis Sat 8:45 AM (Bais Pinchas (Bostoner), at 1710 Beacon St, Brookline, MA 02445)",
-    "Shacharis Sat 9:00 AM (Young Israel)",
-    "Mincha Mon\u2013Thu 2:00 PM (Israel Book Shop)",
-    "Mincha Mon\u2013Thu 2:45 PM (Kollel, at 62 Cummings Rd, Brighton, MA 02135)",
-    "Mincha Mon\u2013Thu 8:00 PM (Chai Odom, at 77 Englewood Avenue, Brookline, MA 02446)",
-    "Maariv Mon\u2013Thu 9:45 PM (Kollel, at 62 Cummings Rd, Brighton, MA 02135)",
-    "Mincha Mon\u2013Thu 10 min before Sunset (Bostoner, at 1710 Beacon St, Brookline, MA 02445)",
-    "Mincha Mon\u2013Thu 15 min before Sunset (Chai Odom, at 77 Englewood Avenue, Brookline, MA 02446)",
-    "Mincha Mon\u2013Thu 20 min before Sunset (Sephardic, at 74 Corey Rd, Brookline, MA 02446)",
-    "Maariv Mon\u2013Thu 15 min after Sunset (Chai Odom, at 77 Englewood Avenue, Brookline, MA 02446)"
+    "Shacharis Sat 8:45 AM",
+    "Kabbalas Shabbos Fri 6:00 PM (KICKS)"
    ]
   },
   "22-temple-shalom-of-newton": {
    "read": [
     "Kabbalas Shabbos Fri Dec 25 6:30 PM",
-    "Shacharis Sat Dec 26 8:45 AM (Morning minyan followed by Torah Study at 9:30 a.m.)",
+    "Shacharis Sat Dec 26 8:45 AM (followed by Torah Study at 9:30 a.m.)",
     "Kabbalas Shabbos Fri Jan 1 6:30 PM",
-    "Shacharis Sat Jan 2 8:45 AM (Morning minyan followed by Torah Study at 9:30 a.m.)"
+    "Shacharis Sat Jan 2 8:45 AM"
+   ]
+  },
+  "23-temple-shalom-of-newton": {
+   "read": [
+    "Shacharis Sat 8:45 AM (at Temple Shalom* and via Zoom)",
+    "Kabbalas Shabbos Fri 6:30 PM (in person AND via Livestream; During July & August, in the Chapel or online via Zoom)"
    ]
   },
   "24-congregation-dorshei-tzedek": {
    "read": [
-    "Shacharis Sat Dec 26 10:00a (until 12:00p; Zoom only; Member-Led)",
+    "Shacharis Sat Dec 26 10:00a (until 12:00p; Zoom only; Member-led)",
     "Shacharis Sat Jan 2 10:00a (until 12:00p)"
    ]
   },
@@ -326,8 +316,8 @@
   },
   "26-congregation-dorshei-tzedek": {
    "read": [
-    "Shacharis Sat Dec 26 10:00a (until 12:00p; Zoom-Only; Member-Led)",
-    "Shacharis Sat Jan 2 10:00 AM (until 12:00 PM; CDT Sanctuary or on Zoom; Kiddush lunch follows services)"
+    "Shacharis Sat Dec 26 10:00a (Zoom only; Member-led; until 12:00p)",
+    "Shacharis Sat Jan 2 10:00 AM (until 12:00 PM; CDT & Zoom)"
    ]
   },
   "27-temple-sinai": {
@@ -340,41 +330,24 @@
     "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
    ]
   },
-  "23-temple-shalom-of-newton": {
-   "read": [
-    "Shacharis Sat 8:45 AM (Lay-led service; at Temple Shalom and via Zoom)",
-    "Kabbalas Shabbos Fri 6:30 PM (in person AND via Livestream; During July & August, Friday evening services will be in the Chapel or online via Zoom.)"
-   ]
-  },
   "29-temple-emanu-el": {
    "read": [
     "Shacharis Sat 10:30 AM",
-    "Kabbalas Shabbos Fri Dec 25 7:00p"
-   ]
-  },
-  "31-temple-emanu-el": {
-   "read": [
-    "Kabbalas Shabbos Fri Dec 25 7:00 PM (until 8:00pm)",
-    "Shacharis Sat Dec 26 10:30 AM",
-    "Kabbalas Shabbos Fri Jan 1 6:00 PM",
-    "Shacharis Sat Jan 2 10:30 AM"
-   ]
-  },
-  "33-aish-detroit": {
-   "read": [
-    "Kabbalas Shabbos Fri Dec 25 5:00 PM"
+    "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
    ]
   },
   "30-temple-emanu-el": {
    "read": [
     "Shacharis Sat 10:30 AM",
-    "Kabbalas Shabbos Fri 7:00 PM (There is no 7:00 pm service that week)",
     "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
    ]
   },
-  "34-woodward-avenue-synagogue": {
+  "31-temple-emanu-el": {
    "read": [
-    "Shacharis Sat 9:30 AM"
+    "Kabbalas Shabbos Fri Dec 25 7:00 PM",
+    "Shacharis Sat Dec 26 10:30 AM",
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+    "Shacharis Sat Jan 2 10:30 AM"
    ]
   },
   "32-dovid-ben-nuchim-aish-kodesh": {
@@ -396,19 +369,29 @@
     "Maariv Sat Jan 2 6:00 PM"
    ]
   },
+  "33-aish-detroit": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 5:00 PM"
+   ]
+  },
+  "34-woodward-avenue-synagogue": {
+   "read": [
+    "Shacharis Sat 9:30 AM"
+   ]
+  },
   "35-congregation-shaarey-zedek": {
    "read": [
-    "Shacharis Mon\u2013Fri 7:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel; morning services are followed by breakfast)",
-    "Shacharis Sun, Holiday 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel; morning services are followed by breakfast)",
-    "Shacharis Sat, Yom Tov 9:30 AM (In person in the CSZ Sanctuary, and on our high-definition Live Stream)",
-    "Maariv Sun\u2013Thu 5:30 PM (Most Evening Services; Hybrid; in person in the Lee and Gerson Bernstein Chapel)",
+    "Shacharis Mon–Fri 7:30 AM",
+    "Shacharis Sun, Holiday 8:30 AM",
+    "Shacharis Sat, Yom Tov 9:30 AM",
+    "Maariv Sun–Thu 5:30 PM (Most evening services)",
     "Mincha Sat post Shabbat lunch",
-    "Shacharis Fri Dec 25 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel; morning services are followed by breakfast)",
-    "Maariv Fri Dec 25 5:30 PM (Hybrid; in person in the Lee and Gerson Bernstein Chapel)",
-    "Shacharis Thu Dec 31 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel; morning services are followed by breakfast)",
-    "Maariv Thu Dec 31 5:30 PM (Hybrid; in person in the Lee and Gerson Bernstein Chapel)",
-    "Shacharis Fri Jan 1 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel; morning services are followed by breakfast)",
-    "Maariv Fri Jan 1 5:30 PM (Hybrid; in person in the Lee and Gerson Bernstein Chapel)"
+    "Shacharis Fri Dec 25 8:30 AM (Hybrid)",
+    "Maariv Fri Dec 25 5:30 PM (Hybrid)",
+    "Shacharis Thu Dec 31 8:30 AM (Hybrid)",
+    "Maariv Thu Dec 31 5:30 PM (Hybrid)",
+    "Shacharis Fri Jan 1 8:30 AM (Hybrid)",
+    "Maariv Fri Jan 1 5:30 PM (Hybrid)"
    ]
   }
  }

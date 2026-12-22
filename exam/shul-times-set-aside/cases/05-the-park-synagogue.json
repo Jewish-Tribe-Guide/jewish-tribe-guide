@@ -129,9 +129,15 @@
    "Shacharis Sat Dec 26 9:30 AM (In Person ONLY this weekend)"
   ],
   "wrong": [],
+  "rightElsewhere": [
+   "Shacharis Sat 9:30 AM (In Person ONLY this weekend - 12/25 & 12/26)",
+   "Kabbalas Shabbos Fri 6:00 PM (In Person ONLY this weekend - 12/25 & 12/26)"
+  ],
   "byClaude": [
    "Kabbalas Shabbos Fri Dec 25 6:00 PM (In Person ONLY this weekend)",
-   "Shacharis Sat Dec 26 9:30 AM (In Person ONLY this weekend)"
+   "Shacharis Sat Dec 26 9:30 AM (In Person ONLY this weekend)",
+   "Shacharis Sat 9:30 AM (In Person ONLY this weekend - 12/25 & 12/26)",
+   "Kabbalas Shabbos Fri 6:00 PM (In Person ONLY this weekend - 12/25 & 12/26)"
   ]
  },
  "judgedIn": [

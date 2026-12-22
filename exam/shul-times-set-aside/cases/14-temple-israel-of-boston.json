@@ -290,33 +290,38 @@
  "pdf": null,
  "judged": {
   "right": [
-   "Other Tue Dec 22 6:15 PM (until 7:15 PM)",
-   "Other Wed Dec 23 6:15 PM (until 7:15 PM)",
-   "Other Thu Dec 24 6:15 PM (until 7:15 PM)",
    "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
    "Shacharis Sat Dec 26 9:00 AM (and Torah Study; until 11:00 AM)",
-   "Other Sun Dec 27 6:15 PM (until 7:15 PM)",
-   "Other Mon Dec 28 6:15 PM (until 7:15 PM)",
-   "Other Tue Dec 29 6:15 PM (until 7:15 PM)",
-   "Other Wed Dec 30 6:15 PM (until 7:15 PM)",
-   "Other Thu Dec 31 6:15 PM (until 7:15 PM)",
    "Kabbalas Shabbos Fri Jan 1 6:00 PM (until 7:30 PM)",
    "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM)"
   ],
   "wrong": [],
+  "rightElsewhere": [
+   "Maariv Tue Dec 22 6:15 PM (until 7:15 PM)",
+   "Maariv Wed Dec 23 6:15 PM (until 7:15 PM)",
+   "Maariv Thu Dec 24 6:15 PM (until 7:15 PM)",
+   "Maariv Sun Dec 27 6:15 PM (until 7:15 PM)",
+   "Maariv Mon Dec 28 6:15 PM (until 7:15 PM)",
+   "Maariv Tue Dec 29 6:15 PM (until 7:15 PM)",
+   "Maariv Wed Dec 30 6:15 PM (until 7:15 PM)",
+   "Maariv Thu Dec 31 6:15 PM (until 7:15 PM)"
+  ],
+  "missed": [
+   "The eight \"Other … 6:15 PM\" lines first judged here (right, named Other) were taken out on Dec 22 once the reader names an Evening Minyan Maariv; the Maariv lines are the ones judged now."
+  ],
   "byClaude": [
-   "Other Tue Dec 22 6:15 PM (until 7:15 PM)",
-   "Other Wed Dec 23 6:15 PM (until 7:15 PM)",
-   "Other Thu Dec 24 6:15 PM (until 7:15 PM)",
    "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
    "Shacharis Sat Dec 26 9:00 AM (and Torah Study; until 11:00 AM)",
-   "Other Sun Dec 27 6:15 PM (until 7:15 PM)",
-   "Other Mon Dec 28 6:15 PM (until 7:15 PM)",
-   "Other Tue Dec 29 6:15 PM (until 7:15 PM)",
-   "Other Wed Dec 30 6:15 PM (until 7:15 PM)",
-   "Other Thu Dec 31 6:15 PM (until 7:15 PM)",
    "Kabbalas Shabbos Fri Jan 1 6:00 PM (until 7:30 PM)",
-   "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM)"
+   "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM)",
+   "Maariv Tue Dec 22 6:15 PM (until 7:15 PM)",
+   "Maariv Wed Dec 23 6:15 PM (until 7:15 PM)",
+   "Maariv Thu Dec 24 6:15 PM (until 7:15 PM)",
+   "Maariv Sun Dec 27 6:15 PM (until 7:15 PM)",
+   "Maariv Mon Dec 28 6:15 PM (until 7:15 PM)",
+   "Maariv Tue Dec 29 6:15 PM (until 7:15 PM)",
+   "Maariv Wed Dec 30 6:15 PM (until 7:15 PM)",
+   "Maariv Thu Dec 31 6:15 PM (until 7:15 PM)"
   ]
  },
  "judgedIn": [

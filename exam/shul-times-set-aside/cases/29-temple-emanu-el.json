@@ -130,12 +130,16 @@
   "wrong": [
    "Shacharis Fri Dec 25 7:00p (until 8:00p)"
   ],
+  "rightElsewhere": [
+   "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
+  ],
   "missed": [
    "Kabbalas Shabbos Fri 7:00 PM"
   ],
   "byClaude": [
    "Shacharis Sat 10:30 AM",
-   "Shacharis Fri Dec 25 7:00p (until 8:00p)"
+   "Shacharis Fri Dec 25 7:00p (until 8:00p)",
+   "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
   ]
  },
  "judgedIn": [

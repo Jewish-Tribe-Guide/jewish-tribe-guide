@@ -379,6 +379,35 @@ only to measure. To be fixed that way: one shul's page carrying other
 shuls' minyanim; a line with no time; an unnamed or misnamed evening
 service; a footnote cut into a note.
 
+**After the set-aside judging: four rules, and both exams** (Dec 22).
+Rules written from the faults, on made-up pages, never the set-aside
+ones: a line whose time says there is none is dropped; a Friday service
+from 4:00 PM called Shacharis is Kabbalas Shabbos and an "Evening
+Minyan" called Other is Maariv; a page of several places' minyanim gives
+only this shul's row (the prompt), and a quote of a row's name and one
+cell is the page's. Read as the watch reads (up to three readings that
+must agree; the trial's 87% was one reading):
+
+| | before the rules | after |
+| --- | --- | --- |
+| Philly-tuned, 51 pages | 273 and 272 of 273 right; 4 and 2 of 16 wrong | 273 and 273; 2 and 4 of 16 |
+| Set-aside, 35 pages | 225 and 232 of 242 right; the table's 30 wrong lines still read | 228 and 226 of 234 right (97%); 1 and 6 of 42 wrong |
+
+Claude then judged the 20 lines that were new on the set-aside pages:
+three of the first judging's faults now read right (Beachwood's Jan 2
+Mincha, Temple Shalom's Dec 26 minyan, Temple Emanu-El's Friday night),
+and five are a new wrong (Young Israel of Brookline's home page heads
+its Shabbos block "12/19/26", and it is read onto Dec 25 and 26 in some
+runs). Eight "Other … 6:15 PM" lines first judged right were taken out
+as superseded by the Maariv rule, which is why "right" is 234 and not
+242: said here so the change of count isn't hidden. What still wobbles
+there: one unnamed 6:00 PM at B'nai Jeshurun named three ways; the Park
+Synagogue's Shabbos given as dated one run and usual the next. Known
+limits, not fixed: a footnote cut into a note; an "early start" taken as
+the service time; a dated block with last week's date.
+Also fixed: `npm run exam -- --from <run> --accept` printed the score
+and kept nothing, so "the accepted run" was the morning's until now.
+
 **Four faults from Claude's first pass, fixed** (Dec 22, the first work
 under the arrangement below; none of these are set-aside pages).
 - A mikvah's note cut at the dot inside an email address: a long

@@ -678,6 +678,9 @@
   "wrong": [
    "Mincha & Maariv Sat Jan 2 4:45 PM"
   ],
+  "rightElsewhere": [
+   "Mincha Sat Jan 2 4:45 PM"
+  ],
   "missed": [
    "Mincha Sat Jan 2 4:45 PM"
   ],
@@ -705,7 +708,8 @@
    "Shacharis Fri Jan 1 7:30 AM",
    "Mincha & Kabbalas Shabbos Fri Jan 1 4:48 PM",
    "Shacharis Sat Jan 2 9:00 AM",
-   "Mincha & Maariv Sat Jan 2 4:45 PM"
+   "Mincha & Maariv Sat Jan 2 4:45 PM",
+   "Mincha Sat Jan 2 4:45 PM"
   ]
  },
  "judgedIn": [

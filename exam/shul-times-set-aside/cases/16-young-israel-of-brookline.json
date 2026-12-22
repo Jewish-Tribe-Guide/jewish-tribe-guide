@@ -143,7 +143,13 @@
    "Shacharis Fri Dec 25 7:15 AM",
    "Shacharis Fri Dec 25 8:30 AM"
   ],
-  "wrong": [],
+  "wrong": [
+   "Mincha Fri Dec 25 4:05 PM",
+   "Shacharis Sat Dec 26 7:00 AM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:40 PM",
+   "Maariv Sat Dec 26 4:55 PM"
+  ],
   "missed": [
    "The weekday table is this week’s (Friday the 25th has the Sunday times, 7:15 and 8:30). The Shabbos block under it is headed 12/19/26 and was rightly left out here."
   ],
@@ -164,7 +170,12 @@
    "Maariv Thu Dec 24 4:25 PM (In-Shul or on Zoom; We will then continue with Maariv.)",
    "Maariv Thu Dec 24 10:00 PM",
    "Shacharis Fri Dec 25 7:15 AM",
-   "Shacharis Fri Dec 25 8:30 AM"
+   "Shacharis Fri Dec 25 8:30 AM",
+   "Mincha Fri Dec 25 4:05 PM",
+   "Shacharis Sat Dec 26 7:00 AM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:40 PM",
+   "Maariv Sat Dec 26 4:55 PM"
   ]
  },
  "judgedIn": [

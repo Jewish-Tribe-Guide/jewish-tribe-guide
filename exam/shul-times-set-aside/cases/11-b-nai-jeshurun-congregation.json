@@ -133,13 +133,17 @@
    "Shacharis Sat Jan 2 9:00 AM"
   ],
   "wrong": [],
+  "rightElsewhere": [
+   "Other Daily 6:00 PM"
+  ],
   "byClaude": [
    "Shacharis Mon–Fri 7:15 AM",
    "Shacharis Sun 8:00 AM",
    "Shacharis Sat 9:00 AM",
    "Mincha & Maariv Daily 6:00 PM",
    "Shacharis Sat Dec 26 9:00 AM",
-   "Shacharis Sat Jan 2 9:00 AM"
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Other Daily 6:00 PM"
   ]
  },
  "judgedIn": [
