@@ -142,6 +142,13 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Dec 21). A one-off food add could get its hechsher by matching the
   place against the agencies' lists we read, before any web search.
   Not decided.
+- **An authority's site lists more than food** (Dec 21, the user: cRc
+  "seemingly had a lot more resources than just restaurants. shuls I
+  think it even had eruv… seems like it's mostly one mechanism that
+  we're perfecting now"). A city's kosher council may also list its
+  shuls, mikvahs and eruv, so one authority's site can be where every
+  kind of place is found. Its eruv status page is what the eruv watch
+  already reads, given as that eruv's page. Not decided.
 - **A short description on every food place** (Dec 21, the user: "can
   we also add a short description of each place?"). Food has two:
   Description, Google's summary, filled on its own when Google has
