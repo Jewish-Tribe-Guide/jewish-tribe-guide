@@ -314,6 +314,38 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   loads its list with a key of its own; it is read only through its
   page, never asked directly. Not done: each found shul confirmed on
   Google and its own website, then read for times.
+- **More sources, and the found shuls confirmed** (Dec 22, the user:
+  "yes"; `scripts/trial/shulSources.mts`, `shulConfirm.mts`, trials
+  `2026-12-22-shul-sources` (:4339) and `2026-12-22-shul-confirm`
+  (:4340)). Added: Chabad's centers list, which its robots file allows
+  by name and answers a plain request (4,253 centres worldwide with
+  map points and kinds; 35 houses and shuls near Philly, 2 of ours, 20
+  nowhere else), and Reconstructing Judaism's directory (names, towns
+  and websites, no addresses: 4 matched to found places, 2 of them
+  ours). USCJ's and URJ's finders put a bot check in front of the page
+  ("Performing security verification"); Claude doesn't get past bot
+  checks, so those two wait for the user to fetch them, or for the
+  organisations to be asked. With all six sources: 34 places we don't
+  have are in two or more. Confirming those 34: 24 are on Google as a
+  place of worship at that address with a website that answers; 3 have
+  no website; 1 website didn't answer; 6 aren't confirmed (Google calls
+  four Chabad centres a business and a kollel a school; Keter Torah in
+  Cherry Hill isn't on Google at its address, and a name-only match had
+  first taken the Keter Torah in Teaneck, so a name match now has to be
+  within two miles of where the lists put it). The 24 are being read
+  for minyan times (`2026-12-22-shul-new-times`).
+- **How often to look for new shuls** (Dec 22, the user: "are we going
+  to keep searching google every day? Every week? Every month? If we
+  can get a list maybe that is something we can read once a week").
+  Not decided. My suggestion: the lists every week (they're read by
+  code and cost nothing), Google once a month (about 15 calls a
+  community), and the shul's own site and Google deciding either way.
+- **Minyanim that aren't shuls** (Dec 22, the user: "this is big. Would
+  love to find those somehow"): an office's Mincha, a yeshiva, a school.
+  Google never calls them a synagogue. Seen so far only on GoDaven (15
+  of its nearest 50 around Philly are nowhere else). To look into:
+  GoDaven's remaining results and its temporary-minyanim page, lists of
+  business-district Mincha minyanim, and shuls' own newsletters.
 - **Working backwards from Google's finds to the lists that have them**
   (Dec 22, the user, asking: "is it worth it to work backwards and see
   what lists we could have found them on… or is that not worth it once

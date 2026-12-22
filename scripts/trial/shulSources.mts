@@ -13,10 +13,15 @@
 // - Young Israel's branch finder: the search its own page makes;
 // - GoDaven: its search, used in a browser as a visitor would, for the
 //   nearest fifty its map shows.
-// Not read: Chabad's, USCJ's and URJ's directories refuse an automated
-// reader (403), and URJ's and Reconstructing Judaism's robots files turn
-// AI readers away by name. Only where a shul is, its name and its website
-// are taken, never a person's phone or email.
+// - Chabad's centers list, which its robots file allows by name
+//   (/api/v2/chabadorg/centers/): every centre with its map point and kind;
+// - Reconstructing Judaism's directory page: each congregation's name, town
+//   and website, with no address, so it only adds its word to a place
+//   another source has found.
+// Not read: USCJ's and URJ's finders put a bot check in front of the page
+// ("Performing security verification"), and this trial doesn't get past
+// one. Only where a shul is, its name and its website are taken, never a
+// person's phone or email.
 //
 // Reads only: production through the read key, before any other request;
 // after that, anything aimed at the database is refused. Then judge it:
@@ -160,13 +165,51 @@ async function goDaven(): Promise<Shul[]> {
   }
 }
 
-const sources: [string, () => Promise<Shul[]>][] = [['Google', google], ['OU', ou], ['Young Israel', youngIsrael], ['GoDaven', goDaven]]
+// ── Chabad's centers list, allowed by its robots file ──────────────────────
+/** The kinds of centre that hold services; a day camp or a senior centre
+ *  isn't a shul. */
+const CHABAD_KINDS = /^(chabad house|campus chabad house|synagogue|israeli center|russian jewry center)$/i
+async function chabad(): Promise<Shul[]> {
+  const d = (await (await fetch('https://www.chabad.org/api/v2/chabadorg/centers/', { headers: WATCH_FETCH_HEADERS, signal: AbortSignal.timeout(60_000) })).json()) as { data?: Record<string, unknown>[] }
+  return (d.data ?? []).flatMap((r) => {
+    const kind = ((r['center-type'] ?? {}) as { name?: string }).name ?? ''
+    const at = (r.coordinates ?? {}) as { latitude?: number; longitude?: number }
+    if (!CHABAD_KINDS.test(kind) || !at.latitude || !at.longitude) return []
+    return [{ source: 'Chabad', name: String(r.name ?? ''), address: String(r.city ?? ''), lat: at.latitude, lng: at.longitude, note: `${kind}; movement: Chabad (Orthodox)` }]
+  })
+}
+
+// ── Reconstructing Judaism's directory: names, towns and websites ──────────
+async function reconstructing(): Promise<Shul[]> {
+  // Its robots file asks AI readers for five seconds between requests.
+  await pause(5000)
+  const html = await (await fetch('https://www.reconstructingjudaism.org/directory/', { headers: WATCH_FETCH_HEADERS, signal: AbortSignal.timeout(60_000) })).text()
+  const out: Shul[] = []
+  // A state's fold, then its congregations: a heading, a town, a website.
+  const folds = html.split('jet-toggle__label-text">').slice(1)
+  for (const fold of folds) {
+    const state = fold.slice(0, fold.indexOf('<')).trim()
+    if (!/^(Pennsylvania|New Jersey|Delaware)$/.test(state)) continue
+    for (const m of fold.matchAll(/<h2[^>]*>\s*<a href="[^"]*\/organization\/[^"]*">([^<]+)<\/a>\s*<\/h2>([\s\S]*?)(?=<h2|$)/g)) {
+      const town = /fa-map-marker-alt[\s\S]*?jet-listing-dynamic-field__content"\s*>([^<]*)</.exec(m[2])?.[1]?.trim() ?? ''
+      const site = [...m[2].matchAll(/href="(https?:\/\/[^"]+)"/g)].map((x) => x[1]).find((u) => !u.includes('reconstructingjudaism.org'))
+      out.push({ source: 'Reconstructing', name: m[1].replace(/&amp;/g, '&').replace(/&#8217;/g, '’').trim(), address: [town, state].filter(Boolean).join(', '), lat: null, lng: null, website: site, note: 'movement: Reconstructionist' })
+    }
+  }
+  return out
+}
+
+const sources: [string, () => Promise<Shul[]>][] = [['Google', google], ['OU', ou], ['Young Israel', youngIsrael], ['Chabad', chabad], ['Reconstructing', reconstructing], ['GoDaven', goDaven]]
 const all: Shul[] = [...ours]
 const counts: Record<string, { read: number; near: number }> = {}
+const unplaced: Shul[] = []
 for (const [label, read] of sources) {
   try {
     const got = await read()
+    // A list with no map points (Reconstructing Judaism's) is set aside:
+    // it adds its word to a place another source has found.
     const here = got.filter(near)
+    unplaced.push(...got.filter((s) => s.lat === null))
     counts[label] = { read: got.length, near: here.length }
     all.push(...here)
     console.log(`${label}: ${got.length} read, ${here.length} within ${MILES} miles`)
@@ -193,6 +236,16 @@ for (const s of all) {
   if (at) at.push(s)
   else places.push([s])
 }
+// A list entry with only a town: the place of that name in that town.
+const town = (s: Shul) => s.address.split(',')[0].trim().toLowerCase()
+const nowhere: Shul[] = []
+for (const s of unplaced) {
+  const at = places.find((p) => p.some((q) => (sameName(s.name, q.name) || sameName(q.name, s.name)) && (!town(s) || q.address.toLowerCase().includes(town(s)))))
+  if (at) {
+    at.push(s)
+    counts[s.source].near++
+  } else nowhere.push(s)
+}
 const has = (p: Shul[], src: string) => p.some((s) => s.source === src)
 const labels = sources.map(([l]) => l)
 
@@ -217,6 +270,7 @@ const single = (l: string) => others.filter((p) => new Set(p.map((s) => s.source
 write('01-ours', `The guide's ${mine.length} shuls, and which sources have each`, mine.map(line))
 write('02-in-two-or-more', `Not in the guide, in two or more sources: ${several.length}`, several.map(line))
 labels.forEach((l, i) => write(`0${i + 3}-only-${l.toLowerCase().replace(/ /g, '-')}`, `Not in the guide, only in ${l}: ${single(l).length}`, single(l).map(line)))
+write('09-no-address', `In a list that gives no address, and matched to nothing found: ${nowhere.length}`, nowhere.map((s) => `${s.name} (${s.address}) · in: ${s.source}${s.website ? ` · website ${s.website}` : ''}`))
 
 const summary = {
   ours: mine.length,
@@ -227,5 +281,7 @@ const summary = {
   failed,
   googleCalls: calls,
 }
+// Every place with who has it, for the confirming step (shulConfirm.mts).
+writeFileSync(path.join(root, 'places.json'), JSON.stringify(places, null, 1))
 writeFileSync(path.join(root, 'summary.json'), JSON.stringify(summary, null, 1))
 console.log(JSON.stringify(summary, null, 1))
