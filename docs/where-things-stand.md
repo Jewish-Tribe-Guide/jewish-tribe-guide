@@ -184,7 +184,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   shuls: denomination and nusach (trial), holiday schedules (shown
   how, not decided), mechitza and other yes/no fields; for mikvahs:
   Women's/Men's/Keilim and Appointment Required; new places for
-  shuls and mikvahs (no list yet). Not decided.
+  shuls and mikvahs (no list yet). Dec 21, the user decided which
+  to fill: denomination, nusach, Meat/Dairy/Parve, Store Type and the
+  short description ("fine if it's AI. it's subjective"); not
+  mechitza. How "Not checked" shows it waits: "I mostly care how it
+  works/if it works right now. I'm focused on the product that is
+  this reader."
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
   think it even had eruv… seems like it's mostly one mechanism that
