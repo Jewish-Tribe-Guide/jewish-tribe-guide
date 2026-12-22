@@ -284,6 +284,41 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   mikvah.org's mikvahs give no website (65 of 129 do; the user: "that's
   crazy"): not yet checked how many have one that mikvah.org just
   doesn't link (their shul's site, Google's place).
+- **Where shuls can be found from, tried** (Dec 22, the user: "Yes, run
+  both"; `scripts/trial/shulSources.mts`, trial
+  `2026-12-22-shul-sources`, judging page :4339). Within 30 miles of
+  Center City, set beside the guide's 14 shuls:
+  Google (its "synagogue" places around five centres, 15 calls): 100
+  places, 13 of our 14 (not Chabad of the Main Line), 77 we don't have,
+  55 of them nowhere else. It stops at 60 a centre, so more centres
+  would find more. The OU's finder (the list its own page loads, 2,662
+  in all, with each one's movement, website and whether it is an OU
+  member): 26 near Philly, 5 of ours, 20 we don't have. Young Israel's
+  branch finder: 3, none ours. GoDaven (its search in a browser, as a
+  visitor: the nearest 50 of its 63): 6 of ours, 41 we don't have, 17
+  nowhere else, many of them minyanim that aren't shuls (a law firm's
+  Mincha, yeshivas, schools). 25 places we don't have are in two or
+  more sources (the three Young Israels, Aish Chaim, Beth Hamedrosh,
+  Ahavas Torah, Raim Ahuvim, Chabad at Penn). Not read: Chabad's,
+  USCJ's and URJ's directories refuse an automated reader (403), and
+  URJ's and Reconstructing Judaism's robots files turn AI readers away
+  by name. The OU's list also holds people's phones and emails; only a
+  shul's name, address, website and movement are taken. GoDaven's app
+  loads its list with a key of its own; it is read only through its
+  page, never asked directly. Not done: each found shul confirmed on
+  Google and its own website, then read for times.
+- **Shtetly as a benchmark** (Dec 22, the user: "not to copy anything
+  but just to see if what we're building reliably finds what shtetly
+  has"). Agreed as an idea; its robots file turns AI readers away by
+  name, so a person looks: the user pastes its Philly shul names (or a
+  screenshot) and they are set beside what the sources found. Names and
+  addresses only.
+- **Mikvahs with no website on mikvah.org, checked** (Dec 22, 105
+  Google calls; `trials/2026-12-22-mikvah-org/sites.json`). Of the 64
+  it gives no website for: 25 have one through Google (the mikvah's own
+  or its building's; a mikvah page was found on 6), 16 are on Google
+  with no website, 23 have nothing on Google at the address. So about
+  90 of 129 have a website somewhere, and about 39 have only mikvah.org.
 - **Two entries at one address: one place, or not?** (Dec 22, the user:
   "I don't want to have hard rules just for the sake of rules.") About
   mikvah.org listing some mikvahs twice. Not decided; my suggestion was
