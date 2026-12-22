@@ -1,0 +1,140 @@
+{
+ "id": "05-cherry-hill-community-kollel",
+ "place": "Cherry Hill Community Kollel",
+ "url": "https://chkollel.org/weekday-schedule",
+ "capturedAt": 1797969113398,
+ "communityName": "Cherry Hill Community Kollel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-cherry-hill-community-kollel",
+  "category": "synagogue",
+  "name": "Cherry Hill Community Kollel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://chkollel.org/weekday-schedule",
+  "text": "Home\nAbout Us About The Kollel\nMeet The Kollel Members\nCherry Hill Cheder-LYTS\nPhotos and Videos\nNew Campus\nDonate Donate Here\nParnes Hayom\nSchedules Upcoming Events\nWeekday Schedule\nShabbos Schedule\nContact Contact Us\nEmail Updates\nText Message Alerts\nWeekday Minyanim and Schedule\nKollel Ohr Shmuel - Daily Sunday through Friday with Breakfast Served\n6:15am\nShacharis Daily Sunday through Friday\n6:50am - שחרית\nMincha Daily Sunday through Thursday\n1:45pm - מנחה\nMincha Friday\n1:45pm - מנחה (& 18 minutes before Sunset)\nMaariv Nightly Sunday through Thursday\n9:00pm - מעריב\nNew Campus\nDonate Here\nUpcoming Events\nContact Us\nCherry Hill Community Kollel\n401 Cooper Landing Rd Cherry Hill, NJ 08002\n(000) 000-0000\nCopyright © 2026 Cherry Hill Community Kollel - All Rights Reserved.\nPowered by\nThis website uses cookies.\nWe use cookies to analyze website traffic and optimize your website experience. By accepting our use of cookies, your data will be aggregated with all other user data.\nAccept"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun–Fri 6:50 AM",
+   "Mincha Sun–Thu 1:45 PM",
+   "Maariv Sun–Thu 9:00 PM"
+  ],
+  "wrong": [],
+  "missed": [
+   "Mincha Fri 1:45 PM\nMincha Fri 18 min before Sunset"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

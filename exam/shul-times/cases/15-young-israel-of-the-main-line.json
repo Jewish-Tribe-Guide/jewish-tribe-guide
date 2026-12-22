@@ -1,0 +1,171 @@
+{
+ "id": "15-young-israel-of-the-main-line",
+ "place": "Young Israel Of The Main Line",
+ "url": "https://www.yiml.org/cal.php",
+ "capturedAt": 1797969113398,
+ "communityName": "Young Israel Of The Main Line",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-the-main-line",
+  "category": "synagogue",
+  "name": "Young Israel Of The Main Line",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.yiml.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nAbout Us\nRabbi & Rebbetzin\nShul Board\nCode of Conduct\nContact Us\nSponsor a Kiddush\nCommunity\nKashrus\nLMC Mikvah\nLower Merion Eruv\nServices\nCalendar\nAudio Libraries\nMembership\nVisitors\nHospitality\nDonate\nCalendar of Events\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nMore Filters/Views\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nYoung Israel of the Main Line\nPrevious Month\nDecember 2026 •\nKislev/Teves 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Teves 10\nFast of Teves\n6:06 AM Fast Begins\n7:00 AM Shacharis\n8:15 AM Late Shacharis\n4:05 PM Mincha\n4:40 PM Maariv\n5:23 PM Fast Ends\n21 Teves 11\n6:40 AM Shacharis\n4:25 PM Mincha/Maariv\n7:45 PM Late Maariv\n22 Teves 12\n6:50 AM Shacharis\n4:25 PM Mincha/Maariv\n7:45 PM Late Maariv\n23 Teves 13\n6:50 AM Shacharis\n4:25 PM Mincha/Maariv\n7:45 PM Late Maariv\nThursday, December 24, 2026:\n24 Teves 14\n6:40 AM Shacharis\n4:25 PM Mincha/Maariv\n7:45 PM Late Maariv\nFriday, December 25, 2026:\n25 Teves 15\n7:15 AM Early Shacharis\n8:45 AM Shacharis\n4:23 PM Candle Lighting\nSaturday, December 26, 2026:\n26 Teves 16\nVayechi\n7:45 AM Hashkama @ YIML Shul\n8:45 AM Shacharis Main Minyan @ Mesivta\n4:15 PM Mincha\n5:27 PM Maariv/Shabbos Ends\nSunday, December 27, 2026:\n27 Teves 17\n7:15 AM Early Shacharis\n8:45 AM Shacharis\n4:30 PM Mincha/Maariv\nMonday, December 28, 2026:\n28 Teves 18\n6:40 AM Shacharis\n4:30 PM Mincha/Maariv\n7:45 PM Late Maariv\nTuesday, December 29, 2026:\n29 Teves 19\n6:50 AM Shacharis\n4:30 PM Mincha/Maariv\n7:45 PM Late Maariv\nWednesday, December 30, 2026:\n30 Teves 20\n6:50 AM Shacharis\n4:30 PM Mincha/Maariv\n7:45 PM Late Maariv\nThursday, December 31, 2026:\n31 Teves 21\n6:40 AM Shacharis\n4:30 PM Mincha/Maariv\n7:45 PM Late Maariv\n1 Teves 22\nSpecial Shabbos with Ari Goldwag\n7:15 AM Early Shacharis\n8:45 AM Shacharis\n4:28 PM Candle Lighting\n4:28 PM Mincha\n2 Teves 23\nShabbos Mevarchim\nShemos\nSpecial Shabbos with Ari Goldwag\n7:45 AM Hashkama @ YIML Shul\n8:45 AM Shacharis Main Minyan @ Mesivta\n4:20 PM Mincha\n5:33 PM Maariv/Shabbos Ends\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Teves 5787\nFast of Teves\n6:06 AM\nFast Begins\n7:00 AM\nShacharis\n8:15 AM\nLate Shacharis\n4:05 PM\nMincha\n4:40 PM\nMaariv\n5:23 PM\nFast Ends\n6:40 AM\nShacharis\nWeekday Shacharis M, Th\n4:25 PM\nMincha/Maariv\nMincha/Maariv\n7:45 PM\nLate Maariv\nMaariv\n6:50 AM\nShacharis\nWeekday Shacharis T, W, F\n4:25 PM\nMincha/Maariv\nMincha/Maariv\n7:45 PM\nLate Maariv\nMaariv\n6:50 AM\nShacharis\nWeekday Shacharis T, W, F\n4:25 PM\nMincha/Maariv\nMincha/Maariv\n7:45 PM\nLate Maariv\nMaariv\nThursday, December 24, 2026 • 14 Teves 5787\n6:40 AM\nShacharis\nWeekday Shacharis M, Th\n4:25 PM\nMincha/Maariv\nMincha/Maariv\n7:45 PM\nLate Maariv\nMaariv\nFriday, December 25, 2026 • 15 Teves 5787\n7:15 AM\nEarly Shacharis\nEarly Shacharis\n8:45 AM\nShacharis\nRegular Shacharis\n4:23 PM\nCandle Lighting\nShabbos, December 26, 2026 • 16 Teves 5787\nParshas Vayechi\n7:45 AM\nHashkama @ YIML Shul\nShabbos Hashkama\n8:45 AM\nShacharis Main Minyan @ Mesivta\nShabbos Main Minyan\n4:15 PM\nMincha\n5:27 PM\nMaariv/Shabbos Ends\nLast Week\nNext Week\nHome |\nAbout Us |\nContact Us |\nCalendar |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nSaturday, January 2, 2027:\n2 Teves 23\nShabbos Mevarchim\nShemos\nSpecial Shabbos with Ari Goldwag\n7:45 AM Hashkama @ YIML Shul\n8:45 AM Shacharis Main Minyan @ Mesivta\n4:20 PM Mincha\n5:33 PM Maariv/Shabbos Ends"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Fri Dec 25 7:15 AM (Early Shacharis)",
+   "Shacharis Sat Dec 26 8:45 AM (Main Minyan, at Mesivta)",
+   "Mincha & Maariv Mon Dec 28 4:30 PM",
+   "Shacharis Wed Dec 30 6:50 AM",
+   "Shacharis Fri Jan 1 7:15 AM (Early Shacharis)",
+   "Shacharis Sat Jan 2 8:45 AM (Main Minyan, at Mesivta)",
+   "Shacharis Tue Dec 22 6:50 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM",
+   "Maariv Tue Dec 22 7:45 PM (Late Maariv)",
+   "Shacharis Wed Dec 23 6:50 AM",
+   "Mincha & Maariv Wed Dec 23 4:25 PM",
+   "Maariv Wed Dec 23 7:45 PM (Late Maariv)",
+   "Shacharis Thu Dec 24 6:40 AM",
+   "Mincha & Maariv Thu Dec 24 4:25 PM",
+   "Maariv Thu Dec 24 7:45 PM (Late Maariv)",
+   "Shacharis Fri Dec 25 8:45 AM",
+   "Shacharis Sat Dec 26 7:45 AM (Hashkama)",
+   "Mincha Sat Dec 26 4:15 PM",
+   "Maariv Sat Dec 26 5:27 PM (Shabbos Ends)",
+   "Shacharis Sun Dec 27 7:15 AM (Early Shacharis)",
+   "Shacharis Sun Dec 27 8:45 AM",
+   "Mincha & Maariv Sun Dec 27 4:30 PM",
+   "Shacharis Mon Dec 28 6:40 AM",
+   "Maariv Mon Dec 28 7:45 PM (Late Maariv)",
+   "Shacharis Tue Dec 29 6:50 AM",
+   "Mincha & Maariv Tue Dec 29 4:30 PM",
+   "Maariv Tue Dec 29 7:45 PM (Late Maariv)",
+   "Mincha & Maariv Wed Dec 30 4:30 PM",
+   "Maariv Wed Dec 30 7:45 PM (Late Maariv)",
+   "Shacharis Thu Dec 31 6:40 AM",
+   "Mincha & Maariv Thu Dec 31 4:30 PM",
+   "Maariv Thu Dec 31 7:45 PM (Late Maariv)",
+   "Shacharis Fri Jan 1 8:45 AM",
+   "Mincha Fri Jan 1 4:28 PM",
+   "Shacharis Sat Jan 2 7:45 AM (Hashkama)",
+   "Mincha Sat Jan 2 4:20 PM",
+   "Maariv Sat Jan 2 5:33 PM (Shabbos Ends)"
+  ],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

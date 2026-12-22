@@ -1,0 +1,139 @@
+{
+ "id": "01-mishkan-shalom-reconstructionist-synagogue",
+ "place": "Mishkan Shalom Reconstructionist Synagogue",
+ "url": "https://www.mishkan.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Mishkan Shalom Reconstructionist Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-mishkan-shalom-reconstructionist-synagogue",
+  "category": "synagogue",
+  "name": "Mishkan Shalom Reconstructionist Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.mishkan.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nAbout Us\nDonate\nJoin\nHome\nAbout Us\nDonate\nJoin\nHome\nAbout Us\nRabbis and Staff\nBoard of Directors\nCommittees\nStatement of Principles\nCalendar\nSpiritual Life\nThis Week's Services\nSpecialty Shabbatot Offerings\nHolidays\nSpiritual Life Offerings / Rosh Chodesh\nMusic & Liturgy\nHolocaust Torah Scroll\nEducation\nCongregational Hebrew School\nCongregational School Staff\nCongregational School Curriculum\nTots and Teens\nAdult Education\nLibrary\nCommunity\nRepairing the World\nImmigration Committee\nIsrael/Palestine\nPOWER\nActs of Caring\nSocial Groups\nWeekend in the Woods\nKol Shalom Newsletter\nYahrzeit Memorial\nMembership\nBenefits\nLevels\nApply to Join\nPrevious\nNext\n1\n2\n3\n4\n5\nHome\nWelcome to Mishkan Shalom\nWe are affiliated with Reconstructing Judaism , the central organization of the evolving Reconstructionist movement.\nOur congregation of approximately 250 households is located in an historic converted textile mill in the quiet Roxborough neighborhood of Philadelphia, close to the energetic Manayunk waterfront. While we are proud to call this area our home, our members come from all over the Greater Philadelphia region and beyond.\nIt would be our pleasure to have you get to know our unique community! We invite you to learn more about us through this website or by contacting us directly at 215‑508‑0226 .\nStream our services, including High Holy Days 5787\nand regular Shabbat services by\nclicking here for our YouTube channel .\nSUPPORT OUR ANNUAL CAMPAIGN - your gift helps strengthen and sustain our community!\nInterested in Congregational School?\nAs we lay the foundation for future generations, the Congregational School serves as one of the most significant expressions of Mishkan Shalom’s values.\nLearn more about our Congregational School\nContact Director Holli Goldenberg .\nMeet a Member\nAli Michael\nMattan Alalouf\nKeely Newman\nConnect With Us\nDonate\nBecome a Member\nTikkun Olam\n12 Tevet 5787\nUpcoming Events\nSee All Events\nAll Events\nWednesday\n,\nDec December\n23\n,\n2026\nAwake to the Day with Rabbi Shawn\nWednesday, Dec 23rd 8:00a to 8:30a\nView Event\nThursday\n,\nDec December\n24\n,\n2026\nOffice Closed - Winter Break\nThursday, Dec 24th 12:00a to Sunday, Jan 3rd 12:00a\nView Event\nSaturday\n,\nDec December\n26\n,\n2026\nShabbat Service on Zoom\nShabbat, Dec 26th 10:00a to 12:00p\nView Event\nMonday\n,\nDec December\n28\n,\n2026\nSpiritual Direction with Meredith Barber\nMonday, Dec 28th 8:00a to 9:00a\nView Event\nTuesday\n,\nDec December\n29\n,\n2026\nRestorative Meditation with Abby Ruder\nTuesday, Dec 29th 5:00p to 6:00p\nView Event\nSaturday\n,\nJan January\n2\n,\n2027\nShabbat Service on Zoom\nShabbat, Jan 2nd 10:00a to 12:00p\nView Event\nMonday\n,\nJan January\n4\n,\n2027\nSpiritual Direction with Meredith Barber\nMonday, Jan 4th 8:00a to 9:00a\nView Event\nMonday\n,\nJan January\n4\n,\n2027\nMah Jongg\nMonday, Jan 4th 7:00p to 9:00p\nView Event\nMonday\n,\nJan January\n4\n,\n2027\nMen of Mishkan\nMonday, Jan 4th 7:00p to 9:00p\nView Event\nTuesday\n,\nJan January\n5\n,\n2027\nExecutive Committee Meeting\nTuesday, Jan 5th 9:00a to 10:30a\nView Event\nSee All Events\nCONTACT US\nMishkan Shalom, 4101 Freeland Ave., Philadelphia, PA 19128 | (000) 000-0000\nOFFICE HOURS\nMonday through Thursday, 9 a.m. to 4 p.m.; Friday, by appointment.\ntax ID: 75327463\n​\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Dec 26 10:00a (until 12:00p; Zoom)",
+   "Shacharis Sat Jan 2 10:00a (until 12:00p; Zoom)"
+  ],
+  "wrong": [],
+  "missed": [
+   "From the page’s list of upcoming events, not a schedule; the time is what the page says."
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

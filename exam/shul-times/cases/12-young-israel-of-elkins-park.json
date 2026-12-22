@@ -1,0 +1,172 @@
+{
+ "id": "12-young-israel-of-elkins-park",
+ "place": "Young Israel Of Elkins Park",
+ "url": "https://yiep.org/minyanim/",
+ "capturedAt": 1797969113398,
+ "communityName": "Young Israel Of Elkins Park",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-elkins-park",
+  "category": "synagogue",
+  "name": "Young Israel Of Elkins Park",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://yiep.org/minyanim/",
+  "text": "Skip to content\nMinyanim\nShacharit, Mincha, and Ma’ariv minyanim are held daily at Young Israel of Elkins Park.\nWeekday Mincha / Ma’ariv is scheduled around sunset year-round. The seasonal weeknight 8:00 PM Ma’ariv can be confirmed daily through a GroupMe chat. The seasonal 7:45 AM weekday Shacharit is confirmed via a WhatsApp group. Other local weekday and Shabbat minyanim routinely are available locally at the Yeshiva Gedolah of Elkins Park . Please contact our Gabbaim for more information.\nDuring the Yamim Noraim, prayers are led by professional Ba’alei Tefilah. For the remaining months of the year, services are routinely led by shul members and guests.\nFor more information about davening at YIEP, leading services, or other kibbudim, please contact our Gabbaim.\nFriday, December 18, 2026 / 8 Tevet 5787\nShacharit: 6:30 AM\nShabbat, December 18-19, 2026 / 9 Tevet 5787\nParshat Vayigash\nFriday Evening:\nCandle Lighting / Mincha / Kabbalat Shabbat / Ma’ariv: 4:18 PM\nShabbat Day:\nHashkama Shacharit / Mussaf: Resumes Next Week\nMain Shacharit / Mussaf: 8:45 AM\nWomen’s Tehillim: 3:30 PM (To Be Confirmed)\nRabbi Goldstein’s Shiur: 3:40 PM\nMincha / Seudah Shelishit: 4:10 PM\nMa’ariv / Earliest Havdalah: 5:19 PM\nToras Chaim (Learning for Men and Boys): 7:00 PM\nSunday, December 20, 2026 / 10 Tevet 5787\nFast of Asarah b’Tevet\nFast Begins: 6:06 AM\nShacharit: 8:00 AM\nMincha / Ma’ariv: 4:05 PM\nEarliest Fast Ends: 5:19 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nShacharit: 6:25 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nShacharit: 6:30 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nShacharit: 6:30 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nThursday, December 24, 2026 / 14 Tevet 5787\nShacharit: 6:25 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nFriday, December 25, 2026 / 15 Tevet 5787\nShacharit: 6:30 AM\nShabbat, December 25-26, 2026 / 16 Tevet 5787\nParshat Vayechi\nFriday Evening:\nCandle Lighting / Mincha / Kabbalat Shabbat / Ma’ariv: 4:22 PM\nShabbat Day:\nHashkama Shacharit / Mussaf: 7:15 AM (To Be Confirmed)\nMain Shacharit / Mussaf: 8:45 AM\nWomen’s Tehillim: 3:30 PM (To Be Confirmed)\nRabbi Goldstein’s Shiur: 3:45 PM\nMincha / Seudah Shelishit: 4:15 PM\nMa’ariv / Earliest Havdalah: 5:23 PM\nToras Chaim (Learning for Men and Boys): 7:00 PM\nSunday, December 27, 2026 / 17 Tevet 5787\nShacharit: 8:00 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nMonday, December 28, 2026 / 18 Tevet 5787\nShacharit: 6:25 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nTuesday, December 29, 2026 / 19 Tevet 5787\nShacharit: 6:30 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nWednesday, December 30, 2026 / 20 Tevet 5787\nShacharit: 6:30 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nThursday, December 31, 2026 / 21 Tevet 5787\nShacharit: 6:25 AM\nMincha / Ma’ariv: 4:25 PM\nMa’ariv #2: 8:00 PM (To Be Confirmed)\nFriday, January 1, 2027 / 22 Tevet 5787\nShacharit #1: 6:30 AM (To Be Confirmed)\nShacharit #2: 8:00 AM (New Year’s Day)\nShabbat, January 1-2, 2027 / 23 Tevet 5787\nParshat Shemot\nShabbat Mevarchim Shevat\nFriday Evening:\nCandle Lighting / Mincha / Kabbalat Shabbat / Ma’ariv: 4:27 PM\nShabbat Day:\nHashkama Shacharit / Mussaf: Resumes Next Week\nMain Shacharit / Mussaf: 8:45 AM\nWomen’s Tehillim: 3:30 PM (To Be Confirmed)\nRabbi Goldstein’s Shiur: 3:50 PM\nMincha / Seudah Shelishit: 4:20 PM\nMa’ariv / Earliest Havdalah: 5:28 PM\nToras Chaim (Learning for Men and Boys): 7:00 PM\n~~~~~~~~~~~~~~~~~~~~~~\nMenu\nOur Shul\nMinyanim\nRabbi & Rebbetzin\nLearning\nMembership\nDonate\nOur Community\nAround Town\nShiurim\nUpcoming Events\nPhotos\nContact Us\nA WordPress.com Website .\nSubscribe\nSubscribed\nyiep.org\nSign me up\nHave a WordPress.com account? Log in now.\nyiep.org\nCopy shortlink View post in Reader\nManage subscriptions Sign up Log in\nReport this content\nCollapse this bar"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Mincha & Kabbalas Shabbos Fri Dec 25 4:22 PM",
+   "Shacharis Mon Dec 28 6:25 AM",
+   "Shacharis Tue Dec 22 6:30 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM",
+   "Maariv Tue Dec 22 8:00 PM (To Be Confirmed)",
+   "Shacharis Wed Dec 23 6:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:25 PM",
+   "Maariv Wed Dec 23 8:00 PM (To Be Confirmed)",
+   "Shacharis Thu Dec 24 6:25 AM",
+   "Mincha & Maariv Thu Dec 24 4:25 PM",
+   "Maariv Thu Dec 24 8:00 PM (To Be Confirmed)",
+   "Shacharis Fri Dec 25 6:30 AM",
+   "Shacharis Sat Dec 26 8:45 AM (Main Shacharit / Mussaf)",
+   "Mincha Sat Dec 26 4:15 PM (Seudah Shelishit)",
+   "Maariv Sat Dec 26 5:23 PM (Earliest Havdalah)",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:25 PM",
+   "Maariv Sun Dec 27 8:00 PM (To Be Confirmed)",
+   "Mincha & Maariv Mon Dec 28 4:25 PM",
+   "Maariv Mon Dec 28 8:00 PM (To Be Confirmed)",
+   "Shacharis Tue Dec 29 6:30 AM",
+   "Mincha & Maariv Tue Dec 29 4:25 PM",
+   "Maariv Tue Dec 29 8:00 PM (To Be Confirmed)",
+   "Shacharis Wed Dec 30 6:30 AM",
+   "Mincha & Maariv Wed Dec 30 4:25 PM",
+   "Maariv Wed Dec 30 8:00 PM (To Be Confirmed)",
+   "Shacharis Thu Dec 31 6:25 AM",
+   "Mincha & Maariv Thu Dec 31 4:25 PM",
+   "Maariv Thu Dec 31 8:00 PM (To Be Confirmed)",
+   "Shacharis Fri Jan 1 6:30 AM (#1; To Be Confirmed)",
+   "Shacharis Fri Jan 1 8:00 AM (#2; New Year’s Day)",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 4:27 PM",
+   "Shacharis Sat Jan 2 8:45 AM (Main Shacharit / Mussaf)",
+   "Mincha Sat Jan 2 4:20 PM (Seudah Shelishit)",
+   "Maariv Sat Jan 2 5:28 PM (Earliest Havdalah)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Shacharis Sat Dec 26 7:15 AM (Hashkama; To Be Confirmed)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

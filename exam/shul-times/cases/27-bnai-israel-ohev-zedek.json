@@ -1,0 +1,142 @@
+{
+ "id": "27-bnai-israel-ohev-zedek",
+ "place": "Bnai Israel Ohev Zedek",
+ "url": "https://www.biozshul.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Bnai Israel Ohev Zedek",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bnai-israel-ohev-zedek",
+  "category": "synagogue",
+  "name": "Bnai Israel Ohev Zedek",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.biozshul.org/",
+  "text": "BIOZ Mailing List Signup\nContact the Shul\nMain Menu\nHome\nAbout\nOur Rabbi\nOur Leadership\nBIOZ Committees\nShul Information\nUsing Our Facilities\nPhotogallery\nHistory\nCelebrating 100 Years of BIOZ\nBIOZ Years in Review\nRecent Programming\nProgramming\nChanukah Laser & LIght Show\nL’Chaim Program\nFeatured Programs\nYouth Programs\nEvents Calendar\nMembership\nLetter about membership\nMembership Benefits\nNew Membership Form\nMembership Update Form\nMembership Payment\nBIOZ Directory\nSeforim Library\nResources\nSchools\nChesed Organizations\nKosher Food\nTisha B’av Resources\nEruv Map\nVisit for a Shabbos\nDonate\nKol Nidre Appeal\nRabbi’s Discretionary Fund\nSponsor Kiddush\nSponsor Shalosh Seudos\nSponsor a Shiur\nOnline Donation Form\nBook of Remembrance\nTribute Cards\nContact\nContact the Shul\nNew BIOZ Mailing List Signup\nPrivacy Policy\nA SHUL THAT SPEAKS TO THE HEART OF EVERY JEW\nCongregation B’nai Israel – Ohev Zedek (BIOZ) is a vibrant, welcoming shul in Northeast Philadelphia that speaks to the heart of every Jew. BIOZ is rooted in Kedushah, Kehillah, and Mesorah. In a chaotic world, we are a sanctuary for spiritual meaning (Kedushah). In a world where it is difficult to connect, we are a gathering place for social bonds and support (Kehillah). In a world that focuses on the now, our shul is a beacon for the preservation of our heritage – where one can become and remain an inspired Jew and pass on Torah values to the next generation (Mesorah).\nBIOZ takes great pride in offering dynamic rabbinic leadership, a variety of opportunities for Torah study, and inspirational minyanim. It is a home to a robust youth department, meaningful lifecycle events, wholesome social activities, and a warm N’shei.\nWeekly Shiurim and Programs\nParshas Vayigash\nFriday, December 11\nMincha/Maariv: 4:20\nCandle Lighting: 4:18\nShabbos, December 12\nParsha Shiur: 8:30\nShacharis: 9:00\nKrias Shema: 9:37\nYouth Groups: 9:30\nMaharal Shiur: 3:40 PM\nMincha / Shalosh Seudos: 4:10\nShekiah: 4:37\nNightfall/Maariv: 5:18\nMinyanim\nShacharis\nSunday:\nFast Begins: 5:51\nDaf Yomi: 8:00\nGemara Iyun Shiur: 8:00\nShacharis: 8:30\nWeekday Shacharis\nKollel Boker: 6:20\nMonday, Thursday: 6:40\nTuesday, Wednesday and Friday: 6:45\nMincha\nSunday: 4:15\nFast Ends: 5:19\nMonday-Thursday: 4:20\nCandle Lighting next Shabbos: 4:22\nUpcoming Events\nN'shei Melave Malka\n2 Jan 27\nScam spotting: protecting yourself online and beyond\n11 Jan 27\nUpcoming Programs\nDecember 27: Breakfast & Learn\nJanuary 2: N'Shei Melave Malka\nJanuary 11: L'Chaim Initiative: Scam Spotting-\nProtecting Yourself Online and Beyond.\nYear-round Shiurim & Programs\nB'nai Israel Learning Schedule\nWeekly Newsletter\nShul Calendar\n(https://chat.whatsapp.com/example1)\nFind Us\n8201 Castor Avenue\nPhiladelphia, PA 19152\nname@example.org\nMailing List\nSign up to receive the latest news & announcements.\nQuick Links\nPay Membership Dues\nSend a Card\nSponsor a Kiddush\nHome\nAbout\nProgramming\nCommunity\nDonate\nContact\nAmazon Smile\nCopyright &copy; 2026 Bnai Israel Ohev Zedek."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Mincha Sun 4:15 PM",
+   "Shacharis Mon, Thu 6:40 AM",
+   "Shacharis Tue, Wed, Fri 6:45 AM",
+   "Shacharis Sun 8:30 AM",
+   "Mincha Mon–Thu 4:20 PM"
+  ],
+  "wrong": [],
+  "missed": [
+   "agree with claude"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

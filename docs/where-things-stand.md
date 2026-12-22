@@ -335,6 +335,16 @@ had first described it as "contradicts the usual time", and built the
 narrower thing. Tried on the page itself, re-saved the same day. Not
 checked: where an admin sees a note when the reading changes nothing.
 
+**The exam has 51 pages of 31 shuls** (Dec 22; was 28 of 14). The 23
+re-saved pages of the new shuls that the user's marks carried to (by
+address) are cases now. Two runs with the day's fixes: 271 of 273 right
+lines read, 4 of 16 wrong still read, 9 of 14 gaps closed (accepted);
+then 237 of 273, where one page (Young Israel of Elkins Park, 35 lines)
+failed on an AI call that timed out and one other line was lost. A
+timed-out page is a page not read that night, not a misreading, but the
+exam counts it and so should we. 111 lines nobody has judged, 49 of
+them new on the re-saved pages.
+
 **From the user's judging of the new shuls' times** (Dec 22; they
 marked 26 lines and agreed with Claude on all 26, the other 193 taking
 Claude's marks). Fixed: a Hashkama minyan the AI called Shabbos Mussaf
