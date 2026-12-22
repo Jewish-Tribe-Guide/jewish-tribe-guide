@@ -558,6 +558,13 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   own on the row ("Some weeks"), like Sign-up and Online, and never a
   date unless a calendar gives one. Either way the rule should be said
   plainly enough that the reader stops going both ways.
+  The user, the same day: "do you think we should add a tag for
+  minyanim that aren't all the time? Like I know we have a tag of sorts
+  for sefardi minyanim and online. would this constitute?" My answer:
+  yes, it is the same kind of fact as Sign-up (it may not happen), and
+  a row with the tag is honest where a plain row isn't; when the shul's
+  calendar gives that date, the dated row stands in its place with no
+  tag. Not decided, not drawn.
 - **Places a watch can't match wait in To do, and admins' answers teach
   it** (Dec 21, the user: "flag this as a to do… I'd rather not focus on
   UI right now. And in terms of learning I totally agree"). A kosher
