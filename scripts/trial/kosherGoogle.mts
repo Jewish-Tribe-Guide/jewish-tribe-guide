@@ -18,6 +18,9 @@
 //   2. else the website the list links (Lighthouse): Google's place with
 //      that website;
 //   3. else the one place of that name in the list's town or state.
+// Before all that, a place the list links to Google Maps (Mekor's "Map")
+// is the place that link opens, when its name, area and street number
+// agree with the list's; otherwise the line says where it pointed.
 // Anything else waits for a person. A place the links trial found map
 // pins for (VKM's pages, Dec 21) is looked for once per pin, each pin's
 // address a branch with its own street number. With --earlier, each line says what
@@ -87,6 +90,13 @@ function linksFor(item: string): Map<string, { kind: string; link: string; addre
     out.set(name, branches ? { kind: 'map pin', link, branches: [...new Set([...(was?.branches ?? []), ...branches])] } : (was ?? { kind, link, address }))
   }
   return out
+}
+
+/** Each place's own Google Maps link and the place it opens (the links
+ *  trial's maps-links.json). */
+function mapsFor(item: string): Map<string, { link: string; place: NonNullable<Found> | null }> {
+  const file = linksTrial ? path.resolve('trials', linksTrial, 'items', item, 'maps-links.json') : ''
+  return new Map(file && existsSync(file) ? Object.entries(JSON.parse(readFileSync(file, 'utf8'))) : [])
 }
 
 /** For a match on the name alone, stricter than namesOverlap: every
@@ -210,6 +220,7 @@ for (const j of jobs) {
   const counts: Record<string, number> = {}
   const before = earlier(j.item)
   const links = linksFor(j.item)
+  const maps = mapsFor(j.item)
   // A place with map pins is looked for at each pin, once each.
   const todo: { p: Place; pin?: string }[] = []
   const pinned = new Set<string>()
@@ -234,9 +245,25 @@ for (const j of jobs) {
     let how = ''
     let found = 0
     let candidates: NonNullable<Found>[] = []
-    try {
+    // The list's own Google Maps link names Google's place outright; take
+    // it when its name, area and street number agree with the list's.
+    const mapped = pin ? null : maps.get(p.name)?.place
+    let mapsNote = ''
+    if (mapped) {
+      const named = namesOverlap(mapped.name, p.name) || sameName(p.name, mapped.name)
+      const off = want && number(mapped.address) !== want ? doorsOff(p.address ?? '', mapped.address) : null
+      const numberOk = !want || number(mapped.address) === want || off !== null
+      if (named && inArea(mapped.address) && numberOk) {
+        g = mapped
+        found = 1
+        how = `its own Google Maps link${off !== null ? ` (${off}, the list says ${want})` : ''}`
+      } else mapsNote = `   [its Google Maps link opens ${mapped.name}, ${mapped.address}: not taken, ${!named ? 'another name' : !inArea(mapped.address) ? 'another area' : 'another street number'}]`
+    }
+    if (!g) try {
       calls++
-      const all = await search([p.name, where].filter(Boolean).join(', '))
+      // An address with nothing at it (Google's "street_address") is not a
+      // place: Shevy's on Spring Garden matched one by its street number.
+      const all = (await search([p.name, where].filter(Boolean).join(', '))).filter((c) => !c.types.some((t) => /^(street_address|route|premise|subpremise)$/.test(t)) || c.types.includes('establishment'))
       found = all.length
       candidates = all
       if (!all.length) how = 'Google couldn’t find it'
@@ -275,7 +302,7 @@ for (const j of jobs) {
     // What a person would choose among.
     const choices = !g && found && candidates.length ? `   [Google offered: ${candidates.slice(0, 3).map((c) => `${c.name}, ${c.address}`).join('; ')}]` : ''
     const via = fromLink ? ` [address from its ${link!.kind}: ${fromLink}]` : website ? ` [website ${website}]` : ''
-    lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${choices}${was && was !== v ? `   [before: ${was}]` : ''}`)
+    lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${choices}${mapsNote}${was && was !== v ? `   [before: ${was}]` : ''}`)
   }
   const dir = path.join(root, 'items', j.item)
   mkdirSync(dir, { recursive: true })

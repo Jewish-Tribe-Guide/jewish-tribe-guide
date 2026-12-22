@@ -252,6 +252,23 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Moshe's Falafel and Berry and Bowl (no page), Baked by Bracha. Queens'
   "80-02" and a pin's "8002" now read as one number; "4032-34" stays a
   range. Nothing else moved beyond Google's usual drift.
+  Then the other lists' maps (Dec 21, the user: "do the same for the
+  other lists' maps"; trial `2026-12-21-kosher-links-5` then
+  `2026-12-21-kosher-google-6`). Only Mekor links each place to Google
+  Maps (its "Map" link, 75 of 76 places). IKC's map is drawn from the
+  addresses on its cards and OU's from the addresses its list gives, so
+  neither holds anything more; the others link none. The links step now
+  opens every Google Maps link a list gives a place (a short link opens
+  to Google's number for the place) and the Google step takes that place
+  when its name, area and street number agree with the list's, a few
+  doors off allowed. Mekor went to 14 of 15: 9 by their own link,
+  Brodsky's 349 among them (Google has it at 345). Mekor's own links are
+  wrong for the two left: Shevy's on Spring Garden links a Babka
+  Paradise in Orangeburg, NY, and the Brazilian BBQ links Mikveh Israel,
+  where the truck parks; each line says so. Google's answers that are
+  only an address (no business there) are now left out: that is how
+  Shevy's, Star-K's Global Appetizers and Y Events and KCL's 350 Degrees
+  had matched before.
 - **Call the agencies whose lists are hard to read** (Dec 21, the user:
   KCL's list is "December 2025" and there's a 2023 one, IKC's map and
   list are "terrible and embarrassing", "I should call these people").

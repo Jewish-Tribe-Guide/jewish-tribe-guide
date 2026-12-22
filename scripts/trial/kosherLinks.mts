@@ -24,6 +24,16 @@
 // have the place at a pin's street number. Each pin left is a branch the
 // match step looks for on its own.
 //
+// Google Maps links (Dec 21): a list that links each place to Google Maps
+// (Mekor's "Map") names Google's place outright. Every place's link is
+// opened, street number or not, to Google's place (by its place id, or the
+// number a short link opens to), and kept in maps-links.json for the match
+// step, which takes it only when its name, town and street number agree:
+// Mekor's link for Shevy's on Spring Garden opens a Babka Paradise in New
+// York, and the Brazilian BBQ's opens Mikveh Israel, where the truck parks.
+// IKC's map is drawn from the addresses on its cards and OU's from the
+// addresses its list gives, so neither has more to read.
+//
 // Then judge it: JUDGE_KIND=places npx tsx scripts/trial/judge.mts <links-trial>
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -134,6 +144,48 @@ function pinOwners(pin: Pin, places: Place[]): Place[] {
   return byTitle.length ? byTitle : named(pin.pageTitle)
 }
 
+type MapsPlace = { placeId: string; name: string; address: string; status: string; types: string[] }
+/** The place a Google Maps link opens: Google's own place id
+ *  ("query_place_id=ChIJ…"), its number ("?cid=…"), or a short link
+ *  ("maps.app.goo.gl/…") that opens to a place page carrying that number.
+ *  A Maps search with no place in it ("?query=<address>") opens none. */
+async function mapsPlace(link: string): Promise<MapsPlace | null> {
+  let to = link
+  if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(to)) {
+    const res = await realFetch(to, { redirect: 'manual', signal: AbortSignal.timeout(15_000) }).catch(() => null)
+    to = res?.headers.get('location') ?? ''
+  }
+  const placeId = to.match(/query_place_id=([\w-]+)/)?.[1]
+  const hex = to.match(/!1s0x[0-9a-f]+:0x([0-9a-f]+)/i)?.[1]
+  const cid = to.match(/[?&]cid=(\d+)/)?.[1] ?? (hex ? BigInt(`0x${hex}`).toString() : undefined)
+  if (!placeId && !cid) return null
+  const url = `https://maps.googleapis.com/maps/api/place/details/json?${placeId ? `place_id=${placeId}` : `cid=${cid}`}&fields=place_id,name,formatted_address,business_status,types&key=${googleKey}`
+  const data = (await (await fetch(url, { signal: AbortSignal.timeout(15_000) })).json()) as { result?: { place_id?: string; name?: string; formatted_address?: string; business_status?: string; types?: string[] } }
+  const r = data.result
+  return r?.place_id ? { placeId: r.place_id, name: r.name ?? '', address: r.formatted_address ?? '', status: r.business_status ?? '', types: r.types ?? [] } : null
+}
+const MAPS_LINK = /⟨(https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|goo\.gl\/maps|maps\.app\.goo\.gl)[^⟩]*)⟩/
+
+/** Each place's own Google Maps link on the list page (Mekor's "Map"):
+ *  the first one after the line that names it, before the line that
+ *  names the next place. */
+function mapsLinksOn(rows: string[], places: Place[]): Map<Place, string> {
+  const out = new Map<Place, string>()
+  const names = places.map((p) => bare(p.name)).filter((n) => n.length >= 4)
+  for (const p of places) {
+    const mine = bare(p.name)
+    if (mine.length < 4) continue
+    const at = rows.findIndex((r) => bare(r).includes(mine))
+    if (at < 0) continue
+    for (let i = at; i < Math.min(rows.length, at + 25); i++) {
+      if (i > at && names.some((n) => n !== mine && !mine.includes(n) && bare(rows[i]).includes(n))) break
+      const link = rows[i].slice(i === at ? rows[i].indexOf(p.name.slice(0, 4)) : 0).match(MAPS_LINK)?.[1]
+      if (link) { out.set(p, link); break }
+    }
+  }
+  return out
+}
+
 /** A page's html (or a PDF's words), plain first, then in a browser. */
 async function get(url: string): Promise<{ html: string | null; text: string; finalUrl: string } | { failed: string }> {
   let why = ''
@@ -231,7 +283,6 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
   const places = (JSON.parse(readFileSync(readFile, 'utf8')).places ?? []) as Place[]
   if (only && item !== only) continue
   const all = places.filter((p) => !hasStreetNumber(p.address))
-  if (!all.length) continue
   const asked = spread(all, PER_LIST)
   console.log(`${meta.shul}: ${asked.length} of ${all.length} with no street number`)
   const lines: string[] = []
@@ -243,19 +294,33 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
   // A list that draws its places in the browser (OU's) has few of their
   // names in its plain page: draw it.
   const named = (t: string) => asked.filter((p) => bare(t).includes(bare(p.name).slice(0, 14))).length
-  if (!('failed' in page) && page.html && named(page.text) < asked.length / 2 && renderer.render) {
+  if (!('failed' in page) && page.html && asked.length && named(page.text) < asked.length / 2 && renderer.render) {
     const drawn = await renderer.render(listUrl, () => {})
     if (drawn && named(htmlToText(drawn.body)) > named(page.text)) page = { html: drawn.body, text: htmlToText(drawn.body), finalUrl: drawn.url }
   }
   const text = 'failed' in page || !page.html ? '' : linkedText(page.html, page.finalUrl)
   const rows = text.split('\n')
-  if (!text) lines.push(`The list page couldn’t be read with its links: ${'failed' in page ? page.failed : 'a PDF has none'}`)
+  if (!text && all.length) lines.push(`The list page couldn’t be read with its links: ${'failed' in page ? page.failed : 'a PDF has none'}`)
+
+  // Every place's own Google Maps link, street number or not: it names
+  // Google's place outright, for the match step to check and take.
+  const mapsLinks = mapsLinksOn(rows, places)
+  const mapsFound: Record<string, { link: string; place: MapsPlace | null }> = {}
+  const mapsLines: string[] = []
+  for (const [p, link] of mapsLinks) {
+    const g = await mapsPlace(link).catch(() => null)
+    mapsFound[p.name] = { link, place: g }
+    tally(g ? 'Google Maps link → Google’s place' : 'Google Maps link → no place in it')
+    mapsLines.push(`${p.name} (${[p.address, p.city, p.state].filter(Boolean).join(', ') || 'no address'}) — its Google Maps link: ${link}\n   Google’s place there: ${g ? `${g.name}, ${g.address}` : 'none (a search, not a place)'}`)
+  }
+  if (mapsLinks.size) console.log(`  Google Maps links for ${mapsLinks.size} of ${places.length}`)
+  if (!all.length && !mapsLinks.size) continue
 
   // Every page the list links on its own site, for the maps they draw.
   const listHost = (() => { try { return new URL(listUrl).hostname.replace(/^www\./, '') } catch { return '' } })()
   const ownPages = [...new Set([...text.matchAll(/⟨(https?:[^⟩]+)⟩/g)].map((m) => m[1].split('#')[0]))].filter((u) => {
     try { const x = new URL(u); return x.hostname.replace(/^www\./, '') === listHost && x.pathname.length > 1 && !/\.(pdf|jpe?g|png)$/i.test(x.pathname) } catch { return false }
-  }).slice(0, 60)
+  }).slice(0, asked.length ? 60 : 0)
   const pinsFor = new Map<Place, Pin[]>()
   for (const u of ownPages) {
     for (const pin of await pinsOf(u)) {
@@ -339,8 +404,9 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
 
   const dir = path.join(root, 'items', item)
   mkdirSync(dir, { recursive: true })
-  writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: lines }, null, 1))
-  writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: `${meta.shul}: ${asked.length} of ${all.length} with no street number`, url: meta.url }, null, 1))
+  writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...lines, ...mapsLines] }, null, 1))
+  if (mapsLinks.size) writeFileSync(path.join(dir, 'maps-links.json'), JSON.stringify(mapsFound, null, 1))
+  writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: `${meta.shul}: ${asked.length} of ${all.length} with no street number${mapsLinks.size ? `; Google Maps links for ${mapsLinks.size} of ${places.length}` : ''}`, url: meta.url }, null, 1))
   const shot = path.resolve('trials', readTrial, 'items', item, 'shot.jpg')
   if (existsSync(shot)) writeFileSync(path.join(dir, 'shot.jpg'), readFileSync(shot))
   console.log(' ', counts)
