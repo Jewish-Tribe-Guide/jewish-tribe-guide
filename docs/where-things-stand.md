@@ -379,6 +379,33 @@ only to measure. To be fixed that way: one shul's page carrying other
 shuls' minyanim; a line with no time; an unnamed or misnamed evening
 service; a footnote cut into a note.
 
+**The mikvah set-aside** (Dec 22). mikvah.org's mikvahs in Texas,
+Georgia, Colorado, Missouri and Connecticut, states no trial read whole
+(`GROUPS=TX,GA,CO,MO,CT`, `mikvahOrg.mts`, which now keeps Google's
+answers too). Judged by Claude before any rule was touched.
+- Matching, 41 mikvahs: **41 of 41 right, no wrong place taken.** 11
+  have a Google place of their own (one is the pin for the mikvah's
+  parking); 30 are inside a shul or Chabad house Google lists only as the
+  building, so no place is taken and the building is named. Three in
+  four with no Google place of their own: for mikvahs the list's address
+  and the mikvah's own site carry more than Google. The exam replays it
+  (`match.mts`, set `mikvah-set-aside`).
+- Their own sites, 24 with one (two left out as already used): 13 gave
+  hours or notes, on 26 pages, 47 lines: **42 right, 5 wrong, 3 times
+  missed, 10 right with a doubt.** The wrong: a note copied into the
+  Men's or Keilim section of a mikvah whose page shows no such section
+  (4, at two mikvahs); and East Denver's men's hours, where Shabbos
+  (5am to 10am) was joined to the weekdays' noon and Friday (to an hour
+  before sunset) left out. Missed too: Bess Israel's Erev Shabbat hours.
+  Doubts: notes that open with a welcome or the rooms; a price table run
+  together; "Call Email" left after the contacts were taken out.
+- 11 of the 24 gave nothing. Not all looked into: most are a Chabad
+  house's general site with no mikvah page; one, mikvahrsvp.com, has
+  pages named hours, men's and keilim that the fetch couldn't get.
+To fix from the faults, not these pages: a section's note only where
+the page shows the section; a day with its own hours not joined to the
+others; hours that end at a zman.
+
 **The matching exam, for restaurants** (Dec 22; `scripts/exam/match.mts`).
 Choosing Google's place for a list's line is code, not AI, so with
 Google's answers saved it is run again in a second with no Google and
