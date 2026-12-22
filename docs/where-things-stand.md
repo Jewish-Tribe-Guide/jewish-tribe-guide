@@ -299,10 +299,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   nowhere else, many of them minyanim that aren't shuls (a law firm's
   Mincha, yeshivas, schools). 25 places we don't have are in two or
   more sources (the three Young Israels, Aish Chaim, Beth Hamedrosh,
-  Ahavas Torah, Raim Ahuvim, Chabad at Penn). Not read: Chabad's,
-  USCJ's and URJ's directories refuse an automated reader (403), and
-  URJ's and Reconstructing Judaism's robots files turn AI readers away
-  by name. The OU's list also holds people's phones and emails; only a
+  Ahavas Torah, Raim Ahuvim, Chabad at Penn). Not read yet: Chabad's,
+  USCJ's and URJ's directories answer a plain request with 403. That
+  is their bot wall, not their wishes (corrected the same day, after
+  the user asked "can we just do that": I had misread the robots
+  files). Chabad's robots file allows its centers list by name
+  (`/api/v2/chabadorg/centers/`); URJ's allows everyone but AI training
+  crawlers ("search=yes, ai-train=no"), and listing a shul with its
+  link is a search use; Reconstructing Judaism's only asks for five
+  seconds between requests. So all can be drawn in a browser as the
+  watches already do. Shtetly's is different: it says Disallow to AI
+  readers by name, and it is the nearest thing to a competitor. The OU's list also holds people's phones and emails; only a
   shul's name, address, website and movement are taken. GoDaven's app
   loads its list with a key of its own; it is read only through its
   page, never asked directly. Not done: each found shul confirmed on
