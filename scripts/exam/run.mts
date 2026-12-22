@@ -116,7 +116,15 @@ for (const kind of kinds.length ? kinds : allKinds) {
   console.log(`\n${kind}: ${t.rightKept} of ${t.right} right lines read (${t.right ? Math.round((100 * t.rightKept) / t.right) : 0}%); ${t.wrongStill} of ${t.wrong} wrong lines still read; ${t.gapsClosed} of ${t.gaps} lines the reader had never read are read now; ${t.unjudged} lines nobody has judged${accepted ? `; since the accepted run: ${gained} new, ${lost} gone` : ''}`)
   // Whose marks the score rests on (Dec 22): a person's, or Claude's alone.
   if (who.claude[1]) console.log(`  of those right lines: ${who.person[0]} of ${who.person[1]} a person judged; ${who.claude[0]} of ${who.claude[1]} only Claude judged`)
-  if (from) continue
+  // A saved run marked again can be the accepted one too: until Dec 22
+  // `--from <run> --accept` printed the score and kept nothing.
+  if (from) {
+    if (accept && !only) {
+      writeFileSync(acceptedFile, `${JSON.stringify(run, null, 1)}\n`)
+      console.log(`accepted: later runs are compared with this one`)
+    }
+    continue
+  }
   mkdirSync(path.join(root, 'runs'), { recursive: true })
   const file = path.join(root, 'runs', `${kind}-${run.ranAt.replace(/[:.]/g, '-')}.json`)
   writeFileSync(file, JSON.stringify({ ...run, total: t }, null, 1))
