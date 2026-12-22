@@ -62,23 +62,26 @@ Take every line of those four kinds, and nothing else. Never: a welcome, thanks 
 A line belongs to a section when it is under that section's heading or names it, or when it plainly speaks for the whole place and the page shows the place has that section. A sentence about one section is never another's.
 If the page says the place does NOT have a section ("we do not allow toiveling", "women only"), list its key under "not_offered" and give it no lines.
 Never reword and never add: only line numbers. A section the page says nothing of gets [].
-Answer JSON: {"notes": [{"section": "<key>", "lines": [<number>, ...]}], "not_offered": ["<key>", ...]}`
+For each section you give lines, also give "shows": the number of ONE line that shows the place has that section (its heading, or a line that names it: "Men's Mikvah", "Dishes may be immersed…"), or null when no line does. A menu link or another group's name ("Men's Club") shows nothing.
+Answer JSON: {"notes": [{"section": "<key>", "lines": [<number>, ...], "shows": <number or null>}], "not_offered": ["<key>", ...]}`
 }
 
-type Chosen = { lines: Map<string, Set<number>>; notOffered: Set<string> }
+type Chosen = { lines: Map<string, Set<number>>; notOffered: Set<string>; shows: Map<string, number> }
 /** One reading's line numbers for each section, or null when the answer
  *  isn't one. */
 function chosen(raw: unknown, sections: readonly NoteSection[], lines: readonly string[]): Chosen | null {
   const given = raw && typeof raw === 'object' && Array.isArray((raw as { notes?: unknown }).notes) ? ((raw as { notes: unknown[] }).notes as Record<string, unknown>[]) : null
   if (!given) return null
   const out = new Map<string, Set<number>>()
+  const shows = new Map<string, number>()
   for (const s of sections) {
     const r = given.find((g) => g && g.section === s.key)
     const nums = Array.isArray(r?.lines) ? (r!.lines as unknown[]).filter((n): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= lines.length) : []
     out.set(s.key, new Set(nums))
+    if (Number.isInteger(r?.shows) && (r!.shows as number) >= 1 && (r!.shows as number) <= lines.length) shows.set(s.key, r!.shows as number)
   }
   const no = (raw as { not_offered?: unknown }).not_offered
-  return { lines: out, notOffered: new Set(Array.isArray(no) ? no.filter((k): k is string => typeof k === 'string') : []) }
+  return { lines: out, notOffered: new Set(Array.isArray(no) ? no.filter((k): k is string => typeof k === 'string') : []), shows }
 }
 
 /** A line the listing's note already holds: long enough to be a sentence
@@ -110,6 +113,7 @@ export function buildNotes(
   if (!good.length) return null
   const most = Math.floor(good.length / 2) + 1
   const out: Record<string, string> = {}
+  const lineSets = new Map<string, string>()
   for (const s of sections) {
     if (good.filter((g) => g.notOffered.has(s.key)).length >= most) continue
     const now = typeof listed[s.key] === 'string' ? (listed[s.key] as string) : ''
@@ -134,6 +138,28 @@ export function buildNotes(
     const mine = [...picked].sort((a, b) => a - b).map((n) => lines[n - 1]).filter((l) => (seen.has(squash(l)) ? false : (seen.add(squash(l)), true)))
     const note = mine.join(' ')
     out[s.key] = now && mine.every((l) => squash(now).includes(squash(l))) ? now : note
+    lineSets.set(s.key, [...picked].sort((a, b) => a - b).join(','))
+  }
+  // A note that is another section's, line for line, speaks for the whole
+  // place, and is this section's only where the page shows the place has
+  // it: most readings point at a line that does, a line of its own, or the
+  // listing already has a note for it. Chabad of North Fulton's page says
+  // how to book the mikvah and nothing of men or of dishes, and its note
+  // came back under Women's, Men's and Keilim alike (Dec 22, the set-aside
+  // mikvahs; written here on a made-up page).
+  for (const s of sections) {
+    const mine = lineSets.get(s.key)
+    if (!mine || typeof listed[s.key] === 'string') continue
+    const same = sections.filter((o) => o.key !== s.key && lineSets.get(o.key) === mine)
+    if (!same.length) continue
+    const shown = (key: string) => good.map((g) => g.shows.get(key)).filter((n): n is number => n !== undefined)
+    const own = shown(s.key).filter((n) => !same.some((o) => shown(o.key).includes(n)))
+    // The first of the like sections, in the category's order, always
+    // stands: the page speaks of the place, and its first section is the
+    // place (a section the page says it lacks is already out, above).
+    const first = [s, ...same].sort((a, b) => sections.indexOf(a) - sections.indexOf(b))[0]
+    if (own.length >= most || first.key === s.key) continue
+    delete out[s.key]
   }
   return out
 }

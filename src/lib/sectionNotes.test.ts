@@ -104,3 +104,32 @@ describe('readSectionNotes', () => {
     expect(notes).toEqual({ menNotes: 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com' })
   })
 })
+
+// Dec 22, the set-aside mikvahs: a page that says how to book the mikvah
+// and nothing of men or of dishes gave the same note under every section.
+// A made-up page here.
+describe('a note copied across sections', () => {
+  const three = [{ key: 'women', label: 'Women’s' }, { key: 'men', label: 'Men’s' }, { key: 'keilim', label: 'Keilim' }]
+  const booking = pageLines(['Mikvah', 'Use of the mikvah is by appointment only.', 'To schedule, call the office.', 'Men’s Club', 'Dishes may be immersed on weekday mornings.'].join('\n'))
+  const all = (shows: Record<string, number | null>) => ({ notes: three.map((s) => ({ section: s.key, lines: [2, 3], shows: shows[s.key] ?? null })) })
+
+  it('stays with the first section when the page shows none apart', () => {
+    const notes = buildNotes([all({}), all({}), all({})], three, booking)
+    expect(Object.keys(notes ?? {})).toEqual(['women'])
+  })
+
+  it('is a section’s too where most readings point at a line of its own that shows it', () => {
+    const notes = buildNotes([all({ keilim: 5 }), all({ keilim: 5 }), all({})], three, booking)
+    expect(Object.keys(notes ?? {}).sort()).toEqual(['keilim', 'women'])
+    // One reading in three isn’t most, and a line every section points at shows none of them.
+    expect(Object.keys(buildNotes([all({ men: 4 }), all({}), all({})], three, booking) ?? {})).toEqual(['women'])
+    expect(Object.keys(buildNotes([all({ women: 1, men: 1, keilim: 1 }), all({ women: 1, men: 1, keilim: 1 })], three, booking) ?? {})).toEqual(['women'])
+  })
+
+  it('and where the listing already has a note for it, or the section has lines of its own', () => {
+    expect(Object.keys(buildNotes([all({}), all({})], three, booking, { men: 'By appointment.' }) ?? {}).sort()).toEqual(['men', 'women'])
+    const own = { notes: [{ section: 'women', lines: [2, 3] }, { section: 'men', lines: [2] }, { section: 'keilim', lines: [5] }] }
+    expect(Object.keys(buildNotes([own, own], three, booking) ?? {}).sort()).toEqual(['keilim', 'men', 'women'])
+  })
+})
+
