@@ -165,7 +165,15 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Rerun (`2026-12-21-kosher-lists-4`): Keystone-K drops Betty Inc.
   (wholesale) and CBS Food Program; Mekor drops none; IKC's 129
   manufacturing facilities go. Mikveh Israel's kitchen, "(Kitchen)" on
-  Keystone-K, stays: the words don't say it's members only.
+  Keystone-K, stays: the words don't say it's members only. Dec 21,
+  the user: a shul's kitchen is "not a restaurant or really a service
+  for anyone", so a kitchen in a shul, school or institution is left
+  out unless the list says it sells meals to visitors; a dining hall
+  or café isn't a kitchen. Rerun (`2026-12-21-kosher-lists-5`):
+  Mikveh Israel's kitchen goes, Penn's dining stays, but Tasty
+  Twisters goes again (Keystone-K files it as "(Factory)") though we
+  list it as a bakery. So in the watch this rule only sorts out new
+  places; it never drops one we already list.
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
   think it even had eruv… seems like it's mostly one mechanism that
