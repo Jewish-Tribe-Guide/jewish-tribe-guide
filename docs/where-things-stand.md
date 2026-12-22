@@ -314,6 +314,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   loads its list with a key of its own; it is read only through its
   page, never asked directly. Not done: each found shul confirmed on
   Google and its own website, then read for times.
+- **Working backwards from Google's finds to the lists that have them**
+  (Dec 22, the user, asking: "is it worth it to work backwards and see
+  what lists we could have found them on… or is that not worth it once
+  we have them on google"). Not decided. My view: not as a hunt for
+  more lists, but the cross-match we already make is worth keeping for
+  two things a list gives that Google doesn't: a second witness that
+  the place is a real shul, and its movement. Work backwards from what
+  Google missed, not from what it found.
 - **Shtetly as a benchmark** (Dec 22, the user: "not to copy anything
   but just to see if what we're building reliably finds what shtetly
   has"). Agreed as an idea; its robots file turns AI readers away by
