@@ -190,3 +190,14 @@ describe('a word every caterer has is not a shared name', () => {
   })
 })
 
+// Dec 22, from the set-aside lists (a made-up address here): a half after
+// the street number was read as the street.
+describe('a half after the street number', () => {
+  it('is part of the number, so the street is still the street', () => {
+    expect(streetOf('204 1/2 Main St, Springfield, IL')).toBe('main')
+    expect(streetNumber('204 1/2 Main St, Springfield, IL')).toBe('204')
+    expect(sameSpot('204 1/2 Main St, Springfield, IL', '204 W Main St, Springfield, IL 62701, USA')).toBe(true)
+    expect(sameSpot('204 1/2 Main St, Springfield, IL', '204 Oak St, Springfield, IL 62701, USA')).toBe(false)
+  })
+})
+

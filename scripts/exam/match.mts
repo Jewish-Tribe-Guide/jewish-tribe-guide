@@ -4,7 +4,7 @@
 // again in a second, with no Google and no cost, after every change to the
 // rules.
 //
-//   npx tsx scripts/exam/match.mts build <google-trial>   cases from a judged trial
+//   npx tsx scripts/exam/match.mts build <google-trial> [set]   cases from a judged trial
 //   npx tsx scripts/exam/match.mts                        run them
 //
 // A case is one line of a list as kosherGoogle.mts asked it (cases.json in
@@ -40,8 +40,11 @@ type Saved = {
 type Case = Saved & { list: string; judged: 'right' | 'wrong'; why?: string; by: 'person' | 'claude' }
 
 const dir = path.resolve('exam', 'kosher-match')
-const file = path.join(dir, 'cases.json')
-const [cmd, trial] = process.argv.slice(2)
+const [cmd, trial, set = 'tuned'] = process.argv.slice(2)
+// A set to a file: "tuned" (the lists the rules were worked out on) and
+// "set-aside" (lists from cities no trial had read, judged before the
+// rules were touched and never fixed against).
+const file = path.join(dir, `cases-${set}.json`)
 const keyOf = (text: string) => text.split(' → Google')[0]
 
 if (cmd === 'build') {
@@ -78,11 +81,11 @@ if (cmd === 'build') {
   process.exit(0)
 }
 
-if (!existsSync(file)) {
+const sets = existsSync(dir) ? readdirSync(dir).filter((f) => /^cases-.*\.json$/.test(f)).sort().reverse() : []
+if (!sets.length) {
   console.error('No cases: npx tsx scripts/exam/match.mts build <google-trial>')
   process.exit(1)
 }
-const cases = JSON.parse(readFileSync(file, 'utf8')) as Case[]
 
 /** The choice made again from the saved answers. */
 export function chooseAgain(c: Saved): { placeId: string | null; how: string } {
@@ -98,31 +101,37 @@ export function chooseAgain(c: Saved): { placeId: string | null; how: string } {
   return { placeId: r.place?.placeId ?? null, how: r.how }
 }
 
-const tally = { kept: 0, lost: 0, stillWrong: 0, changed: 0 }
-const who = { person: [0, 0], claude: [0, 0] }
-for (const c of cases) {
-  const now = chooseAgain(c)
-  const same = (now.placeId ?? null) === (c.got.placeId ?? null)
-  const named = (id: string | null) => (id ? (c.found?.find((g) => g.placeId === id)?.name ?? c.mapped?.name ?? id) : 'left for a person')
-  if (c.judged === 'right') {
-    who[c.by][1]++
-    if (same) {
-      tally.kept++
-      who[c.by][0]++
+let lostAny = false
+for (const name of sets) {
+  const cases = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as Case[]
+  const label = name.replace(/^cases-|\.json$/g, '')
+  const tally = { kept: 0, lost: 0, stillWrong: 0, changed: 0 }
+  const who = { person: [0, 0], claude: [0, 0] }
+  for (const c of cases) {
+    const now = chooseAgain(c)
+    const same = (now.placeId ?? null) === (c.got.placeId ?? null)
+    const named = (id: string | null) => (id ? (c.found?.find((g) => g.placeId === id)?.name ?? c.mapped?.name ?? id) : 'left for a person')
+    if (c.judged === 'right') {
+      who[c.by][1]++
+      if (same) {
+        tally.kept++
+        who[c.by][0]++
+      } else {
+        tally.lost++
+        console.log(`  LOST  ${c.list}: ${c.line.name} (${c.line.address || 'no address'}): was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
+      }
+    } else if (same) {
+      tally.stillWrong++
+      console.log(`  still wrong  ${c.list}: ${c.line.name}: ${named(now.placeId)}${c.why ? `. ${c.why}` : ''}`)
     } else {
-      tally.lost++
-      console.log(`  LOST  ${c.list}: ${c.line.name} (${c.line.address || 'no address'}): was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
+      tally.changed++
+      console.log(`  changed (was judged wrong; judge again)  ${c.list}: ${c.line.name}: was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
     }
-  } else if (same) {
-    tally.stillWrong++
-    console.log(`  still wrong  ${c.list}: ${c.line.name}: ${named(now.placeId)}${c.why ? `. ${c.why}` : ''}`)
-  } else {
-    tally.changed++
-    console.log(`  changed (was judged wrong; judge again)  ${c.list}: ${c.line.name}: was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
   }
+  const right = tally.kept + tally.lost
+  const wrong = tally.stillWrong + tally.changed
+  console.log(`\nkosher-match (${label}): ${tally.kept} of ${right} right choices made again; ${tally.stillWrong} of ${wrong} wrong choices still made${tally.changed ? `; ${tally.changed} changed, to judge again` : ''}`)
+  if (who.claude[1]) console.log(`  of those right choices: ${who.person[0]} of ${who.person[1]} a person judged; ${who.claude[0]} of ${who.claude[1]} only Claude judged`)
+  if (tally.lost) lostAny = true
 }
-const right = tally.kept + tally.lost
-const wrong = tally.stillWrong + tally.changed
-console.log(`\nkosher-match: ${tally.kept} of ${right} right choices made again; ${tally.stillWrong} of ${wrong} wrong choices still made${tally.changed ? `; ${tally.changed} changed, to judge again` : ''}`)
-if (who.claude[1]) console.log(`  of those right choices: ${who.person[0]} of ${who.person[1]} a person judged; ${who.claude[0]} of ${who.claude[1]} only Claude judged`)
-process.exit(tally.lost ? 1 : 0)
+process.exit(lostAny ? 1 : 0)

@@ -393,7 +393,22 @@ are words every caterer has, not a shared name): the exam then showed
 is Claude's. The cases are Google's names and addresses, which its
 terms don't let us publish, so `exam/kosher-match` is git-ignored and
 lives on this machine; the runner and the rules are in the repository.
-Not yet: a set-aside list from a city no trial has read.
+The set-aside for restaurants (Dec 22): the Vaad of the Five Towns'
+list (a name and a town, no street) and the RCC of Los Angeles'
+(addresses), neither read by any trial. The list reader read 98 and 99
+places, every name found in the page's own words. 20 of each were asked
+of Google (40 calls) and Claude judged every choice before any rule was
+touched: **39 of 40 right, and no wrong place taken.** 31 were taken,
+all the right place (14 at the street number, 1 a few doors off, 17 by
+name as the only one, each in the list's town); 9 were left for a
+person, 5 rightly, 3 that are the place (a name with its street in it,
+"Bagel Boys on Central"; two digits swapped, 12341 and 12431; three of
+one name), and 1 wrongly: Brami's Pizza at "17736 1/2 Sherman Way",
+where the half was read as the street. Fixed from a made-up address
+("204 1/2 Main St"): the exam then shows it taken, and nothing lost in
+either set (148 of 148 tuned, 39 of 39 set-aside). Atlanta's,
+Washington's and Denver's agencies were looked for first; their sites
+didn't answer or showed no list page.
 
 **After the set-aside judging: four rules, and both exams** (Dec 22).
 Rules written from the faults, on made-up pages, never the set-aside

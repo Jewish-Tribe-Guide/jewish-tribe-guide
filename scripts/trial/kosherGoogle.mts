@@ -126,12 +126,13 @@ const PHILLY: Record<string, { item: string; town?: string; sample?: number }> =
   ikc: { item: 'ikc' },
   kcl: { item: 'kcl', town: 'Lakewood, NJ', sample: 30 },
 }
-const OTHERS = ['star-k', 'crc-establishments', 'ou-restaurants', 'lighthouse-kosher', 'vkm']
+// OTHERS=a,b reads other lists of the read trial (the set-aside lists, Dec 22).
+const OTHERS = process.env.OTHERS?.split(',').filter(Boolean) ?? ['star-k', 'crc-establishments', 'ou-restaurants', 'lighthouse-kosher', 'vkm']
 /** The area a list covers, for a line that names no town: lists of one
  *  area only. Star-K, cRc, OU and IKC certify everywhere, so none. */
 //  Lighthouse is mostly Rhode Island but not only (Ahimsa, Al-Andalus are in
 //  New York): "Rhode Island" sent those to a therapist and a mosque.
-const AREA: Record<string, string> = { vkm: 'New York, NY' }
+const AREA: Record<string, string> = { vkm: 'New York, NY', 'vaad-of-the-five-towns': 'Nassau County, NY', 'rcc-los-angeles': 'Los Angeles, CA' }
 /** Towns a list's place may be in, when the list is one town's: KCL is
  *  Lakewood (the user, Dec 21); Google sometimes gives the town beside it. */
 const STATES: Record<string, string> = { 'new jersey': 'NJ', 'new york': 'NY', pennsylvania: 'PA', maryland: 'MD', florida: 'FL', california: 'CA', illinois: 'IL', connecticut: 'CT', massachusetts: 'MA', ohio: 'OH', delaware: 'DE' }

@@ -68,7 +68,10 @@ const STREET_KIND = new Set('st street ave avenue rd road blvd boulevard dr driv
  *  "3542 W Peterson Ave" are both peterson; "Fifth" and "5th" are one. Null
  *  when the address doesn't put a street after its number ("Hahaganah 21"). */
 export function streetOf(address: string): string | null {
-  const after = address.replace(/\b(?:suite|ste|unit|apt|floor|fl|bldg|building|room|rm|lot)\b\.?\s*#?\s*[a-z]?\d+[a-z]?,?/gi, ' ').match(/\b\d+(?:-\d+)?[a-z]?\s+([^,]+)/i)?.[1] ?? ''
+  // A half after the number ("204 1/2 Main St") is part of the number, not
+  // the street: the street came out as "1" and the place, at that very
+  // number on Google, was left for a person (Dec 22).
+  const after = address.replace(/\b(\d+)\s+\d\/\d\b/g, '$1').replace(/\b(?:suite|ste|unit|apt|floor|fl|bldg|building|room|rm|lot)\b\.?\s*#?\s*[a-z]?\d+[a-z]?,?/gi, ' ').match(/\b\d+(?:-\d+)?[a-z]?\s+([^,]+)/i)?.[1] ?? ''
   const ws = after.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
   // A direction ahead of the street's name is left out ("W Peterson"); one
   // that is the name stays ("727 East Avenue" is East, not Avenue).
