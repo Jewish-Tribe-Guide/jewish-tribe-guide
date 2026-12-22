@@ -440,7 +440,21 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   an idea: "getting nussach from a shul would be cool. or a
   denomination"). Also asked Dec 21: can we read Instacart for a
   grocery's kosher items (Firecrawl-style tools say they get through
-  any site)? Not tried.
+  any site)? Not tried. Tried Dec 21 (`scripts/trial/shulNusach.mts`,
+  trial `2026-12-21-shul-nusach`, Philly's 14 live shuls): Denomination
+  came back on 10, quoted, agreeing with ours on 8; the other two read
+  Leyv Ha-Ir as Reconstructionist ("Reconstructing Judaism") and Society
+  Hill as Conservative ("services are based on Conservative liturgy"),
+  where ours says Non-Denominational. Nusach came back on 2 only (Chabad
+  of the Main Line, Mikveh Israel's "Spanish-Portuguese ritual"): shuls'
+  sites rarely say it. Waiting on the user's judging.
+- **Get a place's photo ourselves** (Dec 21, the user: "a cherry on
+  top… if we could even get photos on our own"). Today every photo is
+  an upload in our own storage (68 of 72 food places, 14 of 16 shuls on
+  dev); nothing fetches one. Of Philly's 88 live food places and shuls,
+  44 sites give a share picture (`og:image`), some a logo or stock
+  shot. Google's photos can be shown with their credit but not copied
+  into our storage (its terms), and each view is billed. Not built.
 - **Watch grocery stores' kosher items** (Dec 21, an idea; the user
   "not sure how realistic that is"). Keep a grocery's kosher item list
   current from what the store itself shows. Today nothing watches a
