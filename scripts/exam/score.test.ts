@@ -11,8 +11,11 @@ describe('scoreCase', () => {
       rightLost: ['Mincha Fri At Candle Lighting · Winter'],
       wrongGone: [],
       wrongStill: ['Maariv Sat 9:00 PM'],
+      wrongMaybe: [],
       unjudged: ['Shacharis Sat 9:30 AM'],
       reworded: [],
+      gapClosed: [],
+      gapOpen: [],
     })
   })
 
@@ -38,11 +41,39 @@ describe('a line is its minyan, not its note', () => {
     expect(s.reworded).toEqual([['Shacharis Sat Dec 26 10:00 AM (Masked; In-person)', 'Shacharis Sat Dec 26 10:00 AM (MASKED), In-Person']])
   })
 
-  it('a line wrong for its day stays wrong whatever its note; one wrong only for its note is wrong only with that note', () => {
-    const j = { right: ['Shacharis Sun 8:30 AM (Followed by bagels)'], wrong: ['Shacharis Sun, Holiday 8:30 AM (Followed by bagels)', 'Shacharis Sun 8:30 AM (for members only)'] }
-    expect(scoreCase(['Shacharis Sun, Holiday 8:30 AM (bagels and lox)'], j).wrongStill).toEqual(['Shacharis Sun, Holiday 8:30 AM (Followed by bagels)'])
-    expect(scoreCase(['Shacharis Sun 8:30 AM (Followed by bagels)'], j).wrongStill).toEqual([])
-    expect(scoreCase(['Shacharis Sun 8:30 AM (for members only)'], j).wrongStill).toEqual(['Shacharis Sun 8:30 AM (for members only)'])
+  it('a wrong line read again as it was is still wrong; with no note, the same minyan is too; with a note in other words it is only maybe wrong', () => {
+    // No note: wrong for its day or time.
+    expect(scoreCase(['Mincha & Maariv Sun–Thu 15 min before Sunset (approx.)'], { right: [], wrong: ['Mincha & Maariv Sun–Thu 15 min before Sunset'] }).wrongStill).toEqual(['Mincha & Maariv Sun–Thu 15 min before Sunset'])
+    // A note, read again word for word.
+    const j = { right: [], wrong: ['Shacharis Sat 9:30 AM (Ends at 11:45am)'] }
+    expect(scoreCase(['Shacharis Sat 9:30 AM (Ends at 11:45am)'], j).wrongStill).toEqual(j.wrong)
+    // The same minyan with another note: it may have been wrong for the note alone.
+    const s = scoreCase(['Shacharis Sat 9:30 AM (until 11:30 AM)'], j)
+    expect(s.wrongStill).toEqual([])
+    expect(s.wrongGone).toEqual([])
+    expect(s.wrongMaybe).toEqual([['Shacharis Sat 9:30 AM (Ends at 11:45am)', 'Shacharis Sat 9:30 AM (until 11:30 AM)']])
+    // A minyan also judged right was wrong only for that note.
+    const two = { right: ['Shacharis Sun 8:30 AM (Followed by bagels)'], wrong: ['Shacharis Sun 8:30 AM (for members only)'] }
+    expect(scoreCase(['Shacharis Sun 8:30 AM (Followed by bagels)'], two)).toMatchObject({ wrongStill: [], wrongMaybe: [], wrongGone: two.wrong })
+  })
+})
+
+describe('a right line the reader never gave', () => {
+  // Leyv Ha-Ir, Dec 20: "Shacharis Sat Jan 2 10:30 AM" was judged right off
+  // another service's copy of the page. Our reading gave nothing, then and now.
+  const j = { right: ['Shacharis Sat Dec 26 10:30 AM'], wrong: [], rightElsewhere: ['Shacharis Sat Jan 2 10:30 AM'] }
+
+  it('is a gap, not a loss, while it isn’t read', () => {
+    const s = scoreCase(['Shacharis Sat Dec 26 10:30 AM'], j)
+    expect(s.rightLost).toEqual([])
+    expect(s.gapOpen).toEqual(['Shacharis Sat Jan 2 10:30 AM'])
+    expect(totalOf([s])).toMatchObject({ right: 1, rightKept: 1, gaps: 1, gapsClosed: 0 })
+  })
+
+  it('is a gap closed, and not an unjudged line, once it is read', () => {
+    const s = scoreCase(['Shacharis Sat Dec 26 10:30 AM', 'Shacharis Sat Jan 2 10:30 AM (in person)'], j)
+    expect(s.gapClosed).toEqual(['Shacharis Sat Jan 2 10:30 AM'])
+    expect(s.unjudged).toEqual([])
   })
 })
 
@@ -50,7 +81,7 @@ describe('totalOf', () => {
   it('adds the pages up', () => {
     const a = scoreCase(['Shacharis Sun 8:00 AM', 'Maariv Sat 9:00 PM'], judged)
     const b = scoreCase(['Shacharis Sun 8:00 AM', 'Something new'], { right: ['Shacharis Sun 8:00 AM'], wrong: [] })
-    expect(totalOf([a, b])).toEqual({ cases: 2, right: 4, rightKept: 2, wrong: 1, wrongStill: 1, unjudged: 1 })
+    expect(totalOf([a, b])).toEqual({ cases: 2, right: 4, rightKept: 2, wrong: 1, wrongStill: 1, unjudged: 1, gaps: 0, gapsClosed: 0 })
   })
 })
 

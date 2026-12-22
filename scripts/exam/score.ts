@@ -7,8 +7,12 @@
 // still gives, and what it gives that nobody has judged.
 
 /** What a person judged for one page: the lines the reader gave that were
- *  right, and the ones that were wrong. */
-export type Judged = { right: readonly string[]; wrong: readonly string[] }
+ *  right, and the ones that were wrong. `rightElsewhere`: lines judged
+ *  right that the reader itself never gave: the judging page also showed
+ *  what two other services' copies of the page read as (Jina, Firecrawl),
+ *  and a person marked those too. They are on the page and ours to get,
+ *  but the reader hasn't lost them: it never had them. */
+export type Judged = { right: readonly string[]; wrong: readonly string[]; rightElsewhere?: readonly string[] }
 
 export type CaseScore = {
   /** Judged right, and read again. */
@@ -19,10 +23,17 @@ export type CaseScore = {
   wrongGone: string[]
   /** Judged wrong, and still read. */
   wrongStill: string[]
+  /** Judged wrong with a note, and read again with the note in other
+   *  words: [as judged, as read]. It may have been wrong only for its note. */
+  wrongMaybe: [string, string][]
   /** Read now, and never judged: neither credit nor blame until a person looks. */
   unjudged: string[]
   /** Judged right and read again with its note in other words: [as judged, as read]. */
   reworded: [string, string][]
+  /** Right on the page, never read by the reader before, and read now. */
+  gapClosed: string[]
+  /** Right on the page, and still not read. */
+  gapOpen: string[]
 }
 
 /** A line as it is compared: spacing, dashes and quote marks evened out,
@@ -47,17 +58,26 @@ export function scoreCase(read: readonly string[], judged: Judged): CaseScore {
   const exact = new Set(read.map(sameLine))
   const now = new Map(read.map((l) => [minyanOf(l), l] as const))
   const rightMinyanim = new Set(judged.right.map(minyanOf))
-  // A line judged wrong for its time or day is wrong whatever its note
-  // says now; one whose minyan was also judged right was wrong for its
-  // note, and only that note is wrong.
-  const stillWrong = (l: string) => (rightMinyanim.has(minyanOf(l)) ? exact.has(sameLine(l)) : now.has(minyanOf(l)))
-  const known = new Set([...judged.right, ...judged.wrong].map(minyanOf))
+  // A line judged wrong is still wrong when it is read again as it was.
+  // One with no note was wrong for its day or time, so the same minyan
+  // read with any note is still wrong. One with a note may have been
+  // wrong for the note alone (Kesher Israel's "Ends at 11:45am", where the
+  // page says 11:30): read again with other words it is only maybe wrong,
+  // and a person looks.
+  const hasNote = (l: string) => sameLine(l) !== minyanOf(l)
+  const stillWrong = (l: string) => exact.has(sameLine(l)) || (!hasNote(l) && !rightMinyanim.has(minyanOf(l)) && now.has(minyanOf(l)))
+  const maybeWrong = (l: string) => !stillWrong(l) && hasNote(l) && !rightMinyanim.has(minyanOf(l)) && now.has(minyanOf(l))
+  const elsewhere = judged.rightElsewhere ?? []
+  const known = new Set([...judged.right, ...judged.wrong, ...elsewhere].map(minyanOf))
   return {
     rightKept: judged.right.filter((l) => now.has(minyanOf(l))),
     rightLost: judged.right.filter((l) => !now.has(minyanOf(l))),
-    wrongGone: judged.wrong.filter((l) => !stillWrong(l)),
+    wrongGone: judged.wrong.filter((l) => !stillWrong(l) && !maybeWrong(l)),
+    wrongMaybe: judged.wrong.filter(maybeWrong).map((l) => [l, now.get(minyanOf(l))!] as [string, string]),
     wrongStill: judged.wrong.filter(stillWrong),
     unjudged: read.filter((l) => !known.has(minyanOf(l))),
+    gapClosed: elsewhere.filter((l) => now.has(minyanOf(l))),
+    gapOpen: elsewhere.filter((l) => !now.has(minyanOf(l))),
     reworded: judged.right.flatMap((l) => {
       const got = now.get(minyanOf(l))
       return got && sameLine(got) !== sameLine(l) ? [[l, got] as [string, string]] : []
@@ -65,11 +85,11 @@ export function scoreCase(read: readonly string[], judged: Judged): CaseScore {
   }
 }
 
-export type Total = { cases: number; right: number; rightKept: number; wrong: number; wrongStill: number; unjudged: number }
+export type Total = { cases: number; right: number; rightKept: number; wrong: number; wrongStill: number; unjudged: number; gaps: number; gapsClosed: number }
 
 export function totalOf(scores: readonly CaseScore[]): Total {
   const n = (pick: (s: CaseScore) => unknown[]) => scores.reduce((sum, s) => sum + pick(s).length, 0)
-  return { cases: scores.length, right: n((s) => s.rightKept) + n((s) => s.rightLost), rightKept: n((s) => s.rightKept), wrong: n((s) => s.wrongGone) + n((s) => s.wrongStill), wrongStill: n((s) => s.wrongStill), unjudged: n((s) => s.unjudged) }
+  return { cases: scores.length, right: n((s) => s.rightKept) + n((s) => s.rightLost), rightKept: n((s) => s.rightKept), wrong: n((s) => s.wrongGone) + n((s) => s.wrongStill) + n((s) => s.wrongMaybe), wrongStill: n((s) => s.wrongStill), unjudged: n((s) => s.unjudged), gaps: n((s) => s.gapClosed) + n((s) => s.gapOpen), gapsClosed: n((s) => s.gapClosed) }
 }
 
 /** What changed for one page since the run it is compared with. */

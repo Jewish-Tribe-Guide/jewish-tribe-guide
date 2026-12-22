@@ -964,6 +964,14 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/neither are Chanukah or Purim/)
   })
 
+  // Beth Zion-Beth Israel (Dec 22, the exam): read on a Sunday afternoon,
+  // that morning's 9:00 minyan was left out by one reading in two.
+  it('tells the reader today isn’t over', () => {
+    const [system] = regularMessages({ text: '2026-12-20 (Sun) 9:00 AM: Sunday Morning Minyan' }, DAYS, 'BZBI') as { content: string }[]
+    const all = (regularMessages({ text: 'x' }, DAYS, 'BZBI') as { content: string }[]).map((m) => m.content).join('\n')
+    expect(`${system.content}\n${all}`).toMatch(/Today is not over: give every time it has, the ones earlier in the day too/)
+  })
+
   it('knows the zmanim a time can be set from', () => {
     expect(readZmanTime('10 min after candle lighting')).toEqual({ anchor: 'candle_lighting', offsetMinutes: 10 })
     expect(readZmanTime('At Havdalah')).toEqual({ anchor: 'havdalah', offsetMinutes: 0 })

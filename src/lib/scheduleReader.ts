@@ -374,7 +374,11 @@ export function regularMessages(source: ScheduleSource, { today, sentOn, days }:
   const sent =
     old
       ? `Today is ${today}, but the message was sent on ${sentOn} (${dateText(sentOn, { weekday: true })}): read "this Shabbos", "this week" and "tomorrow" from the day it was sent. The days from then:`
-      : `Today is ${today}. The days, those marked (past) already over, so read nothing for them:`
+      // Today isn't over, whatever the hour: read on a Sunday afternoon,
+      // Beth Zion-Beth Israel's 9:00 that morning was left out by one
+      // reading in two, and the readings that agreed dropped it (Dec 22,
+      // found by the exam). A day's minyanim are the day's, begun or not.
+      : `Today is ${today}. The days, those marked (past) already over, so read nothing for them. Today is not over: give every time it has, the ones earlier in the day too:`
   const system = `You read a synagogue's prayer times from a message it sent, and list them exactly as given.
 
 ${sent}

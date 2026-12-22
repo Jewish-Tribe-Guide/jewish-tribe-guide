@@ -147,25 +147,46 @@ work; one city.
 
 **The exam** (Dec 22, the user: "Yes, build it"; `exam/README.md`).
 `npm run exam` runs today's reader over saved, judged pages and marks
-it. 28 cases so far: Philly's shul pages as saved Dec 20, the clock
-held at that moment, with the 123 lines the user judged over three
-rounds. A line is matched on its minyan (tefillah, days or date, time,
-season), not its note. First two runs: 95 and 93 of 107 right lines
-read (89%, 87%); 2 and 3 of 16 wrong lines still read; about 35 lines
-nobody has judged. The first is the accepted run later ones are
-compared with. Lost on every run, so real and not yet looked into:
-Temple Beth Zion-Beth Israel's usual Shabbos 9:30, Yom Tov 9:30,
-federal-holiday 9:00 and Sunday Dec 20 9:00; Mekor's Sunday 8:30, now
-read as "Sun, Holiday" (judged wrong); and Jan 2's Shabbos on four
-pages (Kol Tzedek, Leyv Ha-Ir, Shivtei Yeshuron, Sons of Israel's Dec
-26 Mincha), which looks like one cause in how the second week is read.
-All 19 judged trials' marks (5,474 lines) are now in `exam/judged/`,
-no longer only in `trials/` on one laptop. Emails, phones and group
-links are taken out of everything saved; a test fails if one is
-committed. Not covered yet: shuls outside Philly (their judged trials
-didn't save the page, so they need capturing again and the changed
-lines judging), mikvahs, certificates, matching, and a quick way to
-judge a run's unjudged lines.
+it. 28 cases so far: Philly's shul pages as saved Dec 20 (words,
+calendar and all), the clock held at that moment, with the 123 lines
+the user judged over three rounds. A line is matched on its minyan
+(tefillah, days or date, time, season), not its note. Three kinds of
+judged line: right and given by our own reader (97: kept or lost);
+right but only ever read off another service's copy of the page, which
+the judging page also showed (10: "gaps", never ours to lose); wrong
+(16: still read, gone, or maybe still wrong when it was judged with a
+note and is read again with another). Score, the accepted run: 94 of
+97 right lines read (97%), 4 of 16 wrong still read, 1 of 10 gaps
+closed, about 45 lines nobody has judged. Two runs differ by about
+three lines (one run lost all five of Chabad of the Main Line's lines),
+so a difference smaller than that between two runs means nothing.
+All 19 judged trials' marks (5,474 lines) are in `exam/judged/`, no
+longer only in `trials/` on one laptop. Emails, phones and group links
+are taken out of everything saved; a test fails if one is committed.
+
+What the exam found (the user: "Yes, look into them"):
+- My own two mistakes in building it, fixed: a case kept a page's
+  words and dropped its calendar, and counted as "lost" lines our
+  reader had never given.
+- One real fault, fixed (`scheduleReader.ts`): read on the same day as
+  one of its minyanim, the AI sometimes took today for over and left
+  that minyan out (Beth Zion-Beth Israel's Sunday 9:00, read at 2 PM:
+  one reading in two). The reader is now told today isn't over; 8 of 8.
+  Not from any Dec 22 change. The wording is in every shul page's
+  instructions, so each page's kept reading is asked afresh once.
+- For the user to judge again: Mekor's "Sunday and holidays 8:30" was
+  marked wrong, and its page says "Major secular holidays: 8:30 AM";
+  Sons of Israel's weekday Mincha/Maariv was marked wrong both as
+  Mon–Thu and as Sun–Thu (the page says only "Weekdays").
+- Still open: the nine gaps (Jan 2's Shabbos on three calendar pages,
+  which our reader doesn't take from a calendar's later services; Beth
+  Zion-Beth Israel's usual Shabbos, Yom Tov and federal-holiday times;
+  Mekor's plain Sunday 8:30; a Sons of Israel Mincha), Kol Tzedek's
+  twice-a-month Friday night, and the run-to-run difference itself.
+Not covered yet: shuls outside Philly (their judged trials didn't save
+the page, so they need capturing again and the changed lines judging),
+mikvahs, certificates, matching, and a quick way to judge a run's
+unjudged lines.
 
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.

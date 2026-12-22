@@ -1005,7 +1005,576 @@
  },
  "source": {
   "url": "https://www.southphiladelphiashtiebel.org/calendar",
-  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee\n2026-12-20 (Sun) 8:45 AM–9:45 AM: Daf Yomi\n2026-12-21 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-21 (Mon) 12:00 PM–1:00 PM: RELICs (Retirees Eating and Learning in Chabura)\n2026-12-21 (Mon) 6:00 PM–6:45 PM: Monday Tot Simcha Dance Party\n2026-12-21 (Mon) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-22 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-22 (Tue) 6:00 PM–7:30 PM: Foundations of Mussar (RSVP) with Rabbi Tim Tomer Yitzchok Cravens\n2026-12-22 (Tue) 8:00 PM–9:15 PM: Newcomers to Halacha Series with R' Aviya Eschenazi\n2026-12-22 (Tue) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-23 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-23 (Wed) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-24 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-24 (Thu) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-25 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-25 (Fri) 11:00 AM–11:45 AM: Baby and Me Shabbat Sing\n2026-12-25 (Fri) 4:23 PM: Candle lighting\n2026-12-25 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat\n2026-12-26 (Sat) 8:00 AM–8:45 AM: Daf Yomi\n2026-12-26 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening\n2026-12-26 (Sat) 11:30 AM–12:30 PM: Kiddush lunch\n2026-12-26 (Sat) 12:30 PM–1:30 PM: Post Kiddush Learning\n2026-12-26 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter\n2026-12-26 (Sat) 4:10 PM–5:27 PM: Mincha and seudah shlishit\n2026-12-26 (Sat) 5:27 PM: Havdalah\n\nJoin links:\n2026-12-20 8:45 AM: https://us02web.zoom.us/j/example1\n2026-12-21 8:00 PM: https://zoom.us/j/example1\n2026-12-22 8:00 PM: https://zoom.us/j/example1\n2026-12-23 8:00 PM: https://zoom.us/j/example1\n2026-12-24 8:00 PM: https://zoom.us/j/example1\n\ntop of page\nOur Calendar\nThere are many happenings at the Shtiebel—virtual and in-person—during Shabbat and during the week, including small groups and larger gatherings. Take a look at our calendar below, or click the link below to add our Google Calendar to yours.\nAdd our Calendar\nYou are seconds away from getting this done. 🤩\n⚙️Google Calendar Connector\nand add your Google Calendar URL to connect.\nOpen the\nAbout us\nThe Shtiebel is a center for Jewish gathering, buzzing with spirited Jewish learning, kids playing, new friendships forming, and lively prayer services.\nAddress\n​​\n1311 S. Juniper Street\nPhiladelphia, PA 19147\nname@example.org\nSubscribe for emails\nThanks for submitting!\n&copy; 2025 by South Philadelphia Shtiebel\nbottom of page"
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee\n2026-12-20 (Sun) 8:45 AM–9:45 AM: Daf Yomi\n2026-12-21 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-21 (Mon) 12:00 PM–1:00 PM: RELICs (Retirees Eating and Learning in Chabura)\n2026-12-21 (Mon) 6:00 PM–6:45 PM: Monday Tot Simcha Dance Party\n2026-12-21 (Mon) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-22 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-22 (Tue) 6:00 PM–7:30 PM: Foundations of Mussar (RSVP) with Rabbi Tim Tomer Yitzchok Cravens\n2026-12-22 (Tue) 8:00 PM–9:15 PM: Newcomers to Halacha Series with R' Aviya Eschenazi\n2026-12-22 (Tue) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-23 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-23 (Wed) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-24 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-24 (Thu) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-25 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-25 (Fri) 11:00 AM–11:45 AM: Baby and Me Shabbat Sing\n2026-12-25 (Fri) 4:23 PM: Candle lighting\n2026-12-25 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat\n2026-12-26 (Sat) 8:00 AM–8:45 AM: Daf Yomi\n2026-12-26 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening\n2026-12-26 (Sat) 11:30 AM–12:30 PM: Kiddush lunch\n2026-12-26 (Sat) 12:30 PM–1:30 PM: Post Kiddush Learning\n2026-12-26 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter\n2026-12-26 (Sat) 4:10 PM–5:27 PM: Mincha and seudah shlishit\n2026-12-26 (Sat) 5:27 PM: Havdalah\n\nJoin links:\n2026-12-20 8:45 AM: https://us02web.zoom.us/j/example1\n2026-12-21 8:00 PM: https://zoom.us/j/example1\n2026-12-22 8:00 PM: https://zoom.us/j/example1\n2026-12-23 8:00 PM: https://zoom.us/j/example1\n2026-12-24 8:00 PM: https://zoom.us/j/example1\n\ntop of page\nOur Calendar\nThere are many happenings at the Shtiebel—virtual and in-person—during Shabbat and during the week, including small groups and larger gatherings. Take a look at our calendar below, or click the link below to add our Google Calendar to yours.\nAdd our Calendar\nYou are seconds away from getting this done. 🤩\n⚙️Google Calendar Connector\nand add your Google Calendar URL to connect.\nOpen the\nAbout us\nThe Shtiebel is a center for Jewish gathering, buzzing with spirited Jewish learning, kids playing, new friendships forming, and lively prayer services.\nAddress\n​​\n1311 S. Juniper Street\nPhiladelphia, PA 19147\nname@example.org\nSubscribe for emails\nThanks for submitting!\n&copy; 2025 by South Philadelphia Shtiebel\nbottom of page",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-20 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee",
+     "2026-12-20 (Sun) 8:45 AM–9:45 AM: Daf Yomi",
+     "2026-12-21 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-21 (Mon) 12:00 PM–1:00 PM: RELICs (Retirees Eating and Learning in Chabura)",
+     "2026-12-21 (Mon) 6:00 PM–6:45 PM: Monday Tot Simcha Dance Party",
+     "2026-12-21 (Mon) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-22 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-22 (Tue) 6:00 PM–7:30 PM: Foundations of Mussar (RSVP) with Rabbi Tim Tomer Yitzchok Cravens",
+     "2026-12-22 (Tue) 8:00 PM–9:15 PM: Newcomers to Halacha Series with R' Aviya Eschenazi",
+     "2026-12-22 (Tue) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-23 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-23 (Wed) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-24 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-24 (Thu) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-25 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-25 (Fri) 11:00 AM–11:45 AM: Baby and Me Shabbat Sing",
+     "2026-12-25 (Fri) 4:23 PM: Candle lighting",
+     "2026-12-25 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat",
+     "2026-12-26 (Sat) 8:00 AM–8:45 AM: Daf Yomi",
+     "2026-12-26 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening",
+     "2026-12-26 (Sat) 11:30 AM–12:30 PM: Kiddush lunch",
+     "2026-12-26 (Sat) 12:30 PM–1:30 PM: Post Kiddush Learning",
+     "2026-12-26 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter",
+     "2026-12-26 (Sat) 4:10 PM–5:27 PM: Mincha and seudah shlishit",
+     "2026-12-26 (Sat) 5:27 PM: Havdalah"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-20",
+      "time": "8:45 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-21",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-22",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-23",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-24",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     }
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-20",
+     "to": "2026-12-26"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-01-02",
+     "time": "3:15 PM",
+     "end": "4:00 PM",
+     "title": "Shtiebel Davening Customs with Rabbanit Dasi Fruchter"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "5:27 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2026-12-22",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-23",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-29",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-30",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-05",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-06",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-12",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-13",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-19",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-20",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-26",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-27",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-02",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-03",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-05",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-09",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-10",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-16",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-17",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-19",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-23",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-24",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-21",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-24",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-28",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-31",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-04",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-07",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-11",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-14",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-18",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-21",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-25",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-28",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-01",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-04",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-08",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-11",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-15",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-18",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-22",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-25",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-02-06",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-02-13",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "3:15 PM",
+     "end": "4:00 PM",
+     "title": "Shtiebel Davening Customs with Rabbanit Dasi Fruchter"
+    },
+    {
+     "date": "2026-12-20",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2026-12-27",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-03",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-10",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-17",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-24",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-31",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-02-07",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-02-14",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-02-21",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "4:10 PM",
+     "end": "5:27 PM",
+     "title": "Mincha and seudah shlishit"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-05",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-19",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    }
+   ]
+  }
  },
  "pdf": null,
  "judged": {

@@ -1136,11 +1136,13 @@
    "Maariv Sun–Thu 6:30 PM · Winter",
    "Mincha & Maariv Sun–Thu 15 min before Sunset · Summer",
    "Mincha & Maariv Fri At Candle Lighting · Winter",
-   "Mincha & Maariv Sat 30 min before Sunset",
-   "Shacharis Sun 8:30 AM (Followed by bagels, lox, and Torah)"
+   "Mincha & Maariv Sat 30 min before Sunset"
   ],
   "wrong": [
    "Shacharis Sun, Holiday 8:30 AM (Followed by bagels, lox, and Torah)"
+  ],
+  "rightElsewhere": [
+   "Shacharis Sun 8:30 AM (Followed by bagels, lox, and Torah)"
   ],
   "missed": [
    "I might be missing it but don't see holiday for 8:30"

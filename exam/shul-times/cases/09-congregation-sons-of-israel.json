@@ -1425,14 +1425,16 @@
    "Shacharis Sat Jan 2 9:00 AM (Main Sanctuary)",
    "Mincha Sat Jan 2 4:10 PM (Teen Minyan)",
    "Mincha Sat Jan 2 4:10 PM",
-   "Maariv Sat Jan 2 5:30 PM",
-   "Mincha Sat Dec 26 4:05 PM"
+   "Maariv Sat Jan 2 5:30 PM"
   ],
   "wrong": [
    "Mincha & Maariv Sun Dec 20 4:05 PM",
    "Mincha Sat Dec 26 4:05 PM (Teen Minyan)",
    "Shacharis Sat Jan 2 9:00 AM (Main Sanctuary Minyan)",
    "Shacharis Sat Dec 26 9:00 AM (Main Sanctuary Minyan)"
+  ],
+  "rightElsewhere": [
+   "Mincha Sat Dec 26 4:05 PM"
   ],
   "missed": [
    "we don't seem to be hitting sat double mincha. one is regular and one is teen",

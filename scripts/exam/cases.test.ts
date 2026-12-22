@@ -43,4 +43,12 @@ describe('the exam’s saved cases', () => {
       expect(one.listing?.name, file).toBeTruthy()
     }
   })
+
+  // The first build kept a page's words and dropped the calendar that came
+  // with them, so the exam blamed the reader for lines it was never shown.
+  it('keep the calendar a page was saved with', () => {
+    const withCalendar = cases.filter(({ one }) => /^Their calendar/.test(one.source?.text ?? ''))
+    expect(withCalendar.length).toBeGreaterThan(0)
+    for (const { file, one } of withCalendar) expect(one.source.weeks ?? one.source.calendar ?? one.source.calendarEmpty, file).toBeTruthy()
+  })
 })

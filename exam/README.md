@@ -36,8 +36,15 @@ committed.
 
 For each page (`scripts/exam/score.ts`):
 
-- **right, read again** / **lost**: of the lines judged right;
-- **wrong, still read**: of the lines judged wrong;
+- **right, read again** / **lost**: of the lines judged right that the reader
+  itself gave;
+- **gaps, closed or open**: lines judged right that the reader never gave. The
+  judging page also showed what two other services' copies of the page read
+  as, and those lines were marked too. They are on the page and ours to get,
+  but the reader hasn't lost them;
+- **wrong, still read**: of the lines judged wrong. One judged wrong with a
+  note and read again with another note is only *maybe* still wrong: it may
+  have been wrong for the note alone;
 - **not judged**: lines the reader gives now that nobody has looked at. They
   count for nothing until someone judges them.
 

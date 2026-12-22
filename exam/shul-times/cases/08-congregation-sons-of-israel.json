@@ -1386,7 +1386,6 @@
    "Shacharis Sat 8:00 AM (In the Kiddush Room)",
    "Shacharis Sat 8:30 AM (Sephardic Minyan, In the Chapel)",
    "Shacharis Sat 9:00 AM (Main sanctuary minyan)",
-   "Mincha & Maariv Fri 7:00 PM · Summer",
    "Mincha Sat 45 min before Sunset (Followed by Seudah Shlishit.)"
   ],
   "wrong": [
@@ -1396,6 +1395,9 @@
    "Mincha & Maariv Sun–Thu 15 min before Sunset",
    "Shacharis Yom Tov 8:15 AM (During the academic school year, operates in partnership with Politz Day School.)",
    "Shacharis Yom Tov 8:15 AM (During the academic school year, operates in partnership with Politz Day School; during the Summer months, it continues…)"
+  ],
+  "rightElsewhere": [
+   "Mincha & Maariv Fri 7:00 PM · Summer"
   ],
   "missed": [
    "missing friday night mincha/kab shab being 5 minutes of candle lighting during winter. missing sat maariv. missing teen mincha/maariv",

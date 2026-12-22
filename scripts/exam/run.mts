@@ -54,7 +54,7 @@ const kinds = args.filter((a, i) => !a.startsWith('--') && (onlyAt < 0 || i !== 
 const root = path.resolve('exam')
 const allKinds = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(path.join(root, d.name, 'cases'))).map((d) => d.name)
 
-type Case = { id: string; place: string; url: string; capturedAt: number; communityName: string; where: unknown; reads: unknown; category: unknown; listing: unknown; source: { url: string; text: string | null }; pdf: string | null; judged: { right: string[]; wrong: string[]; missed?: string[] } }
+type Case = { id: string; place: string; url: string; capturedAt: number; communityName: string; where: unknown; reads: unknown; category: unknown; listing: unknown; source: { url: string; text: string | null }; pdf: string | null; judged: { right: string[]; wrong: string[]; rightElsewhere?: string[]; missed?: string[] } }
 
 /** At most this many pages are read at once. */
 const AT_ONCE = 4
@@ -95,9 +95,12 @@ for (const kind of kinds.length ? kinds : allKinds) {
     gained += since.gained.length
     lost += since.lost.length
     const clean = !got.failed && !s.rightLost.length && !s.wrongStill.length && !since.gained.length && !since.lost.length
-    console.log(`${clean ? '  ✓' : '  ·'} ${c.place}  right ${s.rightKept.length}/${s.rightKept.length + s.rightLost.length}${s.wrongStill.length + s.wrongGone.length ? `  wrong still read ${s.wrongStill.length}/${s.wrongStill.length + s.wrongGone.length}` : ''}${s.unjudged.length ? `  not judged ${s.unjudged.length}` : ''}${got.failed ? `  FAILED: ${got.failed}` : ''}`)
+    console.log(`${clean ? '  ✓' : '  ·'} ${c.place}  right ${s.rightKept.length}/${s.rightKept.length + s.rightLost.length}${s.wrongStill.length + s.wrongGone.length ? `  wrong still read ${s.wrongStill.length}/${s.wrongStill.length + s.wrongGone.length}` : ''}${s.gapClosed.length + s.gapOpen.length ? `  gaps closed ${s.gapClosed.length}/${s.gapClosed.length + s.gapOpen.length}` : ''}${s.unjudged.length ? `  not judged ${s.unjudged.length}` : ''}${got.failed ? `  FAILED: ${got.failed}` : ''}`)
     for (const l of s.rightLost) console.log(`      lost (was right): ${l}`)
     for (const l of s.wrongStill) console.log(`      still wrong: ${l}`)
+    for (const [was, is] of s.wrongMaybe) console.log(`      maybe still wrong (judged wrong with another note): “${was}” → “${is}”`)
+    for (const l of s.gapClosed) console.log(`      gap closed (right, never read before): ${l}`)
+    for (const l of s.gapOpen) console.log(`      gap (right on the page, never read): ${l}`)
     for (const l of s.unjudged) console.log(`      not judged: ${l}`)
     for (const [was, is] of s.reworded) console.log(`      same minyan, note worded differently: “${was}” → “${is}”`)
     if (accepted) {
@@ -107,7 +110,7 @@ for (const kind of kinds.length ? kinds : allKinds) {
     if (got.failed) failedAny = true
   }
   const t = totalOf(scores)
-  console.log(`\n${kind}: ${t.rightKept} of ${t.right} right lines read (${t.right ? Math.round((100 * t.rightKept) / t.right) : 0}%); ${t.wrongStill} of ${t.wrong} wrong lines still read; ${t.unjudged} lines nobody has judged${accepted ? `; since the accepted run: ${gained} new, ${lost} gone` : ''}`)
+  console.log(`\n${kind}: ${t.rightKept} of ${t.right} right lines read (${t.right ? Math.round((100 * t.rightKept) / t.right) : 0}%); ${t.wrongStill} of ${t.wrong} wrong lines still read; ${t.gapsClosed} of ${t.gaps} lines the reader had never read are read now; ${t.unjudged} lines nobody has judged${accepted ? `; since the accepted run: ${gained} new, ${lost} gone` : ''}`)
   if (from) continue
   mkdirSync(path.join(root, 'runs'), { recursive: true })
   const file = path.join(root, 'runs', `${kind}-${run.ranAt.replace(/[:.]/g, '-')}.json`)

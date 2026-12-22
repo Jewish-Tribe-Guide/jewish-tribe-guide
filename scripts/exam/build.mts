@@ -13,7 +13,7 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { withoutContacts, withoutContactsIn } from './score'
+import { minyanOf, withoutContacts, withoutContactsIn } from './score'
 
 const [kind, ...trials] = process.argv.slice(2)
 if (!kind || !trials.length) {
@@ -31,7 +31,7 @@ for (const id of readdirSync(first).sort()) {
   const dir = path.join(first, id)
   if (!existsSync(path.join(dir, 'ours.json')) || !existsSync(path.join(dir, 'meta.json'))) continue
   const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'))
-  const saved = JSON.parse(readFileSync(path.join(dir, 'ours.json'), 'utf8')) as { url?: string; text?: string | null; pdf?: string | null; error?: string }
+  const saved = JSON.parse(readFileSync(path.join(dir, 'ours.json'), 'utf8')) as { url?: string; text?: string | null; pdf?: string | null; error?: string; contacts?: unknown } & Record<string, unknown>
   if (saved.error || (!saved.text && !saved.pdf) || !meta.listing || !meta.reads) continue
   // Each trial's marks in turn, the later one's word standing.
   const judged = new Map<string, string>()
@@ -47,12 +47,23 @@ for (const id of readdirSync(first).sort()) {
     for (const n of [mine.missedTimes, mine.missed]) if (n?.trim() && !notes.includes(n.trim())) notes.push(n.trim())
   }
   if (!seen) continue
+  // What the reader itself gave in those trials. The judging page also
+  // showed what two other services' copies of the page read as, and a
+  // person marked those lines too: a right line the reader never gave is
+  // a gap to close, not something it has lost.
+  const ours = new Set<string>()
+  for (const t of trials) {
+    const file = path.resolve('trials', t, 'items', id, 'read-ours.json')
+    if (existsSync(file)) for (const l of (JSON.parse(readFileSync(file, 'utf8')) as { read?: string[] }).read ?? []) ours.add(minyanOf(withoutContacts(l)))
+  }
   const key = meta.reads.key as string | undefined
   const keep = ['id', 'category', 'name', 'address', 'website', 'anchorId', 'distance', 'geo', 'denomination', 'nusach', ...(key ? [key, `${key}_schedules`] : meta.reads.keys ?? []), ...(meta.reads.notes ?? [])]
   const listing = Object.fromEntries(keep.filter((k) => meta.listing[k] !== undefined).map((k) => [k, meta.listing[k]]))
   // A judged line can quote the page ("Email … for link"): the same is
   // taken out of it, so it still matches what the saved page reads as.
-  const right = [...judged].filter(([, m]) => m === 'right').map(([l]) => withoutContacts(l))
+  const allRight = [...judged].filter(([, m]) => m === 'right').map(([l]) => withoutContacts(l))
+  const right = allRight.filter((l) => ours.has(minyanOf(l)))
+  const rightElsewhere = allRight.filter((l) => !ours.has(minyanOf(l)))
   const wrong = [...judged].filter(([, m]) => m === 'wrong').map(([l]) => withoutContacts(l))
   const one = {
     id,
@@ -66,13 +77,18 @@ for (const id of readdirSync(first).sort()) {
     category: { id: meta.category.id, label: meta.category.label, detailFields: meta.category.detailFields },
     // The listing and the page in one pass, so a link the listing already
     // has stands under the same made-up name on the page.
-    ...withoutContactsIn({ listing, source: { url: saved.url ?? meta.url, text: saved.text ?? null } }),
+    // All of what the reader was handed, not only its words: a calendar's
+    // weeks and services and a page's pictures come with it, and without
+    // them the reader was marked down for Jan 2's Shabbos on four pages it
+    // had never been shown (the first build, Dec 22). Not its phones and
+    // emails, which the reader of times doesn't use.
+    ...withoutContactsIn({ listing, source: { ...Object.fromEntries(Object.entries(saved).filter(([k]) => k !== 'contacts' && k !== 'pdf')), url: saved.url ?? meta.url, text: saved.text ?? null } }),
     pdf: saved.pdf ?? null,
-    judged: { right, wrong, ...(notes.length ? { missed: notes } : {}) },
+    judged: { right, wrong, ...(rightElsewhere.length ? { rightElsewhere } : {}), ...(notes.length ? { missed: notes } : {}) },
     judgedIn: trials,
   }
   writeFileSync(path.join(out, `${id}.json`), `${JSON.stringify(one, null, 1)}\n`)
   built++
-  lines += right.length + wrong.length
+  lines += allRight.length + wrong.length
 }
 console.log(`${built} cases, ${lines} judged lines, in exam/${kind}/cases`)

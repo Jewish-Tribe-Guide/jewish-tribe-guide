@@ -451,19 +451,190 @@
  },
  "source": {
   "url": "https://www.kol-tzedek.org/",
-  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 10:00 AM–11:30 AM: Queer Torah Study\n2026-12-24 (Thu) 6:00 PM–8:30 PM: LGBTQ Havurah: Erev Christmas Movie Night\n2026-12-25 (Fri) 6:30 PM–8:00 PM: Online-Only Friday Night Kabbalat Shabbat Services\n2026-12-26 (Sat) 10:00 AM–12:30 PM: (MASKED) In-Person Shabbat Morning Services: Shacharit & Torah Study with Rabbi Mó\n\nJoin links:\n2026-12-20 10:00 AM: https://us02web.zoom.us/j/example2\n\nSpiritual Life\nShabbat & Prayer\nSpiritual Care\nYahrzeits\nLife Cycles\nB'nei Mitzvah\nHineini: Conversion Cohort\nVirtual Community\nKT's Simcha Band\nWho We Are\nOur Values\n>\nPurpose, Vision, & Priorities\nBlack Lives Matter\nIsrael-Palestine\nCommunity Resources\nBudget\nStaff\nAccess at KT\nGetting to KT\nEvent Requests\nEmployment Opportunities\nCOVID Community Guidelines\nCalendar\nContact Us\nGet Involved\nGet Involved\nBecome a Member\nKT Community Brit\nMember Login\nUpdate Your Sustaining Share\nLearn With Us\nAdult Learning\nTorah School\nMembers' Teachings\nRabbi's Blog\nRabbis' Sermons\nWays to Give\nDonate\nSponsor an Oneg\nDedicate a Prayerbook\nLegacy Gift\nart by zoe cohen\nKT News:\nCheck out our upcoming member-led programs: Non-Violence and Violence in Jewish Thought\nCreate & Connect: A Community Art Circle\nJewish Pathways to Encountering Nature\nMishpacha at the Movies\nJoseph and the Amazing Technicolor Dreamcoat (https://docs.google.com/forms/d/e/1FAIpQLSeQGwHmLSYTF-YC32rAK9mapkhCGH-lyOHIu715YZPas-S_ow/viewform)\nLearn More And register for programs here!\nUpcoming Events\nKol Tzedek · Song of the Month\nnewsletter signup\nKol Tzedek, a Voice for Justice, is a Reconstructionist synagogue in West Philadelphia. We are a multiracial, intergenerational Jewish community where people are invited to study Torah, ask unanswerable questions, sing on and off key, teach our children, pursue justice, engage actively with our neighborhood, and care for one another.\nTogether, we are building a spiritually rigorous, joyful refuge deeply grounded in Jewish tradition and practice. We welcome the questioning, the seeking, and the devoted. We dance together in celebration, pray with our whole selves, and support each other in grief. Our spiritual practices nourish and inspire us to make the world more whole.\nWe gather on the traditional lands of the Lenape and Delaware tribes. As Jews we know the importance of remembering our ancestors and traditions. Many of us have also felt the violence of displacement, diaspora, and colonization. We honor the Indigenous people who lived on and continue to live on and steward this land.\nOffice & Mailing Address: 5310 Whitby Ave, Commercial #1, Philadelphia, PA 19143\nGeneral Questions: (000) 000-0000 or [email protected]\nShabbat Services: 5300 Whitby Ave, Commercial #1, Philadelphia, PA 19143\nSpiritual Life\nShabbat & Prayer\nSpiritual Care\nYahrzeits\nLife Cycles\nB'nei Mitzvah\nHineini: Conversion Cohort\nVirtual Community\nKT's Simcha Band\nWho We Are\nOur Values\n>\nPurpose, Vision, & Priorities\nBlack Lives Matter\nIsrael-Palestine\nCommunity Resources\nBudget\nStaff\nAccess at KT\nGetting to KT\nEvent Requests\nEmployment Opportunities\nCOVID Community Guidelines\nCalendar\nContact Us\nGet Involved\nGet Involved\nBecome a Member\nKT Community Brit\nMember Login\nUpdate Your Sustaining Share\nLearn With Us\nAdult Learning\nTorah School\nMembers' Teachings\nRabbi's Blog\nRabbis' Sermons\nWays to Give\nDonate\nSponsor an Oneg\nDedicate a Prayerbook\nLegacy Gift"
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 10:00 AM–11:30 AM: Queer Torah Study\n2026-12-24 (Thu) 6:00 PM–8:30 PM: LGBTQ Havurah: Erev Christmas Movie Night\n2026-12-25 (Fri) 6:30 PM–8:00 PM: Online-Only Friday Night Kabbalat Shabbat Services\n2026-12-26 (Sat) 10:00 AM–12:30 PM: (MASKED) In-Person Shabbat Morning Services: Shacharit & Torah Study with Rabbi Mó\n\nJoin links:\n2026-12-20 10:00 AM: https://us02web.zoom.us/j/example2\n\nSpiritual Life\nShabbat & Prayer\nSpiritual Care\nYahrzeits\nLife Cycles\nB'nei Mitzvah\nHineini: Conversion Cohort\nVirtual Community\nKT's Simcha Band\nWho We Are\nOur Values\n>\nPurpose, Vision, & Priorities\nBlack Lives Matter\nIsrael-Palestine\nCommunity Resources\nBudget\nStaff\nAccess at KT\nGetting to KT\nEvent Requests\nEmployment Opportunities\nCOVID Community Guidelines\nCalendar\nContact Us\nGet Involved\nGet Involved\nBecome a Member\nKT Community Brit\nMember Login\nUpdate Your Sustaining Share\nLearn With Us\nAdult Learning\nTorah School\nMembers' Teachings\nRabbi's Blog\nRabbis' Sermons\nWays to Give\nDonate\nSponsor an Oneg\nDedicate a Prayerbook\nLegacy Gift\nart by zoe cohen\nKT News:\nCheck out our upcoming member-led programs: Non-Violence and Violence in Jewish Thought\nCreate & Connect: A Community Art Circle\nJewish Pathways to Encountering Nature\nMishpacha at the Movies\nJoseph and the Amazing Technicolor Dreamcoat (https://docs.google.com/forms/d/e/1FAIpQLSeQGwHmLSYTF-YC32rAK9mapkhCGH-lyOHIu715YZPas-S_ow/viewform)\nLearn More And register for programs here!\nUpcoming Events\nKol Tzedek · Song of the Month\nnewsletter signup\nKol Tzedek, a Voice for Justice, is a Reconstructionist synagogue in West Philadelphia. We are a multiracial, intergenerational Jewish community where people are invited to study Torah, ask unanswerable questions, sing on and off key, teach our children, pursue justice, engage actively with our neighborhood, and care for one another.\nTogether, we are building a spiritually rigorous, joyful refuge deeply grounded in Jewish tradition and practice. We welcome the questioning, the seeking, and the devoted. We dance together in celebration, pray with our whole selves, and support each other in grief. Our spiritual practices nourish and inspire us to make the world more whole.\nWe gather on the traditional lands of the Lenape and Delaware tribes. As Jews we know the importance of remembering our ancestors and traditions. Many of us have also felt the violence of displacement, diaspora, and colonization. We honor the Indigenous people who lived on and continue to live on and steward this land.\nOffice & Mailing Address: 5310 Whitby Ave, Commercial #1, Philadelphia, PA 19143\nGeneral Questions: (000) 000-0000 or [email protected]\nShabbat Services: 5300 Whitby Ave, Commercial #1, Philadelphia, PA 19143\nSpiritual Life\nShabbat & Prayer\nSpiritual Care\nYahrzeits\nLife Cycles\nB'nei Mitzvah\nHineini: Conversion Cohort\nVirtual Community\nKT's Simcha Band\nWho We Are\nOur Values\n>\nPurpose, Vision, & Priorities\nBlack Lives Matter\nIsrael-Palestine\nCommunity Resources\nBudget\nStaff\nAccess at KT\nGetting to KT\nEvent Requests\nEmployment Opportunities\nCOVID Community Guidelines\nCalendar\nContact Us\nGet Involved\nGet Involved\nBecome a Member\nKT Community Brit\nMember Login\nUpdate Your Sustaining Share\nLearn With Us\nAdult Learning\nTorah School\nMembers' Teachings\nRabbi's Blog\nRabbis' Sermons\nWays to Give\nDonate\nSponsor an Oneg\nDedicate a Prayerbook\nLegacy Gift",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-20 (Sun) 10:00 AM–11:30 AM: Queer Torah Study",
+     "2026-12-24 (Thu) 6:00 PM–8:30 PM: LGBTQ Havurah: Erev Christmas Movie Night",
+     "2026-12-25 (Fri) 6:30 PM–8:00 PM: Online-Only Friday Night Kabbalat Shabbat Services",
+     "2026-12-26 (Sat) 10:00 AM–12:30 PM: (MASKED) In-Person Shabbat Morning Services: Shacharit & Torah Study with Rabbi Mó"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-20",
+      "time": "10:00 AM",
+      "link": "https://us02web.zoom.us/j/example2"
+     }
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-20",
+     "to": "2026-12-26"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-25",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Online-Only Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Online-Only Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Online-Only Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-02-05",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Shabbat Zimra: Friday Night Services Celebrating Reproductive Justice Shabbat"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "In-Person Shabbat Morning Services & 6th Grade Family Shabbat"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "In-Person Shabbat Morning Services & 5th Grade Family Shabbat"
+    },
+    {
+     "date": "2027-02-06",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "Hybrid Shabbat Morning Services Celebrating the Bat Mizvah of Alice Rosenberg"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Online-Only Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Online-Only Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "In-Person Shabbat Morning Services & 6th Grade Family Shabbat"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "Intro to Shabbat Morning Services"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-02-19",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Friday Night Kabbalat Shabbat Services"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "(Masked) In-Person Shabbat Morning Services  & 3rd Grade Family Shabbat"
+    },
+    {
+     "date": "2027-01-31",
+     "time": "3:30 PM",
+     "end": "5:00 PM",
+     "title": "Mahjong Minyan with Rabbi Ari Lev"
+    },
+    {
+     "date": "2027-02-07",
+     "time": "3:30 PM",
+     "end": "5:00 PM",
+     "title": "Mahjong Minyan with Rabbi Ari Lev"
+    },
+    {
+     "date": "2027-02-21",
+     "time": "3:30 PM",
+     "end": "5:00 PM",
+     "title": "Mahjong Minyan with Rabbi Ari Lev"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "In-Person Shabbat Morning Services"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "In-Person Shabbat Morning Services"
+    },
+    {
+     "date": "2027-02-13",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "In-Person Shabbat Morning Services"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "Intro to Shabbat Morning Services"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "10:00 AM",
+     "end": "12:30 PM",
+     "title": "(MASKED) In-Person Shabbat Morning Services: Shacharit & Torah Study with Rabbi Mó"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "6:30 PM",
+     "end": "8:00 PM",
+     "title": "Shabbat Zimra: Friday Night Services, Reparations Shabbat and Sam & Ren's Auf Ruf!"
+    }
+   ]
+  }
  },
  "pdf": null,
  "judged": {
   "right": [
    "Kabbalas Shabbos Fri Dec 25 6:30 PM (Online only; until 8:00 PM)",
-   "Shacharis Sat Dec 26 10:00 AM (Masked; In-person; until 12:30 PM; Torah Study with Rabbi Mó)",
-   "Kabbalas Shabbos Fri Jan 1 6:30 PM (Online only; Hybrid; until 8pm)",
-   "Shacharis Sat Jan 2 10:00 AM (In-person; until 12:30pm)"
+   "Shacharis Sat Dec 26 10:00 AM (Masked; In-person; until 12:30 PM; Torah Study with Rabbi Mó)"
   ],
   "wrong": [
    "Kabbalas Shabbos Fri Dec 25 6:30 PM (Online only; until 8pm)",
    "Shacharis Sat Dec 26 10:00 AM (Masked; in-person; until 12:30pm; Torah Study with Rabbi Mó)"
+  ],
+  "rightElsewhere": [
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (Online only; Hybrid; until 8pm)",
+   "Shacharis Sat Jan 2 10:00 AM (In-person; until 12:30pm)"
   ],
   "missed": [
    "duplicate time"

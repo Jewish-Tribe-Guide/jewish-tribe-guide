@@ -213,7 +213,156 @@
  },
  "source": {
   "url": "https://www.societyhillsynagogue.org/calendar/",
-  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-21 (Mon) 7:00 PM–7:30 PM: Zoom Ma'ariv Minyan\n2026-12-22 (Tue) 4:00 PM–5:30 PM: Food Insecurity Committee: Food Packing at Old Pine Community Center\n2026-12-24 (Thu): Building Closed\n2026-12-24 (Thu) 1:00 PM–3:30 PM: Mahjong Club\n2026-12-25 (Fri): Building Closed\n2026-12-25 (Fri) 6:00 PM–6:30 PM: Zoom Candle Lighting & Kiddush\n2026-12-26 (Sat) 9:30 AM–12:00 PM: Zoom-Only Shabbat Morning Service\n\nJoin links:\n2026-12-26 9:30 AM: https://us02web.zoom.us/j/example1\n\nCommunity Calendar\nClick here to add this calendar to your Google Calendar\nPlayschool Calendar\nHebrew School Calendar\nYoung Families Shabbat Calendar\nAdult Education Calendar\nCommunal Warmth • Spiritual Depth • Jewish Life\nSociety Hill Synagogue\n© 2026 All rights Reserved. Designed with Elementor\n(000) 000-0000\n418 Spruce Street\nPhiladelphia, PA 19106\nFacebook\nInstagram\nSociety Hill Synagogue is an independent congregation, rooted in tradition, flourishing with life. Our services are based on Conservative liturgy while incorporating influences from the Reconstructionist, Renewal, and Reform movements, and beyond. We emphasize lifelong learning, social action, soulful music and prayer, and sacred community.\nWe pride ourselves on being warm, welcoming, and intergenerational. We embrace our diverse membership, including interfaith couples and families, LGBTQIA+ people, people of color, and people of all abilities."
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-21 (Mon) 7:00 PM–7:30 PM: Zoom Ma'ariv Minyan\n2026-12-22 (Tue) 4:00 PM–5:30 PM: Food Insecurity Committee: Food Packing at Old Pine Community Center\n2026-12-24 (Thu): Building Closed\n2026-12-24 (Thu) 1:00 PM–3:30 PM: Mahjong Club\n2026-12-25 (Fri): Building Closed\n2026-12-25 (Fri) 6:00 PM–6:30 PM: Zoom Candle Lighting & Kiddush\n2026-12-26 (Sat) 9:30 AM–12:00 PM: Zoom-Only Shabbat Morning Service\n\nJoin links:\n2026-12-26 9:30 AM: https://us02web.zoom.us/j/example1\n\nCommunity Calendar\nClick here to add this calendar to your Google Calendar\nPlayschool Calendar\nHebrew School Calendar\nYoung Families Shabbat Calendar\nAdult Education Calendar\nCommunal Warmth • Spiritual Depth • Jewish Life\nSociety Hill Synagogue\n© 2026 All rights Reserved. Designed with Elementor\n(000) 000-0000\n418 Spruce Street\nPhiladelphia, PA 19106\nFacebook\nInstagram\nSociety Hill Synagogue is an independent congregation, rooted in tradition, flourishing with life. Our services are based on Conservative liturgy while incorporating influences from the Reconstructionist, Renewal, and Reform movements, and beyond. We emphasize lifelong learning, social action, soulful music and prayer, and sacred community.\nWe pride ourselves on being warm, welcoming, and intergenerational. We embrace our diverse membership, including interfaith couples and families, LGBTQIA+ people, people of color, and people of all abilities.",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-21 (Mon) 7:00 PM–7:30 PM: Zoom Ma'ariv Minyan",
+     "2026-12-22 (Tue) 4:00 PM–5:30 PM: Food Insecurity Committee: Food Packing at Old Pine Community Center",
+     "2026-12-24 (Thu): Building Closed",
+     "2026-12-24 (Thu) 1:00 PM–3:30 PM: Mahjong Club",
+     "2026-12-25 (Fri): Building Closed",
+     "2026-12-25 (Fri) 6:00 PM–6:30 PM: Zoom Candle Lighting & Kiddush",
+     "2026-12-26 (Sat) 9:30 AM–12:00 PM: Zoom-Only Shabbat Morning Service"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-26",
+      "time": "9:30 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     }
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-20",
+     "to": "2026-12-26"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-02-06",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion with the Bat Mitzvah of Marian Morano, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "join": "https://us02web.zoom.us/j/example1",
+     "title": "Zoom-Only Shabbat Morning Service"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2027-02-13",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service and Torah Discussion, followed by Kiddush Lunch"
+    },
+    {
+     "date": "2026-12-21",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2026-12-28",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-01-04",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-01-11",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-01-18",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-01-25",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-02-01",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-02-08",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-02-15",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    },
+    {
+     "date": "2027-02-22",
+     "time": "7:00 PM",
+     "end": "7:30 PM",
+     "title": "Zoom Ma'ariv Minyan"
+    }
+   ]
+  }
  },
  "pdf": null,
  "judged": {

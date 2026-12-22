@@ -290,14 +290,48 @@
  },
  "source": {
   "url": "https://www.thelittleshul.org/calendar/",
-  "text": "Their calendar has nothing 2026-12-20 – 2026-12-26.\n\nSelect Page\nCongregation Shivtei Yeshuron Ezras Israel\nCongregation Shivtei Yeshuron Ezras Israel\nMEMBERSHIP\nDONATE\nTHE LITTLE SHUL | CALENDAR\n2015 South 4th Street\nPhila, PA 19148\n(000) 000-0000\nSign up to get interesting news and updates delivered to your inbox.\nSIGN UP\nFollow\nFollow\nDesigned & Developed By | Design Options Group ©2026 The Little Shul | All Rights Reserved"
+  "text": "Their calendar has nothing 2026-12-20 – 2026-12-26.\n\nSelect Page\nCongregation Shivtei Yeshuron Ezras Israel\nCongregation Shivtei Yeshuron Ezras Israel\nMEMBERSHIP\nDONATE\nTHE LITTLE SHUL | CALENDAR\n2015 South 4th Street\nPhila, PA 19148\n(000) 000-0000\nSign up to get interesting news and updates delivered to your inbox.\nSIGN UP\nFollow\nFollow\nDesigned & Developed By | Design Options Group ©2026 The Little Shul | All Rights Reserved",
+  "calendarEmpty": {
+   "from": "2026-12-20",
+   "to": "2026-12-26",
+   "next": {
+    "date": "2027-01-02",
+    "time": "10:00 AM",
+    "end": "12:00 PM",
+    "title": "Sabbath Service"
+   }
+  },
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-20",
+     "to": "2026-12-26"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-01-02",
+     "time": "10:00 AM",
+     "end": "12:00 PM",
+     "title": "Sabbath Service"
+    },
+    {
+     "date": "2027-02-06",
+     "time": "10:00 AM",
+     "end": "12:00 PM",
+     "title": "Sabbath Service"
+    }
+   ]
+  }
  },
  "pdf": null,
  "judged": {
-  "right": [
+  "right": [],
+  "wrong": [],
+  "rightElsewhere": [
    "Shacharis Sat Jan 2 10:00 AM (until 12pm, at 2015 South 4th Street, Philadelphia, PA, United States)"
-  ],
-  "wrong": []
+  ]
  },
  "judgedIn": [
   "2026-12-20-philly",
