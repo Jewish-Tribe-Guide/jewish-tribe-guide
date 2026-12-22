@@ -339,8 +339,18 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   four Chabad centres a business and a kollel a school; Keter Torah in
   Cherry Hill isn't on Google at its address, and a name-only match had
   first taken the Keter Torah in Teaneck, so a name match now has to be
-  within two miles of where the lists put it). The 24 are being read
-  for minyan times (`2026-12-22-shul-new-times`).
+  within two miles of where the lists put it). The 24 were then read
+  for minyan times as fresh shuls (`fresh.mts`, trial
+  `2026-12-22-shul-new-times`, judging page :4341): 14 gave times (219
+  lines on 25 pages, to be judged), 10 gave none. Of the 10, at least
+  four have a page that by its name should hold times and gave no line
+  (Young Israel of Cherry Hill's /schedule, Aish Chaim's /prayer-times,
+  Kehillas B'nai Shalom's /minyonim and /schedule, Torah Links'
+  /minyanim, which couldn't be fetched): not yet looked into, and the
+  next thing to. The user, Dec 22, on GoDaven's leads going to an
+  admin's To do: "I'm fine leaving that out for now. Still trying to
+  perfect getting the most minyanim, restaurants, mikvah, etc. that I
+  can reliably and accurately".
 - **How often to look for new shuls** (Dec 22, the user: "are we going
   to keep searching google every day? Every week? Every month? If we
   can get a list maybe that is something we can read once a week").
