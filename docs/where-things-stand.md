@@ -347,7 +347,7 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   them, saying Meat/Dairy/Parve on 51; 48 agree with ours, 3 differ
   (Joy Cafe's certificate says Parve, ours Dairy). 9 were read as
   not this place's certificate (a list page, a wrong branch, Ben &
-  Jerry's gluten-free page). 12 of the 15 dated IKC certificates
+  Jerry's gluten-free page). 12 of the 13 dated IKC certificates
   we link ended in 2023, 2024 or 2025. Waiting on the user's judging.
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
