@@ -22,7 +22,7 @@ if (!kind || !trials.length) {
   console.error('Usage: npx tsx scripts/exam/build.mts <kind> <judged-trial> [<judged-trial>…]')
   process.exit(1)
 }
-type Marks = Record<string, { lines?: Record<string, string>; missed?: string; missedTimes?: string; noTimes?: boolean; saved?: boolean }>
+type Marks = Record<string, { lines?: Record<string, string>; missed?: string; missedTimes?: string; noTimes?: boolean; saved?: boolean; byClaude?: string[] }>
 const out = path.resolve('exam', kind, 'cases')
 mkdirSync(out, { recursive: true })
 
@@ -38,6 +38,7 @@ for (const id of readdirSync(first).sort()) {
   // Each trial's marks in turn, the later one's word standing.
   const judged = new Map<string, string>()
   const notes: string[] = []
+  const claudeOnly = new Set<string>()
   let seen = false
   for (const t of trials) {
     const file = path.resolve('trials', t, 'marks.json')
@@ -45,7 +46,14 @@ for (const id of readdirSync(first).sort()) {
     const mine = (JSON.parse(readFileSync(file, 'utf8')) as Marks)[id]
     if (!mine?.saved) continue
     seen = true
-    for (const [line, mark] of Object.entries(mine.lines ?? {})) judged.set(line, mark)
+    for (const [line, mark] of Object.entries(mine.lines ?? {})) {
+      judged.set(line, mark)
+      // Whose mark it is, as it was last judged: Claude's first pass that
+      // nobody looked at (judge.mts lists those in `byClaude`), or a
+      // person's. The exam says the two apart (Dec 22).
+      if (mine.byClaude?.includes(line)) claudeOnly.add(line)
+      else claudeOnly.delete(line)
+    }
     for (const n of [mine.missedTimes, mine.missed]) if (n?.trim() && !notes.includes(n.trim())) notes.push(n.trim())
   }
   if (!seen) continue
@@ -102,7 +110,7 @@ for (const id of readdirSync(first).sort()) {
     // emails, which the reader of times doesn't use.
     ...withoutContactsIn({ listing, source: { ...Object.fromEntries(Object.entries(saved).filter(([k]) => k !== 'contacts' && k !== 'pdf')), url: saved.url ?? meta.url, text: saved.text ?? null } }),
     pdf: saved.pdf ?? null,
-    judged: { right, wrong, ...(rightElsewhere.length ? { rightElsewhere } : {}), ...(notes.length ? { missed: notes } : {}) },
+    judged: { right, wrong, ...(rightElsewhere.length ? { rightElsewhere } : {}), ...(notes.length ? { missed: notes } : {}), ...(claudeOnly.size ? { byClaude: [...claudeOnly].map((l) => withoutContacts(l)) } : {}) },
     judgedIn: trials,
     ...(weeksAdded.length ? { weeksAdded: `The week${weeksAdded.length > 1 ? 's' : ''} of ${weeksAdded.join(' and ')} laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them.` } : {}),
   }

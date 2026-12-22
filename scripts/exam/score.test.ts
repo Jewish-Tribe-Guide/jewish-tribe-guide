@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changed, daysOf, minyanOf, scoreCase, totalOf, withoutContacts, withoutContactsIn } from './score'
+import { byJudge, changed, daysOf, minyanOf, scoreCase, totalOf, withoutContacts, withoutContactsIn } from './score'
 
 const judged = { right: ['Shacharis Mon–Fri 7:00 AM', 'Shacharis Sun 8:00 AM', 'Mincha Fri At Candle Lighting · Winter'], wrong: ['Maariv Sat 9:00 PM'] }
 
@@ -134,6 +134,17 @@ describe('withoutContacts', () => {
 
   it('reaches into a saved listing, keeping its shape', () => {
     expect(withoutContactsIn({ name: 'Shul', minyanim: [{ time: '6:45am', signUp: { link: 'https://chat.whatsapp.com/AbC123' } }], note: 'write to gabbai@shul.org', text: 'Office\n215-922-5446\nJoin https://chat.whatsapp.com/AbC123' })).toEqual({ name: 'Shul', minyanim: [{ time: '6:45am', signUp: { link: 'https://chat.whatsapp.com/example1' } }], note: 'write to name@example.org', text: 'Office\n(000) 000-0000\nJoin https://chat.whatsapp.com/example1' })
+  })
+})
+
+// Dec 22: Claude judges first and a person checks its exceptions and a
+// sample, so the exam says whose marks a score rests on.
+describe('byJudge', () => {
+  it('counts a person’s right lines apart from the ones only Claude judged', () => {
+    const judged = { right: ['Shacharis Mon 7:00 AM', 'Mincha Mon 4:30 PM', 'Maariv Mon 8:00 PM'], wrong: [], byClaude: ['Mincha Mon 4:30 PM', 'Maariv Mon 8:00 PM'] }
+    const s = scoreCase(['Shacharis Mon 7:00 AM', 'Mincha Mon 4:30 PM'], judged)
+    expect(byJudge(s, judged)).toEqual({ person: [1, 1], claude: [1, 2] })
+    expect(byJudge(s, { ...judged, byClaude: undefined })).toEqual({ person: [2, 3], claude: [0, 0] })
   })
 })
 

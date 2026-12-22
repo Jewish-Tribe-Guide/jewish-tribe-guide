@@ -23,7 +23,7 @@
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { changed, scoreCase, totalOf, type CaseScore } from './score'
+import { byJudge, changed, scoreCase, totalOf, type CaseScore } from './score'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const apiKey = process.env.OPENAI_API_KEY
@@ -86,11 +86,14 @@ for (const kind of kinds.length ? kinds : allKinds) {
     }
   })
   const scores: CaseScore[] = []
+  const who = { person: [0, 0], claude: [0, 0] }
   let gained = 0, lost = 0
   for (const c of cases) {
     const got = run.cases[c.id]
     const s = scoreCase(got.read, c.judged)
     scores.push(s)
+    const by = byJudge(s, c.judged)
+    for (const k of ['person', 'claude'] as const) for (const i of [0, 1]) who[k][i] += by[k][i]
     const since = changed(accepted?.cases[c.id]?.read, got.read)
     gained += since.gained.length
     lost += since.lost.length
@@ -111,6 +114,8 @@ for (const kind of kinds.length ? kinds : allKinds) {
   }
   const t = totalOf(scores)
   console.log(`\n${kind}: ${t.rightKept} of ${t.right} right lines read (${t.right ? Math.round((100 * t.rightKept) / t.right) : 0}%); ${t.wrongStill} of ${t.wrong} wrong lines still read; ${t.gapsClosed} of ${t.gaps} lines the reader had never read are read now; ${t.unjudged} lines nobody has judged${accepted ? `; since the accepted run: ${gained} new, ${lost} gone` : ''}`)
+  // Whose marks the score rests on (Dec 22): a person's, or Claude's alone.
+  if (who.claude[1]) console.log(`  of those right lines: ${who.person[0]} of ${who.person[1]} a person judged; ${who.claude[0]} of ${who.claude[1]} only Claude judged`)
   if (from) continue
   mkdirSync(path.join(root, 'runs'), { recursive: true })
   const file = path.join(root, 'runs', `${kind}-${run.ranAt.replace(/[:.]/g, '-')}.json`)

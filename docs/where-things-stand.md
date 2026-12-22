@@ -345,6 +345,29 @@ timed-out page is a page not read that night, not a misreading, but the
 exam counts it and so should we. 111 lines nobody has judged, 49 of
 them new on the re-saved pages.
 
+**Claude is fixer and judge until the readers are at the end goal**
+(DECIDED Dec 22). The user: "Is it crazy if I say to just keep going
+until you feel like we're in a good place to be at our end goal? … I
+feel like you can both be the fixer and the judge given that we have a
+pretty clear vision", then, to Claude's guardrails, "I think so. If you
+think it's a bad idea we won't, but I think it makes sense. Like you
+have the grades and you've been very reliable so far." The guardrails:
+- Nothing ships. It is all on the branch; a production write, a merge
+  or a ship is the user's, asked each time, as ever.
+- A set-aside city the reader was never tuned on: its pages are judged
+  before the reader is touched and never fixed against. That score is
+  the honest one, and it is the user's own bar for ready.
+- Claude's marks stay labelled Claude's, and the exam shows lines a
+  person checked apart from lines only Claude judged.
+- Still the user's: product and design calls, anything a visitor sees,
+  and unusual spending (Claude says so before a large AI or Google run).
+- "A good place": each reader (minyan times, restaurants, mikvahs, the
+  listing fields) scores well on set-aside pages twice in a row, with
+  the misreads found either fixed or written down as known limits. Then
+  the user reviews the exceptions, not everything.
+The danger named: one who fixes and grades the same work drifts toward
+grading it kindly, or tunes the reader to its own judging.
+
 **The timed-out page and B'nai Abraham's Friday Mincha, looked into**
 (Dec 22, the user: "look into the timeout and B'nai Abraham's Friday
 Mincha"). The timeout: Young Israel of Elkins Park's two weeks are a

@@ -12,7 +12,26 @@
  *  what two other services' copies of the page read as (Jina, Firecrawl),
  *  and a person marked those too. They are on the page and ours to get,
  *  but the reader hasn't lost them: it never had them. */
-export type Judged = { right: readonly string[]; wrong: readonly string[]; rightElsewhere?: readonly string[] }
+export type Judged = {
+  right: readonly string[]
+  wrong: readonly string[]
+  rightElsewhere?: readonly string[]
+  /** The judged lines that carry Claude's mark and no person's (Dec 22:
+   *  Claude judges first, a person checks its exceptions and a sample). */
+  byClaude?: readonly string[]
+}
+
+/** A page's right lines by who judged them: [read, of] for a person's and
+ *  for Claude's alone. The first is the score to trust; the second says
+ *  how much rests on Claude judging its own reader. */
+export function byJudge(score: Pick<CaseScore, 'rightKept' | 'rightLost'>, judged: Judged): { person: [number, number]; claude: [number, number] } {
+  const claude = new Set((judged.byClaude ?? []).map(sameLine))
+  const count = (lines: readonly string[], mine: boolean) => lines.filter((l) => claude.has(sameLine(l)) === mine).length
+  return {
+    person: [count(score.rightKept, false), count(score.rightKept, false) + count(score.rightLost, false)],
+    claude: [count(score.rightKept, true), count(score.rightKept, true) + count(score.rightLost, true)],
+  }
+}
 
 export type CaseScore = {
   /** Judged right, and read again. */
