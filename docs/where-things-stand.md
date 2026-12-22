@@ -158,11 +158,23 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   place's own link (its certificate or detail page) for one before
   asking Google, and match on the street number more than the name.
   Tried Dec 21 (`scripts/trial/kosherLinks.mts`, trial
-  `2026-12-21-kosher-links-2`): an agency's own page or certificate
-  (Keystone-K, VKM, OU, Star-K) only repeats the list's words; a place's
-  own website does give it (Lighthouse: 15 of 29; 6 links dead). It fixed
-  two of Google's wrong picks (Garde n Grille, That Sushi Spot); Rita's
-  Valley Village stayed wrong with the right address. KCL, IKC: no links.
+  `2026-12-21-kosher-links-3`). OU, Keystone-K, Star-K and IKC's lists
+  already give a street address for nearly every place (the first runs
+  undercounted: their test missed "290 8th Avenue" and "Hahaganah 21").
+  A place's own website gives it (Lighthouse: 16 of 29; 6 links dead);
+  VKM's page for a place links its certificate PDF, which has the full
+  address, what it's certified for and "valid until" (9 of 16 found;
+  the user saw it, Dec 21). Keystone-K's page hides the place's website
+  and Parve / Pas Yisroel in a closed "Establishment Info" fold. IKC's
+  remaining places are factories that give only a region. It fixed two
+  of Google's wrong picks (Garde n Grille, That Sushi Spot); Rita's
+  Valley Village stayed wrong with the right address, and Sababa
+  Falafel matched one in California.
+- **Call the agencies whose lists are hard to read** (Dec 21, the user:
+  KCL's list is "December 2025" and there's a 2023 one, IKC's map and
+  list are "terrible and embarrassing", "I should call these people").
+  The KCL watch reads the PDF KCL's home page links (named June 2025, its
+  text says December 2025).
 - **Kitchens on a kosher list** (Dec 21, the user: agencies certify
   "university or shul kitchens and what not. Idk if we want to list
   those"). My recommendation: list a place only if a visitor can walk

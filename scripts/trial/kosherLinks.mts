@@ -44,9 +44,10 @@ type Found = { name: string; address: string; status: string; types: string[] } 
 
 const bare = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '')
 const number = (a: string) => a.match(/\b(\d+)[a-z]?\b/i)?.[1] ?? null
-/** A street number somewhere in it: "2471 Albany Ave.", "7002-A
- *  Reisterstown Road", "Crossroads Plaza, 877 Cooper Landing Rd". */
-const hasStreetNumber = (a = '') => /(^|[\s,])\d+(-?[a-z])?\s+[a-z]/i.test(a)
+/** A street number somewhere in it, in any order: "2471 Albany Ave.",
+ *  "290 8th Avenue", "7002-A Reisterstown Road", "Hahaganah 21". A ZIP code
+ *  or a P.O. box is not one. */
+const hasStreetNumber = (a = '') => /\d/.test(a.replace(/\b\d{5}(-\d{4})?\b/g, '').replace(/\bp\.?\s*o\.?\s*box\s*\d+/gi, ''))
 const spread = <T,>(xs: T[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * xs.length) / n)]))
 const PER_LIST = 30
 // KCL gives names only, and its PDF is Lakewood's (as kosherGoogle.mts).
@@ -108,6 +109,12 @@ const WHICH_LINK = `You are reading part of a kosher certification agency's list
 Say which link belongs to the one place you're asked about: its own page on the agency's site, its letter or certificate of certification, or its own website. Only a link that sits with that place's entry, never one for the place before or after it, never the site's menus, a map search, a phone number or an email. If its entry has no such link, say null.
 
 Answer as JSON: {"link": "<url>" or null, "kind": "agency page" | "certificate" | "website" | null}`
+
+const ONWARD = `You are reading a kosher certification agency's page for one place. Links are written as ⟨url⟩ right after the words they're on.
+
+Say which link is that place's own certificate or letter of certification (often a PDF), or else its own website. Never the site's menus, other places, a map search, a phone number or an email, and never a certificate for a different place. If there is none, say null.
+
+Answer as JSON: {"link": "<url>" or null, "kind": "certificate" | "website" | null}`
 
 const ADDRESS = `You are reading a web page or PDF about one place a kosher certification agency lists. Give that place's street address exactly as the page gives it, only from these words, never from what you know. If the page gives more than one location, give the one the agency's list means (its town, if given) or, if you can't tell, none. If it gives no street address, say "".
 
@@ -194,7 +201,22 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
       lines.push(`${head}\n   ${link.kind}: ${link.link} — couldn’t read it: ${there.failed}`)
       continue
     }
-    const read = await ask<{ address?: string; city?: string; state?: string }>(ADDRESS, `The place: ${p.name}${was ? ` (the list says: ${was})` : ''}\n\n${there.text.slice(0, 40_000)}`).catch(() => ({}) as { address?: string; city?: string; state?: string })
+    const readAt = (t: string) => ask<{ address?: string; city?: string; state?: string }>(ADDRESS, `The place: ${p.name}${was ? ` (the list says: ${was})` : ''}\n\n${t.slice(0, 40_000)}`).catch(() => ({}) as { address?: string; city?: string; state?: string })
+    let read = await readAt(there.text)
+    // The agency's own page for a place often has no address but links its
+    // certificate (VKM's PDF) or its website (Keystone-K's, in a closed
+    // fold): follow that one more link.
+    if (!hasStreetNumber(read.address) && link.kind === 'agency page' && there.html) {
+      const next = await ask<{ link?: string | null; kind?: string | null }>(ONWARD, `The place: ${p.name}\n\nIts page:\n${linkedText(there.html, there.finalUrl).slice(0, 30_000)}`).catch(() => ({}) as { link?: string | null; kind?: string | null })
+      const onward = next.link && next.link !== link.link ? await get(next.link) : null
+      if (onward && !('failed' in onward)) {
+        const again = await readAt(onward.text)
+        if (hasStreetNumber(again.address)) {
+          read = again
+          link = { link: `${link.link} → ${next.link}`, kind: `${link.kind} → ${next.kind}` }
+        }
+      }
+    }
     const now = [read.address, read.city, read.state].filter(Boolean).join(', ')
     if (!hasStreetNumber(read.address)) {
       tally('no address on its page')
