@@ -274,6 +274,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   list are "terrible and embarrassing", "I should call these people").
   The KCL watch reads the PDF KCL's home page links (named June 2025, its
   text says December 2025).
+  Again Dec 21 ("i need to call these websites. they're so inaccurate
+  it's crazy"). What the trials found wrong, to raise on each call:
+  Mekor's Map link for Shevy's on Spring Garden opens a Babka Paradise
+  in Orangeburg, NY, and the Brazilian BBQ's opens Mikveh Israel; Mekor
+  gives Brodsky as 349 Montgomery, Google 345. VKM's list gives no
+  addresses (only its place pages' maps and certificates do), Pizza
+  Palace Cafe's page is Caffè Aronne's, and Moshe's Falafel and Berry
+  and Bowl have no page. IKC lists Michael's Seitan with no address.
 - **Kitchens on a kosher list** (Dec 21, the user: agencies certify
   "university or shul kitchens and what not. Idk if we want to list
   those"). My recommendation: list a place only if a visitor can walk
