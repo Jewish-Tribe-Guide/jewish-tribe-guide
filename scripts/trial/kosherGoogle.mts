@@ -7,22 +7,30 @@
 // whether Google's place looks like the one the list means. Reads Google
 // only: writes nothing anywhere but the trial's folder.
 //
-//   npx tsx scripts/trial/kosherGoogle.mts <read-trial> <match-trial> <google-trial> [<earlier-google-trial>]
+//   npx tsx scripts/trial/kosherGoogle.mts <read-trial> <match-trial> <google-trial> [--links <links-trial>] [--earlier <google-trial>]
 //
-// Two things it does since the first run (Dec 21, the user: "try both"):
-// a line with no town of its own is asked with the area its list covers
-// (Keystone-K's Philadelphia), and when the list gives a street number and
-// Google's first place has another, it asks Google's text search for the
-// places it knows by that name there and takes the one at the list's number,
-// or leaves the place for a person. With an earlier trial, each line says
-// what that run found, to compare.
+// Since Dec 21 (the user: "yes try both", then "yes build it") it asks
+// Google's text search once, for up to twenty places by the list's name and
+// address, and chooses among them by what the list says, not Google's
+// first guess:
+//   1. the street number the list gives, or the one the links trial read
+//      from the place's own certificate, page or website (--links);
+//   2. else the website the list links (Lighthouse): Google's place with
+//      that website;
+//   3. else the one place of that name in the list's town or state.
+// Anything else waits for a person. With --earlier, each line says what
+// that run found, to compare.
 //
 // Then judge it: JUDGE_KIND=places npx tsx scripts/trial/judge.mts <google-trial>
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
-const [readTrial, matchTrial, googleTrial, earlierTrial] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined }
+const linksTrial = flag('--links')
+const earlierTrial = flag('--earlier')
+const [readTrial, matchTrial, googleTrial] = args
 if (!readTrial || !matchTrial || !googleTrial) {
   console.error('Usage: npx tsx scripts/trial/kosherGoogle.mts <read-trial> <match-trial> <google-trial>')
   process.exit(1)
@@ -37,27 +45,61 @@ const { namesOverlap } = await import('../../src/lib/googlePlaces')
 type Place = { name: string; address?: string; city?: string; state?: string; store_type?: string; food_type?: string; kind?: string }
 type Found = { placeId: string; name: string; address: string; status: string; types: string[] } | null
 
-/** Find Place, as the watches ask it, with the address and kind of place
- *  too so the judge can see what Google picked. */
-async function ask(input: string): Promise<Found> {
-  const url =
-    `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(input)}` +
-    `&inputtype=textquery&fields=place_id,name,formatted_address,business_status,types&key=${key}`
-  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
-  const data = (await res.json()) as { status: string; error_message?: string; candidates?: { place_id: string; name?: string; formatted_address?: string; business_status?: string; types?: string[] }[] }
-  if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') throw new Error(`${data.status} ${data.error_message ?? ''}`)
-  const c = data.candidates?.[0]
-  return c ? { placeId: c.place_id, name: c.name ?? '', address: c.formatted_address ?? '', status: c.business_status ?? '', types: c.types ?? [] } : null
-}
-
-/** Google's text search: up to twenty places, for when its first pick
- *  is at another street number. */
+/** Google's text search: up to twenty places, to choose among by what
+ *  the list says. (The watches ask Find Place, Google's one best guess.) */
 async function search(input: string): Promise<NonNullable<Found>[]> {
   const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(input)}&key=${key}`
   const res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
   const data = (await res.json()) as { status: string; error_message?: string; results?: { place_id: string; name?: string; formatted_address?: string; business_status?: string; types?: string[] }[] }
   if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') throw new Error(`${data.status} ${data.error_message ?? ''}`)
   return (data.results ?? []).map((c) => ({ placeId: c.place_id, name: c.name ?? '', address: c.formatted_address ?? '', status: c.business_status ?? '', types: c.types ?? [] }))
+}
+
+/** The website Google has for a place (Place Details, a second call). */
+async function websiteOf(placeId: string): Promise<string> {
+  const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=website&key=${key}`
+  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
+  const data = (await res.json()) as { result?: { website?: string } }
+  return data.result?.website ?? ''
+}
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
+
+/** What the links trial found for each place: the link it followed and
+ *  the address it read there. */
+function linksFor(item: string): Map<string, { kind: string; link: string; address?: string }> {
+  const file = linksTrial ? path.resolve('trials', linksTrial, 'items', item, 'read-ours.json') : ''
+  const out = new Map<string, { kind: string; link: string; address?: string }>()
+  if (!file || !existsSync(file)) return out
+  for (const entry of JSON.parse(readFileSync(file, 'utf8')).read as string[]) {
+    const [head, ...rest] = entry.split('\n')
+    const name = head.match(/^(.*) \([^()]*\) — before:/)?.[1]
+    const linkLine = rest.find((l) => /^\s+[a-z →]+: https?:/.test(l))
+    if (!name || !linkLine) continue
+    const kind = linkLine.trim().split(':')[0]
+    const link = (linkLine.match(/https?:\/\/[^\s]+/g) ?? []).slice(-1)[0] ?? ''
+    const address = rest.find((l) => /^\s+address there:/.test(l))?.replace(/^\s+address there:\s*/, '')
+    out.set(name, { kind, link, address })
+  }
+  return out
+}
+
+/** For a match on the name alone, stricter than namesOverlap: every
+ *  word of the list's name that says which place it is must be in
+ *  Google's ("Tessler Catering" is not a place called "Catering", "Baked
+ *  by Bracha" is not "Baked"). A word may be cut short ("Yehuda",
+ *  "Yehudah"); what the list puts in brackets is left out; a word may be run into
+ *  another ("JerkyJoy"). */
+const PLAIN = new Set('the a an and of by at on in kosher llc inc co st rd ave blvd catering bakery bakers cafe café restaurant pizza grill market shop store deli'.split(' '))
+const words = (n: string) => n.replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w && !PLAIN.has(w))
+function sameName(list: string, google: string): boolean {
+  const want = words(list)
+  const have = words(google)
+  const like = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)))
+  // Two or more words of one name, run together, as one word of the other.
+  const runs = (ws: string[]) => ws.flatMap((_, i) => ws.slice(i + 1).map((__, k) => ({ from: i, to: i + k + 2, word: ws.slice(i, i + k + 2).join('') })))
+  const inRun = (i: number) => runs(want).some((r) => r.from <= i && i < r.to && have.includes(r.word))
+  const isRun = (w: string) => runs(have).some((r) => r.word === w)
+  return want.length > 0 && want.every((w, i) => have.some((h) => like(w, h)) || inRun(i) || isRun(w))
 }
 
 const FOOD = /restaurant|bakery|cafe|meal_takeaway|meal_delivery|food|grocery|supermarket|store|bar/
@@ -90,6 +132,9 @@ const OTHERS = ['star-k', 'crc-establishments', 'ou-restaurants', 'lighthouse-ko
 //  Lighthouse is mostly Rhode Island but not only (Ahimsa, Al-Andalus are in
 //  New York): "Rhode Island" sent those to a therapist and a mosque.
 const AREA: Record<string, string> = { vkm: 'New York, NY' }
+/** Towns a list's place may be in, when the list is one town's: KCL is
+ *  Lakewood (the user, Dec 21); Google sometimes gives the town beside it. */
+const TOWNS: Record<string, RegExp> = { kcl: /, (Lakewood|Toms River|Jackson|Howell|Brick)(?: Township)?, NJ\b/ }
 const earlier = (item: string): Map<string, string> => {
   const file = earlierTrial ? path.resolve('trials', earlierTrial, 'items', item, 'read-ours.json') : ''
   if (!file || !existsSync(file)) return new Map()
@@ -128,44 +173,55 @@ for (const j of jobs) {
   const lines: string[] = []
   const counts: Record<string, number> = {}
   const before = earlier(j.item)
+  const links = linksFor(j.item)
   for (const p of j.places) {
     const own = [p.address, p.city, p.state].filter(Boolean).join(', ')
+    const link = links.get(p.name)
+    // The list's own street number, else the one its link gave.
+    const fromLink = !number(p.address ?? '') && link?.address && number(link.address) ? link.address : ''
+    const address = fromLink || own
     // A town of its own, or only a street ("Amsterdam Ave"): add the area.
-    const where = own && (p.city || /,/.test(own)) ? own : [own, j.town].filter(Boolean).join(', ')
+    const where = address && (p.city || /,/.test(address)) ? address : [address, j.town].filter(Boolean).join(', ')
+    const want = number(fromLink || p.address || '')
+    const website = link && /website/.test(link.kind) ? link.link : ''
+    const state = (p.state || j.town || '').match(/\b([A-Z]{2})\b\s*$/)?.[1]
+    const inArea = (a: string) => (TOWNS[j.item] ? TOWNS[j.item].test(a) : state ? new RegExp(`, ${state} \\d{5}|, ${state},|, ${state}$`).test(a) : true)
     let g: Found = null
-    let note = ''
+    let how = ''
+    let found = 0
     try {
       calls++
-      g = await ask([p.name, where].filter(Boolean).join(', '))
-      // The list's street number against Google's: another number is
-      // another place (a chain's other branch), so look for the right one.
-      const want = number(p.address ?? '')
-      if (g && want && number(g.address) !== want) {
-        calls++
-        const all = await search([p.name, where].filter(Boolean).join(', '))
-        const right = all.find((c) => number(c.address) === want && namesOverlap(c.name, p.name)) ?? all.find((c) => number(c.address) === want)
-        if (right) {
-          note = ` (first pick ${g.name}, ${g.address}; took the one at ${want})`
-          g = right
-        } else {
-          note = ` (Google has none at ${want}: waits for a person)`
+      const all = await search([p.name, where].filter(Boolean).join(', '))
+      found = all.length
+      if (!all.length) how = 'Google couldn’t find it'
+      else if (want) {
+        g = all.find((c) => number(c.address) === want && namesOverlap(c.name, p.name)) ?? all.find((c) => number(c.address) === want) ?? null
+        how = g ? `at the street number${fromLink ? ` its ${link!.kind} gave` : ''}` : `waits for a person: none of Google’s ${all.length} at ${want}`
+      } else {
+        if (website) {
+          for (const c of all.filter((c) => namesOverlap(c.name, p.name)).slice(0, 3)) {
+            calls++
+            if (host(await websiteOf(c.placeId)) === host(website)) { g = c; how = 'same website'; break }
+          }
+        }
+        if (!g && website) how = 'waits for a person: none of Google’s has the website the list links'
+        else if (!g) {
+          const here = all.filter((c) => sameName(p.name, c.name) && inArea(c.address))
+          if (here.length === 1) { g = here[0]; how = `by name, the only one in ${TOWNS[j.item] ? 'its town' : state ?? 'the area'}` }
+          else how = here.length ? `waits for a person: ${here.length} by that name` : `waits for a person: none by that name in ${TOWNS[j.item] ? 'its town' : state ?? 'the area'}`
         }
       }
     } catch (err) {
       lines.push(`${p.name} (${where || 'no address'}) → Google failed: ${err instanceof Error ? err.message : err}`)
       continue
     }
-    // A line with no street number is matched by name alone: Google's
-    // place must at least be in the list's area (KCL's "350 Degrees" was
-    // a bakery in Minnesota). The area's state, as Google writes it.
-    const state = (p.state || j.town || '').match(/\b([A-Z]{2})\b\s*$/)?.[1]
-    const away = g && !number(p.address ?? '') && state && !new RegExp(`, ${state} \\d{5}|, ${state},|, ${state}$`).test(g.address)
-    const v = away ? `in another state, not ${state}: waits for a person` : verdict(p, g)
-    const head = v.split(/[,(]/)[0].trim()
+    const v = g ? `${verdict({ ...p, address: fromLink || p.address }, g).replace(/ by name \(the list gives no street number\)/, '')}, ${how}` : how
+    const head = g ? how.split(/[,:]/)[0].replace(/ its .* gave/, '') : how.split(/[,:]/)[0]
     counts[head] = (counts[head] ?? 0) + 1
     const facts = [p.store_type, p.food_type].filter(Boolean).join(', ')
     const was = before.get(p.name)
-    lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''} → Google: ${g ? `${g.name}, ${g.address}` : '—'}${note} → ${v}${was && was !== v ? `   [first run: ${was}]` : ''}`)
+    const via = fromLink ? ` [address from its ${link!.kind}: ${fromLink}]` : website ? ` [website ${website}]` : ''
+    lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${was && was !== v ? `   [before: ${was}]` : ''}`)
   }
   const dir = path.join(root, 'items', j.item)
   mkdirSync(dir, { recursive: true })

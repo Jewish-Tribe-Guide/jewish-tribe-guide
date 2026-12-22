@@ -184,6 +184,33 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   area when asking barely changed anything; Lighthouse isn't all Rhode
   Island, so it got none. "Same place by name" with no street number is
   still a guess.
+- **Each agency has its own way of naming the place it certifies**
+  (Dec 21, the user: "each one has some way that it confirms the place
+  that it's certifcying… we should be on the lookout for even though
+  each one seems to do it their own way"). So far: a street address on
+  the list (OU, IKC, cRc), a certificate with the full address (Star-K,
+  VKM), a page of its own (Keystone-K, OU), the place's website
+  (Lighthouse). For each list, find what that agency uses and match on
+  it, before the name.
+- **Search first, then choose by what the list says** (Dec 21, the
+  user: "yes build it"). Tried in `scripts/trial/kosherGoogle.mts`, trial
+  `2026-12-21-kosher-google-3`, same 146 places, 160 calls. One Google
+  text search per place (name plus the list's address, or its town),
+  then: the place at the list's street number (or the number its link's
+  page gives); else the one with the website the list links; else the
+  only place with that name in the list's town (KCL: Lakewood and the
+  towns beside it) or state; else a person decides. 77 at the street
+  number, 4 by website, 12 by name, 49 wait for a person, 4 not found.
+  The last run guessed "same place by name" for 55; now 12, and every
+  one of the 12 looks right. A name match now needs every word that
+  says which place it is ("Tessler Catering" is not "Catering", "Baked
+  by Bracha" is not "Baked"); this alone stopped Plant City matching the
+  town in Florida. Lighthouse's websites gave 10 street numbers (Ahimsa,
+  Pianta, Zhu) and 4 website matches (RAS, Root, Soda Club, Spicy
+  Moon). Some places under one roof stay "different name, same address"
+  (Kosher Corner in Temple's Morgan Hall, Zinger Café in GW Hillel).
+  What a person would see: the 49 waiting, mostly KCL lines with no
+  address and Google returning other bakeries.
 - **Call the agencies whose lists are hard to read** (Dec 21, the user:
   KCL's list is "December 2025" and there's a 2023 one, IKC's map and
   list are "terrible and embarrassing", "I should call these people").
