@@ -96,7 +96,10 @@ console.log(`${cards.length} mikvahs on the United States page`)
 const by = (s: string) => cards.filter((c) => linkState(c.url) === s)
 const rest = cards.filter((c) => !['PA', 'NJ', 'MD'].includes(linkState(c.url) ?? ''))
 const spread = <T,>(xs: T[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * xs.length) / n)]))
-const groups: { id: string; title: string; cards: typeof cards }[] = [
+// GROUPS=TX,GA reads those states whole and nothing else: the set-aside
+// mikvahs (Dec 22), from states no trial had read whole.
+const only = process.env.GROUPS?.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean)
+const groups: { id: string; title: string; cards: typeof cards }[] = only?.length ? only.map((st) => ({ id: st.toLowerCase(), title: st, cards: by(st) })) : [
   { id: 'pa', title: 'Pennsylvania', cards: by('PA') },
   { id: 'nj', title: 'New Jersey', cards: by('NJ') },
   { id: 'md', title: 'Maryland', cards: by('MD') },
@@ -107,6 +110,9 @@ const summary: Record<string, unknown>[] = []
 for (const grp of groups) {
   console.log(`\n${grp.title}: ${grp.cards.length}`)
   const lines: string[] = []
+  // Each question as Google answered it, to choose again with no Google
+  // (scripts/exam/match.mts).
+  const cases: Record<string, unknown>[] = []
   const counts: Record<string, number> = {}
   const tally = (k: string) => (counts[k] = (counts[k] ?? 0) + 1)
   for (const card of grp.cards) {
@@ -128,9 +134,11 @@ for (const grp of groups) {
     const inArea = (a: string) => (st ? new RegExp(`, ${st} \\d{5}|, ${st},|, ${st}$`).test(a) : true)
     let choice: ReturnType<typeof chooseMikvah>
     let found = 0
+    let asked: unknown[] = []
     try {
       const all = await search(`${page.name}, ${page.address}`)
       found = all.length
+      asked = all
       choice = chooseMikvah(page, all, inArea)
     } catch (err) {
       lines.push(`${page.name} (${page.address}) → Google failed: ${err instanceof Error ? err.message : err}`)
@@ -162,10 +170,12 @@ for (const grp of groups) {
       `${page.name} (${page.address})${facts ? ` · ${facts}` : ''}\n   → Google (${found} found): ${g ? `${g.name}, ${g.address} → ${choice.how}` : `— → ${choice.how}`}${offered}\n   → ${mine ? `ours: ${mine.name}, ${mine.address}` : near !== null && near <= PHILLY_MILES ? `ours: we don’t have it (${near.toFixed(1)} miles from Center City)` : 'outside Philly’s area'}\n   ${card.url}`,
     )
     if (mine) tally('one of ours')
+    cases.push({ text: lines[lines.length - 1], mikvah: { name: page.name, address: page.address, region: page.region }, state: st, found: asked, got: g ? { placeId: g.placeId, name: g.name, address: g.address, how: choice.how } : { how: choice.how, building: choice.building?.name ?? null } })
   }
   const dir = path.join(root, 'items', grp.id)
   mkdirSync(dir, { recursive: true })
   writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: lines }, null, 1))
+  writeFileSync(path.join(dir, 'cases.json'), JSON.stringify(cases, null, 1))
   writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: `mikvah.org · ${grp.title}: ${grp.cards.length}`, url: `${MIKVAH_ORG}/directory/united_states` }, null, 1))
   console.log(' ', counts)
   summary.push({ group: grp.title, mikvahs: grp.cards.length, ...counts })

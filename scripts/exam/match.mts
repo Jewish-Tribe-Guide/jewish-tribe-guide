@@ -24,11 +24,16 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { chooseLinked, choosePlace, type GooglePlace } from '../../src/lib/placeMatch'
+import { chooseMikvah } from '../../src/lib/mikvahOrg'
 
 type Saved = {
   text: string
-  line: { name: string; address: string; storeType?: string; website?: string }
-  area: { towns: string | null; flags: string; state: string | null }
+  /** A kosher list's line (kosherGoogle.mts)… */
+  line?: { name: string; address: string; storeType?: string; website?: string }
+  area?: { towns: string | null; flags: string; state: string | null }
+  /** …or a mikvah from mikvah.org (mikvahOrg.mts), chosen by chooseMikvah. */
+  mikvah?: { name: string; address: string; region: string }
+  state?: string | null
   found?: GooglePlace[]
   mapped?: GooglePlace
   websites?: [string, string][]
@@ -89,6 +94,12 @@ if (!sets.length) {
 
 /** The choice made again from the saved answers. */
 export function chooseAgain(c: Saved): { placeId: string | null; how: string } {
+  if (c.mikvah) {
+    const st = c.state
+    const r = chooseMikvah(c.mikvah, c.found ?? [], (a: string) => (st ? new RegExp(`, ${st} \\d{5}|, ${st},|, ${st}$`).test(a) : true))
+    return { placeId: r.place?.placeId ?? null, how: r.how }
+  }
+  if (!c.line || !c.area) return { placeId: c.got.placeId ?? null, how: c.got.how }
   const towns = c.area.towns ? new RegExp(c.area.towns, c.area.flags) : null
   const state = c.area.state
   const inArea = (a: string) => (towns ? towns.test(a) : state ? new RegExp(`, ${state} \\d{5}|, ${state},|, ${state}$`).test(a) : true)
@@ -101,6 +112,7 @@ export function chooseAgain(c: Saved): { placeId: string | null; how: string } {
   return { placeId: r.place?.placeId ?? null, how: r.how }
 }
 
+const what = (c: Saved) => (c.mikvah ? `${c.mikvah.name} (${c.mikvah.address})` : `${c.line?.name} (${c.line?.address || 'no address'})`)
 let lostAny = false
 for (const name of sets) {
   const cases = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as Case[]
@@ -118,14 +130,14 @@ for (const name of sets) {
         who[c.by][0]++
       } else {
         tally.lost++
-        console.log(`  LOST  ${c.list}: ${c.line.name} (${c.line.address || 'no address'}): was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
+        console.log(`  LOST  ${c.list}: ${what(c)}: was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
       }
     } else if (same) {
       tally.stillWrong++
-      console.log(`  still wrong  ${c.list}: ${c.line.name}: ${named(now.placeId)}${c.why ? `. ${c.why}` : ''}`)
+      console.log(`  still wrong  ${c.list}: ${what(c)}: ${named(now.placeId)}${c.why ? `. ${c.why}` : ''}`)
     } else {
       tally.changed++
-      console.log(`  changed (was judged wrong; judge again)  ${c.list}: ${c.line.name}: was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
+      console.log(`  changed (was judged wrong; judge again)  ${c.list}: ${what(c)}: was ${named(c.got.placeId ?? null)}, now ${named(now.placeId)} (${now.how})`)
     }
   }
   const right = tally.kept + tally.lost
