@@ -546,6 +546,18 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   mikvah.org listing some mikvahs twice. Not decided; my suggestion was
   to join them on their own only when more than the address agrees (the
   same Google place, name or phone), and ask a person otherwise.
+- **A service held some weeks, not every week** (Dec 22, the user,
+  asking of the reader's rule that leaves these out: "should we remove
+  this rule?"). Kol Tzedek's page says "We hold two hybrid Friday
+  night services per month"; the user had judged "Kabbalas Shabbos Fri
+  6:30 PM" with that note right, and the reader gives it half the time.
+  Not decided. My view: keep the rule, since a usual time shows on
+  every Friday of the next-7-days list, whose rows never show notes, so
+  it would be wrong on the off weeks; the dated services already come
+  from the shul's calendar. If it should show, it needs a mark of its
+  own on the row ("Some weeks"), like Sign-up and Online, and never a
+  date unless a calendar gives one. Either way the rule should be said
+  plainly enough that the reader stops going both ways.
 - **Places a watch can't match wait in To do, and admins' answers teach
   it** (Dec 21, the user: "flag this as a to do… I'd rather not focus on
   UI right now. And in terms of learning I totally agree"). A kosher
