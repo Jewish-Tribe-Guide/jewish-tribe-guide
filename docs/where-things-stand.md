@@ -170,6 +170,20 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   of Google's wrong picks (Garde n Grille, That Sushi Spot); Rita's
   Valley Village stayed wrong with the right address, and Sababa
   Falafel matched one in California.
+- **Check Google's pick against the list** (Dec 21, the user: "yes try
+  both"). Tried in `scripts/trial/kosherGoogle.mts`, trial
+  `2026-12-21-kosher-google-2`. When the list's street number and
+  Google's first pick differ, ask Google's text search and take the
+  place at the list's number, or leave it for a person: 11 wrong picks
+  caught (Rita's Valley Village, Serengeti, Shevy's Babka, Brazilian
+  BBQ), one fixed (Kosher Experience is inside the ShopRite at 2240
+  Marlton Pike). A few are the same place a door or two off (Brodsky
+  Center 345 vs 349, Kosher Catering 3489 vs 3491), so a person still
+  looks. A line with no street number now must land in its list's state:
+  3 of KCL's 30 didn't (350 Degrees in Minnesota). Naming the list's
+  area when asking barely changed anything; Lighthouse isn't all Rhode
+  Island, so it got none. "Same place by name" with no street number is
+  still a guess.
 - **Call the agencies whose lists are hard to read** (Dec 21, the user:
   KCL's list is "December 2025" and there's a 2023 one, IKC's map and
   list are "terrible and embarrassing", "I should call these people").
