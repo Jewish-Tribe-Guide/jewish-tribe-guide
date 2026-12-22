@@ -364,6 +364,20 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   list's upkeep can be measured: read it twice some weeks apart and see
   whether anything moved, and set its times for shuls we read ourselves
   beside ours.
+  Checked for GoDaven the same day (the user: "is go daven reliable
+  even?", "Yes, run it"; a benchmark only, nothing of its kept). Each
+  of its shul pages says when it was last updated. For the six shuls it
+  shares with the guide: June 2021, Oct 2023, Jan 2025, Oct 2025, Dec
+  2025 and May 2026. Weekday mornings set beside ours: 22 of 32 the
+  same. Three shuls match on every weekday, the two oldest among them
+  (Chabad of the Main Line, Sons of Israel): a shul's times hold for
+  years. The differences: Mekor's 7:00 where ours is 6:55, Mikveh
+  Israel's Monday and Thursday 7:15 missing, and a 9:00 at Lower Merion
+  Synagogue that we don't have (not checked which is right). Its list
+  near Philly still carries a temporary minyan from February, and most
+  entries say "location unconfirmed". So: a fair lead for where a
+  minyan may be, not a source for times; its last-updated date is the
+  thing to go by for a minyan that has no website.
 - **Working backwards from Google's finds to the lists that have them**
   (Dec 22, the user, asking: "is it worth it to work backwards and see
   what lists we could have found them on… or is that not worth it once
