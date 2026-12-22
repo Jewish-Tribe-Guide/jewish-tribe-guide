@@ -118,6 +118,14 @@ The home's numbers ("159 places", checked today) are gone (the user,
 Dec 16): they answered nothing a visitor came for, and trust shows on
 each place. All places (`/all`), which the count opened, went with it.
 
+## The reader is the product (the user, Dec 21)
+
+"I want to build the worlds best jewish community reader we can…
+Ideally to have it cheap and fast, but that's definitely secondary to
+accuracy and scope of what we watch." Accuracy first, then scope (every
+field we show, found and kept by a watch), then cost and speed. How
+its findings are shown waits ("sprinkles after").
+
 ## Your ideas to come back to (gathered Dec 16)
 
 Every idea the user has raised and not had built, in one place, so none
