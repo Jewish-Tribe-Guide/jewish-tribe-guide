@@ -318,6 +318,36 @@ certificates against the documents; the rest against the text the
 reader was given or the line's own name and address. It did not open
 every certificate or every shul's site.
 
+**A Shabbos Shacharis at the weekdays' time is flagged for a person**
+(Dec 22; BUILT). Chabad of Penn Wynne's site lists "Morning Services
+6:45am" on Tuesday to Friday and on Saturday too, beside "Shabbat
+Services 10:00 AM". The user judged both right as the page has them
+("not sure what to do about that"), then: "build the flag for Penn
+Wynne". The reader still gives both, changing nothing; the reading's
+note to the admin now says "Looks off: Shacharis on Shabbos Dec 26 at
+6:45 AM, the weekdays' time, beside 10:00 AM."
+(`weekdayTimeOnShabbos`, `timesParts.ts`, joined to the note in
+`shulPageRead.ts` where "Friday Mincha not found." is.) Only among one
+page's own dated times: the time must be on two or more of that week's
+weekdays, with another Shacharis that Shabbos an hour or more away. So
+a date is still never held up against the usual times (Nov 19); Claude
+had first described it as "contradicts the usual time", and built the
+narrower thing. Tried on the page itself, re-saved the same day. Not
+checked: where an admin sees a note when the reading changes nothing.
+
+**From the user's judging of the new shuls' times** (Dec 22; they
+marked 26 lines and agreed with Claude on all 26, the other 193 taking
+Claude's marks). Fixed: a Hashkama minyan the AI called Shabbos Mussaf
+is Shacharis (Young Israel of the Main Line); Friday's Mincha at the
+weekdays' time on its own line is kept (the Cherry Hill Kollel: it was
+joined with the weekdays' row, which then lost Friday); "second Friday
+night of the month" counts as not every week (Chabad of Montgomery
+County). Not fixed: a weekly bulletin's this-week Mincha read as a
+usual time (B'nai Israel-Ohev Zedek, Ahavas Torah); B'nai Jacob's
+weekday Mincha column. `fresh.mts` now saves each page as the reader
+got it, so a judged fresh trial can become exam cases; the first trial
+hadn't, and its shuls were re-saved as `2026-12-22-shul-new-times-6`.
+
 **The user checks Claude's exceptions and a sample, not every line**
 (Dec 22; the user: "judging everything every time feels like a lot. Even
 judging everything once just might not be realistic", then "Yes, set it

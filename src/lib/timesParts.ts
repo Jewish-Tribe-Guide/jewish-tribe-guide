@@ -1,4 +1,4 @@
-import { DAY_FULL, isShabbosDay, type Minyan, type Tefillah } from './davening'
+import { DAY_FULL, isShabbosDay, parseTimeToMinutes, type Minyan, type Tefillah } from './davening'
 import { addDays } from './isoDay'
 import { mergeMinyanimBox, minyanimForBox } from './minyanimBox'
 import { seasonFromNotes } from './scheduleUpdate'
@@ -274,6 +274,49 @@ export function fridayMinchaMissingFromRead(lines: readonly string[]): boolean {
       return tefillah ? [{ tefillah, days: [...lineDays(line)] }] : []
     }),
   )
+}
+
+/** A Shabbos Shacharis at the weekdays' time, beside another that day at
+ *  a different time, on one page: for a person to look at. Chabad of Penn
+ *  Wynne's site lists "Morning Services 6:45am" on Tuesday to Friday and on
+ *  Saturday too, beside "Shabbat Services 10:00 AM" (Dec 22). The page says
+ *  it, so the reader gives it, and nothing here drops or changes it: the
+ *  site repeating its weekday event on Shabbos is its mistake to make, and
+ *  ours to notice (the user, Dec 22: "I agree with claude on both. not
+ *  sure what to do about that", then "build the flag").
+ *
+ *  Only among one page's own dated times, so a date is still never held up
+ *  against the usual times (Nov 19). The time must be the one the page
+ *  gives on two or more of that week's weekdays, with another Shacharis
+ *  that Shabbos an hour or more away: a shul with a real Hashkama at its
+ *  weekday hour and no other minyan isn't flagged. */
+export function weekdayTimeOnShabbos(dated: readonly { date: string; tefillah: Tefillah; time: string }[]): { date: string; time: string; beside: string }[] {
+  const minutes = (time: string) => parseTimeToMinutes(time)
+  const dayOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay()
+  // One way of writing a time, however the page wrote each.
+  const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`
+  const mornings = dated.filter((t) => t.tefillah === 'shacharis' && Number.isFinite(minutes(t.time)))
+  const out: { date: string; time: string; beside: string }[] = []
+  for (const sat of mornings.filter((t) => dayOf(t.date) === 6)) {
+    const at = minutes(sat.time)
+    // The Monday to Friday before it.
+    const week = mornings.filter((t) => {
+      const day = dayOf(t.date)
+      const before = (Date.parse(`${sat.date}T12:00:00Z`) - Date.parse(`${t.date}T12:00:00Z`)) / 86_400_000
+      return day >= 1 && day <= 5 && before > 0 && before < 6
+    })
+    if (new Set(week.filter((t) => minutes(t.time) === at).map((t) => t.date)).size < 2) continue
+    const other = mornings.find((t) => t.date === sat.date && Math.abs(minutes(t.time) - at) >= 60)
+    if (other && !out.some((o) => o.date === sat.date && o.time === clock(at))) out.push({ date: sat.date, time: clock(at), beside: clock(minutes(other.time)) })
+  }
+  return out
+}
+
+/** weekdayTimeOnShabbos, as the watch's note to an admin. */
+export function weekdayTimeOnShabbosNote(dated: readonly { date: string; tefillah: Tefillah; time: string }[]): string {
+  return weekdayTimeOnShabbos(dated)
+    .map((f) => `Looks off: Shacharis on Shabbos ${new Date(`${f.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })} at ${f.time}, the weekdays’ time, beside ${f.beside}.`)
+    .join(' ')
 }
 
 /** A site's home page: its root, with no query. */

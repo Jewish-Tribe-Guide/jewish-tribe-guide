@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Minyan } from './davening'
 import type { SpecialSchedule } from './schedules'
-import { fridayMinchaMissing, fridayMinchaMissingFromRead, isHomePage, pageOfNote, partKey, partLines, partSize, partsFromRead, partsGiven, readPartSource, rebasePart, speaksFor, splitParts, weekChangesTimes, withPart } from './timesParts'
+import { fridayMinchaMissing, fridayMinchaMissingFromRead, isHomePage, pageOfNote, partKey, partLines, partSize, partsFromRead, partsGiven, readPartSource, rebasePart, speaksFor, splitParts, weekChangesTimes, weekdayTimeOnShabbos, weekdayTimeOnShabbosNote, withPart } from './timesParts'
 
 const K = 'minyanim'
 const SK = 'minyanim_schedules'
@@ -272,3 +272,38 @@ describe('fridayMinchaMissing', () => {
     expect(fridayMinchaMissingFromRead(['Shacharis Mon–Fri 6:30 AM'])).toBe(false)
   })
 })
+
+// Chabad of Penn Wynne, Dec 22: the site's events list has "Morning
+// Services 6:45am" on Tuesday to Friday and on Saturday, beside its
+// "Shabbat Services 10:00 AM". The user judged both as the page has them
+// and asked for a flag.
+describe('weekdayTimeOnShabbos', () => {
+  const morning = (date: string, time: string) => ({ date, tefillah: 'shacharis' as const, time })
+  const week = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'].map((d) => morning(d, '6:45am'))
+
+  it('flags a Shabbos Shacharis at the weekdays’ time beside another that day', () => {
+    const dated = [...week, morning('2026-12-26', '6:45 AM'), morning('2026-12-26', '10:00 AM')]
+    expect(weekdayTimeOnShabbos(dated)).toEqual([{ date: '2026-12-26', time: '6:45 AM', beside: '10:00 AM' }])
+    expect(weekdayTimeOnShabbosNote(dated)).toBe('Looks off: Shacharis on Shabbos Dec 26 at 6:45 AM, the weekdays’ time, beside 10:00 AM.')
+  })
+
+  it('not a Shabbos with one Shacharis, an early minyan at its own hour, or a time one weekday has', () => {
+    // A shul whose only Shabbos Shacharis is at its weekday hour.
+    expect(weekdayTimeOnShabbos([...week, morning('2026-12-26', '6:45am')])).toEqual([])
+    // Hashkama at 7:45 and the main minyan at 8:45, weekdays at 6:45.
+    expect(weekdayTimeOnShabbos([...week, morning('2026-12-26', '7:45am'), morning('2026-12-26', '8:45am')])).toEqual([])
+    // Two minyanim half an hour apart.
+    expect(weekdayTimeOnShabbos([...week, morning('2026-12-26', '6:45am'), morning('2026-12-26', '7:15am')])).toEqual([])
+    // Only one weekday has that time (a legal holiday's 8:00, say).
+    expect(weekdayTimeOnShabbos([morning('2026-12-25', '8:00am'), morning('2026-12-24', '6:30am'), morning('2026-12-26', '8:00am'), morning('2026-12-26', '9:30am')])).toEqual([])
+    // Last week's weekdays don't count for this Shabbos.
+    expect(weekdayTimeOnShabbos([...week, morning('2027-01-02', '6:45am'), morning('2027-01-02', '10:00am')])).toEqual([])
+    expect(weekdayTimeOnShabbosNote([])).toBe('')
+  })
+
+  it('other tefillos and Sunday are left alone', () => {
+    expect(weekdayTimeOnShabbos([...week.map((t) => ({ ...t, tefillah: 'maariv' as const })), { date: '2026-12-26', tefillah: 'maariv', time: '6:45am' }, { date: '2026-12-26', tefillah: 'maariv', time: '10:00am' }])).toEqual([])
+    expect(weekdayTimeOnShabbos([...week, morning('2026-12-27', '6:45am'), morning('2026-12-27', '10:00am')])).toEqual([])
+  })
+})
+
