@@ -421,6 +421,7 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Judging everything isn't realistic** (Dec 22, the user: "judging everything every time feels like a lot. Even judging everything once just might not be realistic"; they'd judge once the readers are in a good spot). Claude's proposal, not decided: Claude judges every line, the user sees only what Claude marked wrong, missed or in doubt plus a small random sample of its "right" marks, which measures how far Claude's judging can be trusted.
 - **A more robust exam, once the waiting trials are judged** (Dec 22, the user: "I think we can build a more robust exam, once we do that"). Today it knows 28 pages of 14 Philly shuls. Not designed yet; Claude's thought: the 29 new-shul pages go in first, then a restaurant and a mikvah exam of the same shape.
 - **A list finds a place; its own website and Google say whether it still
   runs** (Dec 22, the user, thinking aloud about shuls: "no one place
