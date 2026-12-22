@@ -280,8 +280,43 @@ user to decide: B'nai Shalom's "learner service" and the Kollel's 6:15
 (minyan or program); Chabad of Penn Wynne's "Sat 6:45am Morning
 Services", on the page but likely the site's mistake; and weekly
 bulletins (Ahavas Torah, B'nai Israel-Ohev Zedek) whose this-week
-Mincha is read as a usual time. Not judged by Claude yet: the other
-seven waiting trials (4334 to 4340).
+Mincha is read as a usual time. The other seven waiting trials got Claude's first pass later the same
+day (ports 4334 to 4340), about 740 lines. What it found, for the user
+to check:
+- Mikvah hours and notes (32 lines, 3 wrong): Chabad of New Orleans'
+  note is cut in the middle of an email address ("by reservation only.
+  com or text or Whatsapp…"), a reader fault; B'nai Sephardim's men's
+  hours given as Mon–Fri when Friday has its own; AJU's community
+  mikvah filed under Women's.
+- Denomination and nusach (28 lines, 1 wrong): B'nai Abraham's "an
+  Orthodox congregation" thrown out for not being a choice word for word.
+- Certificates (210 lines, 1 wrong): Roling's turned away for 7878
+  against our 7848 Montgomery Ave, though Slices and Rolls was taken at
+  370 against 368. Joy Cafe's certificate says Pareve (opened and
+  checked); our listing says Dairy. Several "not for this place" are
+  pages that aren't certificates at all (a menu, a 404, Facebook).
+  Listings whose link looks wrong: Daniel Israel, Diane's, Mike's Chicken,
+  Insomnia Cookies.
+- Restaurant matches (149 lines, none wrong): three waits that are the
+  place (Jerusalem's Domino's under its Hebrew name; Southside; Bagels &
+  Co on the same corner), and Kosher Catering Philadelphia matched to
+  Deluxe next door, which Keystone-K lists apart.
+- mikvah.org (130 lines, none wrong): two waits that are the place
+  (Miami Valley 605 against 600; Mayim Chaim 11000 against 11024).
+  Claude judged the Google decision, not the details copied from
+  mikvah.org.
+- Shul sources (155 lines, 5 wrong): of the 49 only Google has, four are
+  not synagogues (a church, a camp office, "TEENCHAT INC", another
+  church) and a few more are doubtful; a one-time event from GoDaven;
+  four pairs that may be two things at one address joined (Adath Israel
+  with Sha'arei Orah, Vilna with the mikvah, Sephardic Torah Center
+  with "Kol Torah", Dibrot Eliyahu with a kollel). A private home's
+  minyan from GoDaven: not to be listed.
+- Confirmed shuls (34 lines, none wrong).
+How Claude checked: the two PDFs, a bulletin picture and two
+certificates against the documents; the rest against the text the
+reader was given or the line's own name and address. It did not open
+every certificate or every shul's site.
 
 **The user checks Claude's exceptions and a sample, not every line**
 (Dec 22; the user: "judging everything every time feels like a lot. Even
