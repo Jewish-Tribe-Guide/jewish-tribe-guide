@@ -1,0 +1,288 @@
+{
+ "id": "02-kol-halev-cleveland-s-reconstructionist-jewish-community",
+ "place": "Kol HaLev, Cleveland's Reconstructionist Jewish Community",
+ "url": "https://kolhalev.net/",
+ "capturedAt": 1797975369919,
+ "communityName": "Kol HaLev, Cleveland's Reconstructionist Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-kol-halev-cleveland-s-reconstructionist-jewish-community",
+  "category": "synagogue",
+  "name": "Kol HaLev, Cleveland's Reconstructionist Jewish Community",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://kolhalev.net/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-23 (Wed) 8:30 AM–8:45 AM: Morning blessings\n2026-12-23 (Wed) 9:00 AM–10:00 AM: Schmooze with the Rabbi\n2026-12-25 (Fri) 6:00 PM–6:30 PM: NO Kabbalat Shabbat tonight\n2026-12-26 (Sat) 10:15 AM–12:15 PM: Shabbat Service - Member led\n2026-12-28 (Mon) 12:00 PM: Newsletter Deadline\n2026-12-30 (Wed) 8:30 AM–8:45 AM: Morning blessings\n2026-12-30 (Wed) 9:00 AM–10:00 AM: Schmooze with the Rabbi\n2027-01-01 (Fri) 6:00 PM–8:00 PM: NO Nariya (moved to Jan. 8)\n2027-01-02 (Sat) 9:15 AM–10:15 AM: CANCELED Torah Study\n2027-01-02 (Sat) 10:15 AM–12:15 PM: Shabbat services- member led\n\nSkip to content\nMembers\nCalendar\n“If you’re searching for a thoughtful, exciting place to celebrate your Judaism, Kol HaLev is for you.”\nKol HaLev is Cleveland’s Reconstructionist Jewish community, known for its joyful spirituality, intellectual curiosity, inclusivity, and deep caring about each other and the world around us.\nOur creative Shabbat and holiday services, meaningful social justice work and dynamic programming allow us to connect to the Jewish tradition while practicing Judaism responsive to the times and culture we live in.\nMost of all, Kol HaLev is about people – our members – who are active in building this open, fulfilling Jewish community together. Come see for yourself why so many are inspired to make Kol HaLev their Jewish spiritual home.\nTo learn more about Kol HaLev or attend Shabbat services, email us at name@example.org .\nUpcoming events\nLearn about us:\nOur Shabbat services\nBecoming a member\nOur Millennial membership\nChildren’s education programs\nAbout our community\nSocial justice & adult ed programs\nEmail name@example.org to attend services or reach our Welcome Team.\nRadically welcoming\nIf you haven’t felt at home in other Jewish spaces, we’ve got a place for you. LGBTQIA+ Jews, Jews of color & inter-faith families have found that rare sense of belonging here.\nInclusion (coming soon)\nSeekers of justice\nWe partner with other groups to defend democracy, practice climate activism , and protect the rights of immigrants, LGBTQIA+ folk, people of color and others.\nSocial Justice work\nCreative, connected\nWe all value our community but connect to it in different ways: Learning, teaching, spiritual practice, creative volunteering, caring for one another and more.\nOur community\nKol HaLev is affiliated with:\nKol HaLev: 2245 Warrensville Center Rd., Suite 215, University Heights, OH 44118 (000) 000-0000\nFor questions about membership or attending services, call (000) 000-0000 or email name@example.org\n&copy; 2026 Kol HaLev &bull; Built with GeneratePress\nSearch for:",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-22",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-23 (Wed) 8:30 AM–8:45 AM: Morning blessings",
+     "2026-12-23 (Wed) 9:00 AM–10:00 AM: Schmooze with the Rabbi",
+     "2026-12-25 (Fri) 6:00 PM–6:30 PM: NO Kabbalat Shabbat tonight",
+     "2026-12-26 (Sat) 10:15 AM–12:15 PM: Shabbat Service - Member led"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-28 (Mon) 12:00 PM: Newsletter Deadline",
+     "2026-12-30 (Wed) 8:30 AM–8:45 AM: Morning blessings",
+     "2026-12-30 (Wed) 9:00 AM–10:00 AM: Schmooze with the Rabbi",
+     "2027-01-01 (Fri) 6:00 PM–8:00 PM: NO Nariya (moved to Jan. 8)",
+     "2027-01-02 (Sat) 9:15 AM–10:15 AM: CANCELED Torah Study",
+     "2027-01-02 (Sat) 10:15 AM–12:15 PM: Shabbat services- member led"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-22",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-02-06",
+     "time": "9:30 AM",
+     "end": "10:00 AM",
+     "title": "SPECIAL VENUE Meditation before Nariya service"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "6:00 PM",
+     "end": "6:30 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "6:00 PM",
+     "end": "6:30 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "10:15 AM",
+     "end": "12:30 PM",
+     "title": "Shabbat Service"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "10:15 AM",
+     "end": "12:30 PM",
+     "title": "Shabbat Service"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "6:00 PM",
+     "end": "6:30 PM",
+     "title": "NO Kabbalat Shabbat tonight"
+    },
+    {
+     "date": "2027-02-13",
+     "time": "10:15 AM",
+     "end": "12:30 PM",
+     "title": "Shabbat service"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "6:00 PM",
+     "end": "8:00 PM",
+     "title": "Nariya Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "10:15 AM",
+     "end": "12:15 PM",
+     "title": "Alternative Shabbat Service"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "10:15 AM",
+     "end": "12:15 PM",
+     "title": "Shabbat services- member led"
+    },
+    {
+     "date": "2027-03-05",
+     "time": "6:00 PM",
+     "end": "8:00 PM",
+     "title": "Nariya Kabbalat Shabbat"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "10:15 AM",
+     "end": "12:15 PM",
+     "title": "Shabbat Service - Member led"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "10:15 AM",
+     "end": "12:15 PM",
+     "title": "Musical Shabbat Service"
+    },
+    {
+     "date": "2027-02-27",
+     "time": "10:15 AM",
+     "end": "12:15 PM",
+     "title": "Musical Shabbat Service"
+    },
+    {
+     "date": "2027-02-06",
+     "time": "10:00 AM",
+     "end": "1:00 PM",
+     "title": "SPECIAL VENUE Nariya service and Kiddush"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "10:15 AM",
+     "end": "12:30 PM",
+     "title": "Shabbat service"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "6:00 PM",
+     "end": "8:00 PM",
+     "title": "Nariya Kabbalat Shabbat"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Other Wed Dec 23 8:30 AM (until 8:45 AM)",
+   "Shacharis Sat Dec 26 10:15 AM (until 12:15 PM; Member led)",
+   "Other Wed Dec 30 8:30 AM (until 8:45 AM)",
+   "Shacharis Sat Jan 2 10:15 AM (until 12:15 PM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Other Wed Dec 23 8:30 AM (until 8:45 AM)",
+   "Shacharis Sat Dec 26 10:15 AM (until 12:15 PM; Member led)",
+   "Other Wed Dec 30 8:30 AM (until 8:45 AM)",
+   "Shacharis Sat Jan 2 10:15 AM (until 12:15 PM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

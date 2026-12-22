@@ -1,0 +1,183 @@
+{
+ "id": "27-temple-sinai",
+ "place": "Temple Sinai",
+ "url": "https://sinaibrookline.org/",
+ "capturedAt": 1797975369919,
+ "communityName": "Temple Sinai",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-sinai",
+  "category": "synagogue",
+  "name": "Temple Sinai",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://sinaibrookline.org/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-23 (Wed) 12:00 PM–1:30 PM: Mussar Study Group\n2026-12-25 (Fri): Office Closed\n2026-12-25 (Fri) 6:00 PM–7:30 PM: Erev Shabbat Services\n2026-12-26 (Sat) 9:00 AM–10:30 AM: Torah Study\n2026-12-27 (Sun) 9:00 AM–10:00 AM: Talmud Study Group: Daf Shevui\n2026-12-27 (Sun) 3:00 PM–5:00 PM: Weekly Sunday Afternoon Mahjong\n\n(000) 000-0000\nname@example.org\nCalendar\nDonate\nAnnual Giving Fund\nGeneral Donation\nLegacy Giving\nSpecific Fund Donation\nTransferring Stock\nSinaiPromise Membership\nMember Log In\nSelect Page\nCommunity\nCaring\nLearning\nPrayer\nUpcoming Events\nWelcome to Temple Sinai\nIf you are interested in being part of an exciting, caring community of people looking to connect with their Jewish identity, you’ll like it here. Temple Sinai’s four pillars of Community, Caring, Learning, and Prayer enable people of all ages, genders, and backgrounds to explore what it means to be Jewish today. Some find that meaning in prayer and Torah study, others in social action. Some come to sing, while others come to listen. And just about everyone comes to nosh (snack), kibbitz (talk), and connect as friends. Come visit. See if this progressive, unpretentious community is right for you.\nTemple Sinai welcomes all, including Jews of Color, LGBTQ+ and interfaith families, and people of all abilities, Jewish backgrounds and perspectives.\nLearn more\nUpcoming Sinai Events\n23\nDecember\nMussar Study Group\nDate December 23, 2026 Time 12:00 pm Venue Temple Sinai Brookline\nMore Info\n25\nDecember\nOffice Closed\nDate December 25, 2026 Time All Day Event Venue Temple Sinai Brookline\nMore Info\n25\nDecember\nErev Shabbat Services\nDate December 25, 2026 Time 6:00 pm Venue Temple Sinai Brookline\nMore Info\n26\nDecember\nTorah Study\nDate December 26, 2026 Time 9:00 am Venue Temple Sinai Brookline\nMore Info\n\nShabbat Services and Calendar\nWe gather on Friday evenings to welcome Shabbat in our beautiful Sanctuary, led by our rabbis and cantorial soloist. Once a month, our Shabbat Band enlivens our service with joyous guitars, clarinet, violin, drums, and vocals. Special annual events include Rainbow Shabbat and various renowned speakers. All services are multi-access (held in-person and available remotely). Click here to learn more.\n\nReligious School Information\nThe Temple Sinai Hebrew School is designed to help children explore and shape their Jewish identity through the study of Torah, Hebrew reading and comprehension skills, Tefillah (prayer), social action, and Jewish holidays and culture. It is a loving educational environment where kids can take a creative journey to discover what being Jewish means to them. Click here to learn more.\n\nAdult Education\nTemple Sinai proudly offers Adult Learning programs. Life-long Jewish learning has always been a core value of Temple Sinai. The Adult Learning program at Temple Sinai challenges us to grow intellectually, spiritually and personally as modern Jews living in the midst of our community. Click here to learn more.\nContact Us\nTemple Sinai\n50 Sewall Avenue\nBrookline, MA 02446\nPhone: (000) 000-0000\nEmail: name@example.org\nOffice Hours\nMonday & Wednesday: 9:00 a.m. – 4:00 p.m.\nTuesday & Thursday: 9:00 a.m. – 5:30 p.m.\nFriday: 9:00 a.m. – 3:00 p.m.\nStaff Directory\nSenior Rabbi\nRabbi Andrew Vogel\n(000) 000-0000 , ext. 2\nAssociate Rabbi\nRabbi Talia Stein\n(000) 000-0000 , ext. 6\nExecutive Director\nCaroline Dorn\n(000) 000-0000 , ext. 5\nInterim Director of Education\nRabbi Sara Blumenthal\n(000) 000-0000 , ext. 4\nOperations Coordinator\nNessa Goldhirsch Brown\n(000) 000-0000 , ext. 1\nAdministrative Assistant\nPaul Kelly\n(000) 000-0000 , ext. 3\nCovid Policy\nAll attendees (over 6 months and otherwise eligible) who wish to join us in person must be fully vaccinated against COVID-19. We recommend that in-person attendees wear a high-quality, well-fitting mask but respect each person’s personal choice about masking. We will identify and clearly mark a section of the sanctuary in which masking is required.\nJoin Us\nOur Vision\nTemple Sinai honors individual journeys of Judaism, joyfully embracing and connecting our members in community. We are enriched by engaging in a lifelong study of Torah, seeking holiness through meaningful worship, and bringing justice, healing, and caring to our world. We each aspire to deepen communication, broaden commitments, and gain inspiration bound only by the limits of our dreams.\nFollow\nFollow\nCopyright ©2024. All rights reserved.",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-22",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-23 (Wed) 12:00 PM–1:30 PM: Mussar Study Group",
+     "2026-12-25 (Fri): Office Closed",
+     "2026-12-25 (Fri) 6:00 PM–7:30 PM: Erev Shabbat Services",
+     "2026-12-26 (Sat) 9:00 AM–10:30 AM: Torah Study"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 9:00 AM–10:00 AM: Talmud Study Group: Daf Shevui",
+     "2026-12-27 (Sun) 3:00 PM–5:00 PM: Weekly Sunday Afternoon Mahjong"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-22",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-25",
+     "time": "6:00 PM",
+     "end": "7:30 PM",
+     "url": "https://sinaibrookline.org/event/erev-shabbat-services-2/2026-12-25/",
+     "title": "Erev Shabbat Services"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

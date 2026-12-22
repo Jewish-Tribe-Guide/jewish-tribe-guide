@@ -1,0 +1,140 @@
+{
+ "id": "24-congregation-dorshei-tzedek",
+ "place": "Congregation Dorshei Tzedek",
+ "url": "https://www.dorsheitzedek.org/",
+ "capturedAt": 1797975369919,
+ "communityName": "Congregation Dorshei Tzedek",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-dorshei-tzedek",
+  "category": "synagogue",
+  "name": "Congregation Dorshei Tzedek",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.dorsheitzedek.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nContact Us\nSearch\nDonate\nAbout Us\nSpiritual Life\nLearning\nYouth & Families\nCommunity\nSocial Justice\nIsrael-Gaza\nAbout Us\nSpiritual Life\nLearning\nYouth & Families\nCommunity\nSocial Justice\nIsrael-Gaza\nCalendar\nContact Us\nSearch\nDonate\nHome\nWelcome to Congregation\nDorshei Tzedek!\nCongregation Dorshei Tzedek welcomes, supports, and advocates for trans/nonbinary/gender-nonconforming adults and children.\nWe reaffirm the commitment made by the Reconstructionist movement in 2017 to \"the full inclusion, acceptance, appreciation, celebration and welcome of people of all gender identities in Jewish life and in society at large.\" We share the movement's condemnation of \"all instances of bias, discrimination, violence, hatred, and intimidation against transgender, nonbinary, and gender-nonconforming individuals.\"\n\" We are a Reconstructionist Congregation dedicated to creating a caring and inclusive community, and to enhancing Jewish practice and learning in the lives of our members. \"\nLearn more about our mission\nJoin us for services by clicking on the link in the calendar listing of the specific morning to Zoom in!\nLearn more about our spiritual life and practices!\nOne of Dorshei Tzedek’s Core Values is that of Tikkun Olam , Repairing the World. Learn more about our social justice efforts.\nLearn more about our Religious School\n12 Tevet 5787\nNewsletter\nDecember 2026\nNovember 2026\nAll past CDT newsletters\nSend an email to\nname@example.org\nto be added to our mailing list!\nUpcoming Events\nAll Events\nWednesday\n,\nDec December\n23\n,\n2026\nHighlanders Visibility Brigade\nWednesday, Dec 23rd 8:00a to 9:30a\nThe Highlander Visibility Brigade conducts weekly Wednesday morning standouts from 8:00-9:30 am, displaying messages of dissent and resistance on the Highland St overpass above the Mass Pike (between Dorshei Tzedek and the Unitarian Church). Visibility Brigades are a way of making dissent visible, building solidarity within and across communities, and galvanizing further activism. Learn more here and sign up here!\nMORE INFO\nThursday\n,\nDec December\n24\n,\n2026\nMindful Mornings\nThursday, Dec 24th 8:30a to 9:15a\nThis twice-weekly gathering combines guided and silent meditation to develop our capacity for mindful awareness and to cultivate qualities of patience, gratitude, and compassion.\nMORE INFO\nSaturday\n,\nDec December\n26\n,\n2026\nZoom-Only Member-Led Shabbat Morning Service\nShabbat, Dec 26th 10:00a to 12:00p\nMORE INFO\nTuesday\n,\nDec December\n29\n,\n2026\nMindful Mornings\nTuesday, Dec 29th 8:30a to 9:15a\nThis twice-weekly gathering combines guided and silent meditation to develop our capacity for mindful awareness and to cultivate qualities of patience, gratitude, and compassion.\nMORE INFO\nWednesday\n,\nDec December\n30\n,\n2026\nHighlanders Visibility Brigade\nWednesday, Dec 30th 8:00a to 9:30a\nThe Highlander Visibility Brigade conducts weekly Wednesday morning standouts from 8:00-9:30 am, displaying messages of dissent and resistance on the Highland St overpass above the Mass Pike (between Dorshei Tzedek and the Unitarian Church). Visibility Brigades are a way of making dissent visible, building solidarity within and across communities, and galvanizing further activism. Learn more here and sign up here!\nMORE INFO\nThursday\n,\nDec December\n31\n,\n2026\nMindful Mornings\nThursday, Dec 31st 8:30a to 9:15a\nThis twice-weekly gathering combines guided and silent meditation to develop our capacity for mindful awareness and to cultivate qualities of patience, gratitude, and compassion.\nMORE INFO\nSaturday\n,\nJan January\n2\n,\n2027\nShabbat Morning Services\nShabbat, Jan 2nd 10:00a to 12:00p\nMORE INFO\nTuesday\n,\nJan January\n5\n,\n2027\nMindful Mornings\nTuesday, Jan 5th 8:30a to 9:15a\nThis twice-weekly gathering combines guided and silent meditation to develop our capacity for mindful awareness and to cultivate qualities of patience, gratitude, and compassion.\nMORE INFO\nTuesday\n,\nJan January\n5\n,\n2027\nTuesday Religious School\nTuesday, Jan 5th 4:00p to 6:00p\nMORE INFO\nTuesday\n,\nJan January\n5\n,\n2027\nSaying Goodbye, Saying Hello: New Perspectives on Israel and Palestine with Rabbi Toba Spitzer\nTuesday, Jan 5th 7:00p to 8:30p\nMORE INFO\nCDT is mask-optional\nView our Health and Illness policies and guidelines here.\nDonations in Response to Israel-Hamas War\nVisit our Israel-Gaza support\npage for an array of opportunities to provide relief to those directly impacted by the war.\nYou can also find Rabbi Toba's reflections on her trip to the Gaza border during Pesach 5784 at the link above, and a blessing for the people who dwell in the Holy Land here .\nReconstructing Judaism is the central organization of the Recon­struc­tionist movement.\nWe’re on Facebook too!\nCongregation Dorshei Tzedek | 60 Highland Street, West Newton, MA 02465 | (000) 000-0000 | name@example.org\nAffiliated with Reconstructing Judaism\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Dec 26 10:00a (Zoom only; Member-Led; until 12:00p)",
+   "Shacharis Sat Jan 2 10:00a (until 12:00p)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat Dec 26 10:00a (Zoom only; Member-Led; until 12:00p)",
+   "Shacharis Sat Jan 2 10:00a (until 12:00p)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

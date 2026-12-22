@@ -1,0 +1,158 @@
+{
+ "id": "35-congregation-shaarey-zedek",
+ "place": "Congregation Shaarey Zedek",
+ "url": "https://shaareyzedek.org/pray/daily-minyan/",
+ "capturedAt": 1797975369919,
+ "communityName": "Congregation Shaarey Zedek",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-shaarey-zedek",
+  "category": "synagogue",
+  "name": "Congregation Shaarey Zedek",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://shaareyzedek.org/pray/daily-minyan/",
+  "text": "Go\nClose\n(000) 000-0000 | name@example.org\nContact\nGiving\nSponsorship\nMember Site\nToggle navigation\nWelcome Our Inclusive Community\nOur History\nOur Team\nFAQs\nIn the News\nShop CSZ\nPray Shabbat\nDaily Minyan\nRosh Chodesh\nHolidays\nMusic\nLife Cycle Events 2026 In Memoriam\nSermons\nLive Streaming\nVideo Library\nLearn Religious School\nAdult Learning\nShul Skills 101\nB’nai Mitzvah\nConversion\nConnect Adults\nMen’s Club\nThe CSZ Village\nGet Involved\nShabbat Lunch\nPlan Your Simcha\nIsrael\nTributes and Donations\nJoin Become a Member\nMembership Form\nJoin Sisterhood\nCalendar Today @ CSZ\nHappenings!\nUpcoming Events\nFull Calendar\nContact\nGiving\nSponsorship\nMember Site\nDaily Minyan\nWe offer morning and evening minyanim Sunday through Friday. Our minyanaires are compassionate, supportive and helpful to those who come to say kaddish or have a Yahrzeit . It is a warm and comforting community, and you might even become a regular.\nDaily minyan times vary throughout the year. Please read below for the latest schedule, or visit our Home Page .\nBe One in a Minyan!\nBe one of the Minyanaires! Every day, everyone’s presence is important at Minyan, for yourselves and for others. Please help us maintain a regular Minyan attendance to ensure that our mourners always have the requisite number of Jewish adults in order to say Kaddish.\nIn addition, we would love to offer you an aliyah for any reason – a birthday, anniversary, graduation, retirement, marking the Yahrzeit of a family member, or for no particular reason at all. For those who might feel less comfortable, we have plenty of support, including online resources , to walk you through it and help and empower you. Contact the Ritual Committee at name@example.org , or if approached by a committee member, please say yes! We promise to help make it a fulfilling experience.\nWHERE TO PARTICIPATE IN SERVICES:\nAll our daily minyan services are hybrid services, meeting BOTH in person in the Lee and Gerson Bernstein Chapel (morning services are followed by breakfast), and on Zoom. (https://zoom.us/j/example1)\nT.G.I.S. (Thank God It’s Shabbat) musical services meet on the first Friday evening of each month, in person and on Zoom. (https://zoom.us/j/example1)\nShabbat Morning Services are held in person in the CSZ Sanctuary , and on our high-definition Live Stream.\nAny special exceptions or last minute changes will be posted here, on the website home page, and on social media. Check our calendar for the most up to date information.\nDECEMBER 2026 / JANUARY 2027\nRegular Daily Services\nSundays & Secular Holidays – 8:30 a.m.\nMonday – Fridays – 7:30 a.m.\nShabbat & Holiday Mornings – 9:30 a.m.\nShabbat Minchah post Shabbat lunch\nMost Evening Services – 5:30 p.m.\nSPECIAL DATES\nTuesday, December 8 – Fifth Night of Chanukah .…………………..7:30 a.m. & 5:30 p.m.\nWednesday, December 9 – Sixth Night of Chanukah ..……………..7:30 a.m. & 5:30 p.m.\nThursday, December 10 – Seventh Night of Chanukah\nWomen-Led Rosh Chodesh……………………………………..….……….. 7:30 a.m. & 5:30 p.m.\nFriday, December 11 – Eighth Night of Chanukah\nRosh Chodesh Tevet Minyan …………………………………………………7:30 a.m. & 5:30 p.m.\nShabbat, December 12 – Eighth Day of Chanukah …………………..9:30 a.m. & 5:57 p.m.\nFriday, December 25 ………………………………………..……8:30 a.m. & 5:30 p.m.\nThursday, December 31 – New Year’s Eve .………………..8:30 a.m. & 5:30 p.m.\nFriday, January 1 – New Year’s Day …..…………..…….…. 8:30 a.m. & 5:30 p.m.\nShabbat, January 9 – Rosh Chodesh Shevat …….……………………..9:30 a.m. & 6:15 p.m.\nMonday, January 18 – MLK Day ……….……………………..8:30 a.m. & 5:30 p.m.\nCANDLE LIGHTING TIMES\nFriday, December 11 at 4:42 p.m.\nFriday, December 18 at 4:44 p.m.\nFriday, December 25 at 4:47 p.m.\nFriday, January 1 at 4:53 p.m.\nFriday, January 8 at 5:00 p.m.\nFriday, January 15 at 5:07 p.m.\nFriday, January 24 at 5:16 p.m.\nFriday, January 29 at 5:25 p.m.\nSHABBAT / HOLIDAY ENDING TIMES\nSaturday, December 12 ………………………….5:47 p.m.\nSaturday, December 19 ………………………….5:49 p.m.\nSaturday, December 26 ………………………….5:53 p.m.\nSaturday, January 2……………………………… 5:58 p.m.\nSaturday, January 9……………………………… 6:05 p.m.\nSaturday, January 16 ……………………………. 6:12 p.m.\nSaturday, January 23 ……………………………. 6:20 p.m.\nSaturday, January 30 ……………………………. 6:28 p.m.\nONLINE HAVDALAH\nSaturday, December 12 ………………………….5:57 p.m.\nSaturday, December 19 ………………………….5:59 p.m.\nSaturday, December 26 ………………………….6:03 p.m.\nSaturday, January 2 ………………………………6:08 p.m.\nSaturday, January 9 ………………………………6:15 p.m.\nSaturday, January 16 ……………………………..6:22 p.m.\nSaturday, January 23 …………………………….6:30 p.m.\nSaturday, January 30 …………………………….6:38 p.m.\nWe encourage everyone to join us for our services and programs. For regular daily minyanim please enter through the Lester Entrance Plaza. Either enter the code on the keypad or press the button on the Ring camera.\nBecome a Shabbat or Minyan Sponsor!\nIn This Section\nShabbat Shabbat Lunch\nShabbat Services\nShabbat — Copy\nDaily Minyan\nHolidays High Holy Days 5787\nRosh Chodesh\nLife Cycle Events Births\nB’nai Mitzvah\nWeddings\nPlan a Wedding\nMourning 2026 In Memoriam\nJanuary 2027 Yahrzeit List\nDecember 2026 Yahrzeit List\nNovember 2026 Yahrzeit List\nIn Times of Sorrow\nSermons\nLive Streaming\nMusic\nVideo Library\nContact Us\n27375 Bell Road\nSouthfield, MI 48034\nView larger map and directions\n(000) 000-0000\nname@example.org\nStay Connected\nStay Up to Date\nSign up for our Newsletter for all upcoming events\nFirst Name *\nLast Name *\nEmail *\nSelect list(s) to subscribe to Newsletter\nYes, I would like to receive emails from Congregation Shaarey Zedek. (You can unsubscribe anytime)\nConstant Contact Use. Please leave this field blank.\nBy submitting this form you agree to receive emails from Congregation Shaarey Zedek. You can unsubscribe anytime.\nHome\nWelcome\nPray\nLearn\nConnect\nJoin\nCalendar\nGiving\nMember Login\nCopyright &copy; 2026 Congregation Shaarey Zedek. All rights reserved. Website designed by Addicott Web .\nCurriculum\nOur curriculum is written for our school by our Rabbis and Director of Youth and Family Learning. Each grade level has specific goals and learning targets that encompass the following areas:\nMitzvot (Commandments/Observances)\nLearning and practicing Jewish rituals, holidays, and ethical actions, emphasizing how these observances connect individuals to Jewish tradition and community.\nAhavat Yisrael (Love of Israel)\nFostering a connection to Israel by exploring its geography, history, and significance as the Jewish homeland.\nTalmud Torah (Torah Study)\nCentering on learning and understanding Torah stories, characters, and teachings, and applying their lessons to daily life.\nMidot and Mussar (Ethical and Moral Behavior)\nEmphasizing the importance of ethical behavior, acts of kindness ( Gemilut Chasadim ), and fulfilling obligations like Tzedakah (charity).\nTefillah (Prayer)\nExploring the meaning and practice of prayer, teaching students how to communicate with God and understand the significance of different prayers.\nIvrit (Hebrew Language):\nFocusing on learning the Hebrew alphabet, vocabulary, and basic reading skills to engage with Jewish texts and prayers.\nEach grade level explores these themes through engaging and age-appropriate lessons. Teachers use a variety of teaching methods and resources, including the Chai Curriculum.\nStaff\nWe are fortunate to have a dedicated team of professional Jewish educators. Our teachers receive weekly planning time, during which they use our curriculum and learning goals to craft engaging lesson plans. They benefit from regular coaching and feedback from our Director of Youth and Family Learning and participate in ongoing professional development throughout the year. Our educators are passionate about their students and committed to their growth and success.\nFamily Programs\nThroughout the year, we invite families to celebrate with us! Parents, grandparents, and siblings are welcome to join us for special Religious School mornings filled with music, food, and community celebration as we observe holidays such as Sukkot, Tu B’Shevat, and Passover as a school community. Families and students are also encouraged to attend our weekly Shabbat services, where we offer youth activities for children of all ages. Participating in Shabbat helps our students connect their learning and apply it in a congregational setting, fostering a deeper connection to our synagogue community."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Shacharis Sun, Holiday 8:30 AM",
+   "Shacharis Sat, Yom Tov 9:30 AM (In person in the CSZ Sanctuary, and on our high-definition Live Stream)",
+   "Maariv Sun–Thu 5:30 PM (Most evening services; Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)",
+   "Mincha Sat post Shabbat lunch",
+   "Shacharis Fri Dec 25 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Maariv Fri Dec 25 5:30 PM (Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)",
+   "Shacharis Thu Dec 31 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Maariv Thu Dec 31 5:30 PM (Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)",
+   "Shacharis Fri Jan 1 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Maariv Fri Jan 1 5:30 PM (Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Shacharis Sun, Holiday 8:30 AM",
+   "Shacharis Sat, Yom Tov 9:30 AM (In person in the CSZ Sanctuary, and on our high-definition Live Stream)",
+   "Maariv Sun–Thu 5:30 PM (Most evening services; Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)",
+   "Mincha Sat post Shabbat lunch",
+   "Shacharis Fri Dec 25 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Maariv Fri Dec 25 5:30 PM (Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)",
+   "Shacharis Thu Dec 31 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Maariv Thu Dec 31 5:30 PM (Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)",
+   "Shacharis Fri Jan 1 8:30 AM (Hybrid; in person in the Lee and Gerson Bernstein Chapel and on Zoom; morning services are followed by breakfast)",
+   "Maariv Fri Jan 1 5:30 PM (Hybrid, in person in the Lee and Gerson Bernstein Chapel and on Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "id": "14-temple-israel-of-boston",
+ "place": "Temple Israel of Boston",
+ "url": "https://www.tisrael.org/",
+ "capturedAt": 1797975369919,
+ "communityName": "Temple Israel of Boston",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-israel-of-boston",
+  "category": "synagogue",
+  "name": "Temple Israel of Boston",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.tisrael.org/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-22 (Tue) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-22 (Tue) 7:30 PM–8:30 PM: Riverway Bar Trivia (20s & 30s)\n2026-12-23 (Wed) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-24 (Thu) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-25 (Fri) 6:00 PM–7:30 PM: Qabbalat Shabbat\n2026-12-26 (Sat) 9:00 AM–11:00 AM: Shabbat Service and Torah Study\n2026-12-26 (Sat) 8:00 PM–8:30 PM: Lay-Led Zoom Havdalah\n2026-12-27 (Sun) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-28 (Mon) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-28 (Mon) 7:00 PM–8:00 PM: Short Stories@TI\n2026-12-29 (Tue) 9:00 AM–10:00 AM: The TI Yeshiva: Learn to Read the Talmud with Rabbi Suzie Jacobson\n2026-12-29 (Tue) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-30 (Wed) 6:15 PM–7:15 PM: Evening Minyan\n2026-12-31 (Thu) 6:15 PM–7:15 PM: Evening Minyan\n2027-01-01 (Fri) 6:00 PM–7:30 PM: Qabbalat Shabbat\n2027-01-02 (Sat) 9:00 AM–11:00 AM: Shabbat Service and Torah Study\n2027-01-02 (Sat) 10:00 AM–11:30 AM: Thank Goodness It's Shabbat! - at TI\n2027-01-02 (Sat) 8:00 PM–8:30 PM: Lay-Led Zoom Havdalah\n\nJoin links:\n2026-12-22 6:15 PM: https://us02web.zoom.us/j/example1\n2026-12-23 6:15 PM: https://us02web.zoom.us/j/example1\n2026-12-24 6:15 PM: https://us02web.zoom.us/j/example1\n\nCalendar\nLive Stream\nMember Portal\nFacility Rentals\nGive to Temple Israel\nSafety\nAccessibility\nIsrael\nContact Us\n477 Longwood Avenue, Boston, MA\n(000) 000-0000\nEmail Us\nMenu\nWho We Are\nLiving Judaism Together\nPeople\nOur Clergy\nOur Staff\nLay Leadership\nHonoring Our Volunteers\nOur Members\nOur Mission & Values\nImpact Report 2026\nTI By the Numbers\nOur Story\nOur Role in the Community\nWyner Archives\nWyner Museum\nTemple Israel Cemetery\nLiving Judaism Together In Photos\nNews, Publications, & Media\nCalendar\nCareers\nContact Us\nShabbat & Holidays\nShabbat Tzedek\nShabbat\nSermons\nShabbat Awakenings\nHigh Holy Days 5787\nElul: A Month of Spiritual Preparation for the High Holy Days\nHolidays & Jewish Practice At Home\nSukkot & Simchat Torah\nChanukah\nPurim\nPassover\nShavuot\nAdult Engagement\nIsrael Collective Planning Meeting\nCenter for Adult Jewish Learning\nClasses, Community Events, and Experiential Learning\nThe Open Door: Stepping into Jewish Life\nTemple Israel Lifelong Learning Institute (TILLI)\nAdult B'Mitzvah\nDr. Arnold L. Segel Library Center\nSpiritual Practice Lab\nIsrael Programming\nTravel\nArts and Culture\nMusical Engagement\nBoston Jewish Arts Festival\nJustice & Compassion\nAction & Engagement Opportunities\nJustice-Related Resources\nSupport Black-Owned Businesses\nFind Your Niche\nRiverway Project for 20s & 30s\nLay-Led Affinity Groups (TI Circles)\nYouth & Family Engagement\nPuppet Havdalah for families with young children\nReligious School (PreK - Grade 7)\nTeen Education\nThe Tent\nTeen Just-US\nMusic Programs\nB'Mitzvah\nB'Mitzvah Handbook\nB'Mitzvah Blessings\nThe Village for Families with Young Children\nFJECC Preschool\nSummer Camp at TI\nBeyond TI (Camp, Travel, Passport to Israel)\nMake TI Yours\nOur Members\nTI Circles\nBecome a Member\nParticipate in a Committee\nGive to Temple Israel\nBack\nSearch for: Search Button\nConcert\nYour browser does not support the video tag.\nWe are living Judaism together!\nWe stand with the people of Israel and pray for peace.\nMute\nUnmute\nSave the Date for Shabbat Tzedek and Martin Luther King Jr. Weekend of Social Justice: January 15 - 18\nHoliday Building Hours\nTemple Israel’s physical building will close at 1:00 p.m. on Thursday, December 24, and remain closed through Sunday, January 3, with the exception of Qabbalat Shabbat (12/25 & 1/1) and Shabbat (1/2).\nJoin us for Qabbalat Shabbat on December 25 and January 1, both onsite and online!\nOur building will also be open on the morning of Saturday, January 2 for Thank Goodness It’s Shabbat (TGIS), Shabbat morning services, and Torah Study.\nOur community remains open and connected throughout the winter holiday week. You can still reach us by email or phone.\n“Temple Israel is the most welcoming, inclusive environment I have ever been in. There seems to be a place for everyone.”\n— Robin W., TI member\nRecent Shabbat Sermons\nVideos\nRabbi Zecher’s 12/18/26 Qabbalat Shabbat Sermon\nLearn More\nVideos\nRabbi Oberstein’s 12/11/26 Qabbalat Shabbat Sermon\nLearn More\nVideos\n“Learning Our Own History” Rabbi Jacobson’s 12/4/26 Sermon\nLearn More\n“Temple Israel is dynamic. The clergy and lay leadership are constantly re-evaluating what they are doing. I always come away with something new to think about.”\n— Marlene Y., TI member\nCount Me In! How to get started at TI:\nExploring Judaism.\nLearn more about Judaism\nParticipate in a class or lecture\nBring prayer into your home\nConnect with who we are\nConnecting with new people.\nMeet others in their 20s & 30s\nFind a shared interest group\nBond during an outdoor adventure\nShare your passion in peer study groups\nDeepening my spiritual life.\nParticipate in a Shabbat service\nFind new meaning in personal prayer\nExperience the grandeur of the High Holy Days\nBring Jewish practices home\nFinding family-friendly opportunities.\nMeet families with kids 0-5 years old\nLearn at the FJECC Preschool\nJoin our vibrant Religious School\nBuild community with greater Boston area teens\nRepairing the world.\nLearn about our role in the community\nEngage in justice and compassion\nVolunteer with others in their 20s & 30s\nAccess justice-related resources\nGetting more involved.\nExplore leadership opportunities\nBecome a member\nParticipate in a committee\nBe part of a small group\n“Temple Israel is an extremely welcoming community, offering several ways to worship. It’s not one size fits all.”\n— Marie S., TI member\nJoin Us for Shabbat and Holidays\nQabbalat Shabbat\nDate\nDecember 25, 2026\nTime\n6:00 PM - 7:30 PM EDT\nGather with us onsite or online for Qabbalat Shabbat. All are welcome to join this service full of prayer, meditation, and music!\nTo join our comm...\nLearn More\nShabbat Service and Torah Study\nDate\nDecember 26, 2026\nTime\n9:00 AM - 11:00 AM EDT\nGather with the Temple Israel community for Saturday morning Torah Study. Following the service, one of our clergy members will lead us in an in-depth...\nLearn More\nQabbalat Shabbat\nDate\nJanuary 1, 2027\nTime\n6:00 PM - 7:30 PM EDT\nGather with us onsite or online for Qabbalat Shabbat. All are welcome to join this service full of prayer, meditation, and music!\nTo join our comm...\nLearn More\nShabbat Service and Torah Study\nDate\nJanuary 2, 2027\nTime\n9:00 AM - 11:00 AM EDT\nGather with the Temple Israel community for Saturday morning Torah Study. Following the service, one of our clergy members will lead us in an in-d...\nLearn More\nThank Goodness It's Shabbat! - at TI\nDate\nJanuary 2, 2027\nTime\n10:00 AM - 11:30 AM EDT\nTGIS is a joyful and interactive service that meets on select Saturday mornings at 10:00 a.m. for anyone between the ages of 6 days and 6 years. ...\nLearn More\nQabbalat Shabbat\nDate\nJanuary 8, 2027\nTime\n6:00 PM - 7:30 PM EDT\nGather with us onsite or online for Qabbalat Shabbat. All are welcome to join this service full of prayer, meditation, and music!\nTo join our comm...\nLearn More\nJanuary Riverway Shabbat (20s & 30s)\nDate\nJanuary 8, 2027\nTime\n6:45 PM - 10:30 PM EDT\nShabbat Shalom! The Riverway Project of Temple Israel invites you to join us for our once-monthly Riverway Shabbat on Friday, January 8. Our musica...\nLearn More\nShabbat Service and Torah Study\nDate\nJanuary 9, 2027\nTime\n9:00 AM - 11:00 AM EDT\nGather with the Temple Israel community for Saturday morning Torah Study. Following the service, one of our clergy members will lead us in an in-d...\nLearn More\n“We are both a legacy congregation and an innovator in our movement, city, and within ourselves.”\n— Marc M., TI member\nMark Your Calendar for these Featured Programs\nRiverway Bar Trivia (20s & 30s)\nDate\nTime\n7:30 PM - 8:30 PM EDT\nJoin Riverway for a night of Bar Trivia. Email Jeff for more details and to sign up. This event and the Riverway Project are open to all in th...\nLearn More\nLay-Led Zoom Havdalah\nDate\nDecember 26, 2026\nTime\n8:00 PM - 8:30 PM EDT\nGather with friends online for Havdalah and connection. Our weekly Havdalah ritual is a lay-led experience. Stop by, say hello, catch up from the we...\nLearn More\nShort Stories@TI\nDate\nDecember 28, 2026\nTime\n7:00 PM - 8:00 PM EDT\nGather online Monday evenings at 7:00 p.m. to read and discuss short stories together. All are welcome. Fill out this form and we'll be in touch....\nLearn More\nLay-Led Zoom Havdalah\nDate\nJanuary 2, 2027\nTime\n8:00 PM - 8:30 PM EDT\nGather with friends online for Havdalah and connection. Our weekly Havdalah ritual is a lay-led experience. Stop by, say hello, catch up from the we...\nLearn More\nShort Stories@TI\nDate\nJanuary 4, 2027\nTime\n7:00 PM - 8:00 PM EDT\nGather online Monday evenings at 7:00 p.m. to read and discuss short stories together. All are welcome. Fill out this form and we'll be in touch....\nLearn More\nPoetry@TI\nDate\nJanuary 5, 2027\nTime\n4:00 PM - 5:00 PM EDT\nGather online the first Tuesday of each month at 4:00 p.m. to read and talk about a poem and nourish our souls together. All are welcome, and you c...\nLearn More\nIsrael Collective Planning Meeting\nDate\nJanuary 7, 2027\nTime\n6:00 PM - 7:00 PM EDT\nJoin us for a planning meeting of the Israel Collective, a new lay-led community at Temple Israel exploring Israel through culture, history, food, fil...\nLearn More\nLay-Led Zoom Havdalah\nDate\nJanuary 9, 2027\nTime\n8:00 PM - 8:30 PM EDT\nGather with friends online for Havdalah and connection. Our weekly Havdalah ritual is a lay-led experience. Stop by, say hello, catch up from the we...\nLearn More\n“I love the feeling of being together, the singing, and the music.”\n— Miriam M., TI member\nWhy Temple Israel\nOur Mission\nAt Temple Israel of Boston, we acknowledge, welcome, and honor each individual in our community for who they are. We celebrate our community’s diversity in personal identities and lived experiences. Loving kindness, caring about others, and committing ourselves to lift up and protect each other’s humanity is our righteous pursuit. May all who enter find peace within these walls, as we continue our mission of Living Judaism together through discovery, dynamic spirituality, and righteous impact.\nLearn more about our values and how we engage with each other\nGet to Know Our Extraordinary Clergy\nSenior Rabbi Elaine Zecher\nCantor Alicia Stillman\nRabbi Suzie Jacobson\nRabbi Dan Slipakoff\nRabbi Andrew Oberstein\nLearn more\nLiving Judaism Together\nAll\nAudio\nBlog post\nDocuments\nNews\nPast Programs\nPhotos\nPublications\nVideos\nPhotos\nLa Colaborativa Holiday Event, GBIO, and more\nLearn More\nVideos\nRabbi Zecher’s 12/18/26 Qabbalat Shabbat Sermon\nLearn More\nBlog post\n“Cry, Baby,” Rabbi Elaine Zecher’s Shabbat Awakenings\nLearn More\nPhotos\nVillage Chanukah Glow Dance Party, Outdoors@TI holiday walk in Boston, and Isabella Stewart Gardner Museum outing for “Esther in the Time of Rembrandt”\nLearn More\nVideos\nRabbi Oberstein’s 12/11/26 Qabbalat Shabbat Sermon\nLearn More\nBlog post\n“The Most Important Speech,” Rabbi Elaine Zecher’s Shabbat Awakenings\nLearn More\nPhotos\nChanukah celebrations, TILLI, Guest speaker and more\nLearn More\nAll Upcoming Events\nThe TI Yeshiva: Learn to Read the Talmud with Rabbi Suzie Jacobson\nDate\nTime\n9:00 AM - 10:00 AM EDT\nDebate with the rabbis and consider new perspectives on aspects of Jewish law with the Babylonian Talmud in this weekly online class led by Rabbi Suz...\nLearn More\nEvening Minyan\nDate\nTime\n6:15 PM - 7:15 PM EDT\nGather online from the comfort of your own home for evening minyan every Sunday, Monday, Tuesday, Wednesday, and Thursday at 6:15 p.m. Eastern Time. ...\nLearn More\nRiverway Bar Trivia (20s & 30s)\nDate\nTime\n7:30 PM - 8:30 PM EDT\nJoin Riverway for a night of Bar Trivia. Email Jeff for more details and to sign up. This event and the Riverway Project are open to all in th...\nLearn More\nEvening Minyan\nDate\nTime\n6:15 PM - 7:15 PM EDT\nGather online from the comfort of your own home for evening minyan every Sunday, Monday, Tuesday, Wednesday, and Thursday at 6:15 p.m. Eastern Time. ...\nLearn More\nEvening Minyan\nDate\nDecember 24, 2026\nTime\n6:15 PM - 7:15 PM EDT\nGather online from the comfort of your own home for evening minyan every Sunday, Monday, Tuesday, Wednesday, and Thursday at 6:15 p.m. Eastern Time. ...\nLearn More\nQabbalat Shabbat\nDate\nDecember 25, 2026\nTime\n6:00 PM - 7:30 PM EDT\nGather with us onsite or online for Qabbalat Shabbat. All are welcome to join this service full of prayer, meditation, and music!\nTo join our comm...\nLearn More\nShabbat Service and Torah Study\nDate\nDecember 26, 2026\nTime\n9:00 AM - 11:00 AM EDT\nGather with the Temple Israel community for Saturday morning Torah Study. Following the service, one of our clergy members will lead us in an in-depth...\nLearn More\nLay-Led Zoom Havdalah\nDate\nDecember 26, 2026\nTime\n8:00 PM - 8:30 PM EDT\nGather with friends online for Havdalah and connection. Our weekly Havdalah ritual is a lay-led experience. Stop by, say hello, catch up from the we...\nLearn More\nSupport Temple Israel\nYour gift will have the additional impact of allowing us to provide the best programming, services, social justice, learning, and spiritual opportunities for our members and all who connect with us.\nGive Online\nKeep Up to Date\nJoin Our Newsletters\nSubscribe here\nLiving Judaism together through discovery, dynamic spirituality, and righteous impact.\nEngage\nCalendar\nLive Stream\nSubscribe to the calendar\nNavigation\nWho We Are\nShabbat & Holidays\nAdult Engagement\nYouth & Family Engagement\nMake TI Yours\nContact\nOur Staff\nEmail Us\n(000) 000-0000\n477 Longwood Ave, Boston, MA 02215\nTerms & Conditions | Privacy Policy\n&copy; 2026 Temple Israel. All Rights Reserved. | Yelling Mule - Boston Web Design | Ransomware Protection",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-22",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-22 (Tue) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-22 (Tue) 7:30 PM–8:30 PM: Riverway Bar Trivia (20s & 30s)",
+     "2026-12-23 (Wed) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-24 (Thu) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-25 (Fri) 6:00 PM–7:30 PM: Qabbalat Shabbat",
+     "2026-12-26 (Sat) 9:00 AM–11:00 AM: Shabbat Service and Torah Study",
+     "2026-12-26 (Sat) 8:00 PM–8:30 PM: Lay-Led Zoom Havdalah"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-22",
+      "time": "6:15 PM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-23",
+      "time": "6:15 PM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-24",
+      "time": "6:15 PM",
+      "link": "https://us02web.zoom.us/j/example1"
+     }
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-28 (Mon) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-28 (Mon) 7:00 PM–8:00 PM: Short Stories@TI",
+     "2026-12-29 (Tue) 9:00 AM–10:00 AM: The TI Yeshiva: Learn to Read the Talmud with Rabbi Suzie Jacobson",
+     "2026-12-29 (Tue) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-30 (Wed) 6:15 PM–7:15 PM: Evening Minyan",
+     "2026-12-31 (Thu) 6:15 PM–7:15 PM: Evening Minyan",
+     "2027-01-01 (Fri) 6:00 PM–7:30 PM: Qabbalat Shabbat",
+     "2027-01-02 (Sat) 9:00 AM–11:00 AM: Shabbat Service and Torah Study",
+     "2027-01-02 (Sat) 10:00 AM–11:30 AM: Thank Goodness It's Shabbat! - at TI",
+     "2027-01-02 (Sat) 8:00 PM–8:30 PM: Lay-Led Zoom Havdalah"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-22",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-22",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1756/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-23",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1757/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-24",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1758/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:00 AM",
+     "end": "11:00 AM",
+     "url": "https://www.tisrael.org/event/shabbat-service-and-torah-study-81/",
+     "title": "Shabbat Service and Torah Study"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:00 AM",
+     "end": "11:00 AM",
+     "url": "https://www.tisrael.org/event/shabbat-service-and-torah-study-111/",
+     "title": "Shabbat Service and Torah Study"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "8:00 PM",
+     "end": "8:30 PM",
+     "url": "https://www.tisrael.org/event/lay-led-zoom-havdalah-13/",
+     "title": "Lay-Led Zoom Havdalah"
+    },
+    {
+     "date": "2026-12-27",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1759/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-28",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1760/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-29",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1761/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-30",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1762/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2026-12-31",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://www.tisrael.org/event/evening-minyan-1763/",
+     "title": "Evening Minyan"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:00 AM",
+     "end": "11:00 AM",
+     "url": "https://www.tisrael.org/event/shabbat-service-and-torah-study-82/",
+     "title": "Shabbat Service and Torah Study"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:00 AM",
+     "end": "11:00 AM",
+     "url": "https://www.tisrael.org/event/shabbat-service-and-torah-study-112/",
+     "title": "Shabbat Service and Torah Study"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "8:00 PM",
+     "end": "8:30 PM",
+     "url": "https://www.tisrael.org/event/lay-led-zoom-havdalah-14/",
+     "title": "Lay-Led Zoom Havdalah"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Other Tue Dec 22 6:15 PM (until 7:15 PM)",
+   "Other Wed Dec 23 6:15 PM (until 7:15 PM)",
+   "Other Thu Dec 24 6:15 PM (until 7:15 PM)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
+   "Shacharis Sat Dec 26 9:00 AM (and Torah Study; until 11:00 AM)",
+   "Other Sun Dec 27 6:15 PM (until 7:15 PM)",
+   "Other Mon Dec 28 6:15 PM (until 7:15 PM)",
+   "Other Tue Dec 29 6:15 PM (until 7:15 PM)",
+   "Other Wed Dec 30 6:15 PM (until 7:15 PM)",
+   "Other Thu Dec 31 6:15 PM (until 7:15 PM)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM (until 7:30 PM)",
+   "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Other Tue Dec 22 6:15 PM (until 7:15 PM)",
+   "Other Wed Dec 23 6:15 PM (until 7:15 PM)",
+   "Other Thu Dec 24 6:15 PM (until 7:15 PM)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
+   "Shacharis Sat Dec 26 9:00 AM (and Torah Study; until 11:00 AM)",
+   "Other Sun Dec 27 6:15 PM (until 7:15 PM)",
+   "Other Mon Dec 28 6:15 PM (until 7:15 PM)",
+   "Other Tue Dec 29 6:15 PM (until 7:15 PM)",
+   "Other Wed Dec 30 6:15 PM (until 7:15 PM)",
+   "Other Thu Dec 31 6:15 PM (until 7:15 PM)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM (until 7:30 PM)",
+   "Shacharis Sat Jan 2 9:00 AM (until 11:00 AM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

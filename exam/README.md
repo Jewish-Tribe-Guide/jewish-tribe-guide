@@ -115,3 +115,16 @@ feed, so the whole of a read can be replayed, is not built.
 - Mikvah hours, sections, certificates, list matching and the finders have
   judged trials and no cases.
 - Lines nobody has judged: there is no quick way yet to judge them from a run.
+
+## The set-aside pages
+
+`exam/shul-times-set-aside` holds pages from cities the reader was never
+tuned on (Cleveland, Boston, Detroit; Dec 22), judged before the reader was
+touched. The reader is never fixed against them: a fault found there is
+fixed from another place's page that shows the same thing, and this exam is
+run only to measure. Its score is the honest one.
+
+```bash
+npm run exam -- shul-times-set-aside
+```
+

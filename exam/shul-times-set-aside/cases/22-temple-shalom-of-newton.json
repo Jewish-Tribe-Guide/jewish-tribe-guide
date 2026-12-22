@@ -1,0 +1,146 @@
+{
+ "id": "22-temple-shalom-of-newton",
+ "place": "Temple Shalom of Newton",
+ "url": "https://www.templeshalom.org/cal.php",
+ "capturedAt": 1797975369919,
+ "communityName": "Temple Shalom of Newton",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-shalom-of-newton",
+  "category": "synagogue",
+  "name": "Temple Shalom of Newton",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.templeshalom.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nMusic\nAbout\nMission, Vision, and Values\nClergy\nStaff\nContact Us\nSafety and Security\nBuilding and History\nInterfaith Families\nOfficers and Board\nIn the News\nJob Opportunities\nTemple Shalom Bylaws\nTemple Shalom Finances\nCalendar\nCalendar\nUpcoming Gatherings and Programs\nWorship\nLive Stream\nShabbat\nShabbat B'Yachad\nHigh Holy Days\nHigh Holy Days at Temple Shalom\nBook of Memory\nFrom the Bima Blog\nK-12 Learning\nK-12 Overview\nGrades K-5\nGrades 6-7\nGrades 8-12\nBMitzvah Hub\nShalom After School\nSAS Vacation Camps 2026 (SAS Vacation Camp)\nCommunity\nCommittees, Clubs & Connections\nList of committees, clubs, gatherings\nBrotherhood\nCaring Community\nEngage! A Better Israel and Beyond.\nGarden Club\nOpen Your Eyes Fund for the Arts\nSisterhood\nTzedek (Social Justice)\nCalendar of Events\nSpice up the Night FUNdraiser\nAdult Learning & Engagement\nCommunity Connections: Beyond Temple Shalom\nTravel with Temple Shalom\nPreschool\nNursery School\nFamilies with Young Children\nSummer Program\nArk Adventures\nGiving\nGive Now\nWhy We Give\nWhere We Give\nHow To Give\nMembership\nMembership Information\nShalom Commitment\nMusic\nAbout\nMission, Vision, and Values\nClergy\nStaff\nContact Us\nSafety and Security\nBuilding and History\nInterfaith Families\nOfficers and Board\nIn the News\nJob Opportunities\nTemple Shalom Bylaws\nTemple Shalom Finances\nCalendar\nCalendar\nUpcoming Gatherings and Programs\nWorship\nLive Stream\nShabbat\nShabbat B'Yachad\nHigh Holy Days\nHigh Holy Days at Temple Shalom\nBook of Memory\nFrom the Bima Blog\nK-12 Learning\nK-12 Overview\nGrades K-5\nGrades 6-7\nGrades 8-12\nBMitzvah Hub\nShalom After School\nSAS Vacation Camps 2026 (SAS Vacation Camp)\nCommunity\nCommittees, Clubs & Connections\nList of committees, clubs, gatherings\nBrotherhood\nCaring Community\nEngage! A Better Israel and Beyond.\nGarden Club\nOpen Your Eyes Fund for the Arts\nSisterhood\nTzedek (Social Justice)\nCalendar of Events\nSpice up the Night FUNdraiser\nAdult Learning & Engagement\nCommunity Connections: Beyond Temple Shalom\nTravel with Temple Shalom\nPreschool\nNursery School\nFamilies with Young Children\nSummer Program\nArk Adventures\nGiving\nGive Now\nWhy We Give\nWhere We Give\nHow To Give\nMembership\nMembership Information\nShalom Commitment\nMusic\nHome\nDonate\nMusic\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Education\nFamilies with Young Children\nHoliday and Worship\nJewish Learning & Programming (K-7)\nNursery School\nPrograms and Events\nSisterhood\nTeen Programming\nVirtual Adult Programs\nVirtual Programs for Kids, Youth, and Teens\nVirtual Worship\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nTemple Shalom\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\n10:00am Jewish Living & Learning Special Program, TBD\n10:00am Little Explorers\n21 Tevet 11\n22 Tevet 12\n23 Tevet 13\nThursday, December 24, 2026:\n24 Tevet 14\n1:00pm Mah Jongg\nFriday, December 25, 2026:\n25 Tevet 15\n6:30pm Shabbat Service\nSaturday, December 26, 2026:\n26 Tevet 16\n8:45am Minyan and Torah Study\nSunday, December 27, 2026:\n27 Tevet 17\nMonday, December 28, 2026:\n28 Tevet 18\nTuesday, December 29, 2026:\n29 Tevet 19\nWednesday, December 30, 2026:\n30 Tevet 20\nThursday, December 31, 2026:\n31 Tevet 21\n1:00pm Mah Jongg\n1 Tevet 22\nNew Year's Day\n6:30pm Shabbat Service\n2 Tevet 23\n8:45am Minyan and Torah Study\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\n10:00am\n1:00pm\nJewish Living & Learning Special Program, TBD\n10:00am\n12:00pm\nLittle Explorers\nS1\nAges 0 - 5 (and siblings) Enjoy two hours of time to explore our beautiful nursery school classrooms and maker space to to play and build community! Free & all are welcome.\nThursday, December 24, 2026 • 14 Tevet 5787\n1:00pm\nMah Jongg\nFriday, December 25, 2026 • 15 Tevet 5787\n6:30pm\nShabbat Service\nSaturday, December 26, 2026 • 16 Tevet 5787\n8:45am\nMinyan and Torah Study\nMorning minyan followed by Torah Study at 9:30 a.m.\nLast Week\nNext Week\nTemple Shalom of Newton | 175 Temple St. | Newton, MA 02465 | (000) 000-0000\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Education\nFamilies with Young Children\nHoliday and Worship\nJewish Learning & Programming (K-7)\nNursery School\nPrograms and Events\nSisterhood\nTeen Programming\nVirtual Adult Programs\nVirtual Programs for Kids, Youth, and Teens\nVirtual Worship\nSaturday, January 2, 2027:\n2 Tevet 23\n8:45am Minyan and Torah Study"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM",
+   "Shacharis Sat Jan 2 8:45 AM"
+  ],
+  "wrong": [],
+  "missed": [
+   "Shacharis Sat Dec 26 8:45 AM",
+   "Jan 2’s \"8:45am Minyan and Torah Study\" was read; Dec 26’s, the same entry, was not."
+  ],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM",
+   "Shacharis Sat Jan 2 8:45 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

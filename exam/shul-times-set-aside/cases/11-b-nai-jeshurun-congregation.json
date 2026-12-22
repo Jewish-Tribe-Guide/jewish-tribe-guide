@@ -1,0 +1,148 @@
+{
+ "id": "11-b-nai-jeshurun-congregation",
+ "place": "B'nai Jeshurun Congregation",
+ "url": "https://www.bnaijeshurun.org/cal.php",
+ "capturedAt": 1797975369919,
+ "communityName": "B'nai Jeshurun Congregation",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-b-nai-jeshurun-congregation",
+  "category": "synagogue",
+  "name": "B'nai Jeshurun Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bnaijeshurun.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nLivestream & Zoom\nDonate\nMembership\nCalendar\nHanukkah\n8 Days of Giving\nAbout\nAbout Us\nHistory\nOur Team\nBoard\nCommunications\nBooking a Simcha\nJewish Living\nLifecycle\nBaby Naming and Brit Milah\nConsecration & Confirmation\nB'nai Mitzvah\nWeddings\nConversion\nEnd of Life\nShabbat\nDaily Minyan\nHolidays\nHigh Holidays\nSukkot and Simchat Torah\nHanukkah\nPurim\nPassover\nShavuot\nTorah Reading\nMusic\nLearning\nYouth and Family\nAdult Education\nLibrary Resources\nEngage\nAdults\nSisterhood\nMen's Club\nL'Chaim (60+)\nYoung Family\nCamp Sababa\nWellness\n20-30s\nTzedek (Justice)\nChesed\nTeens\nLivestream & Zoom\nDonate\nMembership\nCalendar\nHanukkah\n8 Days of Giving\nCalendar of Events\nCalendars to Show\nGeneral\nexample\nYouth Group\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nB'nai Jeshurun\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n21 Tevet 11\n7:00pm JWell Soundbath\n22 Tevet 12\n10:30am Bible Study with Susan Wyner\n23 Tevet 13\n10:30am Mishnah class with Rabbi Alan Lettofsky\n3:00pm Finding Our Footsteps: Loss of a Child Support Group (JWell)\nThursday, December 24, 2026:\n24 Tevet 14\n1:15pm Yiddish Club\nFriday, December 25, 2026:\n25 Tevet 15\nChristmas Day\n4:43pm Candle Lighting\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n9:00am Shabbat Morning Service\n9:00am Torah Cafe\n5:44pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n1:00pm Tai Chi\nMonday, December 28, 2026:\n28 Tevet 18\n3:00pm Life After Loss: Loss of a Spouse (JWell Grief Support)\nTuesday, December 29, 2026:\n29 Tevet 19\n10:30am Bible Study with Susan Wyner\nWednesday, December 30, 2026:\n30 Tevet 20\n10:30am Mishnah class with Rabbi Alan Lettofsky\n3:00pm Finding Our Footsteps: Loss of a Child Support Group (JWell)\nThursday, December 31, 2026:\n31 Tevet 21\n1:15pm Yiddish Club\n1 Tevet 22\nNew Year's Day\n4:49pm Candle Lighting\n6:00pm Birthday Shabbat\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:00am Shabbat Morning Service\n9:00am Torah Cafe\n5:50pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n7:00pm\n8:00pm\nJWell Soundbath\nHalpern\nThis Soundbath is facilitated by Neurologic Music Therapist and Cantor Beth Friedman-Romell, PhD, LPMT, MT-BC, NMT™ Beth weaves sensitive musicianship, cutting-edge neuroscience, and a blend of Judaic and world spiritual traditions into this music wellness program.\nIn this receptive session, you will experience a variety of sound healing instruments, including crystal singing bowls, gongs, drums, wooden and ceramic flutes, and the human voice. Beth has carefully curated a set of singing bowls pitched at lower frequencies, in order to activate theta and delta brainwaves involved in deep relaxation. You will be gently guided on a journey of relaxation, healing, and growth through sound, breath work, and focused meditation. You may wish to bring a yoga mat, head support, and/or eye mask. Chairs will also be available.\nCost: $18\n10:30am\nBible Study with Susan Wyner\nZoom Meeting ID 94519361768\n10:30am\nMishnah class with Rabbi Alan Lettofsky\nhttps://us06web.zoom.us/j/example1\n3:00pm\n4:30pm\nFinding Our Footsteps: Loss of a Child Support Group (JWell)\nMinyan Breakfast Room\nJWell is offering a 6-week grief support group for those who have experienced the death of a child. Parents who are grieving adult children are welcome. This group is facilitated by Sandra Lawrence and will meet weekly on Wednesdays from 3-4:30pm. Meetings are held at B'nai Jeshurun in the Minyan Breakfast Room. If you are interested in joining us, fill out the grief support interest form and we will get back to you shortly.\nThursday, December 24, 2026 • 14 Tevet 5787\n1:15pm\nYiddish Club\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nChristmas Day\n4:43pm\nCandle Lighting\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n9:00am\nShabbat Morning Service\nMeeting ID #9333 3898 986\n9:00am\nTorah Cafe\nMeeting ID: 83603008490\n5:44pm\nHavdalah\nLast Week\nNext Week\nB'nai Jeshurun Congregation\n27501 Fairmount Boulevard\nPepper Pike, Ohio 44124\nphone: (000) 000-0000\nemail: name@example.org\nSign up for our weekly newsletter Directions Website by Shul Solutions Inc.\nShabbat and Service Times\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\n4:43pm\nHavdalah\n5:44pm\nMonday-Friday: 7:15am, 6:00pm\nSaturday: 9:00am, 6:00pm\nSunday: 8:00am, 6:00pm\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nexample\nYouth Group\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:00am Shabbat Morning Service\n9:00am Torah Cafe\n5:50pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:15 AM",
+   "Shacharis Sun 8:00 AM",
+   "Shacharis Sat 9:00 AM",
+   "Mincha & Maariv Daily 6:00 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Shacharis Sat Jan 2 9:00 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:15 AM",
+   "Shacharis Sun 8:00 AM",
+   "Shacharis Sat 9:00 AM",
+   "Mincha & Maariv Daily 6:00 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Shacharis Sat Jan 2 9:00 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

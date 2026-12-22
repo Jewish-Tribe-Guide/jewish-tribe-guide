@@ -1,0 +1,215 @@
+{
+ "id": "09-green-road-synagogue",
+ "place": "Green Road Synagogue",
+ "url": "https://www.greenroadsynagogue.org/cal.php",
+ "capturedAt": 1797975369919,
+ "communityName": "Green Road Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-green-road-synagogue",
+  "category": "synagogue",
+  "name": "Green Road Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.greenroadsynagogue.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate\nBecome a Member\nJewish Cleveland\nDonate\nBecome a Member\nJewish Cleveland\nHome\nDonate\nHow to Pay\nAbout Us\nCommunity Clergy\nRabbi Melvin Granatstein, Rabbi Emeritus\nRabbi Binyamin Blau, Senior Rabbi\nRabbi Ben Keil, Assistant Rabbi\nRabbi Josh Kaufman, Rosh Beit Midrash of the Community Beit Midrash\nRabbi Matthew Faigen, Teen Minyan Director\nAriella Broth, Yoetzet Halacha\nGRS Staff\nHistory\nBoard\nCalendar\nWeekly Announcements\nEvents\nZmanim\nLearning\nCommunity Beit Midrash\nRabbi Granatstein Classes\nDor L'Dor Classes\nRentals\nRent Our Venue\nCalendar of Events\nCalendars to Show\nGeneral\nCandle Lighting\nChildren\nCommunity Beit Midrash\nHigh Holy Days\nLearning\nSpecial Events\nTot Shabbat\nWorship\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nGreen Road Synagogue\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n6:36am Fast Begins\n8:00am Shacharit\n4:35pm Mincha\n5:20pm Maariv\n5:33pm Fast Ends\n21 Tevet 11\n6:40am Shacharit\n7:30am Shacharit\n4:50pm Mincha/Maariv\n8:30pm Learning with the CBM\n9:30pm Maariv\n22 Tevet 12\n6:40am Shacharit\n7:30am Shacharit\n4:50pm Mincha/Maariv\n8:30pm Learning with the CBM\n9:30pm Maariv\n23 Tevet 13\n6:40am Shacharit\n7:30am Shacharit\n4:50pm Mincha/Maariv\n8:30pm Learning with the CBM\n9:30pm Maariv\nThursday, December 24, 2026:\n24 Tevet 14\n6:40am Shacharit\n7:30am Shacharit\n4:50pm Mincha/Maariv\n8:30pm Learning with the CBM\nFriday, December 25, 2026:\n25 Tevet 15\n8:00am Shacharit\n4:43pm Candle Lighting\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n7:30am Hashkama Minyan\n9:00am Main Minyan\n9:30am Ruchani Minyan\n10:30am Tot Shabbat\n3:40pm Rabbi's Gemara Class\n4:00pm Mishne Brurah\n4:35pm Mincha\n5:45pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n8:00am Shacharit\n4:55pm Mincha/Maariv\nMonday, December 28, 2026:\n28 Tevet 18\n6:40am Shacharit\n7:30am Shacharit\n4:55pm Mincha/Maariv\n8:30pm Learning with the CBM\n9:30pm Maariv\nTuesday, December 29, 2026:\n29 Tevet 19\n6:40am Shacharit\n7:30am Shacharit\n4:55pm Mincha/Maariv\n8:30pm Learning with the CBM\n9:30pm Maariv\nWednesday, December 30, 2026:\n30 Tevet 20\n6:40am Shacharit\n7:30am Shacharit\n4:55pm Mincha/Maariv\n8:30pm Learning with the CBM\n9:30pm Maariv\nThursday, December 31, 2026:\n31 Tevet 21\n6:40am Shacharit\n7:30am Shacharit\n4:55pm Mincha/Maariv\n8:30pm Learning with the CBM\n1 Tevet 22\n8:00am Shacharit\n4:48pm Candle Lighting\n2 Tevet 23\nShabbat Mevarchim\nShemot\n7:30am Hashkama Minyan\n9:00am Main Minyan\n9:30am Ruchani Minyan\n10:30am Tot Shabbat\n3:45pm Rabbi's Gemara Class\n4:00pm Mishne Brurah\n4:40pm Mincha\n5:50pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n6:36am\nFast Begins\n8:00am\nShacharit\n4:35pm\nMincha\n5:20pm\nMaariv\n5:33pm\nFast Ends\n6:40am\nShacharit\nWeekday Shacharit\n7:30am\nShacharit\n4:50pm\nMincha/Maariv\n8:30pm\nLearning with the CBM\n9:30pm\nMaariv\n6:40am\nShacharit\nWeekday Shacharit\n7:30am\nShacharit\n4:50pm\nMincha/Maariv\n8:30pm\nLearning with the CBM\n9:30pm\nMaariv\n6:40am\nShacharit\nWeekday Shacharit\n7:30am\nShacharit\n4:50pm\nMincha/Maariv\n8:30pm\nLearning with the CBM\n9:30pm\nMaariv\nThursday, December 24, 2026 • 14 Tevet 5787\n6:40am\nShacharit\nWeekday Shacharit\n7:30am\nShacharit\n4:50pm\nMincha/Maariv\n8:30pm\nLearning with the CBM\nFriday, December 25, 2026 • 15 Tevet 5787\n8:00am\nShacharit\n4:43pm\nCandle Lighting\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n7:30am\nHashkama Minyan\nHashkama\n9:00am\nMain Minyan\nShabbat Main Minyan\n9:30am\nRuchani Minyan\n10:30am\nTot Shabbat\n3:40pm\nRabbi's Gemara Class\n4:00pm\nMishne Brurah\n4:35pm\nMincha\n5:45pm\nHavdalah\nLast Week\nNext Week\nGreen Road Synagogue ♦ 2437 South Green Road, Beachwood, Ohio 44122 ♦ (000) 000-0000\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nCandle Lighting\nChildren\nCommunity Beit Midrash\nHigh Holy Days\nLearning\nSpecial Events\nTot Shabbat\nWorship\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n7:30am Hashkama Minyan\n9:00am Main Minyan\n9:30am Ruchani Minyan\n10:30am Tot Shabbat\n3:45pm Rabbi's Gemara Class\n4:00pm Mishne Brurah\n4:40pm Mincha\n5:50pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Mincha & Maariv Tue Dec 22 4:50 PM",
+   "Maariv Tue Dec 22 9:30 PM",
+   "Shacharis Wed Dec 23 6:40 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:50 PM",
+   "Maariv Wed Dec 23 9:30 PM",
+   "Shacharis Thu Dec 24 6:40 AM",
+   "Shacharis Thu Dec 24 7:30 AM",
+   "Mincha & Maariv Thu Dec 24 4:50 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Shacharis Sat Dec 26 7:30 AM (Hashkama Minyan)",
+   "Shacharis Sat Dec 26 9:00 AM (Main Minyan)",
+   "Shacharis Sat Dec 26 9:30 AM (Ruchani Minyan)",
+   "Mincha Sat Dec 26 4:35 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:55 PM",
+   "Shacharis Mon Dec 28 6:40 AM",
+   "Shacharis Mon Dec 28 7:30 AM",
+   "Mincha & Maariv Mon Dec 28 4:55 PM",
+   "Maariv Mon Dec 28 9:30 PM",
+   "Shacharis Tue Dec 29 6:40 AM",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Mincha & Maariv Tue Dec 29 4:55 PM",
+   "Maariv Tue Dec 29 9:30 PM",
+   "Shacharis Wed Dec 30 6:40 AM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Mincha & Maariv Wed Dec 30 4:55 PM",
+   "Maariv Wed Dec 30 9:30 PM",
+   "Shacharis Thu Dec 31 6:40 AM",
+   "Shacharis Thu Dec 31 7:30 AM",
+   "Mincha & Maariv Thu Dec 31 4:55 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Shacharis Sat Jan 2 7:30 AM (Hashkama Minyan)",
+   "Shacharis Sat Jan 2 9:00 AM (Main Minyan)",
+   "Shacharis Sat Jan 2 9:30 AM (Ruchani Minyan)",
+   "Mincha Sat Jan 2 4:40 PM"
+  ],
+  "wrong": [],
+  "missed": [
+   "Checked every day Dec 22 to Jan 2 against the calendar."
+  ],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Mincha & Maariv Tue Dec 22 4:50 PM",
+   "Maariv Tue Dec 22 9:30 PM",
+   "Shacharis Wed Dec 23 6:40 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:50 PM",
+   "Maariv Wed Dec 23 9:30 PM",
+   "Shacharis Thu Dec 24 6:40 AM",
+   "Shacharis Thu Dec 24 7:30 AM",
+   "Mincha & Maariv Thu Dec 24 4:50 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Shacharis Sat Dec 26 7:30 AM (Hashkama Minyan)",
+   "Shacharis Sat Dec 26 9:00 AM (Main Minyan)",
+   "Shacharis Sat Dec 26 9:30 AM (Ruchani Minyan)",
+   "Mincha Sat Dec 26 4:35 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:55 PM",
+   "Shacharis Mon Dec 28 6:40 AM",
+   "Shacharis Mon Dec 28 7:30 AM",
+   "Mincha & Maariv Mon Dec 28 4:55 PM",
+   "Maariv Mon Dec 28 9:30 PM",
+   "Shacharis Tue Dec 29 6:40 AM",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Mincha & Maariv Tue Dec 29 4:55 PM",
+   "Maariv Tue Dec 29 9:30 PM",
+   "Shacharis Wed Dec 30 6:40 AM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Mincha & Maariv Wed Dec 30 4:55 PM",
+   "Maariv Wed Dec 30 9:30 PM",
+   "Shacharis Thu Dec 31 6:40 AM",
+   "Shacharis Thu Dec 31 7:30 AM",
+   "Mincha & Maariv Thu Dec 31 4:55 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Shacharis Sat Jan 2 7:30 AM (Hashkama Minyan)",
+   "Shacharis Sat Jan 2 9:00 AM (Main Minyan)",
+   "Shacharis Sat Jan 2 9:30 AM (Ruchani Minyan)",
+   "Mincha Sat Jan 2 4:40 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

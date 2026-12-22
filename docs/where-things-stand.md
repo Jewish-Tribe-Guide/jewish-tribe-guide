@@ -345,6 +345,40 @@ timed-out page is a page not read that night, not a misreading, but the
 exam counts it and so should we. 111 lines nobody has judged, 49 of
 them new on the re-saved pages.
 
+**The set-aside shuls, judged before any reader change** (Dec 22). 24
+shuls from Cleveland, Boston and Detroit, eight each, as Google's
+"synagogue" list gave them and no trial had read (`setAside.mts`): 18
+gave times, on 35 pages. Claude judged all 279 lines against the pages
+(the text the reader was given; four pages checked for what was missed):
+**242 right (87%), 37 wrong, 4 times missed on those pages, 20 right
+with a doubt.** The exam on Philly-tuned pages says 99 to 100%.
+- 30 of the 37 wrong are one page: Young Israel of Brookline's
+  "community minyanim", a table of eight places' minyanim, all filed as
+  Young Israel's own. Without it: 235 right of 242 (97%).
+- The other 7: two lines with no time ("Not given", from a banner; "Times
+  change weekly"); a Friday 7:00 PM service called Shacharis; a Shabbos
+  Mincha called Mincha & Maariv one week and Mincha the week before; an
+  "early start" 8:45 given as the Shabbos service for the page's 9:00; a
+  footnote about the first Friday cut so the line says "there is no 7:00
+  pm service"; one more unnamed line.
+- Doubts: an evening minyan named Maariv on one page, Other on another
+  and Mincha & Maariv on a third (Temple Israel, B'nai Jeshurun); a
+  Shabbos block with no date that may be last week's (Young Israel of
+  Brookline); "most months" not taken as some weeks.
+- Of the 6 shuls that gave nothing, 4 rightly (a church Google calls a
+  synagogue, a yeshiva campus, a site with only past holiday times, a
+  site that is nearly empty), 1 is a real miss (Central Reform Temple:
+  "Shabbat Evening service twice monthly on Friday evenings at 6:30pm",
+  read as nothing), 1 unknown (Beis Chabad of North Oak Park's schedule
+  page has no times in its own words).
+These pages are `exam/shul-times-set-aside` (every mark labelled
+Claude's). THE RULE: the reader is never fixed against these pages. A
+fault found here is fixed from another shul's page that shows the same
+thing, or written as a rule from the fault itself, and this exam is run
+only to measure. To be fixed that way: one shul's page carrying other
+shuls' minyanim; a line with no time; an unnamed or misnamed evening
+service; a footnote cut into a note.
+
 **Four faults from Claude's first pass, fixed** (Dec 22, the first work
 under the arrangement below; none of these are set-aside pages).
 - A mikvah's note cut at the dot inside an email address: a long

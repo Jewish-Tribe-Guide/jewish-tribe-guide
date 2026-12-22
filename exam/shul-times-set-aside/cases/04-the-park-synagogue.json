@@ -1,0 +1,150 @@
+{
+ "id": "04-the-park-synagogue",
+ "place": "The Park Synagogue",
+ "url": "https://www.parksynagogue.org/service-times",
+ "capturedAt": 1797975369919,
+ "communityName": "The Park Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-park-synagogue",
+  "category": "synagogue",
+  "name": "The Park Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.parksynagogue.org/service-times",
+  "text": "0\nFriday & Saturday Shabbat Services are in Person ONLY this weekend - 12/25 & 12/26\nSkip to Content\nDonate\nOpen Menu\nClose Menu\nDonate\nOpen Menu\nClose Menu\nA House of Prayer\nOur religious services feature topics for Jewish learning, true warmth and community spirit\nwith full participation from congregants of all ages and walks of life.\nPark Services\nMORNING MINYAN\nIn-Person & Zoom\nMonday-Friday | 7:30 am\nZoom: Join Here (https://us02web.zoom.us/j/example1)\nEVENING MINYAN\nMonday-Thursday | 6:00 pm\nIn-Person & Zoom: Join Here (https://us02web.zoom.us/j/example2)\nFRIDAY EVENING SERVICE\nIn-Person & Zoom\nFriday | 6:00 pm\nCheck Weekly Wrap for Zoom Link*\nSHABBAT MORNING SERVICE\nIn-Person & Zoom\nSaturday Morning | 9:30 am\nSHABBAT MINCHA SERVICE\nIn-Person After Kiddush\nShabbat Mincha | 12:15 pm\nIn-Person Only\nSUNDAY MORNING\nIn-Person & Zoom\nSunday Morning | 8:30 am\nZoom: Join Here (https://us02web.zoom.us/j/example1)\nSUNDAY EVENING\nZoom Only\nSunday Evening | 5:30 pm\nZoom: Join Here (https://us02web.zoom.us/j/example2)\nVisit Us\nPark Synagogue\n27500 Shaker Boulevard\nPepper Pike, OH 44124-5050\nTel: (000) 000-0000\nFax: (000) 000-0000\nAdministrative office hours:\nMonday - Thursday: 8:30 am - 5:00 pm\nFriday: 8:30 am - 4:00 pm\nStaff directory - click here\nWolf Religious School: ext. 125\nPark Day Camp (when in session): ext. 205\nContact Us\n27500 Shaker Blvd., Pepper Pike, OH 44124\n(216)371-2244\nPark Synagogue is affiliated with the United Synagogue of Conservative Judaism.\nBusiness Hours\nMonday-Thursday, 8:30 am-5:00 pm\nFriday, 8:30 am -3:00 pm\nSocial Media"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:30 AM (In-Person & Zoom)",
+   "Shacharis Sun 8:30 AM (In-Person & Zoom)",
+   "Shacharis Sat 9:30 AM (In-Person & Zoom; In Person ONLY this weekend - 12/25 & 12/26)",
+   "Kabbalas Shabbos Fri 6:00 PM (In-Person & Zoom; Check Weekly Wrap for Zoom Link*; In Person ONLY this weekend - 12/25 & 12/26)",
+   "Mincha Sat 12:15 PM (In-Person After Kiddush; In-Person Only; In Person ONLY this weekend - 12/25 & 12/26)",
+   "Maariv Sun 5:30 PM (Zoom Only)",
+   "Maariv Mon–Thu 6:00 PM (In-Person & Zoom)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:30 AM (In-Person & Zoom)",
+   "Shacharis Sun 8:30 AM (In-Person & Zoom)",
+   "Shacharis Sat 9:30 AM (In-Person & Zoom; In Person ONLY this weekend - 12/25 & 12/26)",
+   "Kabbalas Shabbos Fri 6:00 PM (In-Person & Zoom; Check Weekly Wrap for Zoom Link*; In Person ONLY this weekend - 12/25 & 12/26)",
+   "Mincha Sat 12:15 PM (In-Person After Kiddush; In-Person Only; In Person ONLY this weekend - 12/25 & 12/26)",
+   "Maariv Sun 5:30 PM (Zoom Only)",
+   "Maariv Mon–Thu 6:00 PM (In-Person & Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

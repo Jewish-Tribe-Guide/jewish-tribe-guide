@@ -1,0 +1,173 @@
+{
+ "id": "19-congregation-kehillath-israel",
+ "place": "Congregation Kehillath Israel",
+ "url": "https://congki.org/",
+ "capturedAt": 1797975369919,
+ "communityName": "Congregation Kehillath Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-kehillath-israel",
+  "category": "synagogue",
+  "name": "Congregation Kehillath Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://congki.org/",
+  "text": "Join Weekday Morning & Evening Services\nJoin Mishna Learning & Mincha\nJoin Shabbat Morning* (https://www.youtube.com/@congregationkehillathisrae503/live)\n*This is our new Shabbat Morning services link. Please bookmark and save. No login needed.\nClick here for this week’s full schedule ↓\nWELCOME TO KI\nA warm, welcoming home for Jewish life in Brookline.\nPrayer, learning, community and celebration for every generation. Come as you are.\nPlan a visit Join KI\nComing up at KI\nDEC 25\nSPECIAL EVENT\nChinese Food Shabbat Dinner\nFriday, December 25 · Services 4:05 PM · Dinner about 5:20 PM Chinese food on December 25 is a tradition, and we are making it a Shabbat one, with dinner and games after services. $25 per person. RSVP required.\nRSVP →\nJAN 9\nFAMILIES\nShabbat Kolot\nSaturday, January 9 · 9:00 AM · Community Time & Kiddush at 10:20 AM A Shabbat of Voices for the whole family, with KI and Washington Square Minyan. Families, kids and everyone welcome.\nLearn more →\nJAN 14\nSPECIAL EVENT\nAn Evening at the Gardner Museum\nThursday, January 14 · 7:30 PM Join us at the Isabella Stewart Gardner Museum (25 Evans Way, Boston) for The Book of Esther in the Age of Rembrandt. Free, limited to 45 spaces.\nRegister →\nJAN 22\n20S & 30S\nKIYP 20s & 30s Shabbat Dinner\nFriday, January 22 · Dinner around 7:15 PM A traditional, engaging Kabbalat Shabbat service, a kosher dinner and a tisch (singing around the table). Suggested donation $18 per person before January 18, $36 after. Sign up by January 20.\nRegister →\nJAN 25\nFAMILIES\nFamily Tu B’shvat Seder\nMonday, January 25 · 5:00–6:00 PM A one-hour musical seder with Hazzan Wyner and Amalia Zeitlin, for families with kids in grades K–6 and open to all. $10 per person, free for kids under 13. Nut-free snacks provided.\nRegister →\nJAN 26\nLEARNING\nKI Reads\nTuesday, January 26 · 7:30 PM · In person & on Zoom One God Clapping: The Spiritual Path of a Zen Rabbi by Rabbi Alan Lew. Read along and join the conversation.\nJoin →\n(https://www.youtube.com/@congregationkehillathisrae503/live)\nJAN 30\nCONCERT\nMelave Malka with Merchav\nSaturday, January 30 · Doors 6:30 PM · Music 7:00 PM A (delayed) Shabbat Shira concert for all ages with the sacred folk duo Merchav, Julia Sabra and KI’s own Amalia Zeitlin, celebrating their debut album, Min Hameitzar. $18 suggested donation per adult, free for kids under 13.\nRegister →\nGIVING AT KI\nLive the value. Give to KI.\nYour generosity sustains our prayer, learning, caring and community, today and for generations to come.\nGive to KI →\nSERVICES & ONLINE EVENTS\nThis week at KI\nSunday, December 20 – Sunday, December 27\nFri, Dec 25 · Parshat Vayechi · Candles 3:59 PM\nPrayer Learning Families Community Special events\nSUN 20 DEC\nMorning services 8:00 AM Join on Zoom\nRabbi’s Jewish Life’s Purpose and Promise 12:00 PM Join on Zoom\nEvening services 7:00 PM Join on Zoom\nMON 21 DEC\nMorning services 7:00 AM Join on Zoom\nMishna Learning & Mincha 12:00 PM Join on Zoom\nEvening services 7:00 PM Join on Zoom\nTUE 22 DEC\nMorning services 7:00 AM Join on Zoom\nTorah Doodles 9:00 AM Join on Zoom (https://us02web.zoom.us/j/example1)\nMishna Learning & Mincha 12:00 PM Join on Zoom\nEvening services 7:00 PM Join on Zoom\nWED 23 DEC\nMorning services 7:00 AM Join on Zoom\nMishna Learning & Mincha 12:00 PM Join on Zoom\nEvening services 7:00 PM Join on Zoom\nTHU 24 DEC\nMorning services 7:00 AM Join on Zoom\nMishna Learning & Mincha 12:00 PM Join on Zoom\nEvening services 7:00 PM Join on Zoom\nFRI 25 DEC\nMorning services 8:00 AM Join on Zoom\nMishna Learning & Mincha 12:00 PM Join on Zoom\nCandle lighting 3:59 PM\nKICKS 4:05 PM Join on Zoom\nShabbat dinner 5:20 PM\nSAT 26 DEC\nShabbat services 9:00 AM Watch on YouTube (https://www.youtube.com/@congregationkehillathisrae503/live)\nNitzanim (ages 0–4) 10:30 AM No Nitzanim this week\nMincha 3:59 PM Join on Zoom\nMa’ariv 4:40 PM Join on Zoom\nHavdalah 5:00 PM\nSUN 27 DEC\nMorning services 8:00 AM Join on Zoom\nRabbi’s Jewish Life’s Purpose and Promise 12:00 PM Join on Zoom\nEvening services 7:00 PM Join on Zoom\nFind Your Place at KI\nKIPS Our Preschool\nA nurturing first Jewish experience for our youngest learners.\nExplore KIPS →\nKIRS Religious School\nHebrew, holidays and values for kids growing up Jewish in Brookline.\nExplore KIRS →\nKIYP 20s & 30s\nShabbat dinners, social events and community for young professionals.\nJoin KIYP →\nJBC Jews by Choice\nWhether you are exploring or already on the path, you have a home here.\nStart the conversation →\nFAMILIES Families at KI\nPlaygroups, holiday fun and family Shabbat experiences.\nSee family programs →\nJOIN Become a Member\nBe part of the KI community. Find the membership that fits you.\nJoin KI →\nCopyright &copy; 2026 Congregation Kehillath Israel. All Rights Reserved.\nProudly powered by Visual Composer and WordPress\nCONTACT US\n384 Harvard Street\nBrookline, MA 02446\n(000) 000-0000\nOFFICE HOURS\nMonday - Thursday, 9am - 5pm\nFriday, 9am - 4pm\nEmail KI\nSign Up for KI Newsletters\n×"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 7:00 AM",
+   "Mincha Tue Dec 22 12:00 PM (Mishna Learning)",
+   "Maariv Tue Dec 22 7:00 PM",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha Wed Dec 23 12:00 PM (Mishna Learning)",
+   "Maariv Wed Dec 23 7:00 PM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha Thu Dec 24 12:00 PM (Mishna Learning)",
+   "Maariv Thu Dec 24 7:00 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Kabbalas Shabbos Fri Dec 25 4:05 PM (KICKS)",
+   "Mincha Fri Dec 25 12:00 PM (Mishna Learning)",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:59 PM",
+   "Maariv Sat Dec 26 4:40 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Maariv Sun Dec 27 7:00 PM"
+  ],
+  "wrong": [],
+  "missed": [
+   "Checked each day against the week on the home page."
+  ],
+  "byClaude": [
+   "Shacharis Tue Dec 22 7:00 AM",
+   "Mincha Tue Dec 22 12:00 PM (Mishna Learning)",
+   "Maariv Tue Dec 22 7:00 PM",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha Wed Dec 23 12:00 PM (Mishna Learning)",
+   "Maariv Wed Dec 23 7:00 PM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha Thu Dec 24 12:00 PM (Mishna Learning)",
+   "Maariv Thu Dec 24 7:00 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Kabbalas Shabbos Fri Dec 25 4:05 PM (KICKS)",
+   "Mincha Fri Dec 25 12:00 PM (Mishna Learning)",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:59 PM",
+   "Maariv Sat Dec 26 4:40 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Maariv Sun Dec 27 7:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}
