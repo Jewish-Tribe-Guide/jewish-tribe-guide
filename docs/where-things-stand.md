@@ -202,9 +202,9 @@ What the exam found (the user: "Yes, look into them"):
   (`readingOfMost`, `scheduleReader.ts`), unless they give one minyan
   three ways. Measured again: 201 of 208 (96%), 25 pages wholly steady.
   Left: B'nai Abraham's Friday Mincha (judged right, now read one time
-  in four, so steadier the wrong way; not looked into), Chabad of the
-  Main Line's Friday and Shabbos Mincha at candle lighting, and what
-  Mikveh Israel's Friday 4:15 is called.
+  in four then; four in four since the quote fix below), Chabad of the
+  Main Line's Shabbos Mincha at candle lighting, and what Mikveh
+  Israel's Friday 4:15 is called.
 - Still open: five gaps (Beth Zion-Beth Israel's usual Shabbos, Yom
   Tov and federal-holiday times; Mekor's plain Sunday 8:30; a Sons of
   Israel Mincha).
@@ -237,7 +237,51 @@ One difference from the other marks, said to the user: Online and
 Sephardi are true whenever the row shows, and this one says the row
 may be wrong for that day. Not seen in a browser yet: no shul on dev
 has such a note (unit and component tests only). Not done: the editor
-has no switch for it (typing the note is the way).
+has no switch for it (typing the note is the way). Two things Kol
+Tzedek's page showed once it was read with the mark, both fixed the same
+day: "a date beats the mark" is only for a once-a-month service (its two
+Friday nights a month were dropped for the dates of one monthly Shabbat
+Zimra), and a children's service held some weeks (Tot Shabbat, "1st and
+3rd Saturdays") is a program, not a second Shacharis. Its page really
+says two hybrid and two online-only Friday nights a month, all at 6:30:
+so every Friday, read as two rows, each marked Some weeks.
+
+**The reader threw out a line whose quote spelled the tefillah its own
+way** (Dec 22, found measuring steadiness; older than that day's work).
+Mekor's page has "Shacharit", "6:45 AM" and "Mon / Thu / Rosh Chodesh /
+Fast days" on a line each. The AI quoted it as "Shacharis 6:45 AM" in
+two readings of three, the quote check called that words not on the
+page, and both weekday morning lines were dropped: about a third of
+readings, and one exam run in two. `quotedIn` now reads Shacharit /
+Shacharis, Ma'ariv / Maariv, Kabbalat / Kabbalas and Shabbat / Shabbos
+as one spelling, and takes the days on the line under the time. The time
+and days must still be the page's ("Shacharis 6:55 AM" there is still
+refused). After it and the Kol Tzedek fixes, each of the 28 pages read
+four times: 206 of 209 day-lines in every reading (98%; 96% before),
+26 pages wholly steady. Left: Chabad of the Main Line's Shabbos Mincha
+at candle lighting (3 of 4) and one Lower Merion line (1 of 4).
+
+**Claude judges first; the user agrees or overrules** (Dec 22, the user:
+"I'm ok with you giving a first go at the judging"). Claude's marks go
+in `trials/<name>/marks-claude.json`, never in `marks.json`, which stays
+what a person marked or agreed to; the exam takes only `marks.json`. The
+judging page shows Claude's mark and reason on each line, its missed
+times and notes, "Agree with Claude on this page", and on the list
+"Agree with Claude on the N not judged" (a page agreed that way is
+marked `firstPass`). First done for the new shuls' times, 29 pages
+(ports 4341 to 4343): 249 lines right, 2 wrong, 7 times missed.
+What it found: Young Israel of the Main Line's 7:45 Hashkama read as
+"Shabbos Mussaf" in one of two readings of the same calendar; the Cherry
+Hill Kollel's Friday Mincha (1:45 and 18 minutes before sunset) not
+read; Young Israel of Elkins Park's Dec 26 Hashkama not read; B'nai
+Jacob's weekday Mincha column not read; Chabad of Montgomery County's
+second-Friday Kabbalat Shabbat (left out under the old rule). For the
+user to decide: B'nai Shalom's "learner service" and the Kollel's 6:15
+(minyan or program); Chabad of Penn Wynne's "Sat 6:45am Morning
+Services", on the page but likely the site's mistake; and weekly
+bulletins (Ahavas Torah, B'nai Israel-Ohev Zedek) whose this-week
+Mincha is read as a usual time. Not judged by Claude yet: the other
+seven waiting trials (4334 to 4340).
 
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.

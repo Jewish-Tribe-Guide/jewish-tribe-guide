@@ -430,6 +430,10 @@ Answer in JSON only: {"kind": "...", "complete": true, "season": null, "title": 
   ]
 }
 
+/** Once a month, on a set week: its named dates are all of it. */
+const ONCE_A_MONTH = /\b(?:once (?:a|per|each|every) month|monthly|(?:the )?(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday) of (?:the|each|every)(?: english| hebrew)? month)\b/i
+/** A service for small children: a program, whatever prayer it is called. */
+const CHILDRENS_SERVICE = /\b(?:tot|tots|toddlers?|children[’']?s?|kids?|young famil(?:y|ies)|pre-?school(?:ers)?)\b/i
 // Words that say a service isn't held every week are davening.ts's
 // (NOT_EVERY_WEEK), since Dec 22 a minyan's grey Some weeks mark.
 // A time whose own words name a date ("for the week of December 13",
@@ -641,13 +645,13 @@ export function timesWritten(written: string, quote: string): number {
  *  beside its own words. */
 
 export function quotedIn(written: string, quote: string): boolean {
-  const q = plain(quote)
+  const q = oneSpelling(plain(quote))
   if (!q) return false
-  if (` ${plain(written)} `.includes(` ${q} `)) return true
+  if (` ${oneSpelling(plain(written))} `.includes(` ${q} `)) return true
   const want = q.split(' ')
   const lines = written.split('\n')
   const inOrder = (line: string) => {
-    const have = plain(line).split(' ')
+    const have = oneSpelling(plain(line)).split(' ')
     let i = 0
     for (const w of have) if (w === want[i]) i++
     return i === want.length
@@ -659,9 +663,29 @@ export function quotedIn(written: string, quote: string): boolean {
     // times under it's (Woodmere, Dec 18). Only a label with no time in
     // it, so another line's time never passes.
     const label = lines[n - 1]?.trim() ?? ''
-    return !!label && label.length <= 60 && !/\d/.test(label) && inOrder(`${label} ${line}`)
+    if (!label || label.length > 60 || /\d/.test(label)) return false
+    if (inOrder(`${label} ${line}`)) return true
+    // And the days on the line under the time (Mekor, Dec 22: "Shacharit /
+    // 6:45 AM / Mon / Thu / Rosh Chodesh / Fast days", a line each). Only a
+    // line with no time in it, as the label.
+    const under = lines[n + 1]?.trim() ?? ''
+    return !!under && under.length <= 60 && !/\d/.test(under) && inOrder(`${label} ${line} ${under}`)
   })
 }
+
+/** A tefillah's name spelled one way. The reader's own names are
+ *  "Shacharis" and "Maariv", and it writes a quote with them when the page
+ *  says "Shacharit" or "Ma'ariv": Mekor's weekday mornings were quoted as
+ *  "Shacharis 6:45 AM" in two readings of three, and thrown out as words
+ *  not on the page (Dec 22; the exam lost them one run in two). Only the
+ *  name: the time and the days must still be the page's. */
+const oneSpelling = (s: string) =>
+  s
+    .replace(/\bshach?a?ris?t?\b|\bshachris\b|\bshaharit\b/g, 'shacharis')
+    .replace(/\bma'?ariv\b|\barvit\b/g, 'maariv')
+    .replace(/\bminchah?\b|\bminha\b/g, 'mincha')
+    .replace(/\bkabbalat\b|\bkabalat\b|\bkabalas\b/g, 'kabbalas')
+    .replace(/\bshabbat\b|\bshabbos\b|\bshabbes\b/g, 'shabbos')
 
 /** "9:00am Sephardic Minyan": its name, the quote without its time, when
  *  that leaves a short name. */
@@ -781,10 +805,17 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // 22). Until then it was left out. Its note is made to say it when the
     // words were only on the page's line.
     const someWeeks = !date && NOT_EVERY_WEEK.test(`${quote} ${asNoted ?? ''}`)
-    const notes = someWeeks && !NOT_EVERY_WEEK.test(asNoted ?? '') ? (asNoted ? `${SOME_WEEKS_MARK}: ${asNoted}` : SOME_WEEKS_MARK) : asNoted
+    // The page's own words for how often ("Every other Shabbos", "1st
+    // Saturday of each month"), which say more than "Some weeks" would.
+    const howOften = (NOT_EVERY_WEEK.exec(quote)?.[0] ?? SOME_WEEKS_MARK).replace(/^./, (c) => c.toUpperCase())
+    const notes = someWeeks && !NOT_EVERY_WEEK.test(asNoted ?? '') ? (asNoted ? `${howOften}: ${asNoted}` : howOften) : asNoted
     // Only a named prayer: a monthly young-families service or a class is
     // a program, and stays out as before (the Oct 21 dry run).
     if (someWeeks && tefillah === 'other') continue
+    // Nor a children's service that meets some weeks (Kol Tzedek's Tot
+    // Shabbat, "1st and 3rd Saturdays of every month", read as a second
+    // Shacharis): a program, not a minyan.
+    if (someWeeks && CHILDRENS_SERVICE.test(`${quote} ${notes ?? ''}`)) continue
     if (!date && NAMES_A_DATE.test(quote)) continue
     if (tefillah === 'other' && NOT_DAVENING.test(`${quote} ${notes ?? ''}`)) continue
     const unsure = str(x.unsure, 200)
@@ -879,12 +910,15 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   namedApart(times)
   knownAs(times, written)
   fridayOnItsOwn(times)
-  // A date beats the mark: when the message names the dates a service is
-  // held on ("Next services: Saturday, November 7th"), those are its
-  // times, and the "first Saturday of each month" beside them isn't kept
-  // as a usual time as well.
+  // A date beats the mark: when the message names the dates a monthly
+  // service is held on ("Services are held the 1st Saturday of each
+  // month… Next services: Saturday, November 7th"), those are its times,
+  // and it isn't kept as a usual time as well. Only a once-a-month
+  // service: Kol Tzedek holds two Friday nights a month and names the
+  // dates of one monthly Shabbat Zimra among them, which aren't all of
+  // its Friday nights (Dec 22: the Friday night was dropped for them).
   const first = (t: { tefillah: string }) => t.tefillah.split('_')[0]
-  times.splice(0, times.length, ...times.filter((t) => t.date || !NOT_EVERY_WEEK.test(t.notes ?? '') || !times.some((d) => d.date && first(d) === first(t))))
+  times.splice(0, times.length, ...times.filter((t) => t.date || !ONCE_A_MONTH.test(t.notes ?? '') || !times.some((d) => d.date && first(d) === first(t))))
   const dated = times.filter((t) => t.date).map((t) => t.date!).sort()
   let kind: RegularReading['kind'] = body.kind === 'week' ? 'week' : 'schedule'
   let from = typeof body.from === 'string' && ahead.has(body.from) ? body.from : (dated.find((d) => ahead.has(d)) ?? null)

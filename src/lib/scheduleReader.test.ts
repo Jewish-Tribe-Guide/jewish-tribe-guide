@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { agreedReading, asRegularTime, clipNote, namedByLine, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { agreedReading, asRegularTime, clipNote, namedByLine, quotedIn, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -943,6 +943,27 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/A time given as a zman, with no clock time, is that minyan's time all the same, and its entry is never left out/)
   })
 
+  // Mekor (Dec 22): the page has "Shacharit", "6:45 AM" and "Mon / Thu /
+  // Rosh Chodesh / Fast days" on a line each. Two readings of three quoted
+  // it as "Shacharis 6:45 AM", the reader's own spelling, and the line was
+  // thrown out as words not on the page.
+  it('a quote that spells the tefillah the reader’s way is still the page’s words; another time is not', () => {
+    const text = 'Monday\nShacharit\n6:45 AM\nMon / Thu / Rosh Chodesh / Fast days\nMa\'ariv only\n6:30 PM\nWinter'
+    expect(quotedIn(text, 'Shacharis 6:45 AM')).toBe(true)
+    expect(quotedIn(text, 'Shacharis 6:45 AM Mon / Thu / Rosh Chodesh / Fast')).toBe(true)
+    expect(quotedIn(text, 'Maariv only 6:30 PM')).toBe(true)
+    expect(quotedIn(text, 'Shacharis 6:55 AM')).toBe(false)
+    expect(quotedIn(text, 'Shacharis 6:30 PM')).toBe(false)
+    expect(quotedIn(text, 'Mincha 6:45 AM')).toBe(false)
+    const r = tidyRegularReading(
+      { kind: 'schedule', times: [{ tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:45 AM', quote: 'Shacharis 6:45 AM' }] },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.tefillah, t.days])).toEqual([['shacharis', ['mon', 'thu']]])
+  })
+
   // Kol Tzedek (Dec 22): "We hold two hybrid Friday night services per
   // month". The reader was told to leave such a service out, the user had
   // judged it right, and it came back in half the readings. The user: "a
@@ -961,10 +982,34 @@ describe('reading a shul’s regular times', () => {
       DAYS,
       id,
     )
-    // Its own words when the note has them; "Some weeks" when they were only on the page's line.
+    // Its own words when the note has them; the page's words for how often when they were only on its line.
     expect(r.times.map((t) => [t.tefillah, t.days, t.notes])).toEqual([
       ['kabbalas_shabbos', ['fri'], 'We hold two hybrid Friday night services per month followed by tea and cookies.'],
-      ['shacharis', ['sat'], 'Some weeks'],
+      ['shacharis', ['sat'], 'Every other Shabbos'],
+    ])
+    // Kol Tzedek's page as the AI read it: two Friday nights a month, the
+    // dates of one monthly Shabbat Zimra among them, and a Tot Shabbat on
+    // the 1st and 3rd Saturdays. The Friday night stays (the named dates
+    // aren't all of it); the children's service is a program.
+    const page = 'All Friday services begin at 6:30pm.\nWe hold two hybrid Friday night services per month followed by tea and cookies.\nShabbat Zimra: join us on Jan 15\nShabbat mornings 10am\nTot Shabbat 10 am, 1st and 3rd Saturdays of every month'
+    const kt = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:30pm', notes: 'Hybrid; two hybrid Friday night services per month', quote: 'All Friday services begin at 6:30pm.' },
+          { tefillah: 'kabbalas_shabbos', date: '2027-01-15', time: '6:30pm', notes: 'Shabbat Zimra', quote: 'Shabbat Zimra: join us on Jan 15' },
+          { tefillah: 'shacharis', days: ['sat'], time: '10am', quote: 'Shabbat mornings 10am' },
+          { tefillah: 'shacharis', days: ['sat'], time: '10 am', notes: 'Tot Shabbat; 1st and 3rd Saturdays of every month', quote: 'Tot Shabbat 10 am, 1st and 3rd Saturdays of every month' },
+        ],
+      },
+      { text: page },
+      DAYS,
+      id,
+    )
+    expect(kt.times.map((t) => [t.tefillah, t.date ?? t.days.join(','), t.notes ?? ''])).toEqual([
+      ['kabbalas_shabbos', 'fri', 'Hybrid; two hybrid Friday night services per month'],
+      ['kabbalas_shabbos', '2027-01-15', 'Shabbat Zimra'],
+      ['shacharis', 'sat', ''],
     ])
     const [system] = regularMessages({ text }, DAYS, 'Kol Tzedek') as { content: string }[]
     expect(system.content).toMatch(/A service not held every week[^\n]*is still the shul's davening: give it on its weekday/)

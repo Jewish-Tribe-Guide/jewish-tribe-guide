@@ -55,6 +55,33 @@ type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: 
 const marks: Marks = existsSync(marksFile) ? JSON.parse(readFileSync(marksFile, 'utf8')) : {}
 const save = () => writeFileSync(marksFile, JSON.stringify(marks, null, 1))
 
+// A first pass by Claude (the user, Dec 22: "I'm ok with you giving a first
+// go at the judging"), kept in its own file so marks.json stays what a
+// person marked or agreed to. Shown beside each line as a suggestion; a
+// page isn't judged until the person saves it or agrees. An agreed page is
+// marked `firstPass`, so it's known which marks nobody looked at one by one.
+type First = Record<string, { lines: Record<string, 'right' | 'wrong'>; why?: Record<string, string>; missed?: string; missedTimes?: string; noTimes?: boolean }>
+const firstFile = path.join(root, 'marks-claude.json')
+const claude: First = existsSync(firstFile) ? JSON.parse(readFileSync(firstFile, 'utf8')) : {}
+/** Take Claude's marks for a page, wherever the person hasn't marked. */
+function agree(id: string) {
+  const f = claude[id]
+  if (!f) return
+  const m = (marks[id] ??= { lines: {}, missed: '' })
+  for (const [line, v] of Object.entries(f.lines)) m.lines[line] ??= v
+  if (!m.missedTimes && f.missedTimes) m.missedTimes = f.missedTimes
+  if (!m.missed && f.missed) m.missed = f.missed
+  if (f.noTimes) m.noTimes = true
+  m.saved = true
+  m.unseen = false
+  ;(m as { firstPass?: boolean }).firstPass = true
+}
+const firstCount = (id: string) => {
+  const f = claude[id]
+  if (!f) return null
+  return { wrong: Object.values(f.lines).filter((v) => v === 'wrong').length, missed: countMissed(f.missedTimes), doubt: Object.keys(f.why ?? {}).filter((l) => f.lines[l] === 'right').length }
+}
+
 // A dated line names a month: "Mincha Sun Dec 20 4:25 PM". The usual
 // times are listed first, then the dated ones.
 const DATED = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d/
@@ -115,6 +142,9 @@ a{color:#0a64d6}
 .line span{flex:1}
 button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
 button.on.right{background:#1f8a3b;color:#fff;border-color:#1f8a3b}
+button.hint.right{border:2px dashed #1f8a3b}button.hint.wrong{border:2px dashed #c62828}
+.line small{display:block;font-size:12px;margin-top:2px}.flag{color:#b45309}
+.first{background:#fff8e6;border:1px solid #f0d28a;border-radius:8px;padding:10px 12px;margin:14px 0;font-size:13px}.first p{margin:6px 0}
 button.on.wrong{background:#c62828;color:#fff;border-color:#c62828}
 textarea{width:100%;box-sizing:border-box;min-height:90px;font:inherit;border-radius:10px;border:1px solid #ccc;padding:8px}
 .muted{color:#6e6e73;font-size:13px}
@@ -126,27 +156,38 @@ table{border-collapse:collapse;background:#fff;margin:18px}td,th{padding:8px 14p
 function listPage(items: Item[]) {
   const n = items.filter(done).length
   const first = items.find((x) => !done(x) && !unseen(x))
-  return page('Trial', `<div class="top"><h1>${esc(name)} · ${n} of ${items.length} judged</h1>${first ? `<a href="/item/${first.id}">Next to judge ›</a>` : ''}<a href="/score">Score</a></div><div class="list">${items
-    .map((it) => `<a class="${done(it) ? 'done' : ''}" href="/item/${it.id}">${done(it) ? '✓ ' : unseen(it) ? '<span class="muted">Can’t see · </span>' : ''}${esc(it.shul)} <span class="muted">${esc(it.url.replace(/^https?:\/\/(www\.)?/, ''))} · ${it.lines.length} lines</span></a>`)
-    .join('')}</div>`)
+  const said = (it: Item) => {
+    const c = firstCount(it.id)
+    if (!c) return ''
+    const parts = [c.wrong ? `${c.wrong} wrong` : '', c.missed ? `${c.missed} missed` : '', c.doubt ? `${c.doubt} in doubt` : ''].filter(Boolean)
+    return ` <span class="${parts.length ? 'flag' : 'muted'}">· Claude: ${parts.length ? parts.join(', ') : 'all right'}</span>`
+  }
+  const waiting = items.filter((it) => claude[it.id] && !done(it)).length
+  return page('Trial', `<div class="top"><h1>${esc(name)} · ${n} of ${items.length} judged</h1>${waiting ? `<button id="agreeAll">Agree with Claude on the ${waiting} not judged</button>` : ''}${first ? `<a href="/item/${first.id}">Next to judge ›</a>` : ''}<a href="/score">Score</a></div><div class="list">${items
+    .map((it) => `<a class="${done(it) ? 'done' : ''}" href="/item/${it.id}">${done(it) ? '✓ ' : unseen(it) ? '<span class="muted">Can’t see · </span>' : ''}${esc(it.shul)} <span class="muted">${esc(it.url.replace(/^https?:\/\/(www\.)?/, ''))} · ${it.lines.length} lines</span>${said(it)}</a>`)
+    .join('')}</div><script>const b=document.getElementById('agreeAll');if(b)b.onclick=async()=>{await fetch('/agree-all',{method:'POST'});location.reload();};</script>`)
 }
 
 function itemPage(items: Item[], id: string) {
   const i = items.findIndex((x) => x.id === id)
   const it = items[i]
   const m = marks[id] ?? { lines: {}, missed: '' }
+  const f = claude[id]
   const left = (x: Item) => !done(x) && !unseen(x) && x.id !== id
   const next = items.slice(i + 1).find(left) ?? items.find(left)
   const lines = it.lines.length
     ? it.lines.map((l) => {
         const v = m.lines[l.line]
-        return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}${Math.max(...Object.values(l.times)) > 1 ? ` <b>×${Math.max(...Object.values(l.times))}</b>` : ''}</span><button class="right ${v === 'right' ? 'on' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''}">Wrong</button></div>`
+        const c = f?.lines[l.line]
+        const why = f?.why?.[l.line]
+        return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}${Math.max(...Object.values(l.times)) > 1 ? ` <b>×${Math.max(...Object.values(l.times))}</b>` : ''}${c ? `<small class="${c === 'wrong' || why ? 'flag' : 'muted'}">Claude: ${c}${why ? `. ${esc(why)}` : ''}</small>` : ''}</span><button class="right ${v === 'right' ? 'on' : ''} ${!v && c === 'right' ? 'hint' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''} ${!v && c === 'wrong' ? 'hint' : ''}">Wrong</button></div>`
       }).join('')
     : `<p class="muted">${W.none}</p>`
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
 <div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
 <div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved.${W.hint}</p>${lines}
 ${it.text ? `<details><summary>What the reader read (a calendar's next weeks aren't in the picture)</summary><pre style="white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:12px">${esc(it.text)}</pre></details>` : ''}
+${f ? `<div class="first"><b>Claude’s first pass</b>${f.missedTimes ? `<p>Missed:<br>${esc(f.missedTimes).replace(/\n/g, '<br>')}</p>` : ''}${f.missed ? `<p>${esc(f.missed)}</p>` : ''}<button id="agree">Agree with Claude on this page</button></div>` : ''}
 <h3>${W.missed} <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="${W.missedHint}">${esc(m.missedTimes ?? '')}</textarea>
 <h3>Notes</h3><textarea id="missed" placeholder="Anything else about this page.">${esc(m.missed ?? '')}</textarea>
 <p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> ${W.noTimes}</label></p>
@@ -168,6 +209,7 @@ document.getElementById('save').onclick=async()=>{
   go();
 };
 document.getElementById('unseen').onclick=async()=>{await post({unseen:true});go();};
+const ag=document.getElementById('agree');if(ag)ag.onclick=async()=>{await fetch('/agree/'+id,{method:'POST'});go();};
 </script>`)
 }
 
@@ -201,6 +243,12 @@ const PORT = Number(process.env.JUDGE_PORT ?? 4317)
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', 'http://x')
   const items = load()
+  if (req.method === 'POST' && (url.pathname === '/agree-all' || url.pathname.startsWith('/agree/'))) {
+    for (const it of items) if (url.pathname === '/agree-all' ? !done(it) : it.id === url.pathname.slice(7)) agree(it.id)
+    save()
+    res.end('ok')
+    return
+  }
   if (req.method === 'POST' && url.pathname.startsWith('/mark/')) {
     const id = url.pathname.slice(6)
     let body = ''
