@@ -378,6 +378,15 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   entries say "location unconfirmed". So: a fair lead for where a
   minyan may be, not a source for times; its last-updated date is the
   thing to go by for a minyan that has no website.
+  **Decided by the user, Dec 22:** "I'm not sure I want to fully copy
+  godaven, but reading it as a place to find a source I'm more ok
+  with." So GoDaven is a lead only: it says a minyan may exist and
+  where, and we then look for that minyan's own source (its shul's or
+  host's site, a newsletter, a person). Nothing of GoDaven's own, its
+  times included, is shown on the site. A minyan with no source of its
+  own isn't listed from GoDaven; it waits for a source or for a person
+  to add it. (This replaces my suggestion above of showing its
+  recently updated minyanim with their date.)
 - **Working backwards from Google's finds to the lists that have them**
   (Dec 22, the user, asking: "is it worth it to work backwards and see
   what lists we could have found them on… or is that not worth it once
