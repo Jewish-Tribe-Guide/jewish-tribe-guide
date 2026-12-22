@@ -45,6 +45,10 @@ describe('streetOf and sameSpot', () => {
     expect(sameSpot('2240 Marlton Tpke, Cherry Hill, NJ', '2240 Marlton Pike West, Cherry Hill Township, NJ 08002, USA')).toBe(true)
     expect(sameSpot('150 East Broadway, New York, NY', '150 Ocean Ave, Brooklyn, NY')).toBe(false)
     expect(sameSpot('Hahaganah 21, Jerusalem', 'Ha-Hagana St 21, Jerusalem')).toBe(true)
+    // A street's first word written short (Mikvah Mei Sara, Fort Washington).
+    expect(sameSpot('1311 Fort Washington Avenue, Fort Washington, PA 19034', '1311 Ft Washington Ave, Fort Washington, PA 19034, USA')).toBe(true)
+    // One street written as one word or two (Southside, Lakewood).
+    expect(sameSpot('315 Cedar Bridge Ave, Lakewood, NJ 08701', '315 Cedarbridge Ave., Lakewood, NJ 08701')).toBe(true)
   })
 
   it('finds the same building numbered a few doors off, on the same street only', () => {

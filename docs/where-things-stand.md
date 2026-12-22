@@ -126,6 +126,20 @@ accuracy and scope of what we watch." Accuracy first, then scope (every
 field we show, found and kept by a watch), then cost and speed. How
 its findings are shown waits ("sprinkles after").
 
+**Perfect it on the branch, then ship it together** (the user, Dec 22:
+"the watch we're working on now is new and not in the live site yet.
+we're trying to perfect this product and then we're going to ship it
+live"). The nightly watches on the live site are the earlier ones and
+stay as they are. Everything since Dec 20 (finding places from lists,
+Google matching, certificates, descriptions, denomination, mikvah
+sections, hours and notes) stays on `claude/dark-mode` until the user
+says it is ready. Agreed bar for ready: each reader judged by the user
+on a second city's places, its misreads fixed and rerun clean. Agreed
+order after the review: mikvahs from mikvah.org, a list for shuls, the
+kosher standards field, photos and logos, a grocery's items (small,
+last); anything writing on its own comes after all of that, and only
+where code can prove the answer.
+
 **The readers, reviewed before any writes on its own (Dec 22).** A
 review of the trial readers found what would put something wrong on the
 site. Fixed the same day, in tested code the watch can use
@@ -154,18 +168,68 @@ Run 8 took 74 of 149 where run 7 took 89: the 15 fewer are the ones
 above, each now waiting with its reason. Domino's in Jerusalem waits
 too (Google's name is in Hebrew).
 
+Then, the same day (the user: "Yes, go on"; "fix the notes so they're
+stable between runs"):
+
+- Every reader's quote is looked for on the page it was shown, and an
+  answer must be one of the field's choices (`src/lib/quoteCheck.ts`):
+  the certificate, food-site, shul and address readers, as the mikvah
+  sections reader did. A quote read off a picture can't be checked and
+  says so. A "not offered" needs words that say no.
+- The certificate reader's rules are tested code
+  (`src/lib/certificateRead.ts`): Meat, Dairy and Parve each on its own
+  words (Lipkin's is Meat and Parve), "Cholov Yisroel: on request"
+  where the words say so, nothing kept from a certificate that is
+  another place's or gives another address (Insomnia: 3417 Spruce, ours
+  3730), and whether it has run out. Trial `2026-12-22-food-certs-2`:
+  52 agree with ours, 2 differ (Joy Cafe: an expired certificate says
+  Parve, ours Dairy), 11 are not this place's, 14 have run out. The AI
+  no longer compares addresses: told to, it refused 17 over 370 and 368
+  on one street; code compares them.
+- A mikvah's notes are built from the page's own lines
+  (`src/lib/sectionNotes.ts`): the AI says which numbered lines belong
+  to which section, twice, and code joins them in the page's order; a
+  line the listing's note already holds stays. Before, two readings of
+  one page chose different sentences (B'nai Sephardim's men's note).
+  Two more AI calls each time a mikvah's page changes.
+- The mikvah hours rule by address was rerun on the 11 trial mikvahs
+  (`2026-12-22-mikvah-hours-2`): Oakland's community mikvah page gives
+  the listing its men's and keilim notes, as decided.
+- Shuls, trial `2026-12-22-shul-nusach-2`: the nusach is the rite of
+  the main services; a side minyan ("Sephardic Minyan") or a line of
+  history doesn't say it. Society Hill no longer reads as Conservative.
+
+**mikvah.org as the list mikvahs are found from, tried** (Dec 22, the
+user: "yes start on mikvah.org"; `src/lib/mikvahOrg.ts`,
+`scripts/trial/mikvahOrg.mts`, trial `2026-12-22-mikvah-org`). Read by
+code, no AI: its US directory has 521 mikvahs, and each one's page
+gives its address, phones, contact, schedule, shul, supervision,
+website, access and map point. Tried on 130: all of Pennsylvania (21),
+New Jersey (69) and Maryland (15), and 25 from elsewhere; 129 pages
+read. All four of Philly's are on it, and nine within 30 miles of Center
+City that we don't have: Mayim Chaim, the NE Branch, Wynnewood-Overbrook,
+two at 7715 Montgomery Ave in Elkins Park, Mei Sara (Fort Washington),
+Bucks County (Bensalem), Newtown, and Mei Shifra (Cherry Hill). On
+Google: 45 have a place of their own (34 at the street number, 11 the
+only mikvah at the address under another name); 47 are in a building
+Google has under the shul's name, and are listed from mikvah.org's own
+address; 37 have nothing at the address. A place is taken only when its
+own name says mikvah, never the shul it is in. Seen: mikvah.org lists
+some mikvahs twice (Elkins Park, Scranton, Linden: two entries, one
+Google place), so two entries at one address must become one place;
+Mayim Chaim is 11000 Rennard on mikvah.org and 11024 on Google, and
+waits. Not done yet: the third layer (each one's own website read for
+sections, hours and notes), and schedule words like "Open By
+Appointment. 48 Hours Notice Preferred." put into notes.
+
 Still open from the review, before any reader writes on its own:
-- Only the mikvah sections reader checks its quote is on the page. The
-  certificate, food-site, shul and address readers don't, and none
-  checks an answer is one of the field's choices.
-- The certificate reader keeps Meat/Dairy from a certificate it says is
-  another place's (Insomnia, Daniel Israel: so "48 agree" is high), says
-  "Cholov Yisroel: yes" for "available upon request", and read Lipkin's
-  ("Deli – Glatt Kosher / Bakery – Pareve") as Parve only.
-- Mikvah sections: a quote on the page isn't a quote that proves it
-  (Ohel Leah's men's, Natick's women's "Women's").
-- The mikvah hours rule changed to go by address (Dec 22) and the 15
-  judged mikvahs weren't reread with it.
+- Mikvah sections: a "yes" quote on the page isn't a quote that proves
+  it (Natick's women's is the one word "Women's"). A "no" now needs
+  words that say no.
+- A shul answer not worded as one of the choices is dropped ("an
+  Orthodox congregation" for Orthodox): right, but it loses a right
+  answer. "Glatt Kosher" alone now reads as Meat (A La Karte, Cherry
+  Grill, Savvati, the Brazilian BBQ: all agree with ours).
 - "Serves only its own people" changes between runs of the same list
   (Keystone-K: 0, 5, 2 and 4 left out).
 - Google's answers lean to Philadelphia (Rhode Island's "Clover" got
@@ -178,7 +242,7 @@ Still open from the review, before any reader writes on its own:
 
 Found on live along the way, for the user: Insomnia Cookies' certificate
 link is for 3417 Spruce and we list 3730 Spruce; 12 IKC certificates we
-link have run out (3 in 2023, 6 in 2024, 3 in 2025); Keystone-K gives
+link have run out (14 by the rerun's count); Keystone-K gives
 Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)

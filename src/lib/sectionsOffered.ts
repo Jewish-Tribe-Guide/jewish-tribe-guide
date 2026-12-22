@@ -12,6 +12,7 @@
 // carries the page's words, and code keeps it only when those words are on
 // a page: no quote, no answer.
 
+import { saysNo } from './quoteCheck'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 
 /** A little thought: with none, the same pages gave Seattle's men's mikveh
@@ -70,6 +71,10 @@ export function tidySections(raw: unknown, sections: readonly { section: string;
     const quote = typeof r?.quote === 'string' ? r.quote.trim() : ''
     const none = { section: s.section, label: s.label, offered: null, quote: null, url: null }
     if ((answer !== 'yes' && answer !== 'no') || quote.length < 3) return none
+    // "Not offered" needs words that say no (quoteCheck.ts): Ohel Leah's
+    // men's section was "not offered" on "A warm and inviting space for
+    // women in Cherry Hill" (Dec 22). A wrong no would hide a section.
+    if (answer === 'no' && !saysNo(quote)) return none
     const q = squash(quote)
     const named = pages.find((p) => p.url === r?.url)
     const page = named && squash(named.text).includes(q) ? named : pages.find((p) => squash(p.text).includes(q))

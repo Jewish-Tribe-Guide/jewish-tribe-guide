@@ -116,19 +116,10 @@ function certLinks(html: string, base: string, wanted: 'file' | 'page'): string[
   return out.slice(0, 3)
 }
 
-const PROMPT = `You are reading what may be a kosher certificate, a letter of certification, or a kosher agency's page for one food place. Say only what these pages say, never what you know.
-
-Answer as JSON:
-{"for_this_place": true|false (it certifies the place you're asked about, by its name or an obvious form of it),
- "agency": "the certifying agency as written, or empty",
- "locations": ["each certified street address as written"],
- "food_type": ["Meat"|"Dairy"|"Parve", ...] only the ones the page says this place is certified as (e.g. "Dairy - Cholov Yisroel", "Meat", "Pareve"); [] if it doesn't say,
- "food_type_quote": "the words that say it, or empty",
- "cholov_yisroel": "yes" | "no" | "" (only if the page says),
- "expires": "the date it's valid until as written, or empty",
- "note": "anything the page limits (only some items, only some locations), or empty"}`
-
-type Read = { for_this_place?: boolean; agency?: string; locations?: string[]; food_type?: string[]; food_type_quote?: string; cholov_yisroel?: string; expires?: string; note?: string }
+// The prompt and what stands of the answer are in src/lib/certificateRead.ts
+// since Dec 22, with their tests.
+const { CERTIFICATE_PROMPT: PROMPT, tidyCertificate } = await import('../../src/lib/certificateRead')
+type Read = ReturnType<typeof tidyCertificate>
 
 async function readCert(place: string, address: string, got: Got[]): Promise<Read> {
   const content: unknown[] = [{ type: 'text', text: `The place: ${place}, ${address}` }]
@@ -150,7 +141,11 @@ async function readCert(place: string, address: string, got: Got[]): Promise<Rea
   })
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] }
   if (!res.ok) throw new Error(`${res.status} ${body.error?.message ?? ''}`)
-  return JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as Read
+  // Only what its own words say: quotes looked for in the words shown, a
+  // picture's marked as unchecked, another branch's certificate set aside.
+  const texts = got.flatMap((g) => (g.kind === 'page' || g.kind === 'pdf' ? [g.text] : [])).filter((t) => t.trim())
+  const pictures = got.some((g) => g.kind === 'image' || (g.kind === 'pdf' && !g.text.trim()))
+  return tidyCertificate(JSON.parse(body.choices?.[0]?.message?.content ?? '{}'), { texts, pictures, ourAddress: address, today: new Date().toISOString().slice(0, 10) })
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
@@ -159,7 +154,7 @@ const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) 
 
 const root = path.resolve('trials', name)
 mkdirSync(path.join(root, 'items'), { recursive: true })
-const summary = { places: 0, ourLink: 0, foundOnSite: 0, noCertificate: 0, unread: 0, notThisPlace: 0, foodType: { agree: 0, differ: 0, certSilent: 0, oursEmpty: 0 } }
+const summary = { places: 0, ourLink: 0, foundOnSite: 0, noCertificate: 0, unread: 0, notThisPlace: 0, expired: 0, foodType: { agree: 0, differ: 0, certSilent: 0, oursEmpty: 0, notThisPlace: 0, unchecked: 0 } }
 const browser = await chromium.launch()
 try {
   for (const r of rows ?? []) {
@@ -198,21 +193,26 @@ try {
         lines.push(`Meat/Dairy/Parve: nothing read · ours: ${ours.t.join(', ') || '(empty)'}`)
       } else {
         const c = await readCert(r.name, r.address ?? '', readable)
-        if (!c.for_this_place) summary.notThisPlace++
+        if (!c.forThisPlace) summary.notThisPlace++
+        if (c.expired) summary.expired++
         const read = got.map((g) => `${g.kind === 'failed' ? 'unread ' : ''}${g.kind} ${g.url}`).join(' + ')
         lines.push(
-          `Certificate: ${c.for_this_place ? 'for this place' : 'NOT for this place'} · ${c.agency || 'agency not named'}${c.expires ? ` · until ${c.expires}` : ''} · from ${where}: ${read} · ours: ${ours.cert || '(no hechsher)'}`,
+          `Certificate: ${c.forThisPlace ? 'for this place' : `NOT for this place: ${c.notThisPlaceWhy}`} · ${c.agency || 'agency not named'}${c.expiresAsWritten ? ` · until ${c.expiresAsWritten}${c.expired ? ' (RUN OUT)' : c.expires ? '' : ' (date not read)'}` : ''} · from ${where}: ${read} · ours: ${ours.cert || '(no hechsher)'}`,
         )
-        if (c.locations?.length) lines.push(`Locations on it: ${c.locations.join('; ')} · ours: ${r.address ?? ''}`)
-        const ft = list(c.food_type)
+        if (c.locations.length) lines.push(`Locations on it: ${c.locations.join('; ')} · ours: ${r.address ?? ''}`)
+        const ft = c.foodTypes.map((f) => f.type)
+        const unchecked = c.foodTypes.some((f) => f.quoteCheck === 'unseen')
         lines.push(
-          `Meat/Dairy/Parve: ${ft.join(', ') || 'it doesn’t say'}${c.food_type_quote ? ` · "${c.food_type_quote}"` : ''}${c.cholov_yisroel ? ` · Cholov Yisroel: ${c.cholov_yisroel}` : ''} · ours: ${ours.t.join(', ') || '(empty)'}`,
+          `Meat/Dairy/Parve: ${c.forThisPlace ? ft.join(', ') || 'it doesn’t say' : 'not read: not this place’s'}${c.foodTypes.map((f) => ` · "${f.quote}"`).join('')}${unchecked ? ' · read off a picture: words not checked' : ''} · ours: ${ours.t.join(', ') || '(empty)'}`,
         )
+        if (c.cholovYisroel) lines.push(`Cholov Yisroel: ${c.cholovYisroel} · "${c.cholovYisroelQuote}"`)
         if (c.note) lines.push(`Note: ${c.note}`)
-        if (!ft.length) summary.foodType.certSilent++
+        if (!c.forThisPlace) summary.foodType.notThisPlace++
+        else if (!ft.length) summary.foodType.certSilent++
         else if (!ours.t.length) summary.foodType.oursEmpty++
         else if (same(ft, ours.t)) summary.foodType.agree++
         else summary.foodType.differ++
+        if (unchecked) summary.foodType.unchecked++
         shotUrl = (got.find((g) => g.kind === 'page')?.url ?? '') || start
       }
     }

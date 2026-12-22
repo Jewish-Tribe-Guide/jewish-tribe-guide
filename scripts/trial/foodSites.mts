@@ -63,6 +63,7 @@ const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { namesOverlap, fetchPlaceSync } = await import('../../src/lib/googlePlaces')
+const { quoteOn, oneOf } = await import('../../src/lib/quoteCheck')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 type Item = {
@@ -163,7 +164,7 @@ function linked(html: string, base: string): string[] {
 
 const root = path.resolve('trials', name)
 mkdirSync(path.join(root, 'items'), { recursive: true })
-const summary = { ours: 0, new: 0, noSite: 0, unread: 0, shortSame: 0, foodType: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0 } }
+const summary = { ours: 0, new: 0, noSite: 0, unread: 0, shortSame: 0, foodType: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0, quoteNotOnSite: 0 } }
 const browser = await chromium.launch()
 try {
   for (const it of items) {
@@ -217,10 +218,14 @@ try {
     if (!res.ok) throw new Error(body.error?.message ?? String(res.status))
     const r = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { short_description?: string; short_from?: string; food_type?: string; food_type_quote?: string }
     const short = (r.short_description ?? '').trim()
-    const ft = (r.food_type ?? '').trim()
+    // Meat, Dairy or Parve stands only on words that are on the site, and
+    // only as one of the three (quoteCheck.ts).
+    const said = oneOf(r.food_type, ['Meat', 'Dairy', 'Parve'])
+    const ft = said && quoteOn(r.food_type_quote, parts) === 'on' ? said : ''
+    if (said && !ft) summary.foodType.quoteNotOnSite++
     const read = [
       `Short Description: ${short || '(none)'}${short.length > 27 ? ` (${short.length} characters, over 27)` : ''} · from ${r.short_from || '?'}${it.group === 'ours' ? ` · ours: ${it.oursShort || '(empty)'}` : ''}`,
-      `Meat/Dairy: ${ft || 'the site doesn’t say'}${r.food_type_quote ? ` · "${r.food_type_quote}"` : ''}${it.group === 'ours' ? ` · ours: ${it.oursFoodType || '(empty)'}` : it.listFoodType ? ` · the list: ${it.listFoodType}` : ''}`,
+      `Meat/Dairy: ${ft || 'the site doesn’t say'}${ft && r.food_type_quote ? ` · "${r.food_type_quote}"` : said && !ft ? ` (it said ${said}, on words that aren’t on the site: “${r.food_type_quote ?? ''}”)` : ''}${it.group === 'ours' ? ` · ours: ${it.oursFoodType || '(empty)'}` : it.listFoodType ? ` · the list: ${it.listFoodType}` : ''}`,
     ]
     if (it.group === 'ours') {
       if (short.toLowerCase() === (it.oursShort ?? '').toLowerCase()) summary.shortSame++

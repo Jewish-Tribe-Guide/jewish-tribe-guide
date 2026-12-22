@@ -39,6 +39,7 @@ import { THEIR_WEBSITE } from '@/lib/sourceNames'
 import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
+import { readSectionNotes } from '@/lib/sectionNotes'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
 import { monthBoxes, monthEnd, nextDay, nextMonthLink, withinItsDays } from '@/lib/monthGrid'
@@ -358,7 +359,18 @@ export async function readPageFor(
     buildCatalog([listing], [offered]),
     { apiKey, communityName, about: listing.id, fetchImpl },
   )
-  const owned = notesFromHoursPage(hoursReads(reading.proposals, listing.id, reads.keys, reads.notes), hoursSections(category, reads.keys), hoursElsewhere)
+  // Each section's notes are built from the page's own lines, not written
+  // by the reading above, so an unchanged page gives the same note every
+  // time (sectionNotes.ts; the user, Dec 22). A page with no words (a PDF),
+  // or a notes reading that failed, keeps the notes the reading gave.
+  const sections = hoursSections(category, reads.keys)
+  let read = hoursReads(reading.proposals, listing.id, reads.keys, reads.notes)
+  const noteSections = sections.flatMap((s) => (s.notes ? [{ key: s.notes, label: s.label }] : []))
+  if (text && noteSections.length) {
+    const notes = await readSectionNotes(listing.name, noteSections, text, { apiKey, address: listing.address, listed: listing as unknown as Record<string, unknown>, fetchImpl }).catch(() => null)
+    if (notes) read = [...read.filter((c) => !reads.notes.includes(c.key)), ...Object.entries(notes).map(([key, value]) => ({ key, value }))]
+  }
+  const owned = notesFromHoursPage(read, sections, hoursElsewhere)
   const changes = sameNoteAsListed(owned.changes, reads.notes, listing)
   const lines = hoursReadLines(changes, category)
   const given = { hoursGiven: owned.given, ...(owned.left.length ? { note: owned.left.map((l) => `${l.label} notes left to ${l.url}, which gives the hours.`).join(' ') } : {}) }

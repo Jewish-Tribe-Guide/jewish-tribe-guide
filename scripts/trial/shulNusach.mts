@@ -59,6 +59,7 @@ const { htmlToText } = await import('../../src/lib/menuReader')
 const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
+const { quoteOn, oneOf } = await import('../../src/lib/quoteCheck')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 const renderer = pageRenderer()
@@ -94,14 +95,14 @@ function linked(html: string, base: string): string[] {
   return out
 }
 
-const PROMPT = `You are reading a synagogue's own website. Say its denomination and its nusach (the prayer rite it davens), choosing only from the lists given, and only when the site's words say so: "an Orthodox congregation", "affiliated with the OU" (Orthodox), "USCJ" (Conservative), "URJ" (Reform), "Reconstructing Judaism" (Reconstructionist), "Chabad-Lubavitch" (Orthodox, and Ari (Chabad) nusach), "nusach Sefard", "Sephardic tradition", "Spanish and Portuguese" (Sephardi (Edot HaMizrach)). Never from what you know of the shul. If the site doesn't say, give "". Quote the words each comes from.
+const PROMPT = `You are reading a synagogue's own website. Say its denomination and its nusach (the prayer rite it davens), choosing only from the lists given, and only when the site's words say so: "an Orthodox congregation", "affiliated with the OU" (Orthodox), "USCJ" (Conservative), "URJ" (Reform), "Reconstructing Judaism" (Reconstructionist), "Chabad-Lubavitch" (Orthodox, and Ari (Chabad) nusach), "nusach Sefard", "Sephardic tradition", "Spanish and Portuguese" (Sephardi (Edot HaMizrach)). The nusach is the rite of its main services: a Sephardic or other minyan it holds beside its main one ("Sephardic Minyan, 9:00"), or a line of its history ("founded as an Ashkenazic congregation"), doesn't say it, and a shul whose minyanim use different rites has none to give. Never from what you know of the shul. If the site doesn't say, give "". Quote the words each comes from.
 
 Answer as JSON: {"denomination":"one of the list or \\"\\"","denomination_quote":"...","nusach":"one of the list or \\"\\"","nusach_quote":"..."}`
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 const root = path.resolve('trials', name)
 mkdirSync(path.join(root, 'items'), { recursive: true })
-const summary = { shuls: 0, noSite: 0, unread: 0, denomination: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0 }, nusach: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0 } }
+const summary = { shuls: 0, noSite: 0, unread: 0, denomination: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0, dropped: 0 }, nusach: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0, dropped: 0 } }
 const tally = (k: 'denomination' | 'nusach', got: string, ours: string) => {
   const s = summary[k]
   if (!got) s.siteSilent++
@@ -160,10 +161,24 @@ try {
       const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } }
       if (!res.ok) throw new Error(body.error?.message ?? String(res.status))
       const r = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { denomination?: string; denomination_quote?: string; nusach?: string; nusach_quote?: string }
-      const den = (r.denomination ?? '').trim()
-      const nus = (r.nusach ?? '').trim()
-      lines.push(`Denomination: ${den || 'the site doesn’t say'}${r.denomination_quote ? ` · "${r.denomination_quote}"` : ''} · ours: ${ours.denomination || '(empty)'}`)
-      lines.push(`Nusach: ${nus || 'the site doesn’t say'}${r.nusach_quote ? ` · "${r.nusach_quote}"` : ''} · ours: ${ours.nusach || (s.nusachs.length ? '(empty)' : '(no Nusach field here)')}`)
+      // An answer stands only as one of the field's choices, on words that
+      // are on the site (quoteCheck.ts).
+      const nusachChoices = s.nusachs.length ? s.nusachs : ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot HaMizrach)']
+      const stands = (answer: string | undefined, quote: string | undefined, choices: string[]) => {
+        const one = oneOf(answer, choices)
+        if (!(answer ?? '').trim()) return { value: '', why: '' }
+        if (!one) return { value: '', why: ` (it said “${answer}”, not one of the choices)` }
+        if (quoteOn(quote, parts) !== 'on') return { value: '', why: ` (it said ${one}, on words that aren’t on the site: “${quote ?? ''}”)` }
+        return { value: one, why: '' }
+      }
+      const d = stands(r.denomination, r.denomination_quote, s.denoms)
+      const n = stands(r.nusach, r.nusach_quote, nusachChoices)
+      const den = d.value
+      const nus = n.value
+      if (d.why) summary.denomination.dropped++
+      if (n.why) summary.nusach.dropped++
+      lines.push(`Denomination: ${den || 'the site doesn’t say'}${den && r.denomination_quote ? ` · "${r.denomination_quote}"` : d.why} · ours: ${ours.denomination || '(empty)'}`)
+      lines.push(`Nusach: ${nus || 'the site doesn’t say'}${nus && r.nusach_quote ? ` · "${r.nusach_quote}"` : n.why} · ours: ${ours.nusach || (s.nusachs.length ? '(empty)' : '(no Nusach field here)')}`)
       tally('denomination', den, ours.denomination)
       tally('nusach', nus, ours.nusach)
     }

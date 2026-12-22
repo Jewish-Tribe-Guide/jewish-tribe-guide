@@ -61,6 +61,8 @@ export function streetNumber(address: string): string | null {
 }
 
 const DIRECTION = new Set('n s e w ne nw se sw north south east west'.split(' '))
+/** A street's first word written short ("Ft Washington Ave"). */
+const SHORT: Record<string, string> = { ft: 'fort', mt: 'mount' }
 const STREET_KIND = new Set('st street ave avenue rd road blvd boulevard dr drive ln lane way pl place ct court pike tpke turnpike hwy highway pkwy parkway ter terrace'.split(' '))
 /** The street's own word after the number: "3540 West Peterson Avenue" and
  *  "3542 W Peterson Ave" are both peterson; "Fifth" and "5th" are one. Null
@@ -71,7 +73,7 @@ export function streetOf(address: string): string | null {
   // A direction ahead of the street's name is left out ("W Peterson"); one
   // that is the name stays ("727 East Avenue" is East, not Avenue).
   const word = ws.find((w, i) => !DIRECTION.has(w) || !ws[i + 1] || STREET_KIND.has(ws[i + 1]))
-  return word ? (ORDINALS[word] ?? word) : null
+  return word ? (ORDINALS[word] ?? SHORT[word] ?? word) : null
 }
 
 /** The same street number and, where both addresses name a street, the
@@ -79,8 +81,14 @@ export function streetOf(address: string): string | null {
 export function sameSpot(list: string, google: string): boolean {
   const n = streetNumber(list)
   if (!n || streetNumber(google) !== n) return false
-  const a = streetOf(list), b = streetOf(google)
-  return !a || !b || a === b
+  return sameStreet(streetOf(list), streetOf(google))
+}
+
+/** Two streets' own words that are one street: the same, or one written
+ *  as two words ("Cedarbridge Ave" and "Cedar Bridge Ave"). Unknown on
+ *  either side doesn't say they differ. */
+function sameStreet(a: string | null, b: string | null): boolean {
+  return !a || !b || a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)))
 }
 
 /** A few doors off on the same side of the same street: lists and Google
@@ -89,7 +97,7 @@ export function sameSpot(list: string, google: string): boolean {
 export function doorsOff(list: string, google: string): number | null {
   const a = Number(streetNumber(list)), b = Number(streetNumber(google))
   if (!a || !b || a === b || (a - b) % 2 !== 0 || Math.abs(a - b) > 10) return null
-  return streetOf(list) && streetOf(list) === streetOf(google) ? b : null
+  return streetOf(list) && streetOf(google) && sameStreet(streetOf(list), streetOf(google)) ? b : null
 }
 
 // Words that don't say which place it is.
@@ -170,19 +178,28 @@ const host = (u: string) => {
 
 const wait = (why: string, offered: GooglePlace[]): Choice => ({ place: null, how: `waits for a person: ${why}`, offered })
 
+/** Whether Google's place is the kind of place the list means: null when
+ *  it is, or why it isn't, for the line a person reads. */
+export type Accept = (line: ListLine, g: GooglePlace) => string | null
+
+/** A food place: somewhere a visitor buys food, and the place itself, not
+ *  the store it is a counter in. */
+export const foodPlace: Accept = (line, g) => {
+  if (!sellsFood(g.types)) return `Google calls it ${g.types.filter((t) => !/^(point_of_interest|establishment)$/.test(t)).slice(0, 2).join(', ') || 'a business'}, not somewhere to buy food`
+  if (partOf(line, g)) return `it looks like part of ${g.name}, not the whole store`
+  return null
+}
+
 /** What every taken place must pass, however it was found. */
-function checked(line: ListLine, g: GooglePlace, how: string): Choice {
+function checked(line: ListLine, g: GooglePlace, how: string, accept: Accept): Choice {
   if (g.status === 'CLOSED_PERMANENTLY') return wait('Google says it has closed for good', [g])
-  if (!sellsFood(g.types)) {
-    return wait(`Google calls it ${g.types.filter((t) => !/^(point_of_interest|establishment)$/.test(t)).slice(0, 2).join(', ') || 'a business'}, not somewhere to buy food`, [g])
-  }
-  if (partOf(line, g)) return wait(`it looks like part of ${g.name}, not the whole store`, [g])
-  return { place: g, how, offered: [] }
+  const no = accept(line, g)
+  return no ? wait(no, [g]) : { place: g, how, offered: [] }
 }
 
 /** The place the list's own Google Maps link opens, taken when its name,
  *  area and street number agree with the list's; else why not. */
-export function chooseLinked(line: ListLine, linked: GooglePlace, inArea: (address: string) => boolean): Choice | { refused: string } {
+export function chooseLinked(line: ListLine, linked: GooglePlace, inArea: (address: string) => boolean, accept: Accept = foodPlace): Choice | { refused: string } {
   const want = streetNumber(line.address)
   const off = want && streetNumber(linked.address) !== want ? doorsOff(line.address, linked.address) : null
   const numberOk = !want || sameSpot(line.address, linked.address) || off !== null
@@ -190,7 +207,7 @@ export function chooseLinked(line: ListLine, linked: GooglePlace, inArea: (addre
   if (!named) return { refused: 'another name' }
   if (!inArea(linked.address)) return { refused: 'another area' }
   if (!numberOk) return { refused: 'another street number' }
-  return checked(line, linked, `its own Google Maps link${off !== null ? ` (${off}, the list says ${want})` : ''}`)
+  return checked(line, linked, `its own Google Maps link${off !== null ? ` (${off}, the list says ${want})` : ''}`, accept)
 }
 
 /** Among Google's places for a list's line, the one it means, or why it
@@ -211,6 +228,7 @@ export function choosePlace(
     areaLabel,
     websites,
     numberFrom = '',
+    accept = foodPlace,
   }: {
     inArea: (address: string) => boolean
     /** The list says which town or state the place is in. */
@@ -221,6 +239,8 @@ export function choosePlace(
     websites?: ReadonlyMap<string, string>
     /** " its certificate gave": where the street number came from, if not the list. */
     numberFrom?: string
+    /** The kind of place the list is of; a food place unless said. */
+    accept?: Accept
   },
 ): Choice {
   const all = [...found]
@@ -230,21 +250,21 @@ export function choosePlace(
     const at = all.filter((c) => sameSpot(line.address, c.address) && inArea(c.address))
     const named = at.filter((c) => sharesName(line.name, c.name))
     const g = named.find((c) => sameName(line.name, c.name)) ?? named[0]
-    if (g) return checked(line, g, `at the street number${numberFrom}`)
+    if (g) return checked(line, g, `at the street number${numberFrom}`, accept)
     const near = all.filter((c) => doorsOff(line.address, c.address) !== null && inArea(c.address) && sameName(line.name, c.name))
-    if (near.length === 1) return checked(line, near[0], `a few doors off (${streetNumber(near[0].address)}, the list says ${want})`)
+    if (near.length === 1) return checked(line, near[0], `a few doors off (${streetNumber(near[0].address)}, the list says ${want})`, accept)
     if (at.length) return wait(`at ${want} Google has ${at[0].name}, another name`, at)
     return wait(`none of Google’s ${all.length} at ${want}`, all)
   }
   if (line.website) {
     const named = all.filter((c) => sharesName(line.name, c.name))
     const theirs = named.filter((c) => host(websites?.get(c.placeId) ?? '') === host(line.website!))
-    if (theirs.length === 1) return checked(line, theirs[0], 'same website')
+    if (theirs.length === 1) return checked(line, theirs[0], 'same website', accept)
     if (theirs.length > 1) return wait(`${theirs.length} branches share the website the list links`, theirs)
     return wait('none of Google’s has the website the list links', all)
   }
   if (!areaKnown) return wait('the list gives no address, and no town or state to look in', all)
   const here = all.filter((c) => sameName(line.name, c.name) && inArea(c.address))
-  if (here.length === 1) return checked(line, here[0], `by name, the only one in ${areaLabel}`)
+  if (here.length === 1) return checked(line, here[0], `by name, the only one in ${areaLabel}`, accept)
   return wait(here.length ? `${here.length} by that name` : `none by that name in ${areaLabel}`, here.length ? here : all)
 }

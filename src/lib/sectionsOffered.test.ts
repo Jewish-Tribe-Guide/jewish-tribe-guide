@@ -56,6 +56,17 @@ describe('tidySections', () => {
   })
 })
 
+describe('a "not offered" answer', () => {
+  it('is kept only when its words say no (Ohel Leah, Dec 22)', () => {
+    const sections = [{ section: 'menTevillah', label: "Men's" }]
+    const pages = [{ url: 'https://m.example/', text: 'A warm and inviting space for women in Cherry Hill. The mikvah operates exclusively as a women’s mikvah.' }]
+    const soft = tidySections({ sections: [{ section: 'menTevillah', answer: 'no', quote: 'A warm and inviting space for women in Cherry Hill', url: 'https://m.example/' }] }, sections, pages)
+    expect(soft[0].offered).toBeNull()
+    const said = tidySections({ sections: [{ section: 'menTevillah', answer: 'no', quote: 'operates exclusively as a women’s mikvah', url: 'https://m.example/' }] }, sections, pages)
+    expect(said[0].offered).toBe(false)
+  })
+})
+
 describe('tidyElsewhere', () => {
   const OTHER = [{ url: 'https://shul.org/community', text: 'Community Mikvah, 3778 Park Blvd: personal immersion for men, toveling keilim 1-5 items.' }]
   it('keeps a section at another address, with the address only when the page has it', () => {

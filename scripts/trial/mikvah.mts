@@ -60,7 +60,7 @@ let n = 0
 try {
   for (const m of mikvahs) {
     const where = { timezone: m.timezone, mapCenter: { lat: 0, lng: 0 } }
-    const listing = { id: `trial-${slug(m.mikvah)}`, category: category.id, name: m.mikvah, anchorId: 'all', distance: 0, address: '', details: { website: m.website } }
+    const listing = { id: `trial-${slug(m.mikvah)}`, category: category.id, name: m.mikvah, anchorId: 'all', distance: 0, address: (m as { address?: string }).address ?? '', details: { website: m.website } }
     console.log(`\n${m.mikvah}  (${m.website})`)
     // The shul finder, with a mikvah's words (Dec 20, the user: one
     // finder for every kind of place): the home page, its links ranked,

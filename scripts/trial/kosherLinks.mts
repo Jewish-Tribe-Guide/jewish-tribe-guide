@@ -62,6 +62,7 @@ const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { namesOverlap } = await import('../../src/lib/googlePlaces')
+const { quoteOn } = await import('../../src/lib/quoteCheck')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 type Place = { name: string; address?: string; city?: string; state?: string; kind?: string }
@@ -266,7 +267,7 @@ async function certificateBranches(name: string, page: string): Promise<{ link: 
   const cert = await get(next.link)
   if ('failed' in cert) return null
   const read = await ask<{ locations?: { address?: string; city?: string; state?: string }[] }>(LOCATIONS, `The place: ${name}\n\n${cert.text.slice(0, 40_000)}`).catch(() => ({}) as { locations?: { address?: string; city?: string; state?: string }[] })
-  const addresses = (read.locations ?? []).filter((l) => hasStreetNumber(l.address)).map((l) => [l.address, l.city, l.state].filter(Boolean).join(', '))
+  const addresses = (read.locations ?? []).filter((l) => hasStreetNumber(l.address) && quoteOn(l.address, [cert.text], { min: 5 }) === 'on').map((l) => [l.address, l.city, l.state].filter(Boolean).join(', '))
   return { link: next.link, addresses }
 }
 
@@ -414,7 +415,12 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
       lines.push(`${head}\n   ${link.kind}: ${link.link} — couldn’t read it: ${there.failed}`)
       continue
     }
-    const readAt = (t: string) => ask<{ address?: string; city?: string; state?: string }>(ADDRESS, `The place: ${p.name}${was ? ` (the list says: ${was})` : ''}\n\n${t.slice(0, 40_000)}`).catch(() => ({}) as { address?: string; city?: string; state?: string })
+    // An address stands only when it is on the page it was read from
+    // (quoteCheck.ts): never one the AI knows the place by.
+    const readAt = (t: string) =>
+      ask<{ address?: string; city?: string; state?: string }>(ADDRESS, `The place: ${p.name}${was ? ` (the list says: ${was})` : ''}\n\n${t.slice(0, 40_000)}`)
+        .then((a) => (a.address && quoteOn(a.address, [t], { min: 5 }) !== 'on' ? {} : a))
+        .catch(() => ({}) as { address?: string; city?: string; state?: string })
     let read = await readAt(there.text)
     // The agency's own page for a place often has no address but links its
     // certificate (VKM's PDF) or its website (Keystone-K's, in a closed
