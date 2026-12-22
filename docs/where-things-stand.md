@@ -179,6 +179,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   tried: the reader says which it offers, with the page's words.
   Appointment Required stays in the notes (my call; not on Philly's
   mikvah page).
+- **mikvah.org as the list mikvahs come from** (Dec 22, the user:
+  "should be a good source for finding mikvahs"). It is to mikvahs what
+  a hechsher agency's list is to food: a directory by country, state and
+  town (about 520 US entries linked from its US page), each with a page
+  giving address, phones, contact, schedule ("Open By Appointment. 48
+  Hours Notice Preferred."), supervising rabbi, how it's built, email,
+  website and handicap access. Its robots.txt allows these pages. Around
+  Philly it lists four we don't have: Mikvah Mayim Chaim (Rennard St),
+  the NE Branch (Loretto Ave), Wynnewood-Overbrook and Elkins Park. Same
+  three layers as food: the list finds a place, Google makes it a place,
+  its own site fills the rest. Not tried yet.
 - **Every place has the same three layers; an authority's list is
   where new ones are found** (Dec 21, the user: "certiciation is
   probably where we'll find our restaruants from so it might be the
