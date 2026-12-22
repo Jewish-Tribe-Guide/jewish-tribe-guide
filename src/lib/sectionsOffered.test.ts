@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { tidySections } from './sectionsOffered'
+
+const SECTIONS = [
+  { section: 'womenTevillah', label: 'Women’s' },
+  { section: 'menTevillah', label: 'Men’s' },
+  { section: 'keilim', label: 'Keilim' },
+]
+const PAGES = [
+  { url: 'https://a.org/', text: 'Women’s mikvah: Sun–Thu 7:30pm–9:30pm.\nWe do not allow  toiveling of keilim.' },
+  { url: 'https://a.org/men', text: 'The men’s mikvah opens at 5:00am.' },
+]
+
+describe('tidySections', () => {
+  it('keeps an answer whose words are on the page, and says which page', () => {
+    const got = tidySections(
+      {
+        sections: [
+          { section: 'womenTevillah', answer: 'yes', quote: 'Women’s mikvah: Sun–Thu', url: 'https://a.org/' },
+          { section: 'menTevillah', answer: 'yes', quote: "The men's mikvah opens", url: 'https://a.org/' },
+          { section: 'keilim', answer: 'no', quote: 'We do not allow toiveling of keilim', url: 'https://a.org/' },
+        ],
+      },
+      SECTIONS,
+      PAGES,
+    )
+    expect(got.map((g) => [g.section, g.offered, g.url])).toEqual([
+      ['womenTevillah', true, 'https://a.org/'],
+      // Named the wrong page: found on the page that has the words.
+      ['menTevillah', true, 'https://a.org/men'],
+      ['keilim', false, 'https://a.org/'],
+    ])
+  })
+
+  it('drops an answer whose words are on no page, or that has none', () => {
+    const got = tidySections(
+      {
+        sections: [
+          { section: 'womenTevillah', answer: 'yes', quote: 'Open daily for women', url: 'https://a.org/' },
+          { section: 'menTevillah', answer: 'yes', quote: '' },
+          { section: 'keilim', answer: 'maybe', quote: 'We do not allow toiveling' },
+        ],
+      },
+      SECTIONS,
+      PAGES,
+    )
+    expect(got.map((g) => g.offered)).toEqual([null, null, null])
+  })
+
+  it('answers every section asked, unsaid when the reply is broken', () => {
+    expect(tidySections('nonsense', SECTIONS, PAGES).map((g) => [g.section, g.offered])).toEqual([
+      ['womenTevillah', null],
+      ['menTevillah', null],
+      ['keilim', null],
+    ])
+  })
+})

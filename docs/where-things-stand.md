@@ -175,8 +175,19 @@ ones go here the day they're said. Swept from messages Dec 12–16.
 - **A mikvah's sections read, not only filled** (Dec 22, the user:
   "yes"). The watch reads each section's hours, notes and phone, but
   which sections a mikvah has (Women's, Men's, Keilim) is ticked by a
-  person, so a new section or a new mikvah is never noticed. Being
-  tried: the reader says which it offers, with the page's words.
+  person, so a new section or a new mikvah is never noticed. Tried
+  Dec 22 (`src/lib/sectionsOffered.ts`, trial
+  `2026-12-22-mikvah-sections`, judging page :4332, waiting on the
+  user): one reading over all the pages the finder found, an answer
+  kept only when its quote is on a page. 15 mikvahs, 14 read. Philly's
+  four: 9 answers, all agree with the ticks, none differ; Mei Shalva's
+  keilim (ticked) gets no quote. Misreads seen: Ohel Leah "men not
+  offered" from "we do not welcome men in the mikvah parking lot" (right
+  answer, wrong reason); Moishe Zvi's men's quote is about the lock.
+  Open question for the user: a shul with two mikvahs on two pages
+  (Beth Jacob Oakland's women's and community mikvahs) gets both
+  counted as one; Philly lists one place with all its sections. The
+  Dec 20 list's "Seattle" B'nai Sephardim is in Fort Lauderdale.
   Appointment Required stays in the notes (my call; not on Philly's
   mikvah page).
 - **mikvah.org as the list mikvahs come from** (Dec 22, the user:
