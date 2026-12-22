@@ -157,7 +157,12 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   called"). Where a list line has no street address, follow that
   place's own link (its certificate or detail page) for one before
   asking Google, and match on the street number more than the name.
-  Not tried.
+  Tried Dec 21 (`scripts/trial/kosherLinks.mts`, trial
+  `2026-12-21-kosher-links-2`): an agency's own page or certificate
+  (Keystone-K, VKM, OU, Star-K) only repeats the list's words; a place's
+  own website does give it (Lighthouse: 15 of 29; 6 links dead). It fixed
+  two of Google's wrong picks (Garde n Grille, That Sushi Spot); Rita's
+  Valley Village stayed wrong with the right address. KCL, IKC: no links.
 - **Kitchens on a kosher list** (Dec 21, the user: agencies certify
   "university or shul kitchens and what not. Idk if we want to list
   those"). My recommendation: list a place only if a visitor can walk
