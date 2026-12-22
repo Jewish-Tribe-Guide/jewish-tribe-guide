@@ -283,6 +283,28 @@ bulletins (Ahavas Torah, B'nai Israel-Ohev Zedek) whose this-week
 Mincha is read as a usual time. Not judged by Claude yet: the other
 seven waiting trials (4334 to 4340).
 
+**The user checks Claude's exceptions and a sample, not every line**
+(Dec 22; the user: "judging everything every time feels like a lot. Even
+judging everything once just might not be realistic", then "Yes, set it
+up"). BUILT in `scripts/trial/judge.mts`. Where a trial has Claude's
+first pass, the list shows only the pages with something for a person: a
+line Claude marked wrong or doubted, a time it thinks was missed, or one
+of 20 lines picked at random from what it marked plainly right (a fifth
+of a small trial; the same lines each time). On a page those lines are
+shown, a sampled one without Claude's mark, and the rest folded as "N
+more lines Claude marked right". Saving takes Claude's mark for the lines
+left alone and lists them in `byClaude`; Score has "Your marks against
+Claude's" for the sample and the exceptions. Once the pages are checked,
+"Finish" takes Claude's marks for the others. The new shuls' times: 13
+of 25 pages to open, about 30 lines. A change, said to the user: the
+exam now counts lines only Claude marked as judged; the sample is what
+says whether that is safe, and reader and judge are both AI, so a shared
+blind spot (a site's own mistake) is the risk it has to catch.
+Exam after the day's fixes, two runs: 95 of 97 right lines both times
+(2 and 3 of 16 wrong still read, 6 of 10 gaps closed). The two lost
+differ between the runs (B'nai Abraham's Friday Mincha in one; Chabad
+of the Main Line's Friday Mincha and a Teen Minyan's name in the other).
+
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.
 we're trying to perfect this product and then we're going to ship it
@@ -421,6 +443,7 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **As many fields as the watches can fill, for minyanim, restaurants and mikvahs** (Dec 22, the user: "I do ideally want the end state to be that we can get as much as we can for a bunch of the fields… like the short description, meat/dairy, type of place, denomination, etc.", then "logo"). Trials exist for Short Description and Meat/Dairy (`foodSites.mts`), Denomination and Nusach (`shulNusach.mts`), certificates, mikvah hours and notes; none is a watch yet. No reader yet: type of place, logo and photos, the kosher standards field, grocery items.
 - **Judging everything isn't realistic** (Dec 22, the user: "judging everything every time feels like a lot. Even judging everything once just might not be realistic"; they'd judge once the readers are in a good spot). Claude's proposal, not decided: Claude judges every line, the user sees only what Claude marked wrong, missed or in doubt plus a small random sample of its "right" marks, which measures how far Claude's judging can be trusted.
 - **A more robust exam, once the waiting trials are judged** (Dec 22, the user: "I think we can build a more robust exam, once we do that"). Today it knows 28 pages of 14 Philly shuls. Not designed yet; Claude's thought: the 29 new-shul pages go in first, then a restaurant and a mikvah exam of the same shape.
 - **A list finds a place; its own website and Google say whether it still

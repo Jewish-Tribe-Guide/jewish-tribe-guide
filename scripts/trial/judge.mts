@@ -10,6 +10,13 @@
 // page" to leave it for later. Marks go to trials/<name>/marks.json as they're made; /score adds
 // them up per contestant.
 //
+// With a first pass by Claude (trials/<name>/marks-claude.json; Dec 22)
+// the person isn't asked for every line: only what Claude marked wrong or
+// doubted, the pages where it thinks a time was missed, and a random
+// sample of what it marked right (JUDGE_SAMPLE, 20, or a fifth of a small
+// trial). Saving a page takes Claude's marks for its other lines, listed
+// in `byClaude`; /score says how often the person agreed with it.
+//
 // One round: the usual times and this week's dated ones together, as the
 // page gives them (Dec 17: judging them apart left the judge asking which
 // was which).
@@ -18,6 +25,7 @@
 // list (the kosher list trial, Dec 21), and JUDGE_PORT runs a second judge
 // beside another.
 
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
@@ -51,7 +59,7 @@ const labelOf = (c: string) => LABEL[c] ?? c.replace(/^ours-/, 'Ours read by ')
  *  judge's "Can't see the page", which leaves it for later. */
 // `missed` was one box for missed times and comments alike (to Dec 19); it
 // shows as the notes now. `missedTimes` is one missed time a line, counted.
-type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: string; missedTimes?: string; noTimes?: boolean; saved?: boolean; unseen?: boolean }>
+type Marks = Record<string, { lines: Record<string, 'right' | 'wrong'>; missed: string; missedTimes?: string; noTimes?: boolean; saved?: boolean; unseen?: boolean; firstPass?: boolean; byClaude?: string[] }>
 const marks: Marks = existsSync(marksFile) ? JSON.parse(readFileSync(marksFile, 'utf8')) : {}
 const save = () => writeFileSync(marksFile, JSON.stringify(marks, null, 1))
 
@@ -68,14 +76,48 @@ function agree(id: string) {
   const f = claude[id]
   if (!f) return
   const m = (marks[id] ??= { lines: {}, missed: '' })
-  for (const [line, v] of Object.entries(f.lines)) m.lines[line] ??= v
+  takeRest(id)
   if (!m.missedTimes && f.missedTimes) m.missedTimes = f.missedTimes
   if (!m.missed && f.missed) m.missed = f.missed
   if (f.noTimes) m.noTimes = true
   m.saved = true
   m.unseen = false
-  ;(m as { firstPass?: boolean }).firstPass = true
+  m.firstPass = true
 }
+/** Claude's mark for each line of a page the person didn't mark, listed in
+ *  `byClaude` so a mark nobody looked at is never taken for a person's. */
+function takeRest(id: string) {
+  const f = claude[id]
+  if (!f) return
+  const m = (marks[id] ??= { lines: {}, missed: '' })
+  for (const [line, v] of Object.entries(f.lines)) {
+    if (m.lines[line]) continue
+    m.lines[line] = v
+    m.byClaude = [...new Set([...(m.byClaude ?? []), line])]
+  }
+}
+
+// What the person is shown (the user, Dec 22: "judging everything every
+// time feels like a lot. Even judging everything once just might not be
+// realistic"): the lines Claude marked wrong or had a doubt about, the
+// pages where it thinks a time was missed, and a random sample of the
+// lines it marked plainly right. The sample is what says how far its
+// "right" can be trusted; the rest are taken as Claude marked them. The
+// same lines every time the page is opened: picked by a hash, not a dice.
+const SAMPLE = Number(process.env.JUDGE_SAMPLE ?? 20)
+const keyOf = (id: string, line: string) => `${id}\n${line}`
+const plainRight = Object.entries(claude).flatMap(([id, f]) => Object.entries(f.lines).filter(([line, v]) => v === 'right' && !f.why?.[line]).map(([line]) => keyOf(id, line)))
+// A fifth of a small trial, so a 15-line one doesn't ask for all 15.
+const sampled = new Set([...plainRight].sort((a, b) => hashOf(a).localeCompare(hashOf(b))).slice(0, Math.min(SAMPLE, Math.ceil(plainRight.length / 5))))
+function hashOf(key: string) {
+  return createHash('sha1').update(`${name}\n${key}`).digest('hex')
+}
+const reviewing = Object.keys(claude).length > 0
+const flagged = (id: string, line: string) => claude[id]?.lines[line] === 'wrong' || !!claude[id]?.why?.[line]
+/** The lines of a page the person is asked about. */
+const toCheck = (it: Item) => it.lines.filter((l) => flagged(it.id, l.line) || sampled.has(keyOf(it.id, l.line)))
+/** A page the person is asked to open. */
+const forPerson = (it: Item) => !claude[it.id] || toCheck(it).length > 0 || countMissed(claude[it.id].missedTimes) > 0
 const firstCount = (id: string) => {
   const f = claude[id]
   if (!f) return null
@@ -143,6 +185,7 @@ a{color:#0a64d6}
 button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
 button.on.right{background:#1f8a3b;color:#fff;border-color:#1f8a3b}
 button.hint.right{border:2px dashed #1f8a3b}button.hint.wrong{border:2px dashed #c62828}
+button.quiet{background:none;border:0;color:#6e6e73;text-decoration:underline;cursor:pointer;font-size:13px}
 .line small{display:block;font-size:12px;margin-top:2px}.flag{color:#b45309}
 .first{background:#fff8e6;border:1px solid #f0d28a;border-radius:8px;padding:10px 12px;margin:14px 0;font-size:13px}.first p{margin:6px 0}
 button.on.wrong{background:#c62828;color:#fff;border-color:#c62828}
@@ -155,17 +198,25 @@ table{border-collapse:collapse;background:#fff;margin:18px}td,th{padding:8px 14p
 
 function listPage(items: Item[]) {
   const n = items.filter(done).length
-  const first = items.find((x) => !done(x) && !unseen(x))
+  const mine = items.filter(forPerson)
+  const rest = items.filter((it) => !forPerson(it))
+  const first = mine.find((x) => !done(x) && !unseen(x))
   const said = (it: Item) => {
     const c = firstCount(it.id)
     if (!c) return ''
+    const s = toCheck(it).filter((l) => sampled.has(keyOf(it.id, l.line))).length
     const parts = [c.wrong ? `${c.wrong} wrong` : '', c.missed ? `${c.missed} missed` : '', c.doubt ? `${c.doubt} in doubt` : ''].filter(Boolean)
-    return ` <span class="${parts.length ? 'flag' : 'muted'}">· Claude: ${parts.length ? parts.join(', ') : 'all right'}</span>`
+    return ` <span class="${parts.length ? 'flag' : 'muted'}">· Claude: ${parts.length ? parts.join(', ') : 'all right'}${s ? ` · ${s} to check from the sample` : ''}</span>`
   }
+  const row = (it: Item) => `<a class="${done(it) ? 'done' : ''}" href="/item/${it.id}">${done(it) ? '✓ ' : unseen(it) ? '<span class="muted">Can’t see · </span>' : ''}${esc(it.shul)} <span class="muted">${esc(it.url.replace(/^https?:\/\/(www\.)?/, ''))} · ${it.lines.length} lines</span>${said(it)}</a>`
   const waiting = items.filter((it) => claude[it.id] && !done(it)).length
-  return page('Trial', `<div class="top"><h1>${esc(name)} · ${n} of ${items.length} judged</h1>${waiting ? `<button id="agreeAll">Agree with Claude on the ${waiting} not judged</button>` : ''}${first ? `<a href="/item/${first.id}">Next to judge ›</a>` : ''}<a href="/score">Score</a></div><div class="list">${items
-    .map((it) => `<a class="${done(it) ? 'done' : ''}" href="/item/${it.id}">${done(it) ? '✓ ' : unseen(it) ? '<span class="muted">Can’t see · </span>' : ''}${esc(it.shul)} <span class="muted">${esc(it.url.replace(/^https?:\/\/(www\.)?/, ''))} · ${it.lines.length} lines</span>${said(it)}</a>`)
-    .join('')}</div><script>const b=document.getElementById('agreeAll');if(b)b.onclick=async()=>{await fetch('/agree-all',{method:'POST'});location.reload();};</script>`)
+  const left = mine.filter((it) => !done(it)).length
+  const button = !waiting ? '' : left ? `<button id="agreeAll" class="quiet">Skip: agree with Claude on all ${waiting}</button>` : `<button id="agreeAll">Finish: take Claude’s marks for the other ${waiting}</button>`
+  const top = `<div class="top"><h1>${esc(name)} · ${reviewing ? `${mine.filter(done).length} of ${mine.length} checked` : `${n} of ${items.length} judged`}</h1>${button}${first ? `<a href="/item/${first.id}">Next to judge ›</a>` : ''}<a href="/score">Score</a></div>`
+  const body = !reviewing
+    ? `<div class="list">${items.map(row).join('')}</div>`
+    : `<p class="muted" style="padding:10px 18px 0">Claude judged every line. These ${mine.length} pages have something for you: a line it marked wrong or doubted, a time it thinks was missed, or one of ${sampled.size} lines picked at random from the ${plainRight.length} it marked right.</p><div class="list">${mine.map(row).join('')}</div>${rest.length ? `<details style="margin:14px 0"><summary class="muted" style="padding:0 18px;cursor:pointer">${rest.length} pages Claude marked all right, not in the sample</summary><div class="list">${rest.map(row).join('')}</div></details>` : ''}`
+  return page('Trial', `${top}${body}<script>const b=document.getElementById('agreeAll');if(b)b.onclick=async()=>{await fetch('/agree-all',{method:'POST'});location.reload();};</script>`)
 }
 
 function itemPage(items: Item[], id: string) {
@@ -173,22 +224,29 @@ function itemPage(items: Item[], id: string) {
   const it = items[i]
   const m = marks[id] ?? { lines: {}, missed: '' }
   const f = claude[id]
-  const left = (x: Item) => !done(x) && !unseen(x) && x.id !== id
+  const left = (x: Item) => !done(x) && !unseen(x) && x.id !== id && forPerson(x)
   const next = items.slice(i + 1).find(left) ?? items.find(left)
+  const row = (l: Item['lines'][number]) => {
+    const v = m.byClaude?.includes(l.line) ? undefined : m.lines[l.line]
+    const c = f?.lines[l.line]
+    const why = f?.why?.[l.line]
+    const sample = sampled.has(keyOf(id, l.line))
+    // A sampled line is shown without Claude's mark on its buttons: the
+    // sample is only worth something if it's judged from the page.
+    const said = !c ? '' : sample ? '<small class="muted">Picked at random</small>' : `<small class="${c === 'wrong' || why ? 'flag' : 'muted'}">Claude: ${c}${why ? `. ${esc(why)}` : ''}</small>`
+    return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}${Math.max(...Object.values(l.times)) > 1 ? ` <b>×${Math.max(...Object.values(l.times))}</b>` : ''}${said}</span><button class="right ${v === 'right' ? 'on' : ''} ${!v && !sample && c === 'right' ? 'hint' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''} ${!v && !sample && c === 'wrong' ? 'hint' : ''}">Wrong</button></div>`
+  }
+  const ask = f ? toCheck(it) : it.lines
+  const others = it.lines.filter((l) => !ask.includes(l))
   const lines = it.lines.length
-    ? it.lines.map((l) => {
-        const v = m.lines[l.line]
-        const c = f?.lines[l.line]
-        const why = f?.why?.[l.line]
-        return `<div class="line" data-line="${esc(l.line)}"><span>${esc(l.line)}${Math.max(...Object.values(l.times)) > 1 ? ` <b>×${Math.max(...Object.values(l.times))}</b>` : ''}${c ? `<small class="${c === 'wrong' || why ? 'flag' : 'muted'}">Claude: ${c}${why ? `. ${esc(why)}` : ''}</small>` : ''}</span><button class="right ${v === 'right' ? 'on' : ''} ${!v && c === 'right' ? 'hint' : ''}">Right</button><button class="wrong ${v === 'wrong' ? 'on' : ''} ${!v && c === 'wrong' ? 'hint' : ''}">Wrong</button></div>`
-      }).join('')
+    ? `${ask.map(row).join('')}${ask.length === 0 && f ? '<p class="muted">No line here needs you: see what Claude thinks was missed, below.</p>' : ''}${others.length ? `<details><summary class="muted" style="cursor:pointer;margin:10px 0">${others.length} more line${others.length === 1 ? '' : 's'} Claude marked right: taken as right unless you change one</summary>${others.map(row).join('')}</details>` : ''}`
     : `<p class="muted">${W.none}</p>`
   return page(it.shul, `<div class="top"><a href="/">All pages</a><h1>${esc(it.shul)} <span class="muted">${i + 1} of ${items.length}</span></h1><a href="${esc(it.url)}" target="_blank">Open the page live</a>${next ? `<a href="/item/${next.id}">Next ›</a>` : ''}</div>
 <div class="wrap"><div class="shot">${it.shot?.endsWith('.pdf') ? `<iframe src="/shot/${it.id}" style="width:100%;height:100%;border:0"></iframe>` : it.shot ? `<img src="/shot/${it.id}">` : '<p class="muted" style="padding:18px">No screenshot: open the page live.</p>'}</div>
 <div class="side"><p class="muted">Saved ${esc(it.url)}. Mark each line as the page says it, as it was when saved.${W.hint}</p>${lines}
 ${it.text ? `<details><summary>What the reader read (a calendar's next weeks aren't in the picture)</summary><pre style="white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:12px">${esc(it.text)}</pre></details>` : ''}
-${f ? `<div class="first"><b>Claude’s first pass</b>${f.missedTimes ? `<p>Missed:<br>${esc(f.missedTimes).replace(/\n/g, '<br>')}</p>` : ''}${f.missed ? `<p>${esc(f.missed)}</p>` : ''}<button id="agree">Agree with Claude on this page</button></div>` : ''}
-<h3>${W.missed} <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="${W.missedHint}">${esc(m.missedTimes ?? '')}</textarea>
+${f ? `<div class="first"><b>Claude’s first pass</b>${f.missedTimes ? `<p>Missed, it thinks (already in the box below: delete what isn’t on the page):<br>${esc(f.missedTimes).replace(/\n/g, '<br>')}</p>` : ''}${f.missed ? `<p>${esc(f.missed)}</p>` : ''}</div>` : ''}
+<h3>${W.missed} <span class="muted" id="missedCount"></span></h3><textarea id="missedTimes" placeholder="${W.missedHint}">${esc(m.missedTimes ?? (m.saved ? '' : (f?.missedTimes ?? '')))}</textarea>
 <h3>Notes</h3><textarea id="missed" placeholder="Anything else about this page.">${esc(m.missed ?? '')}</textarea>
 <p><label><input type="checkbox" id="noTimes" ${m.noTimes ? 'checked' : ''}> ${W.noTimes}</label></p>
 <p><button id="save">${next ? 'Save and next' : 'Save'}</button> <button id="unseen">Can’t see the page</button> <span class="muted" id="saved"></span></p></div></div>
@@ -205,12 +263,43 @@ const count=()=>{const n=mt.value.split('\\n').map(l=>l.trim()).filter(Boolean).
 mt.oninput=count;count();
 const go=()=>{${next ? `location.href='/item/${next.id}'` : `location.href='/'`}};
 document.getElementById('save').onclick=async()=>{
+  // The lines asked of the person (not the folded ones): say so once if any is unmarked.
+  const open=[...document.querySelectorAll('.side > .line')].filter(r=>!r.querySelector('button.on')).length;
+  const note=document.getElementById('saved');
+  if(open&&!note.dataset.warned){note.dataset.warned='1';note.textContent=open+' above not marked: Save again to leave '+(open===1?'it':'them')+' as Claude marked.';return;}
   await post({missed:document.getElementById('missed').value,missedTimes:mt.value,noTimes:document.getElementById('noTimes').checked,saved:true,unseen:false});
   go();
 };
 document.getElementById('unseen').onclick=async()=>{await post({unseen:true});go();};
-const ag=document.getElementById('agree');if(ag)ag.onclick=async()=>{await fetch('/agree/'+id,{method:'POST'});go();};
 </script>`)
+}
+
+/** How the person's own marks compare with Claude's: on the random sample
+ *  (how far its "right" can be trusted) and on what it flagged. Only lines
+ *  the person marked themself; a mark taken from Claude says nothing. */
+function agreement(items: Item[]) {
+  if (!reviewing) return ''
+  const tally = (pick: (id: string, line: string) => boolean) => {
+    let all = 0, seen = 0, same = 0
+    for (const it of items) {
+      for (const l of it.lines) {
+        const c = claude[it.id]?.lines[l.line]
+        if (!c || !pick(it.id, l.line)) continue
+        all++
+        const m = marks[it.id]
+        const v = m?.saved && !m.byClaude?.includes(l.line) ? m.lines[l.line] : undefined
+        if (!v) continue
+        seen++
+        if (v === c) same++
+      }
+    }
+    return `<td>${all}</td><td>${seen}</td><td>${seen ? `${same} of ${seen}` : '–'}</td>`
+  }
+  const unseenByAnyone = items.reduce((n, it) => n + (marks[it.id]?.byClaude?.length ?? 0), 0)
+  return `<table><tr><th>Your marks against Claude’s</th><th>Lines</th><th>You marked</th><th>You agreed</th></tr>
+<tr><td>Picked at random from what it marked right</td>${tally((id, line) => sampled.has(keyOf(id, line)))}</tr>
+<tr><td>What it marked wrong or doubted</td>${tally((id, line) => flagged(id, line))}</tr></table>
+<p class="muted" style="padding:0 18px">${unseenByAnyone} line${unseenByAnyone === 1 ? '' : 's'} in the score above carry Claude’s mark, not yours.</p>`
 }
 
 function scorePage(items: Item[]) {
@@ -235,7 +324,7 @@ function scorePage(items: Item[]) {
   })
   const notSeen = items.filter(unseen).length
   return page('Score', `<div class="top"><a href="/">All pages</a><h1>Score${notSeen ? ` · ${notSeen} page${notSeen === 1 ? '' : 's'} you couldn’t see` : ''}</h1></div>
-<table><tr><th></th><th>Right lines</th><th>Wrong lines</th><th>Missed times</th><th>Right of what it gave</th><th>Found of what's there</th><th>Pages it couldn’t get</th><th>Not judged yet</th></tr>${rows.join('')}</table>`)
+<table><tr><th></th><th>Right lines</th><th>Wrong lines</th><th>Missed times</th><th>Right of what it gave</th><th>Found of what's there</th><th>Pages it couldn’t get</th><th>Not judged yet</th></tr>${rows.join('')}</table>${agreement(items)}`)
 }
 
 const PORT = Number(process.env.JUDGE_PORT ?? 4317)
@@ -255,11 +344,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     for await (const c of req) body += c
     const b = JSON.parse(body)
     const m = (marks[id] ??= { lines: {}, missed: '' })
-    if (b.line) m.lines[b.line] = b.value
+    if (b.line) {
+      m.lines[b.line] = b.value
+      m.byClaude = m.byClaude?.filter((l) => l !== b.line)
+    }
     if ('missed' in b) m.missed = b.missed
     if ('missedTimes' in b) m.missedTimes = b.missedTimes
     if ('noTimes' in b) m.noTimes = b.noTimes
     if ('saved' in b) m.saved = b.saved
+    // Saving a page takes Claude's marks for the lines the person left alone.
+    if (b.saved) takeRest(id)
     if ('unseen' in b) m.unseen = b.unseen
     save()
     res.end('ok')
