@@ -154,8 +154,18 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   "university or shul kitchens and what not. Idk if we want to list
   those"). My recommendation: list a place only if a visitor can walk
   in and buy food there; a kitchen that serves only its own people (a
-  shul's, a school's, a meal program, a factory) is left out. Not
-  decided.
+  shul's, a school's, a meal program, a factory) is left out.
+  Decided Dec 21, the user: "Yes, leave them out". A caterer stays:
+  anyone can order from one.
+  Tried in the list reader (`kosherLists.mts`, `own_people_only`):
+  first pass dropped LUHV Factory & Vegan Bistro and Tasty Twisters
+  (both ours) for "Factory" in the name, and Penn Hillel's and Temple
+  Hillel's dining, which sell to anyone. Now only the page's own words
+  for it count (manufacturing facility, wholesale, food program).
+  Rerun (`2026-12-21-kosher-lists-4`): Keystone-K drops Betty Inc.
+  (wholesale) and CBS Food Program; Mekor drops none; IKC's 129
+  manufacturing facilities go. Mikveh Israel's kitchen, "(Kitchen)" on
+  Keystone-K, stays: the words don't say it's members only.
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
   think it even had eruv… seems like it's mostly one mechanism that

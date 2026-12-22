@@ -92,7 +92,7 @@ async function get(url: string, browserOnly = false): Promise<Got> {
 
 type Place = {
   name: string; address?: string; city?: string; state?: string; kind?: string; notes?: string; agency?: string
-  store_type?: string; food_type?: string; all_kosher?: boolean | null; not_kosher?: string; still_certified?: boolean | null
+  store_type?: string; food_type?: string; all_kosher?: boolean | null; not_kosher?: string; still_certified?: boolean | null; own_people_only?: boolean | null
 }
 
 // A listing's own choices, as Philly's food page has them (Dec 21). The
@@ -116,6 +116,7 @@ List every place in this part, exactly as the page gives it. For each:
 - all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
 - not_kosher: what the page says isn't under the supervision, in few words, or ""
 - still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
+- own_people_only: true if the page's words (its name, kind or notes) show it is a kitchen or food service only for its own people, where a visitor can't buy food: a shul's, school's, camp's, nursing home's or hospital's kitchen, a dining hall for an institution's own students or residents, a meal program, a factory, a wholesaler, a supplier to other businesses; false if it's a place anyone can buy food from (a restaurant, bakery, store, caterer, a café or dining hall on a campus, at a Hillel or in a shul that sells meals to visitors); a word in its name ("Factory", "Kitchen") or a list's label ("Cafe", "Restaurant") is not enough to say true: only words saying it doesn't sell to the public (manufacturing facility, wholesale, food program, members or residents only) do; null if the words don't tell
 
 Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
 
@@ -247,8 +248,10 @@ try {
       const seen = new Set<string>()
       // A place the list says is no longer certified isn't one it certifies
       // (the user, Dec 21, on OU's "no longer OU certified").
-      const dropped = places.filter((p) => p.still_certified === false)
-      const unique = places.filter((p) => p.still_certified !== false).filter((p) => {
+      // The user, Dec 21: a kitchen that serves only its own people isn't
+      // listed ("Yes, leave them out").
+      const dropped = places.filter((p) => p.still_certified === false || p.own_people_only === true)
+      const unique = places.filter((p) => !dropped.includes(p)).filter((p) => {
         // One place is one name at one address: a page that shows each place
         // twice (a card and a map pin, two languages) words its kind two ways.
         const k = `${bare(p.name)}|${bare(p.address ?? '')}|${bare(p.city ?? '')}`
@@ -275,7 +278,7 @@ try {
         }
       }
       console.log(`  ${unique.length} places${stated ? ` (page says ${stated})` : ''}; ${notOnPage.length} names not found in the page's words`)
-      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...unique.map(line), ...dropped.map((p) => `Left out, no longer certified: ${line(p)}`)], places: unique, readFailed: failed === parts.length }, null, 1))
+      writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...unique.map(line), ...dropped.map((p) => `Left out, ${p.still_certified === false ? 'no longer certified' : 'serves only its own people'}: ${line(p)}`)], places: unique, readFailed: failed === parts.length }, null, 1))
     }
     writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: l.agency, url: target }, null, 1))
     // A picture of the page, for the judge. PDFs are opened live.
