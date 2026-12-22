@@ -274,6 +274,16 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   google help confirm"). Not decided. Food differs: a hechsher list is
   itself the fact, so it must be current. Next: try the OU, Chabad, USCJ
   and URJ directories as shul sources (the user: "yeah that works").
+  The user, Dec 22: GoDaven and Shtetly "are solid sources too", unsure
+  how current GoDaven is or whether Shtetly can keep its data up; open
+  to Google as a finder, "just worried about cost". Checked Dec 22:
+  GoDaven's robots.txt allows everything but its admin pages; Shtetly's
+  allows ordinary crawlers but turns away AI readers by name (GPTBot,
+  ClaudeBot and others) and its /api and /data, so it isn't read
+  without asking them. Neither's terms page was found. And half of
+  mikvah.org's mikvahs give no website (65 of 129 do; the user: "that's
+  crazy"): not yet checked how many have one that mikvah.org just
+  doesn't link (their shul's site, Google's place).
 - **Two entries at one address: one place, or not?** (Dec 22, the user:
   "I don't want to have hard rules just for the sake of rules.") About
   mikvah.org listing some mikvahs twice. Not decided; my suggestion was
