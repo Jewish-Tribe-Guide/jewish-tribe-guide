@@ -128,3 +128,13 @@ run only to measure. Its score is the honest one.
 npm run exam -- shul-times-set-aside
 ```
 
+## The matching exam
+
+```bash
+npx tsx scripts/exam/match.mts build <google-trial>   # cases from a judged kosherGoogle trial
+npx tsx scripts/exam/match.mts                        # run them: no Google, no AI, a second
+```
+
+Whether a place a kosher list names is the place Google has. The cases
+(Google's answers) are git-ignored: its terms don't let us publish them.
+

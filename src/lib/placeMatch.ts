@@ -113,7 +113,9 @@ export function oneDigitOff(list: string, google: string): boolean {
 }
 
 // Words that don't say which place it is.
-const PLAIN = new Set('the a an and of by at on in kosher llc inc co st rd ave blvd catering bakery bakers cafe café restaurant pizza grill market shop store deli donut donuts'.split(' '))
+// "Caterers" too: Carltun on the Bay Glatt Kosher Caterers was taken as
+// Lederman Caterers, another caterer in the same temple (Dec 22).
+const PLAIN = new Set('the a an and of by at on in kosher glatt llc inc co st rd ave blvd catering caterer caterers bakery bakers cafe café restaurant pizza grill market shop store deli donut donuts'.split(' '))
 const STREET = /\b(?:rt|rte|route)\.?\s*\d+\b|\b[a-z]+\s+(?:st|street|ave|avenue|rd|road|blvd|tpke|pike|hwy)\b\.?/gi
 /** A name's words that say which place it is: what the list puts in
  *  brackets is left out, and so are a web ending (".com") and a street it

@@ -174,6 +174,9 @@ for (const item of OTHERS) {
 for (const j of jobs) {
   console.log(`${j.agency}`)
   const lines: string[] = []
+  // Each line's question as Google answered it, so the choosing can be
+  // run again with no Google (scripts/exam/match.mts, Dec 22).
+  const cases: Record<string, unknown>[] = []
   const counts: Record<string, number> = {}
   const before = earlier(j.item)
   const links = linksFor(j.item)
@@ -209,6 +212,7 @@ for (const j of jobs) {
     let how = ''
     let found = 0
     let candidates: NonNullable<Found>[] = []
+    let asked: Record<string, unknown> = {}
     const line = { name: p.name, address: fromLink || p.address || '', storeType: p.store_type, website: website || undefined }
     // The list's own Google Maps link names Google's place outright; take
     // it when its name, area and street number agree with the list's.
@@ -222,6 +226,7 @@ for (const j of jobs) {
         how = c.how
         found = 1
         candidates = c.offered
+        asked = { mapped }
       }
     }
     if (!g && !how) try {
@@ -245,6 +250,7 @@ for (const j of jobs) {
       g = c.place
       how = c.how
       candidates = c.offered
+      asked = { found: all, websites: [...websites], areaKnown, areaLabel: TOWNS[j.item] && !linkTown ? 'its town' : (state ?? 'the area'), numberFrom: fromLink ? ` its ${link!.kind} gave` : '' }
     } catch (err) {
       lines.push(`${p.name} (${where || 'no address'}) → Google failed: ${err instanceof Error ? err.message : err}`)
       continue
@@ -258,10 +264,12 @@ for (const j of jobs) {
     const choices = !g && found && candidates.length ? `   [Google offered: ${candidates.slice(0, 3).map((c) => `${c.name}, ${c.address}`).join('; ')}]` : ''
     const via = fromLink ? ` [address from its ${link!.kind}: ${fromLink}]` : linkTown ? ` [town from its ${link!.kind}: ${linkTown}]` : website ? ` [website ${website}]` : ''
     lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${choices}${mapsNote}${was && was !== v ? `   [before: ${was}]` : ''}`)
+    cases.push({ text: lines[lines.length - 1], line, area: { towns: TOWNS[j.item] && !linkTown ? TOWNS[j.item].source : null, flags: TOWNS[j.item]?.flags ?? '', state: state ?? null }, ...asked, got: g ? { placeId: g.placeId, name: g.name, address: g.address, how } : { how } })
   }
   const dir = path.join(root, 'items', j.item)
   mkdirSync(dir, { recursive: true })
   writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: lines }, null, 1))
+  writeFileSync(path.join(dir, 'cases.json'), JSON.stringify(cases, null, 1))
   writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: j.agency, url: j.url }, null, 1))
   const shot = path.resolve('trials', readTrial, 'items', j.item, 'shot.jpg')
   if (existsSync(shot)) writeFileSync(path.join(dir, 'shot.jpg'), readFileSync(shot))

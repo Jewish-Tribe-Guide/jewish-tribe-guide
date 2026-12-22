@@ -379,6 +379,22 @@ only to measure. To be fixed that way: one shul's page carrying other
 shuls' minyanim; a line with no time; an unnamed or misnamed evening
 service; a footnote cut into a note.
 
+**The matching exam, for restaurants** (Dec 22; `scripts/exam/match.mts`).
+Choosing Google's place for a list's line is code, not AI, so with
+Google's answers saved it is run again in a second with no Google and
+no cost. `kosherGoogle.mts` now keeps each question as Google answered
+it (`cases.json`); the run was made once more for that (163 Google
+calls) and Claude's marks carried to it: 148 of 149 choices were the
+same. The one that changed, Google now offering "Lederman Caterers" at
+Temple Israel of Great Neck for Star-K's "Carltun on the Bay Glatt
+Kosher Caterers", was judged wrong, and fixed ("caterers" and "glatt"
+are words every caterer has, not a shared name): the exam then showed
+148 of 148 right choices made again and the wrong one gone. Every mark
+is Claude's. The cases are Google's names and addresses, which its
+terms don't let us publish, so `exam/kosher-match` is git-ignored and
+lives on this machine; the runner and the rules are in the repository.
+Not yet: a set-aside list from a city no trial has read.
+
 **After the set-aside judging: four rules, and both exams** (Dec 22).
 Rules written from the faults, on made-up pages, never the set-aside
 ones: a line whose time says there is none is dropped; a Friday service

@@ -179,3 +179,14 @@ describe('chooseLinked', () => {
     expect(chooseLinked({ name: 'Z Candy Bar', address: '304 Levering Mill Rd #1, Bala Cynwyd, PA' }, g('Z Candy Bar', '304 Levering Mill Rd #1, Bala Cynwyd, PA 19004, USA', ['food', 'store'], 'CLOSED_PERMANENTLY'), inState('PA'))).toMatchObject({ place: null, how: 'waits for a person: Google says it has closed for good' })
   })
 })
+
+// Dec 22, the matching exam's first catch: Star-K's "Carltun on the Bay
+// Glatt Kosher Caterers at Temple Israel of Great Neck" was taken as
+// "Lederman Caterers", another caterer at the temple's address.
+describe('a word every caterer has is not a shared name', () => {
+  it('"Caterers" and "Glatt" don’t make two caterers one', () => {
+    expect(sharesName('Carltun on the Bay Glatt Kosher Caterers at Temple Israel of Great Neck', 'Lederman Caterers')).toBe(false)
+    expect(sharesName('Ram Caterers Congregation Old Westbury', 'Ram Caterers of Old Westbury')).toBe(true)
+  })
+})
+

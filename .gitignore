@@ -76,3 +76,4 @@ trials/
 # The exam (scripts/exam): each run's results. The cases and the accepted
 # run are kept; a run is only something to look at.
 exam/runs/
+exam/kosher-match/
