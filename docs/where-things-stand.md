@@ -142,6 +142,20 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Dec 21). A one-off food add could get its hechsher by matching the
   place against the agencies' lists we read, before any web search.
   Not decided.
+- **A list's own links give the real address** (Dec 21, the user:
+  Star-K's certificate "says the address in full", and on these sites
+  "somewhere… they use a real address it might just be harder to
+  find"; they also "call things different from what they're really
+  called"). Where a list line has no street address, follow that
+  place's own link (its certificate or detail page) for one before
+  asking Google, and match on the street number more than the name.
+  Not tried.
+- **Kitchens on a kosher list** (Dec 21, the user: agencies certify
+  "university or shul kitchens and what not. Idk if we want to list
+  those"). My recommendation: list a place only if a visitor can walk
+  in and buy food there; a kitchen that serves only its own people (a
+  shul's, a school's, a meal program, a factory) is left out. Not
+  decided.
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
   think it even had eruv… seems like it's mostly one mechanism that
