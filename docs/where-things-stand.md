@@ -365,6 +365,12 @@ have the grades and you've been very reliable so far." The guardrails:
   listing fields) scores well on set-aside pages twice in a row, with
   the misreads found either fixed or written down as known limits. Then
   the user reviews the exceptions, not everything.
+Scope (the user, Dec 22): the minyan, restaurant and mikvah watches,
+finding and reading, with the listing fields that hang off them. "To me
+eruv is number 4. Should we lump that in or do it after": Claude's
+recommendation is after, not decided. Exam after the day's fixes, two
+runs: 273 of 273 and 272 of 273 right lines read (119 of them judged by
+a person, 154 by Claude alone), 4 and 2 of 16 wrong still read.
 The danger named: one who fixes and grades the same work drifts toward
 grading it kindly, or tunes the reader to its own judging.
 
