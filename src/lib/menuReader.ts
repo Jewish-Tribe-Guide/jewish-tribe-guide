@@ -543,7 +543,8 @@ export function isOrderingApp(raw: string): boolean {
 
 /** A page as a browser drew it (renderPage.ts): where it ended up, and its
  *  HTML once its scripts had run. */
-export type Rendered = { url: string; body: string }
+/** `frames`: the words of each box the page embeds, as drawn (framedWords.ts). */
+export type Rendered = { url: string; body: string; frames?: { url: string; text: string }[] }
 
 /** How the reader reaches pages. `render`, when given, draws a page that
  *  came back with almost no words and no menu pictures, as a browser does

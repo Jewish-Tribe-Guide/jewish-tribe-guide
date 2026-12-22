@@ -346,8 +346,27 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   four have a page that by its name should hold times and gave no line
   (Young Israel of Cherry Hill's /schedule, Aish Chaim's /prayer-times,
   Kehillas B'nai Shalom's /minyonim and /schedule, Torah Links'
-  /minyanim, which couldn't be fetched): not yet looked into, and the
-  next thing to. The user, Dec 22, on GoDaven's leads going to an
+  /minyanim, which couldn't be fetched). Looked into the same day (the
+  user: "yes dig in"), two causes fixed:
+  (1) Times in a box the page embeds. Young Israel of Cherry Hill's
+  schedule is in a Wix table frame, not the page's words. A drawn page
+  now hands back each embedded box's words (`renderPage.ts`, waiting up
+  to four seconds for a box that loads its own data), and a page read
+  for times whose own words give none is drawn and its boxes read
+  (`framedWords.ts`). Never a zmanim table: the same page embeds
+  MyZmanim's ("Latest shacharis 10:25", "Earliest mincha 12:29"), which
+  read as minyanim would be wrong. (2) A picture called "minyanim" on
+  the shul's own minyanim page is read as its schedule
+  (`calendarPictures.ts`); Kehillas B'nai Shalom's page is that one
+  picture. Not bugs: Aish Chaim's page shows last Shabbos's dated
+  schedule, rightly not posted; Torah Links' /minyanim is empty.
+  Reread (`2026-12-22-shul-new-times-2`, :4342): both now give times,
+  so 16 of 24. Open: B'nai Shalom's picture is read as this week's
+  dated days ("Shacharis Tue Dec 22 7:15 AM"), because a page's
+  pictures are read as a calendar; if it is the usual schedule it
+  should be the usual times. And its /schedule gave "Shacharis Sat
+  10:15 AM (until 11:00)", to check. Framed words are read for shul
+  times only, not yet for a mikvah's hours. The user, Dec 22, on GoDaven's leads going to an
   admin's To do: "I'm fine leaving that out for now. Still trying to
   perfect getting the most minyanim, restaurants, mikvah, etc. that I
   can reliably and accurately".

@@ -40,6 +40,7 @@ import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import { readSectionNotes } from '@/lib/sectionNotes'
+import { framesMarkup, mayHoldFramedWords } from '@/lib/framedWords'
 import { DEFAULT_READER_MODEL } from '@/lib/readQuestion'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
@@ -123,9 +124,18 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   const words = (body: string) => htmlToText(body).length
   const scriptDrawn = fetched?.type === 'html' && !isIcs(fetched.body) && words(fetched.body) < SCRIPT_DRAWN_BELOW
   const drawn = opts.render && ((!fetched && refused) || scriptDrawn) ? await opts.render(url, opts.trouble) : null
-  const page = (fetched && !(scriptDrawn && drawn && words(drawn.body) > words(fetched.body)) ? fetched : null) ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
+  let page = (fetched && !(scriptDrawn && drawn && words(drawn.body) > words(fetched.body)) ? fetched : null) ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
   if (!page) return null
   if (page.type === 'pdf') return { url: page.url, text: null, pdf: page.body }
+  // A shul's times kept in a box the page embeds, not in its own words
+  // (Young Israel of Cherry Hill's Wix table, Dec 22): when the page's
+  // words give no davening time and it embeds something, it is drawn and
+  // its boxes' words are read as part of it (framedWords.ts).
+  if (opts.pictures && opts.render && !isIcs(page.body) && !hasDaveningTimes(htmlToText(page.body)) && mayHoldFramedWords(page.body)) {
+    const framed = drawn ?? (await opts.render(url, opts.trouble))
+    const more = framed?.frames?.length ? framesMarkup(framed.frames) : ''
+    if (more && hasDaveningTimes(htmlToText(more))) page = { ...page, body: `${page.body}${more}` }
+  }
   const today = dayInTimezone(opts.timezone, opts.now ?? Date.now())
   const weeks = calendarWeeks(today)
   // From this week's Sunday, so the text is the same all week (withCalendar).

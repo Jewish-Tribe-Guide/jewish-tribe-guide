@@ -1,6 +1,7 @@
 import { isGuidePage } from './guidePage'
 import { dnsLookup, htmlToText, isOrderingApp, MENU_FETCH_HEADERS, publicUrl, refusal, type Lookup, type Render, type Trouble } from './menuReader'
 import { chromeMajor } from './websiteWatch'
+import { isNoiseFrame } from './framedWords'
 
 // ── Drawing a page as a browser does (the user, Oct 20) ─────────────────────
 // Some places' own sites send an empty page and a program that draws the
@@ -30,6 +31,10 @@ import { chromeMajor } from './websiteWatch'
 
 /** How long one page may take to draw, start to finish. */
 export const RENDER_TIMEOUT_MS = 15_000
+/** How long an embedded box with no words yet is waited for. */
+const FRAME_WAIT_MS = 4_000
+/** At most this much of one embedded box's words is kept. */
+const MAX_FRAME_CHARS = 20_000
 /** How long to let a page settle once it has loaded. */
 const SETTLE_MS = 4_000
 
@@ -183,7 +188,23 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       const title = await page.title()
       step('title', url)
       if (isChallenge(title, html)) return fail({ why: 'person_check' })
-      return { url: finalUrl, body: html }
+      // The words of each box the page embeds (a Wix table, a shul's own
+      // file): a schedule can be in one and not in the page's own words
+      // (framedWords.ts). Their requests went through the same check.
+      // A box that loads its own data (Wix's table) draws after the page
+      // settles: Young Israel of Cherry Hill's was still empty. So a box
+      // with no words yet is waited for, a little, within the page's time.
+      const frameText = (frame: (typeof boxes)[number]) => frame.evaluate(() => document.body?.innerText ?? '').catch(() => '')
+      const boxes = page.frames().filter((frame) => frame !== page.mainFrame() && !isNoiseFrame(frame.url()))
+      const until = Math.min(deadline, Date.now() + FRAME_WAIT_MS)
+      while (Date.now() < until && (await Promise.all(boxes.map(frameText))).some((t) => !t.trim())) await page.waitForTimeout(400)
+      const frames: { url: string; text: string }[] = []
+      for (const frame of boxes) {
+        const text = await frameText(frame)
+        if (text.trim()) frames.push({ url: frame.url(), text: text.slice(0, MAX_FRAME_CHARS) })
+      }
+      step('frames', url)
+      return { url: finalUrl, body: html, ...(frames.length ? { frames } : {}) }
     } catch (err) {
       console.error('[renderPage] couldn’t draw', url, err instanceof Error ? err.message.split('\n')[0] : err)
       return fail(drawTrouble(err))

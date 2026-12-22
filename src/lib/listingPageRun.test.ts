@@ -1207,6 +1207,45 @@ describe('readListingPage: a page drawn by a script', () => {
   })
 })
 
+// Dec 22: Young Israel of Cherry Hill's /schedule is headings and officers;
+// its minyanim are in a Wix table the page embeds, and its zmanim in
+// another box. The reader gave nothing for a shul whose times are there.
+describe('readListingPage: times in a box the page embeds', () => {
+  const words = '<h1>MINYAN SCHEDULE</h1><p>Monthly Calendar</p><p>LEADERSHIP</p>' + '<p>Rabbi Jonathan Bienenfeld, Rabbi of YI</p>'.repeat(12)
+  const framedPage = `${words}<iframe class="UkML6" title="Table Master" scrolling="no"></iframe>`
+  const table = { url: 'https://wix-visual-data.appspot.com/index?pageId=vlzfv', text: 'Shacharis, Weekday \t6:45 a.m. \nShacharis, Sunday & Legal Holidays \t8:30 a.m. \nMincha/Maariv \t20 minutes before Shkia ' }
+  const zmanim = { url: 'https://www-yicherryhill-com.filesusr.com/html/x.html', text: 'Zmanim for Cherry Hill\nDawn 5:51\nSunrise 7:19\nLatest shema 9:38\nLatest shacharis 10:25\nEarliest mincha 12:29\nSunset 4:38' }
+
+  it('is drawn, and the box’s words are read as the page’s; never its zmanim table', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: framedPage }))
+    const render = vi.fn(async (url: string) => ({ url, body: framedPage, frames: [table, zmanim] }))
+    const got = await readListingPage(URL_, { timezone: 'America/New_York', render, pictures: true })
+    expect(render).toHaveBeenCalledTimes(1)
+    expect(got?.text).toContain('Shacharis, Weekday 6:45 a.m.')
+    expect(got?.text).not.toContain('Latest shacharis')
+  })
+
+  it('isn’t drawn when the page’s own words give its times, or it embeds nothing, or it isn’t read for times', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    const render = vi.fn(async (url: string) => ({ url, body: framedPage, frames: [table] }))
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: `${framedPage}<p>Shacharis 6:45 AM</p><p>Mincha 1:45 PM</p>` }))
+    await readListingPage(URL_, { timezone: 'America/New_York', render, pictures: true })
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: words }))
+    await readListingPage(URL_, { timezone: 'America/New_York', render, pictures: true })
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: framedPage }))
+    await readListingPage(URL_, { timezone: 'America/New_York', render })
+    expect(render).not.toHaveBeenCalled()
+  })
+
+  it('a box with no davening time changes nothing', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: framedPage }))
+    const got = await readListingPage(URL_, { timezone: 'America/New_York', pictures: true, render: async (url: string) => ({ url, body: framedPage, frames: [{ url: 'https://x.example/f', text: 'Sign up for our weekly newsletter and never miss an event.' }] }) })
+    expect(got?.text ?? '').not.toContain('newsletter')
+  })
+})
+
 describe('readListingPage: a page with a calendar', () => {
   const OCT_20 = Date.parse('2026-10-20T15:00:00Z')
   const feed = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=America/New_York:20261023T180000\r\nSUMMARY:Shabbat Evening Service\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'
