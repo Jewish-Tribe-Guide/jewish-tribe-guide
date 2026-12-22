@@ -325,7 +325,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   ours). USCJ's and URJ's finders put a bot check in front of the page
   ("Performing security verification"); Claude doesn't get past bot
   checks, so those two wait for the user to fetch them, or for the
-  organisations to be asked. With all six sources: 34 places we don't
+  organisations to be asked. The watches don't either, by their own
+  rule (`renderPage.ts`, Oct 20: a "prove you're a person" page "is
+  given up on, not answered"); what they do for a shul's site that
+  refuses a plain request is draw it in a browser, which these two
+  still check. Whether to get past blockers ourselves has been the
+  user's open question since Dec 17. Little is lost meanwhile: Google
+  already finds the Reform and Conservative temples, so these two
+  lists would add only their movement and a second witness. With all six sources: 34 places we don't
   have are in two or more. Confirming those 34: 24 are on Google as a
   place of worship at that address with a website that answers; 3 have
   no website; 1 website didn't answer; 6 aren't confirmed (Google calls
@@ -346,6 +353,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   of its nearest 50 around Philly are nowhere else). To look into:
   GoDaven's remaining results and its temporary-minyanim page, lists of
   business-district Mincha minyanim, and shuls' own newsletters.
+  The user, the same day: "the hard part is that I don't know if
+  there's anything reliable… I assume these places don't have their own
+  websites", newsletters "a good call", and of a list of business
+  minyanim "is there any way to know if they're kept up to date?" Not
+  decided. My suggestion: no list of these can be trusted to be current,
+  so they are a kind of their own: found from GoDaven and newsletters,
+  shown with their date, kept by people's one-tap "Still right?", and
+  dropped from view when nobody has confirmed one for some weeks. A
+  list's upkeep can be measured: read it twice some weeks apart and see
+  whether anything moved, and set its times for shuls we read ourselves
+  beside ours.
 - **Working backwards from Google's finds to the lists that have them**
   (Dec 22, the user, asking: "is it worth it to work backwards and see
   what lists we could have found them on… or is that not worth it once
