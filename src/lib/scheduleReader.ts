@@ -431,7 +431,7 @@ Answer in JSON only: {"kind": "...", "complete": true, "season": null, "title": 
 }
 
 /** Once a month, on a set week: its named dates are all of it. */
-const ONCE_A_MONTH = /\b(?:once (?:a|per|each|every) month|monthly|(?:the )?(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday) of (?:the|each|every)(?: english| hebrew)? month)\b/i
+const ONCE_A_MONTH = /\b(?:once (?:a|per|each|every) month|monthly|(?:the )?(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)(?: nights?| mornings?| evenings?)? of (?:the|each|every)(?: english| hebrew)? month)\b/i
 /** A service for small children: a program, whatever prayer it is called. */
 const CHILDRENS_SERVICE = /\b(?:tot|tots|toddlers?|children[’']?s?|kids?|young famil(?:y|ies)|pre-?school(?:ers)?)\b/i
 // Words that say a service isn't held every week are davening.ts's
@@ -579,6 +579,11 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
  *  prayer is Shacharis: Great Neck's "Early Minyan (Beit Midrash) :
  *  7:30am" came back as Mincha (Dec 18). */
 function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quote: string): Tefillah | undefined {
+  // A Hashkama minyan is an early Shacharis. Young Israel of the Main
+  // Line's calendar has "7:45 AM Hashkama @ YIML Shul", and one reading of
+  // two called it Shabbos Mussaf (Dec 22; judged wrong). Mussaf is only a
+  // line of its own: one that names Shacharis or Hashkama is the morning's.
+  if (tefillah === 'shabbos_mussaf' && /hashk[ao]m|shac?h[ae]ri|vasikin|vatikin/i.test(quote)) return 'shacharis'
   const evening = tefillah === 'mincha' || tefillah === 'maariv' || tefillah === 'mincha_maariv'
   if (!evening || !time || !/^\s*\d{1,2}(:\d\d)?\s*a\.?m\b/i.test(time)) return tefillah
   return /minch|\bminha\b|ma'?ariv|arvit|arbit|evening|kabbal/i.test(quote) ? tefillah : 'shacharis'
@@ -873,7 +878,13 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
         knownName(o.notes) === knownName(notes) &&
         // A minyan marked "(S)" beside its time is another minyan than
         // the one at that time unmarked (Hillcrest's 8:45(S) and 8:45AM).
-        markOf(o.notes) === markOf(notes),
+        markOf(o.notes) === markOf(notes) &&
+        // Nor Friday's Mincha with the weekdays' at the same time: joined,
+        // the row keeps the weekdays' words, and a weekday Mincha whose
+        // line doesn't name Friday loses Friday (fridayOnItsOwn). The
+        // Cherry Hill Kollel's "Mincha Friday 1:45pm" went that way (Dec
+        // 22, judged missed).
+        !(tefillah === 'mincha' && !date && weekdays.includes('fri') && namesFriday(quote) && !namesFriday(o.quote)),
     )
     if (twin) {
       twin.days = [...new Set([...twin.days, ...(date ? [] : weekdays)])]

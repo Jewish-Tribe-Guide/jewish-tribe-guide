@@ -56,6 +56,9 @@ const model = JSON.parse(readFileSync(path.join(base, readdirSync(base).sort()[0
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
+// One clock for the whole trial, saved with each page, so the exam can
+// read a saved page as of the moment it was saved (Dec 22).
+const now = Date.now()
 const renderer = pageRenderer()
 const browser = await chromium.launch({ headless: true })
 const results = []
@@ -68,16 +71,16 @@ try {
     console.log(`\n${s.shul}  (${s.website}${found.drawn ? ', drawn' : ''})`)
     if (!found.home) console.log('  couldn’t open the website')
 
-    const pages: { url: string; lines: string[]; how: string; text?: string }[] = []
+    const pages: { url: string; lines: string[]; how: string; text?: string; source?: unknown }[] = []
     for (const c of found.candidates.slice(0, READ)) {
       try {
-        const source = await readListingPage(c.url, { timezone: where.timezone, pictures: true, render: renderer.render })
+        const source = await readListingPage(c.url, { timezone: where.timezone, now, pictures: true, render: renderer.render })
         if (!source) {
           pages.push({ url: c.url, lines: [], how: 'couldn’t fetch' })
           continue
         }
-        const r = await readPageFor(listing as never, model.category, model.reads, source, { apiKey, communityName: s.shul, where, watchUrl: c.url })
-        pages.push({ url: c.url, lines: r.read, how: 'read', text: source.text ?? undefined })
+        const r = await readPageFor(listing as never, model.category, model.reads, source, { apiKey, communityName: s.shul, where, now, watchUrl: c.url })
+        pages.push({ url: c.url, lines: r.read, how: 'read', text: source.text ?? undefined, source })
       } catch (err) {
         pages.push({ url: c.url, lines: [], how: `failed: ${err instanceof Error ? err.message : err}` })
       }
@@ -95,7 +98,12 @@ try {
       // for the admin, not a line of times: as a line it was judged as one
       // (Dec 20), and the site never shows it to a visitor.
       const note = url === speaks.weekday && fridayMinchaMissingFromRead(lines.map((l) => l.line)) ? 'Friday Mincha not found.' : undefined
-      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: new Date().toISOString(), where, note }, null, 1))
+      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: now, communityName: s.shul, where, note, listing, category: model.category, reads: model.reads }, null, 1))
+      // The page as the reader got it, so a judged page can become an exam
+      // case (scripts/exam/build.mts). Until Dec 22 a fresh trial kept only
+      // the reader's lines and the page's words, and couldn't.
+      const source = pages.find((p) => p.url === url)?.source
+      if (source) writeFileSync(path.join(dir, 'ours.json'), JSON.stringify(source))
       // The page's whole reading, judged against the page: a line another
       // of the shul's pages also gave is still this page's (Dec 20: Great
       // Neck's calendar showed 40 of its 53 lines, the rest credited to

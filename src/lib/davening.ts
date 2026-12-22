@@ -128,7 +128,7 @@ export function isSephardi(m: { tefillah: Tefillah; notes?: string }): boolean {
  *  hybrid Friday night services per month", "every other Shabbos", "the
  *  first Friday of the month". */
 export const NOT_EVERY_WEEK =
-  /\b(?:some weeks|once (?:a|per|each|every) month|twice (?:a|per|each|every) month|(?:two|three|2|3)\b[^.;]{0,40}\b(?:a|per|each|every) month|monthly|bi-?weekly|every other (?:week|shabbat|shabbos|friday|saturday|sunday)|alternat(?:e|ing) (?:weeks?|shabbat\w*|shabbos\w*|fridays?|saturdays?)|(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)s? of (?:the|each|every)(?: english| hebrew)? month)\b/i
+  /\b(?:some weeks|once (?:a|per|each|every) month|twice (?:a|per|each|every) month|(?:two|three|2|3)\b[^.;]{0,40}\b(?:a|per|each|every) month|monthly|bi-?weekly|every other (?:week|shabbat|shabbos|friday|saturday|sunday)|alternat(?:e|ing) (?:weeks?|shabbat\w*|shabbos\w*|fridays?|saturdays?)|(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)s?(?: nights?| mornings?| evenings?)? of (?:the|each|every)(?: english| hebrew)? month)\b/i
 
 /** The grey mark on a minyan that isn't held every week. */
 export const SOME_WEEKS_MARK = 'Some weeks'

@@ -432,6 +432,7 @@ describe('isSomeWeeks (Dec 22)', () => {
       'Once a month',
       'Every other Shabbos',
       'The first Friday of the month',
+      'Second Friday Night of the month followed by dinner',
       'Some weeks: check the calendar',
       'Some weeks',
       'Alternating weeks',

@@ -943,6 +943,49 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/A time given as a zman, with no clock time, is that minyan's time all the same, and its entry is never left out/)
   })
 
+  // The Cherry Hill Community Kollel (Dec 22, judged): Friday's Mincha is
+  // at the weekdays' time, on a line of its own, and was lost.
+  it('Friday’s Mincha at the weekdays’ time, on its own line, is kept', () => {
+    const text = 'Mincha Daily Sunday through Thursday\n1:45pm - מנחה\nMincha Friday\n1:45pm - מנחה (& 18 minutes before Sunset)'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '1:45pm', quote: 'Mincha Daily Sunday through Thursday 1:45pm' },
+          { tefillah: 'mincha', days: ['fri'], time: '1:45pm', notes: '18 minutes before Sunset', quote: 'Mincha Friday 1:45pm' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => t.days.join(','))).toEqual(['sun,mon,tue,wed,thu', 'fri'])
+  })
+
+  // Young Israel of the Main Line (Dec 22, judged): "7:45 AM Hashkama @
+  // YIML Shul" came back as Shabbos Mussaf in one reading of two.
+  it('a Hashkama minyan the AI calls Mussaf is Shacharis; a Mussaf on its own line stays', () => {
+    const text = '7:45 AM Hashkama @ YIML Shul\nHashkama Shacharit / Mussaf: 7:15 AM\nMussaf 10:30 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shabbos_mussaf', days: ['sat'], time: '7:45 AM', quote: '7:45 AM Hashkama @ YIML Shul' },
+          { tefillah: 'shabbos_mussaf', days: ['sat'], time: '7:15 AM', quote: 'Hashkama Shacharit / Mussaf: 7:15 AM' },
+          { tefillah: 'shabbos_mussaf', days: ['sat'], time: '10:30 AM', quote: 'Mussaf 10:30 AM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.tefillah, t.time])).toEqual([
+      ['shacharis', '7:45 AM'],
+      ['shacharis', '7:15 AM'],
+      ['shabbos_mussaf', '10:30 AM'],
+    ])
+  })
+
   // Mekor (Dec 22): the page has "Shacharit", "6:45 AM" and "Mon / Thu /
   // Rosh Chodesh / Fast days" on a line each. Two readings of three quoted
   // it as "Shacharis 6:45 AM", the reader's own spelling, and the line was
