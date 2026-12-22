@@ -264,6 +264,21 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **A list finds a place; its own website and Google say whether it still
+  runs** (Dec 22, the user, thinking aloud about shuls: "no one place
+  will have all shuls… we could piece together a bunch of different
+  sites", "I'm not sure which will remain up to date. But I'm also not
+  sure if it matters if we check if the shul runs on our own", and for
+  mikvah.org "just use that to get the website and have the website be
+  the decider of whether this place still functions… We can also have
+  google help confirm"). Not decided. Food differs: a hechsher list is
+  itself the fact, so it must be current. Next: try the OU, Chabad, USCJ
+  and URJ directories as shul sources (the user: "yeah that works").
+- **Two entries at one address: one place, or not?** (Dec 22, the user:
+  "I don't want to have hard rules just for the sake of rules.") About
+  mikvah.org listing some mikvahs twice. Not decided; my suggestion was
+  to join them on their own only when more than the address agrees (the
+  same Google place, name or phone), and ask a person otherwise.
 - **Places a watch can't match wait in To do, and admins' answers teach
   it** (Dec 21, the user: "flag this as a to do… I'd rather not focus on
   UI right now. And in terms of learning I totally agree"). A kosher
