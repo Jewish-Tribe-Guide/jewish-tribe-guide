@@ -22,6 +22,19 @@ describe('pageLines', () => {
     expect(cut.length).toBe(21)
     expect(cut[20]).toBe('Call ahead.')
   })
+
+  // Chabad of New Orleans, Dec 22: the sentence with the email address was
+  // cut at the dot inside it, and the note began "com or text or Whatsapp".
+  it('doesn’t cut a sentence at a dot inside an address or a price', () => {
+    const long = `The mikvah is available for women every evening by reservation only. To make a private appointment to use the mikvah, email mikvah@example.com or text Mrs. Cohen, or reach out directly to the attendant on duty. The fee is $30.00 (cash or check). ${'All information will be kept strictly confidential and private. '.repeat(3)}`
+    const cut = pageLines(long)
+    expect(cut[0]).toBe('The mikvah is available for women every evening by reservation only.')
+    expect(cut.some((l) => l.startsWith('To make a private appointment') && l.includes('mikvah@example.com or text'))).toBe(true)
+    expect(cut.some((l) => /^com or text/.test(l))).toBe(false)
+    expect(cut).toContain('The fee is $30.00 (cash or check).')
+    // Nothing of the paragraph is lost.
+    expect(cut.join(' ')).toBe(long.trim())
+  })
 })
 
 describe('buildNotes', () => {

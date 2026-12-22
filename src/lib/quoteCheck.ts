@@ -34,5 +34,17 @@ export const saysNo = (quote: string) => NO.test(quote)
  *  null when it isn't one. */
 export function oneOf(answer: string | null | undefined, choices: readonly string[]): string | null {
   const a = (answer ?? '').trim().toLowerCase()
-  return a ? (choices.find((c) => c.trim().toLowerCase() === a) ?? null) : null
+  if (!a) return null
+  const exact = choices.find((c) => c.trim().toLowerCase() === a)
+  if (exact) return exact
+  // The choice inside a few more words: B'nai Abraham's site says "an
+  // Orthodox congregation", the AI gave that back, and it was thrown out
+  // for not being the choice word for word (Dec 22). Only when the answer
+  // names one choice (the longest, when one holds another: "Modern
+  // Orthodox" over "Orthodox"), and never one it says no to.
+  const esc = (c: string) => c.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const named = choices.filter((c) => c.trim() && new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`).test(a) && !new RegExp(`\\b(?:non|not|no longer|formerly|un)[\\s-]+${esc(c)}`).test(a))
+  if (!named.length) return null
+  const longest = [...named].sort((x, y) => y.length - x.length)[0]
+  return named.every((c) => longest.toLowerCase().includes(c.trim().toLowerCase())) ? longest : null
 }

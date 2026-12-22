@@ -87,6 +87,23 @@ describe('chooseMikvah', () => {
     expect(c.how).toBe('at the street number')
   })
 
+  // Dec 22, both left for a person though Google had them: the same name
+  // a few numbers along the same street.
+  it('takes the one mikvah of that name on that street, at another number', () => {
+    const c = chooseMikvah(mayim, [g('Mikvah Mayim Chaim', '11024 Rennard St, Philadelphia, PA 19116, USA')], pa)
+    expect(c.place?.name).toBe('Mikvah Mayim Chaim')
+    expect(c.how).toBe('same name, on the same street (11024, the list says 11000)')
+    const oh = (a: string) => /, OH \d{5}/.test(a)
+    const miami = chooseMikvah({ name: 'Miami Valley Mikvah', address: '605 Sugar Camp Circle, Dayton, Ohio 45409', region: 'Ohio' }, [g('Miami Valley Mikvah Inc', '600 Sugar Camp Cir, Dayton, OH 45409, USA')], oh)
+    expect(miami.place?.name).toBe('Miami Valley Mikvah Inc')
+    // Not another mikvah on the street, not that name on another street, not a shul of that name.
+    expect(chooseMikvah(mayim, [g('Mikvah Ohel Rochel', '11024 Rennard St, Philadelphia, PA 19116, USA')], pa).place).toBeNull()
+    expect(chooseMikvah(mayim, [g('Mikvah Mayim Chaim', '9806 Bustleton Ave, Philadelphia, PA 19115, USA')], pa).place).toBeNull()
+    expect(chooseMikvah(mayim, [g('Congregation Mayim Chaim', '11024 Rennard St, Philadelphia, PA 19116, USA', ['synagogue'])], pa).place).toBeNull()
+    // Nor when Google has two of that name on the street.
+    expect(chooseMikvah(mayim, [g('Mikvah Mayim Chaim', '11024 Rennard St, Philadelphia, PA 19116, USA'), g('Mikvah Mayim Chaim', '11090 Rennard St, Philadelphia, PA 19116, USA')], pa).place).toBeNull()
+  })
+
   it('never takes the shul it is in: it names the building and takes no place', () => {
     const c = chooseMikvah(mayim, [g('Congregation Beth Solomon', '11000 Rennard St, Philadelphia, PA 19116, USA', ['synagogue'])], pa)
     expect(c.place).toBeNull()

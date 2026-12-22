@@ -36,7 +36,17 @@ describe('oneOf', () => {
   const choices = ['Orthodox', 'Conservative', 'Sephardi (Edot HaMizrach)']
   it('gives the choice as the field writes it, or nothing', () => {
     expect(oneOf('orthodox ', choices)).toBe('Orthodox')
-    expect(oneOf('Modern Orthodox', choices)).toBeNull()
+    // The choice inside a few more words is that choice (Dec 22: B'nai
+    // Abraham's "an Orthodox congregation" was thrown out).
+    expect(oneOf('an Orthodox congregation', choices)).toBe('Orthodox')
+    expect(oneOf('Modern Orthodox', choices)).toBe('Orthodox')
+    expect(oneOf('Modern Orthodox', [...choices, 'Modern Orthodox'])).toBe('Modern Orthodox')
+    // Not one it says no to, not two at once, not part of another word.
+    expect(oneOf('non-Orthodox', choices)).toBeNull()
+    expect(oneOf('not Orthodox', choices)).toBeNull()
+    expect(oneOf('Orthodox and Conservative', [...choices, 'Conservative'])).toBeNull()
+    expect(oneOf('Unorthodox', choices)).toBeNull()
+    expect(oneOf('Traditional', choices)).toBeNull()
     expect(oneOf('', choices)).toBeNull()
     expect(oneOf(undefined, choices)).toBeNull()
   })

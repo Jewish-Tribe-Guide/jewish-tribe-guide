@@ -87,7 +87,7 @@ export function sameSpot(list: string, google: string): boolean {
 /** Two streets' own words that are one street: the same, or one written
  *  as two words ("Cedarbridge Ave" and "Cedar Bridge Ave"). Unknown on
  *  either side doesn't say they differ. */
-function sameStreet(a: string | null, b: string | null): boolean {
+export function sameStreet(a: string | null, b: string | null): boolean {
   return !a || !b || a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)))
 }
 
@@ -98,6 +98,18 @@ export function doorsOff(list: string, google: string): number | null {
   const a = Number(streetNumber(list)), b = Number(streetNumber(google))
   if (!a || !b || a === b || (a - b) % 2 !== 0 || Math.abs(a - b) > 10) return null
   return streetOf(list) && streetOf(google) && sameStreet(streetOf(list), streetOf(google)) ? b : null
+}
+
+/** One digit apart on the same street: a number mistyped on one side.
+ *  Keystone-K's page for Roling's Bakery says 7878 Montgomery Ave and the
+ *  listing 7848, and the certificate was turned away as another branch's
+ *  (Dec 22). Not a few doors off, which is doorsOff; a branch elsewhere on
+ *  the street differs by more (Insomnia's 3417 and 3730 Spruce). */
+export function oneDigitOff(list: string, google: string): boolean {
+  const a = streetNumber(list), b = streetNumber(google)
+  if (!a || !b || a === b || a.length !== b.length || a.length < 3) return false
+  if ([...a].filter((d, i) => d !== b[i]).length !== 1) return false
+  return !!streetOf(list) && !!streetOf(google) && sameStreet(streetOf(list), streetOf(google))
 }
 
 // Words that don't say which place it is.

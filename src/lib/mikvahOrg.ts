@@ -11,7 +11,7 @@
 // page carries the same facts as structured data. So a reading is the same
 // every time, and a fact is there or it isn't.
 
-import { choosePlace, sameSpot, type Accept, type Choice, type GooglePlace } from './placeMatch'
+import { choosePlace, sameName, sameSpot, sameStreet, streetNumber, streetOf, type Accept, type Choice, type GooglePlace } from './placeMatch'
 
 export const MIKVAH_ORG = 'https://mikvah.org'
 
@@ -153,6 +153,16 @@ export function chooseMikvah(page: Pick<MikvahOrgPage, 'name' | 'address' | 'reg
   const line = { name: mikvahNameWords(page.name) || page.name, address: page.address }
   const c = choosePlace(line, found, { inArea, areaKnown: !!page.region, areaLabel: page.region || 'the area', accept: mikvahPlace })
   if (c.place) return { ...c, building: null }
+  // The one mikvah Google has by that name on that street, at another
+  // number: a mikvah's name is its own, and lists and Google number a
+  // building differently (Miami Valley Mikvah, 605 against 600 Sugar Camp
+  // Circle; Mikvah Mayim Chaim, 11000 against 11024 Rennard St; both left
+  // for a person, Dec 22). Any number along the street, unlike a food
+  // place's few doors: two mikvahs of one name on one street aren't a
+  // thing. Only when the list gives a street to compare.
+  const street = streetOf(page.address)
+  const along = found.filter((g) => SAYS_MIKVAH.test(g.name) && g.status !== 'CLOSED_PERMANENTLY' && inArea(g.address) && !!street && !!streetOf(g.address) && sameStreet(street, streetOf(g.address)) && sameName(line.name, mikvahNameWords(g.name) || g.name))
+  if (along.length === 1) return { place: along[0], how: `same name, on the same street (${streetNumber(along[0].address) ?? 'no number'}, the list says ${streetNumber(page.address) ?? 'none'})`, offered: [], building: null }
   const here = found.filter((g) => sameSpot(page.address, g.address) && inArea(g.address) && g.status !== 'CLOSED_PERMANENTLY')
   // Under another name, but the one mikvah Google has at that address.
   const mikvahs = here.filter((g) => SAYS_MIKVAH.test(g.name))

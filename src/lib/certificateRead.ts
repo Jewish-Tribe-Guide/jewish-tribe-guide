@@ -9,7 +9,7 @@
 // - no check that the quoted words are on the certificate, and none of its
 //   date: 12 of Philly's linked certificates had run out.
 
-import { doorsOff, sameSpot, streetNumber } from './placeMatch'
+import { doorsOff, oneDigitOff, sameSpot, streetNumber } from './placeMatch'
 import { quoteOn, type QuoteCheck } from './quoteCheck'
 
 export const FOOD_TYPES = ['Meat', 'Dairy', 'Parve'] as const
@@ -74,7 +74,10 @@ export function tidyCertificate(raw: unknown, { texts, pictures, ourAddress, tod
   // An address on it that isn't ours: the same number on the same street,
   // or a few doors off (Slices and Rolls: 370 and 368), is ours.
   const numbered = locations.filter((l) => streetNumber(l))
-  const here = !streetNumber(ourAddress) || !numbered.length || numbered.some((l) => sameSpot(ourAddress, l) || doorsOff(ourAddress, l) !== null)
+  // Or, when it gives the one address, a number one digit from ours on
+  // our street: mistyped on one side (Roling's, 7878 and 7848).
+  const here =
+    !streetNumber(ourAddress) || !numbered.length || numbered.some((l) => sameSpot(ourAddress, l) || doorsOff(ourAddress, l) !== null) || (numbered.length === 1 && oneDigitOff(ourAddress, numbered[0]))
   const says = r.for_this_place === true
   const forThisPlace = says && here
   const notThisPlaceWhy = forThisPlace ? null : !says ? 'it is for another place' : `it gives another address (${numbered.join('; ')})`

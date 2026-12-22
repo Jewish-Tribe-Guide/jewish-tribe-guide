@@ -41,7 +41,10 @@ export function pageLines(text: string): string[] {
     const line = raw.replace(/\s+/g, ' ').trim()
     if (!line) continue
     if (line.length <= LINE_CHARS) out.push(line)
-    else out.push(...(line.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? [line]).map((s) => s.trim()).filter(Boolean))
+    // A sentence ends at a full stop before a space, not at one inside an
+    // address or a price: "email mikvah@chabadneworleans.com or text…"
+    // lost everything before ".com" and began "com or text" (Dec 22).
+    else out.push(...(line.match(/.+?(?:[.!?]+(?=\s|$)|$)/g) ?? [line]).map((s) => s.trim()).filter(Boolean))
   }
   return out.slice(0, MAX_LINES)
 }

@@ -36,6 +36,16 @@ describe('tidyCertificate', () => {
     expect(other.notThisPlaceWhy).toBe('it is for another place')
   })
 
+  // Dec 22: Keystone-K's page for Roling's says 7878, the listing 7848.
+  it('takes a certificate whose one address is a digit off ours on our street; not a branch further along', () => {
+    const rolings = tidyCertificate({ for_this_place: true, locations: ['7878 Montgomery Ave.'], food_types: [] }, { ...on, texts: [''], ourAddress: '7848 Montgomery Ave, Elkins Park, PA 19027, USA' })
+    expect(rolings.forThisPlace).toBe(true)
+    // Two digits apart, another street, or one of several addresses: still not ours.
+    expect(tidyCertificate({ for_this_place: true, locations: ['7188 Montgomery Ave.'], food_types: [] }, { ...on, texts: [''], ourAddress: '7848 Montgomery Ave, Elkins Park, PA 19027, USA' }).forThisPlace).toBe(false)
+    expect(tidyCertificate({ for_this_place: true, locations: ['7878 Old York Rd.'], food_types: [] }, { ...on, texts: [''], ourAddress: '7848 Montgomery Ave, Elkins Park, PA 19027, USA' }).forThisPlace).toBe(false)
+    expect(tidyCertificate({ for_this_place: true, locations: ['7878 Montgomery Ave.', '120 Main St.'], food_types: [] }, { ...on, texts: [''], ourAddress: '7848 Montgomery Ave, Elkins Park, PA 19027, USA' }).forThisPlace).toBe(false)
+  })
+
   it('takes a certificate a few doors off as ours (Slices and Rolls, 370 and 368)', () => {
     const c = tidyCertificate({ for_this_place: true, locations: ['370 Montgomery Ave., Merion Station, PA 19066'], food_types: [] }, { ...on, texts: [''], ourAddress: '368 Montgomery Ave, Bala Cynwyd, PA 19004, USA' })
     expect(c.forThisPlace).toBe(true)

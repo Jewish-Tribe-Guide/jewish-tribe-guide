@@ -345,6 +345,29 @@ timed-out page is a page not read that night, not a misreading, but the
 exam counts it and so should we. 111 lines nobody has judged, 49 of
 them new on the re-saved pages.
 
+**Four faults from Claude's first pass, fixed** (Dec 22, the first work
+under the arrangement below; none of these are set-aside pages).
+- A mikvah's note cut at the dot inside an email address: a long
+  paragraph is cut into sentences, and the cut dropped everything before
+  ".com" (Chabad of New Orleans: "by reservation only. com or text…").
+  `pageLines`, `sectionNotes.ts`.
+- "An Orthodox congregation" thrown out for not being the choice word
+  for word (B'nai Abraham). `oneOf` takes the one choice an answer names,
+  the longest when one holds another, never one it says no to
+  ("non-Orthodox") or two at once.
+- A mikvah left for a person though Google has the one mikvah of that
+  name on that street at another number (Miami Valley, 605 and 600;
+  Mayim Chaim, 11000 and 11024). `chooseMikvah`.
+- A certificate turned away for a number one digit from ours on our
+  street (Roling's, 7878 and 7848), when it is the certificate's only
+  address. `oneDigitOff`. A branch further along is still turned away.
+Known limits, not fixed: a place Google names in another alphabet
+(Jerusalem's Domino's); B'nai Sephardim's Friday hours read as the
+weekdays'; a community mikvah filed under Women's (AJU); a weekly
+bulletin's this-week Mincha read as usual; a certificate page that is
+not a certificate at all reported as "for another place"; Google alone
+returning churches and offices as synagogues.
+
 **Claude is fixer and judge until the readers are at the end goal**
 (DECIDED Dec 22). The user: "Is it crazy if I say to just keep going
 until you feel like we're in a good place to be at our end goal? … I
