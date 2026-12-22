@@ -46,6 +46,7 @@ if (!key) {
   process.exit(1)
 }
 const { namesOverlap } = await import('../../src/lib/googlePlaces')
+const { choosePlace, chooseLinked, sellsFood, streetNumber: number } = await import('../../src/lib/placeMatch')
 
 type Place = { name: string; address?: string; city?: string; state?: string; store_type?: string; food_type?: string; kind?: string }
 type Found = { placeId: string; name: string; address: string; status: string; types: string[] } | null
@@ -100,57 +101,9 @@ function mapsFor(item: string): Map<string, { link: string; place: NonNullable<F
   return new Map(file && existsSync(file) ? Object.entries(JSON.parse(readFileSync(file, 'utf8'))) : [])
 }
 
-/** For a match on the name alone, stricter than namesOverlap: every
- *  word of the list's name that says which place it is must be in
- *  Google's ("Tessler Catering" is not a place called "Catering", "Baked
- *  by Bracha" is not "Baked"). A word may be cut short ("Yehuda",
- *  "Yehudah") or a letter short ("Gotts", "Gots"); what the list puts in
- *  brackets is left out, and so are a web ending (".com") and a street it names ("NPGS Main St.",
- *  "Village Pizza Rt 9"); a word may be run into another ("JerkyJoy").
- *  "X dba Y" is either name. */
-const PLAIN = new Set('the a an and of by at on in kosher llc inc co st rd ave blvd catering bakery bakers cafe café restaurant pizza grill market shop store deli'.split(' '))
-const STREET = /\b(?:rt|rte|route)\.?\s*\d+\b|\b[a-z]+\s+(?:st|street|ave|avenue|rd|road|blvd|tpke|pike|hwy)\b\.?/gi
-const words = (n: string) => n.replace(/\([^)]*\)/g, ' ').replace(/\.(?:com|net|org)\b/gi, ' ').replace(STREET, ' ').toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w && !PLAIN.has(w))
-/** One letter added or dropped ("Gotts", "Gots"). Not one changed:
- *  "Bakes" is not "Baked". */
-function oneOff(a: string, b: string): boolean {
-  if (Math.abs(a.length - b.length) !== 1) return false
-  let i = 0
-  while (i < a.length && a[i] === b[i]) i++
-  return a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1)
-}
-function sameName(list: string, google: string): boolean {
-  return list.split(/\s+d\/?b\/?a\s+/i).some((n) => sameOneName(n, google))
-}
-function sameOneName(list: string, google: string): boolean {
-  const want = words(list)
-  const have = words(google)
-  const like = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a) || oneOff(a, b)))
-  // Two or more words of one name, run together, as one word of the other.
-  const runs = (ws: string[]) => ws.flatMap((_, i) => ws.slice(i + 1).map((__, k) => ({ from: i, to: i + k + 2, word: ws.slice(i, i + k + 2).join('') })))
-  const inRun = (i: number) => runs(want).some((r) => r.from <= i && i < r.to && have.includes(r.word))
-  const isRun = (w: string) => runs(have).some((r) => r.word === w)
-  return want.length > 0 && want.every((w, i) => have.some((h) => like(w, h)) || inRun(i) || isRun(w))
-}
-
-const FOOD = /restaurant|bakery|cafe|meal_takeaway|meal_delivery|food|grocery|supermarket|store|bar/
-/** A street number. Queens' "80-02" (up to three digits, a dash, two)
- *  and a map pin's "8002" are one; "4032-34" is a range, read as 4032. */
-const number = (a: string) => {
-  const m = a.match(/\b(\d+)(?:-(\d+))?[a-z]?\b/i)
-  return !m ? null : m[2] && m[1].length <= 3 && m[2].length === 2 ? m[1] + m[2] : m[1]
-}
-/** The street's own word after the number: "3540 West Peterson Avenue"
- *  and "3542 W Peterson Ave" are both Peterson. */
-const DIRECTION = new Set('n s e w north south east west'.split(' '))
-const streetOf = (a: string) => (a.match(/\b\d+[a-z]?\s+([^,]+)/i)?.[1] ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !DIRECTION.has(w))[0] ?? null
-/** A few doors off on the same side of the same street: lists and Google
- *  often number one building differently (Brodsky Center 349 and 345). */
-function doorsOff(list: string, google: string): number | null {
-  const a = Number(number(list)), b = Number(number(google))
-  if (!a || !b || a === b || (a - b) % 2 !== 0 || Math.abs(a - b) > 10) return null
-  return streetOf(list) && streetOf(list) === streetOf(google) ? b : null
-}
+// The rules for taking one of Google's places, or leaving it to a person,
+// are in src/lib/placeMatch.ts since Dec 22 (a review found what the ones
+// written here let through), with their tests.
 
 /** Google's place beside the list's: the verdict a person would check. */
 function verdict(p: Place, g: Found): string {
@@ -159,7 +112,7 @@ function verdict(p: Place, g: Found): string {
   const listNumber = number(p.address ?? '')
   const sameNumber = !listNumber || number(g.address) === listNumber
   const closed = g.status === 'CLOSED_PERMANENTLY' ? ', permanently closed' : g.status === 'CLOSED_TEMPORARILY' ? ', temporarily closed' : ''
-  const food = g.types.some((t) => FOOD.test(t)) ? '' : ` (Google calls it ${g.types.slice(0, 2).join(', ') || 'nothing'})`
+  const food = sellsFood(g.types) ? '' : ` (Google calls it ${g.types.slice(0, 2).join(', ') || 'nothing'})`
   if (sameName && sameNumber) return `same place${listNumber ? '' : ' by name (the list gives no street number)'}${closed}${food}`
   if (sameName) return `same name, different address${closed}${food}`
   return `different name${sameNumber && listNumber ? ', same address' : ''}${closed}${food}`
@@ -247,68 +200,54 @@ for (const j of jobs) {
     const where = address && (p.city || /,/.test(address)) ? address : [address, j.town].filter(Boolean).join(', ')
     const want = number(fromLink || p.address || '')
     const website = link && /website/.test(link.kind) ? link.link : ''
-    const state = linkTown ? stateOf(linkTown) : (p.state || j.town || '').match(/\b([A-Z]{2})\b\s*$/)?.[1]
+    // A pin's or a certificate's address says its own state: VKM's list is
+    // New York's, and BloomBar's branches are in New Jersey.
+    const listState = (p.state || j.town || '').match(/\b([A-Z]{2})\b\s*$/)?.[1]
+    const state = linkTown ? stateOf(linkTown) : fromLink ? (fromLink.match(/,\s*([A-Z]{2})\b(?:\s+\d{5})?(?:,\s*USA)?\s*$/)?.[1] ?? listState) : listState
     const inArea = (a: string) => (TOWNS[j.item] && !linkTown ? TOWNS[j.item].test(a) : state ? new RegExp(`, ${state} \\d{5}|, ${state},|, ${state}$`).test(a) : true)
     let g: Found = null
     let how = ''
     let found = 0
     let candidates: NonNullable<Found>[] = []
+    const line = { name: p.name, address: fromLink || p.address || '', storeType: p.store_type, website: website || undefined }
     // The list's own Google Maps link names Google's place outright; take
     // it when its name, area and street number agree with the list's.
     const mapped = pin ? null : maps.get(p.name)?.place
     let mapsNote = ''
     if (mapped) {
-      const named = namesOverlap(mapped.name, p.name) || sameName(p.name, mapped.name)
-      const off = want && number(mapped.address) !== want ? doorsOff(p.address ?? '', mapped.address) : null
-      const numberOk = !want || number(mapped.address) === want || off !== null
-      if (named && inArea(mapped.address) && numberOk) {
-        g = mapped
+      const c = chooseLinked(line, mapped, inArea)
+      if ('refused' in c) mapsNote = `   [its Google Maps link opens ${mapped.name}, ${mapped.address}: not taken, ${c.refused}]`
+      else {
+        g = c.place
+        how = c.how
         found = 1
-        how = `its own Google Maps link${off !== null ? ` (${off}, the list says ${want})` : ''}`
-      } else mapsNote = `   [its Google Maps link opens ${mapped.name}, ${mapped.address}: not taken, ${!named ? 'another name' : !inArea(mapped.address) ? 'another area' : 'another street number'}]`
+        candidates = c.offered
+      }
     }
-    if (!g) try {
+    if (!g && !how) try {
       calls++
       // An address with nothing at it (Google's "street_address") is not a
       // place: Shevy's on Spring Garden matched one by its street number.
       const all = (await search([p.name, where].filter(Boolean).join(', '))).filter((c) => !c.types.some((t) => /^(street_address|route|premise|subpremise)$/.test(t)) || c.types.includes('establishment'))
       found = all.length
-      candidates = all
-      if (!all.length) how = 'Google couldn’t find it'
-      else if (want) {
-        g = all.find((c) => number(c.address) === want && namesOverlap(c.name, p.name)) ?? all.find((c) => number(c.address) === want) ?? null
-        how = g ? `at the street number${fromLink ? ` its ${link!.kind} gave` : ''}` : ''
-        if (!g) {
-          // The same name a few doors off on the same street.
-          const near = all.filter((c) => doorsOff(fromLink || p.address || '', c.address) && sameName(p.name, c.name))
-          if (near.length === 1) { g = near[0]; how = `a few doors off (${number(g.address)}, the list says ${want})` }
-          else how = `waits for a person: none of Google’s ${all.length} at ${want}`
-        }
-      } else {
-        if (website) {
-          for (const c of all.filter((c) => namesOverlap(c.name, p.name)).slice(0, 3)) {
-            calls++
-            if (host(await websiteOf(c.placeId)) === host(website)) { g = c; how = 'same website'; break }
-          }
-        }
-        if (!g && website) how = 'waits for a person: none of Google’s has the website the list links'
-        else if (!g) {
-          const here = all.filter((c) => sameName(p.name, c.name) && inArea(c.address))
-          if (here.length === 1) { g = here[0]; how = `by name, the only one in ${TOWNS[j.item] ? 'its town' : state ?? 'the area'}` }
-          else how = here.length ? `waits for a person: ${here.length} by that name` : `waits for a person: none by that name in ${TOWNS[j.item] ? 'its town' : state ?? 'the area'}`
+      // Google's website for the places that share the list's name, when
+      // the list links one and gives no street number.
+      const websites = new Map<string, string>()
+      if (website && !want) {
+        const { sharesName } = await import('../../src/lib/placeMatch')
+        for (const c of all.filter((c) => sharesName(p.name, c.name)).slice(0, 6)) {
+          calls++
+          websites.set(c.placeId, await websiteOf(c.placeId))
         }
       }
+      const areaKnown = !!(TOWNS[j.item] && !linkTown) || !!state
+      const c = choosePlace(line, all, { inArea, areaKnown, areaLabel: TOWNS[j.item] && !linkTown ? 'its town' : (state ?? 'the area'), websites, numberFrom: fromLink ? ` its ${link!.kind} gave` : '' })
+      g = c.place
+      how = c.how
+      candidates = c.offered
     } catch (err) {
       lines.push(`${p.name} (${where || 'no address'}) → Google failed: ${err instanceof Error ? err.message : err}`)
       continue
-    }
-    // A bottler, a wholesaler or a community centre isn't somewhere a
-    // visitor buys food, and a list's words don't always say so: when
-    // Google has no food kind for the place, a person decides.
-    if (g && !g.types.some((t) => FOOD.test(t))) {
-      candidates = [g]
-      how = `waits for a person: Google calls it ${g.types.filter((t) => !/^(point_of_interest|establishment)$/.test(t)).slice(0, 2).join(', ') || 'a business'}, not somewhere to buy food`
-      g = null
     }
     const v = g ? `${verdict({ ...p, address: fromLink || p.address }, g).replace(/ by name \(the list gives no street number\)/, '')}, ${how}` : how
     const head = g ? how.split(/[,:]/)[0].replace(/ its .* gave/, '') : how.split(/[,:]/)[0]

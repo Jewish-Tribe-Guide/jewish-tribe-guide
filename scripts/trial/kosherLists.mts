@@ -45,6 +45,7 @@ const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { parseKeystoneList } = await import('../../src/lib/keystoneWatch')
 const { parseMekorList } = await import('../../src/lib/mekorWatch')
 const { readKclList } = await import('../../src/lib/kclRun')
+const { listPieces, pieceIntro, joinPieces, readWhole } = await import('../../src/lib/listPieces')
 
 const name = process.argv[2]
 if (!name) {
@@ -99,7 +100,7 @@ type Place = {
 // watch would take them from the page's fields; the trial writes them out.
 const STORE_TYPES = ['Restaurant', 'Bakery', 'Ice Cream & Treats', 'Catering', 'Scheduled Deliveries', 'Food Truck']
 const FOOD_TYPES = ['Meat', 'Dairy', 'Parve']
-type Reading = { places: Place[]; stated_count?: number | null; updated?: string | null; notes?: string | null }
+type Reading = { places: Place[]; stated_count?: number | null; updated?: string | null; notes?: string | null; heading_at_end?: string | null }
 
 const PROMPT = `You are reading part of a kosher certification agency's own web page or PDF: its list of the places it certifies (restaurants, bakeries, caterers, stores, takeout, food trucks, factories, and so on).
 
@@ -120,27 +121,13 @@ List every place in this part, exactly as the page gives it. For each:
 
 Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
 
-Also give stated_count if the page says how many places it lists ("Showing 76 of 76"), and updated if it gives a date the list was updated or printed; else null.
+A heading applies to every place under it until the next heading of its kind: places under "No longer certified" are still_certified false, places under "Dairy" are Dairy, places under a town's name are in that town. A part after the first may begin by telling you the heading the part before ended under, and showing that part's last lines again: use the heading, and follow what it says about those lines.
 
-Answer as JSON: {"places":[...],"stated_count":null,"updated":null}`
+Also give stated_count if the page says how many places it lists ("Showing 76 of 76"), and updated if it gives a date the list was updated or printed; else null. And heading_at_end: the heading or headings the last place of this part sits under, as the page writes them ("Restaurants — Dairy", "No longer certified"), or "" if it sits under none.
 
-/** Pieces of the page's words, cut at line ends, small enough that a
- *  reading of one comes back whole. */
-function pieces(text: string, size = 24_000): string[] {
-  const out: string[] = []
-  let cur = ''
-  for (const line of text.split('\n')) {
-    if (cur.length + line.length > size && cur) {
-      out.push(cur)
-      cur = ''
-    }
-    cur += line + '\n'
-  }
-  if (cur.trim()) out.push(cur)
-  return out
-}
+Answer as JSON: {"places":[...],"stated_count":null,"updated":null,"heading_at_end":""}`
 
-async function readPiece(agency: string, url: string, text: string, n: number, of: number): Promise<Reading> {
+async function readPiece(agency: string, url: string, text: string, n: number, of: number, intro = ''): Promise<Reading> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
@@ -149,7 +136,7 @@ async function readPiece(agency: string, url: string, text: string, n: number, o
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: PROMPT },
-        { role: 'user', content: `${agency}'s list, ${url}. Part ${n} of ${of}:\n\n${text}` },
+        { role: 'user', content: `${agency}'s list, ${url}. Part ${n} of ${of}:\n\n${intro ? `${intro}\n` : ''}${text}` },
       ],
     }),
     signal: AbortSignal.timeout(240_000),
@@ -157,7 +144,7 @@ async function readPiece(agency: string, url: string, text: string, n: number, o
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] }
   if (!res.ok) throw new Error(`${res.status} ${body.error?.message ?? ''}`)
   const raw = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as Reading
-  return { places: Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : [], stated_count: raw.stated_count ?? null, updated: raw.updated ?? null }
+  return { places: Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : [], stated_count: raw.stated_count ?? null, updated: raw.updated ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
 }
 
 // The fields a listing would get, then what's left of the page's words.
@@ -211,24 +198,30 @@ try {
       console.log(`  got it (${got.how}), ${got.text.length} characters`)
       writeFileSync(path.join(dir, 'read-text.txt'), got.text)
       const readAll = async (text: string) => {
-        const parts = pieces(text)
-        const places: Place[] = []
+        const parts = listPieces(text)
+        const byPart: Place[][] = []
         let stated: number | null = null
         let updated: string | null = null
         let failed = 0
+        // The heading the part before ended under, for the next (listPieces.ts).
+        let heading: string | null = null
         for (const [i, part] of parts.entries()) {
           try {
-            const r = await readPiece(l.agency, target, part, i + 1, parts.length)
-            places.push(...r.places)
+            const r = await readPiece(l.agency, target, part.text, i + 1, parts.length, pieceIntro(part, heading))
+            byPart.push(r.places)
+            heading = r.heading_at_end ?? null
             stated ??= r.stated_count ?? null
             updated ??= r.updated ?? null
             console.log(`  part ${i + 1}/${parts.length}: ${r.places.length} places`)
           } catch (err) {
             failed++
+            // The part after a failed one starts with no heading known.
+            heading = null
+            byPart.push([])
             console.log(`  part ${i + 1}/${parts.length} failed: ${err instanceof Error ? err.message : err}`)
           }
         }
-        return { parts, places, stated, updated, failed }
+        return { parts, places: joinPieces(byPart), stated, updated, failed }
       }
       let r = await readAll(got.text)
       // A list drawn by the page's own script (OU's) leaves a plain fetch
@@ -244,19 +237,14 @@ try {
         }
       }
       const { parts, places, stated, updated, failed } = r
-      // A place cut across two pieces can come back twice: once is enough.
-      const seen = new Set<string>()
       // A place the list says is no longer certified isn't one it certifies
       // (the user, Dec 21, on OU's "no longer OU certified").
       // The user, Dec 21: a kitchen that serves only its own people isn't
       // listed ("Yes, leave them out").
       const dropped = places.filter((p) => p.still_certified === false || p.own_people_only === true)
-      const unique = places.filter((p) => !dropped.includes(p)).filter((p) => {
-        // One place is one name at one address: a page that shows each place
-        // twice (a card and a map pin, two languages) words its kind two ways.
-        const k = `${bare(p.name)}|${bare(p.address ?? '')}|${bare(p.city ?? '')}`
-        return seen.has(k) ? false : (seen.add(k), true)
-      })
+      // One place is one name at one address, and a place cut across two
+      // parts is read once (joinPieces).
+      const unique = places.filter((p) => !dropped.includes(p))
       const words = bare(got.text)
       const notOnPage = unique.filter((p) => !words.includes(bare(p.name)))
       row.places = unique.length
@@ -264,6 +252,10 @@ try {
       row.updated = updated
       row.partsFailed = failed
       row.parts = parts.length
+      // A reading that isn't the whole list can't say a place has left it.
+      const whole = readWhole({ piecesFailed: failed, places: unique.length + dropped.length, statedCount: stated })
+      row.whole = whole.whole
+      if (whole.why) row.notWholeWhy = whole.why
       row.namesNotOnPage = notOnPage.map((p) => p.name)
       row.leftOut = dropped.map(line)
       const tested = await testedNames(target, got)
@@ -277,7 +269,7 @@ try {
           onlyGeneral: unique.map((p) => p.name).filter((n) => !theirs.has(bare(n))),
         }
       }
-      console.log(`  ${unique.length} places${stated ? ` (page says ${stated})` : ''}; ${notOnPage.length} names not found in the page's words`)
+      console.log(`  ${unique.length} places${stated ? ` (page says ${stated})` : ''}; ${notOnPage.length} names not found in the page's words${whole.why ? `; not the whole list: ${whole.why}` : ''}`)
       writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: [...unique.map(line), ...dropped.map((p) => `Left out, ${p.still_certified === false ? 'no longer certified' : 'serves only its own people'}: ${line(p)}`)], places: unique, readFailed: failed === parts.length }, null, 1))
     }
     writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: l.agency, url: target }, null, 1))

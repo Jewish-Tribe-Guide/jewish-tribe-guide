@@ -126,6 +126,61 @@ accuracy and scope of what we watch." Accuracy first, then scope (every
 field we show, found and kept by a watch), then cost and speed. How
 its findings are shown waits ("sprinkles after").
 
+**The readers, reviewed before any writes on its own (Dec 22).** A
+review of the trial readers found what would put something wrong on the
+site. Fixed the same day, in tested code the watch can use
+(`src/lib/placeMatch.ts`, `src/lib/listPieces.ts`), trial
+`2026-12-22-kosher-google-8` (judging page :4334; it replaces runs 3–7):
+
+- Google's place is taken at the list's street number only on the same
+  street, in the list's area, with a name that shares a word with the
+  list's. Another name there waits, saying what is there (Seed + Mill
+  was "The Little One"; Kosher Experience was its ShopRite).
+- A counter or bakery inside a store waits ("it looks like part of
+  Whole Foods Market"): a listing for a part of a store isn't designed.
+- A chain's branches that share the list's website wait (Spicy Moon); a
+  match on the name alone needs the list to say the town or state.
+- A place Google says has closed for good waits (Kilwins, Z Candy Bar,
+  Gots Coffee). "Somewhere to buy food" is Google's whole kinds (a
+  barber shop and a book store passed before).
+- "Route 9", a suite, a floor and a ZIP are not street numbers.
+- A long list read in pieces carries the heading in force and the last
+  lines across each cut; a place shown twice with its address written
+  two ways is one (IKC's grid and table); a reading with a failed piece,
+  or a count that differs from the page's own, isn't the whole list and
+  can't say a place has left it.
+
+Run 8 took 74 of 149 where run 7 took 89: the 15 fewer are the ones
+above, each now waiting with its reason. Domino's in Jerusalem waits
+too (Google's name is in Hebrew).
+
+Still open from the review, before any reader writes on its own:
+- Only the mikvah sections reader checks its quote is on the page. The
+  certificate, food-site, shul and address readers don't, and none
+  checks an answer is one of the field's choices.
+- The certificate reader keeps Meat/Dairy from a certificate it says is
+  another place's (Insomnia, Daniel Israel: so "48 agree" is high), says
+  "Cholov Yisroel: yes" for "available upon request", and read Lipkin's
+  ("Deli – Glatt Kosher / Bakery – Pareve") as Parve only.
+- Mikvah sections: a quote on the page isn't a quote that proves it
+  (Ohel Leah's men's, Natick's women's "Women's").
+- The mikvah hours rule changed to go by address (Dec 22) and the 15
+  judged mikvahs weren't reread with it.
+- "Serves only its own people" changes between runs of the same list
+  (Keystone-K: 0, 5, 2 and 4 left out).
+- Google's answers lean to Philadelphia (Rhode Island's "Clover" got
+  Philly places): a new city needs the search pointed at it.
+- A short description is only for a listing with none (The Kosher
+  Grill's "Inside the arena · game or event ticket needed" would have
+  been replaced).
+- OU's list read as 9 places: surely not all of it.
+- Thin evidence: 146 places, 14 shuls, 15 mikvahs.
+
+Found on live along the way, for the user: Insomnia Cookies' certificate
+link is for 3417 Spruce and we list 3730 Spruce; 12 IKC certificates we
+link have run out (3 in 2023, 6 in 2024, 3 in 2025); Keystone-K gives
+Roling's Bakery as 7878 Montgomery, ours 7848.
+
 ## Your ideas to come back to (gathered Dec 16)
 
 Every idea the user has raised and not had built, in one place, so none
