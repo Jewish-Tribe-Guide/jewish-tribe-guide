@@ -130,9 +130,12 @@ export function hoursNowIntro(name: string, category: Pick<CategoryConfig, 'deta
     // allow Toiveling" read as a keilim note, Adat Yeshurun's "exclusively
     // a women's mikvah" as a men's one; either would show the section as
     // offered. Beth Jacob's community mikvah page gave its women's mikvah
-    // men's and keilim notes.
+    // men's and keilim notes. Dec 22, the user: a place is where it is
+    // ("it's not about what the shul names, it's about where it is"), and
+    // Beth Jacob's community mikvah is in the same building, 3778 Park
+    // Blvd, so its men's and keilim hours are this listing's after all.
     'When the page says the mikvah doesn’t offer a section (no keilim, women only), give nothing for that section, not even a note.',
-    `Only what the page says of ${name}: a page about another mikvah, even one run by the same shul, gives nothing.`,
+    `A mikvah is where it is, not what the shul calls it: hours for a mikvah at ${typeof listing.address === 'string' && listing.address.trim() ? `${name}’s address (${listing.address.trim()})` : `${name}’s address`} or in its building are ${name}’s, whatever the page names it. A page about a mikvah at another address gives nothing.`,
     ...(notes.length
       ? [
           'Give each section’s notes too: what its hours can’t hold (by appointment, how far ahead to book, times set by sunrise, sunset or candle lighting, Motzei Shabbos, where the entrance is, a door code), all of them together in one note, in the page’s own words. When the guide’s note already says what the page says, give the guide’s note unchanged.',

@@ -346,14 +346,17 @@ describe('what a full read found', () => {
     expect(intro).toContain('When the guide’s note already says what the page says, give the guide’s note unchanged.')
   })
 
-  it('tells it a time set by sunrise goes in the notes, a section the mikvah doesn’t offer gets nothing, and another mikvah’s page gives nothing (Dec 20)', () => {
+  it('tells it a time set by sunrise goes in the notes, a section the mikvah doesn’t offer gets nothing, and a mikvah elsewhere gives nothing (Dec 20, by address Dec 22)', () => {
     const one = makeCategory({ detailFields: [{ key: 'men_s_hours', label: 'Men’s Hours', type: 'hours' }, { key: 'men_s_notes', label: 'Men’s Notes', type: 'textarea' }] })
     const intro = hoursNowIntro('Southeast Mikvah', one, ['men_s_hours'], {}, ['men_s_notes'])!
     expect(intro).toContain('Leave out a day whose time is set by sunrise, sunset, candle lighting or appointment')
     expect(intro).toContain('times set by sunrise, sunset or candle lighting')
     expect(intro).toContain('all of them together in one note')
     expect(intro).toContain('When the page says the mikvah doesn’t offer a section (no keilim, women only), give nothing for that section, not even a note.')
-    expect(intro).toContain('Only what the page says of Southeast Mikvah: a page about another mikvah')
+    expect(intro).toContain('A page about a mikvah at another address gives nothing.')
+    expect(intro).not.toContain('even one run by the same shul')
+    const at = hoursNowIntro('Beth Jacob', one, ['men_s_hours'], { address: '3778 Park Blvd, Oakland' }, ['men_s_notes'])!
+    expect(at).toContain('hours for a mikvah at Beth Jacob’s address (3778 Park Blvd, Oakland) or in its building are Beth Jacob’s')
   })
 
   it('says a note it read in a line, cut short when it’s long', () => {

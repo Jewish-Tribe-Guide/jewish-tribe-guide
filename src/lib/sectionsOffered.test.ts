@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { tidySections } from './sectionsOffered'
+import { tidyElsewhere, tidySections } from './sectionsOffered'
 
 const SECTIONS = [
   { section: 'womenTevillah', label: 'Women’s' },
@@ -53,5 +53,39 @@ describe('tidySections', () => {
       ['menTevillah', null],
       ['keilim', null],
     ])
+  })
+})
+
+describe('tidyElsewhere', () => {
+  const OTHER = [{ url: 'https://shul.org/community', text: 'Community Mikvah, 3778 Park Blvd: personal immersion for men, toveling keilim 1-5 items.' }]
+  it('keeps a section at another address, with the address only when the page has it', () => {
+    const got = tidyElsewhere(
+      {
+        elsewhere: [
+          { section: 'menTevillah', place: 'Community Mikvah', address: '3778 Park Blvd', quote: 'personal immersion for men', url: 'https://shul.org/community' },
+          { section: 'keilim', place: 'Community Mikvah', address: '12 Elm St', quote: 'toveling keilim 1-5 items', url: '' },
+        ],
+      },
+      SECTIONS,
+      OTHER,
+    )
+    expect(got.map((g) => [g.section, g.place, g.address])).toEqual([
+      ['menTevillah', 'Community Mikvah', '3778 Park Blvd'],
+      ['keilim', 'Community Mikvah', null],
+    ])
+  })
+  it('drops one with no place, an unknown section, or words not on a page', () => {
+    const got = tidyElsewhere(
+      {
+        elsewhere: [
+          { section: 'menTevillah', place: '', quote: 'personal immersion for men' },
+          { section: 'sauna', place: 'Spa', quote: 'personal immersion for men' },
+          { section: 'keilim', place: 'Other', quote: 'a keilim mikvah downtown' },
+        ],
+      },
+      SECTIONS,
+      OTHER,
+    )
+    expect(got).toEqual([])
   })
 })

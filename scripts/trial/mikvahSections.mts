@@ -58,13 +58,13 @@ if (!reads || reads.kind !== 'hours') throw new Error('The mikvah category reads
 const sections = hoursSections(category, reads.keys).map((s) => ({ section: s.section, label: s.label }))
 console.log(`Sections: ${sections.map((s) => s.label).join(', ')}`)
 
-type Mikvah = { mikvah: string; website: string; timezone: string; ours?: Record<string, boolean> }
+type Mikvah = { mikvah: string; website: string; timezone: string; address?: string | null; ours?: Record<string, boolean> }
 const mikvahs: Mikvah[] = [
   ...(rows ?? [])
     .filter((r) => typeof (r.details as Record<string, unknown>)?.website === 'string')
     .map((r) => {
       const d = r.details as Record<string, unknown>
-      return { mikvah: r.name as string, website: d.website as string, timezone: 'America/New_York', ours: Object.fromEntries(sections.map((s) => [s.section, d[s.section] === true])) }
+      return { mikvah: r.name as string, website: d.website as string, timezone: 'America/New_York', address: typeof d.address === 'string' ? d.address : null, ours: Object.fromEntries(sections.map((s) => [s.section, d[s.section] === true])) }
     }),
   // The Dec 20 list put B'nai Sephardim in Seattle; its site is in Fort
   // Lauderdale, and the reader rightly wouldn't vouch for a Seattle mikvah.
@@ -79,7 +79,7 @@ const READ = 6
 
 const renderer = pageRenderer()
 const browser = await chromium.launch({ headless: true })
-const summary = { mikvahs: 0, unread: 0, agree: 0, differ: 0, pagesSilent: 0, newFound: 0 }
+const summary = { mikvahs: 0, unread: 0, agree: 0, differ: 0, pagesSilent: 0, newFound: 0, elsewhere: 0 }
 let n = 0
 try {
   for (const m of mikvahs) {
@@ -101,7 +101,8 @@ try {
       summary.unread++
       lines.push('Sections: the site couldn’t be read')
     } else {
-      const answers = await readSectionsOffered(m.mikvah, sections, pages, { apiKey })
+      const { sections: answers, elsewhere } = await readSectionsOffered(m.mikvah, sections, pages, { apiKey, address: m.address })
+      if (m.address) lines.push(`At: ${m.address}`)
       for (const a of answers) {
         const read = a.offered === true ? 'offered' : a.offered === false ? 'not offered' : 'the pages don’t say'
         const ours = m.ours ? (m.ours[a.section] ? 'ticked' : 'not ticked') : 'new place'
@@ -110,6 +111,11 @@ try {
         else if (!m.ours) summary.newFound++
         else if (a.offered === m.ours[a.section]) summary.agree++
         else summary.differ++
+      }
+      // A section at another address is a place of its own to list.
+      for (const e of elsewhere) {
+        lines.push(`Elsewhere: ${e.place}${e.address ? `, ${e.address}` : ''} has ${e.label} · "${e.quote}" · ${e.url}`)
+        summary.elsewhere++
       }
     }
     for (const l of lines) console.log(`  ${l}`)

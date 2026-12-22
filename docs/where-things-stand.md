@@ -184,10 +184,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   keilim (ticked) gets no quote. Misreads seen: Ohel Leah "men not
   offered" from "we do not welcome men in the mikvah parking lot" (right
   answer, wrong reason); Moishe Zvi's men's quote is about the lock.
-  Open question for the user: a shul with two mikvahs on two pages
-  (Beth Jacob Oakland's women's and community mikvahs) gets both
-  counted as one; Philly lists one place with all its sections. The
-  Dec 20 list's "Seattle" B'nai Sephardim is in Fort Lauderdale.
+  The Dec 20 list's "Seattle" B'nai Sephardim is in Fort Lauderdale.
+  Dec 22, the user decided: a place is where it is ("it's not about
+  what the shul names, it's about where it is"). A section in the
+  listing's building is the listing's, whatever the shul calls it; one
+  at another address is a place of its own to list. Built: the sections
+  reader is given the listing's address and lists a section at another
+  address under "elsewhere" (place, address, quote); the hours reader's
+  Dec 20 rule ("another mikvah of the same shul gives nothing") now goes
+  by address too. Oakland's women's and community mikvahs are both at
+  3778 Park Blvd, and B'nai's men's and ladies' at 3670 Stirling Road,
+  so each is one place with all its sections.
   Appointment Required stays in the notes (my call; not on Philly's
   mikvah page).
 - **mikvah.org as the list mikvahs come from** (Dec 22, the user:
