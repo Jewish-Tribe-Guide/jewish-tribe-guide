@@ -133,6 +133,18 @@ eruv. If we can do that much I think we have a product that is one of
 one in this space." Three jobs for each kind of place (find it, read
 it, keep it current), in that order of kinds.
 
+The user, later the same day: "I just want to make sure we're building
+things the right way, because if this is the product I want to make
+sure it's done right. Took me a while to realize that the product is
+actually not the website." What exists, said plainly to them: finding
+places is new and lives in trial scripts run by hand; reading is the
+live watches' own reader, improved on this branch; keeping current is
+the live watches, unchanged. Named as not yet right: no fixed set of
+saved pages with the user's judged answers that every change is rerun
+against; the judged marks are in `trials/`, which git ignores, on one
+laptop; the reader's changes share a 480-commit branch with design
+work; one city.
+
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.
 we're trying to perfect this product and then we're going to ship it
