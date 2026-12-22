@@ -87,14 +87,28 @@ function linksFor(item: string): Map<string, { kind: string; link: string; addre
  *  word of the list's name that says which place it is must be in
  *  Google's ("Tessler Catering" is not a place called "Catering", "Baked
  *  by Bracha" is not "Baked"). A word may be cut short ("Yehuda",
- *  "Yehudah"); what the list puts in brackets is left out; a word may be run into
- *  another ("JerkyJoy"). */
+ *  "Yehudah") or a letter short ("Gotts", "Gots"); what the list puts in
+ *  brackets is left out, and so are a web ending (".com") and a street it names ("NPGS Main St.",
+ *  "Village Pizza Rt 9"); a word may be run into another ("JerkyJoy").
+ *  "X dba Y" is either name. */
 const PLAIN = new Set('the a an and of by at on in kosher llc inc co st rd ave blvd catering bakery bakers cafe café restaurant pizza grill market shop store deli'.split(' '))
-const words = (n: string) => n.replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w && !PLAIN.has(w))
+const STREET = /\b(?:rt|rte|route)\.?\s*\d+\b|\b[a-z]+\s+(?:st|street|ave|avenue|rd|road|blvd|tpke|pike|hwy)\b\.?/gi
+const words = (n: string) => n.replace(/\([^)]*\)/g, ' ').replace(/\.(?:com|net|org)\b/gi, ' ').replace(STREET, ' ').toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w && !PLAIN.has(w))
+/** One letter added or dropped ("Gotts", "Gots"). Not one changed:
+ *  "Bakes" is not "Baked". */
+function oneOff(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) !== 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  return a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1)
+}
 function sameName(list: string, google: string): boolean {
+  return list.split(/\s+d\/?b\/?a\s+/i).some((n) => sameOneName(n, google))
+}
+function sameOneName(list: string, google: string): boolean {
   const want = words(list)
   const have = words(google)
-  const like = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)))
+  const like = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a) || oneOff(a, b)))
   // Two or more words of one name, run together, as one word of the other.
   const runs = (ws: string[]) => ws.flatMap((_, i) => ws.slice(i + 1).map((__, k) => ({ from: i, to: i + k + 2, word: ws.slice(i, i + k + 2).join('') })))
   const inRun = (i: number) => runs(want).some((r) => r.from <= i && i < r.to && have.includes(r.word))
@@ -104,6 +118,17 @@ function sameName(list: string, google: string): boolean {
 
 const FOOD = /restaurant|bakery|cafe|meal_takeaway|meal_delivery|food|grocery|supermarket|store|bar/
 const number = (a: string) => a.match(/\b(\d+)[a-z]?\b/i)?.[1] ?? null
+/** The street's own word after the number: "3540 West Peterson Avenue"
+ *  and "3542 W Peterson Ave" are both Peterson. */
+const DIRECTION = new Set('n s e w north south east west'.split(' '))
+const streetOf = (a: string) => (a.match(/\b\d+[a-z]?\s+([^,]+)/i)?.[1] ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !DIRECTION.has(w))[0] ?? null
+/** A few doors off on the same side of the same street: lists and Google
+ *  often number one building differently (Brodsky Center 349 and 345). */
+function doorsOff(list: string, google: string): number | null {
+  const a = Number(number(list)), b = Number(number(google))
+  if (!a || !b || a === b || (a - b) % 2 !== 0 || Math.abs(a - b) > 10) return null
+  return streetOf(list) && streetOf(list) === streetOf(google) ? b : null
+}
 
 /** Google's place beside the list's: the verdict a person would check. */
 function verdict(p: Place, g: Found): string {
@@ -138,7 +163,7 @@ const TOWNS: Record<string, RegExp> = { kcl: /, (Lakewood|Toms River|Jackson|How
 const earlier = (item: string): Map<string, string> => {
   const file = earlierTrial ? path.resolve('trials', earlierTrial, 'items', item, 'read-ours.json') : ''
   if (!file || !existsSync(file)) return new Map()
-  return new Map((JSON.parse(readFileSync(file, 'utf8')).read as string[]).map((l) => [l.split(' (')[0], l.split(' → ').slice(-1)[0]]))
+  return new Map((JSON.parse(readFileSync(file, 'utf8')).read as string[]).map((l) => [l.split(' (')[0], l.split(' → ').slice(-1)[0].split('   [')[0]]))
 }
 const SAMPLE = 20
 
@@ -189,14 +214,22 @@ for (const j of jobs) {
     let g: Found = null
     let how = ''
     let found = 0
+    let candidates: NonNullable<Found>[] = []
     try {
       calls++
       const all = await search([p.name, where].filter(Boolean).join(', '))
       found = all.length
+      candidates = all
       if (!all.length) how = 'Google couldn’t find it'
       else if (want) {
         g = all.find((c) => number(c.address) === want && namesOverlap(c.name, p.name)) ?? all.find((c) => number(c.address) === want) ?? null
-        how = g ? `at the street number${fromLink ? ` its ${link!.kind} gave` : ''}` : `waits for a person: none of Google’s ${all.length} at ${want}`
+        how = g ? `at the street number${fromLink ? ` its ${link!.kind} gave` : ''}` : ''
+        if (!g) {
+          // The same name a few doors off on the same street.
+          const near = all.filter((c) => doorsOff(fromLink || p.address || '', c.address) && sameName(p.name, c.name))
+          if (near.length === 1) { g = near[0]; how = `a few doors off (${number(g.address)}, the list says ${want})` }
+          else how = `waits for a person: none of Google’s ${all.length} at ${want}`
+        }
       } else {
         if (website) {
           for (const c of all.filter((c) => namesOverlap(c.name, p.name)).slice(0, 3)) {
@@ -220,8 +253,10 @@ for (const j of jobs) {
     counts[head] = (counts[head] ?? 0) + 1
     const facts = [p.store_type, p.food_type].filter(Boolean).join(', ')
     const was = before.get(p.name)
+    // What a person would choose among.
+    const choices = !g && found && candidates.length ? `   [Google offered: ${candidates.slice(0, 3).map((c) => `${c.name}, ${c.address}`).join('; ')}]` : ''
     const via = fromLink ? ` [address from its ${link!.kind}: ${fromLink}]` : website ? ` [website ${website}]` : ''
-    lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${was && was !== v ? `   [before: ${was}]` : ''}`)
+    lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${choices}${was && was !== v ? `   [before: ${was}]` : ''}`)
   }
   const dir = path.join(root, 'items', j.item)
   mkdirSync(dir, { recursive: true })

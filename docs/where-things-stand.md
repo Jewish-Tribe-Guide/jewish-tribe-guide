@@ -134,6 +134,16 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- **Places a watch can't match wait in To do, and admins' answers teach
+  it** (Dec 21, the user: "flag this as a to do… I'd rather not focus on
+  UI right now. And in terms of learning I totally agree"). A kosher
+  list's place Google can't settle goes to To do as a one-tap choice: our
+  best guess with Same place / Not it, a chain's branches to pick from,
+  or Add without a map pin / Skip, with the agency's own page beside it.
+  When admins always answer one kind the same way, that kind writes on
+  its own. The card isn't drawn; the user wants the reader right first.
+  Trial `2026-12-21-kosher-google-3`'s 49 waiting places are the cases.
+
 - **A kosher watch fills Meat/Dairy, Store Type and the hechsher**
   (Dec 21, the user: "just like nussach and denomination if we can get
   the other aspects of a place from the watch like a meat dairy or
@@ -211,6 +221,21 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   (Kosher Corner in Temple's Morgan Hall, Zinger Café in GW Hillel).
   What a person would see: the 49 waiting, mostly KCL lines with no
   address and Google returning other bakeries.
+  Then fixed what made places wait wrongly (trial
+  `2026-12-21-kosher-google-4`): the same name a few doors off on the
+  same street (Coco 3540/3542, Brodsky 349/345, Kosher Catering
+  3491/3489, Serengeti 2835/2839), "X dba Y" as either name, a street in
+  the name left out ("NPGS Main St.", "Village Pizza Rt 9"), a ".com" left
+  out and a letter short ("Gotts Coffee.com" is Gots Coffee, which Google
+  says closed). 44 wait now, each line showing Google's top three. What
+  still waits, and needs a person or the agency's own detail: a chain's
+  branches (Four Corners ×3, Rosemary, Moshe's Falafel, Caffè Aronne,
+  Pizza Palace), home bakers Google doesn't have, campus dining, and
+  names Google writes otherwise (Bourbon Meats, Brodsky "of Jewish
+  Family and Children Services" for JFCS). Berry and Bowl, Tessler,
+  Baked by Bracha and Plant City still wait, as they should. Google's
+  answers move between runs: Shevy's at 2000 Spring Garden matched once
+  as a bare address and waited the next time.
 - **Call the agencies whose lists are hard to read** (Dec 21, the user:
   KCL's list is "December 2025" and there's a 2023 one, IKC's map and
   list are "terrible and embarrassing", "I should call these people").
