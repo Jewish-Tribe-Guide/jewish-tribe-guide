@@ -126,6 +126,13 @@ accuracy and scope of what we watch." Accuracy first, then scope (every
 field we show, found and kept by a watch), then cost and speed. How
 its findings are shown waits ("sprinkles after").
 
+**The product, in the user's words** (Dec 22): "reliably find, read,
+and keep up to date jewish resources reliably. That's the product.
+We're starting with shuls/minyanim, then restaurants. Then mikvah and
+eruv. If we can do that much I think we have a product that is one of
+one in this space." Three jobs for each kind of place (find it, read
+it, keep it current), in that order of kinds.
+
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.
 we're trying to perfect this product and then we're going to ship it
