@@ -129,7 +129,11 @@
    "Shacharis Daily 8:15 AM",
    "Shacharis Sat 10:00 AM"
   ],
-  "wrong": []
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Daily 8:15 AM",
+   "Shacharis Sat 10:00 AM"
+  ]
  },
  "judgedIn": [
   "2026-12-22-shul-new-times-6"
