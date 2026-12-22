@@ -395,6 +395,7 @@ First, what the message is:
 
 Then "times", one entry per prayer time:
 - "tefillah" is one of: ${WEEK_TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
+- Only THIS shul's times. A page that lists several congregations' or places' minyanim side by side (a "community minyanim" or "local minyanim" table, a row or a column to each place) is a neighbourhood's, not this shul's: give only the row or column named for this shul, and nothing from the others; when none is named for it, give nothing from that table.
 - Only the shul's own davening, held every week as given. Times the message says change from week to week ("Please check our calendar for an exact schedule each week") aren't held every week as given: leave out the times that sentence is about, and read any dates its calendar gives on their own. A service not held every week ("once a month", "two Friday night services per month", "the last Shabbat of the month", "first Friday") is still the shul's davening: give it on its weekday at its time, and put how often it is held in "notes", in the message's own words ("Two hybrid Friday night services per month"), always, so it is never taken for every week. Unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names from today on is a time with "date", even a date past the days above, at the time the message gives for those services, and "quote" is that date's own words; the message is then "schedule", since those dates are how the shul holds its services, never "week". A phone or online call run by someone else, a class, a program or an event: leave it out. A davening the shul names as a club or a group's ("8:15am Sunday Morning Shacharit Club", "Teen Minyan") is its own minyan, even beside another at that time: list it, its name in "notes". One said to be held at the same time as another ("Teen Mincha/Maariv takes place each Shabbat concurrent to the main sanctuary's schedule") is an entry for each of those times, written as that minyan's are ("45 minutes before shkiya"), its name in "notes".
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event, even listed under a heading of events ("This week's events: Shabbat service 9:30AM - 11:30AM"). When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30"). A service laid out part by part ("9:00 - 9:25 Preliminary blessings and Psalms. 9:25 - 9:45 Shacharit, the morning service … 9:45 Torah reading") is the parts of one service, not a minyan for each part: one entry, at the first part's start.
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), yom_tov (Yom Tov, the Jewish festivals: "Yom Tov", "Chag", and "Holidays" when the message means them: "Shabbat & Holidays" is sat and yom_tov, and so is "Holidays" beside "Secular Holidays" or "Legal Holidays"), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday, "Secular Holidays" is holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. Chol HaMoed is not Yom Tov and has no day of its own here, and neither are Chanukah or Purim: "Rosh Chodesh and Chol HaMoed: 6:30am" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
@@ -578,6 +579,25 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
 /** A minyan in the morning whose line names no afternoon or evening
  *  prayer is Shacharis: Great Neck's "Early Minyan (Beit Midrash) :
  *  7:30am" came back as Mincha (Dec 18). */
+/** Words in the place of a time that say there is none. */
+const NOT_A_TIME = /^(?:not (?:given|listed|stated|specified|available)|n\/?a|tb[da]|none|unknown|varies|var(?:y|ies) weekly|times? (?:change|var(?:y|ies))\b.*|see (?:the |our )?(?:calendar|schedule|website|bulletin)\b.*|check (?:the |our )?(?:calendar|schedule|website)\b.*|[-–—?]+)$/i
+
+/** An evening service by its hour and the page's words, when the AI's
+ *  name can't be right (Dec 22, the set-aside shuls). A Friday service at
+ *  7:00 PM came back as Shacharis: on a Friday from 4:00 PM it is
+ *  Kabbalas Shabbos. And an "Evening Minyan" or "Evening Services" came
+ *  back as Other on one page of a shul and Maariv on another: it is
+ *  Maariv, the evening's fixed name, the page's own words staying in its
+ *  note. Not a class or a meal the AI called Other. */
+function eveningService(tefillah: Tefillah | undefined, time: string | null, date: string | null, days: readonly unknown[], line: string): Tefillah | undefined {
+  const at = time ? parseTimeToMinutes(time) : NaN
+  if (!tefillah || !Number.isFinite(at) || at < 16 * 60) return tefillah
+  const friday = date ? new Date(`${date}T12:00:00Z`).getUTCDay() === 5 : days.length === 1 && days[0] === 'fri'
+  if (tefillah === 'shacharis') return friday ? 'kabbalas_shabbos' : tefillah
+  if (tefillah === 'other' && /\bevening (?:minyan|services?|prayers?|davening)\b/i.test(line)) return friday ? 'kabbalas_shabbos' : 'maariv'
+  return tefillah
+}
+
 function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quote: string): Tefillah | undefined {
   // A Hashkama minyan is an early Shacharis. Young Israel of the Main
   // Line's calendar has "7:45 AM Hashkama @ YIML Shul", and one reading of
@@ -661,9 +681,25 @@ export function quotedIn(written: string, quote: string): boolean {
     for (const w of have) if (w === want[i]) i++
     return i === want.length
   }
+  // A table's row, a cell to a line: its name, then its times ("Ohr Chaim /
+  // 8:00 / 6:45 / 9:00"). A quote of the name and one cell is the page's,
+  // up to the next line with no time in it, which is the next row's name
+  // (Dec 22: a neighbourhood's table came back one cell of three, the
+  // others refused as words not on the page).
+  const cells = (n: number) => {
+    const out: string[] = []
+    for (let i = n + 1; i < lines.length && i <= n + 12; i++) {
+      const cell = lines[i].trim()
+      if (!cell) continue
+      if (!/\d/.test(cell) || cell.length > 30) break
+      out.push(cell)
+    }
+    return out
+  }
   return lines.some((line, n) => {
     if (line.length > 200) return false
     if (inOrder(line)) return true
+    if (line.trim().length <= 60 && !/\d/.test(line) && cells(n).some((cell) => inOrder(`${line} ${cell}`))) return true
     // A label on a line of its own ("Weekday Shacharis:") is the line of
     // times under it's (Woodmere, Dec 18). Only a label with no time in
     // it, so another line's time never passes.
@@ -771,7 +807,12 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const quote = typeof x.quote === 'string' ? x.quote.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
     // Its name from the page's whole line where there is one: a quote can
     // be a piece of it (Mekor's "Ma’ariv 7:00 PM").
-    const tefillah = namedByLine(morningMinyan(WEEK_TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote), clauseOf(lineOf(written, quote), quote))
+    // Words that say no time was found aren't a time in words: "Not
+    // given" and "Times change weekly" came back as lines (Dec 22, the
+    // set-aside shuls).
+    if (time && NOT_A_TIME.test(time.trim())) continue
+    const named = namedByLine(morningMinyan(WEEK_TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote), clauseOf(lineOf(written, quote), quote))
+    const tefillah = eveningService(named, time, typeof x.date === 'string' ? x.date : null, Array.isArray(x.days) ? x.days : [], lineOf(written, quote) ?? quote)
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
     const date = typeof x.date === 'string' && DATE_RE.test(x.date) && x.date >= today && x.date <= yearOn ? x.date : undefined

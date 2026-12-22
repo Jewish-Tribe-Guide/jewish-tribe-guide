@@ -986,6 +986,64 @@ describe('reading a shul’s regular times', () => {
     expect(r.times.map((t) => t.days.join(','))).toEqual(['sun,mon,tue,wed,thu', 'fri'])
   })
 
+  // The set-aside shuls, Dec 22: faults judged there, written here as
+  // rules of their own on made-up pages (the reader is never fixed
+  // against those pages).
+  it('drops a line whose time says there is none; a time in words stays', () => {
+    const text = 'Friday services this weekend are in person only\nShabbat Mincha: times change weekly\nMincha: post Shabbat lunch\nShacharit 9:00 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'other', date: DAYS.days[3].date, time: 'Not given', quote: 'Friday services this weekend are in person only' },
+          { tefillah: 'mincha', days: ['sat'], time: 'Times change weekly', quote: 'Shabbat Mincha: times change weekly' },
+          { tefillah: 'mincha', days: ['sat'], time: 'post Shabbat lunch', quote: 'Mincha: post Shabbat lunch' },
+          { tefillah: 'shacharis', days: ['sat'], time: '9:00 AM', quote: 'Shacharit 9:00 AM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => `${t.tefillah} ${t.time}`)).toEqual(['mincha post Shabbat lunch', 'shacharis 9:00 AM'])
+  })
+
+  it('names an evening service as one: Friday night is Kabbalas Shabbos, an Evening Minyan is Maariv', () => {
+    const text = 'Erev Shabbat Services at 7:00 pm\nEvening Minyan 6:15 PM\nEvening study with the rabbi 7:30 PM\nMorning services 7:00 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['fri'], time: '7:00 pm', quote: 'Erev Shabbat Services at 7:00 pm' },
+          { tefillah: 'other', days: ['mon', 'tue'], time: '6:15 PM', quote: 'Evening Minyan 6:15 PM' },
+          { tefillah: 'other', days: ['wed'], time: '7:30 PM', quote: 'Evening study with the rabbi 7:30 PM' },
+          { tefillah: 'shacharis', days: ['mon', 'tue'], time: '7:00 AM', quote: 'Morning services 7:00 AM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    const got = r.times.map((t) => `${t.tefillah} ${t.days.join(',')} ${t.time}`)
+    expect(got).toContain('kabbalas_shabbos fri 7:00 pm')
+    expect(got).toContain('maariv mon,tue 6:15 PM')
+    expect(got).toContain('shacharis mon,tue 7:00 AM')
+    // A class the AI called Other is not a minyan because it is in the evening.
+    expect(got.some((l) => l.startsWith('maariv wed'))).toBe(false)
+    const [system] = regularMessages({ text }, DAYS, 'A Shul') as { content: string }[]
+    expect(system.content).toMatch(/lists several congregations' or places' minyanim side by side[^\n]*give only the row or column named for this shul/)
+  })
+
+  it('a quote of a table row’s name and one of its cells is the page’s; another row’s cell is not', () => {
+    const table = 'Name\nSunday\nMonday - Friday\nShabbos\nOhr Chaim\n8:00\n6:45\n9:00\nBeis Yosef\n7:30\n6:15\n8:30'
+    expect(quotedIn(table, 'Ohr Chaim 8:00')).toBe(true)
+    expect(quotedIn(table, 'Ohr Chaim 6:45')).toBe(true)
+    expect(quotedIn(table, 'Ohr Chaim 9:00')).toBe(true)
+    expect(quotedIn(table, 'Ohr Chaim 6:15')).toBe(false)
+    expect(quotedIn(table, 'Beis Yosef 6:45')).toBe(false)
+    expect(quotedIn(table, 'Beis Yosef 8:30')).toBe(true)
+  })
+
   // Young Israel of the Main Line (Dec 22, judged): "7:45 AM Hashkama @
   // YIML Shul" came back as Shabbos Mussaf in one reading of two.
   it('a Hashkama minyan the AI calls Mussaf is Shacharis; a Mussaf on its own line stays', () => {
