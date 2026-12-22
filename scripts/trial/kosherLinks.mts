@@ -251,6 +251,33 @@ const ADDRESS = `You are reading a web page or PDF about one place a kosher cert
 
 Answer as JSON: {"address": "", "city": "", "state": ""}`
 
+const LOCATIONS = `You are reading a kosher certificate or letter of certification. Say every location it certifies for the one place you're asked about, each street address exactly as written, only from these words, never from what you know. Only locations it says are certified; never the agency's own address or the signer's. If it is for a different place, or gives no street address, say [].
+
+Answer as JSON: {"locations": [{"address": "", "city": "", "state": ""}]}`
+
+/** The locations a place's certificate certifies, found from its page on
+ *  the agency's site. The certificate is the agency's own word on which
+ *  branches it certifies, so it comes before the page's map. */
+async function certificateBranches(name: string, page: string): Promise<{ link: string; addresses: string[] } | null> {
+  const there = await get(page)
+  if ('failed' in there || !there.html) return null
+  const next = await ask<{ link?: string | null; kind?: string | null }>(ONWARD, `The place: ${name}\n\nIts page:\n${linkedText(there.html, there.finalUrl).slice(0, 30_000)}`).catch(() => ({}) as { link?: string | null; kind?: string | null })
+  if (!next.link || next.kind !== 'certificate') return null
+  const cert = await get(next.link)
+  if ('failed' in cert) return null
+  const read = await ask<{ locations?: { address?: string; city?: string; state?: string }[] }>(LOCATIONS, `The place: ${name}\n\n${cert.text.slice(0, 40_000)}`).catch(() => ({}) as { locations?: { address?: string; city?: string; state?: string }[] })
+  const addresses = (read.locations ?? []).filter((l) => hasStreetNumber(l.address)).map((l) => [l.address, l.city, l.state].filter(Boolean).join(', '))
+  return { link: next.link, addresses }
+}
+
+/** One location as a street number and the street's first word, so a
+ *  certificate's "85 Brighton Avenue" and a pin's "85 Brighton Ave" agree. */
+// Queens' "72-02" and a pin's "7202" are one number.
+const spot = (a: string) => {
+  const m = a.toLowerCase().match(/^\s*(\d+)(?:-(\d+))?[a-z]?\s+(?:(?:n|s|e|w|north|south|east|west)\.?\s+)?([a-z0-9]+)/)
+  return m ? `${m[1]}${m[2] ?? ''} ${m[3]}` : a.toLowerCase()
+}
+
 async function google(input: string): Promise<Found> {
   const url =
     `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(input)}` +
@@ -338,13 +365,26 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
       const kept = pins.filter((q) => hasStreetNumber(q.address))
       const left = pins.filter((q) => !kept.includes(q)).map((q) => `${q.title || 'untitled'}: ${q.address || 'no address'}`)
       if (kept.length) {
-        tally(`map pins → ${kept.length > 1 ? 'branches' : 'one place'}`)
+        // The certificate first: the map is whatever the site's owner put on it.
+        let cert: { link: string; addresses: string[] } | null = null
+        for (const page of [...new Set(kept.map((q) => q.page))]) if (!cert?.addresses.length) cert = await certificateBranches(p.name, page).catch(() => null)
+        const fromCert = !!cert?.addresses.length
+        const branches = fromCert ? cert!.addresses : kept.map((q) => q.address)
+        const onMap = new Set(kept.map((q) => spot(q.address)))
+        const onCert = new Set((cert?.addresses ?? []).map(spot))
+        const mapOnly = fromCert ? kept.filter((q) => !onCert.has(spot(q.address))).map((q) => q.address) : []
+        const certOnly = fromCert ? cert!.addresses.filter((a) => !onMap.has(spot(a))) : []
+        tally(`${fromCert ? 'certificate' : 'map pins'} → ${branches.length > 1 ? 'branches' : 'one place'}${mapOnly.length || certOnly.length ? ', the map disagrees' : ''}`)
         const afters: string[] = []
-        for (const q of kept) {
-          const a = await google(`${p.name}, ${q.address}`).catch(() => null)
-          afters.push(`${q.address} → ${a ? `${a.name}, ${a.address}` : '—'} → ${verdict(p.name, q.address, a)}`)
+        for (const at of branches) {
+          const a = await google(`${p.name}, ${at}`).catch(() => null)
+          afters.push(`${at} → ${a ? `${a.name}, ${a.address}` : '—'} → ${verdict(p.name, at, a)}`)
         }
-        lines.push(`${head}\n   map pins: ${[...new Set(kept.map((q) => q.page))].join(' ')}\n   branches there: ${kept.map((q) => q.address).join(' | ')}${left.length ? `\n   pins left out: ${left.join('; ')}` : ''}\n${afters.map((a) => `   after: ${a}`).join('\n')}`)
+        const disagree = [mapOnly.length ? `on the map, not the certificate: ${mapOnly.join(' | ')}` : '', certOnly.length ? `on the certificate, not the map: ${certOnly.join(' | ')}` : ''].filter(Boolean)
+        lines.push(
+          `${head}\n${fromCert ? `   certificate: ${cert!.link}\n` : ''}   map pins: ${[...new Set(kept.map((q) => q.page))].join(' ')}\n   branches there: ${branches.join(' | ')}` +
+            `${disagree.length ? `\n   [check: ${disagree.join('; ')}]` : ''}${left.length ? `\n   pins left out: ${left.join('; ')}` : ''}\n${afters.map((a) => `   after: ${a}`).join('\n')}`,
+        )
         continue
       }
     }

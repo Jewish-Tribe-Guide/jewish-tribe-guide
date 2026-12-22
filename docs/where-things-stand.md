@@ -269,6 +269,26 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   only an address (no business there) are now left out: that is how
   Shevy's, Star-K's Global Appetizers and Y Events and KCL's 350 Degrees
   had matched before.
+  Then the certificate first (Dec 21, the user: BloomBar's map "shows
+  one place" but "the certificate certifies more than one"; trial
+  `2026-12-21-kosher-links-6` then `2026-12-21-kosher-google-7`). For a
+  place whose page has map pins, the links step opens its certificate
+  and takes the locations it certifies as the branches, the pins only
+  when there's no certificate; where the two disagree the line says so
+  (`[check: on the map, not the certificate …]`). BloomBar: the
+  certificate's five, all five on Google. Bagels & Co: the certificate
+  has only 500 E 76th St (the York Ave shop's corner); the map's
+  Amsterdam Ave shop isn't on it, a question for VKM. Three more fixes
+  from the user's marks on google-6: a page that gives only a town is
+  searched in that town (Baked by Bracha, "Lakewood, New Jersey", had
+  been searched in New York; Lakewood has no bakery by that name, so it
+  waits for a person); a match Google gives no food kind for waits for
+  a person ("Google calls it a business, not somewhere to buy food"),
+  which holds Brodsky, CBS Food Program, the Hillels and a hotel the
+  list words let through; and IKC shows 4 because the other 22 in our
+  area are ours already. Not built: the judge shows a picture of the
+  list, so CRC's (a Cloudflare screen) and KCL's (a PDF) show nothing;
+  "Open the page live" opens the real one.
 - **Call the agencies whose lists are hard to read** (Dec 21, the user:
   KCL's list is "December 2025" and there's a 2023 one, IKC's map and
   list are "terrible and embarrassing", "I should call these people").

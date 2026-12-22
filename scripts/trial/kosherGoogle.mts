@@ -83,11 +83,12 @@ function linksFor(item: string): Map<string, { kind: string; link: string; addre
     if (!name || !linkLine) continue
     const kind = linkLine.trim().split(':')[0]
     const link = (linkLine.match(/https?:\/\/[^\s]+/g) ?? []).slice(-1)[0] ?? ''
-    const address = rest.find((l) => /^\s+address there:/.test(l))?.replace(/^\s+address there:\s*/, '')
+    // A page with no street gives its town: "no street address there (only “Lakewood, New Jersey”)".
+    const address = rest.find((l) => /^\s+address there:/.test(l))?.replace(/^\s+address there:\s*/, '') ?? linkLine.match(/\(only “([^”]+)”\)/)?.[1]
     const branches = rest.find((l) => /^\s+branches there:/.test(l))?.replace(/^\s+branches there:\s*/, '').split(' | ').map((b) => b.replace(/, USA$/, ''))
     // A place the list names twice (a line per branch) has its pins on each.
     const was = out.get(name)
-    out.set(name, branches ? { kind: 'map pin', link, branches: [...new Set([...(was?.branches ?? []), ...branches])] } : (was ?? { kind, link, address }))
+    out.set(name, branches ? { kind: kind === 'certificate' ? 'certificate' : 'map pin', link, branches: [...new Set([...(was?.branches ?? []), ...branches])] } : (was ?? { kind, link, address }))
   }
   return out
 }
@@ -180,6 +181,9 @@ const OTHERS = ['star-k', 'crc-establishments', 'ou-restaurants', 'lighthouse-ko
 const AREA: Record<string, string> = { vkm: 'New York, NY' }
 /** Towns a list's place may be in, when the list is one town's: KCL is
  *  Lakewood (the user, Dec 21); Google sometimes gives the town beside it. */
+const STATES: Record<string, string> = { 'new jersey': 'NJ', 'new york': 'NY', pennsylvania: 'PA', maryland: 'MD', florida: 'FL', california: 'CA', illinois: 'IL', connecticut: 'CT', massachusetts: 'MA', ohio: 'OH', delaware: 'DE' }
+/** "Lakewood, New Jersey" or "Lakewood, NJ" → NJ. */
+const stateOf = (a: string) => a.match(/\b([A-Z]{2})\b/)?.[1] ?? Object.entries(STATES).find(([n]) => a.toLowerCase().includes(n))?.[1]
 const TOWNS: Record<string, RegExp> = { kcl: /, (Lakewood|Toms River|Jackson|Howell|Brick)(?: Township)?, NJ\b/ }
 const earlier = (item: string): Map<string, string> => {
   const file = earlierTrial ? path.resolve('trials', earlierTrial, 'items', item, 'read-ours.json') : ''
@@ -234,13 +238,17 @@ for (const j of jobs) {
     const link = links.get(p.name)
     // A map pin's street number, else the list's own, else the one its link gave.
     const fromLink = pin ?? (!number(p.address ?? '') && link?.address && number(link.address) ? link.address : '')
-    const address = fromLink || own
+    // No street number anywhere, but its own page names a town ("Lakewood,
+    // New Jersey" for Baked by Bracha, where the list's area was New York):
+    // the page's town over the list's.
+    const linkTown = !fromLink && !number(p.address ?? '') && link?.address && !number(link.address) ? link.address : ''
+    const address = fromLink || linkTown || own
     // A town of its own, or only a street ("Amsterdam Ave"): add the area.
     const where = address && (p.city || /,/.test(address)) ? address : [address, j.town].filter(Boolean).join(', ')
     const want = number(fromLink || p.address || '')
     const website = link && /website/.test(link.kind) ? link.link : ''
-    const state = (p.state || j.town || '').match(/\b([A-Z]{2})\b\s*$/)?.[1]
-    const inArea = (a: string) => (TOWNS[j.item] ? TOWNS[j.item].test(a) : state ? new RegExp(`, ${state} \\d{5}|, ${state},|, ${state}$`).test(a) : true)
+    const state = linkTown ? stateOf(linkTown) : (p.state || j.town || '').match(/\b([A-Z]{2})\b\s*$/)?.[1]
+    const inArea = (a: string) => (TOWNS[j.item] && !linkTown ? TOWNS[j.item].test(a) : state ? new RegExp(`, ${state} \\d{5}|, ${state},|, ${state}$`).test(a) : true)
     let g: Found = null
     let how = ''
     let found = 0
@@ -294,6 +302,14 @@ for (const j of jobs) {
       lines.push(`${p.name} (${where || 'no address'}) → Google failed: ${err instanceof Error ? err.message : err}`)
       continue
     }
+    // A bottler, a wholesaler or a community centre isn't somewhere a
+    // visitor buys food, and a list's words don't always say so: when
+    // Google has no food kind for the place, a person decides.
+    if (g && !g.types.some((t) => FOOD.test(t))) {
+      candidates = [g]
+      how = `waits for a person: Google calls it ${g.types.filter((t) => !/^(point_of_interest|establishment)$/.test(t)).slice(0, 2).join(', ') || 'a business'}, not somewhere to buy food`
+      g = null
+    }
     const v = g ? `${verdict({ ...p, address: fromLink || p.address }, g).replace(/ by name \(the list gives no street number\)/, '')}, ${how}` : how
     const head = g ? how.split(/[,:]/)[0].replace(/ its .* gave/, '') : how.split(/[,:]/)[0]
     counts[head] = (counts[head] ?? 0) + 1
@@ -301,7 +317,7 @@ for (const j of jobs) {
     const was = before.get(p.name)
     // What a person would choose among.
     const choices = !g && found && candidates.length ? `   [Google offered: ${candidates.slice(0, 3).map((c) => `${c.name}, ${c.address}`).join('; ')}]` : ''
-    const via = fromLink ? ` [address from its ${link!.kind}: ${fromLink}]` : website ? ` [website ${website}]` : ''
+    const via = fromLink ? ` [address from its ${link!.kind}: ${fromLink}]` : linkTown ? ` [town from its ${link!.kind}: ${linkTown}]` : website ? ` [website ${website}]` : ''
     lines.push(`${p.name} (${where || 'no address'})${facts ? ` [${facts}]` : ''}${via} → Google (${found} found): ${g ? `${g.name}, ${g.address}` : '—'} → ${v}${choices}${mapsNote}${was && was !== v ? `   [before: ${was}]` : ''}`)
   }
   const dir = path.join(root, 'items', j.item)
