@@ -138,7 +138,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   what Google lacks, and an authority's list is how we learn it
   exists: the hechsher agency for food. Shuls have the first two
   already; their lists could be movements' directories (Chabad, OU,
-  USCJ, URJ). Not decided.
+  USCJ, URJ); the user liked shuls coming in from lists ("good call",
+  Dec 21). A one-off food add could get its hechsher by matching the
+  place against the agencies' lists we read, before any web search.
+  Not decided.
 - **A short description on every food place** (Dec 21, the user: "can
   we also add a short description of each place?"). Food has two:
   Description, Google's summary, filled on its own when Google has
