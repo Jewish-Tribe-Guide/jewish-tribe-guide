@@ -188,10 +188,21 @@ stable between runs"):
   on one street; code compares them.
 - A mikvah's notes are built from the page's own lines
   (`src/lib/sectionNotes.ts`): the AI says which numbered lines belong
-  to which section, twice, and code joins them in the page's order; a
-  line the listing's note already holds stays. Before, two readings of
+  to which section, five times, and code keeps the lines most readings
+  chose, in the page's order. Each line's answer is kept on the watch
+  with its readings (`readingMemo.ts`, now for hours pages too), so a
+  line that hasn't changed is decided once and never again; a line the
+  listing's note already holds stays. Only what a visitor needs to use
+  the section counts: booking, times a table can't hold, getting in,
+  cost. A section the page says the place doesn't have gets no note
+  (Scarsdale's "We do not allow Toiveling"). Before, two readings of
   one page chose different sentences (B'nai Sephardim's men's note).
-  Two more AI calls each time a mikvah's page changes.
+  Measured on five pages: fresh readings with nothing kept agree on 12
+  of 15 notes over six runs (a line the readings split on, like "CLICK
+  HERE TO SCHEDULE AN APPOINTMENT", still came and went); read as one
+  watch would, with its lines kept, 15 of 15 over five. Five more AI
+  calls each time a mikvah's page changes. A trial run starts with
+  nothing kept, so two trial runs can still differ by such a line.
 - The mikvah hours rule by address was rerun on the 11 trial mikvahs
   (`2026-12-22-mikvah-hours-2`): Oakland's community mikvah page gives
   the listing its men's and keilim notes, as decided.

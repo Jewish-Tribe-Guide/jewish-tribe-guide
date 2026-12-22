@@ -42,8 +42,8 @@ describe('a mikvah page’s notes', () => {
   const whole = 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.example Keep the front door closed at all times'
 
   it('are the same whichever sentences each reading chose', async () => {
-    const one = await readPageFor(listing, category, reads, { text: page, url: 'https://m.example/' } as never, { ...opts, fetchImpl: reader('Friday only.', [[2], [3, 4]]) })
-    const two = await readPageFor(listing, category, reads, { text: page, url: 'https://m.example/' } as never, { ...opts, fetchImpl: reader('Scan the QR code.', [[3, 4], [2]]) })
+    const one = await readPageFor(listing, category, reads, { text: page, url: 'https://m.example/' } as never, { ...opts, fetchImpl: reader('Friday only.', [[2], [2, 3, 4], [3, 4], [2, 3], [2, 4]]) })
+    const two = await readPageFor(listing, category, reads, { text: page, url: 'https://m.example/' } as never, { ...opts, fetchImpl: reader('Scan the QR code.', [[3, 4], [2], [2, 3, 4], [4, 2], [3, 2]]) })
     expect(one.read).toEqual([`Men's Notes: ${whole.length > 120 ? `${whole.slice(0, 119)}…` : whole}`])
     expect(two.read).toEqual(one.read)
     expect(one.proposal?.submission).toEqual(two.proposal?.submission)

@@ -40,6 +40,7 @@ import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import { readSectionNotes } from '@/lib/sectionNotes'
+import { DEFAULT_READER_MODEL } from '@/lib/readQuestion'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
 import { monthBoxes, monthEnd, nextDay, nextMonthLink, withinItsDays } from '@/lib/monthGrid'
@@ -367,7 +368,16 @@ export async function readPageFor(
   let read = hoursReads(reading.proposals, listing.id, reads.keys, reads.notes)
   const noteSections = sections.flatMap((s) => (s.notes ? [{ key: s.notes, label: s.label }] : []))
   if (text && noteSections.length) {
-    const notes = await readSectionNotes(listing.name, noteSections, text, { apiKey, address: listing.address, listed: listing as unknown as Record<string, unknown>, fetchImpl }).catch(() => null)
+    // A line's answer is kept with the watch's readings, under the model
+    // that gave it, so an unchanged line is decided once.
+    const kept = memo && {
+      recall: (section: string, line: string) => {
+        const was = memo.recall(['note line', section, line], DEFAULT_READER_MODEL, '')
+        return typeof was === 'boolean' ? was : undefined
+      },
+      keep: (section: string, line: string, takes: boolean) => memo.keep(['note line', section, line], DEFAULT_READER_MODEL, '', takes),
+    }
+    const notes = await readSectionNotes(listing.name, noteSections, text, { apiKey, address: listing.address, listed: listing as unknown as Record<string, unknown>, fetchImpl, kept }).catch(() => null)
     if (notes) read = [...read.filter((c) => !reads.notes.includes(c.key)), ...Object.entries(notes).map(([key, value]) => ({ key, value }))]
   }
   const owned = notesFromHoursPage(read, sections, hoursElsewhere)
@@ -520,12 +530,13 @@ export async function runListingPageWatch(
   const stoodBehind =
     !opts.full && !!watch.pageHash && watch.lastCheck?.queue === 'waiting' && watch.lastCheck.result === 'differs' && !(await pendingSuggestions(watch.communityId, listing.id)).length
   const stillAgrees = watch.lastCheck?.result === 'agrees' && !listingMoved
-  // A shul page's kept readings, read once and only when needed; a check
-  // made without reading again carries them on (readingMemo.ts).
+  // A page's kept readings (a shul's times, a mikvah's note lines), read
+  // once and only when needed; a check made without reading again carries
+  // them on (readingMemo.ts).
   let kept: Promise<Readings> | null = null
-  const keptReadings = () => (kept ??= reads.kind === 'times' ? getReadings(watch.communityId, watch.url) : Promise.resolve({}))
+  const keptReadings = () => (kept ??= getReadings(watch.communityId, watch.url))
   const dated = async (o: WatchOutcome, agrees: boolean): Promise<WatchOutcome> => {
-    if (reads.kind === 'times' && o.check && !o.check.readings) {
+    if (o.check && !o.check.readings) {
       const had = await keptReadings()
       if (Object.keys(had).length) o = { ...o, check: { ...o.check, readings: had } }
     }
@@ -602,9 +613,10 @@ async function readAndFile(
   blocked: boolean,
   opts: { fetchImpl?: typeof fetch; apiKey: string; now?: number; full?: boolean; changed: boolean; pageHash: string; compareOnly?: boolean; where: CommunityPlace; communityName: string; readings?: () => Promise<Readings> },
 ): Promise<WatchOutcome> {
-  // A shul's page: the same words read as they were last time, and what
-  // this read used kept for the next (readingMemo.ts).
-  const memo = reads.kind === 'times' ? readingMemo(await opts.readings?.()) : undefined
+  // The same words read as they were last time (a shul's times, a
+  // mikvah's note lines), and what this read used kept for the next
+  // (readingMemo.ts).
+  const memo = readingMemo(await opts.readings?.())
   const o = await readAndFileOnce(watch, listing, category, reads, source, waitingNow, blocked, { ...opts, memo })
   const used = memo?.used()
   return o.check && used && Object.keys(used).length ? { ...o, check: { ...o.check, readings: used } } : o

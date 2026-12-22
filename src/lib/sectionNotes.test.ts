@@ -25,12 +25,19 @@ describe('pageLines', () => {
 })
 
 describe('buildNotes', () => {
-  it('gives the same note whichever lines each reading chose (the two runs of Dec 22)', () => {
-    const friday = pick([3])
-    const door = pick([4, 5])
-    const whole = 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com Keep the front door closed at all times'
-    expect(buildNotes([friday, door], sections, lines)).toEqual({ menNotes: whole })
-    expect(buildNotes([door, friday], sections, lines)).toEqual({ menNotes: whole })
+  const friday = pick([3])
+  const door = pick([4, 5])
+  const all = pick([3, 4, 5])
+  const whole = 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com Keep the front door closed at all times'
+
+  it('gives the same note whichever reading skipped which line (the two runs of Dec 22)', () => {
+    expect(buildNotes([friday, all, door], sections, lines)).toEqual({ menNotes: whole })
+    expect(buildNotes([all, door, friday], sections, lines)).toEqual({ menNotes: whole })
+    expect(buildNotes([door, friday, all], sections, lines)).toEqual({ menNotes: whole })
+  })
+
+  it('leaves out a line only one reading in three took', () => {
+    expect(buildNotes([pick([3, 6]), pick([3]), pick([3])], sections, lines)).toEqual({ menNotes: 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins' })
   })
 
   it('writes only the page’s own lines, in the page’s order, each once', () => {
@@ -38,11 +45,11 @@ describe('buildNotes', () => {
     expect(n.menNotes).toBe('Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins Keep the front door closed at all times')
   })
 
-  it('keeps a line the listing’s note already holds when a later reading skips it, so a note never shuffles', () => {
+  it('keeps a line the listing’s note already holds while any reading still chooses it, so a note never shuffles', () => {
     const listed = { menNotes: 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com' }
-    // The reading chose only the door line: the note gains it and loses nothing.
-    expect(buildNotes([pick([5])], sections, lines, listed)!.menNotes).toBe(`${listed.menNotes} Keep the front door closed at all times`)
-    // It chose only what the note has: the listing's note, untouched.
+    // Most chose only the door line; one still chose Friday and the QR line.
+    expect(buildNotes([pick([5]), pick([5]), pick([3, 4, 5])], sections, lines, listed)!.menNotes).toBe(`${listed.menNotes} Keep the front door closed at all times`)
+    // They chose only what the note has: the listing's note, untouched.
     expect(buildNotes([pick([4])], sections, lines, { menNotes: `${listed.menNotes}\n` })!.menNotes).toBe(`${listed.menNotes}\n`)
   })
 
@@ -50,18 +57,37 @@ describe('buildNotes', () => {
     expect(buildNotes([pick([])], sections, lines, { menNotes: 'Keep the front door closed at all times' })).toEqual({})
   })
 
-  it('is null when no reading came back as one, and uses the one that did', () => {
+  it('gives no note to a section most readings say the place doesn’t have (Scarsdale: "We do not allow Toiveling")', () => {
+    const no = (men: number[]) => ({ ...pick(men), not_offered: ['menNotes'] })
+    expect(buildNotes([no([4]), no([]), pick([4])], sections, lines)).toEqual({})
+    expect(buildNotes([no([4]), pick([4]), pick([4])], sections, lines)).toEqual({ menNotes: 'To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com' })
+  })
+
+  it('decides a line once: its answer is kept, whatever later readings say', () => {
+    const answers = new Map<string, boolean>()
+    const kept = { recall: (sec: string, line: string) => answers.get(`${sec}|${line}`), keep: (sec: string, line: string, takes: boolean) => void answers.set(`${sec}|${line}`, takes) }
+    // First read: the Friday line by all three, the door line by one only.
+    const first = buildNotes([pick([3, 5]), pick([3]), pick([3])], sections, lines, {}, kept)
+    expect(first).toEqual({ menNotes: 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins' })
+    // Later the readings lean the other way on both: the note is the same.
+    const later = buildNotes([pick([3, 5]), pick([5]), pick([5])], sections, lines, {}, kept)
+    expect(later).toEqual(first)
+    // A line never asked about before is decided by this read.
+    expect(buildNotes([pick([3, 4]), pick([4]), pick([4])], sections, lines, {}, kept)!.menNotes).toBe('Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com')
+  })
+
+  it('is null when no reading came back as one, and uses the ones that did', () => {
     expect(buildNotes([null, { proposals: [] }], sections, lines)).toBeNull()
     expect(buildNotes([null, pick([3])], sections, lines)).toEqual({ menNotes: 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins' })
   })
 })
 
 describe('readSectionNotes', () => {
-  it('asks twice and joins the two readings', async () => {
-    const answers = [pick([3]), pick([4])]
+  it('asks five times and keeps what most readings chose', async () => {
+    const answers = [pick([3]), pick([3, 4]), pick([4, 5]), pick([3, 4]), pick([6])]
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answers.shift()) } }] }))) as unknown as typeof fetch
     const notes = await readSectionNotes('B’nai Sephardim', sections, page, { apiKey: 'k', fetchImpl })
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(fetchImpl).toHaveBeenCalledTimes(5)
     expect(notes).toEqual({ menNotes: 'Friday/Eve of Holidays: 6:00 am until 1 hour before Shabbat begins To Access the Mikveh, scan the QR code or go to https://guest.mybnai.com' })
   })
 })
