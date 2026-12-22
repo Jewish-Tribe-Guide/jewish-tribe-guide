@@ -155,9 +155,9 @@ judged line: right and given by our own reader (97: kept or lost);
 right but only ever read off another service's copy of the page, which
 the judging page also showed (10: "gaps", never ours to lose); wrong
 (16: still read, gone, or maybe still wrong when it was judged with a
-note and is read again with another). Score, the accepted run: 94 of
-97 right lines read (97%), 4 of 16 wrong still read, 1 of 10 gaps
-closed, about 45 lines nobody has judged. Two runs differ by about
+note and is read again with another). Score, the accepted run (after the fixes below): 97 of
+97 right lines read, 2 of 16 wrong still read, 5 of 10 gaps closed,
+about 55 lines nobody has judged. Two runs differ by about
 three lines (one run lost all five of Chabad of the Main Line's lines),
 so a difference smaller than that between two runs means nothing.
 All 19 judged trials' marks (5,474 lines) are in `exam/judged/`, no
@@ -178,11 +178,22 @@ What the exam found (the user: "Yes, look into them"):
   marked wrong, and its page says "Major secular holidays: 8:30 AM";
   Sons of Israel's weekday Mincha/Maariv was marked wrong both as
   Mon–Thu and as Sun–Thu (the page says only "Weekdays").
-- Still open: the nine gaps (Jan 2's Shabbos on three calendar pages,
-  which our reader doesn't take from a calendar's later services; Beth
-  Zion-Beth Israel's usual Shabbos, Yom Tov and federal-holiday times;
-  Mekor's plain Sunday 8:30; a Sons of Israel Mincha), Kol Tzedek's
-  twice-a-month Friday night, and the run-to-run difference itself.
+- The Jan 1–2 gaps on three calendar pages were the saved pages', not
+  the reader's (the user: "Yes, start there"). The pages were saved at
+  2:02 PM on Dec 20; the change that made a calendar read this week and
+  next every day landed at 2:59 PM. So each case held one week. Each
+  had saved its calendar's services two months on, and `build.mts` now
+  lays the missing week out from those, by the code that lays out a
+  week when a page is saved (7 cases gained their second week). With
+  that, both runs close all four of those gaps: run 1, 97 of 97 right
+  lines read, 2 of 16 wrong still read, 5 of 10 gaps closed (the
+  accepted run now); run 2, 93 of 97, 4 of 16, 5 of 10.
+- Still open: five gaps (Beth Zion-Beth Israel's usual Shabbos, Yom
+  Tov and federal-holiday times; Mekor's plain Sunday 8:30; a Sons of
+  Israel Mincha), Kol Tzedek's twice-a-month Friday night, and the
+  run-to-run difference itself: Chabad of the Main Line's Friday
+  Mincha lines are there one run and gone the next, the largest single
+  source of it.
 Not covered yet: shuls outside Philly (their judged trials didn't save
 the page, so they need capturing again and the changed lines judging),
 mikvahs, certificates, matching, and a quick way to judge a run's

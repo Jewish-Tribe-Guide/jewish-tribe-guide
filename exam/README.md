@@ -82,6 +82,17 @@ trial saved the page itself it can become cases; where it didn't, this is
 still the record of what a person said of the reader that day. Run it again
 after judging a trial.
 
+## A case is a page as it was handed to the reader, not the site itself
+
+A case saves what the reader was given (the page's words, its calendar's
+weeks and services), not the shul's raw page and feed. So a change to how a
+page is *fetched and laid out* (`readListingPage`) doesn't show in the exam
+unless the cases are rebuilt. `build.mts` does one such rebuild: these pages
+were saved an hour before calendars began to be read for this week and next
+every day, so it lays out each calendar's missing week from the services
+saved with it (`weeksAdded` on the case says so). Saving the raw page and
+feed, so the whole of a read can be replayed, is not built.
+
 ## What it doesn't cover yet (Dec 22)
 
 - Only shul times, and only Philly's 28 pages. The other judged trials (about

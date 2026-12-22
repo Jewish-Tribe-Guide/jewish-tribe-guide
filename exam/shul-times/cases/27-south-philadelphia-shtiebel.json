@@ -1065,6 +1065,22 @@
       "link": "https://zoom.us/j/example1"
      }
     ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee",
+     "2026-12-28 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-29 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-30 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-31 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2027-01-01 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2027-01-01 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat",
+     "2027-01-02 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening",
+     "2027-01-02 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter"
+    ]
    }
   ],
   "calendar": {
@@ -1588,5 +1604,6 @@
   "2026-12-20-philly",
   "2026-12-20-philly-probe",
   "2026-12-20-philly-fix"
- ]
+ ],
+ "weeksAdded": "The week of 2026-12-27 laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them."
 }

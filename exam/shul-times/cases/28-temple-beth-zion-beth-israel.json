@@ -836,6 +836,12 @@
       "link": "https://us02web.zoom.us/j/example1"
      }
     ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": []
    }
   ],
   "calendar": {
@@ -911,5 +917,6 @@
   "2026-12-20-philly",
   "2026-12-20-philly-probe",
   "2026-12-20-philly-fix"
- ]
+ ],
+ "weeksAdded": "The week of 2026-12-27 laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them."
 }

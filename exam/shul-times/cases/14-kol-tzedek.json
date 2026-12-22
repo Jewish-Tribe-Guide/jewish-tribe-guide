@@ -470,6 +470,15 @@
       "link": "https://us02web.zoom.us/j/example2"
      }
     ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2027-01-01 (Fri) 6:30 PM–8:00 PM: Friday Night Kabbalat Shabbat Services",
+     "2027-01-02 (Sat) 10:00 AM–12:30 PM: In-Person Shabbat Morning Services"
+    ]
    }
   ],
   "calendar": {
@@ -644,5 +653,6 @@
   "2026-12-20-philly",
   "2026-12-20-philly-probe",
   "2026-12-20-philly-fix"
- ]
+ ],
+ "weeksAdded": "The week of 2026-12-27 laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them."
 }

@@ -396,7 +396,23 @@
      "title": "Kabbalat Shabbat Service"
     }
    ]
-  }
+  },
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": []
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2027-01-02 (Sat) 10:30 AM: Shabbat Morning Service"
+    ]
+   }
+  ]
  },
  "pdf": null,
  "judged": {
@@ -410,5 +426,6 @@
   "2026-12-20-philly",
   "2026-12-20-philly-probe",
   "2026-12-20-philly-fix"
- ]
+ ],
+ "weeksAdded": "The weeks of 2026-12-20 and 2026-12-27 laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them."
 }

@@ -14,6 +14,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { minyanOf, withoutContacts, withoutContactsIn } from './score'
+import { calendarLines, calendarWeeks, type CalendarEntry } from '../../src/lib/calendarFeed'
+import { dayInTimezone } from '../../src/lib/isoDay'
 
 const [kind, ...trials] = process.argv.slice(2)
 if (!kind || !trials.length) {
@@ -65,6 +67,22 @@ for (const id of readdirSync(first).sort()) {
   const right = allRight.filter((l) => ours.has(minyanOf(l)))
   const rightElsewhere = allRight.filter((l) => !ours.has(minyanOf(l)))
   const wrong = [...judged].filter(([, m]) => m === 'wrong').map(([l]) => withoutContacts(l))
+  // A calendar's weeks as a page is saved today. These pages were saved at
+  // 2:02 PM on Dec 20, an hour before calendars began to be read for this
+  // week and next every day (until then next week came only from
+  // Thursday), so they hold one week, and the reader was marked down for
+  // the Shabbos of Jan 2 it was never shown. Each saved its calendar's
+  // services two months on, and the missing week is laid out from those,
+  // by the same code that lays out a week when a page is saved.
+  const services = (saved.calendar as { services?: CalendarEntry[] } | undefined)?.services
+  const weeksAdded: string[] = []
+  if (services?.length) {
+    const today = dayInTimezone(meta.where.timezone, Number(meta.capturedAt))
+    const had = (saved.weeks as { sunday: string }[] | undefined) ?? []
+    const now = calendarWeeks(today).map((w) => had.find((h) => h.sunday === w.sunday) ?? (weeksAdded.push(w.sunday), { ...w, lines: calendarLines(services, w.from, w.to) }))
+    if (weeksAdded.length && now.some((w) => (w as { lines: string[] }).lines.length)) saved.weeks = now
+    else weeksAdded.length = 0
+  }
   const one = {
     id,
     place: meta.shul,
@@ -86,6 +104,7 @@ for (const id of readdirSync(first).sort()) {
     pdf: saved.pdf ?? null,
     judged: { right, wrong, ...(rightElsewhere.length ? { rightElsewhere } : {}), ...(notes.length ? { missed: notes } : {}) },
     judgedIn: trials,
+    ...(weeksAdded.length ? { weeksAdded: `The week${weeksAdded.length > 1 ? 's' : ''} of ${weeksAdded.join(' and ')} laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them.` } : {}),
   }
   writeFileSync(path.join(out, `${id}.json`), `${JSON.stringify(one, null, 1)}\n`)
   built++
