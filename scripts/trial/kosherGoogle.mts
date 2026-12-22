@@ -18,7 +18,9 @@
 //   2. else the website the list links (Lighthouse): Google's place with
 //      that website;
 //   3. else the one place of that name in the list's town or state.
-// Anything else waits for a person. With --earlier, each line says what
+// Anything else waits for a person. A place the links trial found map
+// pins for (VKM's pages, Dec 21) is looked for once per pin, each pin's
+// address a branch with its own street number. With --earlier, each line says what
 // that run found, to compare.
 //
 // Then judge it: JUDGE_KIND=places npx tsx scripts/trial/judge.mts <google-trial>
@@ -66,19 +68,23 @@ const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./,
 
 /** What the links trial found for each place: the link it followed and
  *  the address it read there. */
-function linksFor(item: string): Map<string, { kind: string; link: string; address?: string }> {
+function linksFor(item: string): Map<string, { kind: string; link: string; address?: string; branches?: string[] }> {
   const file = linksTrial ? path.resolve('trials', linksTrial, 'items', item, 'read-ours.json') : ''
-  const out = new Map<string, { kind: string; link: string; address?: string }>()
+  const out = new Map<string, { kind: string; link: string; address?: string; branches?: string[] }>()
   if (!file || !existsSync(file)) return out
   for (const entry of JSON.parse(readFileSync(file, 'utf8')).read as string[]) {
     const [head, ...rest] = entry.split('\n')
     const name = head.match(/^(.*) \([^()]*\) — before:/)?.[1]
     const linkLine = rest.find((l) => /^\s+[a-z →]+: https?:/.test(l))
+    // A map pin line has its pages; the branches follow it.
     if (!name || !linkLine) continue
     const kind = linkLine.trim().split(':')[0]
     const link = (linkLine.match(/https?:\/\/[^\s]+/g) ?? []).slice(-1)[0] ?? ''
     const address = rest.find((l) => /^\s+address there:/.test(l))?.replace(/^\s+address there:\s*/, '')
-    out.set(name, { kind, link, address })
+    const branches = rest.find((l) => /^\s+branches there:/.test(l))?.replace(/^\s+branches there:\s*/, '').split(' | ').map((b) => b.replace(/, USA$/, ''))
+    // A place the list names twice (a line per branch) has its pins on each.
+    const was = out.get(name)
+    out.set(name, branches ? { kind: 'map pin', link, branches: [...new Set([...(was?.branches ?? []), ...branches])] } : (was ?? { kind, link, address }))
   }
   return out
 }
@@ -117,7 +123,12 @@ function sameOneName(list: string, google: string): boolean {
 }
 
 const FOOD = /restaurant|bakery|cafe|meal_takeaway|meal_delivery|food|grocery|supermarket|store|bar/
-const number = (a: string) => a.match(/\b(\d+)[a-z]?\b/i)?.[1] ?? null
+/** A street number. Queens' "80-02" (up to three digits, a dash, two)
+ *  and a map pin's "8002" are one; "4032-34" is a range, read as 4032. */
+const number = (a: string) => {
+  const m = a.match(/\b(\d+)(?:-(\d+))?[a-z]?\b/i)
+  return !m ? null : m[2] && m[1].length <= 3 && m[2].length === 2 ? m[1] + m[2] : m[1]
+}
 /** The street's own word after the number: "3540 West Peterson Avenue"
  *  and "3542 W Peterson Ave" are both Peterson. */
 const DIRECTION = new Set('n s e w north south east west'.split(' '))
@@ -199,11 +210,19 @@ for (const j of jobs) {
   const counts: Record<string, number> = {}
   const before = earlier(j.item)
   const links = linksFor(j.item)
+  // A place with map pins is looked for at each pin, once each.
+  const todo: { p: Place; pin?: string }[] = []
+  const pinned = new Set<string>()
   for (const p of j.places) {
+    const pins = links.get(p.name)?.branches ?? []
+    if (!pins.length) todo.push({ p })
+    for (const pin of pins) if (!pinned.has(`${p.name}|${pin}`)) { pinned.add(`${p.name}|${pin}`); todo.push({ p, pin }) }
+  }
+  for (const { p, pin } of todo) {
     const own = [p.address, p.city, p.state].filter(Boolean).join(', ')
     const link = links.get(p.name)
-    // The list's own street number, else the one its link gave.
-    const fromLink = !number(p.address ?? '') && link?.address && number(link.address) ? link.address : ''
+    // A map pin's street number, else the list's own, else the one its link gave.
+    const fromLink = pin ?? (!number(p.address ?? '') && link?.address && number(link.address) ? link.address : '')
     const address = fromLink || own
     // A town of its own, or only a street ("Amsterdam Ave"): add the area.
     const where = address && (p.city || /,/.test(address)) ? address : [address, j.town].filter(Boolean).join(', ')

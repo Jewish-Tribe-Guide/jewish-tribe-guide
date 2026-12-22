@@ -236,6 +236,22 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Baked by Bracha and Plant City still wait, as they should. Google's
   answers move between runs: Shevy's at 2000 Spring Garden matched once
   as a bare address and waited the next time.
+  Then VKM's map pins (Dec 21, the user: "yeah build it"; trial
+  `2026-12-21-kosher-links-4` then `2026-12-21-kosher-google-5`). Each
+  VKM place page has a map whose pins carry the address. The links step
+  now reads every pin on the list's own pages (in a browser: the pins
+  load after the page) and gives each to the place whose name it shares
+  the most words with, else the place its page is titled for. A pin with
+  no street number is left out (Baked by Bracha's "Lakewood, CA"). Each
+  pin left is a branch, matched on Google at its own number. VKM went
+  from 8 at the street number and 8 waiting to 17 branches matched and
+  4 waiting: Bagels & Co's two shops, all five BloomBars (three in New
+  Jersey, two in Brooklyn), Caffè Aronne on Lexington (its page is
+  called Pizza Palace), both Tikvah Meats, Haven Sushi apart from Sushi
+  Fussion. Still waiting: Pizza Palace Cafe (its page is Caffè Aronne's),
+  Moshe's Falafel and Berry and Bowl (no page), Baked by Bracha. Queens'
+  "80-02" and a pin's "8002" now read as one number; "4032-34" stays a
+  range. Nothing else moved beyond Google's usual drift.
 - **Call the agencies whose lists are hard to read** (Dec 21, the user:
   KCL's list is "December 2025" and there's a 2023 one, IKC's map and
   list are "terrible and embarrassing", "I should call these people").

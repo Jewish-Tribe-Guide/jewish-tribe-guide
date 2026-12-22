@@ -9,7 +9,20 @@
 // with it, beside what Google said from the list's words alone. Reads only:
 // writes nothing anywhere but the trial's folder.
 //
-//   npx tsx scripts/trial/kosherLinks.mts <read-trial> <links-trial>
+//   npx tsx scripts/trial/kosherLinks.mts <read-trial> <links-trial> [--only <item>]
+//
+// Map pins (Dec 21): some agencies draw each place's branches on a map on
+// its page (VKM's, a Wix map) and write no address in the page's words.
+// The pins carry an address, so each page the list links on its own site
+// is opened in a browser and the map's data read as it loads. A pin
+// belongs to the place its title names, else to the place its page is
+// titled for, so a page reused for another place (VKM's Pizza Palace page
+// is Caffè Aronne's) gives its pins to the place they name. A pin with no
+// street number is left out (VKM's Baked by Bracha pin is "Lakewood, CA").
+// The list's own towns can't judge the rest: VKM's says only "New York"
+// for BloomBar, whose pins are in Deal and Brooklyn. Google still has to
+// have the place at a pin's street number. Each pin left is a branch the
+// match step looks for on its own.
 //
 // Then judge it: JUDGE_KIND=places npx tsx scripts/trial/judge.mts <links-trial>
 
@@ -19,6 +32,8 @@ import { extractText, getDocumentProxy } from 'unpdf'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const [readTrial, linksTrial] = process.argv.slice(2)
+const onlyAt = process.argv.indexOf('--only')
+const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null
 const apiKey = process.env.OPENAI_API_KEY
 const googleKey = process.env.GOOGLE_MAPS_SERVER_KEY
 if (!readTrial || !linksTrial || !apiKey || !googleKey) {
@@ -43,7 +58,12 @@ type Place = { name: string; address?: string; city?: string; state?: string; ki
 type Found = { name: string; address: string; status: string; types: string[] } | null
 
 const bare = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '')
-const number = (a: string) => a.match(/\b(\d+)[a-z]?\b/i)?.[1] ?? null
+/** A street number. Queens' "80-02" (up to three digits, a dash, two)
+ *  and a map pin's "8002" are one; "4032-34" is a range, read as 4032. */
+const number = (a: string) => {
+  const m = a.match(/\b(\d+)(?:-(\d+))?[a-z]?\b/i)
+  return !m ? null : m[2] && m[1].length <= 3 && m[2].length === 2 ? m[1] + m[2] : m[1]
+}
 /** A street number somewhere in it, in any order: "2471 Albany Ave.",
  *  "290 8th Avenue", "7002-A Reisterstown Road", "Hahaganah 21". A ZIP code
  *  or a P.O. box is not one. */
@@ -54,6 +74,65 @@ const PER_LIST = 30
 const TOWN: Record<string, string> = { kcl: 'Lakewood, NJ' }
 
 const renderer = pageRenderer()
+
+type Pin = { title: string; address: string; page: string; pageTitle: string }
+let pinBrowser: Promise<import('playwright').Browser> | null = null
+/** The pins of any map a page draws: a Wix map's data ("locations", each
+ *  with an address and coordinates), caught as the page loads it. */
+async function pinsOf(url: string): Promise<Pin[]> {
+  const { chromium } = await import('playwright')
+  pinBrowser ??= chromium.launch({ headless: true })
+  const context = await (await pinBrowser).newContext()
+  const pins: Pin[] = []
+  try {
+    const page = await context.newPage()
+    const bodies: Promise<string>[] = []
+    page.on('response', (r) => {
+      if (/json|javascript|text/.test(r.headers()['content-type'] ?? '')) bodies.push(r.text().catch(() => ''))
+    })
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+    await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
+    const pageTitle = (await page.title()).split('|')[0].trim()
+    for (const t of [await page.content(), ...(await Promise.all(bodies))]) {
+      for (const m of t.matchAll(/"locations":(\[[^\]]*\])/g)) {
+        try {
+          for (const l of JSON.parse(m[1]) as { title?: string; address?: string; latitude?: number }[]) {
+            if (l.latitude === undefined) continue
+            const pin = { title: (l.title ?? '').trim(), address: (l.address ?? '').trim(), page: url, pageTitle }
+            if (!pins.some((q) => q.title === pin.title && q.address === pin.address)) pins.push(pin)
+          }
+        } catch {}
+      }
+    }
+  } catch (err) {
+    console.error('  pins failed', url, err instanceof Error ? err.message.split('\n')[0] : err)
+  } finally {
+    await context.close().catch(() => {})
+  }
+  return pins
+}
+
+/** Which place a pin is for: the one its title names, else the one its
+ *  page is titled for. Named means the most words in common, and more
+ *  than any other place has ("Rafaelis Palace" is not "Pizza Palace Cafe",
+ *  "Haven Sushi & Grill" not "Sushi Fussion"). */
+const PIN_PLAIN = new Set('the and cafe caffe café pizza sushi grill palace kosher glatt bakery market supermarket meats meat co inc llc ave york'.split(' '))
+const pinWords = (t: string) => new Set(t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' ').split(/[^a-z0-9]+/).filter((w) => w.length >= 3))
+function pinOwners(pin: Pin, places: Place[]): Place[] {
+  const named = (t: string): Place[] => {
+    const tw = pinWords(t)
+    const scored = places.map((p) => {
+      const shared = [...pinWords(p.name)].filter((w) => tw.has(w))
+      return { p, n: shared.length, rare: shared.filter((w) => !PIN_PLAIN.has(w)).length }
+    }).filter((x) => x.rare > 0).sort((a, b) => b.n - a.n)
+    if (!scored.length) return []
+    // A place the list gives twice (Bagels & Co, a line per branch) is one.
+    const top = scored.filter((x) => x.n === scored[0].n)
+    return top.every((x) => bare(x.p.name) === bare(top[0].p.name)) ? top.map((x) => x.p) : []
+  }
+  const byTitle = named(pin.title)
+  return byTitle.length ? byTitle : named(pin.pageTitle)
+}
 
 /** A page's html (or a PDF's words), plain first, then in a browser. */
 async function get(url: string): Promise<{ html: string | null; text: string; finalUrl: string } | { failed: string }> {
@@ -150,6 +229,7 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
   const readFile = path.resolve('trials', readTrial, 'items', item, 'read-ours.json')
   const meta = JSON.parse(readFileSync(path.resolve('trials', readTrial, 'items', item, 'meta.json'), 'utf8')) as { shul: string; url: string }
   const places = (JSON.parse(readFileSync(readFile, 'utf8')).places ?? []) as Place[]
+  if (only && item !== only) continue
   const all = places.filter((p) => !hasStreetNumber(p.address))
   if (!all.length) continue
   const asked = spread(all, PER_LIST)
@@ -171,10 +251,38 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
   const rows = text.split('\n')
   if (!text) lines.push(`The list page couldn’t be read with its links: ${'failed' in page ? page.failed : 'a PDF has none'}`)
 
+  // Every page the list links on its own site, for the maps they draw.
+  const listHost = (() => { try { return new URL(listUrl).hostname.replace(/^www\./, '') } catch { return '' } })()
+  const ownPages = [...new Set([...text.matchAll(/⟨(https?:[^⟩]+)⟩/g)].map((m) => m[1].split('#')[0]))].filter((u) => {
+    try { const x = new URL(u); return x.hostname.replace(/^www\./, '') === listHost && x.pathname.length > 1 && !/\.(pdf|jpe?g|png)$/i.test(x.pathname) } catch { return false }
+  }).slice(0, 60)
+  const pinsFor = new Map<Place, Pin[]>()
+  for (const u of ownPages) {
+    for (const pin of await pinsOf(u)) {
+      for (const owner of pinOwners(pin, asked)) pinsFor.set(owner, [...(pinsFor.get(owner) ?? []), pin])
+    }
+  }
+  if (ownPages.length) console.log(`  read the maps on ${ownPages.length} of its pages: pins for ${pinsFor.size}`)
+
   for (const p of asked) {
     const was = [p.address, p.city, p.state].filter(Boolean).join(', ') || TOWN[item] || ''
     const before = await google([p.name, was].filter(Boolean).join(', ')).catch(() => null)
     const head = `${p.name} (${was || 'no address'}) — before: ${before ? `${before.name}, ${before.address}` : '—'} → ${verdict(p.name, p.address ?? '', before)}`
+    const pins = pinsFor.get(p) ?? []
+    if (pins.length) {
+      const kept = pins.filter((q) => hasStreetNumber(q.address))
+      const left = pins.filter((q) => !kept.includes(q)).map((q) => `${q.title || 'untitled'}: ${q.address || 'no address'}`)
+      if (kept.length) {
+        tally(`map pins → ${kept.length > 1 ? 'branches' : 'one place'}`)
+        const afters: string[] = []
+        for (const q of kept) {
+          const a = await google(`${p.name}, ${q.address}`).catch(() => null)
+          afters.push(`${q.address} → ${a ? `${a.name}, ${a.address}` : '—'} → ${verdict(p.name, q.address, a)}`)
+        }
+        lines.push(`${head}\n   map pins: ${[...new Set(kept.map((q) => q.page))].join(' ')}\n   branches there: ${kept.map((q) => q.address).join(' | ')}${left.length ? `\n   pins left out: ${left.join('; ')}` : ''}\n${afters.map((a) => `   after: ${a}`).join('\n')}`)
+        continue
+      }
+    }
     const key = bare(p.name).slice(0, 14)
     const at = key.length >= 3 ? rows.findIndex((r) => bare(r).includes(key)) : -1
     const near = at < 0 ? '' : rows.slice(Math.max(0, at - 2), at + 10).join('\n')
@@ -238,8 +346,11 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
   console.log(' ', counts)
   summary.push({ list: meta.shul, asked: asked.length, of: all.length, ...counts })
 }
-writeFileSync(path.join(root, 'summary.json'), JSON.stringify(summary, null, 1))
+// With --only, the other lists' rows stay as an earlier run (copied in) left them.
+const kept = only && existsSync(path.join(root, 'summary.json')) ? (JSON.parse(readFileSync(path.join(root, 'summary.json'), 'utf8')) as Record<string, unknown>[]).filter((r) => !summary.some((x) => x.list === r.list)) : []
+writeFileSync(path.join(root, 'summary.json'), JSON.stringify([...kept, ...summary], null, 1))
 await renderer.close?.()
+await (await (pinBrowser as Promise<import('playwright').Browser> | null))?.close().catch(() => {})
 process.exit(0)
 
 function readdirOrEmpty(dir: string): string[] {
