@@ -145,6 +145,28 @@ against; the judged marks are in `trials/`, which git ignores, on one
 laptop; the reader's changes share a 480-commit branch with design
 work; one city.
 
+**The exam** (Dec 22, the user: "Yes, build it"; `exam/README.md`).
+`npm run exam` runs today's reader over saved, judged pages and marks
+it. 28 cases so far: Philly's shul pages as saved Dec 20, the clock
+held at that moment, with the 123 lines the user judged over three
+rounds. A line is matched on its minyan (tefillah, days or date, time,
+season), not its note. First two runs: 95 and 93 of 107 right lines
+read (89%, 87%); 2 and 3 of 16 wrong lines still read; about 35 lines
+nobody has judged. The first is the accepted run later ones are
+compared with. Lost on every run, so real and not yet looked into:
+Temple Beth Zion-Beth Israel's usual Shabbos 9:30, Yom Tov 9:30,
+federal-holiday 9:00 and Sunday Dec 20 9:00; Mekor's Sunday 8:30, now
+read as "Sun, Holiday" (judged wrong); and Jan 2's Shabbos on four
+pages (Kol Tzedek, Leyv Ha-Ir, Shivtei Yeshuron, Sons of Israel's Dec
+26 Mincha), which looks like one cause in how the second week is read.
+All 19 judged trials' marks (5,474 lines) are now in `exam/judged/`,
+no longer only in `trials/` on one laptop. Emails, phones and group
+links are taken out of everything saved; a test fails if one is
+committed. Not covered yet: shuls outside Philly (their judged trials
+didn't save the page, so they need capturing again and the changed
+lines judging), mikvahs, certificates, matching, and a quick way to
+judge a run's unjudged lines.
+
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.
 we're trying to perfect this product and then we're going to ship it

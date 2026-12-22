@@ -1,0 +1,307 @@
+{
+ "id": "06-congregation-shivtei-yeshuron-ezras-israel",
+ "place": "Congregation Shivtei Yeshuron Ezras Israel",
+ "url": "https://www.thelittleshul.org/calendar/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "88be5bca-8be0-4c1c-8707-523832aedfe6",
+  "category": "synagogue",
+  "name": "Congregation Shivtei Yeshuron Ezras Israel",
+  "address": "2015 S 4th St, Philadelphia, PA 19148, USA",
+  "website": "http://thelittleshul.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9230793,
+   "lng": -75.1531748
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "sat"
+    ],
+    "time": "10:00am",
+    "notes": "Meets the first weekend of every month",
+    "tefillah": "shacharis"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "c8c1db77-073a-4728-ab2d-3a152d30cfaa",
+    "to": "2026-10-24",
+    "from": "2026-10-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 18 – Oct 24",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-10-23T18:54:07.336Z"
+   },
+   {
+    "id": "b220a0e4-1386-4fd9-8150-a74b1c5bc28a",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-10-23T19:45:34.197Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "426dbb0f-c5f1-40ea-8537-5d0c8849de78",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 1 – Nov 7",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "ff5994b0-c926-4f97-95ee-36d8b3204638",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "10:00am",
+      "notes": "until 12:00 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-06T07:48:33.828Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b2c2350f-8a81-4648-b0c2-c920bf009df1",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 14",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-06T07:48:33.828Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "8e6051af-bc63-40ea-b67c-2986d58b539b",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-12T07:48:28.285Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "5ea793fd-a2c3-43d1-bbb5-9dfe305896b9",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-19T07:01:33.804Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "5470c4b2-300d-4be7-ad1b-946222927b8d",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-29T14:28:34.835Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "3545cdb6-58fe-4d19-9a6c-cd9890c6c8d4",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "a50b2dc7-a2c1-4f70-9fb4-e013332524ef",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "10:00 AM",
+      "notes": "until 12:00 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-29T14:28:34.835Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "6a9be47d-41dd-45a6-89c5-428ebbe4af14",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-12-04T07:03:09.660Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "798cce22-1431-4317-b2c9-42e5fd5b7444",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-12-04T07:03:09.660Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.thelittleshul.org/calendar/",
+  "text": "Their calendar has nothing 2026-12-20 – 2026-12-26.\n\nSelect Page\nCongregation Shivtei Yeshuron Ezras Israel\nCongregation Shivtei Yeshuron Ezras Israel\nMEMBERSHIP\nDONATE\nTHE LITTLE SHUL | CALENDAR\n2015 South 4th Street\nPhila, PA 19148\n(000) 000-0000\nSign up to get interesting news and updates delivered to your inbox.\nSIGN UP\nFollow\nFollow\nDesigned & Developed By | Design Options Group ©2026 The Little Shul | All Rights Reserved"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Jan 2 10:00 AM (until 12pm, at 2015 South 4th Street, Philadelphia, PA, United States)"
+  ],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

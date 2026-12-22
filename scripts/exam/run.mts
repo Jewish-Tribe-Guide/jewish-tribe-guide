@@ -1,0 +1,121 @@
+// The exam (Dec 22): runs today's reader over every saved, judged page and
+// marks it. The user: "if this is the product I want to make sure it's
+// done right."
+//
+//   npm run exam                    every case of every kind
+//   npm run exam -- shul-times      one kind
+//   npm run exam -- --only <id>     one case (part of its id)
+//   npm run exam -- --accept        keep this run as the one later runs are compared with
+//   npm run exam -- shul-times --from exam/runs/<file>.json   mark a saved run again, reading nothing
+//
+// For each page: the lines judged right that are read again, the ones
+// lost, the lines judged wrong that are still read, and the lines read
+// that nobody has judged. Then the totals, and what changed since the
+// accepted run (exam/<kind>/accepted.json). The page is the saved one and
+// the clock is the moment it was saved, so nothing depends on the shul's
+// site today. The AI is asked afresh each run, as the nightly watch asks
+// (two readings that must agree, a third when they don't), so two runs can
+// differ by a line: a change worth trusting shows up on more than one run.
+//
+// Reads only: the AI, and the calendar's zmanim for the saved dates.
+// Anything aimed at the database is refused.
+
+import { execSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { changed, scoreCase, totalOf, type CaseScore } from './score'
+
+if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+const apiKey = process.env.OPENAI_API_KEY
+if (!apiKey) {
+  console.error('The exam needs OPENAI_API_KEY (the reader’s own key).')
+  process.exit(1)
+}
+const realFetch = globalThis.fetch
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const target = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+  if (target.includes('supabase')) throw new Error(`Exam: refused ${target}`)
+  return realFetch(input, init)
+}) as typeof fetch
+
+const { readPageFor } = await import('../../src/lib/listingPageRun')
+const { readingMemo } = await import('../../src/lib/readingMemo')
+
+type Run = { ranAt: string; commit: string; cases: Record<string, { read: string[]; failed?: string }> }
+
+const args = process.argv.slice(2)
+const accept = args.includes('--accept')
+const fromAt = args.indexOf('--from')
+/** A saved run to mark again, with no reading (after the marking changes). */
+const from: Run | null = fromAt >= 0 ? JSON.parse(readFileSync(args[fromAt + 1], 'utf8')) : null
+const onlyAt = args.indexOf('--only')
+const only = onlyAt >= 0 ? args[onlyAt + 1] : null
+const kinds = args.filter((a, i) => !a.startsWith('--') && (onlyAt < 0 || i !== onlyAt + 1) && (fromAt < 0 || i !== fromAt + 1))
+const root = path.resolve('exam')
+const allKinds = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(path.join(root, d.name, 'cases'))).map((d) => d.name)
+
+type Case = { id: string; place: string; url: string; capturedAt: number; communityName: string; where: unknown; reads: unknown; category: unknown; listing: unknown; source: { url: string; text: string | null }; pdf: string | null; judged: { right: string[]; wrong: string[]; missed?: string[] } }
+
+/** At most this many pages are read at once. */
+const AT_ONCE = 4
+async function each<T>(items: T[], work: (item: T) => Promise<void>) {
+  const left = [...items]
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let next = left.shift(); next; next = left.shift()) await work(next) }))
+}
+
+const commit = (() => { try { return execSync('git rev-parse --short HEAD').toString().trim() } catch { return '' } })()
+let failedAny = false
+for (const kind of kinds.length ? kinds : allKinds) {
+  const dir = path.join(root, kind)
+  const cases = readdirSync(path.join(dir, 'cases')).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(path.join(dir, 'cases', f), 'utf8')) as Case).filter((c) => !only || c.id.includes(only))
+  const acceptedFile = path.join(dir, 'accepted.json')
+  const accepted: Run | null = existsSync(acceptedFile) ? JSON.parse(readFileSync(acceptedFile, 'utf8')) : null
+  const run: Run = { ranAt: new Date().toISOString(), commit, cases: {} }
+  console.log(`\n${kind}: ${cases.length} pages${accepted ? `, compared with the run accepted ${accepted.ranAt.slice(0, 10)} (${accepted.commit})` : ''}`)
+  await each(cases, async (c) => {
+    if (from) {
+      run.cases[c.id] = from.cases[c.id] ?? { read: [], failed: 'not in the saved run' }
+      return
+    }
+    try {
+      // As the watch reads: two readings that agree (readingMemo.ts).
+      const reading = await readPageFor(c.listing as never, c.category as never, c.reads as never, { ...c.source, pdf: c.pdf } as never, { apiKey, communityName: c.communityName, where: c.where as never, now: c.capturedAt, watchUrl: c.url, memo: readingMemo({}) })
+      run.cases[c.id] = { read: reading.read }
+    } catch (err) {
+      run.cases[c.id] = { read: [], failed: err instanceof Error ? err.message : String(err) }
+    }
+  })
+  const scores: CaseScore[] = []
+  let gained = 0, lost = 0
+  for (const c of cases) {
+    const got = run.cases[c.id]
+    const s = scoreCase(got.read, c.judged)
+    scores.push(s)
+    const since = changed(accepted?.cases[c.id]?.read, got.read)
+    gained += since.gained.length
+    lost += since.lost.length
+    const clean = !got.failed && !s.rightLost.length && !s.wrongStill.length && !since.gained.length && !since.lost.length
+    console.log(`${clean ? '  ✓' : '  ·'} ${c.place}  right ${s.rightKept.length}/${s.rightKept.length + s.rightLost.length}${s.wrongStill.length + s.wrongGone.length ? `  wrong still read ${s.wrongStill.length}/${s.wrongStill.length + s.wrongGone.length}` : ''}${s.unjudged.length ? `  not judged ${s.unjudged.length}` : ''}${got.failed ? `  FAILED: ${got.failed}` : ''}`)
+    for (const l of s.rightLost) console.log(`      lost (was right): ${l}`)
+    for (const l of s.wrongStill) console.log(`      still wrong: ${l}`)
+    for (const l of s.unjudged) console.log(`      not judged: ${l}`)
+    for (const [was, is] of s.reworded) console.log(`      same minyan, note worded differently: “${was}” → “${is}”`)
+    if (accepted) {
+      for (const l of since.gained) console.log(`      new since the accepted run: ${l}`)
+      for (const l of since.lost) console.log(`      gone since the accepted run: ${l}`)
+    }
+    if (got.failed) failedAny = true
+  }
+  const t = totalOf(scores)
+  console.log(`\n${kind}: ${t.rightKept} of ${t.right} right lines read (${t.right ? Math.round((100 * t.rightKept) / t.right) : 0}%); ${t.wrongStill} of ${t.wrong} wrong lines still read; ${t.unjudged} lines nobody has judged${accepted ? `; since the accepted run: ${gained} new, ${lost} gone` : ''}`)
+  if (from) continue
+  mkdirSync(path.join(root, 'runs'), { recursive: true })
+  const file = path.join(root, 'runs', `${kind}-${run.ranAt.replace(/[:.]/g, '-')}.json`)
+  writeFileSync(file, JSON.stringify({ ...run, total: t }, null, 1))
+  console.log(`saved to ${path.relative(process.cwd(), file)}`)
+  if (accept && !only) {
+    writeFileSync(acceptedFile, `${JSON.stringify(run, null, 1)}\n`)
+    console.log(`accepted: later runs are compared with this one`)
+  }
+}
+process.exit(failedAny ? 1 : 0)

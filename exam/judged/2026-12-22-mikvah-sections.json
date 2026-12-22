@@ -1,0 +1,123 @@
+{
+ "trial": "2026-12-22-mikvah-sections",
+ "pages": [
+  {
+   "id": "01-mikvah-mei-shalva",
+   "place": "Mikvah Mei Shalva",
+   "url": "https://philamikvah.org/",
+   "capturedAt": "2026-12-22T13:16:25.454Z",
+   "right": [
+    "Women's: offered · \"Mikvah appointments are $30 for women\" · https://philamikvah.org/appointments/ · ours: ticked",
+    "Men's: the pages don’t say · ours: not ticked",
+    "Keilim: the pages don’t say · ours: ticked"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "02-mikvah-moishe-zvi",
+   "place": "Mikvah Moishe Zvi",
+   "url": "https://www.mikvahwestphilly.com/",
+   "capturedAt": "2026-12-22T13:16:38.515Z",
+   "right": [
+    "Women's: offered · \"Mikvah Moishe Zvi is kosher for women and open to married women by appointment only.\" · ours: ticked",
+    "Men's: offered · \"Mikvah Moishe Zvi is conveniently accessible via a combination lock\" · ours: ticked",
+    "Keilim: the pages don’t say · ours: not ticked"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "03-lower-merion-community-mikvah",
+   "place": "Lower Merion Community Mikvah",
+   "url": "http://lmcmikvah.org/",
+   "capturedAt": "2026-12-22T13:17:02.615Z",
+   "right": [
+    "Women's: offered · \"The fee per use is $36 for all women who do not have full membership to the mikvah.\" · https://lmcmikvah.org/appointments-and-membership/ · ours: ticked",
+    "Men's: offered · \"Men’s Mikvah\" · https://lmcmikvah.org/mens-mikvah/ · ours: ticked",
+    "Keilim: offered · \"Keilim Mikvah\" · https://lmcmikvah.org/keilim-mikvah/ · ours: ticked"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "04-mikvah-ohel-leah",
+   "place": "Mikvah Ohel Leah",
+   "url": "https://mikvahohelleah.org/",
+   "capturedAt": "2026-12-22T13:17:27.551Z",
+   "right": [
+    "Women's: offered · \"A warm and inviting space for women in Cherry Hill\" · ours: ticked",
+    "Men's: not offered · \"Please note we do not welcome men in the mikvah parking lot\" · https://mikvahohelleah.org/what-to-expect/ · ours: not ticked",
+    "Keilim: offered · \"We’re so thrilled to have a kelim mikvah\" · https://mikvahohelleah.org/kelim-mikvah/ · ours: ticked"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "05-englewood-mikvah",
+   "place": "Englewood Mikvah",
+   "url": "https://englewoodmikvah.adjournal.com/",
+   "capturedAt": "2026-12-22T13:17:35.923Z",
+   "right": [
+    "Sections: the site couldn’t be read"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "06-mikvah-of-new-rochelle",
+   "place": "Mikvah of New Rochelle",
+   "url": "https://www.yinr.org/mikvah-of-new-rochelle.html",
+   "capturedAt": "2026-12-22T13:18:04.430Z",
+   "right": [
+    "Men's: offered · \"Men’s mikvah hours are provided Erev Rosh Hashanah and Erev Yom Kippur .\" · ours: new place",
+    "Women's: offered · \"we operate as a women’s mikvah\" · ours: new place",
+    "Keilim: offered · \"The Kaylim Mikvah is located in the YINR shul garage\" · https://www.yinr.org/keylim-mikvah.html · ours: new place"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "07-young-israel-of-scarsdale-mikveh",
+   "place": "Young Israel of Scarsdale Mikveh",
+   "url": "https://www.yisny.org/mikveh.html",
+   "capturedAt": "2026-12-22T13:18:33.871Z",
+   "right": [
+    "Women's: offered · \"for Men and Women\" · ours: new place",
+    "Men's: offered · \"Friday hours from 10-2pm sharp for Men.\" · ours: new place",
+    "Keilim: not offered · \"We do not allow Toiveling in our Mikveh.\" · ours: new place"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "08-chabad-of-natick-mikvah",
+   "place": "Chabad of Natick Mikvah",
+   "url": "https://www.chabadnatick.com/article.asp?aid=929507",
+   "capturedAt": "2026-12-22T13:18:56.539Z",
+   "right": [
+    "Women's: offered · \"serve your Men’s, Women’s and Dish toiveling needs.\" · https://www.chabadnatick.com/templates/articlecco_cdo/aid/929510/jewish/Mens-Mikvah.htm · ours: new place",
+    "Men's: offered · \"Men's Mikvah\" · https://www.chabadnatick.com/templates/articlecco_cdo/aid/929510/jewish/Mens-Mikvah.htm · ours: new place",
+    "Keilim: offered · \"Use of the Dish Mikvah is by appointment Monday through Friday from 9 to 3pm.\" · https://www.chabadnatick.com/templates/articlecco_cdo/aid/929507/jewish/Dish-Mikvah.htm · ours: new place"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "09-chabad-of-new-orleans-mikvah",
+   "place": "Chabad of New Orleans Mikvah",
+   "url": "https://www.chabadneworleans.com/templates/articlecco_cdo/aid/5512288/jewish/Appointments.htm",
+   "capturedAt": "2026-12-22T13:19:16.370Z",
+   "right": [
+    "Women's: offered · \"The mikvah is available for women every evening by reservation only.\" · https://www.chabadneworleans.com/article.asp?aid=5512288 · ours: new place",
+    "Men's: the pages don’t say · ours: new place",
+    "Keilim: the pages don’t say · ours: new place"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "10-southeast-mikvah-denver",
+   "place": "Southeast Mikvah (Denver)",
+   "url": "https://aishrockies.org/southeast-mikvah/",
+   "capturedAt": "2026-12-22T13:19:24.143Z",
+   "right": [
+    "Women's: offered · \"The Mizel Community Mikvah for Women\" · ours: new place",
+    "Men's: offered · \"Harris Family Community Mikvah for Men\" · ours: new place",
+    "Keilim: offered · \"Mikvah for the Immersion of Vessels (Keilim Mikvah)\" · ours: new place"
+   ],
+   "wrong": []
+  }
+ ]
+}

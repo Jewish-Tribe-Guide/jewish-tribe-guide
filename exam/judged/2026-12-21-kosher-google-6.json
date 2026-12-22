@@ -1,0 +1,110 @@
+{
+ "trial": "2026-12-21-kosher-google-6",
+ "pages": [
+  {
+   "id": "vkm",
+   "place": "VKM: a sample (16 of 16)",
+   "url": "https://www.koshervaad.com/stores-and-establishmets",
+   "capturedAt": null,
+   "right": [
+    "BAGELS & CO (1428 York Ave, New York, NY 10021) [Restaurant] [address from its map pin: 1428 York Ave, New York, NY 10021] → Google (1 found): Bagels & Co., 1428 York Ave, New York, NY 10021, USA → same place, at the street number its map pin gave",
+    "BAGELS & CO (391 Amsterdam Ave, New York, NY 10024) [Restaurant] [address from its map pin: 391 Amsterdam Ave, New York, NY 10024] → Google (1 found): Bagels & Co, 391 Amsterdam Ave, New York, NY 10024, USA → same place, at the street number its map pin gave",
+    "Mazal Glatt Supermarket (72-02 Main St, Kew Gardens Hills, NY 11367) [address from its map pin: 72-02 Main St, Kew Gardens Hills, NY 11367] → Google (1 found): Mazal Glatt Supermarket Inc., 72-02 Main St, Kew Gardens Hills, NY 11367, USA → same place, at the street number its map pin gave",
+    "Caffè Aronne (976A Lexington Ave, New York, NY 10021) [address from its map pin: 976A Lexington Ave, New York, NY 10021] → Google (1 found): Caffe Aronne | Mobile Espresso Bar & Coffee Catering NYC, 976A Lexington Ave, New York, NY 10021, USA → same place, at the street number its map pin gave",
+    "BloomBar Caffe (407 Spier Ave, Allenhurst, NJ 07711) [address from its map pin: 407 Spier Ave, Allenhurst, NJ 07711] → Google (1 found): BloomBar Café et Fleurs, 407 Spier Ave, Allenhurst, NJ 07711, USA → same place, at the street number its map pin gave",
+    "BloomBar Caffe (294 Norwood Ave, Deal, NJ 07723) [address from its map pin: 294 Norwood Ave, Deal, NJ 07723] → Google (1 found): BloomBar Café et Fleurs, 294 Norwood Ave, Deal, NJ 07723, USA → same place, at the street number its map pin gave",
+    "BloomBar Caffe (85 Brighton Ave, Long Branch, NJ 07740) [address from its map pin: 85 Brighton Ave, Long Branch, NJ 07740] → Google (1 found): BloomBar Café et Fleurs, 85 Brighton Ave, Long Branch, NJ 07740, USA → same place, at the street number its map pin gave",
+    "BloomBar Caffe (511 Avenue U, Brooklyn, NY 11223) [address from its map pin: 511 Avenue U, Brooklyn, NY 11223] → Google (1 found): BloomBar Café et Fleurs, 511 Avenue U, Brooklyn, NY 11223, USA → same place, at the street number its map pin gave",
+    "BloomBar Caffe (1013 Avenue K, Brooklyn, NY 11230) [address from its map pin: 1013 Avenue K, Brooklyn, NY 11230] → Google (1 found): BloomBar Café et Fleurs, 1013 Avenue K, Brooklyn, NY 11230, USA → same place, at the street number its map pin gave",
+    "Sip & Sizzle (1599 York Ave, New York, NY 10028) [address from its map pin: 1599 York Ave, New York, NY 10028] → Google (1 found): Sip & Sizzle, 1599 York Ave, New York, NY 10028, USA → same place, at the street number its map pin gave",
+    "Rafaelis palace (113-09 Queens Blvd, Forest Hills, NY 11375) [address from its map pin: 113-09 Queens Blvd, Forest Hills, NY 11375] → Google (1 found): Rafaelis Palace, 113-09 Queens Blvd, Forest Hills, NY 11375, USA → same place, at the street number its map pin gave",
+    "Shalom's Kingdom (8002 Surrey Pl, Jamaica, NY 11432) [address from its map pin: 8002 Surrey Pl, Jamaica, NY 11432] → Google (1 found): Shalom's Kingdom - Supermarket & Catering, 80-02 Surrey Pl, Flushing, NY 11366, USA → same place, at the street number its map pin gave",
+    "Sushi Fussion (105-43 64th Rd, Forest Hills, NY 11375) [Restaurant] [address from its map pin: 105-43 64th Rd, Forest Hills, NY 11375] → Google (1 found): Sushi Fussion, 105-43 64th Rd, Forest Hills, NY 11375, USA → same place, at the street number its map pin gave",
+    "Haven Sushi & Grill (63-98 Woodhaven Blvd, Middle Village, NY 11379) [Restaurant] [address from its map pin: 63-98 Woodhaven Blvd, Middle Village, NY 11379] → Google (1 found): Haven Grill & Sushi - Dushanbe, 63-98 Woodhaven Blvd, Middle Village, NY 11379, USA → same place, at the street number its map pin gave",
+    "Kandi Kastle (72-12 Main St, Flushing, NY 11367) [address from its map pin: 72-12 Main St, Flushing, NY 11367] → Google (1 found): Kandi Kastle Inc, 72-12 Main St, Kew Gardens Hills, NY 11367, USA → same place, at the street number its map pin gave",
+    "Tikvah Meats (71-28 Main St, Flushing, NY 11367) [Meat] [address from its map pin: 71-28 Main St, Flushing, NY 11367] → Google (1 found): Tikvah Kosher Meat, 71-28 Main St, Flushing, NY 11367, USA → same place, at the street number its map pin gave",
+    "Tikvah Meats (105-45 64th Rd, Forest Hills, NY 11375) [Meat] [address from its map pin: 105-45 64th Rd, Forest Hills, NY 11375] → Google (1 found): Tikvah Kosher Meat 108St, 105-45 64th Rd, Forest Hills, NY 11375, USA → same place, at the street number its map pin gave"
+   ],
+   "wrong": [
+    "Baked by Bracha (New York, NY) [Bakery, Parve] → Google (2 found): — → waits for a person: none by that name in NY   [Google offered: Baked, 359 Van Brunt St, Brooklyn, NY 11231, USA; Bebe Bakes, 939 8th Ave, New York, NY 10019, USA]"
+   ],
+   "missed": "I don't know abotu berry bowl. I see no address or certification. it's crazy"
+  },
+  {
+   "id": "crc-establishments",
+   "place": "cRc establishments: a sample (20 of 56)",
+   "url": "https://consumer.crckosher.org/kosher-establishments",
+   "capturedAt": null,
+   "right": [],
+   "wrong": [],
+   "missed": "cant' see the page. jsut cloudflare"
+  },
+  {
+   "id": "ikc",
+   "place": "IKC: places we don’t have",
+   "url": "https://ikckosher.com/en/clients/",
+   "capturedAt": null,
+   "right": [
+    "Kilwins (145 S 13th St, Philadelphia, PA 19107, Stati Uniti) [Ice Cream & Treats] → Google (1 found): Kilwins Ice Cream - Chocolate - Fudge, 145 S 13th St, Philadelphia, PA 19107, USA → same place, permanently closed, at the street number"
+   ],
+   "wrong": [],
+   "missedTimes": "why didn't it find this whole list?"
+  },
+  {
+   "id": "kcl",
+   "place": "KCL: places we don’t have (30 of 203)",
+   "url": "https://www.kclkashrus.org/wp-content/uploads/2025/06/KCL-Establishments-June-2025.pdf",
+   "capturedAt": null,
+   "right": [],
+   "wrong": [],
+   "missed": "can'ts ee page"
+  },
+  {
+   "id": "keystone-k",
+   "place": "Keystone-K: places we don’t have",
+   "url": "https://keystone-k.org/establishments/",
+   "capturedAt": null,
+   "right": [
+    "Barbara and Harvey Brodsky Enrichment Center (349 Montgomery Ave, Bala Cynwyd, PA) → Google (1 found): JFCS - Barbara and Harvey Brodsky Enrichment Center, 345 Montgomery Ave, Bala Cynwyd, PA 19004, USA → same name, different address (Google calls it establishment, point_of_interest), a few doors off (345, the list says 349)"
+   ],
+   "wrong": [],
+   "missed": "I thought we're not doing kitchens and non store things?"
+  },
+  {
+   "id": "lighthouse-kosher",
+   "place": "Lighthouse Kosher: a sample (20 of 27)",
+   "url": "https://www.lighthousekosher.org/who-s-in",
+   "capturedAt": null,
+   "right": [
+    "Ahimsa (204 East 38th Street, New York, NY) [address from its website: 204 East 38th Street, New York, NY] → Google (1 found): Ahimsa, 204 E 38th St, New York, NY 10016, USA → same place, at the street number its website gave",
+    "Al-Andalus (511 E 5th St, New York, NY) [address from its website: 511 E 5th St, New York, NY] → Google (1 found): Al-Andalus, 511 E 5th St, New York, NY 10009, USA → same place, at the street number its website gave",
+    "Celebrated Bakery (5 Stilson Rd, Richmond, RI) [Bakery] [address from its website: 5 Stilson Rd, Richmond, RI] → Google (1 found): Celebrated, 5 Stilson Rd, Richmond, RI 02898, USA → same place, at the street number its website gave",
+    "Garde n Grille (727 East Avenue, Pawtucket, RI) [address from its website: 727 East Avenue, Pawtucket, RI] → Google (1 found): Garden Grille, 727 East Ave, Pawtucket, RI 02860, USA → same place, at the street number its website gave",
+    "The Hummus Shop (37 Charles Street, Boston) [address from its website: 37 Charles Street, Boston] → Google (1 found): The Hummus Shop, 37a Charles St, Boston, MA 02114, USA → same place, at the street number its website gave",
+    "Root on Broadway (no address) [website https://www.rootonbroadway.com/] → Google (1 found): Root, 6 Broadway, Newport, RI 02840, USA → same place, same website",
+    "Soda Club (no address) [website https://www.overthrowhospitality.com/location/soda-club/] → Google (1 found): Soda Club, 95 Avenue A, New York, NY 10009, USA → same place, same website",
+    "Spicy Moon (no address) [website https://www.spicymoonnyc.com/] → Google (6 found): Spicy Moon West Village, 68 W 3rd St, New York, NY 10012, USA → same place, same website",
+    "Zhu Pan-Asian Vegan Restaurant (166 Massachusetts Avenue, Arlington, MA 02474, Arlington, MA) [Restaurant] [address from its website: 166 Massachusetts Avenue, Arlington, MA 02474, Arlington, MA] → Google (1 found): Zhu Vegan, 166 Massachusetts Ave, Arlington, MA 02474, USA → same place, at the street number its website gave",
+    "Wildflour Vegan Bakery & Cafe (727 East Avenue, Pawtucket, RI) [Bakery] [address from its website: 727 East Avenue, Pawtucket, RI] → Google (1 found): Wildflour Bakery and Cafe, 727 East Ave, Pawtucket, RI 02860, USA → same place, at the street number its website gave",
+    "Sprout & Lentil (796 Aquidneck Ave Unit 3, Middletown, RI) [address from its website: 796 Aquidneck Ave Unit 3, Middletown, RI] → Google (1 found): Sprout and Lentil, 796 Aquidneck Ave Unit 3, Middletown, RI 02842, USA → same place, at the street number its website gave"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "mekor-habracha",
+   "place": "Mekor Habracha: places we don’t have",
+   "url": "https://www.mekorhabracha.org/center-city",
+   "capturedAt": null,
+   "right": [],
+   "wrong": []
+  },
+  {
+   "id": "ou-restaurants",
+   "place": "OU restaurants: a sample (9 of 9)",
+   "url": "https://oukosher.org/restaurants/",
+   "capturedAt": null,
+   "right": [],
+   "wrong": []
+  }
+ ]
+}

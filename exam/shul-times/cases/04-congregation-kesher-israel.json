@@ -1,0 +1,214 @@
+{
+ "id": "04-congregation-kesher-israel",
+ "place": "Congregation Kesher Israel",
+ "url": "https://historickesherisrael.com/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "8970a16a-2147-4055-9c21-4f30afd95dd7",
+  "category": "synagogue",
+  "name": "Congregation Kesher Israel",
+  "address": "412 Lombard St, Philadelphia, PA 19147, USA",
+  "website": "https://historickesherisrael.com/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9425662,
+   "lng": -75.1495358
+  },
+  "denomination": "Non-Denominational",
+  "minyanim": [
+   {
+    "id": "m2",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "time": "8:00am",
+    "notes": "Zoom: Email name@example.org for link",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "sat"
+    ],
+    "time": "9:30am",
+    "notes": "Ends at 11:45am",
+    "tefillah": "shacharis"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "864204aa-02dc-490c-93ad-28ae9914e2e0",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 22 – Oct 24",
+    "minyanim": [
+     {
+      "id": "1bc3836a-5874-4d79-af3a-079f180e4a32",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "8:00am",
+      "notes": "Zoom: Email name@example.org for link",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "590c283d-9267-44e4-9acd-f4cafe60e20d",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "8:00am",
+      "notes": "Zoom: Email name@example.org for link",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cfa5cdc7-fb81-484d-ba42-f98fa4549837",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:30AM",
+      "notes": "until 11:30AM; in our shul",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-22T22:36:39.315Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://historickesherisrael.com/",
+  "text": "Today is December 17, 2026\n412 Lombard St, Philadelphia, PA 19147\nPhone (000) 000-0000\nDonate\nHome\nHistoric Kesher Israel Historic Kesher Israel in Philadelphia, PA\nThe Kesher Israel Board of Directors is pleased and delighted to welcome Rabbi Michael Perice as our new rabbi. We are excited as we begin Kesher Israel’s next chapter together.\nDaily minyan\nWeekday Mornings, Are Led by members of Kesher Israel, live from 8:00 AM – 8:40 AM, Sunday through Friday, on Zoom. Please email name@example.org for password access.\nThis week’s events\nShabbat service\n9:30AM - 11:30AM in our shul\nThis week's\nMi Sheberach\nKiddush\nAfter services, please join us for Kiddush Lunch upstairs in the Banquet Hall on Saturday, December 19th. Kiddush Lunch is sponsored by the Kesher Israel Jewish Book Club. After lunch, we will meet and discuss Nora Gold’s novel, Fields of Exile , led by our own Professor Harriet Millan.\nMessage from the Rabbi\nLearn more\nEvents & Announcements\nKesher Israel Happenings\nMichael Perice\nRead more\nSteve Friedell\nRead more\nRead more\nAnnouncement\nWelcome to Historic Kesher Israel\nTo Our Valued Members of Congregation Kesher Israel:\nDear Members of Kesher Israel,\nIt is 250 years since America’s Declaration of Independence on July 4, 1776. We celebrate that milestone as\nwe should. Yet many Jews feel anxious not knowing what tomorrow will bring for the United States, the\nJewish people, and the world. For thousands of years, our Hebrew calendar has remained a source of\ncontinuity and hope. The sound of the shofar’s tekiah says Wake up: The High Holidays are here.\nWe are pleased to announce that the Board of Directors has engaged Rabbi Michael Perice to be our new\nrabbi, effective September 1, 2026. We welcome Rabbi Michael, his wife Rachael, and his four-year old son\nAri, to our Kesher Israel family.\nClick here to read R abbi Michael’s greeting to our congregation.\nPlease join us when Rosh Hashanah services will be held in our Sanctuary on Shabbat, September 12 and\nSunday, September 13. Kol Nidre and Yom Kippur services will be held Sunday evening September 20, and\nMonday, September 21, 2026.\nThis year, our new Rabbi Michael Perice and our Chazzan Steve Friedell will lead our High Holiday\nservices. They and some of our learned congregants have already begun planning the liturgy that will include\nmore prayers and readings in English, as well as shorter, inspiring services. That’s the age-old challenge of\nJudaism: to hold fast to our tradition, but not stand still, and to adapt to a changing world, without giving up\nJudaism’s essence and meaning.\nServices will be held in person only at Kesher Israel. We will all pray together as a Jewish community in our\nsynagogue. These Holy Days in our complex world are a time to join together. We reset our lives, strengthen\nour resolve, and welcome 5787 united with family and friends. It’s truly a blessing to be able to do so.\nWe will have security guards to help ensure everyone’s safety, and to check everyone’s tickets. We will\nadhere to all safety precautions. We will also provide children’s services and childcare in our Mersky\nChapel, so that parents and relatives can take time to pray in shul. We all have much to be thankful for.\nPlease complete and return the enclosed membership form by September 2, 2026. If you need childcare for\nchildren under age 6, simply indicate the number on the form. Also enclosed is the form for the Yizkor\nBooklet, which will be distributed at the Yizkor Service on Yom Kippur, and throughout the year. Kesher\nIsrael membership costs have not increased — another blessing.\nLet us all begin 5787 together at Kesher Israel. We will see family, friends, and familiar faces. Judaism has\nendured in part because we Jews are united when it matters. It is a blessing, and we want you to be part of it.\nSincerely,\nThe Board of Directors\nCongregation Kesher Israel\nSchwartz Preschool\nСommunity that makes Judaism relevant, meaningful and joyful.\nLearn more\nMembership\nLearn more information about our synagogue and join the family.\nLearn more\nSupport Kesher\nYour generous support helps our community, make a donation.\nLearn more\nLeadership\nMeet Our Clergy\nMichael Perice\nRabbi\nSteven Friedell\nHazzan\nStaff\nNorman J. Millan\nExecutive Director\nEmail Norman J. Millan\nStuart R. Herman\nKiddush Coordinator\nBoard of Directors\nRick Millan\nExecutive Board\nLewis Cohen\nBoard Member\nIra Schwartz\nBoard Member\nMark E. Levine\nExecutive Board\nEli Kowalski\nBoard Member\nGet In Touch\nHistoric Kesher Israel\n412 Lombard Street\nPhiladelphia, PA 19147\n(000) 000-0000\nname@example.org\nHistoric Kesher Israel © 2022. All Rights Reserved."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun–Fri 8:00 AM (Zoom: Email name@example.org for link)"
+  ],
+  "wrong": [
+   "Shacharis Sat 9:30 AM (Ends at 11:45am)"
+  ],
+  "missed": [
+   "ends at 11:30 it seems"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

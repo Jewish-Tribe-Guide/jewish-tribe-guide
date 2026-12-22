@@ -1,0 +1,382 @@
+{
+ "id": "16-leyv-ha-ir",
+ "place": "Leyv Ha-Ir",
+ "url": "https://www.leyvhair.org/index.cfm?fuseaction=Page.ViewPage&pageId=500",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "6ee80eba-8984-44cb-941e-b2752faf7ab9",
+  "category": "synagogue",
+  "name": "Leyv Ha-Ir",
+  "address": "Meets in various locations, 1906 Rittenhouse Square #8, Philadelphia, PA 19103, USA",
+  "website": "http://www.leyvhair.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9531865,
+   "lng": -75.1749671
+  },
+  "denomination": "Non-Denominational",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "sat"
+    ],
+    "time": "10:30am",
+    "notes": "Meets on the first weekend of every month",
+    "tefillah": "shacharis"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "d68d079a-7d20-4909-a30e-35cf3ff4ea86",
+    "to": "2026-10-30",
+    "from": "2026-10-30",
+    "mode": "add",
+    "name": "Fri Oct 30",
+    "minyanim": [
+     {
+      "id": "7deca399-0d17-4209-b98c-dce241821ddb",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     }
+    ],
+    "postedBy": "website"
+   },
+   {
+    "id": "9ba7746c-0f58-4991-9018-b6536e509d3d",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "e1771896-8460-40ed-b1da-0953717abfdd",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     }
+    ],
+    "postedAt": "2026-10-23T14:58:01.055Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "49da00dd-8305-46ac-a410-f176f5148146",
+    "to": "2026-10-24",
+    "from": "2026-10-23",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 18 – Oct 24",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-10-23T14:58:01.057Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "d967afaf-0975-437b-8b8e-df1eaa6b705f",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 1 – Nov 7",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "04178e73-833f-489a-ad16-855e62b73ce9",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "10:30am",
+      "notes": "Meets on the first weekend of every month",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-05T07:48:18.149Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "d8cb5175-4932-43a2-8a7c-f2abeb2cba90",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 14",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-05T07:48:22.147Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "4fbf3a31-30be-4c66-8200-c7f09bf98efc",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "3f37e6b4-2d59-42f7-bd4c-0d2bb646542b",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     }
+    ],
+    "postedAt": "2026-11-12T07:48:25.263Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "7a8420ba-852c-492b-bb29-ca522df6ee36",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-19T07:01:28.593Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "fd4942ef-83d7-469c-afae-0b97aca27a87",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-29T14:27:54.614Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "f8a73638-df1a-4035-863d-766e601c09f8",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "5f32aee7-64db-4c83-93c5-8c544a62bf00",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "10:30 AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-29T14:27:54.614Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "eef7c86d-03ad-470d-a6f8-cb6f5d62208d",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-12-03T07:01:17.548Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "964bdc1f-9c2e-437a-8efc-7c7a49909db9",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "286dfaae-4a6c-4937-8baf-c48967a6291d",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     }
+    ],
+    "postedAt": "2026-12-03T07:01:17.548Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "8e80667a-6d9b-456b-ab3d-b301d0c81241",
+    "to": "2026-12-18",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-12-10T07:01:14.964Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "208ee9d6-1d96-4ca7-b995-56333069b0bb",
+    "to": "2026-12-19",
+    "from": "2026-12-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-12-10T07:01:14.964Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.leyvhair.org/index.cfm?fuseaction=Page.ViewPage&pageId=500",
+  "text": "Their calendar has nothing 2026-12-20 – 2026-12-26.\n\nProcessing Search... May Take A Few Moments\nGo!\nJoin |\nLogin\nBack to top\nCongregation Leyv Ha-Ir ~ Heart of the City |\nP.O. Box 15836 |\nPhiladelphia, PA 19103 |\nleyvhair.org |\nname@example.org |\n(000) 000-0000"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Jan 2 10:30 AM"
+  ],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

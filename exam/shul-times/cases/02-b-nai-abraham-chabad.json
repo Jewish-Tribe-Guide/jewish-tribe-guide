@@ -1,0 +1,214 @@
+{
+ "id": "02-b-nai-abraham-chabad",
+ "place": "B'nai Abraham Chabad",
+ "url": "https://phillyshul.com/weeklyclasses/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "751cddf5-20ae-46d7-8e0f-4af63b4a4f35",
+  "category": "synagogue",
+  "name": "B'nai Abraham Chabad",
+  "address": "527 Lombard St, Philadelphia, PA 19147, USA",
+  "website": "http://www.phillyshul.com/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9431728,
+   "lng": -75.1512892
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "time": "7:15am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m2",
+    "days": [
+     "sat"
+    ],
+    "time": "9:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "sun",
+     "holiday"
+    ],
+    "time": "8:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m4",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "Call to Confirm",
+    "tefillah": "mincha_maariv"
+   },
+   {
+    "id": "m5",
+    "days": [
+     "fri"
+    ],
+    "time": "10 min before Sunset",
+    "anchor": "sunset",
+    "season": "winter",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -10
+   },
+   {
+    "id": "m6",
+    "days": [
+     "fri"
+    ],
+    "time": "7:00pm",
+    "season": "summer",
+    "tefillah": "mincha_maariv"
+   },
+   {
+    "id": "m7",
+    "days": [
+     "sat"
+    ],
+    "time": "10 min before Sunset",
+    "anchor": "sunset",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -10
+   }
+  ]
+ },
+ "source": {
+  "url": "https://phillyshul.com/weeklyclasses/",
+  "text": "Their calendar, as pictures, read a week at a time:\nhttps://phillyshul.com/wp-content/uploads/2025/12/Shulchan-Aruch-480x654.png\nWeeks from 2026-12-20\n\nWeekly Classes at B'nai Abraham Chabad\nTalmud Classes\nThe Talmud, the most comprehensive collection ​ of Jewish thought, includes Jewish law, values, stories and guidance. ​ Using an English translation, we study, discuss and learn from the ancient wisdom of the Talmud.\nSunday Mornings\n9:30 – 10:30am.\nTo join the class:\nCall: (000) 000-0000 or Email: [email protected]\nTorah Studies\nEach class take a topic or idea in Jewish thought to explore, tease out, and bring into play with our own lives. Each one is built around texts that we’ll learn together so that you can see these ideas for yourself, argue over them, and apply them to life your own way. Below, you can see an outline of a few of the upcoming sessions, and I’d love if you could join me for what promises to be a fun, engaging, and deeply rewarding learning experience. They are open to everyone, of all abilities, so bring along a friend too!\nRegister Here (https://docs.google.com/forms/d/e/1FAIpQLSe8-kuzDsSDO5bzPhiQB_fWVhj0Xf3AEIce_9HmI-jFwisj4g/viewform?usp=sf_link)\nShulchan Aruch\nJoin us for an insightful class on the Shulchan Aruch , the classic Code of Jewish Law that shapes everyday Jewish life. Together, we explore the practical guidance it offers—from daily routines to Shabbat and beyond—and understand how its timeless wisdom continues to guide meaningful Jewish observance today.\nRegister Here\nBUSINESS DIRECTORY\nDONATE\nLOCAL RESOURCES\nContact Us\n(215) 238 – 2100\n[email protected]\nB’nai Abraham Chabad\n527 Lombard Street\nPhiladelphia, PA 19147\nPRESCHOOL\nHEBREW SCHOOL"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

@@ -1,0 +1,599 @@
+{
+ "id": "05-congregation-rodeph-shalom",
+ "place": "Congregation Rodeph Shalom",
+ "url": "https://rodephshalom.org/calendar/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "78da8ef4-72b5-45d6-8c32-2c763e0e2a90",
+  "category": "synagogue",
+  "name": "Congregation Rodeph Shalom",
+  "address": "615 N Broad St, Philadelphia, PA 19123, USA",
+  "website": "http://www.rodephshalom.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.963842899999996,
+   "lng": -75.1606615
+  },
+  "denomination": "Reform",
+  "minyanim": [
+   {
+    "id": "m2",
+    "days": [
+     "sat"
+    ],
+    "time": "10:45am",
+    "notes": "Ends at 12:15pm",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "fri"
+    ],
+    "time": "6:00pm",
+    "notes": "Ends at 7:30pm",
+    "tefillah": "kabbalas_shabbos"
+   },
+   {
+    "id": "cd08eb60-23c7-4d45-a2c1-7c31c0186c8b",
+    "days": [
+     "thu"
+    ],
+    "time": "8:10 AM",
+    "tefillah": "shacharis"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "d5b24867-7130-4e17-8b1b-3cf4d19f6bf1",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 18 – Oct 24",
+    "minyanim": [
+     {
+      "id": "31e0a879-87ab-4139-9091-b8f4a61547f6",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "8:10 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cb76a656-8aa2-4082-ac4c-d6578ed8eca6",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "6:00pm",
+      "notes": "Ends at 7:30pm",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "fa55a464-017a-4aa7-a2b6-404f7a9c9434",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "10:45am",
+      "notes": "Ends at 12:15pm",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-22T22:45:23.539Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "d86183bc-ac7e-47ef-96c6-5a6868b83a8f",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "5da04727-c26b-42e2-a02e-85b6fb742dd1",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "8:10 AM",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "806c0676-90c2-47df-8054-f87c36936a8d",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "6:00pm",
+      "notes": "Ends at 7:30pm",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "efeb2b2d-aac7-46d4-8501-f1bb7a506de2",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "10:45am",
+      "notes": "Ends at 12:15pm",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-27T07:48:09.051Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "443ae17a-d429-4898-85c9-40548a0013ea",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 1 – Nov 7",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "100e5330-458b-4eb0-9135-550b16f4fc0b",
+      "on": [
+       "2026-11-05"
+      ],
+      "time": "8:10 AM",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "310f5b67-e912-48e1-b41c-ada28cb9c7b1",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "6:00pm",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "c3ea0e79-02e9-4e64-b8e8-94898d1fc3cd",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "10:45am",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-06T07:48:13.250Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "bbbd9433-dea5-4281-9172-923183012d18",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 14",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "10570d00-f998-42a6-97a8-eaf917fb2d6b",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "8:10 AM",
+      "notes": "until 8:40 AM; Online only",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5d0717b7-1d97-4d0d-8eb8-a19cdfe5585e",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "6:00pm",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "567e433c-90bb-4b07-9c4e-96ba9eb4c751",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "10:45am",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-12T07:48:27.549Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "fa3d69b4-a6f1-4f29-ad71-d42b170d452a",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "73d229ea-e177-419d-bc2e-862ed7b1131a",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "8:10 AM",
+      "notes": "until 8:40 AM; Online only",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4670cb0a-6619-4872-bc3b-de9bff4ce59d",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "6:00pm",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "1b1d23aa-d008-461b-ae20-9544445021f8",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "10:45am",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-18T07:01:02.779Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "f5ad6203-dad6-4226-8793-c0b5833ae36a",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "d6431f85-49d1-479c-a7d8-f116c8a3c01c",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "8:10 AM",
+      "notes": "Online; until 8:40 AM",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6bdd30cd-1711-4024-a437-d6ba285b6350",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "6:00pm",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "9c4e74eb-bd8b-4853-9bf8-8a7676fb1578",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "10:45am",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-19T07:01:22.156Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "18a04905-34d3-402e-bcee-75da2f4d6946",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "2ecc53f6-78da-4de4-ab12-5032beb861f7",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "6:00 PM",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "59397a34-10ad-4d2b-8a19-11c63a7bc738",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "10:45 AM",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-01T07:00:49.700Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "a91030d1-25b7-4645-9f98-41ba2d47957d",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "07c41ca9-6479-412a-980f-e336b627d774",
+      "on": [
+       "2026-12-03"
+      ],
+      "time": "8:10 AM",
+      "notes": "Online; until 8:40 AM",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-03T07:00:52.020Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b821a48c-dfd3-46ec-9f76-1cf6f75cf560",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "9ad0fe81-3826-4672-8428-1ccf45598ff7",
+      "on": [
+       "2026-12-10"
+      ],
+      "time": "8:10 AM",
+      "notes": "until 8:40 AM; Online",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-03T07:00:52.020Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "3225c630-b4b4-4693-b56a-2b7c4f6d11b9",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "f3bf9a64-3968-484d-8404-cd1855903aaa",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "6:00 PM",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "f88f17d5-c6aa-468a-9d88-fef1b663f3da",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "10:45 AM",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-03T07:00:52.020Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "e45d9b16-9fa3-4eba-b9a1-1908099d0160",
+    "to": "2026-12-18",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "b491ba2c-6456-40de-a96c-272f76f3d375",
+      "on": [
+       "2026-12-17"
+      ],
+      "time": "8:10 AM",
+      "notes": "Online; until 8:40 AM",
+      "joinLink": "https://upenn.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:54.615Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "cab8a57e-ed1f-4e5a-aa23-b66d2238b1ca",
+    "to": "2026-12-19",
+    "from": "2026-12-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "4730e3b8-5b21-4d18-85b5-c549f7bbd6e1",
+      "on": [
+       "2026-12-18"
+      ],
+      "time": "6:00 PM",
+      "notes": "until 7:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "48420836-688d-40ef-9381-786293222a32",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "10:45 AM",
+      "notes": "until 12:15 PM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:54.615Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://rodephshalom.org/calendar/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-23 (Wed) 7:00 AM–10:30 AM: Breaking Bread on Broad Distribution\n2026-12-24 (Thu) 8:10 AM–8:40 AM: Online Community Morning Minyan\n2026-12-24 (Thu) 7:00 PM–9:30 PM: Jewish/Catholic Discussion Group Christmas Eve Mass\n2026-12-25 (Fri) 6:00 PM–7:30 PM: Shabbat Evening Service\n2026-12-26 (Sat) 9:15 AM–10:30 AM: Torah Study\n2026-12-26 (Sat) 10:45 AM–12:15 PM: Shabbat Morning Services\n\nJoin links:\n2026-12-24 8:10 AM: https://upenn.zoom.us/j/example1\n\nSkip to content\n615 N. Broad St. Philadelphia, PA 19123 | (000) 000-0000\nMenu\n&times;\nSearch\nDonate\nDonate\nRegistrations\nRegistrations\nCalendar\nCalendar\nLivestream\nLivestream\nCalendar\nLooking to register for an upcoming event?\nCheck out our new Event Registrations page to learn more!\n35 events found.\nEvents\nViews Navigation\nEvent Views Navigation\nMonth\nList\nMonth\nDay\nPhoto\nWeek\nThis Month\nDecember 2026\nSelect date.\nCalendar of Events\nS\nSunday\nM\nMonday\nT\nTuesday\nW\nWednesday\nT\nThursday\nF\nFriday\nS\nSaturday\n0 events\n29\n0 events,\n29\n0 events\n30\n0 events,\n30\n2 events\n1\n2 events,\n1\n4:30 pm\n-\n5:30 pm\nOnline Midweek Hebrew\nDecember 1 @ 4:30 pm - 5:30 pm\nOnline Midweek Hebrew\n5:30 pm\n-\n7:00 pm\nKnitzvot\nDecember 1 @ 5:30 pm - 7:00 pm\nKnitzvot\nThe RS fiber arts engagement group will meet on the first and third Tuesdays of the month. All ages and skill levels welcome; we have supplies to share. Contact Susan […]\n3 events\n2\n3 events,\n2\n7:00 am\n-\n10:30 am\nBreaking Bread on Broad Distribution\nDecember 2 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nBreaking Bread on Broad (BBoB) now provides food, diapers, and feminine hygiene supplies to up to one hundred families in need each Wednesday morning outside our Green Street entrance. BBoB […]\n4:30 pm\n-\n6:30 pm\nMidweek Hebrew\nDecember 2 @ 4:30 pm - 6:30 pm\nMidweek Hebrew\n6:30 pm\n-\n8:00 pm\nTorah Queeries\nDecember 2 @ 6:30 pm - 8:00 pm\nTorah Queeries\nJoin Rabbinic Intern Sai Koros to discuss Torah through a queer lens in this partnership between RS and Mishkan Shalom. You’re Barking Up The Wrong Tree: Oversexualization and Queerness | […]\n2 events\n3\n2 events,\n3\n8:10 am\n-\n8:40 am\nOnline Community Morning Minyan\nDecember 3 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nEvery Thursday from 8:10-8:40 a.m. on Zoom Start your day in community. Whether you want to support others, are in mourning, or are marking a yahrzeit, join us for a […]\n7:00 pm\n-\n9:00 pm\nLatke Vodka Celebration\nDecember 3 @ 7:00 pm - 9:00 pm\nLatke Vodka Celebration\nCelebrate the joy and miracle of Hanukkah with an unforgettable evening of art, music, delicious food, and fun! Enjoy an evening of live music, festive cocktails and mocktails, freshly made […]\n3 events\n4\n3 events,\n4\n4:30 pm\n-\n5:30 pm\nJewish Meditation with Jill Katz\nDecember 4 @ 4:30 pm - 5:30 pm\nJewish Meditation with Jill Katz\nA Sanctuary in Time: Shabbat Meditation with RS congregant and meditation leader Jill Katz Pause from the pace of the week and join together for a contemplative Shabbat meditation on […]\n5:00 pm\n-\n6:00 pm\nPre-Oneg Fest\nDecember 4 @ 5:00 pm - 6:00 pm\nPre-Oneg Fest\nJoin together for Hanukkah inspired snack-sized dinner bites to celebrate the first night of Hanukkah. Register here. Sponsored by the Rabbi Kuhn Gratitude Fund. Contact Steven Share.\n6:00 pm\n-\n7:30 pm\nShabbat Evening Service\nDecember 4 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nJoin together for an uplifting and transformative worship service that attracts the diverse population within Rodeph Shalom, a service which is participatory, warm, inclusive, welcoming, spiritual and meaningful, which helps […]\n2 events\n5\n2 events,\n5\n9:15 am\n-\n10:30 am\nTorah Study\nDecember 5 @ 9:15 am - 10:30 am\nTorah Study\nThe cornerstone of our learning is our Saturday morning Torah Study. We discuss the weekly Torah portion and have a lively and spirited conversation as we relate this ancient text […]\n10:45 am\n-\n12:15 pm\nShabbat Morning Services\nDecember 5 @ 10:45 am - 12:15 pm\nShabbat Morning Services\n2 events\n6\n2 events,\n6\n9:30 am\n-\n12:30 pm\nBerkman Mercaz Limud\nDecember 6 @ 9:30 am - 12:30 pm\nBerkman Mercaz Limud\nAt Berkman Mercaz Limud (“learning center”), we foster a sense of love and joy engaging with being Jewish. Building friendships and helping our students feel connected to one another as […]\n10:00 am\n-\n12:00 pm\nMah Jongg (RS Members Only)\nDecember 6 @ 10:00 am - 12:00 pm\nMah Jongg (RS Members Only)\nJoin on Sundays starting October 4 at 10:00 a.m. at RS with your 2026 card. This mah jongg is for RS members only. All levels are welcome. If you are […]\n0 events\n7\n0 events,\n7\n2 events\n8\n2 events,\n8\n4:30 pm\n-\n5:30 pm\nOnline Midweek Hebrew\nDecember 8 @ 4:30 pm - 5:30 pm\nOnline Midweek Hebrew\n6:30 pm\n-\n8:30 pm\nCommunity Hanukkah Candle Making\nDecember 8 @ 6:30 pm - 8:30 pm\nCommunity Hanukkah Candle Making\nJoin the RS community for a fun-filled night of laughter, learning, and light. We’ll provide all the supplies you need, along with light refreshments to keep the creativity flowing. Come […]\n4 events\n9\n4 events,\n9\n7:00 am\n-\n10:30 am\nBreaking Bread on Broad Distribution\nDecember 9 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nBreaking Bread on Broad (BBoB) now provides food, diapers, and feminine hygiene supplies to up to one hundred families in need each Wednesday morning outside our Green Street entrance. BBoB […]\n4:30 pm\n-\n6:30 pm\nMidweek Hebrew\nDecember 9 @ 4:30 pm - 6:30 pm\nMidweek Hebrew\n5:00 pm\n-\n6:30 pm\nMitzvah Meals\nDecember 9 @ 5:00 pm - 6:30 pm\nMitzvah Meals\nHelp cook, deliver meals, and connect with our member families in the midst of personal transitions, including surgeries, illnesses, or births. Sign up here. Contact Cheryl Dougherty.\n5:00 pm\n-\n6:30 pm\nFamilies with Young Children Hanukkah Sing-along\nDecember 9 @ 5:00 pm - 6:30 pm\nFamilies with Young Children Hanukkah Sing-along\nJoin for songs, latkes, and more! RSVP to Andi Miller.\n1 event\n10\n1 event,\n10\n8:10 am\n-\n8:40 am\nOnline Community Morning Minyan\nDecember 10 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nEvery Thursday from 8:10-8:40 a.m. on Zoom Start your day in community. Whether you want to support others, are in mourning, or are marking a yahrzeit, join us for a […]\n1 event\n11\n1 event,\n11\n6:00 pm\n-\n7:30 pm\nShabbat Evening Service\nDecember 11 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nJoin together for an uplifting and transformative worship service that attracts the diverse population within Rodeph Shalom, a service which is participatory, warm, inclusive, welcoming, spiritual and meaningful, which helps […]\n2 events\n12\n2 events,\n12\n9:15 am\n-\n10:30 am\nTorah Study\nDecember 12 @ 9:15 am - 10:30 am\nTorah Study\nThe cornerstone of our learning is our Saturday morning Torah Study. We discuss the weekly Torah portion and have a lively and spirited conversation as we relate this ancient text […]\n10:45 am\n-\n12:15 pm\nShabbat Morning Services\nDecember 12 @ 10:45 am - 12:15 pm\nShabbat Morning Services\n2 events\n13\n2 events,\n13\n9:30 am\n-\n12:30 pm\nBerkman Mercaz Limud\nDecember 13 @ 9:30 am - 12:30 pm\nBerkman Mercaz Limud\nAt Berkman Mercaz Limud (“learning center”), we foster a sense of love and joy engaging with being Jewish. Building friendships and helping our students feel connected to one another as […]\n10:00 am\n-\n12:00 pm\nMah Jongg (RS Members Only)\nDecember 13 @ 10:00 am - 12:00 pm\nMah Jongg (RS Members Only)\nJoin on Sundays starting October 4 at 10:00 a.m. at RS with your 2026 card. This mah jongg is for RS members only. All levels are welcome. If you are […]\n0 events\n14\n0 events,\n14\n3 events\n15\n3 events,\n15\n4:30 pm\n-\n5:30 pm\nOnline Midweek Hebrew\nDecember 15 @ 4:30 pm - 5:30 pm\nOnline Midweek Hebrew\n5:30 pm\n-\n7:00 pm\nKnitzvot\nDecember 15 @ 5:30 pm - 7:00 pm\nKnitzvot\nThe RS fiber arts engagement group will meet on the first and third Tuesdays of the month. All ages and skill levels welcome; we have supplies to share. Contact Susan […]\n6:30 pm\n-\n8:30 pm\nIsrael/Palestine Study Group\nDecember 15 @ 6:30 pm - 8:30 pm\nIsrael/Palestine Study Group\nDefining Antisemitism: A look at some Competing Definitions There are many competing definitions of antisemitism in the public discourse. The most prominent is that of the International Holocaust Remembrance Alliance […]\n4 events\n16\n4 events,\n16\n7:00 am\n-\n10:30 am\nBreaking Bread on Broad Distribution\nDecember 16 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nBreaking Bread on Broad (BBoB) now provides food, diapers, and feminine hygiene supplies to up to one hundred families in need each Wednesday morning outside our Green Street entrance. BBoB […]\n4:30 pm\n-\n6:30 pm\nMidweek Hebrew\nDecember 16 @ 4:30 pm - 6:30 pm\nMidweek Hebrew\n6:30 pm\n-\n8:00 pm\nCanceled\nJewish/Catholic Discussion Group\nDecember 16 @ 6:30 pm - 8:00 pm\nCanceled\nJewish/Catholic Discussion Group\nJoin with members of St. Malachy to discuss forgiveness and “moving on.” RSVP to Richard Pardys.\n6:30 pm\n-\n8:00 pm\nOm & Shalom: Connecting Hindus and Jews\nDecember 16 @ 6:30 pm - 8:00 pm\nOm & Shalom: Connecting Hindus and Jews\n6:00 p.m. dinner, 6:30 p.m. program Join us for complimentary light bites at 6 pm and a presentation at 6:30 pm by Bhavani Patel and Julie Paris, Mid-Atlantic Regional Director […]\n2 events\n17\n2 events,\n17\n8:10 am\n-\n8:40 am\nOnline Community Morning Minyan\nDecember 17 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nEvery Thursday from 8:10-8:40 a.m. on Zoom Start your day in community. Whether you want to support others, are in mourning, or are marking a yahrzeit, join us for a […]\n7:00 pm\n-\n9:00 pm\nYoung Friends Torah Study\nDecember 17 @ 7:00 pm - 9:00 pm\nYoung Friends Torah Study\nJoin Rabbi Freedman for a discussion of the weekly Torah portion at 7:00 p.m. at Jaffa Bar (1625 N Howard St) Register here. Contact Robert Higgins for information.\n3 events\n18\n3 events,\n18\n4:30 pm\n-\n5:30 pm\nJewish Meditation with Jill Katz\nDecember 18 @ 4:30 pm - 5:30 pm\nJewish Meditation with Jill Katz\nA Sanctuary in Time: Shabbat Meditation with RS congregant and meditation leader Jill Katz Pause from the pace of the week and join together for a contemplative Shabbat meditation on […]\n5:00 pm\n-\n6:00 pm\nFamilies with Young Children Pizza Shabbat\nDecember 18 @ 5:00 pm - 6:00 pm\nFamilies with Young Children Pizza Shabbat\nEnjoy pizza and songs at Pizza Shabbat. RSVP to Andi Miller.\n6:00 pm\n-\n7:30 pm\nShabbat Evening Service\nDecember 18 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nJoin together for an uplifting and transformative worship service that attracts the diverse population within Rodeph Shalom, a service which is participatory, warm, inclusive, welcoming, spiritual and meaningful, which helps […]\n2 events\n19\n2 events,\n19\n9:15 am\n-\n10:30 am\nTorah Study\nDecember 19 @ 9:15 am - 10:30 am\nTorah Study\nThe cornerstone of our learning is our Saturday morning Torah Study. We discuss the weekly Torah portion and have a lively and spirited conversation as we relate this ancient text […]\n10:45 am\n-\n12:15 pm\nShabbat Morning Services\nDecember 19 @ 10:45 am - 12:15 pm\nShabbat Morning Services\n0 events\n20\n0 events,\n20\n0 events\n21\n0 events,\n21\n0 events\n22\n0 events,\n22\n1 event\n23\n1 event,\n23\n7:00 am\n-\n10:30 am\nBreaking Bread on Broad Distribution\nDecember 23 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nBreaking Bread on Broad (BBoB) now provides food, diapers, and feminine hygiene supplies to up to one hundred families in need each Wednesday morning outside our Green Street entrance. BBoB […]\n2 events\n24\n2 events,\n24\n8:10 am\n-\n8:40 am\nOnline Community Morning Minyan\nDecember 24 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nEvery Thursday from 8:10-8:40 a.m. on Zoom Start your day in community. Whether you want to support others, are in mourning, or are marking a yahrzeit, join us for a […]\n7:00 pm\n-\n9:30 pm\nJewish/Catholic Discussion Group Christmas Eve Mass\nDecember 24 @ 7:00 pm - 9:30 pm\nJewish/Catholic Discussion Group Christmas Eve Mass\nCongregants of Rodeph Shalom have been invited by our sister Congregation, St. Malachy Catholic Church to join them in celebrating Christmas Eve. Please come and support our Catholic Brothers and […]\n1 event\n25\n1 event,\n25\n6:00 pm\n-\n7:30 pm\nShabbat Evening Service\nDecember 25 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nJoin together for an uplifting and transformative worship service that attracts the diverse population within Rodeph Shalom, a service which is participatory, warm, inclusive, welcoming, spiritual and meaningful, which helps […]\n2 events\n26\n2 events,\n26\n9:15 am\n-\n10:30 am\nTorah Study\nDecember 26 @ 9:15 am - 10:30 am\nTorah Study\nThe cornerstone of our learning is our Saturday morning Torah Study. We discuss the weekly Torah portion and have a lively and spirited conversation as we relate this ancient text […]\n10:45 am\n-\n12:15 pm\nShabbat Morning Services\nDecember 26 @ 10:45 am - 12:15 pm\nShabbat Morning Services\n0 events\n27\n0 events,\n27\n0 events\n28\n0 events,\n28\n0 events\n29\n0 events,\n29\n2 events\n30\n2 events,\n30\n7:00 am\n-\n10:30 am\nBreaking Bread on Broad Distribution\nDecember 30 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nBreaking Bread on Broad (BBoB) now provides food, diapers, and feminine hygiene supplies to up to one hundred families in need each Wednesday morning outside our Green Street entrance. BBoB […]\n6:00 pm\n-\n8:00 pm\nJewish Feminist Book Club\nDecember 30 @ 6:00 pm - 8:00 pm\nJewish Feminist Book Club\nOn December 30, we will be discussing a chapter from Debra Kaplan and Elisheva Carlebach's, A Woman is Responsible for Everything: Jewish Women in Early Modern Europe. We will be […]\n1 event\n31\n1 event,\n31\n8:10 am\n-\n8:40 am\nOnline Community Morning Minyan\nDecember 31 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nEvery Thursday from 8:10-8:40 a.m. on Zoom Start your day in community. Whether you want to support others, are in mourning, or are marking a yahrzeit, join us for a […]\n1 event\n1\n1 event,\n1\n6:00 pm\n-\n7:30 pm\nShabbat Evening Service\nJanuary 1, 2027 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nJoin together for an uplifting and transformative worship service that attracts the diverse population within Rodeph Shalom, a service which is participatory, warm, inclusive, welcoming, spiritual and meaningful, which helps […]\n2 events\n2\n2 events,\n2\n9:15 am\n-\n10:30 am\nTorah Study\nJanuary 2, 2027 @ 9:15 am - 10:30 am\nTorah Study\nThe cornerstone of our learning is our Saturday morning Torah Study. We discuss the weekly Torah portion and have a lively and spirited conversation as we relate this ancient text […]\n10:45 am\n-\n12:15 pm\nShabbat Morning Services\nJanuary 2, 2027 @ 10:45 am - 12:15 pm\nShabbat Morning Services\nNotice\nThere are no events on this day.\nNotice\nThere are no events on this day.\nDecember 1\nDecember 1 @ 4:30 pm - 5:30 pm\nOnline Midweek Hebrew\nDecember 1 @ 5:30 pm - 7:00 pm\nKnitzvot\nDecember 2\nDecember 2 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nDecember 2 @ 4:30 pm - 6:30 pm\nMidweek Hebrew\nDecember 2 @ 6:30 pm - 8:00 pm\nTorah Queeries\nDecember 3\nDecember 3 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nDecember 3 @ 7:00 pm - 9:00 pm\nLatke Vodka Celebration\nDecember 4\nDecember 4 @ 4:30 pm - 5:30 pm\nJewish Meditation with Jill Katz\nDecember 4 @ 5:00 pm - 6:00 pm\nPre-Oneg Fest\nDecember 4 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nDecember 5\nDecember 5 @ 9:15 am - 10:30 am\nTorah Study\nDecember 5 @ 10:45 am - 12:15 pm\nShabbat Morning Services\nDecember 6\nDecember 6 @ 9:30 am - 12:30 pm\nBerkman Mercaz Limud\nDecember 6 @ 10:00 am - 12:00 pm\nMah Jongg (RS Members Only)\nNotice\nThere are no events on this day.\nDecember 8\nDecember 8 @ 4:30 pm - 5:30 pm\nOnline Midweek Hebrew\nDecember 8 @ 6:30 pm - 8:30 pm\nCommunity Hanukkah Candle Making\nDecember 9\nDecember 9 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nDecember 9 @ 4:30 pm - 6:30 pm\nMidweek Hebrew\nDecember 9 @ 5:00 pm - 6:30 pm\nMitzvah Meals\nDecember 9 @ 5:00 pm - 6:30 pm\nFamilies with Young Children Hanukkah Sing-along\nDecember 10\nDecember 10 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nDecember 11\nDecember 11 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nDecember 12\nDecember 12 @ 9:15 am - 10:30 am\nTorah Study\nDecember 12 @ 10:45 am - 12:15 pm\nShabbat Morning Services\nDecember 13\nDecember 13 @ 9:30 am - 12:30 pm\nBerkman Mercaz Limud\nDecember 13 @ 10:00 am - 12:00 pm\nMah Jongg (RS Members Only)\nNotice\nThere are no events on this day.\nDecember 15\nDecember 15 @ 4:30 pm - 5:30 pm\nOnline Midweek Hebrew\nDecember 15 @ 5:30 pm - 7:00 pm\nKnitzvot\nDecember 15 @ 6:30 pm - 8:30 pm\nIsrael/Palestine Study Group\nDecember 16\nDecember 16 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nDecember 16 @ 4:30 pm - 6:30 pm\nMidweek Hebrew\nDecember 16 @ 6:30 pm - 8:00 pm\nCanceled\nJewish/Catholic Discussion Group\nDecember 16 @ 6:30 pm - 8:00 pm\nOm & Shalom: Connecting Hindus and Jews\nDecember 17\nDecember 17 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nDecember 17 @ 7:00 pm - 9:00 pm\nYoung Friends Torah Study\nDecember 18\nDecember 18 @ 4:30 pm - 5:30 pm\nJewish Meditation with Jill Katz\nDecember 18 @ 5:00 pm - 6:00 pm\nFamilies with Young Children Pizza Shabbat\nDecember 18 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nDecember 19\nDecember 19 @ 9:15 am - 10:30 am\nTorah Study\nDecember 19 @ 10:45 am - 12:15 pm\nShabbat Morning Services\nNotice\nThere are no events on this day.\nNotice\nThere are no events on this day.\nNotice\nThere are no events on this day.\nDecember 23\nDecember 23 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nDecember 24\nDecember 24 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nDecember 24 @ 7:00 pm - 9:30 pm\nJewish/Catholic Discussion Group Christmas Eve Mass\nDecember 25\nDecember 25 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nDecember 26\nDecember 26 @ 9:15 am - 10:30 am\nTorah Study\nDecember 26 @ 10:45 am - 12:15 pm\nShabbat Morning Services\nNotice\nThere are no events on this day.\nNotice\nThere are no events on this day.\nNotice\nThere are no events on this day.\nDecember 30\nDecember 30 @ 7:00 am - 10:30 am\nBreaking Bread on Broad Distribution\nDecember 30 @ 6:00 pm - 8:00 pm\nJewish Feminist Book Club\nDecember 31\nDecember 31 @ 8:10 am - 8:40 am\nOnline Community Morning Minyan\nJanuary 1\nJanuary 1, 2027 @ 6:00 pm - 7:30 pm\nShabbat Evening Service\nJanuary 2\nJanuary 2, 2027 @ 9:15 am - 10:30 am\nTorah Study\nJanuary 2, 2027 @ 10:45 am - 12:15 pm\nShabbat Morning Services\nSubscribe to calendar\nGoogle Calendar\niCalendar\nOutlook 365\nOutlook Live\nExport .ics file\nExport Outlook .ics file\nCONTACT US\n615 North Broad Street\n(Enter at 1339 Green St.)\nPhiladelphia PA, 19123\nSTAY CONNECTED\nFacebook\nInstagram\nYoutube\nJoin our Team\nClick here for\ncurrent job openings!\nOffice Hours\nMon – Fri: 8:30am – 5pm\n(000) 000-0000 | name@example.org\nCopyright © 2026 Congregation Rodeph Shalom. All rights reserved.\nOpt-In/Out of Receiving Texts from RS | Terms of Service | Privacy Policy |\nClose the accessibility toolbar\nAccessibility Bar\nvisibility_off Disable flashes\ntitle Mark headings\nsettings Background Color\nzoom_out Zoom out\nzoom_in Zoom in\nremove_circle_outline Decrease font\nadd_circle_outline Increase font\nspellcheck Readable font\nbrightness_high Bright contrast\nbrightness_low Dark contrast\nformat_underlined Underline links\nfont_download Mark links\nReset all options cached"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Thu Dec 24 8:10 AM (Online only; until 8:40 AM)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:30 PM)",
+   "Shacharis Sat Dec 26 10:45 AM (until 12:15 PM)"
+  ],
+  "wrong": [],
+  "missed": [
+   "missed the minyanim for week of december 27th"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

@@ -1,0 +1,469 @@
+{
+ "id": "15-kol-tzedek",
+ "place": "Kol Tzedek",
+ "url": "https://www.kol-tzedek.org/shabbat.html",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "9fb02fcc-3b1c-421d-b390-397f4ab21933",
+  "category": "synagogue",
+  "name": "Kol Tzedek",
+  "address": "5300 Whitby Ave Commercial #1, Philadelphia, PA 19143, USA",
+  "website": "http://kol-tzedek.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9456104,
+   "lng": -75.2287712
+  },
+  "denomination": "Reconstructionist",
+  "minyanim": [
+   {
+    "id": "1dea669f-0f49-4be0-9bcb-7691d139b314",
+    "days": [
+     "sat"
+    ],
+    "time": "10:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "2d74c138-f96e-4d46-b295-ed46ebdc696d",
+    "days": [
+     "fri"
+    ],
+    "time": "6:30pm",
+    "notes": "We hold two hybrid Friday night services per month followed by tea and cookies.",
+    "tefillah": "kabbalas_shabbos"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "a4c86c46-8fae-4e60-bb00-cfeb2fcb29f5",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 18 – Oct 24",
+    "minyanim": [
+     {
+      "id": "9025f545-c9e8-45c3-a58c-a2ffd4da053f",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "10:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4f674991-abe5-4940-86fc-875462711c58",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "6:30PM",
+      "notes": "Zoom only: https://us02web.zoom.us/j/example1 ",
+      "tefillah": "kabbalas_shabbos"
+     }
+    ],
+    "postedAt": "2026-10-22T21:10:38.768Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "10c4b009-067f-45b1-b9be-9b5ec4a01e9a",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "c4fee231-d314-435e-8fe7-5dbe8b88cc0f",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "10:00am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-27T07:47:54.944Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "c94ff120-e2c6-4be1-b5cc-04de3d8590f6",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 1 – Nov 7",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "8e664877-239a-4adf-afc4-c07b946b2fe1",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "6:30pm",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "dec98b6b-f816-4a6a-a6b6-f1fa1d021549",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "10:00am",
+      "notes": "until 12:30 PM; Celebrating the Bar Mitzvah of Avi Dlugosz; Hybrid",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-07T07:48:08.462Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b739cfc6-e6c0-4e1d-b625-8e6180ffe55c",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 14",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "1766a944-fe56-4559-8146-5287f5a5cd63",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "6:30pm",
+      "notes": "until 8:00 PM; Online only",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "f41e4448-5722-4eee-9821-fc4159b46525",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "10:00am",
+      "notes": "until 12:30 PM; Hybrid; Celebrating the Bar Mitzvah of Haviv Green-Leibovitz",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-12T07:48:02.272Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "504b8677-627e-4528-b78b-93ec3b947277",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "979ee27a-4062-4272-874d-ab8607cce815",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "6:30pm",
+      "notes": "until 8:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "a92e8afc-128b-415d-8565-d0f8c309d2fc",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "10:00am",
+      "notes": "In-person; until 12:30 PM; Kindergarten/1st Grade Family Shabbat",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-18T07:00:56.028Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "226528f4-8f14-4ceb-9f80-abaa0b528ee4",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "7d866bef-d333-44a5-8fd3-310310672587",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "6:30pm",
+      "notes": "Online only; until 8:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "7907f050-2a9a-4e27-b60b-b680b7e2538d",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "10:00am",
+      "notes": "Masked; In-Person; until 12:30 PM; Torah Study with Rabbi Mó",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-19T07:02:05.870Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "e69341a3-7def-4396-8cde-b89ebb5a640e",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-11-26T07:00:41.990Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "167755cb-fcb6-4377-a8ee-5d03b693260b",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "00183933-e481-4900-8681-3952a95e161e",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "6:30 PM",
+      "notes": "until 8:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "5f0e4e59-5f3a-4a61-b4be-6c7c1f00e2e6",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "10:00 AM",
+      "notes": "In-person; until 12:30 PM; celebrating 10 years of Rabbi Michelle and Rabbi Ari Lev's Leadership!",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-26T07:00:41.990Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "e4f465bb-5ef8-4e79-bee6-deabf8496628",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [],
+    "postedAt": "2026-12-03T07:01:04.739Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "69332f30-6eb2-4d70-84e0-1f8d6b7318b8",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "22b22965-9061-404f-8f01-020da176cca2",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "6:30 PM",
+      "notes": "until 8:00 PM; Online only",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "30b231c6-8944-4c6d-bd06-99ec10b3d358",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "10:00 AM",
+      "notes": "until 12:30 PM; Hybrid; Celebrating the Bar Mitzvah of Shiloh Colvard",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-03T07:01:04.739Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "6f49b12e-59a4-4181-9344-13ad72b218df",
+    "to": "2026-12-19",
+    "from": "2026-12-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "beaa2fe4-2d84-4a5d-bb09-6cfa3899a601",
+      "on": [
+       "2026-12-18"
+      ],
+      "time": "6:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "b0198353-da87-4d78-985d-649a3eaafcc2",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "10:00 AM",
+      "notes": "In-person; until 12:30 PM; 2nd Grade Family Shabbat",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:44.522Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.kol-tzedek.org/shabbat.html",
+  "text": "Spiritual Life\nShabbat & Prayer\nSpiritual Care\nYahrzeits\nLife Cycles\nB'nei Mitzvah\nHineini: Conversion Cohort\nVirtual Community\nKT's Simcha Band\nWho We Are\nOur Values\n>\nPurpose, Vision, & Priorities\nBlack Lives Matter\nIsrael-Palestine\nCommunity Resources\nBudget\nStaff\nAccess at KT\nGetting to KT\nEvent Requests\nEmployment Opportunities\nCOVID Community Guidelines\nCalendar\nContact Us\nGet Involved\nGet Involved\nBecome a Member\nKT Community Brit\nMember Login\nUpdate Your Sustaining Share\nLearn With Us\nAdult Learning\nTorah School\nMembers' Teachings\nRabbi's Blog\nRabbis' Sermons\nWays to Give\nDonate\nSponsor an Oneg\nDedicate a Prayerbook\nLegacy Gift\nShabbat\n​Kol Tzedek Shabbat services combine traditional liturgy with participatory singing, poetry, mindfulness, and Torah in a warm and welcoming space. Come as you are, and share the sweetness of Shabbat.\n​Shabbat is a time to exhale, arrive, be, sing, and pray in community. Some people come for the schmooze. Some come for the food. Some come to sing. Some come to remember loved ones who have died. Some come to experience joy. Some come for a deep cry. For some, the melodies and prayers are familiar. For many, they are new. Whether this is your first time celebrating Shabbat or you are a regular, you are welcome just as you are. Join us!\nFriday nights (hybrid or online-only)\nAll Friday services begin at 6:30pm.\nWe hold two hybrid Friday night services per month followed by tea and cookies.\nOnce a month, one of the hybrid services is a Shabbat Zimra , a Kabbalat Shabbat that features instruments and guest musicians. In 5787, join us on Oct 2, Nov 6, Dec 4, Jan 15, Feb 5, Mar 5, Apr 2, and May 21! I f you’re interested in joining the circle of musicians, please email [email protected] and [email protected] to learn more about rehearsal the night before (required if you want to play!)\nBeginning in September 2026, each month, the hybrid services will alternate with two online-only services on Zoom.\nWe use Siddur Chaverim Kol Yisrael for Friday Evening.\nSaturday morning (in-person)\n10am, followed by an oneg lunch from Bart’s Bagels , including gluten-free and vegan options.\nWe use KT’s original new siddur, P’tach Libi: A Siddur for Shabbat and Festival Mornings.\nOn Saturday mornings, services are hybrid when there is a B’nei Mitzvah. ​\nOther Important info!\nTot Shabbat is at 10 am on the 1st and 3rd Saturdays of every month in the Multipurpose Room, (The second entrance marked, KT #2). A songful, playful service geared towards kids ages 5 and under and their grown ups. Everyone is invited to come to the prayground in the sanctuary for the Torah service and oneg after Tot Shabbat.\nWe frequently host a Shabbat afternoon Tisch , a time to gather around a table for immersive community singing. In winter months, the Tisch will conclude with Havdalah. Follow the KT Calendar for updates on upcoming Tisches.\nIf you would like to sponsor an oneg for any of our services, click here .\nMasks are optional and available except for the last Saturday of each month when they are required. You can review KT's COVID Policy here.\nThe best way to stay up to date on all services and events at KT is to check our calendar or sign up for our weekly email newsletter . ​\nOffice & Mailing Address: 5310 Whitby Ave, Commercial #1, Philadelphia, PA 19143\nGeneral Questions: (000) 000-0000 or [email protected]\nShabbat Services: 5300 Whitby Ave, Commercial #1, Philadelphia, PA 19143\nSpiritual Life\nShabbat & Prayer\nSpiritual Care\nYahrzeits\nLife Cycles\nB'nei Mitzvah\nHineini: Conversion Cohort\nVirtual Community\nKT's Simcha Band\nWho We Are\nOur Values\n>\nPurpose, Vision, & Priorities\nBlack Lives Matter\nIsrael-Palestine\nCommunity Resources\nBudget\nStaff\nAccess at KT\nGetting to KT\nEvent Requests\nEmployment Opportunities\nCOVID Community Guidelines\nCalendar\nContact Us\nGet Involved\nGet Involved\nBecome a Member\nKT Community Brit\nMember Login\nUpdate Your Sustaining Share\nLearn With Us\nAdult Learning\nTorah School\nMembers' Teachings\nRabbi's Blog\nRabbis' Sermons\nWays to Give\nDonate\nSponsor an Oneg\nDedicate a Prayerbook\nLegacy Gift"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:30 PM (We hold two hybrid Friday night services per month followed by tea and cookies.)",
+   "Shacharis Sat 10:00 AM"
+  ],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

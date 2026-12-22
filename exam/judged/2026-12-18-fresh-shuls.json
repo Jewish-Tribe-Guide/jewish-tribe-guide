@@ -1,0 +1,311 @@
+{
+ "trial": "2026-12-18-fresh-shuls",
+ "pages": [
+  {
+   "id": "01-bais-medrash-of-cedarhurst",
+   "place": "Bais Medrash of Cedarhurst",
+   "url": "https://baismedrash.org/wp-content/uploads/schedule.pdf",
+   "capturedAt": "2026-12-18T13:53:40.136Z",
+   "right": [
+    "Mincha Fri Dec 18 4:21 PM",
+    "Shacharis Sat Dec 19 6:45 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Mincha Sat Dec 19 1:45 PM",
+    "Mincha Sat Dec 19 4:11 PM",
+    "Maariv Sat Dec 19 5:16 PM",
+    "Maariv Sat Dec 19 5:31 PM",
+    "Shacharis Sun Dec 20 6:00 AM",
+    "Shacharis Sun Dec 20 7:00 AM",
+    "Shacharis Sun Dec 20 8:00 AM",
+    "Shacharis Sun Dec 20 9:00 AM",
+    "Mincha Sun Dec 20 1:45 PM",
+    "Mincha Sun Dec 20 4:20 PM",
+    "Maariv Sun Dec 20 4:50 PM",
+    "Maariv Sun Dec 20 9:15 PM",
+    "Maariv Sun Dec 20 10:00 PM",
+    "Shacharis Sun Dec 20 Neitz"
+   ],
+   "wrong": [],
+   "missed": "there are more minyanim than that. like monday to thursday mincah marriv and monday to friday shacharic and late maariv"
+  },
+  {
+   "id": "02-young-israel-of-woodmere",
+   "place": "Young Israel of Woodmere",
+   "url": "https://www.yiwoodmere.org/",
+   "capturedAt": "2026-12-18T13:55:01.352Z",
+   "right": [
+    "Shacharis Mon–Fri 5:45 AM",
+    "Shacharis Sun 6:15 AM"
+   ],
+   "wrong": [],
+   "missed": "Missing the rest of the weekday shacharis\nLots of sunday shacharis\nMissing somse sunday mincha\nmissing a lot from this page.  needs redoing for sure"
+  },
+  {
+   "id": "03-young-israel-of-lawrence-cedarhurst",
+   "place": "Young Israel of Lawrence-Cedarhurst",
+   "url": "https://www.yilc.org/",
+   "capturedAt": "2026-12-18T13:56:23.733Z",
+   "right": [
+    "Shacharis Fri Dec 18 5:51 AM",
+    "Shacharis Fri Dec 18 6:30 AM",
+    "Shacharis Fri Dec 18 7:00 AM",
+    "Shacharis Fri Dec 18 8:00 AM",
+    "Shacharis Fri Dec 18 9:00 AM",
+    "Mincha Fri Dec 18 2:00 PM",
+    "Mincha Fri Dec 18 4:19 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "04-young-israel-of-west-hempstead",
+   "place": "Young Israel of West Hempstead",
+   "url": "https://www.youngisraelwh.org/minyan-schedule.html",
+   "capturedAt": "2026-12-18T13:58:11.093Z",
+   "right": [
+    "Shacharis Mon, Thu 6:40 AM",
+    "Shacharis Tue, Wed, Fri 6:45 AM",
+    "Shacharis Sun 8:15 AM",
+    "Shacharis Sat 9:00 AM",
+    "Kabbalas Shabbos Fri 5 min after Candle Lighting · Winter",
+    "Kabbalas Shabbos Fri 7:00 PM · Summer",
+    "Other Sat 10:00 AM"
+   ],
+   "wrong": [],
+   "missed": "missing holidays and rosh chodesh/fast days. I assume that's on us for not having that option. missing mincha and maariv 15 inutes before sunset, they also reference a calendar"
+  },
+  {
+   "id": "05-young-israel-of-west-hempstead",
+   "place": "Young Israel of West Hempstead",
+   "url": "https://www.youngisraelwh.org/services",
+   "capturedAt": "2026-12-18T13:58:15.768Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:45 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Mincha Sat Dec 19 3:55 PM",
+    "Maariv Sat Dec 19 5:09 PM"
+   ],
+   "wrong": [
+    "Other Fri Dec 18 4:30 PM"
+   ],
+   "missed": "4:30 minyan should be mincha. Kabbalat shabbat is confusing us because it's usually mincha, amariv and kabalat shabbat and every place calls it differently. and some might only do kabalat shabbat, but I feel like saying mincha is fine in that case idk"
+  },
+  {
+   "id": "06-young-israel-of-west-hempstead",
+   "place": "Young Israel of West Hempstead",
+   "url": "https://www.youngisraelwh.org/calendar",
+   "capturedAt": "2026-12-18T13:58:20.649Z",
+   "right": [
+    "Mincha & Maariv Fri Dec 18 4:30 PM"
+   ],
+   "wrong": [],
+   "missed": "missing the minyanim on other days"
+  },
+  {
+   "id": "07-young-israel-of-great-neck",
+   "place": "Young Israel of Great Neck",
+   "url": "https://www.yign.org/",
+   "capturedAt": "2026-12-18T13:59:51.962Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:45 AM",
+    "Shacharis Fri Dec 18 7:45 AM",
+    "Mincha & Maariv Fri Dec 18 4:10 PM",
+    "Shacharis Sat Dec 19 7:30 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Shacharis Sat Dec 19 9:30 AM",
+    "Mincha Sat Dec 19 4:00 PM",
+    "Maariv Sat Dec 19 5:05 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "08-young-israel-of-great-neck",
+   "place": "Young Israel of Great Neck",
+   "url": "https://www.yign.org/class-schedule.html",
+   "capturedAt": "2026-12-18T13:59:57.804Z",
+   "right": [
+    "Kabbalas Shabbos Fri Dec 18 4:10 PM"
+   ],
+   "wrong": [],
+   "missed": "more minyanim not caught"
+  },
+  {
+   "id": "09-young-israel-of-plainview",
+   "place": "Young Israel of Plainview",
+   "url": "https://www.yiplainview.org/",
+   "capturedAt": "2026-12-18T14:01:13.798Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:30 AM",
+    "Shacharis Fri Dec 18 8:00 AM",
+    "Mincha Fri Dec 18 4:15 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "10-young-israel-of-forest-hills",
+   "place": "Young Israel of Forest Hills",
+   "url": "https://www.yifh.org/",
+   "capturedAt": "2026-12-18T14:02:19.607Z",
+   "right": [
+    "Shacharis Fri Dec 18 7:00 AM",
+    "Shacharis Fri Dec 18 7:10 AM",
+    "Mincha Fri Dec 18 4:17 PM",
+    "Shacharis Sat Dec 19 8:30 AM",
+    "Shacharis Sat Dec 19 8:45 AM",
+    "Shacharis Sat Dec 19 9:30 AM",
+    "Mincha Sat Dec 19 4:05 PM",
+    "Maariv Sat Dec 19 5:12 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "11-young-israel-of-forest-hills",
+   "place": "Young Israel of Forest Hills",
+   "url": "https://www.yifh.org/shabbos",
+   "capturedAt": "2026-12-18T14:02:24.868Z",
+   "right": [
+    "Shacharis Sat 8:45 AM",
+    "Shacharis Sat 8:30 AM",
+    "Shacharis Sat 9:30 AM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "12-young-israel-of-hillcrest",
+   "place": "Young Israel of Hillcrest",
+   "url": "http://yihillcrest.org/wp-content/uploads/2026/09/calSeptemberOctober2026.pdf",
+   "capturedAt": "2026-12-18T14:03:33.468Z",
+   "right": [],
+   "wrong": [],
+   "missed": "lots more minyanim not mentiojd"
+  },
+  {
+   "id": "13-young-israel-of-riverdale",
+   "place": "Young Israel of Riverdale",
+   "url": "https://yiriverdale.org/",
+   "capturedAt": "2026-12-18T14:05:26.369Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:30 AM",
+    "Shacharis Fri Dec 18 7:00 AM",
+    "Shacharis Fri Dec 18 7:30 AM",
+    "Mincha Fri Dec 18 4:10 PM",
+    "Shacharis Sat Dec 19 7:30 AM",
+    "Shacharis Sat Dec 19 8:30 AM",
+    "Mincha Sat Dec 19 4:00 PM",
+    "Maariv Sat Dec 19 5:15 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "14-young-israel-of-riverdale",
+   "place": "Young Israel of Riverdale",
+   "url": "https://yiriverdale.org/downloads/zemanim.pdf",
+   "capturedAt": "2026-12-18T14:05:31.103Z",
+   "right": [
+    "Shacharis Sun Dec 20 7:30 AM",
+    "Shacharis Sun Dec 20 8:15 AM",
+    "Mincha Sun Dec 20 4:00 PM",
+    "Maariv Sun Dec 20 5:00 PM"
+   ],
+   "wrong": [
+    "Mincha Sat Dec 19 4:20 PM"
+   ],
+   "missed": "friday mincha 4;10\nSHABBOS mincha 4:00\nweekly mincha for upcoming week is 4:20"
+  },
+  {
+   "id": "15-young-israel-of-new-rochelle",
+   "place": "Young Israel of New Rochelle",
+   "url": "https://www.yinr.org/shabbat-schedule.html",
+   "capturedAt": "2026-12-18T14:06:24.316Z",
+   "right": [
+    "Kabbalas Shabbos Fri Dec 18 4:15 PM",
+    "Shacharis Sat Dec 19 7:30 AM",
+    "Shacharis Sat Dec 19 8:15 AM",
+    "Shacharis Sat Dec 19 8:45 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Mincha Sat Dec 19 3:55 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "16-young-israel-of-teaneck",
+   "place": "Young Israel of Teaneck",
+   "url": "https://www.yiot.org/",
+   "capturedAt": "2026-12-18T14:09:05.956Z",
+   "right": [],
+   "wrong": [],
+   "missed": "can't read that newsletter but lots of times not there"
+  },
+  {
+   "id": "17-young-israel-shomrai-emunah",
+   "place": "Young Israel Shomrai Emunah",
+   "url": "https://wp.yise.org/davening/",
+   "capturedAt": "2026-12-18T14:10:47.746Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:15 AM",
+    "Shacharis Fri Dec 18 6:55 AM",
+    "Shacharis Fri Dec 18 7:30 AM",
+    "Mincha & Maariv Fri Dec 18 4:20 PM",
+    "Mincha & Maariv Fri Dec 18 4:30 PM",
+    "Shacharis Fri Dec 18 8:45 AM",
+    "Shacharis Sat Dec 19 7:00 AM",
+    "Shacharis Sat Dec 19 8:00 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Mincha Sat Dec 19 2:30 PM",
+    "Mincha Sat Dec 19 4:20 PM",
+    "Mincha Sat Dec 19 4:25 PM",
+    "Maariv Sat Dec 19 5:33 PM",
+    "Shacharis Sun Dec 20 6:30 AM",
+    "Shacharis Sun Dec 20 7:30 AM",
+    "Shacharis Sun Dec 20 8:45 AM",
+    "Mincha Sun Dec 20 12:45 PM",
+    "Mincha Sun Dec 20 4:10 PM",
+    "Mincha & Maariv Sun Dec 20 4:25 PM",
+    "Maariv Sun Dec 20 5:05 PM"
+   ],
+   "wrong": [],
+   "missed": "two mincha maariv 4:30 for dec 18th since different locations, two 5:33 maariv. two 7:30 shacharis, more days that we don't have"
+  },
+  {
+   "id": "18-young-israel-shomrai-emunah",
+   "place": "Young Israel Shomrai Emunah",
+   "url": "https://www.yise.org/fall-2026-times.pdf",
+   "capturedAt": "2026-12-18T14:10:54.405Z",
+   "right": [
+    "Shacharis Sat 7:00 AM",
+    "Shacharis Sat 8:00 AM",
+    "Shacharis Sat 8:45 AM",
+    "Shacharis Sat 9:15 AM",
+    "Mincha Fri Dec 18 4:30 PM",
+    "Mincha Fri Dec 25 4:35 PM",
+    "Mincha Sat Dec 26 4:30 PM"
+   ],
+   "wrong": [],
+   "missed": "two 9:15 shabbos shacharis, missing sat dec 19th mincha of 4:25\n\nidk this schedule is super complicated it's annoying my brain. it does say you can just email for latest information so does any of this matter? Can we also have the reader look and flag shuls with things like that?"
+  },
+  {
+   "id": "19-young-israel-shomrai-emunah",
+   "place": "Young Israel Shomrai Emunah",
+   "url": "https://www.yise.org/shabshorts.pdf",
+   "capturedAt": "2026-12-18T14:10:54.527Z",
+   "right": [
+    "Mincha & Maariv Sun Dec 20 4:30 PM"
+   ],
+   "wrong": [],
+   "missed": "there's a lot here that we don't have"
+  },
+  {
+   "id": "20-young-israel-of-hollywood-beach",
+   "place": "Young Israel of Hollywood Beach",
+   "url": "https://www.beachshul.org/daily-schedule/",
+   "capturedAt": "2026-12-18T14:11:17.721Z",
+   "right": [
+    "Shacharis Sun 8:00 AM",
+    "Shacharis Mon–Fri 7:00 AM",
+    "Shacharis Sat 9:00 AM",
+    "Mincha Sat 20 min before Sunset"
+   ],
+   "wrong": [],
+   "missed": "missed friday mincha and mon-thursday mincha. I assume that's becauase we don't have a wqay to do just confirm by phone and close to sunset"
+  }
+ ]
+}

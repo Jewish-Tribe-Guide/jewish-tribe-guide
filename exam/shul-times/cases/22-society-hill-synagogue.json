@@ -1,0 +1,230 @@
+{
+ "id": "22-society-hill-synagogue",
+ "place": "Society Hill Synagogue",
+ "url": "https://www.societyhillsynagogue.org/minyan/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "96a4fd9b-6b3d-4e6c-b1f4-df40daaf7f7e",
+  "category": "synagogue",
+  "name": "Society Hill Synagogue",
+  "address": "418 Spruce St, Philadelphia, PA 19106, USA",
+  "website": "http://www.societyhillsynagogue.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.94483770000001,
+   "lng": -75.14950329999999
+  },
+  "denomination": "Non-Denominational",
+  "minyanim": [
+   {
+    "id": "m5",
+    "days": [
+     "mon"
+    ],
+    "time": "7:00pm",
+    "notes": "Zoom",
+    "tefillah": "maariv"
+   },
+   {
+    "id": "m6",
+    "days": [
+     "sat"
+    ],
+    "time": "9:30am",
+    "notes": "Ends at 12:00pm",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "db260d48-4085-4f26-8a36-3f269e562faa",
+    "days": [
+     "fri"
+    ],
+    "time": "6:00pm",
+    "tefillah": "kabbalas_shabbos"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "b1bafd28-9016-491c-b0ae-744747a90005",
+    "to": "2026-10-24",
+    "from": "2026-10-23",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 23 – Oct 24",
+    "minyanim": [
+     {
+      "id": "3bc2b6fe-d4f7-460b-9e46-b34203d37479",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "6:00 pm",
+      "notes": "TGIShabbat starts with \"Shabbat Schmooze\" (wine & cheese) at 5:30 pm, followed by the 6:00 pm service, and an Oneg dinner.",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "d7f3b47d-adcc-4c02-9e77-49b4d9f3fd01",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:30am",
+      "notes": "Ends at 12:00pm",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-20T22:25:26.962Z"
+   },
+   {
+    "id": "205c16f7-627f-47a9-ac17-9c897b92f695",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "minyanim": [
+     {
+      "id": "1f71039b-04e3-403b-bd02-eb06b6b09dc5",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "6:00pm",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "398e20ec-ea04-4beb-a4f1-003cc1e905d5",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:30am",
+      "notes": "Ends at 12:00pm",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-28T01:26:10.094Z"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.societyhillsynagogue.org/minyan/",
+  "text": "Monday Evening Minyan\nOn Mondays at 7:00 pm, lay leaders conduct a short, traditional Ma’ariv (evening) service to support congregants and members of the community who are in mourning or observing a yahrzeit (the anniversary of the death of a loved one) so that they can say Kaddish in a Minyan (a quorum of 10 or more Jewish adults gathered for prayer). This Zoomed service goes approximately 25 minutes. Please email Executive Director Sahar Oz for the Zoom link.\nPlease Note: Our Zoomed Ma’ariv minyan does not take place when there is an in-person shivah gathering with someone in our community on a Monday evening.\nCommunal Warmth • Spiritual Depth • Jewish Life\nSociety Hill Synagogue\n© 2026 All rights Reserved. Designed with Elementor\n(000) 000-0000\n418 Spruce Street\nPhiladelphia, PA 19106\nFacebook\nInstagram\nSociety Hill Synagogue is an independent congregation, rooted in tradition, flourishing with life. Our services are based on Conservative liturgy while incorporating influences from the Reconstructionist, Renewal, and Reform movements, and beyond. We emphasize lifelong learning, social action, soulful music and prayer, and sacred community.\nWe pride ourselves on being warm, welcoming, and intergenerational. We embrace our diverse membership, including interfaith couples and families, LGBTQIA+ people, people of color, and people of all abilities."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Maariv Mon 7:00 PM (Zoom)"
+  ],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}
