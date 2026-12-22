@@ -174,6 +174,17 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Twisters goes again (Keystone-K files it as "(Factory)") though we
   list it as a bakery. So in the watch this rule only sorts out new
   places; it never drops one we already list.
+- **The goal: the watch finds and keeps every field we show** (Dec 21,
+  the user: "the watch can find and then watch all the things we want
+  to show so nothing goes stale and nothing needs to be maintained
+  unless something goes wrong"). So every field a visitor sees, per
+  kind of place, needs a watch that fills it and one that keeps it;
+  where none does, say so. Today's gaps for food: Store Type,
+  Meat/Dairy, "not all kosher", short description (trials only); for
+  shuls: denomination and nusach (trial), holiday schedules (shown
+  how, not decided), mechitza and other yes/no fields; for mikvahs:
+  Women's/Men's/Keilim and Appointment Required; new places for
+  shuls and mikvahs (no list yet). Not decided.
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
   think it even had eruv… seems like it's mostly one mechanism that
