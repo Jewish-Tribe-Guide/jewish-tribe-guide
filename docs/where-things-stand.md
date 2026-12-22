@@ -188,16 +188,56 @@ What the exam found (the user: "Yes, look into them"):
   that, both runs close all four of those gaps: run 1, 97 of 97 right
   lines read, 2 of 16 wrong still read, 5 of 10 gaps closed (the
   accepted run now); run 2, 93 of 97, 4 of 16, 5 of 10.
+- The run-to-run difference, measured (the user: "Yes, start there";
+  `scripts/exam/steady.mts` reads a case several times and says how
+  many readings gave each day-line). Each of the 28 pages read four
+  times: 196 of 214 day-lines in every reading (91%), 23 pages wholly
+  steady. Two causes. (1) The exam's own: it compared whole lines, and
+  Chabad of the Main Line's Friday Mincha came back as "Fri, Sat" once
+  the reader began to read Shabbos's too. Right lines are now compared
+  day by day (`daysOf`); wrong ones still as lines. (2) The reader's:
+  with no two of its three readings alike it used the first and kept
+  none, so a page whose readings each differed by a line was asked
+  again nightly. Now each time two of the three give is kept
+  (`readingOfMost`, `scheduleReader.ts`), unless they give one minyan
+  three ways. Measured again: 201 of 208 (96%), 25 pages wholly steady.
+  Left: B'nai Abraham's Friday Mincha (judged right, now read one time
+  in four, so steadier the wrong way; not looked into), Chabad of the
+  Main Line's Friday and Shabbos Mincha at candle lighting, and what
+  Mikveh Israel's Friday 4:15 is called.
 - Still open: five gaps (Beth Zion-Beth Israel's usual Shabbos, Yom
   Tov and federal-holiday times; Mekor's plain Sunday 8:30; a Sons of
-  Israel Mincha), Kol Tzedek's twice-a-month Friday night, and the
-  run-to-run difference itself: Chabad of the Main Line's Friday
-  Mincha lines are there one run and gone the next, the largest single
-  source of it.
+  Israel Mincha).
 Not covered yet: shuls outside Philly (their judged trials didn't save
 the page, so they need capturing again and the changed lines judging),
 mikvahs, certificates, matching, and a quick way to judge a run's
 unjudged lines.
+
+**A "Some weeks" mark for a minyan not held every week** (Dec 22; BUILT
+the same day, same branch). The user, of the reader's rule that left
+such a service out: "should we remove this rule?", then "do you think we
+should add a tag for minyanim that aren't all the time? Like I know we
+have a tag of sorts for sefardi minyanim and online", and, after first
+saying to leave it noted, "I think we should do it". Kol Tzedek's page
+says "We hold two hybrid Friday night services per month"; the reader
+gave it in half its readings. Now: the reader keeps such a service on
+its weekday with a note that says how often, in the page's words (or
+"Some weeks" when the words were only on the page's line), and a minyan
+whose note says so (`isSomeWeeks`, `davening.ts`: "twice a month", "two
+… per month", "every other Shabbos", "the first Friday of the month",
+"some weeks") has a grey Some weeks mark on a shul's next-7-days row
+and on the minyan board, as Sign-up and Online have. Read from the
+note, as the Sephardi mark is, so there is no new field on a minyan and
+a note a person types marks it too; the day's sheet shows the note.
+A date beats the mark: when the page names the dates a service is held
+on, those are its times and no usual one is kept beside them; a dated
+time from the shul's calendar carries no such note. Only a named
+prayer: a monthly young-families service or a class is still left out.
+One difference from the other marks, said to the user: Online and
+Sephardi are true whenever the row shows, and this one says the row
+may be wrong for that day. Not seen in a browser yet: no shul on dev
+has such a note (unit and component tests only). Not done: the editor
+has no switch for it (typing the note is the way).
 
 **Perfect it on the branch, then ship it together** (the user, Dec 22:
 "the watch we're working on now is new and not in the live site yet.
@@ -546,25 +586,6 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   mikvah.org listing some mikvahs twice. Not decided; my suggestion was
   to join them on their own only when more than the address agrees (the
   same Google place, name or phone), and ask a person otherwise.
-- **A service held some weeks, not every week** (Dec 22, the user,
-  asking of the reader's rule that leaves these out: "should we remove
-  this rule?"). Kol Tzedek's page says "We hold two hybrid Friday
-  night services per month"; the user had judged "Kabbalas Shabbos Fri
-  6:30 PM" with that note right, and the reader gives it half the time.
-  Not decided. My view: keep the rule, since a usual time shows on
-  every Friday of the next-7-days list, whose rows never show notes, so
-  it would be wrong on the off weeks; the dated services already come
-  from the shul's calendar. If it should show, it needs a mark of its
-  own on the row ("Some weeks"), like Sign-up and Online, and never a
-  date unless a calendar gives one. Either way the rule should be said
-  plainly enough that the reader stops going both ways.
-  The user, the same day: "do you think we should add a tag for
-  minyanim that aren't all the time? Like I know we have a tag of sorts
-  for sefardi minyanim and online. would this constitute?" My answer:
-  yes, it is the same kind of fact as Sign-up (it may not happen), and
-  a row with the tag is honest where a plain row isn't; when the shul's
-  calendar gives that date, the dated row stands in its place with no
-  tag. Not decided, not drawn.
 - **Places a watch can't match wait in To do, and admins' answers teach
   it** (Dec 21, the user: "flag this as a to do… I'd rather not focus on
   UI right now. And in terms of learning I totally agree"). A kosher

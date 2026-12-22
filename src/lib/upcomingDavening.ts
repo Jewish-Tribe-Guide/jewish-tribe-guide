@@ -1,6 +1,6 @@
 import type { Season } from './season'
 import { outOfSeason } from './seasonPairs'
-import { fridayIsShabbos, isShabbosDay, joinAction, parseTimeToMinutes, stepsAsideOn, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { fridayIsShabbos, isShabbosDay, isSomeWeeks, joinAction, parseTimeToMinutes, stepsAsideOn, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import type { LatLng } from './geo'
 import type { ScheduledMinyan } from './schedules'
@@ -71,6 +71,9 @@ type Candidate = {
   /** It can be joined from home (a link joinAction reads): the board's
    *  grey Online mark. */
   online?: boolean
+  /** Its note says it isn't held every week (isSomeWeeks): the board's
+   *  grey Some weeks mark. */
+  someWeeks?: boolean
 }
 
 /**
@@ -178,6 +181,7 @@ function collectCandidates(
         ...(row.id ? { minyanId: row.id } : {}),
         ...(row.signUp ? { signUp: true } : {}),
         ...(joinAction(row.joinLink) ? { online: true } : {}),
+        ...(isSomeWeeks(row) ? { someWeeks: true } : {}),
       })
     }
   }
@@ -232,6 +236,9 @@ export type MinyanSlot = {
   /** It can be joined from home (a link joinAction reads): the board's
    *  grey Online mark. */
   online?: boolean
+  /** Its note says it isn't held every week (isSomeWeeks): the board's
+   *  grey Some weeks mark. */
+  someWeeks?: boolean
 }
 
 /**

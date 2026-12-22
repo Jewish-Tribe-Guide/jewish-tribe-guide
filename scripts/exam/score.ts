@@ -54,10 +54,40 @@ export const minyanOf = (line: string) => {
   return `${s.slice(0, upTo).trim()}${season ? ` ${season}` : ''}`
 }
 
+const WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+const DAY = '(?:sun|mon|tue|wed|thu|fri|sat|holiday|rosh chodesh|yom tov|fast days?|chol hamoed)'
+const DAYS = new RegExp(`^(.*?)\\s(${DAY}(?:(?:\\s?-\\s?|,\\s)${DAY})*)\\s(.*)$`)
+
+/** A line as the days it stands for: "Mincha Fri, Sat At Candle Lighting ·
+ *  Winter" is Friday's and Shabbos's, "Shacharis Mon–Fri 7:00 AM" is five.
+ *  The reader groups the same times differently from one reading to the
+ *  next (Chabad of the Main Line's Friday Mincha came back as "Fri" one
+ *  time and "Fri, Sat" the next, once it began to read Shabbos's too), and
+ *  a line judged right for Friday is still read when Friday is in the
+ *  group. A dated line is its one date. */
+export function daysOf(line: string): string[] {
+  const m = minyanOf(line)
+  const cut = m.match(DAYS)
+  if (!cut) return [m]
+  const [, tefillah, days, rest] = cut
+  // A date after the weekday: that date is the whole of it.
+  if (/^[a-z]{3,9} \d{1,2}\b/.test(rest)) return [m]
+  const each = days.split(/,\s/).flatMap((part) => {
+    const [from, to] = part.split(/\s?-\s?/)
+    const a = WEEK.indexOf(from), b = WEEK.indexOf(to ?? '')
+    return to && a >= 0 && b >= 0 ? (a <= b ? WEEK.slice(a, b + 1) : [...WEEK.slice(a), ...WEEK.slice(0, b + 1)]) : [part.replace(/^fast day$/, 'fast days')]
+  })
+  return [...new Set(each)].map((d) => `${tefillah} ${d} ${rest}`)
+}
+
 export function scoreCase(read: readonly string[], judged: Judged): CaseScore {
   const exact = new Set(read.map(sameLine))
-  const now = new Map(read.map((l) => [minyanOf(l), l] as const))
-  const rightMinyanim = new Set(judged.right.map(minyanOf))
+  // Every day each line read stands for, and the line that gave it.
+  const now = new Map(read.flatMap((l) => daysOf(l).map((d) => [d, l] as const)))
+  const all = (l: string) => daysOf(l).every((d) => now.has(d))
+  const any = (l: string) => daysOf(l).some((d) => now.has(d))
+  const rightDays = new Set(judged.right.flatMap(daysOf))
+  const wasRight = (l: string) => daysOf(l).some((d) => rightDays.has(d))
   // A line judged wrong is still wrong when it is read again as it was.
   // One with no note was wrong for its day or time, so the same minyan
   // read with any note is still wrong. One with a note may have been
@@ -65,22 +95,26 @@ export function scoreCase(read: readonly string[], judged: Judged): CaseScore {
   // page says 11:30): read again with other words it is only maybe wrong,
   // and a person looks.
   const hasNote = (l: string) => sameLine(l) !== minyanOf(l)
-  const stillWrong = (l: string) => exact.has(sameLine(l)) || (!hasNote(l) && !rightMinyanim.has(minyanOf(l)) && now.has(minyanOf(l)))
-  const maybeWrong = (l: string) => !stillWrong(l) && hasNote(l) && !rightMinyanim.has(minyanOf(l)) && now.has(minyanOf(l))
+  // A wrong line is matched as the line it was, not day by day: "Mon–Thu"
+  // judged wrong doesn't say Monday is wrong, it may say Sunday is missing.
+  const minyanim = new Map(read.map((l) => [minyanOf(l), l] as const))
+  const stillWrong = (l: string) => exact.has(sameLine(l)) || (!hasNote(l) && !wasRight(l) && minyanim.has(minyanOf(l)))
+  const maybeWrong = (l: string) => !stillWrong(l) && hasNote(l) && !wasRight(l) && minyanim.has(minyanOf(l))
   const elsewhere = judged.rightElsewhere ?? []
-  const known = new Set([...judged.right, ...judged.wrong, ...elsewhere].map(minyanOf))
+  const known = new Set([...judged.right, ...judged.wrong, ...elsewhere].flatMap(daysOf))
   return {
-    rightKept: judged.right.filter((l) => now.has(minyanOf(l))),
-    rightLost: judged.right.filter((l) => !now.has(minyanOf(l))),
+    rightKept: judged.right.filter(all),
+    rightLost: judged.right.filter((l) => !all(l)),
     wrongGone: judged.wrong.filter((l) => !stillWrong(l) && !maybeWrong(l)),
-    wrongMaybe: judged.wrong.filter(maybeWrong).map((l) => [l, now.get(minyanOf(l))!] as [string, string]),
+    wrongMaybe: judged.wrong.filter(maybeWrong).map((l) => [l, minyanim.get(minyanOf(l))!] as [string, string]),
     wrongStill: judged.wrong.filter(stillWrong),
-    unjudged: read.filter((l) => !known.has(minyanOf(l))),
-    gapClosed: elsewhere.filter((l) => now.has(minyanOf(l))),
-    gapOpen: elsewhere.filter((l) => !now.has(minyanOf(l))),
+    // A line with a day nobody has judged waits for a person.
+    unjudged: read.filter((l) => daysOf(l).some((d) => !known.has(d))),
+    gapClosed: elsewhere.filter(all),
+    gapOpen: elsewhere.filter((l) => !all(l)),
     reworded: judged.right.flatMap((l) => {
-      const got = now.get(minyanOf(l))
-      return got && sameLine(got) !== sameLine(l) ? [[l, got] as [string, string]] : []
+      const got = any(l) && all(l) ? now.get(daysOf(l)[0]) : undefined
+      return got && minyanOf(got) === minyanOf(l) && sameLine(got) !== sameLine(l) ? [[l, got] as [string, string]] : []
     }),
   }
 }
@@ -95,9 +129,9 @@ export function totalOf(scores: readonly CaseScore[]): Total {
 /** What changed for one page since the run it is compared with. */
 export function changed(before: readonly string[] | undefined, now: readonly string[]): { gained: string[]; lost: string[] } {
   if (!before) return { gained: [], lost: [] }
-  const was = new Set(before.map(minyanOf))
-  const is = new Set(now.map(minyanOf))
-  return { gained: now.filter((l) => !was.has(minyanOf(l))), lost: before.filter((l) => !is.has(minyanOf(l))) }
+  const was = new Set(before.flatMap(daysOf))
+  const is = new Set(now.flatMap(daysOf))
+  return { gained: now.filter((l) => daysOf(l).some((d) => !was.has(d))), lost: before.filter((l) => daysOf(l).some((d) => !is.has(d))) }
 }
 
 /** A saved page's words without the people in them: the repository is

@@ -2,7 +2,7 @@
 
 import { useContext, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
-import { formatDays, isSephardi, joinAction, minyanName, signUpAction, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
+import { formatDays, isSephardi, isSomeWeeks, joinAction, minyanName, signUpAction, SOME_WEEKS_MARK, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan } from '@/lib/davening'
 import { dayKeysFor, useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { dayLines, nextSevenDays, type DayNote, type NextRow } from '@/lib/nextSevenDays'
 import { useSheetForInAddress } from './useSheetInAddress'
@@ -490,6 +490,9 @@ function NextDayLine({ from, to, rows, note, todayDate, marks, onOpen }: { from:
             {marks && r.minyan.signUp && <GreyMark>Sign-up</GreyMark>}
             {joinAction(r.minyan.joinLink) && <GreyMark>Online</GreyMark>}
             {isSephardi(r.minyan) && <GreyMark>Sephardi</GreyMark>}
+            {/* Not held every week (the user, Dec 22): said on the row, as
+                Sign-up is, since the guide can't know which weeks. */}
+            {isSomeWeeks(r.minyan) && <GreyMark>{SOME_WEEKS_MARK}</GreyMark>}
           </span>
         ))}
         {/* Whose times these are on a named day: green the shul's own,

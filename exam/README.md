@@ -50,12 +50,24 @@ For each page (`scripts/exam/score.ts`):
 
 A line is its minyan (which tefillah, which days or date, what time, which
 season), not the note in brackets after it: the reader words a note afresh
-each time. A right line read again with a different note is listed as
+each time. A right line is compared day by day, so "Mincha Fri" judged right
+is still read when the reader gives "Mincha Fri, Sat"; a wrong line is
+compared as the line it was. A right line read again with a different note is listed as
 "worded differently", not lost.
 
 The AI is asked afresh on every run, the way the nightly watch asks (two
 readings that must agree, a third when they don't). So two runs can differ by
 a line. A change is worth believing when it shows on more than one run.
+
+## How steady the reader is
+
+```bash
+npx tsx scripts/exam/steady.mts shul-times all 4      # every page, four readings each
+npx tsx scripts/exam/steady.mts shul-times mekor 6    # one page, six
+```
+
+says, for each day-line, how many of the readings gave it. A line some
+readings give and others don't is what makes two exam runs differ.
 
 ## The accepted run
 

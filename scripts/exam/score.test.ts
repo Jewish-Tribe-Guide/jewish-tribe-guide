@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changed, minyanOf, scoreCase, totalOf, withoutContacts, withoutContactsIn } from './score'
+import { changed, daysOf, minyanOf, scoreCase, totalOf, withoutContacts, withoutContactsIn } from './score'
 
 const judged = { right: ['Shacharis Mon–Fri 7:00 AM', 'Shacharis Sun 8:00 AM', 'Mincha Fri At Candle Lighting · Winter'], wrong: ['Maariv Sat 9:00 PM'] }
 
@@ -55,6 +55,36 @@ describe('a line is its minyan, not its note', () => {
     // A minyan also judged right was wrong only for that note.
     const two = { right: ['Shacharis Sun 8:30 AM (Followed by bagels)'], wrong: ['Shacharis Sun 8:30 AM (for members only)'] }
     expect(scoreCase(['Shacharis Sun 8:30 AM (Followed by bagels)'], two)).toMatchObject({ wrongStill: [], wrongMaybe: [], wrongGone: two.wrong })
+  })
+})
+
+describe('a line is the days it stands for', () => {
+  it('lays a line out by its days, and leaves a dated line as its date', () => {
+    expect(daysOf('Mincha Fri, Sat At Candle Lighting · Winter')).toEqual(['mincha fri at candle lighting · winter', 'mincha sat at candle lighting · winter'])
+    expect(daysOf('Shacharis Mon–Fri 7:00 AM')).toHaveLength(5)
+    expect(daysOf('Shacharis Mon, Thu, Rosh Chodesh, Fast days 6:20 AM')).toEqual(['shacharis mon 6:20 am', 'shacharis thu 6:20 am', 'shacharis rosh chodesh 6:20 am', 'shacharis fast days 6:20 am'])
+    expect(daysOf('Mincha & Maariv Sun–Thu 10 min before Sunset')).toHaveLength(5)
+    expect(daysOf('Shacharis Sat Dec 26 10:00 AM (Masked)')).toEqual(['shacharis sat dec 26 10:00 am'])
+    expect(daysOf('Shacharis Rosh Chodesh 6:45 AM')).toEqual(['shacharis rosh chodesh 6:45 am'])
+  })
+
+  // Chabad of the Main Line, Dec 22: once the reader began to read
+  // Shabbos's Mincha too, Friday's came back grouped with it.
+  it('keeps a right line read again in another grouping, and leaves the new day to be judged', () => {
+    const s = scoreCase(['Mincha Fri, Sat At Candle Lighting · Winter', 'Shacharis Mon, Tue 7:00 AM', 'Shacharis Wed–Fri 7:00 AM'], { right: ['Mincha Fri At Candle Lighting · Winter', 'Shacharis Mon–Fri 7:00 AM'], wrong: [] })
+    expect(s.rightLost).toEqual([])
+    expect(s.rightKept).toHaveLength(2)
+    expect(s.unjudged).toEqual(['Mincha Fri, Sat At Candle Lighting · Winter'])
+  })
+
+  it('loses a right line when one of its days is gone', () => {
+    expect(scoreCase(['Shacharis Mon–Thu 7:00 AM'], { right: ['Shacharis Mon–Fri 7:00 AM'], wrong: [] }).rightLost).toEqual(['Shacharis Mon–Fri 7:00 AM'])
+  })
+
+  it('matches a wrong line as the line it was: "Mon–Thu" judged wrong may mean Sunday was missing, not that Monday is wrong', () => {
+    const j = { right: [], wrong: ['Mincha & Maariv Mon–Thu 15 min before Sunset'] }
+    expect(scoreCase(['Mincha & Maariv Mon–Thu 15 min before Sunset'], j).wrongStill).toEqual(j.wrong)
+    expect(scoreCase(['Mincha & Maariv Sun–Thu 15 min before Sunset'], j).wrongStill).toEqual([])
   })
 })
 

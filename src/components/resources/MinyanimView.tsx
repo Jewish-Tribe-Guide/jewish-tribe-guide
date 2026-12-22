@@ -9,7 +9,7 @@ import type { DirectoryResource } from '@/types'
 import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import { useActiveCommunity } from '@/lib/communityContext'
-import { TEFILLAH_LABELS } from '@/lib/davening'
+import { SOME_WEEKS_MARK, TEFILLAH_LABELS } from '@/lib/davening'
 import { milesText } from '@/lib/geo'
 import { dayAndMinutesInTimezone, dayLabel } from '@/lib/hours'
 import { clockTime, minyanimOn, type MinyanSlot } from '@/lib/upcomingDavening'
@@ -773,10 +773,11 @@ function TileRow({
             </>
           )}
         </span>
-        {marks && (slot.signUp || slot.online) && (
+        {marks && (slot.signUp || slot.online || slot.someWeeks) && (
           <span className="-ml-1.5 block leading-tight">
             {slot.signUp && <GreyMark>Sign-up</GreyMark>}
             {slot.online && <GreyMark>Online</GreyMark>}
+            {slot.someWeeks && <GreyMark>{SOME_WEEKS_MARK}</GreyMark>}
           </span>
         )}
         {note && (

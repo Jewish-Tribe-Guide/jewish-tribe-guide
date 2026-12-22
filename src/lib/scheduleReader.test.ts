@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { asRegularTime, clipNote, namedByLine, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { agreedReading, asRegularTime, clipNote, namedByLine, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -534,7 +534,7 @@ describe('reading a shul’s regular times', () => {
       ['kabbalas_shabbos', '2026-10-09'],
     ])
     const [system] = regularMessages(page, DAYS, 'The Little Shul') as { content: string }[]
-    expect(system.content).toContain('unless the message names its dates')
+    expect(system.content).toContain('Unless the message names its dates')
     // Dec 20: on Dec 20 the page's next dates were Jan 9 and Feb 6, past
     // the days listed, and it was read as a "week" highlight with no times.
     expect(system.content).toMatch(/each date it names from today on is a time with "date", even a date past the days above/)
@@ -941,6 +941,33 @@ describe('reading a shul’s regular times', () => {
     // Chabad of the Main Line (Dec 20): its Friday and Shabbos Mincha "at
     // candle lighting" came in one read of three.
     expect(system.content).toMatch(/A time given as a zman, with no clock time, is that minyan's time all the same, and its entry is never left out/)
+  })
+
+  // Kol Tzedek (Dec 22): "We hold two hybrid Friday night services per
+  // month". The reader was told to leave such a service out, the user had
+  // judged it right, and it came back in half the readings. The user: "a
+  // tag for minyanim that aren't all the time".
+  it('keeps a service not held every week, with a note that says so; never a program, and never beside its own dates', () => {
+    const text = 'Friday Night Services 6:30 PM\nWe hold two hybrid Friday night services per month followed by tea and cookies.\nShabbat morning 10:00 AM every other Shabbos'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:30 PM', notes: 'We hold two hybrid Friday night services per month followed by tea and cookies.', quote: 'Friday Night Services 6:30 PM' },
+          { tefillah: 'shacharis', days: ['sat'], time: '10:00 AM', quote: 'Shabbat morning 10:00 AM every other Shabbos' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    // Its own words when the note has them; "Some weeks" when they were only on the page's line.
+    expect(r.times.map((t) => [t.tefillah, t.days, t.notes])).toEqual([
+      ['kabbalas_shabbos', ['fri'], 'We hold two hybrid Friday night services per month followed by tea and cookies.'],
+      ['shacharis', ['sat'], 'Some weeks'],
+    ])
+    const [system] = regularMessages({ text }, DAYS, 'Kol Tzedek') as { content: string }[]
+    expect(system.content).toMatch(/A service not held every week[^\n]*is still the shul's davening: give it on its weekday/)
   })
 
   // B'nai Jacob (Dec 22): "ROSH CHODESH, CHANUKAH, & FAST DAYS 6:20 & 7:30
@@ -1723,3 +1750,55 @@ describe('candle lighting and Havdalah are not prayers (holiday trial, Dec 21)',
     expect(r.times.map((t) => t.tefillah)).toEqual(['shacharis', 'mincha_kabbalas_shabbos'])
   })
 })
+
+// Dec 22, the exam: read four times each, 5 of Philly's 28 pages gave a
+// line in some readings and not others, and with no two readings alike
+// the first was used and asked again every night.
+describe('readings that each differ by a line', () => {
+  const text = 'Shacharit Sunday 8:30 AM\nShacharit Monday - Friday 7:15 AM\nMajor secular holidays: 8:30 AM\nFriday Mincha 7:00 PM in the summer\nWeekdays: Mincha/Maariv 4:30'
+  const tidied = (raw: unknown) => tidyRegularReading(raw, { text }, DAYS, () => '')
+  const sun = { tefillah: 'shacharis', days: ['sun'], time: '8:30am', quote: 'Shacharit Sunday 8:30 AM' }
+  const week = { tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:15am', quote: 'Shacharit Monday - Friday 7:15 AM' }
+  const weekWinter = { ...week, notes: 'Winter only' }
+  const holiday = { tefillah: 'shacharis', days: ['holiday'], time: '8:30am', quote: 'Major secular holidays: 8:30 AM' }
+  const friday = { tefillah: 'mincha', days: ['fri'], time: '7:00pm', notes: 'Summer only', quote: 'Friday Mincha 7:00 PM in the summer' }
+  const reading = (...times: unknown[]) => ({ kind: 'schedule', complete: true, season: null, times })
+  const lines = (raw: unknown) => tidied(raw).times.map((t) => `${t.tefillah} ${t.days.join(',')} ${t.time}${t.notes ? ` (${t.notes})` : ''}`)
+
+  it('keeps each time two of three readings give, and drops what only one does', () => {
+    const a = reading(sun, week, holiday)
+    const b = reading(sun, weekWinter, friday)
+    const c = reading(sun, week, friday)
+    // The weekday Shacharis without "Winter" (two readings), the holiday
+    // time only one gave left out, Friday's Mincha two gave kept.
+    expect(lines(readingOfMost([a, b, c], tidied))).toEqual(['shacharis sun 8:30am', 'shacharis mon,tue,wed,thu,fri 7:15am', 'mincha fri 7:00pm (Summer only)'])
+  })
+
+  it('doesn’t settle a minyan each reading gives its own way by leaving it out', () => {
+    const day = (d: string) => ({ tefillah: 'mincha_maariv', days: [d], time: '4:30pm', quote: 'Mincha/Maariv 4:30' })
+    expect(readingOfMost([reading(sun, day('sun')), reading(sun, day('mon')), reading(sun, day('tue'))], tidied)).toBeNull()
+    // One reading's own version beside the one two agree on is just dropped.
+    expect(lines(readingOfMost([reading(sun, week), reading(sun, weekWinter), reading(sun, week)], tidied))).toEqual(['shacharis sun 8:30am', 'shacharis mon,tue,wed,thu,fri 7:15am'])
+  })
+
+  it('can’t be made from fewer than three readings', () => {
+    expect(readingOfMost([reading(sun), null, reading(sun)], tidied)).toBeNull()
+  })
+
+  it('agreedReading: two alike stand; a third decides; with no two alike, what most give is used and kept', async () => {
+    const sig = (r: unknown) => readingSignature(tidied(r))
+    const asked = (...answers: unknown[]) => {
+      const left = [...answers]
+      return async () => left.shift() ?? null
+    }
+    const a = reading(sun, week, holiday), b = reading(sun, weekWinter, friday), c = reading(sun, week, friday)
+    expect(await agreedReading(asked(a, a), sig)).toEqual({ raw: a, agreed: true })
+    expect(await agreedReading(asked(a, b, b), sig)).toEqual({ raw: b, agreed: true })
+    const merged = await agreedReading(asked(a, b, c), sig, (raws) => readingOfMost(raws, tidied))
+    expect(merged.agreed).toBe(true)
+    expect(lines(merged.raw)).toEqual(['shacharis sun 8:30am', 'shacharis mon,tue,wed,thu,fri 7:15am', 'mincha fri 7:00pm (Summer only)'])
+    // Without it, as before: the first, not kept.
+    expect(await agreedReading(asked(a, b, c), sig)).toEqual({ raw: a, agreed: false })
+  })
+})
+

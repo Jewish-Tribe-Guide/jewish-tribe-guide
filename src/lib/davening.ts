@@ -124,6 +124,28 @@ export function isSephardi(m: { tefillah: Tefillah; notes?: string }): boolean {
   return m.tefillah !== 'other' && /sephardi|sefardi|sefaradi|mizrach/i.test(m.notes ?? '')
 }
 
+/** Words that say a minyan isn't held every week: "twice a month", "two
+ *  hybrid Friday night services per month", "every other Shabbos", "the
+ *  first Friday of the month". */
+export const NOT_EVERY_WEEK =
+  /\b(?:some weeks|once (?:a|per|each|every) month|twice (?:a|per|each|every) month|(?:two|three|2|3)\b[^.;]{0,40}\b(?:a|per|each|every) month|monthly|bi-?weekly|every other (?:week|shabbat|shabbos|friday|saturday|sunday)|alternat(?:e|ing) (?:weeks?|shabbat\w*|shabbos\w*|fridays?|saturdays?)|(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)s? of (?:the|each|every)(?: english| hebrew)? month)\b/i
+
+/** The grey mark on a minyan that isn't held every week. */
+export const SOME_WEEKS_MARK = 'Some weeks'
+
+/** A minyan whose note says it isn't held every week (the user, Dec 22:
+ *  "a tag for minyanim that aren't all the time", like the ones for
+ *  Sephardi and online). Until then the reader left such a service out,
+ *  so a shul that says "twice a month" and keeps no calendar showed
+ *  nothing for a service it holds. It is shown on its weekday with a grey
+ *  Some weeks mark, as a sign-up minyan is shown though it may not run:
+ *  the guide can't know which weeks. Read from the note, as isSephardi
+ *  is, so the note a person types marks it too. A dated time from the
+ *  shul's calendar is that date's and carries no such note. */
+export function isSomeWeeks(m: { notes?: string }): boolean {
+  return NOT_EVERY_WEEK.test(m.notes ?? '')
+}
+
 export const TEFILLAH_LABELS: Record<Tefillah, string> = {
   shacharis: 'Shacharis',
   kabbalas_shabbos: 'Kabbalas Shabbos',

@@ -519,6 +519,22 @@ describe('the next seven days (Dec 16)', () => {
     expect(within(screen.getByTestId('davening-day-sheet')).getByRole('link', { name: 'Say you’re coming' })).toHaveAttribute('href', 'https://chat.whatsapp.com/Mekor')
   })
 
+  // The user, Dec 22: "a tag for minyanim that aren't all the time".
+  it('a minyan held some weeks: a Some weeks mark on its line, its own words in its day', () => {
+    const rows = [
+      { id: 'f', tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:30pm', notes: 'We hold two hybrid Friday night services per month.' },
+      { id: 's', tefillah: 'shacharis', days: ['sat'], time: '10:00am' },
+    ]
+    show([], { rows, at: '2026-10-06T10:00:00-04:00' })
+    const fri = screen.getAllByTestId('davening-next-day').find((d) => d.getAttribute('data-date') === '2026-10-09')!
+    expect(within(fri).getByTestId('next-day-mark')).toHaveTextContent('Some weeks')
+    // A minyan held every week has no mark.
+    const sat = screen.getAllByTestId('davening-next-day').find((d) => d.getAttribute('data-date') === '2026-10-10')!
+    expect(within(sat).queryByTestId('next-day-mark')).not.toBeInTheDocument()
+    fireEvent.click(fri)
+    expect(screen.getByTestId('davening-day-sheet')).toHaveTextContent('We hold two hybrid Friday night services per month.')
+  })
+
   it('a week’s own join link: an Online mark on its line, the link in its day', () => {
     const ZOOM = 'https://upenn.zoom.us/j/97084263584'
     const week = { ...weekPost('Times for Oct 4 – Oct 10', '2026-10-04', '2026-10-10'), minyanim: [{ id: 'w1', tefillah: 'shacharis', on: ['2026-10-08'], time: '8:10am', joinLink: ZOOM }] }

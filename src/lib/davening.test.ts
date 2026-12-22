@@ -7,6 +7,7 @@ import {
   groupByTefillah,
   isMinyanim,
   isSephardi,
+  isSomeWeeks,
   mergeSameDayTimes,
   parseTimeToMinutes,
   type Minyan,
@@ -421,3 +422,27 @@ describe('isSephardi (Dec 21)', () => {
     expect(isSephardi({ tefillah: 'other', notes: 'Sephardic Minyan' })).toBe(false)
   })
 })
+
+// The user, Dec 22: "a tag for minyanim that aren't all the time".
+describe('isSomeWeeks (Dec 22)', () => {
+  it('reads a minyan not held every week from its note, as shuls write it', () => {
+    for (const notes of [
+      'We hold two hybrid Friday night services per month followed by tea and cookies.',
+      'Twice a month',
+      'Once a month',
+      'Every other Shabbos',
+      'The first Friday of the month',
+      'Some weeks: check the calendar',
+      'Some weeks',
+      'Alternating weeks',
+      'Monthly',
+    ]) {
+      expect(isSomeWeeks({ notes }), notes).toBe(true)
+    }
+  })
+
+  it('not a minyan held every week, whatever else its note says', () => {
+    for (const notes of ['Followed by bagels, lox, and Torah', 'Winter only', 'In the chapel', 'Two minyanim: 8:00 and 9:00', 'Summer months', undefined]) expect(isSomeWeeks({ notes }), String(notes)).toBe(false)
+  })
+})
+

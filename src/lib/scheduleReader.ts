@@ -1,4 +1,4 @@
-import { formatAnchorRule, isUsualDayKey, type MinyanDayKey, parseTimeToMinutes, RELATIVE_ELIGIBLE, HOLIDAY_TEFILLOS, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
+import { formatAnchorRule, isUsualDayKey, type MinyanDayKey, NOT_EVERY_WEEK, parseTimeToMinutes, SOME_WEEKS_MARK, RELATIVE_ELIGIBLE, HOLIDAY_TEFILLOS, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
 import { datesBetween, type DayZmanim, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { noteAiRead, type ModelUsage } from './aiReadLog'
@@ -395,7 +395,7 @@ First, what the message is:
 
 Then "times", one entry per prayer time:
 - "tefillah" is one of: ${WEEK_TEFILLOS}. A combined "Mincha/Maariv" is mincha_maariv; one line naming Mincha and Kabbalas Shabbos held together ("Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM") is mincha_kabbalas_shabbos: one entry, never one per prayer. Candle lighting, Shabbos ends, havdalah, a kiddush, a class or a shiur are not prayers: leave them out, or put them in "notes" of the nearest prayer.
-- Only the shul's own davening, held every week as given. Times the message says change from week to week ("Please check our calendar for an exact schedule each week") aren't held every week as given: leave out the times that sentence is about, and read any dates its calendar gives on their own. A service not held every week ("once a month", "the last Shabbat of the month", "first Friday") isn't a weekly time: leave it out, unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names from today on is a time with "date", even a date past the days above, at the time the message gives for those services, and "quote" is that date's own words; the message is then "schedule", since those dates are how the shul holds its services, never "week". A phone or online call run by someone else, a class, a program or an event: leave it out. A davening the shul names as a club or a group's ("8:15am Sunday Morning Shacharit Club", "Teen Minyan") is its own minyan, even beside another at that time: list it, its name in "notes". One said to be held at the same time as another ("Teen Mincha/Maariv takes place each Shabbat concurrent to the main sanctuary's schedule") is an entry for each of those times, written as that minyan's are ("45 minutes before shkiya"), its name in "notes".
+- Only the shul's own davening, held every week as given. Times the message says change from week to week ("Please check our calendar for an exact schedule each week") aren't held every week as given: leave out the times that sentence is about, and read any dates its calendar gives on their own. A service not held every week ("once a month", "two Friday night services per month", "the last Shabbat of the month", "first Friday") is still the shul's davening: give it on its weekday at its time, and put how often it is held in "notes", in the message's own words ("Two hybrid Friday night services per month"), always, so it is never taken for every week. Unless the message names its dates ("Next services: Saturday, November 7th, Saturday, December 5th"). Then each date it names from today on is a time with "date", even a date past the days above, at the time the message gives for those services, and "quote" is that date's own words; the message is then "schedule", since those dates are how the shul holds its services, never "week". A phone or online call run by someone else, a class, a program or an event: leave it out. A davening the shul names as a club or a group's ("8:15am Sunday Morning Shacharit Club", "Teen Minyan") is its own minyan, even beside another at that time: list it, its name in "notes". One said to be held at the same time as another ("Teen Mincha/Maariv takes place each Shabbat concurrent to the main sanctuary's schedule") is an entry for each of those times, written as that minyan's are ("45 minutes before shkiya"), its name in "notes".
 - A morning "Shabbat service", "Shabbat morning service" or "Services", on Shabbos or a weekday, is that day's Shacharis (shacharis): the shul's own davening, not a program or an event, even listed under a heading of events ("This week's events: Shabbat service 9:30AM - 11:30AM"). When it gives a range ("9:00–11:30"), "time" is the start ("9:00") and the end goes in "notes" ("until 11:30"). A service laid out part by part ("9:00 - 9:25 Preliminary blessings and Psalms. 9:25 - 9:45 Shacharit, the morning service … 9:45 Torah reading") is the parts of one service, not a minyan for each part: one entry, at the first part's start.
 - For "schedule": "days" lists the weekdays it's held, as sun, mon, tue, wed, thu, fri, sat ("Shabbos" is sat, "Sunday–Thursday" is sun to thu), and these days when the message gives a time for them: rosh_chodesh (Rosh Chodesh), yom_tov (Yom Tov, the Jewish festivals: "Yom Tov", "Chag", and "Holidays" when the message means them: "Shabbat & Holidays" is sat and yom_tov, and so is "Holidays" beside "Secular Holidays" or "Legal Holidays"), fast_day (fast days, "Taanis", "Fast Days"), holiday (legal, secular, public or national holidays: "Sundays & Legal Holidays" is sun and holiday, "Secular Holidays" is holiday). Never a weekday for them: "Rosh Chodesh: 6:20AM" is days ["rosh_chodesh"] only. Chol HaMoed is not Yom Tov and has no day of its own here, and neither are Chanukah or Purim: "Rosh Chodesh and Chol HaMoed: 6:30am" is days ["rosh_chodesh"] only. A time for one date only ("Thanksgiving, Thu Nov 26") has "date" (YYYY-MM-DD, the next such date from today, even past the days listed) and "occasion" ("Thanksgiving") instead, never a weekday. Only when the message gives the date or names a day with a fixed date; otherwise leave that time out.
 - A time that names no days of its own is held on every day of the section it's under. A section headed "Weekdays" or "Daily" that gives Sunday times (a "Sundays:" line) includes Sunday: its other times without days of their own are Sunday to Friday, even where one of its lines uses "Weekdays" for Monday to Friday.
@@ -430,7 +430,8 @@ Answer in JSON only: {"kind": "...", "complete": true, "season": null, "title": 
   ]
 }
 
-const NOT_EVERY_WEEK = /\b(?:once (?:a|per|each|every) month|twice (?:a|per) month|monthly|every other (?:week|shabbat|shabbos|friday|saturday)|(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)s? of (?:the|each|every)(?: english| hebrew)? month)\b/i
+// Words that say a service isn't held every week are davening.ts's
+// (NOT_EVERY_WEEK), since Dec 22 a minyan's grey Some weeks mark.
 // A time whose own words name a date ("for the week of December 13",
 // a table's "December 19" row) is that date's, never the usual times:
 // Young Israel of Woodmere's homepage box and Young Israel of
@@ -770,11 +771,20 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const seasoned = season && !/\b(?:summer|winter)\s+only\b/i.test(said ?? '') ? `${season === 'summer' ? 'Summer' : 'Winter'} only${said ? `- ${said}` : ''}` : said
     // A dated service held online only, or hybrid, says so when its own
     // line does (heldAsNote).
-    const notes = date ? heldAsNote(lineOf(written, quote), seasoned) : seasoned
+    const asNoted = date ? heldAsNote(lineOf(written, quote), seasoned) : seasoned
     // What a website says that isn't its weekly davening, read as if it
     // were, whatever the AI was told (the Oct 21 dry run: a monthly young
     // families service, the OU's daily Tehillim call, a Tuesday class).
-    if (!date && NOT_EVERY_WEEK.test(`${quote} ${notes ?? ''}`)) continue
+    // A service not held every week ("twice a month", "the first Friday
+    // of the month") is given on its weekday with a note that says so, for
+    // its grey Some weeks mark (davening.ts, isSomeWeeks; the user, Dec
+    // 22). Until then it was left out. Its note is made to say it when the
+    // words were only on the page's line.
+    const someWeeks = !date && NOT_EVERY_WEEK.test(`${quote} ${asNoted ?? ''}`)
+    const notes = someWeeks && !NOT_EVERY_WEEK.test(asNoted ?? '') ? (asNoted ? `${SOME_WEEKS_MARK}: ${asNoted}` : SOME_WEEKS_MARK) : asNoted
+    // Only a named prayer: a monthly young-families service or a class is
+    // a program, and stays out as before (the Oct 21 dry run).
+    if (someWeeks && tefillah === 'other') continue
     if (!date && NAMES_A_DATE.test(quote)) continue
     if (tefillah === 'other' && NOT_DAVENING.test(`${quote} ${notes ?? ''}`)) continue
     const unsure = str(x.unsure, 200)
@@ -869,6 +879,12 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   namedApart(times)
   knownAs(times, written)
   fridayOnItsOwn(times)
+  // A date beats the mark: when the message names the dates a service is
+  // held on ("Next services: Saturday, November 7th"), those are its
+  // times, and the "first Saturday of each month" beside them isn't kept
+  // as a usual time as well.
+  const first = (t: { tefillah: string }) => t.tefillah.split('_')[0]
+  times.splice(0, times.length, ...times.filter((t) => t.date || !NOT_EVERY_WEEK.test(t.notes ?? '') || !times.some((d) => d.date && first(d) === first(t))))
   const dated = times.filter((t) => t.date).map((t) => t.date!).sort()
   let kind: RegularReading['kind'] = body.kind === 'week' ? 'week' : 'schedule'
   let from = typeof body.from === 'string' && ahead.has(body.from) ? body.from : (dated.find((d) => ahead.has(d)) ?? null)
@@ -1152,7 +1168,8 @@ export async function readRegular(
   if (kept !== undefined) return { ...tidyRegularReading(kept, source, days, newId), model }
   // Only the watch's reads, which are kept: a paste goes to a person.
   if (!memo) return { ...tidyRegularReading(await callReader(messages, { apiKey, model, fetchImpl }), source, days, newId), model }
-  const { raw, agreed } = await agreedReading(() => callReader(messages, { apiKey, model, fetchImpl }), (r) => readingSignature(tidyRegularReading(r, source, days, () => '')))
+  const tidied = (r: unknown) => tidyRegularReading(r, source, days, () => '')
+  const { raw, agreed } = await agreedReading(() => callReader(messages, { apiKey, model, fetchImpl }), (r) => readingSignature(tidied(r)), (raws) => readingOfMost(raws, tidied))
   if (agreed) memo.keep(messages, model, days.today, raw)
   return { ...tidyRegularReading(raw, source, days, newId), model }
 }
@@ -1161,11 +1178,67 @@ export async function readRegular(
  *  time's tefillah, days, date and time, and whether its note names a
  *  season. Not the quotes or a note's other words, which the AI words
  *  afresh each time. */
+/** One time as it is compared between readings. */
+const timeSignature = (t: RegularReading['times'][number]) =>
+  [t.tefillah, [...t.days].sort().join(','), t.date ?? '', t.anchor ? `${t.anchor}${t.offsetMinutes ?? 0}` : parseTimeToMinutes(t.time) ?? t.time, t.occasion ? 'o' : '', t.notes?.match(/\b(winter|summer)\b/i)?.[1].toLowerCase() ?? ''].join('|')
+
 export function readingSignature(r: RegularReading): string {
-  const times = r.times.map((t) =>
-    [t.tefillah, [...t.days].sort().join(','), t.date ?? '', t.anchor ? `${t.anchor}${t.offsetMinutes ?? 0}` : parseTimeToMinutes(t.time) ?? t.time, t.occasion ? 'o' : '', t.notes?.match(/\b(winter|summer)\b/i)?.[1].toLowerCase() ?? ''].join('|'),
+  return JSON.stringify([r.kind, r.complete, r.season, r.times.map(timeSignature).sort()])
+}
+
+/**
+ * Three readings, no two alike: the reading most of them give, a time at
+ * a time. Until Dec 22 the first was used and not kept, so a page whose
+ * readings each differed by a line was asked again every night and filed
+ * whichever came first. Read four times each, 5 of Philly's 28 pages gave
+ * a line in some readings and not others (the exam, Dec 22): B'nai
+ * Abraham's weekday Shacharis came back once with "Winter" on it,
+ * Mekor's holiday 8:30 half the time. Each reading mostly agrees with the
+ * others; it is one line that differs. So a time is kept when two of the
+ * three give it (the same minyan, days or date, time and season), and
+ * what kind of page it is, is what two of them say. Null when the
+ * readings can't be laid beside each other, or when they give one minyan
+ * three ways and none twice: that isn't settled by leaving it out.
+ */
+export function readingOfMost(raws: readonly unknown[], tidied: (raw: unknown) => RegularReading): unknown | null {
+  type Raw = Record<string, unknown> & { times?: unknown[] }
+  const all = raws.filter((r): r is Raw => !!r && typeof r === 'object' && Array.isArray((r as Raw).times))
+  if (all.length < 3) return null
+  // Each time as its reading gave it, under what it reads as on its own.
+  const each = all.map((raw) =>
+    (raw.times ?? []).flatMap((time) => {
+      const one = tidied({ ...raw, times: [time] }).times
+      return one.length === 1 ? [{ sig: timeSignature(one[0]), time }] : []
+    }),
   )
-  return JSON.stringify([r.kind, r.complete, r.season, [...times].sort()])
+  const votes = new Map<string, number>()
+  for (const mine of each) for (const sig of new Set(mine.map((t) => t.sig))) votes.set(sig, (votes.get(sig) ?? 0) + 1)
+  const most = Math.floor(all.length / 2) + 1
+  const kept = new Set<string>()
+  const times: unknown[] = []
+  for (const mine of each) {
+    for (const t of mine) {
+      if ((votes.get(t.sig) ?? 0) < most || kept.has(t.sig)) continue
+      kept.add(t.sig)
+      times.push(t.time)
+    }
+  }
+  // A minyan each reading gives its own way (Sunday to Thursday in one,
+  // Monday to Thursday in another) isn't settled by dropping every
+  // version: with none of them kept, the page is asked again, as before.
+  const minyan = (sig: string) => sig.split('|').filter((_, i) => i === 0 || i === 3).join('|')
+  const settled = new Set([...kept].map(minyan))
+  const open = new Map<string, number>()
+  for (const mine of each) for (const m of new Set(mine.filter((t) => !kept.has(t.sig)).map((t) => minyan(t.sig)))) if (!settled.has(m)) open.set(m, (open.get(m) ?? 0) + 1)
+  if ([...open.values()].some((n) => n >= 2)) return null
+  // What kind of page, whether whole, which season: as two of them say.
+  const about = (r: Raw) => {
+    const t = tidied(r)
+    return JSON.stringify([t.kind, t.complete, t.season])
+  }
+  const kinds = all.map(about)
+  const base = all.find((_, i) => kinds.filter((k) => k === kinds[i]).length >= most) ?? all[0]
+  return { ...base, times }
 }
 
 /**
@@ -1176,10 +1249,11 @@ export function readingSignature(r: RegularReading): string {
  * Shabbos 8:00 with Sunday's, read B'nai Abraham's Friday Mincha as
  * Kabbalas Shabbos and dropped a Friday's Winter. So words read afresh
  * are read twice, at once; when the two disagree, a third decides. With
- * no two alike, the first is used but not kept, so the next read asks
- * again rather than standing on it.
+ * no two alike, what most of the three give is used, a time at a time
+ * (readingOfMost, Dec 22); only when they can't be laid beside each other
+ * is the first used, and not kept, so the next read asks again.
  */
-export async function agreedReading(read: () => Promise<unknown>, signature: (raw: unknown) => string): Promise<{ raw: unknown; agreed: boolean }> {
+export async function agreedReading(read: () => Promise<unknown>, signature: (raw: unknown) => string, ofMost?: (raws: unknown[]) => unknown | null): Promise<{ raw: unknown; agreed: boolean }> {
   const [a, b] = await Promise.all([read(), read()])
   if (a === null || b === null) return { raw: a ?? b, agreed: false }
   const sa = signature(a)
@@ -1189,5 +1263,8 @@ export async function agreedReading(read: () => Promise<unknown>, signature: (ra
   const sc = signature(c)
   if (sc === sa) return { raw: a, agreed: true }
   if (sc === signature(b)) return { raw: b, agreed: true }
-  return { raw: a, agreed: false }
+  // No two alike: what most of the three give, a time at a time
+  // (readingOfMost), which is kept as an agreed reading is.
+  const most = ofMost?.([a, b, c])
+  return most ? { raw: most, agreed: true } : { raw: a, agreed: false }
 }

@@ -471,3 +471,24 @@ describe('minyanimOn a special day (Dec 19)', () => {
     expect(minyanimOn([s], ['thu'], null, {}).map((m) => m.time)).toEqual(['6:45am', '1:30pm'])
   })
 })
+
+// The user, Dec 22: a minyan not held every week is on the board with a
+// grey Some weeks mark, as a sign-up minyan is.
+describe('a minyan held some weeks', () => {
+  it('is on the day’s list, marked', () => {
+    const shul: ShulMinyanim = {
+      name: 'Kol Tzedek',
+      geo: { lat: 39.95, lng: -75.22 },
+      minyanim: [
+        { id: 'k1', tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:30pm', notes: 'We hold two hybrid Friday night services per month.' },
+        { id: 'k2', tefillah: 'shacharis', days: ['fri'], time: '7:30am' },
+      ],
+    }
+    const slots = minyanimOn([shul], ['fri'], null, {})
+    expect(slots.map((s) => [s.tefillah, !!s.someWeeks])).toEqual([
+      ['shacharis', false],
+      ['kabbalas_shabbos', true],
+    ])
+  })
+})
+
