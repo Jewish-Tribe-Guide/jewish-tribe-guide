@@ -269,6 +269,28 @@ describe('a schedule of the same name merges day by day', () => {
   })
 })
 
+// B'nai Abraham, Dec 22: its page's "Friday night services" was read as
+// Kabbalas Shabbos in some readings, and the listing has that time as
+// Mincha & Maariv. The page isn't its whole schedule (evenings are "call
+// to find out"), so the listed row was kept and the page's line went
+// uncounted: lost from what the reader was said to have read.
+describe('a time the listing has under another name, on a page that isn’t the whole schedule', () => {
+  it('is one the page gave: the listed row is the same, not merely kept', () => {
+    const shul: Minyan[] = [
+      { id: 's', tefillah: 'shacharis', days: ['mon', 'fri'], time: '7:15am' },
+      { id: 'f', tefillah: 'mincha_maariv', days: ['fri'], time: '7:00pm' },
+      { id: 'm', tefillah: 'mincha_maariv', days: ['mon'], time: '4:30pm' },
+    ]
+    const partial: RegularReading = { kind: 'schedule', complete: false, season: null, title: null, startsOn: null, from: null, to: null, times: [t({ tefillah: 'shacharis', days: ['mon', 'fri'], time: '7:15am' }), t({ tefillah: 'kabbalas_shabbos', days: ['fri'], time: '7:00pm' })] }
+    const u = compareTimes(shul, partial, { season: null, newId })
+    expect(u.rows.filter((r) => r.day === 'fri').map((r) => `${r.tefillah} ${r.time} ${r.status}`).sort()).toEqual(['mincha_maariv 7:00pm same', 'shacharis 7:15am same'])
+    // Monday's Mincha, which the page doesn't give, is still only kept.
+    expect(u.rows.filter((r) => r.day === 'mon' && r.tefillah === 'mincha_maariv').map((r) => r.status)).toEqual(['kept'])
+    // And nothing on the listing changes.
+    expect(applyUpdate(shul, u, { newId }).changes).toEqual([])
+  })
+})
+
 // Oct 16: a minyan that only runs when enough sign up. A message gives its
 // time, never how it gets its ten, so a new time for it keeps it one; and
 // the same time on another day that isn't one stays its own minyan.

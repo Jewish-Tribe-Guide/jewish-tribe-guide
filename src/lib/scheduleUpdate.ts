@@ -353,7 +353,14 @@ function alreadyListed(update: TimesUpdate, current: readonly Minyan[]): TimesUp
     stays.add(`${r.day} ${m.id}`)
     return false
   })
-  return { ...update, rows: rows.map((r) => (r.status === 'gone' && stays.has(`${r.day} ${r.rowId}`) ? { ...r, status: 'same' as const } : r)) }
+  // 'kept' too: on a page that isn't the whole schedule a listed time the
+  // page doesn't match is kept, not gone, and one it gives under another
+  // name is still one it gave. B'nai Abraham's "Friday night services"
+  // came back as Kabbalas Shabbos in some readings, the listing has it as
+  // Mincha & Maariv, and its two Friday lines dropped out of what the page
+  // was said to give: lost in the exam two runs in five (Dec 22). Nothing
+  // on the listing changes either way.
+  return { ...update, rows: rows.map((r) => ((r.status === 'gone' || r.status === 'kept') && stays.has(`${r.day} ${r.rowId}`) ? { ...r, status: 'same' as const } : r)) }
 }
 
 function compareRaw(

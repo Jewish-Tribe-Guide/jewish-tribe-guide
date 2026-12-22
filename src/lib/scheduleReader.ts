@@ -1168,13 +1168,33 @@ function fridayOnItsOwn(times: ReadRegularTime[]): void {
   }
 }
 
-async function callReader(messages: unknown[], { apiKey, model, fetchImpl }: { apiKey: string; model: string; fetchImpl: typeof fetch }): Promise<unknown> {
+/** How long one reading may take. A long calendar page is a long answer:
+ *  Young Israel of Elkins Park's two weeks (36 lines) took 27 to 42
+ *  seconds a call, measured Dec 22, against the 45 this was, and one call
+ *  over it lost the whole page from an exam run. */
+export const READER_TIMEOUT_MS = 75_000
+
+async function callReader(messages: unknown[], opts: { apiKey: string; model: string; fetchImpl: typeof fetch }): Promise<unknown> {
+  // Once more when the service failed (a 5xx, a 429, the connection),
+  // which fails fast. Not when it refused the request, which it would
+  // refuse again, and not when it ran out of time: a second 75 seconds on
+  // each of a page's three readings would outlast the job that runs them
+  // (300 seconds for every page it reads).
+  try {
+    return await callReaderOnce(messages, opts)
+  } catch (err) {
+    if (!(err instanceof Error) || !/Schedule reader: (?:5\d\d|429)|fetch failed|ECONNRESET|socket/i.test(err.message)) throw err
+    return callReaderOnce(messages, opts)
+  }
+}
+
+async function callReaderOnce(messages: unknown[], { apiKey, model, fetchImpl }: { apiKey: string; model: string; fetchImpl: typeof fetch }): Promise<unknown> {
   const asked = Date.now()
   const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ model, messages, response_format: { type: 'json_object' } }),
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(READER_TIMEOUT_MS),
   })
   const body = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[]; usage?: ModelUsage }
   noteAiRead({ reader: 'schedule', model, ms: Date.now() - asked, ok: res.ok, usage: body.usage })

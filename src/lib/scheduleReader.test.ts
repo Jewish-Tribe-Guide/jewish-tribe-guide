@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { agreedReading, asRegularTime, clipNote, namedByLine, quotedIn, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { agreedReading, asRegularTime, clipNote, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -135,7 +135,7 @@ describe('what the AI read, kept to what holds up', () => {
   it('notes the tokens each call used, with the watch’s page', async () => {
     const usage = { prompt_tokens: 6100, completion_tokens: 900 }
     const ok = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: '{"times":[]}' } }], usage })))
-    const bad = vi.fn().mockResolvedValue(new Response('{}', { status: 500 }))
+    const bad = vi.fn().mockImplementation(async () => new Response('{}', { status: 500 }))
     const save = vi.fn(async (_reads: AiRead[]) => {})
     await aiReadsDuring(() => aiReadsFor('https://shul.example/times', async () => {
       await readSchedule({ text }, sukkos, 'K', { apiKey: 'k', model: 'm', fetchImpl: ok, newId: id })
@@ -143,8 +143,32 @@ describe('what the AI read, kept to what holds up', () => {
     }), save)
     expect(save.mock.calls[0][0]).toEqual([
       expect.objectContaining({ reader: 'schedule', url: 'https://shul.example/times', ok: true, usage }),
+      // A 500 is asked once more (Dec 22), and each call is noted.
+      expect.objectContaining({ reader: 'schedule', url: 'https://shul.example/times', ok: false }),
       expect.objectContaining({ reader: 'schedule', url: 'https://shul.example/times', ok: false }),
     ])
+  })
+
+  // Dec 22: an exam run lost a whole page (35 lines) to one call that ran
+  // out of time. The limit is longer; a failure of the service's is asked
+  // once more; a refusal and a timeout are not.
+  it('asks once more after the service fails, not after a refusal or a timeout', async () => {
+    const answer = () => new Response(JSON.stringify({ choices: [{ message: { content: '{"times":[]}' } }] }))
+    const flaky = vi.fn().mockImplementationOnce(async () => new Response('{}', { status: 503 })).mockImplementation(async () => answer())
+    await expect(readSchedule({ text }, sukkos, 'K', { apiKey: 'k', fetchImpl: flaky, newId: id })).resolves.toBeTruthy()
+    expect(flaky).toHaveBeenCalledTimes(2)
+    const busy = vi.fn().mockImplementationOnce(async () => new Response('{}', { status: 429 })).mockImplementation(async () => answer())
+    await readSchedule({ text }, sukkos, 'K', { apiKey: 'k', fetchImpl: busy, newId: id })
+    expect(busy).toHaveBeenCalledTimes(2)
+    const refused = vi.fn().mockImplementation(async () => new Response('{}', { status: 401 }))
+    await expect(readSchedule({ text }, sukkos, 'K', { apiKey: 'k', fetchImpl: refused })).rejects.toThrow(/401/)
+    expect(refused).toHaveBeenCalledTimes(1)
+    const slow = vi.fn().mockImplementation(async () => {
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+    })
+    await expect(readSchedule({ text }, sukkos, 'K', { apiKey: 'k', fetchImpl: slow })).rejects.toThrow(/timeout/)
+    expect(slow).toHaveBeenCalledTimes(1)
+    expect(READER_TIMEOUT_MS).toBeGreaterThanOrEqual(60_000)
   })
 
   it('asks the model and tidies its answer, never echoing its error', async () => {

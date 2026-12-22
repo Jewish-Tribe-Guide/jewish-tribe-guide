@@ -345,6 +345,23 @@ timed-out page is a page not read that night, not a misreading, but the
 exam counts it and so should we. 111 lines nobody has judged, 49 of
 them new on the re-saved pages.
 
+**The timed-out page and B'nai Abraham's Friday Mincha, looked into**
+(Dec 22, the user: "look into the timeout and B'nai Abraham's Friday
+Mincha"). The timeout: Young Israel of Elkins Park's two weeks are a
+long answer, 27 to 42 seconds a call (measured, 11 calls) against a
+45-second limit. The limit is 75 seconds now (`READER_TIMEOUT_MS`), and
+a call the service fails (a 5xx, a 429, the connection) is asked once
+more; a timeout isn't, since three readings each waited out twice would
+outlast the 300-second job. B'nai Abraham: nothing on the listing was
+ever wrong. The AI names "Friday night services" Kabbalas Shabbos in
+some readings; the listing has that time as Mincha & Maariv, and the
+reader rightly takes them as one minyan (`alreadyListed`). But on a page
+that isn't the whole schedule the listed row stayed "kept" and not
+"same", so the line dropped out of what the page was said to give: 4
+readings in 10. It is "same" now. Seen on the way and not looked into:
+the same reading proposes turning off B'nai Abraham's Shabbos Mincha &
+Maariv (10 min before sunset), which its page doesn't mention.
+
 **From the user's judging of the new shuls' times** (Dec 22; they
 marked 26 lines and agreed with Claude on all 26, the other 193 taking
 Claude's marks). Fixed: a Hashkama minyan the AI called Shabbos Mussaf
