@@ -232,17 +232,25 @@ export async function readShulPage(
   let usualUpdate: TimesUpdate | null = null
   let spoken: TimesUpdate | null = null
   const leftTo: string[] = []
-  if (source.weeks) {
+  let images: { mime: string; b64: string }[] | null = null
+  if (source.pictures?.length) {
+    const got = await Promise.all(source.pictures.map((u) => fetchPublic(u, { fetchImpl, headers: WATCH_FETCH_HEADERS, pictures: true }).catch(() => null)))
+    images = got.flatMap((g) => (g?.type === 'picture' ? [{ mime: g.mime, b64: g.body }] : []))
+    if (!images.length) return { read: [], proposal: null, note: 'Their calendar’s pictures couldn’t be opened.', parts: [], shulReads: [] }
+  }
+  // A picture isn't always a month's calendar: Kehillas B'nai Shalom's
+  // "minyanim.JPG" is its standing schedule, and read a week at a time it
+  // came back as this week's dated days ("Shacharis Tue Dec 22 7:15 AM"),
+  // which would lapse with the week (Dec 22). So pictures are first read
+  // whole, as a PDF is: when they give times with no dates they are the
+  // usual times; when they give dates they are a calendar, read by weeks.
+  const pictured = images ? await readRegular({ images }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null) : null
+  const standing = pictured && pictured.times.length && !pictured.times.some((t) => t.date) ? pictured : null
+  if (source.weeks && !standing) {
     // A calendar: a week at a time. It is the shul's schedule when it
     // lists the usual minyanim, else its classes and events.
     const shape = source.calendar && calendarListsUsual(source.calendar.services, usual) ? ('schedule' as const) : ('highlight' as const)
     const lastPosted = source.calendar?.services.map((e) => e.date).sort().at(-1)
-    let images: { mime: string; b64: string }[] | null = null
-    if (source.pictures?.length) {
-      const got = await Promise.all(source.pictures.map((u) => fetchPublic(u, { fetchImpl, headers: WATCH_FETCH_HEADERS, pictures: true }).catch(() => null)))
-      images = got.flatMap((g) => (g?.type === 'picture' ? [{ mime: g.mime, b64: g.body }] : []))
-      if (!images.length) return { read: [], proposal: null, note: 'Their calendar’s pictures couldn’t be opened.', parts: [], shulReads: [] }
-    }
     for (const w of source.weeks) {
       // Read mid-week, a calendar lists from today: it shows those days.
       const shows = { from: w.from, to: w.to }
@@ -263,7 +271,7 @@ export async function readShulPage(
       reads.push({ ...got, times: linked })
     }
   } else {
-    const whole = await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo })
+    const whole = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }))
     // A calendar PDF is read again a week at a time (calendarRows.ts): read
     // whole, the band across a row of dates was dropped from the date it
     // starts under (Hillcrest's Sunday, Dec 20). Only one that gives times

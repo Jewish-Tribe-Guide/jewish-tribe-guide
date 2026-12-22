@@ -17,7 +17,10 @@ const SAYS: [RegExp, number][] = [
   [/\bthis week[’']?s?\b.*\b(bulletin|newsletter|schedule)\b/, 4.5],
   [/\b(services|worship|schedule|times)\b/, 4],
   // Where a week's are posted.
-  [/\b(calendar|shabbat|shabbos|this week|weekly)\b/, 3],
+  // "Zmanim" is many shuls' word for their own times (B'nai Jacob's
+  // "current-zmanim.pdf", Dec 22), and others' for the day's halachic
+  // times, which the reader gives nothing for: worth a look, below a schedule.
+  [/\b(calendar|shabbat|shabbos|this week|weekly|zmanim|zemanim|luach)\b/, 3],
   [/\b(newsletter|bulletin|e-?news|announcements)\b/, 2],
 ]
 
@@ -187,7 +190,11 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     withoutDate(url)
     if (samePage(url.toString(), page.toString())) continue
     // As the link says it, for a found page's name; matched in lower case.
-    const said = htmlToText(m[3]).replace(/\s+/g, ' ').trim()
+    // A link that is a picture says what its picture is called: B'nai
+    // Jacob's schedule is a button, <img alt="schedule">, to its PDF
+    // (Dec 22). With no words of its own the link was passed over.
+    const pictured = [...m[3].matchAll(/<img\b[^>]*\balt\s*=\s*(["'])(.*?)\1/gi)].map((a) => a[2]).join(' ')
+    const said = (htmlToText(m[3]).replace(/\s+/g, ' ').trim() || htmlToText(pictured).replace(/\s+/g, ' ').trim())
     const text = said.toLowerCase()
     const byText = scoreOf(text, words)
     let score = byText || scoreOf(pathWords(url), words) * 0.9

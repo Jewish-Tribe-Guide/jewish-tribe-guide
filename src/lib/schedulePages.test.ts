@@ -250,3 +250,21 @@ describe('a mikvah’s pages, found by the same finder (Dec 20)', () => {
     expect(scheduleLinks(html, home, '2026-12-20').map((l) => l.url)).toEqual(['https://www.mikvah.example/minyan'])
   })
 })
+
+// Dec 22: Beth Midrash Harav B'nai Jacob's home page is pictures; its
+// whole schedule is a PDF behind a picture button. The finder found no
+// page and the shul gave no times.
+describe('a schedule behind a picture button', () => {
+  const home = 'https://bmhbj.org/'
+  const html = '<nav><div><a href="https://www.google.com/maps/dir//7926+Algon+Ave"><img src="images/map.webp" alt="directions"></a></div><div id="schedule"><a href="current-zmanim.pdf"><img src="images/schedule_gray.webp" alt="schedule"></a></div></nav>'
+
+  it('is found by what its picture is called', () => {
+    expect(scheduleLinks(html, home, '2026-12-22')).toEqual([{ url: 'https://bmhbj.org/current-zmanim.pdf', text: 'schedule', score: 4 }])
+  })
+
+  it('is found by its address when its picture says nothing', () => {
+    const bare = '<a href="current-zmanim.pdf"><img src="images/s.webp" alt=""></a><a href="/gallery"><img src="a.jpg" alt="Purim 2025"></a>'
+    expect(scheduleLinks(bare, home, '2026-12-22').map((l) => [l.url, l.score])).toEqual([['https://bmhbj.org/current-zmanim.pdf', 3 * 0.9]])
+  })
+})
+

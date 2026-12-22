@@ -1593,7 +1593,9 @@ describe('a shul’s month posted as pictures', () => {
   it('reads the pictures a week at a time, and files each week as that week’s schedule', async () => {
     const out = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: THU, full: true })
     expect(m.fetchPublic).toHaveBeenCalledWith(`${OCT_PNG}?format=1500w`, expect.objectContaining({ pictures: true }))
-    expect(m.readShulWeek).toHaveBeenCalledTimes(2)
+    // Whole first, to see whether they are a calendar (they give dates);
+    // then each of the two weeks.
+    expect(m.readShulWeek).toHaveBeenCalledTimes(3)
     for (const [, , source, , opts] of m.readShulWeek.mock.calls) {
       expect(source).toEqual({ images: [{ mime: 'image/png', b64: `b64 of ${OCT_PNG}?format=1500w` }] })
       expect(opts).toEqual({ week: { from: expect.any(String), to: expect.any(String) } })
@@ -1605,6 +1607,22 @@ describe('a shul’s month posted as pictures', () => {
     expect(weeks.map((w) => [w.name, w.parts, w.whole, w.minyanim.map((x) => `${x.on[0]} ${x.time}`)])).toEqual([
       ['Times for Oct 25 – Oct 31', ['shabbos'], true, ['2026-10-30 5:45pm', '2026-10-31 9:00am']],
     ])
+  })
+
+  // Dec 22: Kehillas B'nai Shalom's minyanim page is one picture of its
+  // standing schedule. Read a week at a time it came back as this week's
+  // dated days, which would lapse with the week.
+  it('a picture of the standing schedule is read once, whole, as the usual times, never as this week’s', async () => {
+    const standing: TimesUpdate = { kind: 'schedule', complete: true, season: null, title: null, startsOn: null, from: null, to: null, otherSeason: 0, rows: [row('mon', 'shacharis', '7:00am', 'changed', 'sh'), row('thu', 'shacharis', '7:00am', 'changed', 'sh'), row('sat', 'shacharis', '9:00am', 'same', 'sat')] }
+    m.readShulWeek.mockResolvedValue({ update: standing, model: 'cheap' })
+    const out = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: THU, full: true })
+    expect(m.readShulWeek).toHaveBeenCalledTimes(1)
+    expect(m.readShulWeek.mock.calls[0][2]).toEqual({ images: [{ mime: 'image/png', b64: `b64 of ${OCT_PNG}?format=1500w` }] })
+    expect(out).toMatchObject({ ok: true, filed: 1 })
+    const details = m.submitListingUpdate.mock.calls[0][2].details as { minyanim?: { tefillah: string; days: string[]; time: string }[]; minyanim_schedules?: unknown[] }
+    // The usual Shacharis moves to 7:00; no dated week is filed.
+    expect(details.minyanim?.find((x) => x.tefillah === 'shacharis' && x.days.includes('mon'))?.time).toBe('7:00am')
+    expect(details.minyanim_schedules ?? []).toEqual([])
   })
 
   it('pictures that won’t open are said to, and nothing is read', async () => {

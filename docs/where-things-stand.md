@@ -361,12 +361,30 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   picture. Not bugs: Aish Chaim's page shows last Shabbos's dated
   schedule, rightly not posted; Torah Links' /minyanim is empty.
   Reread (`2026-12-22-shul-new-times-2`, :4342): both now give times,
-  so 16 of 24. Open: B'nai Shalom's picture is read as this week's
-  dated days ("Shacharis Tue Dec 22 7:15 AM"), because a page's
-  pictures are read as a calendar; if it is the usual schedule it
-  should be the usual times. And its /schedule gave "Shacharis Sat
-  10:15 AM (until 11:00)", to check. Framed words are read for shul
-  times only, not yet for a mikvah's hours. The user, Dec 22, on GoDaven's leads going to an
+  so 16 of 24. Then (the user: "Yes, do both"): B'nai Shalom's picture
+  turned out to be a dated bulletin ("Vayigash, December 18 – December
+  25"), so its dated days were right and my worry was wrong. The guard
+  is kept all the same: a page's pictures are now read whole first, as
+  a PDF is, and one that gives times with no dates is the usual times,
+  not this week's (`shulPageRead.ts`; one more AI read for a picture
+  calendar). Its /schedule's "Shacharis Sat 10:15 AM" is a Learner's
+  Service, for the user to judge. The six left were opened in a
+  browser. (3) A third cause, fixed: Beth Midrash Harav B'nai Jacob's
+  home page is pictures, and its half-year schedule is a PDF behind a
+  picture button (`<img alt="schedule">` to current-zmanim.pdf). The
+  finder passed the link over for having no words. A picture link now
+  says what its picture is called, and "zmanim" and "luach" mark a
+  link worth a look (`schedulePages.ts`). Reread
+  (`2026-12-22-shul-new-times-4`, :4343): 8 lines, the next two
+  Shabbosos, each right against the PDF. Not read from it: Maariv
+  after Shabbos, the weekday Mincha column and the box of usual
+  weekday Shacharis (Sunday 8:00, Monday and Thursday 6:20 and 7:30),
+  so that dense Hebrew table is read in part only. So 17 of 24. The
+  other five: the Rohr Center, Vilna and Beth Solomon post no times
+  (their pages and boxes were looked through); Chabad at Penn's and
+  Chabad in Cherry Hill's home pages show only the day's zmanim, and
+  their other pages weren't opened one by one. Framed words are read
+  for shul times only, not yet for a mikvah's hours. The user, Dec 22, on GoDaven's leads going to an
   admin's To do: "I'm fine leaving that out for now. Still trying to
   perfect getting the most minyanim, restaurants, mikvah, etc. that I
   can reliably and accurately".
