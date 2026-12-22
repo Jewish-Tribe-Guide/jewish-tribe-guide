@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto'
 import { fetchPublic } from '@/lib/menuReader'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import { readRegular } from '@/lib/scheduleReader'
 import { drawPdfPage, joinWeeks, weekPictures } from '@/lib/calendarRows'
+import { agreedTimes, joinPieces, pagePieces, PIECE_READINGS, withoutCandleLighting } from '@/lib/pagePieces'
 import { fetchDatesInfo } from '@/lib/dateZmanim'
 import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
@@ -218,7 +220,44 @@ export async function readShulPage(
   const byWeeks = async (whole: RegularReading & { model: string }, pdf: string) => {
     const png = await drawPdfPage(Buffer.from(pdf, 'base64'))
     const pictures = png ? await weekPictures(png) : null
-    if (!pictures) return whole
+    // Not a month's grid: a crowded sheet (B'nai Jacob's half year, with
+    // its usual weekday Shacharis in a box at the foot) is read a band at
+    // a time under its own headings, and the readings joined
+    // (pagePieces.ts). Read whole it gave Shabbos in part and no weekday.
+    if (!pictures) {
+      // What the pieces gave is kept with the watch's readings under the
+      // sheet itself, so a sheet that hasn't changed isn't read again when
+      // its week comes due, and reads the same.
+      const sheet = ['page in pieces', createHash('sha256').update(pdf).digest('hex')]
+      const was = memo?.recall(sheet, whole.model, '')
+      // A column of candle lighting read as a minyan is dropped by the
+      // date's own candle lighting (withoutCandleLighting).
+      const joinedWith = (piece: typeof whole) => {
+        const all = joinPieces(whole, [piece])
+        return { ...all, times: withoutCandleLighting(all.times, (date) => info.zmanim[date]?.candleLighting) }
+      }
+      if (was && typeof was === 'object' && Array.isArray((was as { times?: unknown }).times)) return joinedWith(was as typeof whole)
+      const pieces = png ? await pagePieces(png).catch(() => null) : null
+      if (!pieces) return whole
+      // Each piece five times, and only what two readings agree on
+      // (agreedTimes): one reading took a 4:30 Mincha for Shacharis.
+      const read = await Promise.all(
+        pieces.map(async (p) => {
+          const several = await Promise.all(
+            Array.from({ length: PIECE_READINGS }, () => readRegular({ image: p.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true }).catch(() => null)),
+          )
+          const times = agreedTimes(several.map((r) => r?.times ?? null))
+          const first = several.find((r) => !!r)
+          return times && first ? { ...first, times } : null
+        }),
+      )
+      const got = read.filter((r): r is NonNullable<typeof r> => !!r)
+      if (!got.length) return whole
+      const joined = { ...whole, times: got.flatMap((r) => r.times) }
+      // Kept only when every piece was read: a sheet read in part is read again.
+      if (got.length === pieces.length) memo?.keep(sheet, whole.model, '', { times: joined.times })
+      return joinedWith(joined)
+    }
     const weeks = await Promise.all(
       pictures.map((p) => readRegular({ image: p.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null)),
     )
@@ -271,7 +310,16 @@ export async function readShulPage(
       reads.push({ ...got, times: linked })
     }
   } else {
-    const whole = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }))
+    const asked = { apiKey, fetchImpl, describe: true, memo }
+    // A PDF the reader couldn't get through in time (B'nai Jacob's sheet,
+    // 2.5 MB of picture, timed out two reads in three, Dec 22) is read as
+    // the picture of its first page instead of failing the page.
+    const asPicture = async (err: unknown) => {
+      const png = source.text === null && source.pdf ? await drawPdfPage(Buffer.from(source.pdf, 'base64')) : null
+      if (!png) throw err
+      return readRegular({ image: png.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, asked)
+    }
+    const whole = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, asked).catch(asPicture))
     // A calendar PDF is read again a week at a time (calendarRows.ts): read
     // whole, the band across a row of dates was dropped from the date it
     // starts under (Hillcrest's Sunday, Dec 20). Only one that gives times

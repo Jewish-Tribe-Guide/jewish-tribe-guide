@@ -395,10 +395,24 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   says what its picture is called, and "zmanim" and "luach" mark a
   link worth a look (`schedulePages.ts`). Reread
   (`2026-12-22-shul-new-times-4`, :4343): 8 lines, the next two
-  Shabbosos, each right against the PDF. Not read from it: Maariv
-  after Shabbos, the weekday Mincha column and the box of usual
-  weekday Shacharis (Sunday 8:00, Monday and Thursday 6:20 and 7:30),
-  so that dense Hebrew table is read in part only. So 17 of 24. The
+  Shabbosos, each right against the PDF, but in part only. Then read in
+  full (the user: "Yes, read it in full"; `pagePieces.ts`): a crowded
+  sheet that gives dates and isn't a month's grid is drawn, cut across
+  at its blank lines into bands, and each band read under the sheet's
+  own headings, five times, keeping what two readings agree on. Now 16
+  lines on three runs in a row, each right against the PDF: the usual
+  weekday Shacharis (with Rosh Chodesh and fast days), the two legal
+  holidays at 8:00, and each Shabbos with both Minchas and Maariv.
+  Guards added on the way, each tested: a usual time a reading wrote
+  out on the week's dates stays usual (it had put 6:30 on Jan 1, where
+  the sheet has 8:00); a time a few minutes from a better-attested one
+  is a misread; candle lighting beside a Friday Mincha is dropped by
+  the date's own candle lighting; Chanukah and Purim are never Yom Tov
+  (`scheduleReader.ts`); a PDF the reader times out on is read as its
+  picture. The joined reading is kept with the watch's readings under
+  the sheet, so it is read once per sheet (about 25 AI reads). Not
+  read: its "weekday Mincha" column, one time a week, which week it is
+  for unclear. So 17 of 24. The
   other five: the Rohr Center, Vilna and Beth Solomon post no times
   (their pages and boxes were looked through); Chabad at Penn's and
   Chabad in Cherry Hill's home pages show only the day's zmanim, and

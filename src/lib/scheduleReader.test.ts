@@ -943,6 +943,27 @@ describe('reading a shul’s regular times', () => {
     expect(system.content).toMatch(/A time given as a zman, with no clock time, is that minyan's time all the same, and its entry is never left out/)
   })
 
+  // B'nai Jacob (Dec 22): "ROSH CHODESH, CHANUKAH, & FAST DAYS 6:20 & 7:30
+  // AM" came back for Yom Tov too.
+  it('never takes Chanukah or Purim for Yom Tov', () => {
+    const text = 'SHACHARIS\nROSH CHODESH, CHANUKAH, & FAST DAYS 6:20 & 7:30 AM\nYom Tov 9:00 AM'
+    const r = tidyRegularReading(
+      {
+        kind: 'schedule',
+        times: [
+          { tefillah: 'shacharis', days: ['rosh_chodesh', 'yom_tov', 'fast_day'], time: '6:20am', quote: 'ROSH CHODESH, CHANUKAH, & FAST DAYS 6:20 & 7:30 AM' },
+          { tefillah: 'shacharis', days: ['yom_tov'], time: '9:00am', quote: 'Yom Tov 9:00 AM' },
+        ],
+      },
+      { text },
+      DAYS,
+      id,
+    )
+    expect(r.times.map((t) => [t.time, t.days])).toEqual([['6:20am', ['rosh_chodesh', 'fast_day']], ['9:00am', ['yom_tov']]])
+    const [system] = regularMessages({ text }, DAYS, 'B’nai Jacob') as { content: string }[]
+    expect(system.content).toMatch(/neither are Chanukah or Purim/)
+  })
+
   it('knows the zmanim a time can be set from', () => {
     expect(readZmanTime('10 min after candle lighting')).toEqual({ anchor: 'candle_lighting', offsetMinutes: 10 })
     expect(readZmanTime('At Havdalah')).toEqual({ anchor: 'havdalah', offsetMinutes: 0 })
