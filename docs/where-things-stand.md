@@ -341,7 +341,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   short description ("fine if it's AI. it's subjective"); not
   mechitza. How "Not checked" shows it waits: "I mostly care how it
   works/if it works right now. I'm focused on the product that is
-  this reader."
+  this reader." Meat/Dairy/Parve from the certificate, tried Dec 21
+  (`scripts/trial/foodCerts.mts`, trial `2026-12-21-food-certs`, 74
+  live Food places): a certificate was found for 70 and read for all of
+  them, saying Meat/Dairy/Parve on 51; 48 agree with ours, 3 differ
+  (Joy Cafe's certificate says Parve, ours Dairy). 9 were read as
+  not this place's certificate (a list page, a wrong branch, Ben &
+  Jerry's gluten-free page). 12 of the 15 dated IKC certificates
+  we link ended in 2023, 2024 or 2025. Waiting on the user's judging.
 - **An authority's site lists more than food** (Dec 21, the user: cRc
   "seemingly had a lot more resources than just restaurants. shuls I
   think it even had eruv… seems like it's mostly one mechanism that
