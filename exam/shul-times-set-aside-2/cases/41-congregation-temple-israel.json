@@ -1,0 +1,140 @@
+{
+ "id": "41-congregation-temple-israel",
+ "place": "Congregation Temple Israel",
+ "url": "https://www.ti-stl.org/cal.php",
+ "capturedAt": 1798005458618,
+ "communityName": "Congregation Temple Israel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-temple-israel",
+  "category": "synagogue",
+  "name": "Congregation Temple Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ti-stl.org/calendar",
+  "text": "Sign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nABOUT US\nMeet our Team\nTemple Staff\nBoard of Trustees\nDECC Staff\nReligious & Hebrew School Staff\nTI Policies\nCALENDAR\nUpcoming Events\nDECC\nReligious School Programs\nYoung Adults\nAdult Education\nSeniors\nLEARNING\nPreschool\nCamp Shook\nReligious & Hebrew School\nShemesh\nConfirmation\nTIYuL\nMadrachim\nB'nai Mitzvah\nYouth Group\nAdult Education\nWORSHIP\nShabbat Services\nWatch Services\nMusic\nHolidays\nTot Shabbat\nShabbat Sponsorships\nLIFECYCLE\nYahrzeits\nLifecycle Events\nConversion\nWhat to do when a loved one dies\nFacilities Rental & Space Options\nShabbat Sponsorships\nGET INVOLVED\nJoin TI\nJobs\nLeadership\nRepair of the World\nGrounds Beautification\nMonroe Elementary School Partnership\nSoftball\nSeniors\nGive\nWays to Give\nCelebrate\nTribute Donations\nShabbat Sponsorships\nCelebration Tree\nCommemorate\nYahrzeit Request\nEstablish a Perpetual Memorial\nBook of Remembrance\nLeave a Legacy\nStock & Securities\nRaiseRight\nSecurity Fund\nAnnual Membership\nWish List\nCalendar of Events\nYoung Adults | Adult Education | DECC | Seniors | Shofar Society | Youth Group | TIRS\nCalendars to Show\nGeneral\nAdult Education\nAim Chai\nB'nai Mitzvah Services\nBoard of Trustees Calendar\nDECC and Camp Shook\nEvents & Programs\nHigh Holy Days\nMonroe Elementary Partnership\nSenior Programming\nService Squad & Mitzvah Opportunities\nShofar Society\nTIFTY\nTIRS\nTot Shabbat\nWorship Services\nYahrzeits\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nWeddings\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Temple Israel\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\n8:30am Hebrew School (8:30-9:30 am)\n9:30am Religious School\n9:30am TIYuL Class\n11:30am Youth Group Hangout (3rd-5th Grade)\n21 Tevet 11\n22 Tevet 12\n23 Tevet 13\nDECC Winter Break\nThursday, December 24, 2026:\n24 Tevet 14\nDECC Winter Break\nTI Offices Closed @ 2:00 pm\nFriday, December 25, 2026:\n25 Tevet 15\nChristmas Day\nDECC Winter Break\nTI Offices Closed\n6:00pm Pre-Oneg\n6:30pm Virtual Shabbat Services\nSaturday, December 26, 2026:\n26 Tevet 16\nVa-y'chi\nSunday, December 27, 2026:\n27 Tevet 17\nMonday, December 28, 2026:\n28 Tevet 18\nDECC Winter Break\nTuesday, December 29, 2026:\n29 Tevet 19\nDECC Winter Break\nWednesday, December 30, 2026:\n30 Tevet 20\nDECC Winter Break\nThursday, December 31, 2026:\n31 Tevet 21\nDECC Winter Break\n2:00pm TI Offices Closed @ 2:00 pm\n1 Tevet 22\nDECC Winter Break\nNew Year's Day\nTI Offices Closed\n6:00pm Pre-Oneg\n6:30pm Virtual Shabbat Services with Rabbi Emeritus Mark Shook\n2 Tevet 23\nSh'mot\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\n8:30am\nHebrew School (8:30-9:30 am)\n9:30am\nReligious School\n9:30am\nTIYuL Class\n11:30am\n1:00pm\nYouth Group Hangout (3rd-5th Grade)\nTemple Israel\n3rd-5th Graders! Join us this Sunday after Religious School in the youth lounge for a youth group hangout! We’ll hang out, play some fun games, eat pizza and enjoy delicious snacks. It’s a great chance to relax, laugh, and spend time with friends. See you there!\nAll\nDay\nDECC Winter Break\nThursday, December 24, 2026 • 14 Tevet 5787\nAll\nDay\nDECC Winter Break\nAll\nDay\nTI Offices Closed @ 2:00 pm\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nChristmas Day\nAll\nDay\nDECC Winter Break\nAll\nDay\nTI Offices Closed\n6:00pm\nPre-Oneg\nJoin us for a nosh before Shabbat Services.\n6:30pm\n7:30pm\nVirtual Shabbat Services\nCongregation Temple Israel\nShabbat services will be online-only this evening. All are welcome to join us virtually!\nShabbat, December 26, 2026 • 16 Tevet 5787\nParashat Va-y'chi\nLast Week\nNext Week\nG1\nCongregation Temple Israel\n#1 Rabbi Alvan D. Rubin Drive, St. Louis, MO 63141\nOffice: (000) 000-0000 Fax: (000) 000-0000\nHours of Operation\nTemple Israel Office Hours : Monday-Thursday 9:00am-5:00pm Friday 9:00am-4:00pm\nPreschool Office Hours : Monday-Friday 8:00am-5:00pm\nwww.ti-stl.org\nFollow us on social media!\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Education\nAim Chai\nB'nai Mitzvah Services\nBoard of Trustees Calendar\nDECC and Camp Shook\nEvents & Programs\nHigh Holy Days\nMonroe Elementary Partnership\nSenior Programming\nService Squad & Mitzvah Opportunities\nShofar Society\nTIFTY\nTIRS\nTot Shabbat\nWorship Services\nLifecycles\nYahrzeits\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nWeddings\nSaturday, January 2, 2027:\n2 Tevet 23\nSh'mot"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (Online only)",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (Online only)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (Online only)",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (Online only)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

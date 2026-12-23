@@ -1,0 +1,198 @@
+{
+ "id": "08-adam-r-straus-memorial-mikvah",
+ "place": "Adam R. Straus Memorial Mikvah",
+ "url": "https://www.asbi.org/mikvah.html",
+ "capturedAt": 1798005529838,
+ "communityName": "Adam R. Straus Memorial Mikvah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-adam-r-straus-memorial-mikvah",
+  "category": "mikvah",
+  "name": "Adam R. Straus Memorial Mikvah",
+  "address": "540 West Melrose, Chicago, IL 60657",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.asbi.org/mikvah.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nAbout Us\nOur Rabbi\nSermons\nOur Staff & Leadership\nCommittees\nHistory\nAccessibility\nContact Us\nVisit Us\nHospitality\nHotels in the Area\nSaying Kaddish\nNewcomer's Guide to Shabbat Morning Services\nDaily Minyan\nWhat's Happening at ASBI\nUpcoming Classes & Events\nView Our Calendar\nWeekly Bulletin\nASBI 20s & 30s\nKids & Families\nJewish Life\nAdam R. Straus Memorial Mikvah\nThe Jack Strulowitz Lakefront Eruv\nCommunity Standards of Kashrut\nChicagoland Jewish Schools\nCelebrating a Bris / Simchat Bat at ASBI\nOrder a Memorial Plaque\nDonate\nMake a Donation\nSponsor a Kiddush\nBecome a Member\nHome\n>\nJewish Life\n>\nAdam R. Straus Memorial Mikvah\nAdam R. Straus Memorial Mikvah\nAdam R. Straus Memorial Mikvah\nABOUT\nThe Adam R. Straus Memorial Mikvah is an Orthodox mikvah that is open to the entire Jewish community. We welcome those who want to perform the mitzvah of immersion in the mikvah, and our mikvah attendants are here to assist you and support you during the process.\nThe Mikvah is located within the Anshe Sholom building. There is a separate entrance through a glass door on the back wall of the shul. NOTE: This mikvah is not used for conversions.\nThe Mikvah aims to provide a warm and inviting spa-like atmosphere to help women relax and rejuvenate. The Mediterranean-influenced décor features luxurious finishes such as granite countertops, porcelain stone floors, Jerusalem stone-style walls, and Zuma Airbath tubs. The vacility has a waiting room, two preparation rooms and one immersion pool. Our facilities are handicapped accessible.\nThere is parking for Mikvah users at the western-most end of the parking lot. To ensure the privacy of our Mikvah users, we ask that no one wait in in the parking lot during mikvah hours. Instead, please wait on Melrose Street or in the shul.\nOur mikvah conforms to the strictest Orthodox standards for kosher mikvahs, including Lubavitch standards.\nThe mikvah is staffed by volunteer women from the community. A Mikvah Attendant’s role is to facilitate a woman’s immersion. The attendants have been specially trained to provide privacy, respect, and comfort to women using the mikvah. If you are interested in volunteering as a Mikvah Attendant, email mikvah@ asbi.org .\nIN MEMORY OF ADAM R. STRAUS: Adam R. Straus was a talented young man who had an unwavering love for and commitment to Judaism. His life was tragically cut short, but he has left behind a legacy for Jewish education and spirituality. This mikvah is one way in which his legacy will be fulfilled.\nAPPOINTMENTS\nThe Mikvah is open every night by appointment only. Please email name@example.org at least 48 hours in advance to schedule an appointment. Please indicate in your email how you would like to be contacted, and we will be in touch as promptly as possible to confirm your appointment time. Our volunteer attendants will do their best to accommodate the schedule of those who wish to immerse.\nOur Mikvah welcomes brides and grooms who wish to immerse in advance of their weddings. If you need a daytime appointment, please contact us at least one week in advance.\nMEN'S HOURS\nThe Mikvah is open for men who would like to immerse during the day. Please email name@example.org at least 48 hours in advance to schedule an appointment. The fee is $25. Men are requested to bring a towel.\nMIKVAH GUIDANCE\nFor a guide to immersing in the mikvah, click here .\nIf you have halakhic questions about mikvah use, you can contact our mikvah's halakhic advisor Sara Wolkenfeld at name@example.org . All other questions should be directed to name@example.org .\nSHALVA offers free confidential domestic abuse counseling services to the Chicago Jewish Community. SHALVA provides culturally sensitive services in a safe and caring environment. SHALVA operates a hotline at: 773-583-HOPE (4673).\nPAYMENT\nPayments to the Adam R. Straus Mikvah should be made via the form below or click here .\nIf you cannot pay at the time of service, simply send payment at your convenience. No one will be turned away for lack of payment.\nBasic preparation items are provided (ex. shampoo, makeup and nail polish remover, cotton swabs). Additional personal items are available for purchase (ex. comb, toothbrush, bedikah cloths, razors).\nBasic Appointment (includes towels and robe): $25.00\nBridal Appointment (includes towels, robe and bridal kit): $36.00\nAnnual Membership (up to 30 Mikvah visits for one year): $200.00\nAnnual Membership (over 30 Mikvah visits for one year): $360.00\nPlease select a payment amount below.\n* Your Email Address:\n* Please select from the menu below: Please Select One $25 $36 Other\nOther Amount:\nTotal:\nKELIM MIKVAH\nKelim (vessels) made of metal or glass (and, according to some opinions, glazed china) are immersed in the Mikvah to prepare them for use in a Jewish home. The Kelim Mikvah has a designated entrance on the east side of the building and can be used any time during daylight hours. A code is required to gain access to the Kelim Mikvah. Please email name@example.org at least 24 hours in advance to receive an entry code.\nHome | Contact Us | Donate\nANSHE SHOLOM B'NAI ISRAEL CONGREGATION | 540 W MELROSE ST | CHICAGO, ILLINOIS 60657 | (000) 000-0000\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The Mikvah is located within the Anshe Sholom building. There is a separate entrance through a glass door on the back w…",
+   "Men's Notes: The Mikvah is located within the Anshe Sholom building. There is a separate entrance through a glass door on the back w…",
+   "Keilim Notes: The Kelim Mikvah has a designated entrance on the east side of the building and can be used any time during daylight ho…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The Mikvah is located within the Anshe Sholom building. There is a separate entrance through a glass door on the back w…",
+   "Men's Notes: The Mikvah is located within the Anshe Sholom building. There is a separate entrance through a glass door on the back w…",
+   "Keilim Notes: The Kelim Mikvah has a designated entrance on the east side of the building and can be used any time during daylight ho…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

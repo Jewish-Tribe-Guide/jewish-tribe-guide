@@ -1,0 +1,194 @@
+{
+ "id": "27-north-suburban-community-mikvah",
+ "place": "North Suburban Community Mikvah",
+ "url": "https://www.nschabad.org/templates/section_cdo/aid/1265438/jewish/Mikvah.htm",
+ "capturedAt": 1798005529838,
+ "communityName": "North Suburban Community Mikvah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-north-suburban-community-mikvah",
+  "category": "mikvah",
+  "name": "North Suburban Community Mikvah",
+  "address": "874 Central Avenue, Highland Park, IL 60035",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.nschabad.org/templates/section_cdo/aid/1265438/jewish/Mikvah.htm",
+  "text": "Click HERE to view the Community Eruv map!\nmore...\nPrinted from NSChabad.org\nSubscribe\nSubscribe\nSubscribe to All Other\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nCentral Avenue Synagogue\nWelcome!\nAbout Chabad-Lubavitch\nChabad of Deerfield\nMikvah\nContact Us\nSchedule\nTour\nArticles Stories & More\nPersonal Mikvah Calendar\nAbout Us\nKiddush Sponsorship\nSynagogue Services\nWomen's Lunch & Learn\nTorah & Tea\nRosh Chodesh Society\nChallah & Conversations\nJLI: The Missing Piece\nShabbat Tu B'shvat Shabbaton\nRosh Chodesh Society Registration\nUpcoming\nParshah (Weekly Torah)\nDaily Study\nTexts & Writings\nEssentials\nKabbalah, Chassidism and Jewish Mysticism\nTalmud\nTorah & Science\nEthics & Morality\nQuestions & Answers\nJewish History\nJewish Quizzes\nAudio & Video Classes\nCurrent Parshah\nParshah Text\nHaftarah Text\nParshah in a Nutshell\nHaftorah in a Nutshell\nAliyot Summary\nParshah in Depth\nFrom the Chassidic Masters\nParshah Columnists\nParshah Videos\nParshah Audio Classes\nFamily Parshah\nComplete Parshah List\nAll Parshah in a Nutshells\nChumash with Rashi\nTehillim - Psalms\nTanya\n3 Chapters Rambam\n1 Chapter Rambam\nDaily Mitzvah\nHayom Yom\nAdditional Study Options\nDaily Wisdom\nDaily Talmud\nDaily Study App\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nAn Introduction to Jews and Judaism\nMoshiach 101\nIsrael\nHebrew\nThe Holy Temple\nThe Ten Commandments\nJewish Identity\nMaimonides' 13 Principles of Faith\nRambam Daily Study Program\nIssues\nMitzvah Studies\nBuilding Blocks of Jewish Thought\nJudaism Essentials Audio & Video\nRelated Readings\nKey Jewish Facts\nJewish FAQ's\nChabadThink\nBibliaphilia\nYiddish\nThe Seven Laws of Noah\nThe Torah\nThe Tanya\nChassidic Texts\nContemporary Works\nChassidic Thought\nKabbalaOnline.org\nChassidic History\nVideo Classes\nAudio Classes\nFeatures\nThe Tanya\nWhat Is Kabbalah?\n14 Facts You Should Know About Kabbalah\nTake the Kabbalah Quiz\nStudy Talmud\nOverviews and Introductions to the Talmud\nThe Mishnah\nEthics of the Fathers\nMaking Sense of the Talmud\nHistory of the Talmud\nWho's Who in the Talmud\nCollected Stories from the Talmud\nTake the Talmud Quiz\nWhat Is the Talmud?\nEssays\nStories & Parables\nThe Rebbe on Science\nRelated Readings\nMind Over Matter\nQuestions & Answers\nUniversal Ethics\nTikkun Olam\nBusiness & Finance\nEveryday Dilemmas\nThe Environment\nMedical Ethics\nAssisted Reproduction\nCapital Punishment\nForgiveness\nCriminal Justice Reform\nThe \"Moment of Silence\" Movement\nJudaism and Artificial Intelligence\nAsk \"Rabbi Y\"\nG‑d and Us\nJewish Identity\nLife & Death\nMen & Women\nMarriage & Family\nThe Torah\nMitzvot & Jewish Customs\nKabbalah & The Mystical\nMidrash\nOn The Prophets and Scriptures\nJudaism on Medical Ethics\nJewish Ethics & Morality\nMoshiach and the Final Redemption\nTorah & Science\nMiscellaneous\nThe Court of Jewish Law\nVedibarta Bam\nFeatures\nAsk the Rabbi\nNewest Questions\nTimeline of Jewish History\nHistory of the Jewish People\nPersonalities of the Bible\nStories of the Bible\nEssays on the Rabbinic Period\nEssays on the Medieval Period\nEssays on the Modern Period\nChassidic History\nMiscellaneous\nHistory & Halacha\nGallery of Our Great\nExplore\nJewish History Courses\nA Brief Biblical History\nIsrael\nEssays on Jewish History\nMaimonides: The Rambam\nThe Holocaust\nSoviet Jewry\nJudaism, Civilization & Progress\nThis Week in Jewish History\nAudio Classes on Jewish History\nCelebrating Jewish Life in America\nParshah Quizzes\nHoliday Quizzes\nMitzvah Quizzes\nPeople Quizzes\nJewish Months Quizzes\nJewish History and Culture Quizzes\nJust For Fun\nDaily Rambam Quiz\nAudio Classes\nVideo Classes\nLearning & Inspiration\nCalendar\nJewish Women's Circle Events\nJewish Calendar\nJewish Holidays\nHebrew Months\nTimes\nAccurate Shabbat Candle-Lighting Times\nZmanim - Halachic Times\nAbout the Jewish Calendar\nCalculators\nJewish / Hebrew Date Converter\nJewish Birthday Calculator\nBar/Bat Mitzvah Calculator\nYahrzeit Calculator\nFeatures\nDaily Study\nThe Week in Jewish History\nFind Local Events\nMy Calendar\nManage My Events\nEvent Reminders\nShabbat Time Alerts\nShare My Calendar\nShlissel Challah Bake\nCalendar & Events\nDonate\nAbout\nSearch\nContact\nHome\n|\nSchedule\n|\nTour\n|\nArticles Stories & More\n|\nPersonal Mikvah Calendar\nב\"ה\nwelcome\nThe tradition of Mikvah and the laws of Family Purity are central to Jewish life. Discover more about the tradition that can become a rich and fulfilling part of your life and your marriage.\nMore...\nFeel the Warmth\nWe hope you enjoy browsing our \"Mikvah: The Living Waters\" mini site. The pages on the mini-site are dedicated to providing you with information about the role of the Mikvah in Jewish life from biblical times to present day.\nPlease browse (i.e., dip your toes in the water) the site at your leisure, take in the warmth of our beautiful traditions and soak in the spirituality. Or if you prefer \"dive right in\" there is so much to read, see and learn....Please enjoy!!\nAll are Welcome\nWhether or not your are a regular at our Shul, whether or not your have ever indulged in the delights of a Mikvah, you are welcome to experience this remarkable gift of holiness. If you have never delighted in the joys of a Mikvah, give it a try, you never know, you may like it.\nPlease contact us to arrange a visit to experience the beauty and the gateway to purity that only a Mikvah can provide.\nUpdates\nThe Mikvah is open. Please call Michla at (000) 000-0000 to arrange an appointment.\nUpcoming Events\nThere are no events posted at this time. Please\ncontact us for more info about our events.\nPrint Options:\nPrint without images\nPrint\nNorth Suburban Lubavitch Chabad/Central Avenue Synagogue • 874 Central Avenue • Highland Park, IL 60035 • (000) 000-0000 • email: name@example.org\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Please contact us to arrange a visit to experience the beauty and the gateway to purity that only a Mikvah can provide.…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Please contact us to arrange a visit to experience the beauty and the gateway to purity that only a Mikvah can provide.…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

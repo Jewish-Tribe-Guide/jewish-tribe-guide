@@ -1,0 +1,202 @@
+{
+ "id": "77-daughters-of-israel",
+ "place": "Daughters of Israel",
+ "url": "https://www.bostonmikvah.org/mikvah-hours",
+ "capturedAt": 1798005529838,
+ "communityName": "Daughters of Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-daughters-of-israel",
+  "category": "mikvah",
+  "name": "Daughters of Israel",
+  "address": "103 Washington Street, Brighton, MA 2135",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bostonmikvah.org/mikvah-hours",
+  "text": "top of page\nDaughters of Israel\nMikvah Mei Chanci\n103 Washington Street, Brighton, MA 02135\nPhone: (000) 000-0000 Email: name@example.org\n​\nMikvah Hours\nKeilim Mikvah HOURS\n​\nSunday - Thursday 8am - 4pm\nErev Shabbos & Erev Yom Tov 8am - 12pm\nClosed: Shabbos and Yom Tov\n​\nUSE THE 103B door for KEILIM MIKVAH\nPlease push each button slowly to enter the doors. Don't forget the # key (outer door) or ENTER key (inner door) to end the code before trying the door handle.\nDaughters of Israel accepts donations in cash, check, or at\nYour donation is important. Please give generously.\n​\nStreet parking is limited; obey all posted signage. To avoid being ticketed, we suggest bringing a passenger to wait in the car.\n​\nWomen's Mikvah Hours -\nBy Appointment Only\nUse 103A door facing parking lot\n​\nFor all Evening Mikvah Appointments\n(7 days a week/Erev Shabbat/Erev Yom Tov/Second Day Yom Tov)\n​\n- Please make your appointment at www.MikvahRSVP.com/bostonmikvah\n- Appointments must be made before noon on the day of your immersion.\n- Please pay for your immersion at the time you book your appointments. Mikvah supplies (bedikah cloths and calendars) can be purchased at the same time you make your appointment.\n- Regular Evening Mikvah Appointments are $36\nIf you need immediate assistance, please WhatsApp the mikvah (000) 000-0000 or text Yael at (000) 000-0000.\n​\nSpecial Appointments\n​\nAppointments made outside the regular evening mikvah hours are considered special appointments. The fee is $75 and the appointment must be scheduled by WhatsApp (000) 000-0000)\nor text (Yael (000) 000-0000) five days before the scheduled immersion date.\nIf you have concerns about your health or your health's impact on other mikvah patrons, please WhatsApp (000) 000-0000) , text (Yael (000) 000-0000) or email name@example.org for further assistance.\n​\nReturn to Top\nDaughters of Israel\n103 Washington Street, Brighton, MA 02135\n(000) 000-0000\nname@example.org\nwww.bostonmikvah.org\n​\nDaughters of Israel is an independently registered 501c(3) charitable organization in the Commonwealth of Massachusetts\n&copy; 2024 Daughters of Israel\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Hours, Sun–Thu: 8:00 AM–4:00 PM",
+   "Keilim Hours, Fri: 8:00 AM–12:00 PM",
+   "Keilim Hours, Sat: closed",
+   "Women’s Notes: Street parking is limited; obey all posted signage. To avoid being ticketed, we suggest bringing a passenger to wait in…",
+   "Keilim Notes: Erev Shabbos & Erev Yom Tov 8am - 12pm Closed: Shabbos and Yom Tov USE THE 103B door for KEILIM MIKVAH Please push each…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Hours, Sun–Thu: 8:00 AM–4:00 PM",
+   "Keilim Hours, Fri: 8:00 AM–12:00 PM",
+   "Keilim Hours, Sat: closed",
+   "Women’s Notes: Street parking is limited; obey all posted signage. To avoid being ticketed, we suggest bringing a passenger to wait in…",
+   "Keilim Notes: Erev Shabbos & Erev Yom Tov 8am - 12pm Closed: Shabbos and Yom Tov USE THE 103B door for KEILIM MIKVAH Please push each…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "id": "03-anshe-emet-synagogue",
+ "place": "Anshe Emet Synagogue",
+ "url": "https://www.ansheemet.org/pray/this-shabbat",
+ "capturedAt": 1798005458618,
+ "communityName": "Anshe Emet Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-anshe-emet-synagogue",
+  "category": "synagogue",
+  "name": "Anshe Emet Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ansheemet.org/pray/this-shabbat/",
+  "text": "Livestream\nMember Portal\nDonate\nOpen search\nOpen menu\n&times;\nSearch\nSearch this website\nGo\n&times;\nMain Menu\nSite navigation\nThis Shabbat\nIn This Section\nLivestream\nMorning Minyan\nShabbat Youth & Family Services\nThis Shabbat\nShabbat Youth Services\nRose Crown Minyan\nSermons\nDecember 25, 2026\nMorning Minyan* (virtual)\nMeeting ID: 689 692 027\nPassword: minyan20\n* View our Minyan schedule during the Christmas and New Year holidays.\nCommunity Shabbat Evening Service\n6PM\nJoin us Friday evenings, in person or via livestream, as we welcome Shabbat together. Don’t miss this lovely and lively service! Community oneg to follow.\nDecember 26, 2026\nParsha Class\n9AM\nJoin us in person or via Zoom every Saturday morning in the Bennett Resource Room. This class will be taught by Rav Jonathan Posner.\nClick to view this week’s class material\nMeeting ID: 831 5501 3461\nPasscode: 060613\nCombined Community Shabbat Morning & Rose Crown Minyan Service\nThis morning, we celebrate the Levy-Ring Auf Ruf.\nApproximate Shabbat Morning times:\n9:30AM • Morning Service begins\n10AM • Torah Service\n11:30AM • Sermon/D’var Torah\n11:45AM • Musaf/Mourner’s Kaddish\nShalom Shabbat\n10:15AM – 11AM\nShalom Shabbat is a musical service for our kids ages 5 years old and younger , along with their grownups. We will sing, dance, and share a story to bring joy to your Shabbat.\nShachar\n11AM – 12PM\nShachar service is an engaging Shabbat morning service for K-2nd grade students and their grownups. We will recite blessings, dance, study Torah, and make new friends.\nShabbat HaNoar\n11AM – 12PM\nShabbat HaNoar is a lively musical shabbat morning service for 3rd-5th grade students and their grownups.\nKiddush Lunch\n12PM\nWest Blum Community Hall & Red Gym\nMincha\n1PM\nBennett Resource Room\nOur Address\n3751 North Broadway\nChicago, IL 60613\nContact Us\n(000) 000-0000\nname@example.org\nOffice Hours\nMonday - Thursday, 9:00am - 5:00pm\nFriday, 9:00am - 3:00pm\nAbout Us\nThis Shabbat\nBecome a Member\nReligious School\nB’nai Mitzvah\nHospitality\nAdult Jewish Learning\nMusic Center\nDonate\nQuick Links\nMember Login\nNewsletters\nUpcoming Events\nDonate\nStay Connected\nCopyright &copy; 2026 Anshe Emet Synagogue. All rights reserved.\nWebsite built by Addicott Web . Select photos provided by Neil Stern Photography ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In person or via livestream)",
+   "Shacharis Sat Dec 26 9:30 AM",
+   "Shacharis Sat Dec 26 10:15 AM (Shalom Shabbat; until 11AM)",
+   "Shacharis Sat Dec 26 11:00 AM (Shachar; until 12PM)",
+   "Shacharis Sat Dec 26 11:00 AM (Shabbat HaNoar; until 12PM)",
+   "Mincha Sat Dec 26 1:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In person or via livestream)",
+   "Shacharis Sat Dec 26 9:30 AM",
+   "Shacharis Sat Dec 26 10:15 AM (Shalom Shabbat; until 11AM)",
+   "Shacharis Sat Dec 26 11:00 AM (Shachar; until 12PM)",
+   "Shacharis Sat Dec 26 11:00 AM (Shabbat HaNoar; until 12PM)",
+   "Mincha Sat Dec 26 1:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

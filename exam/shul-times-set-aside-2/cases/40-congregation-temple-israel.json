@@ -1,0 +1,142 @@
+{
+ "id": "40-congregation-temple-israel",
+ "place": "Congregation Temple Israel",
+ "url": "https://www.ti-stl.org/shabbatreservations",
+ "capturedAt": 1798005458618,
+ "communityName": "Congregation Temple Israel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-temple-israel",
+  "category": "synagogue",
+  "name": "Congregation Temple Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ti-stl.org/shabbatreservations",
+  "text": "Sign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nABOUT US\nMeet our Team\nTemple Staff\nBoard of Trustees\nDECC Staff\nReligious & Hebrew School Staff\nTI Policies\nCALENDAR\nUpcoming Events\nDECC\nReligious School Programs\nYoung Adults\nAdult Education\nSeniors\nLEARNING\nPreschool\nCamp Shook\nReligious & Hebrew School\nShemesh\nConfirmation\nTIYuL\nMadrachim\nB'nai Mitzvah\nYouth Group\nAdult Education\nWORSHIP\nShabbat Services\nWatch Services\nMusic\nHolidays\nTot Shabbat\nShabbat Sponsorships\nLIFECYCLE\nYahrzeits\nLifecycle Events\nConversion\nWhat to do when a loved one dies\nFacilities Rental & Space Options\nShabbat Sponsorships\nGET INVOLVED\nJoin TI\nJobs\nLeadership\nRepair of the World\nGrounds Beautification\nMonroe Elementary School Partnership\nSoftball\nSeniors\nGive\nWays to Give\nCelebrate\nTribute Donations\nShabbat Sponsorships\nCelebration Tree\nCommemorate\nYahrzeit Request\nEstablish a Perpetual Memorial\nBook of Remembrance\nLeave a Legacy\nStock & Securities\nRaiseRight\nSecurity Fund\nAnnual Membership\nWish List\nHome\n>\nWORSHIP\n>\nShabbat Services\nShabbat Reservations\nShabbat | Watch Services | Music | Holidays\nshabbat at temple israel\nAbout Shabbat Services\nWeekly Shabbat services take place on Friday evenings. All are welcome to join us in person or online!\n6:00 pm Pre-Oneg | in person\nBring in Shabbat with the community over wine and appetizers.\n6:30 pm Shabbat Services | in person and online\nEnjoy song, prayer, and a thought-providing sermon by our Rabbis followed by a dessert Oneg, as well as special Shabbat themes and programs throughout the year.\nAssisted hearing devices and readers are available upon request.\n11:00 am B’nai Mitzvah Services | in person and online\nWhen Saturday morning B'nai Mitzvah services are scheduled, the community is welcome to attend or watch online.\nRSVP is required to attend in-person Shabbat services.\nPlease make reservations to the service(s) of your choice below or by calling our main office at (000) 000-0000 .\nShabbat Resources\nUpcoming SHABBAT SERVICES\nReservations are required to attend in-person Shabbat services.\nIn addition to security measures, we want to be sure to have enough challah on hand!\nClick any of the services below to RSVP.\nFriday Fri ,\n25\nDec December ,\n2026\nVirtual Shabbat Services\nFriday, Dec 25th 6:30p to 7:30p Shabbat services will be online-only this evening. All are welcome to join us virtually!\nMORE INFO\nFriday Fri ,\n1\nJan January ,\n2027\nVirtual Shabbat Services with Rabbi Emeritus Mark Shook\nFriday, Jan 1st 6:30p to 7:30p Shabbat services will be online only this evening. All are welcome to join us virtually!\nMORE INFO\nFriday Fri ,\n8\nJan January ,\n2027\nShabbat Services\nFriday, Jan 8th 6:30p to 7:30p Weekly Shabbat services take place on Friday evenings. All are welcome to join us in person or online. 6:00 pm Pre-Oneg | in person 6:30 pm Shabbat Services | online and in person\nMORE INFO\nSaturday Sat ,\n9\nJan January ,\n2027\nShabbat Service & Bar Mitzvah of Solomon and Levi Wellen\nShabbat, Jan 9th 11:00a to 12:00p Join us for Saturday morning services and help celebrate our B'nai Mitzvah together with their families, friends and the TI congregation!\nMORE INFO\nFriday Fri ,\n15\nJan January ,\n2027\nShabbat Services\nFriday, Jan 15th 6:30p to 7:30p Weekly Shabbat services take place on Friday evenings. All are welcome to join us in person or online. 6:00 pm Pre-Oneg | in person 6:30 pm Shabbat Services | online and in person\nMORE INFO\nSaturday Sat ,\n16\nJan January ,\n2027\nShabbat Service & Bat Mitzvah of Sasha Growe\nShabbat, Jan 16th 11:00a to 12:00p Join us for Saturday morning services and help celebrate our B'nai Mitzvah together with their families, friends and the TI congregation!\nMORE INFO\nFriday Fri ,\n22\nJan January ,\n2027\nTu B'shevat Shabbat Celebration\nFriday, Jan 22nd 6:30p to 7:30p Join us for a tasty Tu B'shevat-themed Seder filled with traditional dried fruits, nuts, and seeds (representative of the harvest season) followed by a special holiday Shabbat service for all ages.\nMORE INFO\nSaturday Sat ,\n23\nJan January ,\n2027\nShabbat Service & Bar Mitzvah of Bram Dubinsky\nShabbat, Jan 23rd 11:00a to 12:00p Join us for Saturday morning services and help celebrate our B'nai Mitzvah together with their families, friends and the TI congregation!\nMORE INFO\nFriday Fri ,\n29\nJan January ,\n2027\nShabbat Services\nFriday, Jan 29th 6:30p to 7:30p Weekly Shabbat services take place on Friday evenings. All are welcome to join us in person or online. 6:00 pm Pre-Oneg | in person 6:30 pm Shabbat Services | online and in person\nMORE INFO\nSaturday Sat ,\n30\nJan January ,\n2027\nShabbat Service & Bar Mitzvah of Quinn Berman\nShabbat, Jan 30th 11:00a to 12:00p Join us for Saturday morning services and help celebrate our B'nai Mitzvah together with their families, friends and the TI congregation!\nMORE INFO\nLooking for something else?\nThere's a lot happening at Temple Israel! Find upcoming events, worship services, education opportunities and more on our calendar.\nwww.ti-stl.org/Calendar\nCongregation Temple Israel\n#1 Rabbi Alvan D. Rubin Drive, St. Louis, MO 63141\nOffice: (000) 000-0000 Fax: (000) 000-0000\nHours of Operation\nTemple Israel Office Hours : Monday-Thursday 9:00am-5:00pm Friday 9:00am-4:00pm\nPreschool Office Hours : Monday-Friday 8:00am-5:00pm\nwww.ti-stl.org\nFollow us on social media!\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:30 PM (in person and online)",
+   "Kabbalas Shabbos Fri Dec 25 6:30p (Online only; until 7:30p)",
+   "Kabbalas Shabbos Fri Jan 1 6:30p (Online only; until 7:30p)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 6:30 PM (in person and online)",
+   "Kabbalas Shabbos Fri Dec 25 6:30p (Online only; until 7:30p)",
+   "Kabbalas Shabbos Fri Jan 1 6:30p (Online only; until 7:30p)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

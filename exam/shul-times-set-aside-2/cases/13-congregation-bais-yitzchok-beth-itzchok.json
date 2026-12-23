@@ -1,0 +1,174 @@
+{
+ "id": "13-congregation-bais-yitzchok-beth-itzchok",
+ "place": "Congregation Bais Yitzchok (Beth Itzchok)",
+ "url": "https://www.baisyitzchok.com/home",
+ "capturedAt": 1798005458618,
+ "communityName": "Congregation Bais Yitzchok (Beth Itzchok)",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-bais-yitzchok-beth-itzchok",
+  "category": "synagogue",
+  "name": "Congregation Bais Yitzchok (Beth Itzchok)",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.baisyitzchok.com/home",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nPhoto Gallery\nHome\nShiurim\nShiurim Schedule\nShiurim Recordings\nJoin E-mail List\nCalendar\nEvents\nCholim\nPhotos\nContact\nAbout Us\nDonate\nHome\nShiurim\nShiurim Schedule\nShiurim Recordings\nJoin E-mail List\nCalendar\nEvents\nCholim\nPhotos\nContact\nAbout Us\nDonate\nHome\nDonate\nPhoto Gallery\nHome\nHome2\nWelcome to Congregation Bais Yitzchok\nAron Kodesh\nRabbi Yisroel Langer, shlita\nMelava Malka\nMelava Malka\nBais Yitzchok Congregation\nChanukka Party 5787 (2026)\n5786 Membership Forms\nLink: Membership Renewal Form for 5787\nThis is optional for those who have submitted membership forms in previous years.\nForms can be submitted via email to name@example.org\nSetup payment(s) at https://www.baisyitzchok.com/donate\nAlternatively, drop off the form at shul or mail the shul @\n6716 N. Whipple Street Chicago, IL 60645\nQuestions?\nPlease Call/Text/WhatsApp (000) 000-0000\nHazkara for Mort Einhorn Z\"L\nRabbi Langer and Rabbi Reiss\nRabbi Langer making the Siyum\nRabbi Levi Mastofsky describing how Mort became family\nNosson Robeson describing how dear his friend Mort was to him\nFinal Respects and Reflection of our beloved friend and Gabbai\nBais Yitzchok gathered to say goodbye to our longtime Gabbai, shul historian, and very dear friend, Mort Einhorn, Z”L.\nThe Rav, Shlit”a, made a Siyum HaShas Mishnayos, representing the dozens of people who learned Mishnayos l’zecher nishmaso. Mort’s dear friends, Rabbi Levi Mostofsky and Nosson Robeson, regaled us with meaningful anecdotes and shared some of the many lessons they personally learned from Mort over the years.\nMort’s brother, Rabbi Aaron Einhorn, speaking on behalf of the mishpocha, highlighted Mort’s extraordinary dedication to the middah of Kibbud Av v’Aim and the inspiring example he set through the way he honored and cared for his parents.\nMort’s lessons, his friendship, his dedication to our shul, and the many wonderful middos he embodied will live on in our memories and continue to inspire us. He will be deeply missed.\nYehi zichro baruch. May his neshamah have an aliyah.\nLink to Video of the hazkara.\nClick Below To Visit our 2026 Campaign Site\nUpcoming events this week of December\nWed 23\n7:25am\nShacharis\n4:10pm\nMincha/Maariv\n9:50pm\n2nd Maariv\nThu 24\n7:10am\nShacharis\n4:10pm\nMincha/Maariv\n9:50pm\n2nd Maariv\nFri 25\n7:25am\nShacharis\n4:04pm\nCandle Lighting\n4:10pm\nMincha\nSat 26\nParshas Vayechi\n8:10am\nRabbis Shiur\n8:30am\nShacharis\n3:10pm\nRabbi Iron’s Shiur\n3:35pm\nEarly Mincha\n3:55pm\nRegular Mincha\n5:05pm\nMaariv\n5:16pm\nHavdalah\n5:25pm\nMaariv II\nSun 27\n8:00am\nShacharis\n4:15pm\nMincha/Maariv\n9:50pm\n2nd Maariv\nMon 28\n7:10am\nShacharis\n4:15pm\nMincha/Maariv\n9:50pm\n2nd Maariv\nJoin Our Mailing List\nContact Us\nAddress:\n6716 N. Whipple St.\nChicago, IL 60645\n(000) 000-0000\nE-mail us at name@example.org\nSocial Media:\nFollow us on Facebook\nFollow us on Instagram\n13 Teves 5787\nZmanim\nAlos Hashachar\n5:46am\nEarliest Tallis\n6:20am\nNetz (Sunrise)\n7:16am\nLatest Shema\n9:33am\nZman Tefillah\n10:19am\nChatzos (Midday)\n11:50am\nMincha Gedola\n12:13pm\nMincha Ketana\n2:29pm\nPlag HaMincha\n3:26pm\nShkiah (Sunset)\n4:23pm\nTzais Hakochavim\n5:10pm\nMore >>\nToday's Calendar\nShacharis : 7:25am\nMincha/Maariv : 4:10pm\n2nd Maariv : 9:50pm\nFriday Night\nCandle Lighting : 4:04pm\nMincha : 4:10pm\nShabbos Day\nRabbis Shiur : 8:10am\nShacharis : 8:30am\nRabbi Iron’s Shiur : 3:10pm\nEarly Mincha : 3:35pm\nRegular Mincha : 3:55pm\nMaariv : 5:05pm\nHavdalah : 5:16pm\nMaariv II : 5:25pm\nUpcoming Programs & Events\nDec\n25\nShacharis\nFriday, Dec 25 7:25am\nThis week's Torah portion is Parshas Vayechi\nShabbos, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:04pm\nHavdalah\nMotzei Shabbos, Dec 26, 5:16pm\nShabbos Mevarchim\nShabbos, Jan 2\nView Calendar\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:25 AM",
+   "Mincha & Maariv Wed Dec 23 4:10 PM",
+   "Maariv Wed Dec 23 9:50 PM (2nd Maariv)",
+   "Shacharis Thu Dec 24 7:10 AM",
+   "Mincha & Maariv Thu Dec 24 4:10 PM",
+   "Maariv Thu Dec 24 9:50 PM (2nd Maariv)",
+   "Shacharis Fri Dec 25 7:25 AM",
+   "Mincha Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Mincha Sat Dec 26 3:35 PM (Early Mincha)",
+   "Mincha Sat Dec 26 3:55 PM (Regular Mincha)",
+   "Maariv Sat Dec 26 5:05 PM",
+   "Maariv Sat Dec 26 5:25 PM (II)",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:15 PM",
+   "Maariv Sun Dec 27 9:50 PM (2nd Maariv)",
+   "Shacharis Mon Dec 28 7:10 AM",
+   "Mincha & Maariv Mon Dec 28 4:15 PM",
+   "Maariv Mon Dec 28 9:50 PM (2nd Maariv)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:25 AM",
+   "Mincha & Maariv Wed Dec 23 4:10 PM",
+   "Maariv Wed Dec 23 9:50 PM (2nd Maariv)",
+   "Shacharis Thu Dec 24 7:10 AM",
+   "Mincha & Maariv Thu Dec 24 4:10 PM",
+   "Maariv Thu Dec 24 9:50 PM (2nd Maariv)",
+   "Shacharis Fri Dec 25 7:25 AM",
+   "Mincha Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Mincha Sat Dec 26 3:35 PM (Early Mincha)",
+   "Mincha Sat Dec 26 3:55 PM (Regular Mincha)",
+   "Maariv Sat Dec 26 5:05 PM",
+   "Maariv Sat Dec 26 5:25 PM (II)",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:15 PM",
+   "Maariv Sun Dec 27 9:50 PM (2nd Maariv)",
+   "Shacharis Mon Dec 28 7:10 AM",
+   "Mincha & Maariv Mon Dec 28 4:15 PM",
+   "Maariv Mon Dec 28 9:50 PM (2nd Maariv)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

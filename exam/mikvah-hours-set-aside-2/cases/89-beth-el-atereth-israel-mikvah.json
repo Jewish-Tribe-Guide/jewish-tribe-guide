@@ -1,0 +1,194 @@
+{
+ "id": "89-beth-el-atereth-israel-mikvah",
+ "place": "Beth El Atereth Israel Mikvah",
+ "url": "http://mikvah.bethelnewton.org/guidelines",
+ "capturedAt": 1798005529838,
+ "communityName": "Beth El Atereth Israel Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-beth-el-atereth-israel-mikvah",
+  "category": "mikvah",
+  "name": "Beth El Atereth Israel Mikvah",
+  "address": "561 Ward Street, Newton Centre, MA 02459",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://mikvah.bethelnewton.org/guidelines/",
+  "text": "Beth-El Community Mikvah Immersion Guidelines\nWe are happy to welcome you to our new\nBeth-El Community Mikvah!\nBelow are our guidelines for Friday night and Yom Tov immersions.\n1) One should schedule a Friday night Tevilah only when one�s Mikvah count\ndetermines that Friday night is the earliest night one can immerse. For\ninstance, if one's count allows for a Thursday night immersion or earlier,\nimmersion should not be postponed to Friday evening.\nHowever, in special circumstances, our Mikvah is willing to accommodate a woman\non a regular weekday night as well.\n2) For Friday night immersions, all preparations should be done before Shabbat\nbegins. The time of arrival will be coordinated with the Mikvah attendant on\ncall for that evening. All reasonable efforts will be made regarding the\nscheduling of arrival and departure times to respect the privacy of the woman\nusing the Mikvah.\nEither the woman should light Shabbat candles before she comes to the Mikvah\nwith the intention not to accept Shabbat until sunset, or Shabbat candles should\nbe lit by another adult member of her household.\n3) Click for a Pre-Tevilah Preparation\nChecklist for Friday night and\nMid�Yom Tov\nImmersion Guidelines where applicable.\nAny planned deviation from the preparation list should be sanctioned in advance\nby one's Orthodox rabbi and disclosed in advanced to the Mikvah attendant when\nsetting up an appointment. One should also consult an Orthodox rabbi if\none is planning an immersion and has surgical stitches, casts, temporary dental\nwork, or any other issue which would require a question to be asked of an\nOrthodox rabbi before coming to the Mikvah. The name of the rabbi and his\nspecific instructions to the woman should be communicated to the attendant in\nadvance when making the appointment so that there is no outstanding question at\nthe time of immersion."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Below are our guidelines for Friday night and Yom Tov immersions. 1) One should schedule a Friday night Tevilah only wh…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Below are our guidelines for Friday night and Yom Tov immersions. 1) One should schedule a Friday night Tevilah only wh…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

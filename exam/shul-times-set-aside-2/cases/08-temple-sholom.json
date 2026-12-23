@@ -1,0 +1,146 @@
+{
+ "id": "08-temple-sholom",
+ "place": "Temple Sholom",
+ "url": "https://www.sholomchicago.org/",
+ "capturedAt": 1798005458618,
+ "communityName": "Temple Sholom",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-sholom",
+  "category": "synagogue",
+  "name": "Temple Sholom",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.sholomchicago.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate Page\nDonate Page\nHome\nWho We Are\nA Message From Rabbi Conover\nHistory\nOur Clergy\nStaff\nPresident & Board\nInclusion\nContact Us\nMagazine\nCode of Ethics\nPrayer\nHigh Holy Days\nShabbat and Study\nFestivals and Holidays\nLife Cycle\nBirth, Baby Naming, Brit Milah\nB'nai Mitzvah\nConversion\nWeddings\nIllness & Health\nMourning & Loss\nMikvah Immersion\nLifelong Learning\nMission Statement\nGan Shalom\nReligious School\nYouth Engagement\nTeen Experiences\nFamily Engagement\nAdult Education\nJewish Camping\nLibrary\nDistinguished Speaker Series\nGet Involved\nMembership\nCommunity Groups\nSocial Justice\nSynagogue of Service\nDonate\nBe The Flame\nCalendar\nPrevious\nNext\n1\n2\n3\n4\nHome\nWelcome to Temple Sholom of Chicago\nA Sacred Community That Embraces, Inspires, and Matters.\nEMBRACE\nJoin us exactly as you are; physically, spiritually, intellectually and emotionally. We recognize the unique worth of each individual in our collective whole.\nINSPIRE\nBy creating relevant Jewish moments using ancient Jewish wisdom, we practice \" Torah learning” and “ Torah living” to fill our hearts, homes, and workplaces with greater purpose.\nMATTER\nWe grapple with society’s pressing issues, modeling civility in the way we listen across lines of difference as we take stands with moral clarity.\nListen Now!\nTemple Sholom’s podcast brings our community’s voices directly to you. Here you’ll find weekly sermons, holiday reflections, guest speakers, and conversations that explore Jewish life, learning, and spiritual growth.\nOur goal is to create an accessible, meaningful experience for anyone looking to stay connected, deepen their understanding, or be inspired throughout the week. Also follow us on Facebook or Instagram !\nOur Clergy\nLearn about our clergy & staff\nShabbat Service\nJoin us every Friday at 6:15 PM on Facebook, Zoom, or at Temple for a mixed-presence (in-person & online) Shabbat service where we join together with inspiring sermons from our clergy and songs from our talented cantor and musicians. Learn more about our special services dedicated to the community.\nCalendar\nWe offer a wide array of events that will help you connect with, and become inspired by, the community. Everything from guest speakers such as Dr. Jane Goodall to monthly movie nights. Visit our upcoming events page for events listed by department or visit our monthly calendar for an overview.\nJoin Our Community\nFor over 150 years, Temple Sholom has sought to fulfill its mission to embrace, inspire, and matter. Membership is one of the vital ways that we strengthen the bonds of our congregational community and sustain Temple Sholom for the present generation, as well as those that will follow.\nOur congregational community is deeply rooted in Torah , ritual, and Jewish values, and we continue to grow as a Reform synagogue bringing warmth and light to our ancient traditions.\nOur clergy, staff, and community look forward to celebrating simchas with you, supporting you in times of need, marking the cycle of the Jewish calendar together, and learning with you and from you.\nWherever you are on your Jewish journey or whoever you may be, we hope you will join us .\nA Message From Rabbi Conover\nWelcome to Temple Sholom of Chicago. For 155 years, we have been a sacred community that embraces, inspires and matters. In 1867, a few Jewish pioneers forged a new path on the north side of Chicago, supporting one another through the effects of the Civil War and later the Chicago Fire.\nAt this moment in Temple Sholom’s rich history, we are called to clarify who we are and how we will allow Divine inspiration—a sense of spirituality and sacred responsibility—to rest at the center of our community. READ MORE\nDiscover Temple Sholom\nTo discover the amazing stories, highlights, and upcoming events that make Temple Sholom such a diverse and vibrant community, see our latest Sholom Chicago Magazine .\nGet Involved\nWould you like to hear more from us? We want to reach out to you as much or as little as you would like. Sign up for our communication so we know what you're interested in hearing about!\nNeed help navigating our site, programming, or services? Contact us\n13 Tevet 5787\nUpcoming Events\nAll Events\nMonday\n,\nDec December\n21\n,\n2026\nGan Shalom Closed - Winter Break\nMonday, Dec 21st (All day)\nMORE INFO\nFriday\n,\nDec December\n25\n,\n2026\nShabbat Service\nFriday, Dec 25th 6:15p to 7:30p\nJoin the Temple Sholom community to welcome in Shabbat either online or in person at Temple Sholom. A pre-service reception will start at 5:45 PM and the service begins at 6:15 PM.\nMORE INFO\nSaturday\n,\nDec December\n26\n,\n2026\nShabbat Minyan and Torah Study\nShabbat, Dec 26th 9:00a to 10:30a\nJoin us for Shabbat Minyan in person or via Zoom from 9:00-9:45 AM followed by Torah Study from 9:45-10:30 AM.\nMORE INFO\nFriday\n,\nJan January\n1\n,\n2027\nShabbat Service\nFriday, Jan 1st 6:15p to 7:30p\nJoin the Temple Sholom community to welcome in Shabbat either online or in person at Temple Sholom. A pre-service reception will start at 5:45 PM and the service begins at 6:15 PM.\nRegister Now\nMORE INFO\nSaturday\n,\nJan January\n2\n,\n2027\nShabbat Minyan and Torah Study\nShabbat, Jan 2nd 9:00a to 10:30a\nJoin us for Shabbat Minyan in person or via Zoom from 9:00-9:45 AM followed by Torah Study from 9:45-10:30 AM.\nRegister Now\nMORE INFO\nMonday\n,\nJan January\n4\n,\n2027\nMonday Meal Mitzvah\nMonday, Jan 4th 3:30p to 6:45p\nVolunteer to prepare and/or serve a warm meal to those in need. This is a great opportunity for anyone 12 years of age and older, who are looking for a meaningful volunteer experience. This is a long standing Temple Sholom/Sholom Justice program, and we are excited to be with you.\nIf you are in need of a meal, the Lake Shore Drive doors open at 5:15pm and we suggest you arrive by 4:45pm.\nMORE INFO\nTuesday\n,\nJan January\n5\n,\n2027\nTalmud Study\nTuesday, Jan 5th 8:30a to 9:30a\nJoin Rabbi Conover as she leads an hour-long conversation on a section of the Talmud.\nRegister Now\nMORE INFO\nTuesday\n,\nJan January\n5\n,\n2027\nVolunteer Mikvah Guide Virtual Information Session\nTuesday, Jan 5th 6:30p to 7:30p\nThe Community Mikvah, Chicagoland's only progressive, pluralistic mikvah is seeking volunteer guides! Curious about what being a mikvah guide entails? Join us for a virtual information session to learn more about this opportunity to play a meaningful role in Chicago's Jewish community.\nMORE INFO\nWednesday\n,\nJan January\n6\n,\n2027\nWednesday Morning Study Group\nWednesday, Jan 6th 10:00a to 11:30a\nJoin clergy each week for a 90-minute study session exploring Reform Judaism, current events, history, prayer, and other topics.\nMORE INFO\nWednesday\n,\nJan January\n6\n,\n2027\nShakespeare Discussion with Mitchell Brown\nWednesday, Jan 6th 6:30p to 8:00p\nClass discusses Jewish ethics as well as biblical allusions are bound to play a part in any discussion. Newcomers are very welcome.\nRegister Now\nMORE INFO\nTemple Sholom\n3480 North Lake Shore Drive\nChicago, IL 60657\n(000) 000-0000\nContact Us • Privacy Policy • Member Terms\nWestlawn Cemetery & Mausoleum and Westlawn Jewish Funerals are part of the Temple Sholom family.\n↑\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:15 PM (Mixed-presence (in-person & online))",
+   "Kabbalas Shabbos Fri Dec 25 6:15p (Until 7:30p; either online or in person at Temple Sholom)",
+   "Shacharis Sat Dec 26 9:00a (Until 9:45 AM; in person or via Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:15p (Until 7:30p; either online or in person at Temple Sholom)",
+   "Shacharis Sat Jan 2 9:00a (Until 9:45 AM; in person or via Zoom)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 6:15 PM (Mixed-presence (in-person & online))",
+   "Kabbalas Shabbos Fri Dec 25 6:15p (Until 7:30p; either online or in person at Temple Sholom)",
+   "Shacharis Sat Dec 26 9:00a (Until 9:45 AM; in person or via Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:15p (Until 7:30p; either online or in person at Temple Sholom)",
+   "Shacharis Sat Jan 2 9:00a (Until 9:45 AM; in person or via Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

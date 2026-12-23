@@ -1,0 +1,140 @@
+{
+ "id": "01-emanuel-congregation",
+ "place": "Emanuel Congregation",
+ "url": "https://www.emanuelcong.org/worship",
+ "capturedAt": 1798005458618,
+ "communityName": "Emanuel Congregation",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-emanuel-congregation",
+  "category": "synagogue",
+  "name": "Emanuel Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.emanuelcong.org/worship",
+  "text": "top of page\nEasyShul Member Portal\nEmanuel Congregation | Reform Synagogue\nWorship at Emanuel\nWorship Times\nFriday evenings at 6:30 pm\nSaturday mornings services happen on those occasions when we celebrate a B-Mitzvah.\n​\nWe will also continue to live stream our services on our YouTube channel, 5959online.org . If you have questions, please contact the Emanuel office at (000) 000-0000. Everyone is welcome!\n​\nSaturday mornings often offer two adult study options:\nTalmud-by-the-Lake Study Group. Connect via Zoom, click HERE (https://us06web.zoom.us/j/example1).\n​\nRabbi Herman Schaalman (z\"l) Torah Study, led by Rabbi Sabath and Rabbi Zedek. Connect via Zoom, click HERE (https://us06web.zoom.us/j/example2) .​\nScreenshot 2026-06-22 103110\npress to zoom\n9ff23ddd-beae-47b4-9529-dcb359644c82 (1)\npress to zoom\nChanukah lights\npress to zoom\nScreenshot 2026-06-22 103110\npress to zoom\n1/10\nSign up for our weekly eBulletin\nDonate Now\nJoining Shabbat services virtually at 5959online.org ?\nView slides to follow along during services ; click the links below for a PDF of the service slides:\nFriday evening Kabbalat Shabbat service slides, click HERE .\nSaturday morning Shabbat service slides, click HERE .\nHolidays\nThe cycle of the Jewish year is celebrated at Emanuel starting with the High Holy days in the fall. Celebrate Sukkot with the religious school students, then dance and unroll the Torah during Simchat Torah. Winter is forgotten at the Chanukah dinner where members light hundreds of candles and eat hundreds of latkes together. The religious school students lead Tu BiSh’vat observance and address environmental issues for the New Year of the Trees.\nThere is a raucous reading of the Megillah at the religious school Purim Carnival. Later the adults gather for a dinner and show to celebrate the victory of Esther, Mordechai, and the Jewish people. Join the Women of Reform Judaism for a pre-Pesach Women’s Seder in preparation of the holiday or the congregational Seder sponsored by the Brotherhood on the second night of Pesach.\nIn the spring we celebrate Shavuot, when the 10th grade confirmation class joins the adult community and leads services. The cycle nears completion with recognition of Tisha B’Av, then we return to High Holy days and the start of a new year. Worship services are open to the public, please join us.\nLife Cycle Events\nNaming a Child\nAs part of a growing urban congregation, we welcome many babies into Jewish life every year.\nIf you are expecting a baby, please contact Rabbi Sabath to start planning for your new arrival. Staff can help you locate a mohel, select meaningful Hebrew names, and find ways to honor\nyour child.\nBar and Bat Mitzvah\nRabbi Sabath guides our Bar and Bat Mitzvah students through the challenges of their torah portions and on the responsibilities of becoming an adult in the Jewish community. All students are encouraged to undertake a tzedakah project during the year of their bar/bat mitzvahs, and reflect on the responsibilities towards the community that they are about to join as adults. If you are interested in becoming a Bar or Bat Mitzvah as an adult, please contact Congregational Director of Lifelong Learning, Joel Lewison, name@example.org .\nTeen Program: Nitzavim\nFor rising 9th -12th graders; “Nitzavim” is currently run in collaboration with\nCongregation Hakafa and Temple Beth Israel. This program meets 1-2x/month and\nallows teens to participate in group learning and social action opportunities with peers\nand friends from the greater Chicagoland Jewish community while diving into what it means\nto them to live Jewishly. ​\nWeddings and Commitments\nIf you are planning a wedding, you might want guidance and assistance from our staff. Rabbi Sabath and staff at Emanuel will help you understand Jewish wedding traditions and help you find meaning for your ceremony.\nJew by Choice and Conversion\nEmanuel congregation welcomes Jews by Choice and has worked with many through their conversion process. We host an annual Introduction to Judaism course sponsored by the Union of Reform Judaism. Please contact Rabbi Sabath for a conversation about Judaism.\nIllness\nRabbi Sabath and the office staff wants to make sure that any Emanuel member who might need assistance or a clergy visit during an illness receives it. Please contact the office to let us know how we can help. If you would like a name added to the MiSheberach list, contant the office directly at (000) 000-0000 and we will be happy to add their names.\n​\nDeath and Grieving\nPlease contact the Emanuel staff immediately if there is a death in your family.\nWe can answer your questions, help with arrangements and offer other assistance.\nEmanuel Congregation 5959 N. Sheridan Road Chicago, IL 60660\n(T) (000) 000-0000 i name@example.org\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:30 PM",
+   "Shacharis Sat Saturday mornings (on those occasions when we celebrate a B-Mitzvah)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 6:30 PM",
+   "Shacharis Sat Saturday mornings (on those occasions when we celebrate a B-Mitzvah)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

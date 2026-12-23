@@ -1,0 +1,140 @@
+{
+ "id": "27-beth-torah-benny-rok-campus",
+ "place": "Beth Torah Benny Rok Campus",
+ "url": "https://btbrc.org/series/morning-minyan-in-person/",
+ "capturedAt": 1798005458618,
+ "communityName": "Beth Torah Benny Rok Campus",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-beth-torah-benny-rok-campus",
+  "category": "synagogue",
+  "name": "Beth Torah Benny Rok Campus",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://btbrc.org/series/morning-minyan-in-person/",
+  "text": "Skip to content\n(000) 000-0000\nname@example.org\nMY ACCOUNT\nCALENDAR\nVIDEO LIBRARY\nCONTACT US\nAbout\nBoard of Directors\nCalendar\nContact Us\nDonate\nMembership\nNews\nProfessional Staff\nScholarships\nShop Judaica\nSpiritual Life\nHigh Holy Days 2026\nOctober 8th Torah\nOur Clergy\nOur Sanctuary\nSermons\nSiddurim on Demand\nSymphony Shabbat\nWorship\nLife Cycle\nBar & Bat Mitzvah Program\nConversion\nInterfaith\nPassport to B’nai Mitzvah\nSchools & Camps\nEarly Childhood Academy\nECA – After School Clubs\nECA – Mini Camps\nECA – Mommy and Me\nHebrew School\nSummer Camp\nYouth Groups\nCommunity\nAdult Learning\nCollege Connection\nComedy Night 2027\nComité Latino\nDor – Young Adults\nMen’s Club\nSisterhood\nSocial Action Team\nSpecial Mitzvah Seder\nThe Event 2026\nVolunteer\n×\nSearch\nFacebook\nInstagram\nDonate\nJoin BTBRC\nAbout\nBoard of Directors\nCalendar\nContact Us\nDonate\nMembership\nNews\nProfessional Staff\nScholarships\nShop Judaica\nSpiritual Life\nHigh Holy Days 2026\nOctober 8th Torah\nOur Clergy\nOur Sanctuary\nSermons\nSiddurim on Demand\nSymphony Shabbat\nWorship\nLife Cycle\nBar & Bat Mitzvah Program\nConversion\nInterfaith\nPassport to B’nai Mitzvah\nSchools & Camps\nEarly Childhood Academy\nECA – After School Clubs\nECA – Mini Camps\nECA – Mommy and Me\nHebrew School\nSummer Camp\nYouth Groups\nCommunity\nAdult Learning\nCollege Connection\nComedy Night 2027\nComité Latino\nDor – Young Adults\nMen’s Club\nSisterhood\nSocial Action Team\nSpecial Mitzvah Seder\nThe Event 2026\nVolunteer\n×\nSearch\nFacebook\nInstagram\nDonate\nJoin now!\nHome\nMorning Minyan (in Person)\n12 events found.\nEvents\nEvents Search and Views Navigation\nSearch\nEnter Keyword. Search for Events by Keyword.\nFind Events\nEvent Views Navigation\nSummary\nList\nMonth\nToday\nNow\nNow\n-\n3/11/2027\nThursday, March 11, 2027\nSelect date.\nDec 2026\nThu\n24\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n31\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nJan 2027\nThu\n7\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n14\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n21\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n28\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nFeb 2027\nThu\n4\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n11\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n18\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n25\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nMar 2027\nThu\n4\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nThu\n11\n8:30 am\n-\n8:30 am\nMorning Minyan (in Person)\nSubscribe to calendar\nGoogle Calendar\niCalendar\nOutlook 365\nOutlook Live\nExport .ics file\nExport Outlook .ics file\nSEE FULL CALENDAR\nDates, times, and details subject to change\nBeth Torah Benny Rok Campus is the premiere conservative synagogue in South Florida. We are your home for worship, celebration, connection, community and learning. #WeAreBethTorah\nContact us\nBeth Torah Benny Rok Campus\n20350 NE 26th Ave,\nNorth Miami Beach, FL 33180\n(000) 000-0000\nname@example.org\nCALENDAR\nTHE SHUK\nBTBRC ONLINE STORE\nGo to my account\nFacebook\nInstagram\nYoutube\nHello 👋\nCan we help you?\nOpen chat\ncall"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Thu Dec 24 8:30 AM (In person)",
+   "Shacharis Thu Dec 31 8:30 AM (In person)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Thu Dec 24 8:30 AM (In person)",
+   "Shacharis Thu Dec 31 8:30 AM (In person)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

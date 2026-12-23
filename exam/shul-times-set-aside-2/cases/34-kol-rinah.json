@@ -1,0 +1,150 @@
+{
+ "id": "34-kol-rinah",
+ "place": "Kol Rinah",
+ "url": "https://www.kolrinahstl.org/services",
+ "capturedAt": 1798005458618,
+ "communityName": "Kol Rinah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-kol-rinah",
+  "category": "synagogue",
+  "name": "Kol Rinah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.kolrinahstl.org/services",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nFind Us\nJoin KR\nSupport KR\nAbout Us\nWelcome\nAbout Us\nAbout Us\nHistory\nHolocaust Torahs\nOur Staff\nOur Staff\nRabbi's Sermons\nRabbi's Weekly Message\nOur Leadership\nConnect\nJob Opportunities\nScholarship Resources\nList Sign-up\nEvents\nEvents & Promotions\nSTL/Israel Community\nLifecycle Events\nPhoto Gallery\nMusic Archive\nVideo Archive\nProgram/Education\nShabbat/Holiday\nKoREH School\nWelcome\nStaff\nMission & Curriculum\nLearning Together (online)\nRegistration Form\nSchedule\nKoREH Photo Gallery\nJob Opportunities\nContact KoREH\nEarly Childhood\nWelcome\nStaff\nParent Information\nEnrollment Application\nPhoto Gallery\nJob Opportunities\nContact\nSupport KR\nContributions\nMember Support\nGet Involved\nPlaques\nHigh Holiday Appeal\nLegacy Giving\nCalendar\nFind Us\nJoin KR\nSupport KR\nServices\nHome\nOur prayer books include:\nSiddur Sim Shalom for Weekdays\nSiddur Lev Shalem for Shabbat and Festivals\nEtz Hayim Humash for Torah and Haftarah\nMachzor Lev Shalem for the High Holidays\nIf you want to purchase or dedicate a Siddur, Humash or Machzor, please call the office (000) 000-0000.\nServices at a Glance\nWeekday minyans on Zoom:\nMornings- M, T, W, F 7am & Sun 8am.\nEvenings- Sun-Th 6pm.\nLog in to view the Zoom Links page , or email name@example.org\nThursday mornings 7am are in-person only.\nShabbat Services- details\n6pm Kabbalat Shabbat\n9am Saturday Morning (unless it is a Kol Chadash, then it is 9:30)\nHavdalah- See Calendar for times\nIf you are visiting us for Shabbat or Thursday Morning services please register or call the office, (000) 000-0000, so that we can welcome you properly.\nHolidays - details\nSpecial Holiday pages will be updated with all services and events, as that holiday draws near.\n13 Tevet 5787\nMISSION: Create a welcoming community that embraces Torah, meaningful worship, lifelong learning, music, Israel, and tikkun olam, guided by the tenets of Conservative Judaism.\nFind it at Kol Rinah\nThis Month's \"Voice\" newsletter\nEmail Sign-up\nMonthly Meeting Schedules\nKR in the News archive\nCalendar\nShabbat Services\nLive Stream\nParking\nAbout Our Rabbi\nCommunity StL/Israel\nScholarships & Resources\nJob Opportunities\nMember Login Help\nKashrut Policy\nReserve/Purchase\nMemorial Plaque or Header\nHolocaust Memorial Plaque\nTree of Life Chapel Leaf\nSponsor a Kiddush\nAd Space in \"The Voice\"\nKol Rinah Gift Bar\nWeekday Services\nMinyans on Zoom:\nMornings- M, T, W, F 7am & Sun 8am.\nEvenings- Sun-Th 6pm.\nLog in to view the Zoom Links page .\nThursday mornings 7am and Friday evenings 6pm are in-person only.\nVisitor registration for Thursday Morning or Shabbat Services.\nOffice Hours\nMonday – Thursday 9am to 5pm\nFriday 9am – 3pm\nPhone: (000) 000-0000\nMap\nJoin Kol Rinah\nKol Rinah: 7701 Maryland Avenue, Clayton, MO 63105\nOffice: (000) 000-0000 ; Message Our Office Staff or Rabbi Arnow\nMonica Lynne Neidorff Early Childhood Center: (000) 000-0000 ; Contact Director, Liz Collins\nKoREH Religious School: (000) 000-0000; Contact Director, Cindy Kalachek\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Wed, Fri 7:00 AM (Zoom)",
+   "Shacharis Thu 7:00 AM (In-person only; Visitor registration for Thursday Morning or Shabbat Services.)",
+   "Shacharis Sun 8:00 AM (Zoom)",
+   "Shacharis Sat 9:00 AM (Visitor registration for Thursday Morning or Shabbat Services; unless it is a Kol Chadash, then it is 9:30.)",
+   "Shacharis Sat 9:30 AM (Kol Chadash; Visitor registration for Thursday Morning or Shabbat Services.)",
+   "Kabbalas Shabbos Fri 6:00 PM (In-person only; Visitor registration for Thursday Morning or Shabbat Services.)",
+   "Maariv Sun–Thu 6:00 PM (Zoom)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Wed, Fri 7:00 AM (Zoom)",
+   "Shacharis Thu 7:00 AM (In-person only; Visitor registration for Thursday Morning or Shabbat Services.)",
+   "Shacharis Sun 8:00 AM (Zoom)",
+   "Shacharis Sat 9:00 AM (Visitor registration for Thursday Morning or Shabbat Services; unless it is a Kol Chadash, then it is 9:30.)",
+   "Shacharis Sat 9:30 AM (Kol Chadash; Visitor registration for Thursday Morning or Shabbat Services.)",
+   "Kabbalas Shabbos Fri 6:00 PM (In-person only; Visitor registration for Thursday Morning or Shabbat Services.)",
+   "Maariv Sun–Thu 6:00 PM (Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

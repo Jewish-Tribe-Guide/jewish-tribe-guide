@@ -1,0 +1,194 @@
+{
+ "id": "18-congregation-bnei-reuven-comm-mikvah",
+ "place": "Congregation Bnei Reuven Comm Mikvah",
+ "url": "https://www.bneiruven.org/womensmikvah",
+ "capturedAt": 1798005529838,
+ "communityName": "Congregation Bnei Reuven Comm Mikvah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-congregation-bnei-reuven-comm-mikvah",
+  "category": "mikvah",
+  "name": "Congregation Bnei Reuven Comm Mikvah",
+  "address": "6350 N Whipple, Chicago, IL 60659",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bneiruven.org/womensmikvah",
+  "text": "top of page\nDonate\nHome\nWomen's Mikvah\nOur mikvahs are constructed according to the highest halachic standards, following the\nbor al gabbai bor design, under the direction of Rabbi Baruch Hertz.\nMake an Appointment\n* Please note: If you not receive a confirmation, your appointment has not been booked. Please be sure to complete the apoointment form all the way through and submit it. If you need assistance booking an online appointment, please call this number: (000) 000-0000\n* Important Appointment Reminders: Running Late? If you will be more than 5 minutes late for your appointment, please call the attendant to let her know. Need to switch from a shower to a bath? You must talk with the attendant ahead of time to check availability (please note this is not always possible on a busy night given limited baths and timing). Thank you!\n* To book a same-day appointment, please contact the respective attendant listed below.\nIf no attendant is listed for that day, please contact Mrs. Menucha Gershon at (000) 000-0000.\n* To pay for a same-day or past appointment, you may pay online at bneiruven.org/donate ; via Zelle, PayPal or CashApp to: name@example.org OR via cash/check to the shul (you may drop in the mailbox outside Bnei Ruven's main doors). Thank you!\nAttendant Schedule:\n​\nCurrent Substitutions to our Regular Schedule\nMotzei Shabbos Dec. 26th: Miriam Saacks - (000) 000-0000\nFridays Dec. 25th & Jan. 1st: Yocheved Seidman - (000) 000-0000\nMotzei Shabbos Jan. 9th: TBA\nMotzei Shabbos Jan. 30th: TBA\nRegular Mikvah Attendant Schedule:\nSundays: Chana Binn - (000) 000-0000\nMondays: Chana Binn - (000) 000-0000\nTuesdays: Judi Superstein - (000) 000-0000\nWednesdays: Miriam Sara Rosenberg - (000) 000-0000\nThursdays: Chana Binn - (000) 000-0000\nFridays: Please check substitute list above\nMotzei Shabbos: (Please see above substitutions through December for Motzei Shabbos)\nBnei Ruven\n6350 N. Whipple St.\nChicago, IL 60659\nname@example.org\n(000) 000-0000\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: * Please note: If you not receive a confirmation, your appointment has not been booked. Please be sure to complete the …"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: * Please note: If you not receive a confirmation, your appointment has not been booked. Please be sure to complete the …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

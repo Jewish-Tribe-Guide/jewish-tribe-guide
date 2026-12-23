@@ -1,0 +1,138 @@
+{
+ "id": "43-shir-hadash-reconstructionist-community",
+ "place": "Shir Hadash Reconstructionist Community",
+ "url": "https://www.shirhadashstl.info/events/eryfyd5blwa2zxy-n6tm8-cydxy-aczzt-sylyt-6ps79-sywh2-gy94m-s7mr6-md853-m47rd",
+ "capturedAt": 1798005458618,
+ "communityName": "Shir Hadash Reconstructionist Community",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-shir-hadash-reconstructionist-community",
+  "category": "synagogue",
+  "name": "Shir Hadash Reconstructionist Community",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.shirhadashstl.info/events/eryfyd5blwa2zxy-n6tm8-cydxy-aczzt-sylyt-6ps79-sywh2-gy94m-s7mr6-md853-m47rd",
+  "text": "Menu\nStreet Address\nCity, State, Zip\nPhone Number\nYour Custom Text Here\nEvents Calendar\nBack to All Events\nShabbat Service\nSaturday, December 26, 2026\n10:00 AM\n12:00 PM\n10:00\n12:00\nJCC Arts & Education Building\n2 Millstone Campus Dr.\nSt. Louis, MO 63146\n(map)\nGoogle Calendar\nICS\nJoin us onsite at The J or virtually on Zoom for Shabbat morning worship.\nContact Carol Wolf Solomon to for more information or to receive a Zoom invitation.\nEarlier Event: December 19\nThird Shabbat Learning\nLater Event: January 1\nNew Year's Day\nNo results found\n© 2016 SHIR HADASH RECONSTRUCTIONIST COMMUNITY – ST. LOUIS, MO"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Dec 26 10:00 AM (until 12:00 PM; Hybrid, at JCC Arts & Education Building, 2 Millstone Campus Dr., St. Louis, MO 63146)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat Dec 26 10:00 AM (until 12:00 PM; Hybrid, at JCC Arts & Education Building, 2 Millstone Campus Dr., St. Louis, MO 63146)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

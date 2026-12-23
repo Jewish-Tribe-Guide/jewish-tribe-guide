@@ -1,0 +1,138 @@
+{
+ "id": "42-shir-hadash-reconstructionist-community",
+ "place": "Shir Hadash Reconstructionist Community",
+ "url": "https://www.shirhadashstl.info/shabbat",
+ "capturedAt": 1798005458618,
+ "communityName": "Shir Hadash Reconstructionist Community",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-shir-hadash-reconstructionist-community",
+  "category": "synagogue",
+  "name": "Shir Hadash Reconstructionist Community",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.shirhadashstl.info/shabbat",
+  "text": "Menu\nStreet Address\nCity, State, Zip\nPhone Number\nYour Custom Text Here\nShabbat\nTo ensure that of our services and programs are accessible to all who wish to participate, we have adopted a hybrid, multi-access model. Most Shir Hadash activities are offered onsite at The J or at a member’s home and online via Zoom.\nBe sure to check our Calendar for the most up-to-date information. If you are interested in attending a Shabbat service or program, either in person or on Zoom, contact Carol Wolf Solomon .\nWe like variety, so our weekly Shabbat observances take many forms.\nShabbat Dinners - We love to eat, so we get together on the first Shabbat of the month for a Friday night Shabbat in a member's home.\nWe spend the evening eating, unwinding, talking and learning together in a relaxed family setting. Most meals are pot luck, and all have fish, vegetarian, and vegan options. There is no charge to attend, but as a courtesy to our home hosts, RSVP is required. Please contact us by the Monday before the dinner if you would like to attend.\nShabbat Morning Services We worship at 10 a.m. on the second and fourth Shabbat of every month at The J's Arts & Education Building and via Zoom.\nOur services are musical, participatory, and egalitarian. All are welcome as we pray together and discuss the week's Torah portion. We are known for our lively Torah discussions!\nShabbat Learning We devote the third and occasional fifth Shabbat of each month to learning together. We gather at 10 a.m. at The J's Arts & Education Building and on Zoom. These learning sessions cover all things Jewish -- the arts, culture, history, holidays, ritual, Jewish texts, literature, Israel, current events, and more. While there is no formal service on these Shabbatot, we always include prayers for MiShebeirach (healing) and Kaddish. Please check our events calendar for details of upcoming topics.\nListen to some of our Shabbat melodies .\nSee our events calendar for dates and details. You can also contact Carol Wolf Solomon .\nNo results found\n© 2016 SHIR HADASH RECONSTRUCTIONIST COMMUNITY – ST. LOUIS, MO"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 10:00 AM (on the second and fourth Shabbat of every month; Hybrid, at The J's Arts & Education Building)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 10:00 AM (on the second and fourth Shabbat of every month; Hybrid, at The J's Arts & Education Building)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "id": "24-the-breslev-learning-center-shuvu-banim-miami",
+ "place": "The Breslev Learning Center - Shuvu Banim Miami",
+ "url": "https://myshul.com/breslev/zmanim",
+ "capturedAt": 1798005458618,
+ "communityName": "The Breslev Learning Center - Shuvu Banim Miami",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-breslev-learning-center-shuvu-banim-miami",
+  "category": "synagogue",
+  "name": "The Breslev Learning Center - Shuvu Banim Miami",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://myshul.com/breslev/zmanim",
+  "text": "Share\nBreslev Learning Center\nAventura, FL\nZmanim › Florida › Miami › Breslev Learning Center\nBreslev Learning Center — Zmanim for Miami, FL\n19088 NE 29th Ave, Aventura, FL 33180 · Halachic times for zip code 33180 · America/New_York.\nThis Shabbat: Parashat Vayechi\nZipcode\nLooking For Minyan Times?\nSee Breslev Learning Center's schedule\nCandle Lighting:\n5:18 :22 PM\nFriday, Dec. 25 | ט״ו טבת\nShabbat Ends:\n6:14 :14 PM\nShabbat, Dec. 26 | ט״ז טבת\nThis week at Breslev Learning Center\nWeekly Schedule\nWeekdays (Sun-Fri)\nNetz Minyan\n6:15 AM\nMain Minyan (Sunday at 9:15am)\n8:30 AM\nMincha\n5:15 PM\nFull schedule, sponsorships and events\nDawn\nעלות השחר\n5:50 :50 AM\nDawn (Baal HaTanya)\nעלות השחר (בעל התניא)\n5:47 :05 AM\nEarliest Tallit/Tefillin\nמשיכיר\n6:18 :46 AM\nSunrise\nהנץ החמה\n7:04 :13 AM\nLatest Shema MGA\nסוף זמן ק\"ש מג\"א\n9:05 :17 AM\nLatest Shema GRA\nסוף זמן ק\"ש גר\"א\n9:41 :58 AM\nLatest Shema (Baal HaTanya)\nסוף זמן ק\"ש (בעל התניא)\n9:40 :08 AM\nLatest Tefilla GRA\nסוף זמן תפילה גר\"א\n10:34 :34 AM\nLatest Tefilla (Baal HaTanya)\nסוף זמן תפילה (בעל התניא)\n10:33 :20 AM\nMidday/Chatzot\nחצות היום\n12:19 :44 PM\nEarliest Mincha\nמנחה גדולה\n12:49 :44 PM\nEarliest Mincha (Baal HaTanya)\nמנחה גדולה (בעל התניא)\n12:49 :44 PM\nMincha Ketana (Baal HaTanya)\nמנחה קטנה (בעל התניא)\n3:25 :57 PM\nPlag Hamincha\nפלג המנחה\n4:29 :32 PM\nPlag Hamincha (Baal HaTanya)\nפלג המנחה (בעל התניא)\n4:32 :28 PM\nSunset\nשקיעה\n5:35 :16 PM\nNightfall/Tzait\nצאת הכוכבים\n6:12 :35 PM\nNightfall/Tzait (Baal HaTanya)\nצאת הכוכבים (בעל התניא)\n6:00 :32 PM\nNightfall/Tzait + 4 min\nצאת הכוכבים + 4 דק׳\n6:16 :35 PM\nNightfall/Tzait 72\nרבנו תם\n6:47 :16 PM\nCandle Lighting in Miami, FL — Next 4 Weeks\nFriday, Dec 25\nט״ו טבת\n5:18 PM\nShabbat ends 6:14 PM · 72 min 6:48 PM\nFriday, Jan 1\nכ״ב טבת\n5:22 PM\nShabbat ends 6:18 PM · 72 min 6:53 PM\nFriday, Jan 8\nכ״ט טבת\n5:27 PM\nShabbat ends 6:23 PM · 72 min 6:58 PM\nFriday, Jan 15\nז שבט\n5:32 PM\nShabbat ends 6:28 PM · 72 min 7:03 PM\nCandle lighting is 18 minutes before sunset. Shabbat ends at tzeit hakochavim; the 72-minute time follows Rabbeinu Tam.\nHoliday candle lighting & fast times — Miami, FL\nFast of Esther 2027\nPesach 2027\nShavuot 2027\nFast of 17 Tammuz 2027\nTisha B'Av 2027\nRosh Hashanah 2027\nAll holidays and fasts in Miami\nCommon questions\nWhat time is candle lighting tonight in Miami?\nShabbat candle lighting in Miami, FL this week is Friday, Dec 25, at 5:18 PM (18 minutes before sunset). On a holiday night, use the holiday pages above.\nWhat time does Shabbat end in Miami this week?\nShabbat ends Saturday, Dec 26, at 6:14 PM. Those who wait 72 minutes: 6:48 PM.\nWhat time is sunset in Miami today?\nSunset today (12/23/2026) is 5:35 PM, and nightfall (tzeit hakochavim) is 6:12 PM. Every other zman for today is listed above.\nAbout these zmanim\nComputed for zip code 33180 (25.96, -80.14), America/New_York, at sea level.\nDawn at 16.1° below the horizon, earliest tallit at 10.2°, latest Shema and tefilla per the Magen Avraham and the Vilna Gaon, Baal HaTanya opinions listed separately. Pick any date above for that day's times."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun–Fri 6:15 AM (Netz Minyan)",
+   "Shacharis Mon–Fri 8:30 AM",
+   "Shacharis Sun 9:15 AM",
+   "Mincha Sun–Thu 5:15 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sun–Fri 6:15 AM (Netz Minyan)",
+   "Shacharis Mon–Fri 8:30 AM",
+   "Shacharis Sun 9:15 AM",
+   "Mincha Sun–Thu 5:15 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

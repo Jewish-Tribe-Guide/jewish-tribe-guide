@@ -1,0 +1,194 @@
+{
+ "id": "53-miami-valley-mikvah",
+ "place": "Miami Valley Mikvah",
+ "url": "http://miamivalleymikvah.com/",
+ "capturedAt": 1798005529838,
+ "communityName": "Miami Valley Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-miami-valley-mikvah",
+  "category": "mikvah",
+  "name": "Miami Valley Mikvah",
+  "address": "605 Sugar Camp Circle, Dayton, Ohio 45409",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://miamivalleymikvah.com/",
+  "text": "Imagine the ambience upon entering a unique spa � fireplace burning, soft music playing, luxurious designer sofas, beautiful paintings, and a lovely woman greeting you amidst the calming sounds of flowing waters. We know you would love to experience this awesome setting and believe it or not, now you can!\nWELCOME TO OUR MIKVAH! At long last, we are happy to announce the opening of the Miami Valley Mikvah. Open to all Jewish women regardless of background, affiliation, level of observance, or personal religious viewpoint � all are welcome! The mikvah is open by appointment only; call the Mikvah attendant: (000) 000-0000 or click here to submit your appointment request and our Mikvah attendant will contact you shortly with a confirmation.\nFeel free to browse our site to uncover the secret depths of Mikvah and discover the spiritual significance behind the mitzvah, bringing the essence of mikvah to life. The laws of family purity and Mikvah create the holiness of the marital relationship. Shouldn�t you know more about something that can be such a fulfilling and rewarding part of the Jewish family life?\nIf you would like to talk to me about mikvah please don't hesitate to call us. It would be our pleasure to make a private appointment with you to go over the details of why, how and when the mikvah is used. Please don't hesitate to call upon us for guidance and help.\nBest Wishes,\nMiami Valley Mikvah Staff"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The mikvah is open by appointment only; call the Mikvah attendant: (000) 000-0000 or click here to submit your appointmen…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The mikvah is open by appointment only; call the Mikvah attendant: (000) 000-0000 or click here to submit your appointmen…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

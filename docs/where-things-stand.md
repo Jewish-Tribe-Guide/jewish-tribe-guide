@@ -345,6 +345,60 @@ timed-out page is a page not read that night, not a misreading, but the
 exam counts it and so should we. 111 lines nobody has judged, 49 of
 them new on the re-saved pages.
 
+**A second set-aside batch, fresh** (Dec 23; the user: "Yes, run it").
+The first batch had been looked at many times, so new places nobody had
+read: 24 shuls of Chicago, Miami and St. Louis (`BATCH=2`,
+`setAside.mts`); mikvah.org's 55 mikvahs in IL, OH, MI, MA and WA, 34
+with a site of their own; Kosher Miami's and Cleveland Kosher's lists.
+Every line judged by Claude before any reader was touched, and these
+pages are never fixed against.
+
+| Reader | First batch | Second batch |
+| --- | --- | --- |
+| Minyan times | 242 of 279 right (87%) | 315 of 325 (97%), 3 times missed |
+| Mikvah hours by day | 7 of 7 | 16 of 16 |
+| Mikvah hours and notes | 42 of 47 (89%) | 63 of 70 (90%) |
+| Short description | 26 right, 2 no draft, 0 wrong | 21 right, 2 in doubt, 1 no draft, 0 wrong |
+| Meat/dairy from the site | 2 right, 26 silent | 6 right, 18 silent, 0 wrong |
+| List read | every name on the page | 165 and 19 places, every name on the page |
+| Restaurant to Google | 39 of 40, none wrong taken | 39 of 39 (25 taken, all right) |
+| Mikvah to Google | 41 of 41 | 54 right, 1 in doubt (55), none wrong taken |
+| Denomination | 35 right, 16 silent, 1 wrong | 10 right, 13 silent, 1 wrong |
+
+Frozen as `exam/shul-times-set-aside-2` (43 pages) and
+`exam/mikvah-hours-set-aside-2` (46 pages); a second reading of the
+saved pages kept 299 of the 315 right minyan lines (95%) and 59 of the
+63 right mikvah lines (94%). 20 of 24 shuls gave times (the four: a
+kashrus agency Google calls a synagogue, two kollels, one site that
+couldn't be fetched); 25 of 34 mikvah sites gave something.
+The faults, to fix from other pages or as rules, never from these:
+- minyan: usual times written as dated lines the page doesn't give
+  (Anshe Emet's livestream page, 4 lines); a line with no time, filed
+  on Saturday when it is Friday night's (Bais Abraham, 3 pages);
+  Friday's Mincha called Mincha & Maariv (2); a site's "tomorrow" a day
+  off when read at midnight (Young Israel of Skokie);
+- mikvah notes: button and menu labels read as notes (5: "Quick & Easy
+  online reservations", "Keilim Mikvah Usage Fee"), a general
+  explanation of the laws, a bare "$20"; the page's main booking line
+  missed where another note was taken (Anshe Sholom);
+- matching: five waits a person would take (a counter inside a store
+  Google names whole; a mikvah Google has one door down).
+
+**Denomination: removing the silence** (Dec 23; the user: "I'd love to
+remove the silence if possible", then "Yes, that order"). Built
+(`movementRead.ts`): the movement a shul's name says (Young Israel,
+Chabad, Reform, Reconstructionist; not Agudath Israel, a name old
+Conservative shuls carry), a link from its site to one movement's own
+body, a Chabad house's rite, three readings joined by what most say,
+never "Other" (both batches' one wrong answer), Sephardic as a rite and
+not a movement. Measured on the frozen shuls it adds little: tuned 14
+and 15 of 26 right (before 19 and 23 of 39), set aside 25 and 25 of 34
+(before 34 and 37 of 51), none wrong but the Boston church. A link to a
+movement turned up only on sites whose words already say it. The silent
+shuls' sites don't state a movement, so what would fill them is the
+movements' own lists of member shuls: a trial, next. Not done: guessing
+from practice.
+
 **The set-aside shuls, judged before any reader change** (Dec 22). 24
 shuls from Cleveland, Boston and Detroit, eight each, as Google's
 "synagogue" list gave them and no trial had read (`setAside.mts`): 18

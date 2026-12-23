@@ -1,0 +1,196 @@
+{
+ "id": "13-chicago-mikvah-association",
+ "place": "Chicago Mikvah Association",
+ "url": "http://cma.chicagomikvah.com/mens-mikvah",
+ "capturedAt": 1798005529838,
+ "communityName": "Chicago Mikvah Association",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-chicago-mikvah-association",
+  "category": "mikvah",
+  "name": "Chicago Mikvah Association",
+  "address": "3110 W Touhy Avenue, Chicago, IL 60645",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://cma.chicagomikvah.com/mens-mikvah",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nWOMEN'S MIKVAHS\nMen's Mikvah\nDonate\nHome\nDonate\nHome\n>\nMen's Mikvah\nMen's Mikvah\nMen's Mikvaos:\n3110 W Touhy Ave\nBehind the Agudah of Peterson Park\nHours : 4am - 4pm\nFee schedule\nWeekdays $4\nErev Shabbos and Yomtov $6\nMikva FOB pass:\nDaily Card\n$30/month\nErev Shabbos and Y\"T Card\n$18/month\nRequest a Mikvah Card: (Cards will need to be charged at the turnstile every month)\n* First Name\n* Last Name\n* Phone\n* Email\n* Type of Card Please Select One Daily Erev Shabbos & Yom Tov\nCheck here for up to 3 children (under bar mitzvah) to be added to your card Check here for up to 3 children (under bar mitzvah) to be added to your card additional $12 monthly\nChicago Mikvah Association\n3110 W. Touhy Ave. Chicago Illinois, 60645\n(000) 000-0000 (and follow the prompts)\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Hours, Daily: 4:00 AM–4:00 PM",
+   "Men's Notes: 3110 W Touhy Ave Behind the Agudah of Peterson Park Hours : 4am - 4pm Weekdays $4 Erev Shabbos and Yomtov $6 $30/month …"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Men's Hours, Daily: 4:00 AM–4:00 PM",
+   "Men's Notes: 3110 W Touhy Ave Behind the Agudah of Peterson Park Hours : 4am - 4pm Weekdays $4 Erev Shabbos and Yomtov $6 $30/month …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}
