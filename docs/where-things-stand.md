@@ -574,6 +574,28 @@ What they said besides, and what was done:
 Two tests fail without the two new rules. The exams have NOT been run
 on them: the OpenAI spend limit was reached the same afternoon.
 
+**A PDF's own words, and a bulletin's own date** (Dec 23; the user, of a
+stronger model for PDFs: "is the more expensive model a cop out of work
+we can do or genuinely the right move?", then "Yes, build both").
+A page reaches the minyan reader as words and code checks each answer
+against them; a PDF reached it as a file, so nothing said of one was
+checked. BUILT (`pdfWords.ts`):
+- a PDF that has words gives them beside the file; the AI still reads
+  the file, and the words are what code checks against (a line names its
+  prayer, the date and tots rules apply). A quote the words don't hold
+  is still kept, as before, so nothing a PDF gave can be lost by this;
+- a bulletin's heading date, when before today and within two weeks, is
+  the day it is read from (`sentOn`, as a newsletter's is), and no time
+  later than the Shabbos after the one it was written for is taken.
+Six tests, one failing without the reader's change. Tried on the two
+saved PDFs for the mechanics only: the bulletin gives 2,453 characters
+of words, its date Dec 18, covering to Dec 26, so the six lines written
+on the week after would be left out by code whatever the AI says; the
+half-year sheet has words and no heading date, and its fault (columns
+crossed) is not touched by this. NOT RUN: the exams, with the AI
+account's limit reached. The filter in `readShulPage` has no test of
+its own yet.
+
 **Where the readers stand** (Dec 23, Claude's marks throughout). Three
 fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
 wrong lines were kinds the batch before didn't have, and each kind fixed

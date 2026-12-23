@@ -41,7 +41,9 @@ export type ScheduleReading = {
 
 /** What's read: words, a photo, a PDF, or a calendar's pictures (a month
  *  posted as pictures on a shul's page, listingPageRun.ts), read together. */
-export type ScheduleSource = { text: string } | { image: string; mime: string } | { pdf: string } | { images: { mime: string; b64: string }[] }
+/** A PDF's `words` are what code checks the AI's answers against
+ *  (pdfWords.ts); the AI is still sent the file. */
+export type ScheduleSource = { text: string } | { image: string; mime: string } | { pdf: string; words?: string | null } | { images: { mime: string; b64: string }[] }
 
 const MAX_TEXT = 8_000
 /** Room for a rule in words: "Approximately 15 minutes before candle
@@ -891,7 +893,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   const text = 'text' in source ? ` ${plain(source.text)} ` : null
   // A link is checked against the words as written: a picture's or a
   // PDF's can't be, so neither gives one.
-  const written = 'text' in source ? source.text : null
+  // And a PDF's own words, where it has them (pdfWords.ts): the lines
+  // name their prayers and date their times as a page's do. A quote the
+  // words don't hold is still kept, as a PDF's always was: its words come
+  // out of the file in an order a reader's eye doesn't follow.
+  const written = 'text' in source ? source.text : 'pdf' in source && source.words ? source.words : null
   const times: ReadRegularTime[] = []
   const counted = new Map<ReadRegularTime, number>()
   const besideTime = new Set<ReadRegularTime>()
@@ -938,7 +944,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const unsaid = mixed && !date && body.kind !== 'week' && time && !NAMES_A_DAY.test(line) ? unsaidDays(tefillah, time) : []
     const weekdays = unsaid.length ? unsaid : givenDays.length || date || body.kind === 'week' || !time ? givenDays : unsaidDays(tefillah, time)
     if (!tefillah || !time || !quote || (!date && weekdays.length === 0)) continue
-    if (written !== null && !quotedIn(written, quote)) continue
+    if ('text' in source && !quotedIn(source.text, quote)) continue
     if (date && !onDayNamed(date, quote)) continue
     // A time's season goes where the rest of the guide reads it, its note
     // ("Winter only", seasonFromNotes), unless the note already says.

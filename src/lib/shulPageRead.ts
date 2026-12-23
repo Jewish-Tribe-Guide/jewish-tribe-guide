@@ -8,6 +8,7 @@ import { agreedTimes, joinPieces, pagePieces, PIECE_READINGS, withoutCandleLight
 import { fetchDatesInfo } from '@/lib/dateZmanim'
 import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
+import { bulletinCoversTo, documentDate, pdfWords } from '@/lib/pdfWords'
 import { currentSeason, type Season } from '@/lib/season'
 import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonFromNotes, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
@@ -319,7 +320,17 @@ export async function readShulPage(
       if (!png) throw err
       return readRegular({ image: png.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, asked)
     }
-    const whole = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf! }, days(span.from, span.to), listing.name, asked).catch(asPicture))
+    // A PDF's own words, for code to check the reading against, and the
+    // day a bulletin was written for (pdfWords.ts): one read the week
+    // after is about its own week, and gives nothing past it. Bais
+    // Medrash of Ranchleigh's bulletin for Dec 18–19, read on the 23rd,
+    // had its "Tefilos Next Week" written on the week after as well (Dec
+    // 23, the third set-aside batch; the rule is tested on a made-up one).
+    const words = source.text === null && source.pdf ? await pdfWords(source.pdf) : null
+    const sentOn = words ? documentDate(words, today) : null
+    const asOf = (d: ReturnType<typeof days>) => (sentOn ? { ...d, sentOn } : d)
+    const read = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf!, ...(words ? { words } : {}) }, asOf(days(sentOn && sentOn < span.from ? sentOn : span.from, span.to)), listing.name, asked).catch(asPicture))
+    const whole = sentOn ? { ...read, times: read.times.filter((t) => !t.date || t.date <= bulletinCoversTo(sentOn)) } : read
     // A calendar PDF is read again a week at a time (calendarRows.ts): read
     // whole, the band across a row of dates was dropped from the date it
     // starts under (Hillcrest's Sunday, Dec 20). Only one that gives times
