@@ -536,6 +536,35 @@ and 61 of 69, its wrong lines still read 7, then 1 and 1 of 7. The third
 batch's own pages show only that each rule does what it says; whether
 they hold is for the next fresh batch.
 
+**The user's spot check of the third batch** (Dec 23: "did most I
+think. The tot shabbat thing seems to be inconsistent"). 31 lines on 14
+pages judged by the user; 28 as Claude had them. The three:
+- "Maariv Sun–Thu 6:00 PM" from a page that says "evening services",
+  where the shul's calendar says Minhah/Ma'ariv: wrong ("if calendar
+  calls it mincha/maariv then we should do that too, no?"). Each page is
+  read alone; taking the calendar's name when a shul's pages are joined
+  is NOT BUILT, and is the chooser's to do.
+- "Kabbalas Shabbos Fri Jan 1 6:00 PM", the page's "Kabbalat Shabbat &
+  Ma'ariv": marked wrong, "not sure if that matters". By the user's Dec
+  18 call, Maariv after Kabbalas Shabbos goes without saying; asked
+  again, not changed.
+- Or VeShalom's "Shacharis Sat Jan 2 8:46 AM": "is there a schedule I'm
+  not seeing?" It is from the site's calendar feed, which the judging
+  page's picture doesn't show: a gap in the judging page, to fix.
+What they said besides, and what was done:
+- Tot Shabbat was inconsistent in Claude's marks: wrong on three pages,
+  left in with a doubt on Chizuk Amuno's ("I'm ok with it being out or
+  in, but if in I think we need to be clear what it is"). The rule built
+  the same day leaves a tots' service out everywhere.
+- A family service that stays in should say so: BUILT (`namedService`:
+  the name from its line or the heading above begins its note).
+- "(see above monthly schedule)" shouldn't be in a note: BUILT
+  (`withoutPagePointers`).
+- A Friday night "Shabbat Service" is fairly Kabbalas Shabbos: the rule
+  already built.
+Two tests fail without the two new rules. The exams have NOT been run
+on them: the OpenAI spend limit was reached the same afternoon.
+
 **Where the readers stand** (Dec 23, Claude's marks throughout). Three
 fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
 wrong lines were kinds the batch before didn't have, and each kind fixed

@@ -558,7 +558,22 @@ export function clipNote(note: string, max: number): string {
   if (sentence) return sentence
   return `${cut.slice(0, max).replace(/\s+\S*$/, '').replace(/[\s,;:–-]+$/, '')}…`
 }
-const noteOf = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? clipNote(v, max) : null)
+/** A note's words that point at the page's own layout ("see above monthly
+ *  schedule", "see below") say nothing on a listing, where there is no
+ *  above (the user, Dec 23, of "18 min before Sunset (see above monthly
+ *  schedule)": "that's not going to be laid out like that on the
+ *  website"). */
+export function withoutPagePointers(note: string): string {
+  return note
+    .replace(/\s*\(\s*see (?:the )?(?:above|below)\b[^)]*\)/gi, '')
+    .replace(/(?:^|[;,.]\s*|\s+[-–—]\s*)see (?:the )?(?:above|below)\b[^;.]*/gi, '')
+    .replace(/^[\s;,.–—-]+|[\s;,–—-]+$/g, '')
+    .trim()
+}
+const noteOf = (v: unknown, max: number) => {
+  const said = typeof v === 'string' ? withoutPagePointers(v) : ''
+  return said ? clipNote(said, max) : null
+}
 
 // How a dated service is held, when its own line says: Kol Tzedek's
 // calendar, Nov 5, gave "Online-Only Friday Night Kabbalat Shabbat
@@ -1054,6 +1069,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   minyanBeside(times)
   namedApart(times)
   knownAs(times, written)
+  namedService(times, written)
   fridayOnItsOwn(times)
   // A date beats the mark: when the message names the dates a monthly
   // service is held on ("Services are held the 1st Saturday of each
@@ -1198,6 +1214,25 @@ function knownAs(times: ReadRegularTime[], written: string | null): void {
         break
       }
     }
+  }
+}
+
+/** A service for families or children, kept as a minyan, says what it is.
+ *  The user, Dec 23, of "Shacharis Sat 10:30 AM (Hoffberger Chapel; meets
+ *  weekly during the school year)", under the heading "Family Service":
+ *  "if in I think we need to be clear what it is". Its name is on its own
+ *  line or the heading just above it; the note begins with it. */
+const NAMED_SERVICE = /\b(?:family|children[’']?s|junior|learners[’']?) (?:service|congregation)\b/i
+function namedService(times: ReadRegularTime[], written: string | null): void {
+  const lines = written?.split('\n') ?? []
+  for (const t of times) {
+    const q = ` ${plain(t.quote)} `
+    const i = lines.findIndex((l) => l.length <= 200 && ` ${plain(l)} `.includes(q))
+    const above = i > 0 && lines[i - 1].trim().split(/\s+/).length <= 5 ? lines[i - 1] : ''
+    const name = (t.quote.match(NAMED_SERVICE) ?? (i >= 0 ? lines[i].match(NAMED_SERVICE) : null) ?? above.match(NAMED_SERVICE))?.[0]
+    if (!name || new RegExp(name.split(' ')[0], 'i').test(t.notes ?? '')) continue
+    const said = name.replace(/\b\w/g, (c) => c.toUpperCase())
+    t.notes = t.notes ? `${said}; ${t.notes}` : said
   }
 }
 

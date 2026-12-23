@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { agreedReading, asRegularTime, clipNote, datesWritten, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { agreedReading, asRegularTime, clipNote, datesWritten, withoutPagePointers, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -2079,3 +2079,26 @@ describe('what the third set-aside batch read wrong (Dec 23)', () => {
     expect(read(text, [{ tefillah: 'other', date: '2027-01-08', time: '6:15pm', quote: '6:15pm Shabbat Service' }])).toEqual(['kabbalas_shabbos 2027-01-08'])
   })
 })
+
+// The user's spot check of the third set-aside batch (Dec 23).
+describe('what the user said of the third batch’s notes (Dec 23)', () => {
+  const days = Array.from({ length: 7 }, (_, i) => ({ date: `2027-01-0${i + 3}`, names: [] }))
+  it('says a family service is one, from the heading above its line', () => {
+    const text = 'Family Service\nSaturdays, 10:30 a.m. - Lower Chapel\nA place where students lead the prayers. It meets weekly during the school year.\nShabbat Morning\nSaturdays, 9:30 a.m. - Sanctuary'
+    const r = tidyRegularReading({ kind: 'schedule', times: [
+      { tefillah: 'shacharis', days: ['sat'], time: '10:30 a.m.', notes: 'Lower Chapel; meets weekly during the school year', quote: 'Saturdays, 10:30 a.m. - Lower Chapel' },
+      { tefillah: 'shacharis', days: ['sat'], time: '9:30 a.m.', notes: 'Sanctuary', quote: 'Saturdays, 9:30 a.m. - Sanctuary' },
+    ] }, { text }, { today: '2027-01-03', days }, id)
+    expect(r.times.map((t) => t.notes)).toEqual(['Family Service; Lower Chapel; meets weekly during the school year', 'Sanctuary'])
+  })
+
+  it('drops a note’s pointer at the page’s own layout', () => {
+    expect(withoutPagePointers('see above monthly schedule')).toBe('')
+    expect(withoutPagePointers('Main sanctuary (see below for holidays)')).toBe('Main sanctuary')
+    expect(withoutPagePointers('Sephardic; see above')).toBe('Sephardic')
+    expect(withoutPagePointers('See Bulletin')).toBe('See Bulletin')
+    const r = tidyRegularReading({ kind: 'schedule', times: [{ tefillah: 'mincha', days: ['sun'], time: '18 minutes before sunset', notes: 'see above monthly schedule', quote: 'Mincha: 18 minutes before sunset' }] }, { text: 'Sunday\nMincha: 18 minutes before sunset(see above monthly schedule)' }, { today: '2027-01-03', days }, id)
+    expect(r.times[0].notes).toBeUndefined()
+  })
+})
+
