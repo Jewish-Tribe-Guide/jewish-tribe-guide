@@ -17,6 +17,8 @@
 // - "Weekdays" and "Daily" are every such day except one the section gives
 //   a line of its own, whether or not that line has hours a week can hold
 //   (Friday until an hour before Shabbos): a day's hours are its own line's;
+// - times a line gives by appointment are not hours (Dec 23): the line
+//   still counts as its days' own, and the notes reader carries it;
 // - several readings are asked and a line most of them gave is kept.
 
 import { DAYS, type FieldRead } from './fieldChanges'
@@ -132,6 +134,25 @@ export function daysFor(line: string, what: { open: number; close: number } | 'c
   return then.days.length || then.every ? then : daysOn(line)
 }
 
+/** Whether a line gives a range of times as times to book in, not times the
+ *  door is open: "by appointment Monday through Friday from 9 to 3pm"
+ *  (Natick's keilim). The user, Dec 23: "Note only". As hours they would
+ *  read "Open now" and pass that filter; the notes reader quotes the line,
+ *  times and all. Only the range's own sentence counts: Scarsdale's "by
+ *  appointment only for Men and Women. Please call - Friday hours from
+ *  10-2pm" keeps its Friday, and "an appointment outside our regular hours
+ *  (Monday-Friday, 9:00am-2:00pm)" is AJU's regular hours. */
+export function byAppointment(line: string, range: { open: number; close: number }): boolean {
+  const s = even(line)
+  const tokens = clockTokens(s)
+  const o = tokens.find((t) => t.mins.includes(range.open) && tokens.some((c) => c.at > t.at && c.mins.includes(range.close)))
+  if (!o) return false
+  const ends = [...s.matchAll(/(?<!\b[ap]\.m)[.!?]\s/g)].map((m) => m.index! + 1)
+  const from = Math.max(0, ...ends.filter((e) => e <= o.at))
+  const to = Math.min(s.length, ...ends.filter((e) => e > o.at))
+  return /\bby (?:appointment|appt)\b|\bappointments? only\b/.test(s.slice(from, to))
+}
+
 const minutes = (hhmm: unknown): number | null => {
   const m = typeof hhmm === 'string' ? hhmm.trim().match(/^(\d{1,2}):(\d{2})$/) : null
   if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null
@@ -170,7 +191,7 @@ function entriesOf(raw: unknown, lines: readonly string[]): Entry[] {
     const open = minutes(e.open)
     const close = minutes(e.close)
     const on = clockTimesOn(line)
-    const timed = !closed && open !== null && close !== null && on.has(open) && on.has(close)
+    const timed = !closed && open !== null && close !== null && on.has(open) && on.has(close) && !byAppointment(line, { open, close })
     out.push({ line: n, open: timed ? open : null, close: timed ? close : null, closed, days })
   }
   return out

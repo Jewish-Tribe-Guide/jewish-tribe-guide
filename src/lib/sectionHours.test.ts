@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildHours, clockTimesOn, daysFor, daysOn } from './sectionHours'
+import { buildHours, byAppointment, clockTimesOn, daysFor, daysOn } from './sectionHours'
 
 const men = [{ key: 'men_s_hours', label: 'Men’s' }]
 const shown = (r: ReturnType<typeof buildHours>) => (r ?? []).map((c) => `${c.key} ${(c.hours!.days as string[]).join(',')} ${c.hours!.closed ? 'closed' : `${c.hours!.open}-${c.hours!.close}`}`)
@@ -97,6 +97,19 @@ describe('buildHours', () => {
     const a = { men_s_hours: [{ line: 2, days: ['sun', 'mon', 'tue', 'wed', 'thu'], open: '20:00', close: '22:00' }] }
     const b = { men_s_hours: [{ line: 2, days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], open: '20:00', close: '22:00' }] }
     expect(shown(buildHours([a, a, b], men, page))).toEqual(['men_s_hours sun,mon,tue,wed,thu 20:00-22:00'])
+  })
+
+  it('doesn’t take times given "by appointment" as hours, and keeps a range in another sentence', () => {
+    const natick = ['Use of the Dish Mikvah is by appointment Monday through Friday from 9 to 3pm. Please call the office.']
+    const k = { men_s_hours: [{ line: 1, days: ['mon', 'tue', 'wed', 'thu', 'fri'], open: '09:00', close: '15:00' }] }
+    expect(buildHours([k, k, k], men, natick)).toEqual([])
+    const scarsdale = ['The Mikveh is by appointment only for Men and Women. Please call (000) 000-0000 - Friday hours from 10-2pm sharp for Men.']
+    const f = { men_s_hours: [{ line: 1, days: ['fri'], open: '10:00', close: '14:00' }] }
+    expect(shown(buildHours([f, f, f], men, scarsdale))).toEqual(['men_s_hours fri 10:00-14:00'])
+    const aju = ['*If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us.']
+    const r = { men_s_hours: [{ line: 1, days: ['mon', 'tue', 'wed', 'thu', 'fri'], open: '09:00', close: '14:00' }] }
+    expect(shown(buildHours([r, r, r], men, aju))).toEqual(['men_s_hours mon,tue,wed,thu,fri 09:00-14:00'])
+    expect(byAppointment('Open nightly 8:00 p.m. to 10:00 p.m. by appointment only.', { open: 1200, close: 1320 })).toBe(true)
   })
 
   it('reads "closed" only where the line says it', () => {

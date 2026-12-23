@@ -431,10 +431,14 @@ but one with a line of its own, and keeps a line most of three readings
 gave. The any-field reader is left only for a page with no words (a
 PDF). Hours lines alone, two runs each: old reader 10 and 9 of 10 right
 with B'nai Sephardim wrong on one; rebuilt 10 and 10, none wrong. Set
-aside: 7 of 7 before and after, none wrong. Open, the user's call: a
-line that gives times "by appointment" (Natick's keilim, "by appointment
-Monday through Friday from 9 to 3pm") came as hours on one run of two;
-should such a line be hours, or only a note? Notes still differ from run
+aside: 7 of 7 before and after, none wrong. DECIDED Dec 23 (the user:
+"Note only"): times a line gives "by appointment" (Natick's keilim, "by
+appointment Monday through Friday from 9 to 3pm") are a note, never
+hours, since hours read "Open now". A code rule (`byAppointment` in
+`sectionHours.ts`), by the range's own sentence, so Scarsdale's Friday
+and AJU's regular hours stay. Exams after it, two runs each: 29 and 29
+of 31, 40 and 40 of 42, no hours line changed. It also covers "open
+nightly 8 to 10 by appointment only": no saved page says that yet. Notes still differ from run
 to run on the exam (29 of 31, then 36 and 40 of 42 lines overall): the
 exam reads without the watch's memory of each line, which is what holds
 them still on a watch.
@@ -946,9 +950,10 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
-- Times given "by appointment" (Natick's keilim): show them as hours,
-  with the note saying by appointment (the user asked, Dec 23). Not
-  decided: as hours they would read "Open now" and pass that filter.
+- Times given "by appointment": a "By appointment" mark on hours, in
+  place of "Open now" (Dec 23; the user asked about showing them as
+  hours, then chose note only for now). For later, if many places post
+  times this way.
 - **Don't keep patching the old hours reader** (Dec 22, the user, on hearing mikvah hours are read by the older general reader with none of the minyan reader's checks: "why are we doing this? Is it better to not use old? Weren't we talking about that?"). Claude had added three instructions to it that day, which is patching. Claude's recommendation, not yet a yes: rebuild hours-by-day reading on the minyan reader's design (each day's hours with the page's own line, checked by code, two readings agreeing), for every place with hours, not only mikvahs.
 - **No drawings until the product is good and reliable** (Dec 22, the user, of drawing the finders as watches: "I'd rather not start drawing pages until I know that the product is good and reliable. is that a bad idea?"). Claude agreed: what a finder reliably gives decides what its row has to show. Not yet said: what "good and reliable" is measured by.
 - **As many fields as the watches can fill, for minyanim, restaurants and mikvahs** (Dec 22, the user: "I do ideally want the end state to be that we can get as much as we can for a bunch of the fields… like the short description, meat/dairy, type of place, denomination, etc.", then "logo"). Trials exist for Short Description and Meat/Dairy (`foodSites.mts`), Denomination and Nusach (`shulNusach.mts`), certificates, mikvah hours and notes; none is a watch yet. No reader yet: type of place, logo and photos, the kosher standards field, grocery items.
