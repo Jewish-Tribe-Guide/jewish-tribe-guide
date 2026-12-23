@@ -1,0 +1,143 @@
+{
+ "id": "03-congregation-brith-shalom",
+ "place": "Congregation Brith Shalom",
+ "url": "https://www.brithshalom.org/miniminyan",
+ "capturedAt": 1798061029262,
+ "communityName": "Congregation Brith Shalom",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-brith-shalom",
+  "category": "synagogue",
+  "name": "Congregation Brith Shalom",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.brithshalom.org/miniminyan",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nHome\nCalendar\nDonate\nAbout Us\nCBS History\nOur Team\nBrith Shalom in the News\nOfficers & Board of Trustees\nCBS Constitution\nBoard President\nFrequently Asked Questions\nJoin Brith Shalom!\nCreate A Legacy\nSupport for Israel\nFamily Resources and Mental Health Support\nIsrael Advocacy\nPrayer\nShabbat Services\nLive Stream of Services\nPrayer Books and Torah Portions\nWeekly Tributes\nSheloshim & Yahrzeits\nBirthdays & Anniversaries\nChallah\nHoliday Calendar\nContemporary Services\nFriday Night Ruach\nShabbat Morning Ruach\nServices for Young Families\nJunior Congregation\nMini Minyan\nDaily Minyan Worship\nJewish Meditation\nLifecycles\nB'nei Mitzvah\nBrit Milah/Baby Naming\nConversion\nFunerals & Bereavement\nBereavement Counseling\nBereavement Guide\nEthical Wills\nJewish Medical Directives\nMemorial Plaque Order Form\nOrgan Donation\nWeddings\nLearn\nAdult Education\nAdult Ed Mini Series Winter 2027\nExploring Judaism 2026-2027\nHebrew I\nJewish Learning @11\nTorah Reading\nReligious School\nKehillah High\nReligious School Calendar\nReligious School Materials\nScholarships\nService Recordings\nGoldberg Montessori School\n\"How to\" Holidays\n\"How to\" Tu B'Shevat\n\"How to\" Purim\n\"How to\" Passover\n\"How to\" Hanukkah\nLibrary\nOur CBS Community\nB'Yachad (CBS Young Professionals)\nB'Yachad Events\nHouston Jewish Young Professionals\nCBS Sisterhood\nCBS Sisterhood Events & Programs\nChavurah\nChoir\nHAZAK\nHAZAK Events\nInterfaith Partnerships\nJewish Tiktok\nMember Business Network\nMen's Club\nMen's Club Events\nPhoto Blog\nVolunteer\nTikkun Olam\nThe Chai Initiative\nHouston & Beyond\nCommunity Resources-Jewish Family Service\nSenior Housing\nHome\nCalendar\nDonate\nMini Minyan\nHome\n>\nPrayer\n>\nServices for Young Families\n>\nMini Minyan\nJoin us for a joyful Friday night service and dinner designed for families with children from toddler to 2nd grade. Join us for songs, stories, activities, and celebration!\nSelect Friday Evenings at 5:30 PM.\nVisit the website calendar for upcoming dates.\nJoin Our Newsletter\nSign up to receive updates from Congregation Brith Shalom, including education opportunities, special programs, and upcoming events.\nContact us to sign up\nCongregation Brith Shalom\n4610 Bellaire Boulevard\nBellaire, TX 77401\nGet directions\nMain: (000) 000-0000\nname@example.org\nNavigation\nHome\nAbout\nLife Cycle & Worship\nLifelong Learning\nCommunity\nContact\nUpcoming Events\nAll Events\nThursday\n,\nDec December\n24\n,\n2026\nChinese Food & Movie Night 2026\nThursday, Dec 24th 6:00p to 9:00p\nRegister Now\nMORE INFO\nFriday\n,\nDec December\n25\n,\n2026\nFriday Night Services\nFriday, Dec 25th 6:15p to 7:00p\nMORE INFO\nSaturday\n,\nDec December\n26\n,\n2026\nShabbat Morning Services\nShabbat, Dec 26th 9:30a to 11:45a\nMORE INFO\nFollow Us\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Other Fri 5:30 PM (Mini Minyan; Select Friday Evenings)",
+   "Shacharis Sat Dec 26 9:30a (until 11:45a)"
+  ],
+  "wrong": [
+   "Other Fri Dec 25 6:15p (until 7:00p)"
+  ],
+  "byClaude": [
+   "Other Fri 5:30 PM (Mini Minyan; Select Friday Evenings)",
+   "Other Fri Dec 25 6:15p (until 7:00p)",
+   "Shacharis Sat Dec 26 9:30a (until 11:45a)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

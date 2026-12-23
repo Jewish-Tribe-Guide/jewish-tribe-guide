@@ -1,0 +1,149 @@
+{
+ "id": "13-chabad-of-uptown",
+ "place": "Chabad of Uptown",
+ "url": "https://www.chabaduptown.org/1187285",
+ "capturedAt": 1798061524553,
+ "communityName": "Chabad of Uptown",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-of-uptown",
+  "category": "synagogue",
+  "name": "Chabad of Uptown",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabaduptown.org/templates/articlecco_cdo/aid/1187285/jewish/Shul.htm",
+  "text": "Printed from ChabadUptown.org\nSubscribe\nSubscribe\nSubscribe to ChabadUptown.org Updates\nView all subscriptions »\nContact\nHome\nAbout\nChabad of Uptown Shul, Shabbat, classes, holidays, young professionals, mommy and me\nParking & Location Map\nThe Village\nPast Events\nMembers Portal\nWomen's Challah and Babka Bake\n2027 Community Shabbat\n2026 Chanukah\nWomen's Granite Menorah Experience\n2026 Couples Handmade Pasta\nSparkle and Sushi\n2026 High Holidays\n2026 Community Shabbat Dinner\n2026 Israel Volunteer Trip\n2026 Pre-Rosh Hashana Cooking Demo\n2026 Women's Pre Rosh Hashana Cooking Demo\n2026 Ohel Trip\n2026 End of Life Pre-Planning Seminar\n2026 Women's Mahjong Social\n2026 Shabbat in an Hour\n2026 Shavuot Service Schedule\n2026 Passover\nWomen's Foundations Series\n2026 Women's Resin and Rose'\n2026 Men's Summer BBQ Bash\nWomen's Sefira Paint Night\n2026 Purim\n2026 Challah Painting in the Heights\n2026 Tu B'Shvat Women's Event\n2025 Yud Tes Kislev\n2025 Couples Paint and Sip\n2025 Women's Jerusalem Crafting Experience\n2025 Women's Honey Cake Bake\n2025 Community Shabbaton\n2025 A Night of Torah\n2025 Shavuot Babka Bake\n2025 Purim in the Stadium\nWomen's Challah and Babka Bake RSVP\nCommunity Shabbat Dinner RSVP\nShul\nShabbat Dinner\nGuestbook\nShabbat Dinner\nGuestbook\nShabbat RSVP\nWorld Series\nVisitors\nOne-On-One Torah Study\nThe Hebrew Lab\nMommy and Me Social\nMonday שיעור תניא בעברית\nTuesday Lunch & Learn\nTuesday Jewish Learning Institute\nWednesday Young Professionals\nThursday The Heart of the Prayer Book\nShabbos Morning Chassidus\nMental Health First Aid\nOnline Classes & Events\nOnline Library\nOnline Jewish Resources and Education\nPast Events\nBat Mitzvah Club\nRSVP Hebrew Lab\nMore Info\nLive Classroom (https://zoom.us/j/example1)\nChabad.org Video\nCall In Classroom\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nMagazine\nParshah (Weekly Torah)\nJewish Calendar\nJewish Holidays\nCommunity & Family\nMitzvahs & Traditions\nLifecycle Events\nEssentials\nChassidic Thought\nThe Jewish Woman\nJewishKids.org\nAudio Classes\nChabad.org Video\nTexts & Writings\nKnowledge Base\nAsk the Rabbi\nChabad Centers and Synagogue Directory\nTheRebbe.org\nJewish News\n2026 Chanukah\nWomen's Granite Menorah Experience\n2026 Couples Handmade Pasta\nSparkle and Sushi\n2026 High Holidays\n2026 Community Shabbat Dinner\n2026 Israel Volunteer Trip\n2026 Pre-Rosh Hashana Cooking Demo\n2026 Women's Pre Rosh Hashana Cooking Demo\n2026 Ohel Trip\n2026 End of Life Pre-Planning Seminar\n2026 Women's Mahjong Social\n2026 Shabbat in an Hour\n2026 Shavuot Service Schedule\n2026 Passover\nWomen's Foundations Series\n2026 Women's Resin and Rose'\n2026 Men's Summer BBQ Bash\nWomen's Sefira Paint Night\n2026 Purim\n2026 Challah Painting in the Heights\n2026 Tu B'Shvat Women's Event\n2025 Yud Tes Kislev\n2025 Couples Paint and Sip\n2025 Women's Jerusalem Crafting Experience\n2025 Women's Honey Cake Bake\n2025 Community Shabbaton\n2025 A Night of Torah\n2025 Shavuot Babka Bake\n2025 Purim in the Stadium\nMore Details\nRegister\nEducation\nYJP Houston\nEvents\nNetworks\nPhotos\nVolunteering\nConnect Social Media\nFacebook Fan Page\nJoin Facebook Group\nInstagram\nTwitter\nYoung Professionals\nDonate\nAbout\nSearch\nContact\nב\"ה\nShul\nNo Tickets, Membership, or Affiliation Necessary!\nJoin us for Shabbos or Yom Tov dinner!\nRSVP by phone at (000) 000-0000 or RSVP online .\n\"First Fridays\" for Young Jewish Professionals on the first Friday of each month.\nVISITING HOUSTON?\nSynagogue Services\nShabbat Services\nFriday Evening\nMincha at candle lighting time (no later than 7:30 PM)\nKabbalat Shabbat following Mincha (but no earlier than 6:00 PM)\nShabbat & Major Holiday Mornings\nChassidus Class at 9:00 AM\nServices at 10:00 AM\nShabbat Afternoon\nAt candle lighting time\nWeekday Shacharis\nSundays & Legal Holidays: 8:00 AM\nMondays, Thursdays & Torah Reading Days: 6:45 AM\nThis Week's Schedule & Chabad of Uptown Updates\nThe Children's Service\nA fun way to introduce your child to the wonderful world of the synagogue while giving you a chance to enjoy the services!\n✓ Experienced and dedicated staff\n✓ Singing and storytelling\n✓ Kids participating in services\n✓ Fun and games for all\n✓ Refreshments\nParking & Location Map\nLocated between the Galleria and Highland Village, ample parking is provided on site, curbside and on designated remote parking lot.\nBris & Baby Naming Application\nThe Village\nPast Events\nSee a sampling of some our great past events!\nMembers Portal\nMembers Portal\nWomen's Challah and Babka Bake\n2027 Community Shabbat\nShul\nParking & Location Map\nThe Village\nPast Events\nMembers Portal\nWomen's Challah and Babka Bake\n2027 Community Shabbat\nQuick Links\nContact\nSubscribe\nDonate\nPrograms\nSynagogue Services\nAdult Education\n#1 Jewish Website\nYoung Professionals\n#1 Jewish Website\nHoliday Celebrations\n#1 Jewish Website\nLoaves of Love\n#1 Jewish Website\nUpcoming Events\n#1 Jewish Website\nFollow @youngchabad online:\nPrint Options:\nPrint without images\nPrint\nChabad of Uptown\n4311 Bettis Drive\nHouston, TX 77027-4442\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy\n(https://wa.me/17134193960)"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon, Thu 6:45 AM (Torah Reading Days)",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat, Yom Tov 10:00 AM",
+   "Mincha Fri at candle lighting time (no later than 7:30 PM)",
+   "Mincha Sat At candle lighting time"
+  ],
+  "wrong": [],
+  "missed": [
+   "Kabbalas Shabbos Fri following Mincha (but no earlier than 6:00 PM)"
+  ],
+  "byClaude": [
+   "Shacharis Mon, Thu 6:45 AM (Torah Reading Days)",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat, Yom Tov 10:00 AM",
+   "Mincha Fri at candle lighting time (no later than 7:30 PM)",
+   "Mincha Sat At candle lighting time"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

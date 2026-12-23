@@ -1,0 +1,192 @@
+{
+ "id": "01-congregation-beth-israel",
+ "place": "Congregation Beth Israel",
+ "url": "https://beth-israel.org/",
+ "capturedAt": 1798060926682,
+ "communityName": "Congregation Beth Israel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-israel",
+  "category": "synagogue",
+  "name": "Congregation Beth Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://beth-israel.org/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-25 (Fri) 6:30 PM–7:30 PM: Shabbat Worship Services\n2026-12-26 (Sat) 8:20 AM–9:30 AM: Saturday Morning Minyan\n2026-12-26 (Sat) 9:45 AM–10:45 AM: Shabbat Morning Torah Study\n\n(000) 000-0000\nUpcoming Events\nDonate\nContact\nJoin\nMy Beth Israel\nSelect Page\nX\nWorship & Lifecycle\nTemple Calendar\nLIVE STREAM\nbecome a member\nSacred Voices Musical Shabbat\nFriday, January 29 & Saturday, January 30\n21 & 22 Sh’vat 5787\nLyn Fleishman Schmulen Mahj-a-Thon\nSunday, January 31\n23 Sh’vat 5787\nVIEW ALL\nRabbi Lyon’s Blog\nReform Movement Partners Prepare for the Future\nDec 15, 2026\nThis past week, I attended the Union for Reform Judaism (URJ) Biennial in Philadelphia in my role as CCAR president, and a three-day CCAR...\nread more\nEven a Small Light Shines in the Darkness\nDec 2, 2026\nIn the darkest season of the year, we look for light. We find it in every way that religious traditions light their lights. They convey...\nread more\nOn The Road Again\nNov 18, 2026\nOn Friday, I boarded a plane for Florida to officiate at a wedding for a synagogue member. We pushed back from the gate on time and taxied...\nread more\nVIEW ALL\nWorship Schedule\nEvening Shabbat Services\nFridays @ 6:15 pm\nBeth Israel\nShabbat Morning Minyan\nSaturdays @ 8:30 am\nBeth Israel\nTorah Study\nSaturdays @ 9:45 am\nBeth Israel\nVIEW ALL\nJewish life is relevant, modern, and joyful in Houston at Congregation Beth Israel\nAn active and vibrant Reform Jewish Congregation, Beth Israel is built on a rich legacy of more than 170 years in Houston and Texas. We welcome all, strive to be inclusive, and meet the needs of our diverse congregational family, Jewish and non-Jewish family members alike. At Beth Israel, you can feel at home and inspired to explore and find the joys of Jewish learning and living every day, wherever you are on your path. With over 1,500 member households, Congregation Beth Israel is large enough to provide extraordinary opportunities and small enough to care very deeply about each of our families.\nABOUT US\nConnect with our Clergy\nWe welcome you to Congregation Beth Israel and invite you to join us at any of our many upcoming events to learn more about our congregational family. It is our hope that you’ll explore our community and feel comfortable to call us, ask us questions, and inquire about participation. We encourage you to come see for yourselves. Stop by for a visit, join us at one of our services, or try out any of our many diverse activities, no matter what your age or interests.\nCONNECT\nBuilding a Community with Congregation Beth Israel\nCongregation Beth Israel is fortunate enough to have members with many different strengths and experiences. Our well-established congregation is open to all who wish to join our Houston Reform Jewish synagogue, and we value building the spiritual growth of our community. We hope to help both members and non-members alike through ample means of support, fellowship, and volunteer opportunities.\nLEARN MORE\nBecome a Member OR Have any Questions?\nAre you interested in joining a Reform Jewish congregation? We welcome you to attend one of many events, religious services, and classes. We also provide programs, activities, and other opportunities for all ages and interests. Through Congregation Beth Israel, you can find your niche and build meaningful, lasting relationships. Contact one of our staff members today.\nLEARN MORE\nContact info\n5600 North Braeswood Blvd Houston, TX 77096\n(000) 000-0000\nQuick links\nLibrary\nbecome a member\nRabbi Lyon’s Blog\nFaq\ndirections\nContact\nLive Stream donors\nAll Content © 2020 Congregation Beth Israel. Website and SEO by astoundz\nPrivacy Policy\nRss\n&times;\nSubscribe",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-25 (Fri) 6:30 PM–7:30 PM: Shabbat Worship Services",
+     "2026-12-26 (Sat) 8:20 AM–9:30 AM: Saturday Morning Minyan",
+     "2026-12-26 (Sat) 9:45 AM–10:45 AM: Shabbat Morning Torah Study"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": []
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-25",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "url": "https://beth-israel.org/events/shabbat-worship-services/2026-12-25/",
+     "title": "Shabbat Worship Services"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "8:20 AM",
+     "end": "9:30 AM",
+     "url": "https://beth-israel.org/events/saturday-morning-minyan/2026-12-26/",
+     "title": "Saturday Morning Minyan"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (until 7:30 PM)",
+   "Shacharis Sat Dec 26 8:20 AM (until 9:30 AM)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Kabbalas Shabbos Fri 6:15 PM (the page's own \"Evening Shabbat Services Fridays @ 6:15 pm\"; its calendar says 6:30 this week)\nShacharis Sat 8:30 AM (\"Shabbat Morning Minyan Saturdays @ 8:30 am\"; its calendar says 8:20 this week)",
+   "The page gives usual times and a calendar that differ by 10–15 minutes; only the calendar was read."
+  ],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (until 7:30 PM)",
+   "Shacharis Sat Dec 26 8:20 AM (until 9:30 AM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

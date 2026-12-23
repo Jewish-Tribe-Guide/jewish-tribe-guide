@@ -1,0 +1,146 @@
+{
+ "id": "21-bikur-cholim-machzikay-hadath",
+ "place": "Bikur Cholim Machzikay Hadath",
+ "url": "https://bcmhseattle.org/shabbos-weekday-schedule-2/",
+ "capturedAt": 1798061987997,
+ "communityName": "Bikur Cholim Machzikay Hadath",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bikur-cholim-machzikay-hadath",
+  "category": "synagogue",
+  "name": "Bikur Cholim Machzikay Hadath",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://bcmhseattle.org/shabbos-weekday-schedule-2/",
+  "text": "(000) 000-0000\nname@example.org\nFacebook\nX\nRSS\nFacebook\nX\nRSS\nDonate\nDonate\nChesed Fund\nMemorial Donations\n2026 Annual Gala Dinner\nHigh Holiday Appeal\nHelp Rebuild the Tahara Building\nPay\nFuneral / Cemetery Payments\nMikvah\n0 Items\nSelect Page\nongregation BCMH Shabbos Times Nov. 19, 2021 – Jan 6, 2022\nDate\nSidra\nRegular Candles\nRegular Mincha\nLatest Shema\nShabbos Mincha*\nShabbos Ends**\nNov. 19-20; Kislev 16\nVayishlach\n4:10 PM\n4:15 PM\n9:39 AM\n3:50 PM\n5:12 PM\nNov. 26-27; Kislev 23\nVayeishev\n4:05 PM\n4:10 PM\n9:44 AM\n3:45 PM\n5:07 PM\nDec. 3-4; Kislev 30\nMikeitz, Chanukah, Mevarchim\n4:01 PM\n4:05 PM\n9:50 AM\n3:40 PM\n5:04 PM\nDec. 10-11; Teves 7\nVayigash\n4:00 PM\n4:05 PM\n9:55 AM\n3:40 PM\n5:03 PM\nDec. 17-18; Teves 14\nVayechi\n4:01 PM\n4:05 PM\n9:59 AM\n3:40 PM\n5:04 PM\nDec. 24-25; Teves 21\nShemos\n4:04 PM\n4:10 PM\n10:03 AM\n3:45 PM\n5:08 PM\nDec. 31-Jan. 1; Teves 28\nVa’eira, Mevarchim\n4:10 PM\n4:15 PM\n10:05 AM\n3:50 PM\n5:14 PM\n*Or earlier, as announced, for special events.\n**Ma’ariv five minutes earlier.\nMa’ariv follows Mincha, after a short D’var Torah\nWeekday Mincha/Ma’ariv\nDates\nMincha\nNov 21-25\n4:10\nNov 28-Dec. 2\n4:05\nDec 5-9\n4:05\nDec 12-13\n4:05\nDec 14\n3:45\nDec 15-16\n4:05\nDec 19-23\n4:10\nDec 26-28\n4:10\nDec 29-30\n4:15\nJan 2-6\n4:20\nMorning Services\nSunday................................................ 8:00\nMajor Public Holiday.......................8:00\nMon., Thu........................................... 6:40\nTue., Wed., Fri................................... 6:50\nWeekday Rosh Chodesh...............6:30\nShabbos, main shul........................ 8:45\nFast of Teves\nTuesday, December 14\nLast time to eat.................................... 6:08 am\n6:08 a.m. is the latest time to begin a meal (bread or Mezonos) – due to the prohibition on eating before Shacharis – but you may drink and continue to eat food until the fast begins at 6:38 am\nFast Begins .......................................... 6:38 am\nMincha.................................................... 3:45 pm\nMa’ariv.................................................... 4:30 pm\nFast Ends................................................ 5:00 pm\nPhone Number\n(000) 000-0000\nShul Location\n5145 S Morgan St, Seattle, WA 98118\nOffice Email\nname@example.org\nFollow\nFollow\nFollow\nBCMH Seattle &copy;2026. All Rights Reserved.\nWebsite by StressLessWeb ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Shacharis Rosh Chodesh 6:30 AM",
+   "Shacharis Mon, Thu 6:40 AM",
+   "Shacharis Tue, Wed, Fri 6:50 AM",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat 8:45 AM"
+  ],
+  "byClaude": [
+   "Shacharis Rosh Chodesh 6:30 AM",
+   "Shacharis Mon, Thu 6:40 AM",
+   "Shacharis Tue, Wed, Fri 6:50 AM",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat 8:45 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

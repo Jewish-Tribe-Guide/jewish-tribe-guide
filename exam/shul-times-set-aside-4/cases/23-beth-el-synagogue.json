@@ -1,0 +1,150 @@
+{
+ "id": "23-beth-el-synagogue",
+ "place": "Beth El Synagogue",
+ "url": "https://www.besyn.org/religious-life/services/",
+ "capturedAt": 1798062094416,
+ "communityName": "Beth El Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-beth-el-synagogue",
+  "category": "synagogue",
+  "name": "Beth El Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.besyn.org/religious-life/services/",
+  "text": "Give Now\nAnnual Pledge\nServices\nServices\nMinyanim\nAt Beth El, opportunities for prayer are not limited to Shabbat. Twice a day we gather as a community for minyan. These minyanim do more than provide the quorum necessary to recite Mourner’s Kaddish, they express our highest ideals. In the words of Rabbi David Aronson z”l: “That life is a sacred trust renewed daily, that it has divine significance, for which man is accountable, is the thought with which the Jew begins his traditional morning prayers.”\nDaily Services\n7:00 a.m. and 5:45 p.m.\nAll 7:00 am services are currently gathering in person at Beth El and are accessible virtually via the CyberShul.\nAll 5:45 services Sunday- Thursday are ONLY virtual in the CyberShul.\nSunday & Legal Holidays\n9:00 a.m. and 5:45 p.m.\nShabbat\nAccording to a midrash, God once said, “I have a precious jewel in my possession which I wish to give to Israel. And Shabbat is its name.” No Jew who has ever truly tasted the delight of Shabbat could argue with that description. If anything, it might be an understatement. To a person looking from the outside, Shabbat might appear to be restrictive. A cursory glance at its traditional prohibitions might lead one to assume that it is day lacking joy and spirit. Yet experienced from within, it is just the opposite. Shabbat is a glorious release from weekday concerns and routine pressures. It is a day of peace, tranquility, inner joy and spiritual uplift accompanied by song and delight. Shabbat is a precious treasure. It is a time for families to gather around their dining room tables. A time of sharing, resting, singing, walking, eating, praying and loving. Truly, God has given no more precious gift to Israel!\nGuests are always welcome at Beth El Synagogue, especially over the course of Shabbat.\nShabbat Services at Beth El take place at the following times:\nFriday Evening at 5:45 pm until about 7:00 pm\nSaturday Morning at 9:00 am until about 11:45 am\nSaturday Afternoon at either 5:45 pm or 4:30 pm (depending on the time of the year) and lasts about 45 minutes.\n*The schedule for the Saturday afternoon (minhah) service changes with daylight savings time – meeting at 5:45 pm during daylight savings time and at 4:30 pm the rest of the year. We encourage those interested in attending to call the office during business hours at (000) 000-0000 to confirm the current schedule.\nAlternative Shabbat Services\nMini Minyan\nOccurs on the first Shabbat of the month at 10:45 a.m. in the Victor Hall Gym. Children up to 4th grade and their families will enjoy this short, interactive service filled with singing, stories, and fun.\nKabbalat Shabbat Summer Style Service\nAn upbeat service every Friday night from June through August enhanced through the participation of “the Beth El band.”\n5225 Barry St W St. Louis Park, MN 55416 | (000) 000-0000\n© Beth El Synagogue. All rights reserved.\nBeth El Synagogue is affiliated with the United Synagogue of Conservative Judaism.\nSign Up Now"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:00 AM (All 7:00 am services are currently gathering in person at Beth El and are accessible virtually via the CyberShul.)",
+   "Shacharis Sun, Sat, Holiday 9:00 AM",
+   "Kabbalas Shabbos Fri 5:45 PM (until about 7:00 pm)",
+   "Mincha Sat 4:30 PM · Winter (lasts about 45 minutes; the rest of the year)",
+   "Mincha Sat 5:45 PM · Summer (lasts about 45 minutes; during daylight savings time)",
+   "Mincha & Maariv Sun, Holiday 5:45 PM (Sunday-Thursday services are ONLY virtual in the CyberShul.)",
+   "Mincha & Maariv Mon–Thu 5:45 PM (ONLY virtual in the CyberShul.)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:00 AM (All 7:00 am services are currently gathering in person at Beth El and are accessible virtually via the CyberShul.)",
+   "Shacharis Sun, Sat, Holiday 9:00 AM",
+   "Kabbalas Shabbos Fri 5:45 PM (until about 7:00 pm)",
+   "Mincha Sat 4:30 PM · Winter (lasts about 45 minutes; the rest of the year)",
+   "Mincha Sat 5:45 PM · Summer (lasts about 45 minutes; during daylight savings time)",
+   "Mincha & Maariv Sun, Holiday 5:45 PM (Sunday-Thursday services are ONLY virtual in the CyberShul.)",
+   "Mincha & Maariv Mon–Thu 5:45 PM (ONLY virtual in the CyberShul.)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

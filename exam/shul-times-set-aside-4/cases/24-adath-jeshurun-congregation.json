@@ -1,0 +1,153 @@
+{
+ "id": "24-adath-jeshurun-congregation",
+ "place": "Adath Jeshurun Congregation",
+ "url": "https://www.adathjeshurun.org/tfillah.html",
+ "capturedAt": 1798062154855,
+ "communityName": "Adath Jeshurun Congregation",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-adath-jeshurun-congregation",
+  "category": "synagogue",
+  "name": "Adath Jeshurun Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adathjeshurun.org/tfillah.html",
+  "text": "Home\nAbout Us\nWho We Are\n>\nOur History\nMission & Vision\nOur Leadership\n>\nClergy\n>\nTogether With Gratitude and Full Hearts\nLay Leaders\nStaff\nAnnouncing the Transition of Adath's Executive Director\nEmployment\nCommon Vocabulary\nHosting at Adath\nSign Up For Emails\nContact Us\nMembership\nMembership\nMember Directory\nMy ShulCloud\nLifecycle\nLifecycle Overview\nB'nai Mitzvah\nEnd of Life\nMulti-Heritage Weddings & Intermarriage\nJewish Life & Learning\nAdath Jewish Pathway\nAdults\nTeens\n>\nScholarship\nChildren\n>\nGan Shelanu Preschool\nCamp Mishpacha\nB'Yachad (K - 1st)\nTalmud Torah (2nd - 8th)\nCommittees\nGet Involved\nAntiracism\nInclusion\nIsrael & Masorti\nKeruv\nCommunity Guidance & Resources in Response to ICE\nT'fillah &plus; Holiday\nLivestream & Zoom\nT'fillah & Minyan\nUpcoming Guest Speakers\nHanukkah\nDonate to Adath\nGive Tzedakah/Make a donation\nYear-End Giving\nAdath Jeshurun Foundation\nCalendar\nService Livestream\nParshat Vay'chi &bull; December 25 - 26\nShabbat Speaker: Jean Cahan\n\"What Was Joseph Thinking?\"\nAn Adath congregant, Jean was born and raised in Sydney, Australia and Montreal, Canada. She received her doctorate in philosophy from John’s Hopkins University and taught European philosophy and political theory for over 35 years at the University of Nebraska-Lincoln. In 1992 Jean helped found the Harris Center for Judaic Studies at Nebraska and directed it for twenty years. In 2024 she and her husband David moved to Minneapolis to be near their daughter and her family.\nClick here to see upcoming Shabbat guest speakers\n​\n​Yahrzeit\nInformation\nYahrzeits falling on Fridays will be read at Friday Morning Minyan and Friday Night services.\nYahrzeits falling on Saturdays will be read at Friday Night services and Shabbat Morning services.​\nYahrzeits falling on Sundays will be read at Sunday Morning Minyan.\nPlease contact Christine Levin at [email protected] if you plan to attend minyan or Shabbat services to commemorate a Yahrzeit.\nFriday Night Service Offerings\nFriday Night Service - Every Week\n​6:00 PM\n​\nKabbalat Shabbat and Ma'ariv with Rabbi Weininger, Rabbi Seid, Hazzan Dulkin, and Cantor Seid in Adath's Chapel.\nWatch Friday Night Services on Adath Livestream\n​\n​\nSPA - S oulful Prayer at Adath\n6:00 PM\n​\nJoin us in our beautiful Chapel as we experience Shabbat through our SPA: Soulful Prayer at Adath musical service.\nFrom the soulful expression of prayer to the uplifting melodies of our traditional tunes, you will find yourself revitalized and filled with calm. Whether it's your first time or you've been here many times before, we look forward to welcoming you!​\n​\nFamily Fridays\n5:00 PM\n​\nEat some nosh, dance and sing, and enjoy a joyous, musical Shabbat service with our clergy. After Kabbalat Shabbat, we’ll invite fam ilies to join us for a bedtime story in the social hall with milk a nd cookies.\n5:00 - 6:00pm: Enjoy a kid-friendly dinner and adult-friendly cocktails.\n6:00 - 6:45pm: Join the musical Shabbat service.\nOct. 16, Jan. 15, Feb. 12, Mar. 12, Apr. 9, May 7\nShabbat Morning Service Offerings\nShabbat Morning Service - Every Week\n9:30 AM\nService of prayer, celebration, comfort, Torah, and community in Adath's Chapel. Services are followed by Kiddush in the Social Hall.\n​\nWatch Shabbat Morning Services on Adath Livestream\nShabbat Morning Program\n9:30 AM - 12:00 PM\nSMP is the cornerstone of educating our young congregants. All children entering 5th grade and above who plan to celebrate B'nai Mitzvah at Adath Jeshurun are required to attend the program for 5th – 7th graders. Please contact Paula Hance at [email protected] with any questions.\nMini Mensches Childcare\n9:30 - 11:30 AM\nOur youngest daveners are always welcome in the main service, but just as adults experience Synagogue life in different ways, so too do children. To meet those needs we are now offering Mini Mensches Childcare during Shabbat Morning services. Kids will get to play and learn together in our library and big muscle room and receive a small snack in the middle of the morning.\nOn days with no Junior Congregation, Mini Mensches meets in Library and moves to Large Muscle Room at 10:30am.\n​\nOn days with Junior Congregation, Mini Mensches will meet in Large Muscle Room and move to Library at 10:30am.\nJunior Congregation\n10:30 - 11:15 AM\nBring your kids to the main service and then send them to be led in prayer by our SMP students, teen tutors, and teachers!\nJunior congregation will be held in either the chapel or sanctuary - whichever prayer space is not being used by the main service.\nDates: October 3, November 14, December 12, January 30, February 27, March 20, April 24\n​\nDaily Minyan Offerings\nA time to check in and pray together. We have many different prayer options throughout the week. We would love to welcome you to the chapel in person or online using our fabulous Chapel Zoom Room technology. On Monday and Thursday mornings, we will hold a full morning service using \"Siddur Sim Shalom for Weekdays;\" a full Torah service with Aliyot and other honors is given to those in the room.\nMorning and Evening Minyan are a vital part of the Adath community. It is a meaningful time to gather and support congregants recite Kaddish for a loved one. There are times in the morning or evening when we need an extra person or two to make a Minyan. Would you be willing to be contacted? If so, please fill out this short form (https://docs.google.com/forms/d/e/1FAIpQLSfEyKcHwdVcghuui6R63C1-3n1pBPJe3upiic6hwX7ynPmAng/viewform). If/when you are contacted, we simply need you to join us on Zoom and turn on your camera with your face showing and your name in order to be counted in the Minyan.\n​\nIf you have questions about this important mitzvah, please contact Risa Kessler at [email protected] .\nAttend on Zoom (https://zoom.us/j/example1)\nDial in: (000) 000-0000\n​ Meeting ID: (000) 000-0000\nSUNDAY\nMorning\n9:30 AM\n​Zoom\n​\n​\nEvening\n5:45 PM\n​Zoom\n​\nMONDAY\nMorning\n​7:20 AM\nZoom & Chapel\n​\nEvening\n5:45 PM\n​ ​Zoom\n​\nTUESDAY\nMorning\n​7:20 AM\n​ Zoom\n​\nEvening\n5:45 PM\n​ ​Zoom\n​\nWEDNESDAY\nMorning\n​7:20 AM\n​ Zoom\n​\nEvening\n5:45 PM\n​ ​Zoom\n​\nTHURSDAY\nMorning\n​7:20 AM\n​ Zoom & Chapel\n​\nEvening\n5:45 PM\n​ ​Zoom\n​\nFRIDAY\nMorning\n​7:20 AM\n​ Zoom\n​\nFriday Night\n6:00 PM\n​Livestream & Chapel\nSATURDAY\nShabbat Morning\n9:30 AM\nLivestream & Chapel or Sanctuary\nEvening\nNo Minyan\nMorning Minyan starts at 9:30am on these Federal Holidays:\nNew Years Day (via Zoom), Memorial Day, Independence Day, Labor Day, Thanksgiving Day, Christmas Day (via Zoom)\nprayers from our shabbat liturgy\nASHREI\nSh'ma\nRosh Chodesh\nThe New Moon\nPrayer for healing 1\nPrayer for healing 2\nmusical inspiration\nsoulful prayer\n​ El Adon al Kol Hama’asim\nby Ehud Banai\n(follow along on Lev Shalem page 151)\n​Shevet Achim v’Achayot\nA tribe of brothers and sisters - an Israeli unity video created by 30 of the leading musicians in Israel\n(you can enable English Subtitles)\nHalleluya - Psalm 148\nby Nava Tehila\n(follow along Lev Shalem page 140)\nEin Keloheinu\nin Hebrew and Ladino (follow along Lev Shalem page 204)\nOseh Shalom\nby Nava Tehila\n(follow along Lev Shalem page 203)\nGesher Tzar M’od Narrow Bridge\nby Yosef Goldman\nNishmat Kol Chai\nby Joey Weisenberg\n(follow along p. 145 Lev Shalem)\nVa’ani Ashir Uzecha\nby Josh Warshawsky\nEmet (Truth)\nby Josh Warshawsky\n(follow along at the bottom of Lev Shalem Page 157)\nKol HaNeshama - Psalm 150\nby Joey Weisenberg\n(follow along on page 141 of Lev Shalem)\nOzi V’Zimrat Yah\nby Shefa Gold - sung by Valley Outreach Synagogue Young Adult Vocal Ensemble - (follow along on page 143 of Lev Shalem)\nOzi V’ZImrat Yah by Shefa Gold\n(at the Kotel) - sung by the Women of the Wall - (follow along on page 143 of Lev Shalem)\n​Songs & prayers\nLighting the Candles\nBlessing The Children\nShabbat Blessings Sing a long (Moishe House)\nFriday Night Kiddush with Cantor Elana Rozenfeld\nThe Mishkan Song by Eliana Light\nThe Yad Song by Eliana Light\nBlessing of the Children with Hazzan Dulkin\n​Please note that Adath is fragrance-free.\nA fragrance-free environment helps create a safe and healthy communal space for all Adath participants and members. Fragrances from personal care products, air fresheners, candles and cleaning products have been associated with adversely affecting a person’s health including headaches, upper respiratory symptoms, shortness of breath, and difficulty with concentration. People with allergies and asthma report that certain odors, even in small amounts, can cause asthma symptoms.\nPlease help us keep Adath Jeshurun fragrance-free to ensure that our building is welcoming to all who participate in our services and events. To learn more about fragrance-free environments, visit https://www.access-board.gov/about/policy/ffe.html .\n​Adath Jeshurun Congregation\n​Moe & Esther Sabes Campus\n​10500 Hillside Lane West, Minnetonka, MN 55305\n​\n​ (000) 000-0000 ​ [email protected]\nPrivacy\n​ &copy; COPYRIGHT 2023. ALL RIGHTS RESERVED.\nHome\nAbout Us\nWho We Are\n>\nOur History\nMission & Vision\nOur Leadership\n>\nClergy\n>\nTogether With Gratitude and Full Hearts\nLay Leaders\nStaff\nAnnouncing the Transition of Adath's Executive Director\nEmployment\nCommon Vocabulary\nHosting at Adath\nSign Up For Emails\nContact Us\nMembership\nMembership\nMember Directory\nMy ShulCloud\nLifecycle\nLifecycle Overview\nB'nai Mitzvah\nEnd of Life\nMulti-Heritage Weddings & Intermarriage\nJewish Life & Learning\nAdath Jewish Pathway\nAdults\nTeens\n>\nScholarship\nChildren\n>\nGan Shelanu Preschool\nCamp Mishpacha\nB'Yachad (K - 1st)\nTalmud Torah (2nd - 8th)\nCommittees\nGet Involved\nAntiracism\nInclusion\nIsrael & Masorti\nKeruv\nCommunity Guidance & Resources in Response to ICE\nT'fillah &plus; Holiday\nLivestream & Zoom\nT'fillah & Minyan\nUpcoming Guest Speakers\nHanukkah\nDonate to Adath\nGive Tzedakah/Make a donation\nYear-End Giving\nAdath Jeshurun Foundation\nCalendar"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun 9:30 AM (Zoom)",
+   "Shacharis Sat 9:30 AM (Livestream & Chapel or Sanctuary)",
+   "Kabbalas Shabbos & Maariv Fri 6:00 PM (Adath's Chapel)",
+   "Maariv Sun–Thu 5:45 PM (Zoom)",
+   "Shacharis Mon, Thu ​7:20 AM (Zoom & Chapel)",
+   "Shacharis Tue, Wed, Fri ​7:20 AM (Zoom)",
+   "Shacharis Fri Jan 1 9:30 AM (Zoom)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Shacharis Fri Dec 25 9:30 AM (Zoom) (\"Morning Minyan starts at 9:30am on these Federal Holidays … Christmas Day (via Zoom)\"; New Year's Day was read)"
+  ],
+  "byClaude": [
+   "Shacharis Sun 9:30 AM (Zoom)",
+   "Shacharis Sat 9:30 AM (Livestream & Chapel or Sanctuary)",
+   "Kabbalas Shabbos & Maariv Fri 6:00 PM (Adath's Chapel)",
+   "Maariv Sun–Thu 5:45 PM (Zoom)",
+   "Shacharis Mon, Thu ​7:20 AM (Zoom & Chapel)",
+   "Shacharis Tue, Wed, Fri ​7:20 AM (Zoom)",
+   "Shacharis Fri Jan 1 9:30 AM (Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

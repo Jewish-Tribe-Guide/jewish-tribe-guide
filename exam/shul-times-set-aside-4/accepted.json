@@ -1,0 +1,322 @@
+{
+ "ranAt": "2026-12-23T21:50:19.378Z",
+ "commit": "71ec95cc",
+ "cases": {
+  "02-congregation-brith-shalom": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:15p (until 7:00p)",
+    "Shacharis Sat Dec 26 9:30a (until 11:45a)",
+    "Kabbalas Shabbos Fri Jan 1 6:15p (until 7:00p)",
+    "Shacharis Sat Jan 2 9:30a (until 11:45a)"
+   ]
+  },
+  "04-congregation-brith-shalom": {
+   "read": [
+    "Shacharis Sun 8:30 AM (In person in the Brith Shalom Chapel and on Zoom)",
+    "Shacharis Mon–Fri 9:00 AM (Zoom)",
+    "Shacharis Sat 9:30 AM (In person in the Brith Shalom Sanctuary; Live Stream via YouTube)",
+    "Kabbalas Shabbos Fri 6:15 PM (In person in the Brith Shalom Chapel; Chapel Live Stream)"
+   ]
+  },
+  "05-congregation-emanu-el": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:00 PM)",
+    "Shacharis Sat Dec 26 10:30 AM (until 11:30 AM; Chapel)"
+   ]
+  },
+  "01-congregation-beth-israel": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:30 PM (until 7:30 PM)",
+    "Shacharis Sat Dec 26 8:20 AM (until 9:30 AM)"
+   ]
+  },
+  "03-congregation-brith-shalom": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:15p (until 7:00p)",
+    "Shacharis Sat Dec 26 9:30a (until 11:45a)"
+   ]
+  },
+  "06-congregation-beth-yeshurun": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Mincha & Maariv Wed Dec 23 5:00 PM",
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM (In-person or Virtually)",
+    "Mincha Fri Dec 25 5:00 PM",
+    "Shacharis Sat Dec 26 8:30 AM",
+    "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary)",
+    "Shacharis Sat Dec 26 9:30 AM (Museum Minyan)",
+    "Mincha Sat Dec 26 5:00 PM"
+   ]
+  },
+  "09-congregation-beth-yeshurun": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 5:00 PM",
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM (Sermon by Rabbi David Mendelson)",
+    "Shacharis Sat Dec 26 8:30 AM",
+    "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary; Sermon by Rabbi David Mendelson)",
+    "Shacharis Sat Dec 26 9:30 AM (Museum Minyan)",
+    "Mincha & Maariv Sat Dec 26 5:00 PM"
+   ]
+  },
+  "07-congregation-beth-yeshurun": {
+   "read": [
+    "Shacharis Sat 9:30 AM (Following the service, we join together for a Kiddush lunch with the entire congregation.)"
+   ]
+  },
+  "11-chabad-at-the-medical-center-houston": {
+   "read": [
+    "Shacharis Mon–Fri 7:00 AM (followed by coffee and a light breakfast)",
+    "Shacharis Sun 8:30 AM",
+    "Shacharis Sat 10:00 AM (Followed by kiddush lunch)",
+    "Kabbalas Shabbos Fri 5 min before Candle Lighting"
+   ]
+  },
+  "10-chabad-at-the-medical-center-houston": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Shacharis Thu Dec 24 7:00 AM",
+    "Shacharis Fri Dec 25 8:30 AM",
+    "Maariv Fri Dec 25 5:10 PM"
+   ]
+  },
+  "13-chabad-of-uptown": {
+   "read": [
+    "Shacharis Mon, Thu 6:45 AM",
+    "Shacharis Sun, Holiday 8:00 AM",
+    "Shacharis Sat, Yom Tov 10:00 AM",
+    "Mincha Fri candle lighting time (no later than 7:30 PM)",
+    "Mincha Sat At candle lighting time"
+   ]
+  },
+  "08-congregation-beth-yeshurun": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Mincha & Maariv Wed Dec 23 5:00 PM",
+    "Shacharis Thu Dec 24 7:00 AM",
+    "Mincha & Maariv Thu Dec 24 5:00 PM",
+    "Shacharis Fri Dec 25 8:00 AM (US Holidays)",
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM (Main Sanctuary)",
+    "Mincha Fri Dec 25 5:00 PM (Afternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years))",
+    "Shacharis Sat Dec 26 8:30 AM (Chapel)",
+    "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary)",
+    "Shacharis Sat Dec 26 9:30 AM (Museum Minyan; Reiches Hall)",
+    "Mincha Sat Dec 26 5:00 PM",
+    "Shacharis Sun Dec 27 8:00 AM",
+    "Mincha & Maariv Sun Dec 27 5:00 PM",
+    "Shacharis Mon Dec 28 7:00 AM",
+    "Mincha & Maariv Mon Dec 28 5:00 PM",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Mincha & Maariv Tue Dec 29 5:00 PM",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Mincha & Maariv Wed Dec 30 5:00 PM",
+    "Shacharis Thu Dec 31 7:00 AM",
+    "Mincha & Maariv Thu Dec 31 5:00 PM",
+    "Shacharis Fri Jan 1 8:00 AM",
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+    "Mincha Fri Jan 1 5:00 PM (Afternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years))",
+    "Shacharis Sat Jan 2 9:30 AM (Main Sanctuary)"
+   ]
+  },
+  "12-chabad-of-uptown": {
+   "read": [
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM"
+   ],
+   "unread": [
+    "5:05 pm Shabbos Candle Lighting (regular Shabbat blessing) & Mincha",
+    "10:00 am Services",
+    "5:05 pm Mincha",
+    "6:45 am Shacharis"
+   ]
+  },
+  "15-herzl-ner-tamid-conservative-congregation": {
+   "read": [
+    "Shacharis Sat 9:30 AM (B’nai Mitzvah weekends; In-person & virtual)",
+    "Shacharis Sat 10:00 AM (In-person & virtual)",
+    "Kabbalas Shabbos Fri 6:00 PM (In-person & virtual)"
+   ]
+  },
+  "16-minyan-ohr-chadash": {
+   "read": [
+    "Shacharis Mon–Fri 7:15 AM",
+    "Shacharis Sun 8:00 AM",
+    "Mincha & Maariv Sun–Thu 15 min before Sunset",
+    "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:05 PM",
+    "Shacharis Sat Dec 26 9:00 AM",
+    "Mincha Sat Dec 26 3:55 PM",
+    "Maariv Sat Dec 26 5:04 PM"
+   ]
+  },
+  "14-herzl-ner-tamid-conservative-congregation": {
+   "read": [
+    "Shacharis Mon–Fri 7:30 AM (In-person in the Gladstein Chapel, and via Zoom)",
+    "Shacharis Holiday 7:30 AM (Presidents Day, Columbus Day, Juneteenth and Veteran’s Day)"
+   ]
+  },
+  "19-island-synagogue": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Shacharis Thu Dec 24 7:00 AM",
+    "Shacharis Fri Dec 25 7:00 AM",
+    "Mincha & Maariv Fri Dec 25 3:54 PM",
+    "Shacharis Sat Dec 26 9:30 AM",
+    "Mincha & Maariv Sat Dec 26 3:54 PM",
+    "Shacharis Sun Dec 27 8:00 AM",
+    "Shacharis Mon Dec 28 7:00 AM",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Shacharis Thu Dec 31 7:00 AM",
+    "Shacharis Fri Jan 1 7:00 AM",
+    "Mincha & Maariv Fri Jan 1 4:00 PM",
+    "Shacharis Sat Jan 2 9:30 AM",
+    "Mincha & Maariv Sat Jan 2 4:00 PM"
+   ]
+  },
+  "17-minyan-ohr-chadash": {
+   "read": [
+    "Shacharis Mon–Fri 7:15 AM",
+    "Shacharis Sun 8:00 AM",
+    "Mincha & Maariv Sun–Thu 15 min before Sunset",
+    "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:05 PM",
+    "Shacharis Sat Dec 26 9:00 AM",
+    "Mincha Sat Dec 26 3:55 PM",
+    "Maariv Sat Dec 26 5:04 PM"
+   ]
+  },
+  "18-island-synagogue": {
+   "read": [
+    "Shacharis Mon–Fri 7:00 AM (Talmud to follow.)",
+    "Shacharis Sun 8:00 AM (Talmud to follow.)",
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Shacharis Thu Dec 24 7:00 AM",
+    "Mincha & Maariv Fri Dec 25 3:54 PM",
+    "Shacharis Sat Dec 26 9:30 AM",
+    "Mincha & Maariv Sat Dec 26 3:54 PM"
+   ]
+  },
+  "22-bikur-cholim-machzikay-hadath": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Mincha Wed Dec 23 4:05 PM",
+    "Shacharis Thu Dec 24 7:00 AM",
+    "Mincha Thu Dec 24 4:05 PM"
+   ],
+   "unread": [
+    "1:15 pm: Early Mincha"
+   ]
+  },
+  "21-bikur-cholim-machzikay-hadath": {
+   "read": [
+    "Shacharis Rosh Chodesh 6:30 AM",
+    "Shacharis Mon, Thu 6:40 AM",
+    "Shacharis Tue, Wed, Fri 6:50 AM",
+    "Shacharis Sun, Holiday 8:00 AM",
+    "Shacharis Sat 8:45 AM (main shul)"
+   ]
+  },
+  "25-temple-israel-minneapolis": {
+   "read": [
+    "Kabbalas Shabbos Fri 6:00 PM (lasts about an hour)"
+   ]
+  },
+  "20-bikur-cholim-machzikay-hadath": {
+   "read": [
+    "Mincha & Maariv Wed Dec 23 4:05 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Thu Dec 24 7:00 AM",
+    "Mincha & Maariv Thu Dec 24 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Fri Dec 25 7:00 AM",
+    "Shacharis Sat Dec 26 9:00 AM (Earlier in the summer due to Sof Zman Krias Shema)",
+    "Shacharis Sun Dec 27 8:00 AM",
+    "Mincha & Maariv Sun Dec 27 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Mon Dec 28 7:00 AM",
+    "Mincha & Maariv Mon Dec 28 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Mincha & Maariv Tue Dec 29 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Mincha & Maariv Wed Dec 30 4:15 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Thu Dec 31 7:00 AM",
+    "Mincha & Maariv Thu Dec 31 4:15 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+    "Shacharis Fri Jan 1 7:00 AM",
+    "Shacharis Sat Jan 2 9:00 AM (Earlier in the summer due to Sof Zman Krias Shema)"
+   ],
+   "seenOnce": [
+    "Shacharis Mon–Fri, Rosh Chodesh, Fast days 6:50 AM",
+    "Mincha Fri Dec 25 4:10 PM",
+    "Mincha Sat Dec 26 3:50 PM (Or later if there is Shalosh Seudos)",
+    "Mincha Fri Jan 1 4:15 PM",
+    "Mincha Sat Jan 2 3:55 PM (Or later if there is Shalosh Seudos)"
+   ]
+  },
+  "26-temple-israel-minneapolis": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM (Zoom Only; There will be no in-person service at Temple Israel this evening.)",
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM (In-person · Livestream)"
+   ],
+   "unread": [
+    "10:30 a.m. Shabbat Morning Service"
+   ]
+  },
+  "23-beth-el-synagogue": {
+   "read": [
+    "Shacharis Mon–Fri 7:00 AM (All 7:00 am services are currently gathering in person at Beth El and are accessible virtually via the CyberShul.)",
+    "Shacharis Sun, Sat, Holiday 9:00 AM",
+    "Shacharis Sat 10:45 AM (Occurs on the first Shabbat of the month; in the Victor Hall Gym.)",
+    "Kabbalas Shabbos Fri 5:45 PM (until about 7:00 pm)",
+    "Mincha Sat 4:30 PM · Winter (lasts about 45 minutes)",
+    "Mincha Sat 5:45 PM · Summer (lasts about 45 minutes)",
+    "Other Sun–Thu, Holiday 5:45 PM (ONLY virtual in the CyberShul.)"
+   ]
+  },
+  "27-shir-tikvah-synagogue": {
+   "read": [
+    "Shacharis Thu 7:45 AM (Join Us on Zoom)",
+    "Kabbalas Shabbos Fri 6:30 PM (Join us In Person, On Livestream, or Zoom)"
+   ]
+  },
+  "28-shir-tikvah-synagogue": {
+   "read": [
+    "Shacharis Thu 7:45 AM (Zoom)"
+   ]
+  },
+  "24-adath-jeshurun-congregation": {
+   "read": [
+    "Shacharis Mon, Thu 7:20 AM (Zoom & Chapel)",
+    "Shacharis Tue, Wed, Fri 7:20 AM (Zoom)",
+    "Shacharis Sun 9:30 AM (Zoom)",
+    "Shacharis Sat 9:30 AM (Services are followed by Kiddush in the Social Hall.)",
+    "Kabbalas Shabbos & Maariv Fri 6:00 PM (Chapel)",
+    "Maariv Sun–Thu 5:45 PM (Zoom)",
+    "Shacharis Fri Dec 25 9:30 AM (via Zoom)",
+    "Shacharis Fri Jan 1 9:30 AM (via Zoom)"
+   ]
+  },
+  "31-congregation-bais-yisroel": {
+   "read": [
+    "Maariv Wed Dec 23 After Mincha",
+    "Maariv Thu Dec 24 After Mincha"
+   ]
+  },
+  "30-shir-tikvah-synagogue": {
+   "read": [
+    "Shacharis Thu Dec 24 7:45 AM",
+    "Kabbalas Shabbos Fri Dec 25 6:30 PM (In person, YouTube, Zoom)",
+    "Shacharis Thu Dec 31 7:45 AM",
+    "Kabbalas Shabbos Fri Jan 1 6:30 PM (In person, YouTube, Zoom)"
+   ]
+  },
+  "29-shir-tikvah-synagogue": {
+   "read": [
+    "Shacharis Sat 10:30 AM (typically the 3rd Saturday of the month, but can vary. Check the calendar to confirm.)",
+    "Kabbalas Shabbos Fri Friday night"
+   ]
+  },
+  "32-darchei-noam": {
+   "read": [
+    "Shacharis Wed Dec 23 6:45 AM",
+    "Maariv Wed Dec 23 8:00 PM",
+    "Shacharis Thu Dec 24 6:45 AM",
+    "Maariv Thu Dec 24 8:00 PM",
+    "Shacharis Fri Dec 25 8:00 AM"
+   ]
+  }
+ }
+}

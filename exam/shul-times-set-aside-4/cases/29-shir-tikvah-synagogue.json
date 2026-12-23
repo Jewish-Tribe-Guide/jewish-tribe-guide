@@ -1,0 +1,141 @@
+{
+ "id": "29-shir-tikvah-synagogue",
+ "place": "Shir Tikvah Synagogue",
+ "url": "https://shirtikvahmn.org/shabbat",
+ "capturedAt": 1798062302260,
+ "communityName": "Shir Tikvah Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-shir-tikvah-synagogue",
+  "category": "synagogue",
+  "name": "Shir Tikvah Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://shirtikvahmn.org/shabbat",
+  "text": "0\nSkip to Content\nGive\nOpen Menu\nClose Menu\nGive\nOpen Menu\nClose Menu\nshabbat\nAt the heart of our community is song, our Shir Tikvah, our song of hope.\nWe raise our voices in song and gratitude, helping each other come to a place of rest and release each Shabbat. On Shabbat, all of creation rests. All who come to uplift the dignity and sanctity of all of creation are welcome in the Shir Tikvah sanctuary - comers of all faiths, identity, gender, race, ability, and familial structure.\nKabbalat Shabbat\nOn Friday night, we gather in our multi-modal sanctuary to greet Shabbat with song, poetry, learning and connecting with one another. Led by our rabbi team and by an inspiring constellation of community leaders, our Kabbalat Shabbat (welcoming Shabbat) services are musical, accessible (closed captions and a full transcript of the service are available), warm and connective.\nJoin us on Youtube Livestream Here\nJoin the Makom Minyan in our Zoom Sanctuary Here\n(https://shirtikvah-net.zoom.us/j/example1)\nShabbat Morning\nOn Shabbat mornings, we often gather for songful prayer, Torah, and community. Many Shabbat mornings also find us celebrating with B’Mitzvah families as our young people become teachers of Torah.\nTOT SHABBAT\nTot Shabbat ordinarily gathers at 9:30 a.m. on the third Saturday of the month. Bring your favorite instruments, your stuffies, your whole family, and get ready to sing and dance your way into Shabbat.\nPlease note: there is no Tot Shabbat in July or during the High Holidays season. Please check the calendar to confirm the dates of the next Tot Shabbat.\nSchedule of Tot Shabbatot 5787\nCommunity Shabbat Morning T’filah\n10:30am; typically the 3rd Saturday of the month, but can vary. Check the calendar to confirm.\nThis songful service gives us the chance to lift our voices in prayer, dig into Torah, and savor Shabbat together over a potluck meal. Many Community Shabbat mornings coincide with gatherings of our 6th-Grade Shabbat Program. As students begin individual B’Mitzvah tutoring, sixth-grade students and their families also participate in shared learning. Bringing Tot Shabbat, Community Shabbat, and the 6th-Grade Shabbat Program together creates a beautiful rhythm of intergenerational connection, learning, and leadership.\nHavdalah\nWe say goodbye to Shabbat with Havdalah gatherings throughout the year, carrying the sweetness of Shabbat with us into the week ahead. Check the calendar for upcoming opportunities to gather.\nConnect with us\nPlease check our calendar for all upcoming Shabbat programming.\nIf you are a musician and want to contribute to services or would like to learn more about our approach to tefillah (prayer), please be in touch with Rabbi Arielle Lekach-Rosenberg .\nShir Tikvah\n1360 West Minnehaha Parkway - Minneapolis, MN 55419\n(000) 000-0000 | Email Us\nFor lifecycle emergencies, call (000) 000-0000\nBecome a Member\nLearn more about membership at Shir Tikvah here !\nPastoral Care\nIf you have a joy, sorrow, life-cycle event, or concern visit here .\nCalendar + Events\nView our upcoming events and calendar here !\nNo results found"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 10:30 AM (typically the 3rd Saturday of the month, but can vary. Check the calendar to confirm.)"
+  ],
+  "wrong": [
+   "Kabbalas Shabbos Fri Friday night (Makom Minyan)"
+  ],
+  "byClaude": [
+   "Shacharis Sat 10:30 AM (typically the 3rd Saturday of the month, but can vary. Check the calendar to confirm.)",
+   "Kabbalas Shabbos Fri Friday night (Makom Minyan)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

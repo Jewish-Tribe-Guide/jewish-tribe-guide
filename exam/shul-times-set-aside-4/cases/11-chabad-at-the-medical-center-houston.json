@@ -1,0 +1,144 @@
+{
+ "id": "11-chabad-at-the-medical-center-houston",
+ "place": "Chabad at the Medical Center - Houston",
+ "url": "https://www.chabadtmc.org/templates/articlecco_cdo/aid/140662/jewish/Synagogue-Daily-Minyan.htm",
+ "capturedAt": 1798061470994,
+ "communityName": "Chabad at the Medical Center - Houston",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-at-the-medical-center-houston",
+  "category": "synagogue",
+  "name": "Chabad at the Medical Center - Houston",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadtmc.org/templates/articlecco_cdo/aid/140662/jewish/Synagogue-Daily-Minyan.htm",
+  "text": "Printed from ChabadTMC.org\nAsk the Rabbi\nContact\nHome\nAbout\nChabad House at the Medical Center\nSynagogue & Daily Minyan\nShul News\nHouston Shul\nBabyccino\nChabad House\nAishel House\nDaily Study\nStudy Opportunities\nLocation & Contact\nAbout Us\nDonate\nAbout\nSearch\nContact\nב\"ה\nChabad House\nSynagogue & Daily Minyan\nבס״ד\nChabad of TMC\nSynagogue Services\nAll Are Welcome\nWeekly schedule Get directions\nWe now have a minyan daily — come join us!\nWhether you live or work in the neighborhood, or are just visiting, jump start the day and join our warm and cozy shul for a meaningful service.\nWeekday morning services are followed by coffee and a light breakfast .\nWhere to find us\n1955 University Blvd.\nOne block off of Main St.\nGet directions\nWeekly Schedule\nJoin us for davening\nSunday\nShacharis\n8:30 AM\nMonday – Friday\nShacharis\n7:00 AM\nFriday Night\nKabbalas Shabbos\n5 minutes before candle lighting\nShabbos Saturday\nShacharis\n10:00 AM\nFollowed by kiddush lunch\nLearn with a rabbi\nIf you would like to arrange a study session with one of the rabbis to precede or follow any of the services, email name@example.org.\nEmail name@example.org\nChabad House\nSynagogue & Daily Minyan\nShul News\nHouston Shul\nBabyccino\nQuick Links\nContact\nDonate\nPrograms\nHouston Shul\n1\nAdult Education\nBas Mitzvah Club\nShine Bright, Be Bold, Embrace your Soul Power!\nAbout\nAishel House\nCommunity Services\nPrint Options:\nPrint without images\nPrint\nChabad House at the Medical Center - Houston • 1955 University Blvd • Houston, TX 77030 • (000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy\n(https://wa.me/7135222004)"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Sun 8:30 AM",
+   "Shacharis Sat 10:00 AM (Followed by kiddush lunch)",
+   "Kabbalas Shabbos Fri 5 min before Candle Lighting"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Sun 8:30 AM",
+   "Shacharis Sat 10:00 AM (Followed by kiddush lunch)",
+   "Kabbalas Shabbos Fri 5 min before Candle Lighting"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

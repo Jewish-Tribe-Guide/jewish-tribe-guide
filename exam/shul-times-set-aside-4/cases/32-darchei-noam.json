@@ -1,0 +1,146 @@
+{
+ "id": "32-darchei-noam",
+ "place": "Darchei Noam",
+ "url": "https://www.darcheinoammn.org/services-schedule",
+ "capturedAt": 1798062410519,
+ "communityName": "Darchei Noam",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-darchei-noam",
+  "category": "synagogue",
+  "name": "Darchei Noam",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.darcheinoammn.org/services-schedule",
+  "text": "top of page\nDarchei Noam דרכי נועם\nShabbat שבת\nDon't assume that the Eruv is up.\nCall 612-640-ERUV (3788) before Shabbat.\nWeekdays חול\nFriday, December 18 ~ 8 Tevet\n6:45am Shacharit\n4:15pm Candle lighting\n4:15pm Mincha/Kabbalat Shabbat/Ma'ariv\nShabbat, December 19 ~ 9 Tevet\n9:30am Shacharit\nTorah Reading:\nVayigash: Bereishit 44:18 - 47:27\nHaftarah: Yechezkel 37:15-28\n10:30am Mini Minyan\n10:45am Tot Shabbat\nDerasha by Rabbi Goldstein\nYosef in Egypt: Who Rules Whom?\nKiddush is sponsored by the congregation.\n12:40pm Early Mincha\nObserve the mitzvah of Seudah Shelishit by 4:33pm.\n5:23pm Havdala\n5:40pm Ma’ariv & Kiddush Levana if the moon is visible\nThe deadline for Kiddush Levana this month is Wednesday, December 23 at 9:12pm.\nSunday, December 20 - Friday, December 25\nSunday is the Fast of Asara b’Tevet\nThe fast begins at 6:12am and ends at 5:11pm.\nShacharit\n8:00am Sunday, including Selichot\n6:45am Monday - Thursday\n8:00am Friday, a public holiday\nMincha and Ma’ariv\n4:05pm Sunday\n8:00pm Monday - Thursday, for Ma’ariv only\nUpdated Thursday, December 17\n&copy; 2026 by Darchei Noam\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 6:45 AM",
+   "Maariv Wed Dec 23 8:00 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Maariv Thu Dec 24 8:00 PM",
+   "Shacharis Fri Dec 25 8:00 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 6:45 AM",
+   "Maariv Wed Dec 23 8:00 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Maariv Thu Dec 24 8:00 PM",
+   "Shacharis Fri Dec 25 8:00 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

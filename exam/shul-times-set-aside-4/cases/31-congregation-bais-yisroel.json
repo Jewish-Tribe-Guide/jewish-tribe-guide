@@ -1,0 +1,140 @@
+{
+ "id": "31-congregation-bais-yisroel",
+ "place": "Congregation Bais Yisroel",
+ "url": "https://baisyisroel.org/",
+ "capturedAt": 1798062387497,
+ "communityName": "Congregation Bais Yisroel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-bais-yisroel",
+  "category": "synagogue",
+  "name": "Congregation Bais Yisroel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://baisyisroel.org/",
+  "text": "〈\n〉\nThis Week: Loading...\nDate:\nLoading... /\nLoading...\nParsha: Loading...\nEarly Shacharis: Loading...\nShacharis: Loading...\nMincha (Sun-Thu):\nLoading...\nMaariv (Sun-Thu): After Mincha\nFast Starts: Loading...\nFast Ends: Loading...\nEarly Erev Shabbos Mincha:\nEarly Shabbos Candle Lighting:\nErev Shabbos Mincha: Loading...\nErev Shabbos Candle Lighting: Loading...\nErev Yom Tov Candle Lighting / Over:\nLoading... -\nLoading...\nHavdalah: Loading...\nZmanim\nDonate\nCongregation Bais Yisroel |\n4221 Sunset Boulevard, Minneapolis, MN 55416\nPhone: (000) 000-0000 |\nOffice Email\nAdmin"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Maariv Wed Dec 23 After Mincha",
+   "Maariv Thu Dec 24 After Mincha"
+  ],
+  "byClaude": [
+   "Maariv Wed Dec 23 After Mincha",
+   "Maariv Thu Dec 24 After Mincha"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

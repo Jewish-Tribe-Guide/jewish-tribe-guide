@@ -707,6 +707,67 @@ and counts the lost lines the first one named. NOT DONE: looking at
 either on an admin's screen; the cross-page check; a check that asks
 "does the page say exactly this?" of a line about to be filed.
 
+**A fourth set-aside batch, fresh** (Dec 23; the user: "start the fresh
+batch"). 24 shuls of Houston, Seattle and Minneapolis (`BATCH=4`), read
+once, every line judged by Claude against its page before any change
+(trial `2026-12-23-set-aside-4`, exam `shul-times-set-aside-4`, 32
+cases, 166 judged lines, accepted).
+- 16 of 24 gave times. **157 right, 9 wrong of 166 (95%)**, 6 in doubt,
+  9 missed that Claude found. The batches before any fix: 87%, 97%,
+  89%, 95%.
+- The 9 wrong are four kinds, two of them new: an old year's schedule
+  page still on the site, taken as the usual times (Bikur Cholim's
+  "Shabbos Times Nov. 19, 2021 – Jan 6, 2022", 5 lines); a page whose
+  times hadn't loaded, its "Maariv (Sun-Thu): After Mincha" written
+  onto two dates (2). Two seen before: "Friday Night Services" named
+  Other (1); "Friday night" given as a time (1). None of the earlier
+  batches' fixed kinds came back.
+- Missed, new: a secular holiday that falls this week. Two shuls give
+  a later Shacharis "on federal holidays … Christmas Day", and New
+  Year's Day was read while Dec 25 wasn't. Also a page's usual times
+  left unread beside its calendar (Beth Israel: the two differ by 10 to
+  15 minutes), a Shabbos table of a row a week, a time in words.
+- Another page of the same shul says otherwise, the cross-check's
+  question: 3 of the 166 (Beth Yeshurun's Friday 5:00 is "Shabbat
+  Evening Service" on one page and "Afternoon Service" on its
+  calendar; its Shabbos 5:00 is Mincha on one and Mincha/Ma'ariv on
+  another; Bikur Cholim's newsletter says Mincha 4:05 for a day its
+  schedule gives 4:10). All three are in doubt, none plainly wrong.
+- 8 shuls gave nothing: one site couldn't be fetched; Sephardic Bikur
+  Holim's "tefillah times" page and Kenesseth Israel's "schedule" were
+  opened and read as nothing; the rest not gone through. NOT DONE.
+- The baseline run (the AI asked afresh): 142 of 157, 7 of 9 wrong
+  still read. The flags on pages nobody tuned for: seen on one reading,
+  5 lines, among them the Shabbos table's Friday and Shabbos Mincha
+  that Claude had marked missed; on the page not read, 6 lines, of
+  which at least 3 are a past week's on Chabad of Uptown's page (a
+  day's heading in a form the check doesn't know). To tighten.
+
+**Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
+"is google the only option here? Like is there a way to find the
+website?", then "do it"). By hand, a web search by name and town for 11
+of the 39 (the 14 rows outside Lakewood, less 3 not reached; Lakewood's
+25 are neighbourhood mikvahs, not tried).
+- A site for the place it sits in, for about half: Young Israel of
+  Elkins Park (a shul already on our own list), Chabad of Western
+  Monmouth County for Matawan, the Rabbinical College for Morristown,
+  the Chai Center for Short Hills, Degel Israel for Lancaster, whose
+  own page gives the mikvah's booking. None yet confirmed in code as
+  having a mikvah page with hours.
+- Nothing for Tomer Devorah (Elizabeth), Eltingville, Mikvah Esther
+  (Great Neck), Ocean City.
+- What the searching showed about mikvah.org itself: Short Hills'
+  address looks like the Chai Center's old one; Scranton's mikvah is
+  run by its own association, not the shul named; no other source has
+  a mikvah at Ocean City's address; phones differ between sources. So
+  a second source matters for more than a website.
+The user, the same day, of the rule on what is taken from directories:
+"I don't want us to be locked into old rules if they don't make sense
+anymore". Not changed. Claude's view: the reason for it holds for a
+person's details; for a mikvah, the number to book on is the service's
+own and a listing without it is no use, so that is where the rule
+should give. The user's call.
+
 **Where the readers stand** (Dec 23, Claude's marks throughout). Three
 fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
 wrong lines were kinds the batch before didn't have, and each kind fixed

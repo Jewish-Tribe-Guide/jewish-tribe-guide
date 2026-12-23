@@ -1,0 +1,140 @@
+{
+ "id": "26-temple-israel-minneapolis",
+ "place": "Temple Israel - Minneapolis",
+ "url": "https://www.templeisrael.com/events",
+ "capturedAt": 1798062237639,
+ "communityName": "Temple Israel - Minneapolis",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-israel-minneapolis",
+  "category": "synagogue",
+  "name": "Temple Israel - Minneapolis",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.templeisrael.com/events",
+  "text": "0\nSkip to Content\nGive Now\nOpen Menu\nClose Menu\nGive Now\nOpen Menu\nClose Menu\nServices & Events Calendar\nBrowse our services schedule, register for special events, and find Zoom and livestream links.\nJoin us for an inspiring, music-filled Shabbat service every Friday at 6:00 p.m. in our sanctuary and online ( unless otherwise noted below ).\nWeekly Kaddish List | Sponsor an Oneg | Past Services & Videos | This Week’s Mah Chadash\nWednesday, December 23\nWeather-Related Closure\nThe Temple Israel building is closed today due to inclement weather, and all in-person programs and events are canceled. Please stay safe and warm!\nThursday, December 24\nTemple Israel offices are closed.\nFriday, December 25\nTemple Israel offices are closed.\nShabbat, Takeout, and a Fortune Cookie\n6:00 p.m. Erev Shabbat Service\nZoom Only (https://templeisrael.zoom.us/j/example1)\nMeeting ID: 892 863 419 19\nThere will be no in-person service at Temple Israel this evening. Join us online only.\nOur clergy are spending December 25 at home with Chinese takeout and a movie. So get comfy, light your candles, and enjoy Shabbat from the comfort of your own couch.\nWe’re sending you a virtual fortune cookie, too. What’s in your future? Maybe bagels toasting on an open fire.\nCrack open your fortune cookie !\nSaturday, December 26\nTemple Israel offices are closed.\n9:00 a.m. Torah Study with Rabbi Zimmerman\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n*Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only, except where noted.\nSunday, December 27\nTemple Israel offices are closed.\nThursday, December 31\nTemple Israel will close at 12:00 noon in observance of New Year’s Eve.\nFriday, January 1, 2027\nTemple Israel opens for Torah Study and Starry Starry Shabbat at 5:15 p.m.\n*** TORAH STUDY IS TONIGHT instead of on Saturday, January 2. ***\nJoin us for a special New Year’s Day Starry Starry Shabbat as we count down to the very first Shabbat of 2027! Celebrate the start of a new year with friends, family, and our Temple community. Begin the evening with a festive oneg, followed by a welcoming service for all ages as we light the first Shabbat candles of 2027. Children will enjoy a special story before heading out for a sweet treat, while the service continues for adults.\n5:15 p.m. Starry Starry Oneg Reception\nLobby\nWe thank Ed Freeman for sponsoring this oneg for the yahrzeits of Jean Freeman and Joanna Porges.\n5:15 - 5:50 p.m. Torah Study with Rabbi Zimmerman\nIn Person Only\nNote: There will not be Torah study on Saturday, January 2.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, January 2\nTemple Israel offices are closed in observance of New Year’s.\nThere is no Torah Study today. We held this week’s session in person on Friday evening, January 1.\nSunday, January 3\nTemple Israel offices are closed in observance of New Year’s.\nRegular building hours resume on Monday, January 4.\nWednesday, January 6\n12:00 Noon–1:00 p.m. Unlocking the Talmud: A virtual lunchtime series with Temple Israel’s clergy\nEvery other Wednesday, January 6 – March 17, 2027\nZoom Only\nRSVP for Unlocking the Talmud (https://forms.gle/CV6P8uksZvneP6XN9)\nWhat happens when the rabbis disagree? In the Talmud, that’s often where things get interesting.\nJoin us for six lunchtime conversations exploring the Talmud’s stories, big questions, and lively debates. A different member of our clergy will lead each session, bringing their own perspective to what these ancient conversations have to say about how we live today.\nWhether you’ve studied Talmud before or are opening it for the first time, bring your lunch and your questions and join us from wherever you are.\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17\nFor our final session on March 17, we will welcome Rabbi Benay Lappe, an award-winning Talmud teacher and founder of SVARA.\n6:00 p.m. Kol Or: Temple Israel’s Song Lab\nIn Person at Temple Israel\nJoin Alex Bonoff for an hour of communal singing and musical exploration in a warm, welcoming space. No musical experience needed. All are welcome.\nFriday, January 8\n5:15 p.m. Oneg Reception\nLobby\nCome for a light nosh and socialize before the service.\nWe thank the Temple Israel Sisterhood for sponsoring this oneg.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg , and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, January 9\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Julia Schroeder, child of Jessica & Michael Schroeder.\n11:00 a.m. Highlights in Jewish History: Saul Friedlander and When Memory Comes\nZoom Only (https://templeisrael.zoom.us/j/example3) , Meeting ID 989 1896 0695\nSaul Friedlander’s When Memory Comes traces his journey from a childhood hidden in a Catholic convent during the Holocaust to his rediscovery of Jewish identity. After losing his parents at Auschwitz, he later moved to Israel and became a leading Holocaust historian. This session explores memory, identity, survival, and the making of a historian whose life and work shaped how generations understand the Shoah.\nHighlights in Jewish History meets monthly on Zoom, October - May.\n6:00 p.m. Minnesota Cantors Association Presents: Campfire & Cantors\nIn Person Only at Temple Israel\nRegister for the Campfire & Cantors Benefit\nA little summer camp in the middle of a Minnesota winter? Count us in. Join cantors from across the Twin Cities for a Minnesota Cantors Association benefit concert. We’ll start with Havdalah, then sing along to Jewish and Jew(ish) favorites and enjoy camp treats. All ages are welcome.\nAll donations benefit the Minnesota Cantors Association Scholarship Fund, supporting the next generation of cantors and Jewish musicians.\nSunday, January 10\n9:15 a.m. Drop-In Mah Jongg\nIn Person at Temple Israel\nTemple Israel Sisterhood invites you to drop in for Mah Jongg! Players of all levels are welcome, and there is no charge to participate. If you’re able, shlep a mahj set, and feel free to bring a snack to share.\nPlease RSVP to Gayle Deshong by text at (000) 000-0000 by the Friday before each play date.\nFriday, January 15\n5:15 p.m. Oneg Reception\nLobby\nCome for a light nosh and socialize before the service.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg , and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, January 16\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\nMonday, January 18\nTemple Israel offices are closed in observance of Dr. Martin Luther King, Jr. Day.\nWednesday, January 20\n12:00 Noon–1:00 p.m. Unlocking the Talmud: A virtual lunchtime series with Temple Israel’s clergy\nEvery other Wednesday, January 6 – March 17\nZoom Only\nRSVP for Unlocking the Talmud (https://forms.gle/CV6P8uksZvneP6XN9)\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17.\nWhat happens when the rabbis disagree? In the Talmud, that’s often where things get interesting.\nJoin us for six lunchtime conversations exploring the Talmud’s stories, big questions, and lively debates. A different member of our clergy will lead each session, bringing their own perspective to what these ancient conversations have to say about how we live today.\nWhether you’ve studied Talmud before or are opening it for the first time, bring your lunch and your questions and join us from wherever you are.\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17\nFor our final session on March 17, we will welcome Rabbi Benay Lappe, an award-winning Talmud teacher and founder of SVARA.\n6:00 p.m. Kol Or: Temple Israel’s Song Lab\nIn Person at Temple Israel\nJoin Alex Bonoff for an hour of communal singing and musical exploration in a warm, welcoming space. No musical experience needed. All are welcome.\nFriday, January 22\n5:15 p.m. Oneg Reception Celebrating Tu BiSh’vat\nLobby\nCome for a light nosh and socialize before the service. This oneg will include special foods for Tu BiShvat, the New Year for the Trees. Come for a light nosh and socialize in community before the service.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg , and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, January 23\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Andrew Wert, child of Allison & Jacob Wert.\nSunday, January 24\n9:15 a.m. Drop-In Mah Jongg\nIn Person at Temple Israel\nTemple Israel Sisterhood invites you to drop in for Mah Jongg! Players of all levels are welcome, and there is no charge to participate. If you’re able, shlep a mahj set, and feel free to bring a snack to share.\nPlease RSVP to Gayle Deshong by text at (000) 000-0000 by the Friday before each play date.\nFriday, January 29\n5:15 p.m. Oneg Reception\nLobby\nCome for a light nosh and socialize before the service.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg , and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, January 30\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Kate Moshkovich, child of Dena Chulew & Michael Moshkovich.\nWednesday, February 3\n12:00 Noon–1:00 p.m. Unlocking the Talmud: A virtual lunchtime series with Temple Israel’s clergy\nEvery other Wednesday, January 6 – March 17\nZoom Only\nRSVP for Unlocking the Talmud (https://forms.gle/CV6P8uksZvneP6XN9)\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17.\nWhat happens when the rabbis disagree? In the Talmud, that’s often where things get interesting.\nJoin us for six lunchtime conversations exploring the Talmud’s stories, big questions, and lively debates. A different member of our clergy will lead each session, bringing their own perspective to what these ancient conversations have to say about how we live today.\nWhether you’ve studied Talmud before or are opening it for the first time, bring your lunch and your questions and join us from wherever you are.\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17\nFor our final session on March 17, we will welcome Rabbi Benay Lappe, an award-winning Talmud teacher and founder of SVARA.\nFriday, February 5\nStarry Starry Shabbat\n5:15 p.m. Oneg Reception\nMinda and Joseph Halls\nJoin us for a special intergenerational Shabbat experience that brings our Temple community together. Begin the evening with an oneg reception, followed by a welcoming service for all ages. Children will enjoy a special story before heading out for a sweet treat, while the service continues for adults.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg, and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, February 6\n9:00 a.m. Torah Study\nIn Person Only*\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Josh Kaplan, child of Jacqueline & Josh Kaplan.\nSunday, February 7\n9:15 a.m. Drop-In Mah Jongg\nIn Person at Temple Israel\nTemple Israel Sisterhood invites you to drop in for Mah Jongg! Players of all levels are welcome, and there is no charge to participate. If you’re able, shlep a mahj set, and feel free to bring a snack to share.\nPlease RSVP to Gayle Deshong by text at (000) 000-0000 by the Friday before each play date.\n1:30-4:00 p.m. Artist Talk & Gallery Tour | Rotem Zin-Tamir’s Latitude 33°: Another Heritage\nMinneapolis Institute of Art, 2400 Third Avenue South, Minneapolis\nFree to attend; Register for Artist Talk & Gallery Tour (https://docs.google.com/forms/d/e/1FAIpQLScoV61w08xd5vClrg4KoaBpN6Q_HAUTnQdvYbNFfCAcIsdfsw/viewform)\n1:30 pm: Doors Open – Refreshments, Wells Fargo Community Room\n2:00 pm: Artist Talk & Conversation with Rabbi Rodich\n3:00 pm: Visit Rotem Zin-Tamir: Latitude 33° Exhibition with the artist, U.S. Bank Gallery\nTemple Israel and the Minneapolis Institute of Art (Mia) invite you for an afternoon with Minneapolis-based artist Rotem Zin-Tamir. Drawing from her Sephardic Jewish heritage and rooted in traditional crafts, her work engages themes of migration, transcultural identity, and belonging. Named after the cartographic line crossing North Africa and the Middle East, the exhibition traces Zin-Tamir’s cultural lineage.\nWednesday, February 10\n6:00 p.m. Kol Or: Temple Israel’s Song Lab\nIn Person at Temple Israel\nJoin Alex Bonoff for an hour of communal singing and musical exploration in a warm, welcoming space. No musical experience needed. All are welcome.\nFriday, February 12\n5:15 p.m. Oneg Reception\nLobby\nCome for a light nosh and socialize before the service.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg, and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, February 13\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Henry Horvitz, child of Elizabeth & Gregory Horvitz.\n11:00 a.m. Highlights in Jewish History: The Jews of Blois and the Blood Libel\nZoom Only (https://templeisrael.zoom.us/j/example3) , Meeting ID 989 1896 0695\nThis session explores the origins and spread of the blood libel, one of the most enduring antisemitic myths in European history, and examines the faith, resilience, and courage of Jewish communities who faced persecution in its wake.\nHighlights in Jewish History meets monthly on Zoom, October - May.\nWednesday, February 17\n12:00 Noon–1:00 p.m. Unlocking the Talmud: A virtual lunchtime series with Temple Israel’s clergy\nEvery other Wednesday, January 6 – March 17\nZoom Only\nRSVP for Unlocking the Talmud (https://forms.gle/CV6P8uksZvneP6XN9)\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17.\nWhat happens when the rabbis disagree? In the Talmud, that’s often where things get interesting.\nJoin us for six lunchtime conversations exploring the Talmud’s stories, big questions, and lively debates. A different member of our clergy will lead each session, bringing their own perspective to what these ancient conversations have to say about how we live today.\nWhether you’ve studied Talmud before or are opening it for the first time, bring your lunch and your questions and join us from wherever you are.\nAttend any or all sessions: January 6 & 20, February 3 & 17, March 3 & 17\nFor our final session on March 17, we will welcome Rabbi Benay Lappe, an award-winning Talmud teacher and founder of SVARA.\n6:00 p.m. Kol Or: Temple Israel’s Song Lab\nIn Person at Temple Israel\nJoin Alex Bonoff for an hour of communal singing and musical exploration in a warm, welcoming space. No musical experience needed. All are welcome.\nFriday, February 19\n5:15 p.m. Oneg Reception\nLobby\nCome for a light nosh and socialize before the service.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg, and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, February 20\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Nora Smith, child of Liz & Ben Smith.\nSunday, February 21\n9:15 a.m. Drop-In Mah Jongg\nIn Person at Temple Israel\nTemple Israel Sisterhood invites you to drop in for Mah Jongg! Players of all levels are welcome, and there is no charge to participate. If you’re able, shlep a mahj set, and feel free to bring a snack to share.\nPlease RSVP to Gayle Deshong by text at (000) 000-0000 by the Friday before each play date.\nFriday, February 26\n5:15 p.m. Oneg Reception\nLobby\nCome for a light nosh and socialize before the service.\nDid you know you can sponsor a oneg? Fill out the form to sponsor an oneg, and recognize a special moment, honor a loved one, or share gratitude. Your generosity will be recognized on your selected Shabbat. Questions? Contact Judith Friedman at name@example.org or (000) 000-0000.\n5:30 p.m. Sound Check with Alex Bonoff\nSanctuary\nExplore melodies for the evening’s upcoming service to help us transition into Shabbat. Drop in, listen or sing along, and let the music carry you into the evening.\n6:00 p.m. Erev Shabbat Service\nIn-person · Livestream\nSaturday, February 27\n9:00 a.m. Torah Study\nZoom Only (https://templeisrael.zoom.us/j/example2) *\nTo join by phone, dial (000) 000-0000; Meeting ID: 829 710 549 04\n* Note: Torah Study meets in person at Temple Israel only on the first Saturday of each month. All other Saturdays are Zoom only.\n10:30 a.m. Shabbat Morning Service\nIn Person Only\nIncluding the b’nai mitzvah ceremony of Charlie Heidelberg, child of Jessi & Jeff Heidelberg.\nVisit again soon for updates.\nStay Connected!\nTemple Israel\n2323 Fremont Avenue South\nMinneapolis, MN 55405\nname@example.org"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (Zoom Only; There will be no in-person service at Temple Israel this evening.)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM (In-person · Livestream)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (Zoom Only; There will be no in-person service at Temple Israel this evening.)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM (In-person · Livestream)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}
