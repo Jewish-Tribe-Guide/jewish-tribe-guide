@@ -42,6 +42,8 @@ describe('a line of the page that nothing was read from', () => {
       '11:45AM Musaf and Kaddish',
       'Daf Yomi shiur after Shacharis 7:30 AM',
       'Office hours 9:00 AM',
+      // A clock that only bounds a time given in words.
+      'Mincha at candle lighting time (no later than 7:30 PM)',
     ]
     expect(unreadLines(not.join('\n'), [], today)).toEqual([])
   })
@@ -53,6 +55,11 @@ describe('a line of the page that nothing was read from', () => {
   it('isn’t a line under a day that has passed, but is one under a day to come', () => {
     const calendar = 'Friday, December 18, 2026 / 8 Tevet 5787\n4:18pm Mincha\nSunday, December 20, 2026:\n4:05pm Mincha/Maariv\nFriday, December 25, 2026:\n4:22pm Mincha\nThursday, July 23rd\n8:30pm Maariv'
     expect(unreadLines(calendar, [], today)).toEqual(['4:22pm Mincha'])
+  })
+
+  it('knows a day’s heading however a bulletin writes it, and leaves a day beyond the watch’s reach', () => {
+    const bulletin = 'FRIDAY ROSH CHODESH TEVES, DECEMBER 11, TEVES 1\n5:05 pm Mincha\nSHABBOS, DECEMBER 12, TEVES 2\n10:00 am Services\nErev Shabbos, Fri., Dec. 18\n1:15 pm: Early Mincha\nSaturday, January 9\n10:30 a.m. Shabbat Morning Service\nShabbos, December 26\n9:15 am Shacharis'
+    expect(unreadLines(bulletin, [], today)).toEqual(['9:15 am Shacharis'])
   })
 
   it('doesn’t take an event’s date for a day’s heading', () => {

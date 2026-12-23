@@ -743,6 +743,28 @@ cases, 166 judged lines, accepted).
   which at least 3 are a past week's on Chabad of Uptown's page (a
   day's heading in a form the check doesn't know). To tighten.
 
+**The fourth batch's faults as rules** (Dec 23; the user, of the old
+year's page: "we can fix this right? and if we can fix the other issues
+there that would be great"). BUILT, each tested on a made-up page and
+failing against the old code:
+- a page headed for a season that ended over six weeks ago isn't read,
+  and the AI isn't asked (`pastSeason.ts`; the admin's note says "Not
+  read: this page is an old schedule, for …");
+- a time that leans on a minyan the page gives no time for ("After
+  Mincha", no Mincha) is dropped; beside its minyan it stays;
+- a calendar's "Friday Night Services", named on the line above its
+  time, is Kabbalas Shabbos; "6:15p" is read as a time there;
+- "Friday night" and the like are no time;
+- a line naming several fixed holidays gives its time to each that
+  falls in the days read (`forNamedHolidays`);
+- the unread check knows a bulletin's day headings, leaves a day beyond
+  the watch's reach, and a clock that only bounds a time in words.
+Exams, one run: batch 4, 152 of 157 with 0 of its 9 wrong lines read
+(142 and 7 before); the others 273 of 274, 224 of 234, 300 of 315, 219
+of 229, in their usual range. NOT FIXED: usual times left unread beside
+a calendar; a Shabbos table of a row a week; the 8 shuls that gave
+nothing. The batch is no longer fresh.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
@@ -1418,6 +1440,28 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   plain web search by name and town, the host's site from the contact
   mikvah.org gives, Chabad's directory (the user: "I'm open to chabad
   btw"), and finding by hand in a session what's left.
+  **mikvah.org is a finder, not a source** (Dec 23, the user: "I'm not
+  convinced that mikvah.org is an authoritative source either. It's
+  just an aggregator I think. So idk what we do with that. Ideally we'd
+  use it to find websites themselves which are primary source"). An
+  idea, not built. It fits what the by-name search showed the same day
+  (an old address, a wrong shul, a mikvah nothing else has). Claude's
+  reading of it: mikvah.org names the mikvahs to look for; what goes on
+  a listing is confirmed from the mikvah's or its host's own site
+  where there is one, and what rests on mikvah.org alone is said to be
+  unconfirmed.
+  The user, a little later: "I'd say it's like shuls too. we can have
+  some lists but a lot of the gathering needs to happen still be done
+  by us. So we can maybe find lists like we find shul lists or shuls in
+  general. Mikva is hard because it's very possible they're not on
+  google maps. Obviously it's better when they are but something to
+  note". So: mikvahs gathered from several lists as shuls are, none of
+  them the authority; and a mikvah that isn't on Google Maps is still a
+  mikvah to list. Claude's suggestions, not built: a town's shul sites
+  as a finder (the shul watch already opens them, and a shul with a
+  mikvah says so), beside mikvah.org, Chabad's directory and a
+  community's own "resources" page; and a listing that can stand
+  without a map pin, with its address as the list gives it.
 - **Something that zooms out and puts a shul's pages together** (Dec 23,
   the user, of a services page saying "evening services" where the
   calendar says Mincha/Maariv: "we don't have anything that zooms out

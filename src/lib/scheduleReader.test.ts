@@ -2178,3 +2178,44 @@ describe('a time given for the week', () => {
     expect(got.filter((t) => t.tefillah === 'shacharis')).toHaveLength(1)
   })
 })
+
+// The fourth set-aside batch's faults (Dec 23; the user: "if we can fix
+// the other issues there that would be great"). Made-up pages.
+describe('the fourth batch: names, words for a time, holidays on one line, a minyan leaned on', () => {
+  const days = { today: '2026-12-23', days: Array.from({ length: 12 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10), names: [] })) }
+  let n = 0
+  const read = (kind: string, times: unknown[], text: string) => tidyRegularReading({ kind, times }, { text }, days, () => `f${++n}`).times.map((t) => `${t.tefillah} ${t.date ?? t.days.join(',')} ${t.time}`)
+
+  it('names a calendar’s "Friday Night Services" Kabbalas Shabbos, from the line above its time', () => {
+    const page = 'Friday Night Services\nFriday, Dec 25th 6:15p to 7:00p\nMORE INFO\nBook Club\nFriday, Jan 1st 6:15p to 7:00p'
+    const got = read('week', [{ tefillah: 'other', date: '2026-12-25', time: '6:15p', quote: 'Friday, Dec 25th 6:15p to 7:00p' }, { tefillah: 'other', date: '2027-01-01', time: '6:15p', quote: 'Friday, Jan 1st 6:15p to 7:00p' }], page)
+    expect(got).toContain('kabbalas_shabbos 2026-12-25 6:15p')
+    // What the line above doesn't name stays as it came.
+    expect(got).toContain('other 2027-01-01 6:15p')
+  })
+
+  it('drops "Friday night" given as a time', () => {
+    const page = 'On Friday night, we gather in our sanctuary.\nShabbat Morning 10:30am'
+    const got = read('schedule', [{ tefillah: 'kabbalas_shabbos', days: ['fri'], time: 'Friday night', quote: 'On Friday night, we gather in our sanctuary.' }, { tefillah: 'shacharis', days: ['sat'], time: '10:30am', quote: 'Shabbat Morning 10:30am' }], page)
+    expect(got).toEqual(['shacharis sat 10:30am'])
+  })
+
+  it('gives a time to each holiday its line names that falls in the days asked about', async () => {
+    const { forNamedHolidays } = await import('./scheduleReader')
+    const quote = '8:45 AM Sunday and secular holidays: New Year’s Day, Memorial Day, Thanksgiving Day, and Christmas Day'
+    const dates = days.days.map((d) => d.date)
+    const got = forNamedHolidays([{ tefillah: 'shacharis', date: '2027-01-01', time: '8:45 AM', quote }, { tefillah: 'shacharis', date: '2026-12-28', time: '7:30 AM', quote: '7:30 AM Monday – Friday' }], dates) as { date: string; time: string }[]
+    expect(got.map((t) => `${t.date} ${t.time}`).sort()).toEqual(['2026-12-25 8:45 AM', '2026-12-28 7:30 AM', '2027-01-01 8:45 AM'])
+    // A line that names one holiday, or a time on no holiday, adds nothing.
+    expect(forNamedHolidays([{ tefillah: 'shacharis', date: '2027-01-01', time: '9:00 AM', quote: 'New Year’s Day 9:00 AM' }], dates)).toHaveLength(1)
+    expect(forNamedHolidays([{ tefillah: 'shacharis', date: '2026-12-28', time: '8:45 AM', quote }], dates)).toHaveLength(1)
+  })
+
+  it('drops a time that leans on a minyan the page doesn’t give, and keeps one beside its minyan', () => {
+    const page = 'Mincha (Sun-Thu):\nLoading...\nMaariv (Sun-Thu): After Mincha'
+    expect(read('week', [{ tefillah: 'maariv', date: '2026-12-23', time: 'After Mincha', quote: 'Maariv (Sun-Thu): After Mincha' }, { tefillah: 'maariv', date: '2026-12-24', time: 'After Mincha', quote: 'Maariv (Sun-Thu): After Mincha' }], page)).toEqual([])
+    const whole = 'Mincha Sun-Thu 4:30 PM\nMaariv Sun-Thu immediately following Mincha'
+    const got = read('schedule', [{ tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '4:30 PM', quote: 'Mincha Sun-Thu 4:30 PM' }, { tefillah: 'maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: 'immediately following Mincha', quote: 'Maariv Sun-Thu immediately following Mincha' }], whole)
+    expect(got).toHaveLength(2)
+  })
+})

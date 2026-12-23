@@ -600,7 +600,7 @@ export function heldAsNote(line: string | null, notes: string | null): string | 
  *  prayer is Shacharis: Great Neck's "Early Minyan (Beit Midrash) :
  *  7:30am" came back as Mincha (Dec 18). */
 /** Words in the place of a time that say there is none. */
-const NOT_A_TIME = /^(?:not (?:given|listed|stated|specified|available)|n\/?a|tb[da]|none|unknown|varies|var(?:y|ies) weekly|times? (?:change|var(?:y|ies))\b.*|see (?:the |our )?(?:calendar|schedule|website|bulletin)\b.*|check (?:the |our )?(?:calendar|schedule|website)\b.*|[-–—?]+)$/i
+const NOT_A_TIME = /^(?:not (?:given|listed|stated|specified|available)|n\/?a|tb[da]|none|unknown|varies|var(?:y|ies) weekly|times? (?:change|var(?:y|ies))\b.*|see (?:the |our )?(?:calendar|schedule|website|bulletin)\b.*|check (?:the |our )?(?:calendar|schedule|website)\b.*|(?:friday|saturday|sunday|shabb?[ao][st]h?|weekday)s?\s*(?:night|evening|morning|afternoon)s?|[-–—?]+)$/i
 
 /** An evening service by its hour and the page's words, when the AI's
  *  name can't be right (Dec 22, the set-aside shuls). A Friday service at
@@ -609,15 +609,18 @@ const NOT_A_TIME = /^(?:not (?:given|listed|stated|specified|available)|n\/?a|tb
  *  back as Other on one page of a shul and Maariv on another: it is
  *  Maariv, the evening's fixed name, the page's own words staying in its
  *  note. Not a class or a meal the AI called Other. */
-function eveningService(tefillah: Tefillah | undefined, time: string | null, date: string | null, days: readonly unknown[], line: string): Tefillah | undefined {
-  const at = time ? parseTimeToMinutes(time) : NaN
+function eveningService(tefillah: Tefillah | undefined, time: string | null, date: string | null, days: readonly unknown[], line: string, above = ''): Tefillah | undefined {
+  // A calendar's "6:15p" is 6:15 pm.
+  const at = time ? parseTimeToMinutes(time.trim().replace(/(\d)\s*([ap])$/i, '$1 $2m')) : NaN
   if (!tefillah || !Number.isFinite(at) || at < 16 * 60) return tefillah
   const friday = date ? new Date(`${date}T12:00:00Z`).getUTCDay() === 5 : days.length === 1 && days[0] === 'fri'
   if (tefillah === 'shacharis') return friday ? 'kabbalas_shabbos' : tefillah
   if (tefillah === 'other' && /\bevening (?:minyan|services?|prayers?|davening)\b/i.test(line)) return friday ? 'kabbalas_shabbos' : 'maariv'
   // And a Friday evening's "Shabbat Service", which came back as Other
   // (Dec 23, the third set-aside batch).
-  if (tefillah === 'other' && friday && /\bshabb?[ao][st]h? (?:worship |evening )?services?\b/i.test(line)) return 'kabbalas_shabbos'
+  // And a calendar's "Friday Night Services", its name on the line above
+  // its time (Dec 23, the fourth set-aside batch).
+  if (tefillah === 'other' && friday && /\b(?:shabb?[ao][st]h?|friday) (?:worship |evening |night )?services?\b/i.test(`${line}\n${above}`)) return 'kabbalas_shabbos'
   return tefillah
 }
 
@@ -903,6 +906,68 @@ function unsaidDays(tefillah: Tefillah | undefined, time: string): MinyanDayKey[
  * and the message's own words for it (from pasted text, words that are in
  * the text). A "week" covers at most 8 days, all of them ahead.
  */
+/** The short line just above a time's own line: a calendar writes an
+ *  entry's name there ("Friday Night Services" over "Friday, Dec 25th
+ *  6:15p to 7:00p"). Empty when there is none or it is a sentence. */
+function headingAbove(written: string | null, quote: string): string {
+  if (written === null) return ''
+  const lines = written.split('\n')
+  const line = lineOf(written, quote)
+  const at = line === null ? -1 : lines.indexOf(line)
+  const above = at > 0 ? lines.slice(0, at).reverse().find((l) => l.trim()) ?? '' : ''
+  // A name, not another entry: a line with a time of its own heads nothing.
+  return above.length <= 60 && !/\d{1,2}:\d\d|\b\d{1,2}\s*[ap]\.?m\b/i.test(above) ? above.trim() : ''
+}
+
+/** The secular holidays that fall on one date every year. */
+const FIXED_HOLIDAYS: [RegExp, string][] = [
+  [/\bnew year['’]?s(?: day)?\b/i, '01-01'],
+  [/\bjuneteenth\b/i, '06-19'],
+  [/\bindependence day\b|\bjuly (?:4|fourth)\b|\bfourth of july\b/i, '07-04'],
+  [/\bveterans?['’]? day\b/i, '11-11'],
+  [/\bchristmas(?: day)?\b/i, '12-25'],
+]
+
+/** A line that names several holidays is each one's. "8:45 AM Sunday and
+ *  secular holidays: New Year's Day, … and Christmas Day", read on
+ *  December 23, came back for January 1 and not for the 25th, at two
+ *  shuls (Dec 23, the fourth set-aside batch; judged missed). Where a
+ *  time was read onto one of the holidays its line names, it is given
+ *  to the others the line names that fall in the days asked about and
+ *  have no such prayer of their own from that line. */
+export function forNamedHolidays(times: readonly unknown[], dates: readonly string[]): unknown[] {
+  const out = [...times]
+  for (const t of times) {
+    if (!t || typeof t !== 'object') continue
+    const x = t as { date?: unknown; quote?: unknown; tefillah?: unknown }
+    if (typeof x.date !== 'string' || !DATE_RE.test(x.date) || typeof x.quote !== 'string') continue
+    const named = FIXED_HOLIDAYS.filter(([re]) => re.test(x.quote as string)).map(([, day]) => day)
+    if (named.length < 2 || !named.includes(x.date.slice(5))) continue
+    for (const date of dates) {
+      if (date === x.date || !named.includes(date.slice(5))) continue
+      if (!out.some((o) => !!o && typeof o === 'object' && (o as { date?: unknown }).date === date && (o as { tefillah?: unknown }).tefillah === x.tefillah && (o as { quote?: unknown }).quote === x.quote)) out.push({ ...x, date })
+    }
+  }
+  return out
+}
+
+/** A time that leans on a minyan the page doesn't give. "Maariv (Sun-Thu):
+ *  After Mincha", on a page whose Mincha hadn't loaded ("Loading..."),
+ *  came back as two dated lines saying "After Mincha", with no Mincha
+ *  anywhere (Dec 23, the fourth set-aside batch; judged wrong). Beside
+ *  the Mincha it follows the same words are a real answer, and stay. */
+function withoutLeaningOnNothing(times: ReadRegularTime[]): ReadRegularTime[] {
+  const LEANS = /^(?:immediately\s+|right\s+|directly\s+)?(?:after|following)\s+(shac?h[ae]ri[st]|minch[ao]h?|minhah?|ma['’]?ariv|arvit|kabb?al[ao][st])/i
+  const family = (word: string): string => (/^sha/i.test(word) ? 'shacharis' : /^min/i.test(word) ? 'mincha' : /^kab/i.test(word) ? 'kabbalas' : 'maariv')
+  return times.filter((t) => {
+    if (t.anchor || /\d/.test(t.time)) return true
+    const on = LEANS.exec(t.time.trim())
+    if (!on) return true
+    const leansOn = family(on[1])
+    return times.some((o) => o !== t && o.tefillah.includes(leansOn) && (o.anchor || /\d/.test(o.time)))
+  })
+}
+
 /** A time a month's grid gives "for the week" in one day's box is each
  *  weekday's from that day to Thursday: Young Israel of Greater Miami's
  *  "Mincha for the week: 5:25" sits in Sunday's box, and came back as
@@ -949,7 +1014,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   const times: ReadRegularTime[] = []
   const counted = new Map<ReadRegularTime, number>()
   const besideTime = new Set<ReadRegularTime>()
-  for (const t of Array.isArray(body.times) ? forTheWeek(body.times).slice(0, MOST_TIMES) : []) {
+  for (const t of Array.isArray(body.times) ? forNamedHolidays(forTheWeek(body.times), days.map((d) => d.date)).slice(0, MOST_TIMES) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
     // A mark written beside a time, "5:05(S)", is that minyan's note:
@@ -966,7 +1031,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // set-aside shuls).
     if (time && NOT_A_TIME.test(time.trim())) continue
     const named = maarivOnlyWhereSaid(namedByLine(morningMinyan(WEEK_TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote), clauseOf(lineOf(written, quote), quote)), onThePage, quote)
-    const tefillah = eveningService(named, time, typeof x.date === 'string' ? x.date : null, Array.isArray(x.days) ? x.days : [], lineOf(written, quote) ?? quote)
+    const tefillah = eveningService(named, time, typeof x.date === 'string' ? x.date : null, Array.isArray(x.days) ? x.days : [], lineOf(written, quote) ?? quote, headingAbove(written, quote))
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
     // Kabbalas Shabbos is Friday night's, whatever day it came back on:
@@ -1125,7 +1190,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     if (marked) besideTime.add(row)
     if (by !== undefined) counted.set(row, by)
   }
-  times.splice(0, times.length, ...withoutWordsBesideATime(withoutUsualAsDated(workOutCounted(times, counted, onThePage), onThePage, today)))
+  times.splice(0, times.length, ...withoutLeaningOnNothing(withoutWordsBesideATime(withoutUsualAsDated(workOutCounted(times, counted, onThePage), onThePage, today))))
   joinEvening(times)
   unmarkedTwice(times, besideTime)
   minyanBeside(times)

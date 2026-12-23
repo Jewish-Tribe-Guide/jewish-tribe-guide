@@ -19,7 +19,7 @@ const PRAYER = /\bshac?h[ae]ri[st]\b|\bhashk[ao]mah?\b|\bvasikin\b|\bvatikin\b|\
  *  class or a meal, a zman, a part of a service, a line that only points
  *  at a minyan ("after the 7:30 Shacharit"), or small children's. */
 const NOT_DAVENING =
-  /\btots?\b|\btoddlers?\b|\bpre-?school|\bages?\b|\bteen lounge\b|\bclass(?:es)?\b|\bshiur(?:im)?\b|\blecture\b|\btalk\b|\bstudy\b|\blearning\b|\boneg\b|\bkiddush\b|\bseudah?\b|\bshalosh\b|\bmeeting\b|\boffice\b|\bhavdal|\bshema\b|\bsunset\b|\bsunrise\b|\bnightfall\b|\bshkia|\btzeis|\bchatzos|\bzman|\bgedol[ao]h?\b|\bketan[ao]h?\b|\bplag\b|\bearliest\b|\blatest\b|\btorah service\b|\bmusaf\b|\bmussaf\b|\bkaddish\b|\b(?:after|before|following|post-?)\s*(?:the\s+)?(?:\d|davening|shac?h|minch|ma['’]?ariv|services?|minyan)|\bends?\b|\bregister|\brsvp\b|\bcall\b|\bphone\b|\bfax\b|\bcopyright\b|©/i
+  /\btots?\b|\btoddlers?\b|\bpre-?school|\bages?\b|\bteen lounge\b|\bclass(?:es)?\b|\bshiur(?:im)?\b|\blecture\b|\btalk\b|\bstudy\b|\blearning\b|\boneg\b|\bkiddush\b|\bseudah?\b|\bshalosh\b|\bmeeting\b|\boffice\b|\bhavdal|\bshema\b|\bsunset\b|\bsunrise\b|\bnightfall\b|\bshkia|\btzeis|\bchatzos|\bzman|\bgedol[ao]h?\b|\bketan[ao]h?\b|\bplag\b|\bearliest\b|\blatest\b|\btorah service\b|\bmusaf\b|\bmussaf\b|\bkaddish\b|\b(?:after|before|following|post-?)\s*(?:the\s+)?(?:\d|davening|shac?h|minch|ma['’]?ariv|services?|minyan)|\bno (?:later|earlier) than\b|\bends?\b|\bregister|\brsvp\b|\bcall\b|\bphone\b|\bfax\b|\bcopyright\b|©/i
 /** Candle lighting on a line that names no prayer with it is a zman. */
 const ONLY_CANDLES = /\bcandle[\s-]*lighting\b/i
 const WITH_CANDLES = /\bminch|\bminha|\bkabb?al/i
@@ -60,8 +60,10 @@ export function clocksIn(line: string): number[][] {
   return out
 }
 
-const HEADS_A_DAY = /^(?:(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?|shabb?[ao][st]h?)\b[\s,]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|^\d{4}-\d{2}-\d{2}\b/i
+const HEADS_A_DAY = /^(?:erev\s+)?(?:(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?|shabb?[ao][st]h?)\b\.?[^0-9]{0,40}?\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|^\d{4}-\d{2}-\d{2}\b/i
 
+/** How far ahead a day under its heading is still the watch's to read. */
+const DAYS_AHEAD = 10
 /** A day's heading speaks for this many lines under it, no more. */
 const DAYS_LINES = 20
 
@@ -72,6 +74,7 @@ const DAYS_LINES = 20
  *  page's "past schedules". */
 export function unreadLines(text: string, readTimes: readonly string[], today: string, most = 6): string[] {
   const read = new Set(readTimes.flatMap((t) => clocksIn(t).flat()))
+  const until = new Date(Date.parse(`${today}T12:00:00Z`) + DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10)
   const seen = new Set<string>()
   const out: string[] = []
   // The date the lines are under: a calendar's heading for a day.
@@ -92,7 +95,9 @@ export function unreadLines(text: string, readTimes: readonly string[], today: s
     } else if (++since > DAYS_LINES) under = null
     if (line.length < 8 || line.length > 160) continue
     const on = named ?? under
-    if (on && on < today) continue
+    // A day that has passed, or one under a heading further off than the
+    // watch reads: neither is the watch's to have read.
+    if (on && (on < today || (under && !named && on > until))) continue
     if (!PRAYER.test(words) || NOT_DAVENING.test(words)) continue
     if (ONLY_CANDLES.test(words) && !WITH_CANDLES.test(words)) continue
     // One time on the line, and nothing read at it. A line of several

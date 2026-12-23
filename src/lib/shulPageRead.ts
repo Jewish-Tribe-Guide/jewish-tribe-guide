@@ -10,6 +10,7 @@ import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
 import { bulletinCoversTo, documentDate, pdfWords } from '@/lib/pdfWords'
 import { unreadLines } from '@/lib/unreadLines'
+import { pastSeason } from '@/lib/pastSeason'
 import { currentSeason, type Season } from '@/lib/season'
 import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonFromNotes, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
@@ -197,6 +198,11 @@ export async function readShulPage(
 ): Promise<ShulPageReading> {
   const { timezone } = where
   const today = dayInTimezone(timezone, now)
+  // A page for a season that has passed says so in its heading, and
+  // isn't read (pastSeason.ts): an old year's sheet left on the site
+  // was taken as the shul's usual times.
+  const old = source.text ? pastSeason(source.text, today) : null
+  if (old) return { read: [], proposal: null, note: `Not read: this page is an old schedule, for ${old}.`, parts: [], shulReads: [] }
   const weeks = pageWeeks(today)
   const span = { from: weeks[0].from, to: weeks.at(-1)!.to }
   const coords = listing.geo ?? where.mapCenter
