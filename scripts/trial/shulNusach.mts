@@ -69,7 +69,7 @@ const { htmlToText } = await import('../../src/lib/menuReader')
 const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
-const { readMovement } = await import('../../src/lib/movementRead')
+const { readMovementAgreed } = await import('../../src/lib/movementRead')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 const renderer = pageRenderer()
@@ -105,6 +105,20 @@ function linked(html: string, base: string): string[] {
   return out
 }
 
+/** The hosts a page links out to: a link to its movement's own site says
+ *  the movement (movementInLinks, Dec 23). */
+function outLinks(html: string, base: string): string[] {
+  const own = new URL(base).host.replace(/^www\./, '')
+  const out = new Set<string>()
+  for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["'](https?:\/\/[^"'#\s]+)["']/gi)) {
+    try {
+      const h = new URL(m[1]).host.toLowerCase()
+      if (h.replace(/^www\./, '') !== own) out.add(h)
+    } catch {}
+  }
+  return [...out]
+}
+
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 const root = path.resolve('trials', name)
 mkdirSync(path.join(root, 'items'), { recursive: true })
@@ -127,15 +141,18 @@ try {
     console.log(`${id}  ${website || '(no website)'}`)
     const parts: string[] = []
     const read: string[] = []
+    const links = new Set<string>()
     if (website) {
       const home = await get(website)
       if (home) {
         parts.push(home.text.slice(0, 12_000))
+        for (const h of outLinks(home.html, home.url)) links.add(h)
         read.push('home')
         for (const u of linked(home.html, home.url)) {
           const p = await get(u)
           if (p) {
             parts.push(p.text.slice(0, 8_000))
+            for (const h of outLinks(p.html, p.url)) links.add(h)
             read.push(new URL(u).pathname)
           }
         }
@@ -149,8 +166,8 @@ try {
       lines.push(`Denomination: ${website ? 'the site couldn’t be read' : 'no website'} · ours: ${ours.denomination || '(empty)'}`)
       if (s.nusachs.length) lines.push(`Nusach: nothing read · ours: ${ours.nusach || '(empty)'}`)
     } else {
-      const ask = { name: s.name, address: s.address, denoms: s.denoms, nusachs: s.nusachs, parts }
-      const got = await readMovement(ask, { apiKey: apiKey!, model })
+      const ask = { name: s.name, address: s.address, denoms: s.denoms, nusachs: s.nusachs, parts, links: [...links] }
+      const got = await readMovementAgreed(ask, { apiKey: apiKey!, model })
       // What the reader was given, so a judged reading can become an exam
       // case (scripts/exam/fields.mts).
       asked = ask

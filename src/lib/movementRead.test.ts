@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { movementMessages, tidyMovement } from './movementRead'
+import { agreedMovement, movementInLinks, movementInName, movementMessages, tidyMovement } from './movementRead'
 
 const ask = {
   name: 'Ohr Chaim',
@@ -34,5 +34,72 @@ describe('tidyMovement', () => {
 
   it('offers the usual nusachs when the page has no Nusach field', () => {
     expect(movementMessages(ask)[1].content).toContain('Nusachs to choose from: Ashkenaz | Sefard | Ari (Chabad) | Sephardi (Edot HaMizrach)')
+  })
+})
+
+describe('what needs no reading', () => {
+  const denoms = ['Orthodox', 'Conservative', 'Reform', 'Reconstructionist', 'Non-Denominational', 'Other']
+  const quiet = { address: '', denoms, nusachs: ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot HaMizrach)'], parts: ['Welcome. Shacharis is at 7:00.'] }
+
+  it('takes the movement a name says, and none from a name that says none or isn’t sure', () => {
+    expect(movementInName('Young Israel of Oak Park', denoms)).toBe('Orthodox')
+    expect(movementInName('Chabad of the Main Line', denoms)).toBe('Orthodox')
+    expect(movementInName('Central Reform Temple', denoms)).toBe('Reform')
+    expect(movementInName('Kol HaLev, a Reconstructionist Community', denoms)).toBe('Reconstructionist')
+    expect(movementInName('Congregation Agudath Israel', denoms)).toBe('')
+    expect(movementInName('Temple Israel', denoms)).toBe('')
+    expect(movementInName('Young Israel of Oak Park', ['Sephardic', 'Ashkenazic'])).toBe('')
+  })
+
+  it('takes the one movement a site links to, not a kosher site, chabad.org or a page linking two', () => {
+    expect(movementInLinks(['https://www.uscj.org/', 'facebook.com'], denoms)).toEqual({ value: 'Conservative', host: 'www.uscj.org' })
+    expect(movementInLinks(['oukosher.org', 'www.chabad.org'], denoms).value).toBe('')
+    expect(movementInLinks(['urj.org', 'uscj.org'], denoms).value).toBe('')
+    expect(movementInLinks(undefined, denoms).value).toBe('')
+  })
+
+  it('fills a silent reading from the name, then from a link, and says which', () => {
+    const yi = tidyMovement({}, { ...quiet, name: 'Young Israel of Oak Park' })
+    expect(yi.denomination).toBe('Orthodox')
+    expect(yi.denominationQuote).toBe('its name, Young Israel of Oak Park')
+    const linked = tidyMovement({}, { ...quiet, name: 'Temple Beth Shalom', links: ['urj.org'] })
+    expect(linked.denomination).toBe('Reform')
+    expect(linked.denominationQuote).toBe('its site links to urj.org')
+    expect(tidyMovement({}, { ...quiet, name: 'Temple Beth Shalom' }).denomination).toBe('')
+  })
+
+  it('gives a Chabad house the Chabad rite, and keeps a rite the site states', () => {
+    expect(tidyMovement({}, { ...quiet, name: 'Chabad of Oak Park' }).nusach).toBe('Ari (Chabad)')
+    expect(tidyMovement({}, { ...quiet, name: 'Young Israel of Oak Park' }).nusach).toBe('')
+  })
+
+  it('says nothing when the name and the site’s words disagree', () => {
+    const r = tidyMovement({ denomination: 'Conservative', denomination_quote: 'a Conservative congregation' }, { ...quiet, name: 'Beth El Reform Temple', parts: ['Beth El is a Conservative congregation.'] })
+    expect(r.denomination).toBe('')
+    expect(r.denominationWhy).toMatch(/the name says Reform/)
+  })
+
+  it('never says Other from a site’s words', () => {
+    const r = tidyMovement({ denomination: 'Other', denomination_quote: 'an Episcopal parish' }, { ...quiet, name: 'Emmanuel', parts: ['We are an Episcopal parish.'] })
+    expect(r.denomination).toBe('')
+    expect(r.denominationWhy).toMatch(/can’t say/)
+  })
+
+  it('doesn’t take Sephardic for a movement', () => {
+    const r = tidyMovement({ denomination: 'Non-Denominational', denomination_quote: 'a proud Sephardic house of worship' }, { ...quiet, name: 'Ohel Yaakov', parts: ['We are a proud Sephardic house of worship.'] })
+    expect(r.denomination).toBe('')
+    expect(r.denominationWhy).toMatch(/about the rite/)
+  })
+})
+
+describe('agreedMovement', () => {
+  const read = (denomination: string, nusach = '') => ({ denomination, denominationQuote: denomination ? 'q' : '', denominationWhy: '', nusach, nusachQuote: '', nusachWhy: '' })
+  it('keeps what most readings said, and not what one did', () => {
+    expect(agreedMovement([read('Reform'), read(''), read('Reform')]).denomination).toBe('Reform')
+    const one = agreedMovement([read('Other'), read(''), read('')])
+    expect(one.denomination).toBe('')
+    expect(one.denominationWhy).toMatch(/didn’t agree: Other/)
+    expect(agreedMovement([read('Orthodox'), read('Conservative'), read('')]).denomination).toBe('')
+    expect(agreedMovement([read('Orthodox', 'Sefard'), read('Orthodox'), read('Orthodox', 'Sefard')]).nusach).toBe('Sefard')
   })
 })

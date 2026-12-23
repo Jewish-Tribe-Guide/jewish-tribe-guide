@@ -11,7 +11,8 @@
 //   ""           nothing should be said (not a shul; a church Google lists)
 //   null         the judge doesn't know: neither credit nor blame
 // from trials/<trial>/truth.json: { "<item id>": { "denomination": … } }.
-// Run: each case is read `readings` times. Right, silent (a miss: the
+// Run: each case is read `readings` times, each the reader's own three
+// readings joined (readMovementAgreed, since Dec 23). Right, silent (a miss: the
 // pages don't say, or the reader didn't find it) and wrong are counted
 // apart, because a wrong movement on a listing is worse than none.
 //
@@ -61,7 +62,7 @@ if (!apiKey) {
   process.exit(1)
 }
 const readings = Number(cmd ?? 2) || 2
-const { readMovement } = await import('../../src/lib/movementRead')
+const { readMovementAgreed } = await import('../../src/lib/movementRead')
 const sets = existsSync(dir) ? readdirSync(dir).filter((f) => /^cases-.*\.json$/.test(f)).sort().reverse() : []
 for (const file of sets) {
   const cases = JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as Case[]
@@ -71,7 +72,8 @@ for (const file of sets) {
   await Promise.all(
     cases.map(async (c) => {
       const got: string[] = []
-      for (let i = 0; i < readings; i++) got.push((await readMovement(c.ask, { apiKey }).catch(() => ({ denomination: '(failed)' }))).denomination)
+      for (let i = 0; i < readings; i++) got.push((await readMovementAgreed(c.ask, { apiKey }).catch(() => ({ denomination: '(failed)' }))).denomination)
+      if (process.env.EACH) console.log(`  ${c.ask.name} [${c.truth.denomination ?? '?'}]: ${got.map((g) => g || 'silent').join(' / ')}`)
       if (new Set(got).size > 1) unsteady.push(`${c.ask.name}: ${got.map((g) => g || 'silent').join(' / ')}`)
       for (const g of got) {
         if (c.truth.denomination === null) t.unknown++
