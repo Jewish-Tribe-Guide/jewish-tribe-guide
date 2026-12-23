@@ -1673,6 +1673,20 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   from a directory still aren't taken. A mikvah that isn't on Google
   Maps is listed on the address its source gives. Not built: how a
   listing with no pin looks and sorts by distance is a drawing first.
+- **Finding kosher places where the agency's list is poor** (Dec 23,
+  the user, of KCL's list of bare names: "If KCL is the only problem
+  child I'm fine with that. I just want to make sure the average
+  certification is fine … I might call them. But I want to make sure
+  we're equipped to find kosher restaurants even if the sites are less
+  than ideal. Like lakewood people definitely find restaurants. Idk if
+  that means we need to find our own kosher lists and cross reference
+  them with certifications or something"). An idea, not decided.
+  Claude's reading: turn the search round for such a town. Find its
+  places from where people find them (Google's places that call
+  themselves kosher, a local directory, a community's own guide), and
+  use the agency's list as the check on each: a place is shown as
+  certified only when its name is on the agency's list. The list of
+  bare names is poor for finding and still good for confirming.
 - **Something that zooms out and puts a shul's pages together** (Dec 23,
   the user, of a services page saying "evening services" where the
   calendar says Mincha/Maariv: "we don't have anything that zooms out
