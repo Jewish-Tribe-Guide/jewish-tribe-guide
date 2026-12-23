@@ -26,9 +26,13 @@ export type ListLine = {
   storeType?: string
   /** The place's own website, when the list links one. */
   website?: string
+  /** The place's own phone, as the list prints it beside its name: used
+   *  only to tell that Google's place is this one, never kept or shown
+   *  (the user, Dec 23: "I like the phone idea"). */
+  phone?: string
 }
 
-export type GooglePlace = { placeId: string; name: string; address: string; status: string; types: string[] }
+export type GooglePlace = { placeId: string; name: string; address: string; status: string; types: string[]; phone?: string }
 
 export type Choice = {
   place: GooglePlace | null
@@ -227,8 +231,62 @@ export function chooseLinked(line: ListLine, linked: GooglePlace, inArea: (addre
   return checked(line, linked, `its own Google Maps link${off !== null ? ` (${off}, the list says ${want})` : ''}`, accept)
 }
 
+/** A phone number's ten digits, however it's written; null for less. */
+export function phoneDigits(phone: string | undefined): string | null {
+  const d = (phone ?? '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')
+  return d.length === 10 ? d : null
+}
+
+/** How far apart a place's name may be written and still be one entry:
+ *  a list's page says a name as a title, again as a heading, again over
+ *  its address (Keystone-K's says it four times in five lines). */
+const ONE_ENTRY_LINES = 8
+
+/** The first phone a list prints with a place: from the line that names
+ *  it to three lines under the last line that does. A name written again
+ *  further down the page is another branch or a heading, and whose phone
+ *  it is isn't code's to say. Read by code from the list's own text, so
+ *  the number is the list's. */
+export function phoneBeside(listText: string, name: string): string | null {
+  const plainName = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const want = plainName(name)
+  if (want.length < 4) return null
+  const lines = listText.split('\n')
+  const at = lines.flatMap((l, i) => (plainName(l).includes(want) ? [i] : []))
+  if (!at.length || at.at(-1)! - at[0] > ONE_ENTRY_LINES) return null
+  const PHONE = /\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/
+  // A phone or a street address between two of its names is the first
+  // of two entries, a chain's branches one after the other: not one
+  // entry said twice.
+  if (lines.slice(at[0], at.at(-1)!).some((l) => PHONE.test(l) || /^\s*\d+\s+[A-Za-z]/.test(l))) return null
+  for (const l of lines.slice(at[0], at.at(-1)! + 4)) {
+    const m = PHONE.exec(l)
+    if (m) return m[0]
+  }
+  return null
+}
+
+/** The one place of Google's with the list's phone, when it is plainly
+ *  the same place besides: its name shares a word with the list's, or it
+ *  is at the list's street number. A phone alone isn't taken: a caterer
+ *  and the hall it works from can share one. Null when the list gives no
+ *  phone, none of Google's has it, or more than one does (a chain's
+ *  central line). */
+function byPhone(line: ListLine, all: readonly GooglePlace[], inArea: (address: string) => boolean): GooglePlace | null {
+  const want = phoneDigits(line.phone)
+  if (!want) return null
+  const same = all.filter((c) => phoneDigits(c.phone) === want)
+  if (same.length !== 1) return null
+  const [g] = same
+  if (!inArea(g.address)) return null
+  return sharesName(line.name, g.name) || (!!streetNumber(line.address) && sameSpot(line.address, g.address)) ? g : null
+}
+
 /** Among Google's places for a list's line, the one it means, or why it
- *  waits for a person.
+ *  waits for a person. Before it waits, the list's phone is tried
+ *  (byPhone): the same number at a place that is otherwise plainly this
+ *  one settles a street number typed wrong, two of one name, a name
+ *  written two ways.
  *  - With a street number: the place at that number, on that street, in
  *    the list's area, whose name shares a word with the list's; else the
  *    same name a few doors off; else it waits, saying what is there.
@@ -262,6 +320,10 @@ export function choosePlace(
 ): Choice {
   const all = [...found]
   if (!all.length) return { place: null, how: 'Google couldn’t find it', offered: [] }
+  // What waiting falls back on: the place with the list's phone, if it
+  // passes what every taken place must.
+  const phoned = byPhone(line, all, inArea)
+  const orWait = (why: string, offered: GooglePlace[]): Choice => (phoned ? checked(line, phoned, `same phone number (else it would wait: ${why})`, accept) : wait(why, offered))
   const want = streetNumber(line.address)
   if (want) {
     const at = all.filter((c) => sameSpot(line.address, c.address) && inArea(c.address))
@@ -270,18 +332,18 @@ export function choosePlace(
     if (g) return checked(line, g, `at the street number${numberFrom}`, accept)
     const near = all.filter((c) => doorsOff(line.address, c.address) !== null && inArea(c.address) && sameName(line.name, c.name))
     if (near.length === 1) return checked(line, near[0], `a few doors off (${streetNumber(near[0].address)}, the list says ${want})`, accept)
-    if (at.length) return wait(`at ${want} Google has ${at[0].name}, another name`, at)
-    return wait(`none of Google’s ${all.length} at ${want}`, all)
+    if (at.length) return orWait(`at ${want} Google has ${at[0].name}, another name`, at)
+    return orWait(`none of Google’s ${all.length} at ${want}`, all)
   }
   if (line.website) {
     const named = all.filter((c) => sharesName(line.name, c.name))
     const theirs = named.filter((c) => host(websites?.get(c.placeId) ?? '') === host(line.website!))
     if (theirs.length === 1) return checked(line, theirs[0], 'same website', accept)
-    if (theirs.length > 1) return wait(`${theirs.length} branches share the website the list links`, theirs)
-    return wait('none of Google’s has the website the list links', all)
+    if (theirs.length > 1) return orWait(`${theirs.length} branches share the website the list links`, theirs)
+    return orWait('none of Google’s has the website the list links', all)
   }
-  if (!areaKnown) return wait('the list gives no address, and no town or state to look in', all)
+  if (!areaKnown) return orWait('the list gives no address, and no town or state to look in', all)
   const here = all.filter((c) => sameName(line.name, c.name) && inArea(c.address))
   if (here.length === 1) return checked(line, here[0], `by name, the only one in ${areaLabel}`, accept)
-  return wait(here.length ? `${here.length} by that name` : `none by that name in ${areaLabel}`, here.length ? here : all)
+  return orWait(here.length ? `${here.length} by that name` : `none by that name in ${areaLabel}`, here.length ? here : all)
 }

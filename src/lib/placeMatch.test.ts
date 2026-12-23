@@ -201,3 +201,62 @@ describe('a half after the street number', () => {
   })
 })
 
+
+// A place's own phone as a second thing to match on (the user, Dec 23:
+// "I like the phone idea"). Made-up places.
+describe('the list’s phone, tried before a place waits', () => {
+  const place = (name: string, address: string, phone?: string, extra: Partial<GooglePlace> = {}): GooglePlace => ({ placeId: name, name, address, status: 'OPERATIONAL', types: ['bakery', 'food'], ...(phone ? { phone } : {}), ...extra })
+  const opts = { inArea: (a: string) => /Springfield/.test(a), areaKnown: true, areaLabel: 'its town' }
+
+  it('settles two digits swapped in the street number', () => {
+    const line = { name: 'Made-up Bakery', address: '12341 Main St, Springfield', phone: '(555) 201-3344' }
+    const g = [place('Made-Up Bakery & Cafe', '12431 Main St, Springfield, IL', '+1 555-201-3344'), place('Corner Deli', '12341 Main St, Springfield, IL', '555-777-0000', { types: ['restaurant', 'food'] })]
+    const got = choosePlace(line, g, opts)
+    expect(got.place?.name).toBe('Made-Up Bakery & Cafe')
+    expect(got.how).toMatch(/^same phone number/)
+    // With no phone on the list it waits, as before.
+    expect(choosePlace({ ...line, phone: undefined }, g, opts).place).toBeNull()
+  })
+
+  it('tells two of one name apart', () => {
+    const line = { name: 'Made-up Pizza', address: '', phone: '555.201.9000' }
+    const g = [place('Made-up Pizza', '10 Oak Ave, Springfield, IL', '(555) 201-9000', { types: ['restaurant', 'food'] }), place('Made-up Pizza', '900 Elm Rd, Springfield, IL', '(555) 201-9111', { types: ['restaurant', 'food'] })]
+    expect(choosePlace(line, g, opts).place?.address).toBe('10 Oak Ave, Springfield, IL')
+  })
+
+  it('takes another name at the list’s own street number', () => {
+    const line = { name: 'Made-up Sweets', address: '40 Oak Ave, Springfield', phone: '555-201-4000' }
+    const g = [place('The Candy Room', '40 Oak Ave, Springfield, IL', '555-201-4000')]
+    expect(choosePlace(line, g, opts).place?.name).toBe('The Candy Room')
+  })
+
+  it('isn’t enough alone: another name at another address, another town, or a number two places share', () => {
+    const line = { name: 'Made-up Caterers', address: '40 Oak Ave, Springfield', phone: '555-201-4000' }
+    // A caterer and the hall it works from can share a phone.
+    expect(choosePlace(line, [place('Temple Hall', '7 Pine St, Springfield, IL', '555-201-4000')], opts).place).toBeNull()
+    expect(choosePlace({ ...line, name: 'Made-up Bakery' }, [place('Made-up Bakery', '40 Oak Ave, Shelbyville, IL', '555-201-4000')], opts).place).toBeNull()
+    const chain = [place('Made-up Caterers North', '1 A St, Springfield, IL', '555-201-4000'), place('Made-up Caterers South', '2 B St, Springfield, IL', '555-201-4000')]
+    expect(choosePlace(line, chain, opts).place).toBeNull()
+  })
+
+  it('never overrides what every taken place must pass', () => {
+    const line = { name: 'Made-up Bakery', address: '12341 Main St, Springfield', phone: '555-201-3344' }
+    const closed = [place('Made-up Bakery', '12431 Main St, Springfield, IL', '555-201-3344', { status: 'CLOSED_PERMANENTLY' })]
+    const got = choosePlace(line, closed, opts)
+    expect(got.place).toBeNull()
+    expect(got.how).toMatch(/closed for good/)
+  })
+
+  it('reads the list’s phone from the lines by the place’s name, and not when the name is there twice', async () => {
+    const { phoneBeside, phoneDigits } = await import('./placeMatch')
+    const list = 'Made-up Bakery\n12341 Main St\n(555) 201-3344\nCorner Deli\n9 Oak Ave\n555-777-0000\nMade-up Pizza\n10 Oak Ave\n555-201-9000\nSome text\nMore text\nMade-up Pizza\n900 Elm Rd\n555-201-9111'
+    expect(phoneBeside(list, 'Made-up Bakery')).toBe('(555) 201-3344')
+    expect(phoneBeside(list, 'Corner Deli')).toBe('555-777-0000')
+    expect(phoneBeside(list, 'Made-up Pizza')).toBeNull()
+    expect(phoneBeside(list, 'Not On It')).toBeNull()
+    // A page that says a name as a title, a heading and over its address is one entry.
+    expect(phoneBeside('Made-up Deli\nMade-up Deli\nEstablishment Info\nMade-up Deli\n5 Oak Ave, Springfield\n555-201-5000\nNext Place\n555-201-6000', 'Made-up Deli')).toBe('555-201-5000')
+    expect(phoneDigits('+1 (555) 201-3344')).toBe('5552013344')
+    expect(phoneDigits('201-3344')).toBeNull()
+  })
+})

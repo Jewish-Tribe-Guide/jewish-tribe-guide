@@ -820,6 +820,38 @@ What the review found and did NOT do:
 - Dates are added to and compared as text in five files, each with its
   own two lines of arithmetic.
 
+**Restaurants: the phone as a second thing to match on** (Dec 23; the
+user: "I like the phone idea"). BUILT in `placeMatch.ts`, not yet
+measured on real places:
+- Before a line waits for a person, the one place of Google's with the
+  list's phone is taken, when it is plainly the same place besides: its
+  name shares a word with the list's, or it is at the list's street
+  number; in the list's area; and passing what every taken place must
+  (not closed, a food place, not a counter in a store). A phone alone is
+  never enough: a caterer and its hall can share one, and a chain its
+  line.
+- The list's phone is read by code from the list's own text
+  (`phoneBeside`): by the place's name, one entry even when a page says
+  the name four times, never across two branches listed together. It is
+  used to match and not kept.
+Seven tests on made-up places, four failing without the rule. The
+matching exam is unchanged (148 of 148, 39 of 39, 41 of 41): its saved
+places have no phones, so it shows only that nothing was broken.
+**What waits, counted, and a correction.** Claude had said about a
+quarter of a list waits for a person. That was the set-aside lists (8
+of 40). On the tuned lists it is 74 of 149, half. By reason: no place
+of that name in its town or state 15, none of Google's at the list's
+street number 11, another name at that number 7, not somewhere to buy
+food 10, no place with the website the list links 6, part of a store
+5, Google couldn't find it 5, several of one name 4, closed 3, others
+8. About 18 of the 74 are right to wait.
+NOT DONE, and each needs Google asked again: Google's phone for the
+places it offers (a details lookup each, a few hundred for the saved
+lists); and asking Google for the list's phone itself, which is the one
+thing that could find a place its name and address didn't. On the saved
+list pages `phoneBeside` finds a phone for 7 of the 28 that wait, so
+how much this settles isn't known yet.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
