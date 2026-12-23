@@ -402,6 +402,19 @@ naming faults; daily timetables give more to get wrong on a page.
 Claude's thought, not decided: daily timetables as the first kind of
 page allowed to update a listing unasked.
 
+**Frozen exams for the other readers** (Dec 22, step 1 of the order the
+user agreed: exams, then the mikvah sites that gave nothing, then hours
+by day rebuilt). Saved pages, so a score can be repeated. All marks
+Claude's. Denomination (`scripts/exam/fields.mts`, 3 readings a shul):
+the guide's shuls 24 right, 15 silent, 0 wrong; set-aside 35 right, 16
+silent, 1 wrong ("Other" for a church). Mikvah hours and notes
+(`npm run exam -- mikvah-hours`, `mikvah-hours-set-aside`): 30 of 31
+and 36 of 42 right lines read. Today's instruction patch to the hours
+reader is out: without it two runs gave 30 and 29 of 31, and 41 and 39
+of 42, the same as two runs differ, and B'nai Sephardim's "Weekdays"
+came back Monday to Friday on one run of two. That page is what the
+rebuild has to get right every time. Short description has no exam yet.
+
 ## For your one review (Dec 22, the end of the fixer-and-judge push)
 
 Where each reader stands on places it was never tuned on, every mark
