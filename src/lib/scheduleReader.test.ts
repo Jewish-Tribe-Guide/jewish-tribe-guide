@@ -1032,6 +1032,8 @@ describe('reading a shul’s regular times', () => {
     expect(got.some((l) => l.startsWith('maariv wed'))).toBe(false)
     const [system] = regularMessages({ text }, DAYS, 'A Shul') as { content: string }[]
     expect(system.content).toMatch(/lists several congregations' or places' minyanim side by side[^\n]*give only the row or column named for this shul/)
+    // A block under a date that has passed is over (Dec 22).
+    expect(system.content).toMatch(/a date before today is over[^\n]*Never move its times to this week's Friday or Shabbos/)
   })
 
   it('a quote of a table row’s name and one of its cells is the page’s; another row’s cell is not', () => {

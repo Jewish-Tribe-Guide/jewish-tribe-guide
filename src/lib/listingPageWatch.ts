@@ -126,6 +126,11 @@ export function hoursNowIntro(name: string, category: Pick<CategoryConfig, 'deta
     `What the guide lists for ${name} now, only so you can tell which hours the page gives:`,
     ...lines,
     'Give every weekly hours the page states, the ones that match the guide too, and only what the page says. Leave out a day whose time is set by sunrise, sunset, candle lighting or appointment: weekly hours can’t hold it.',
+    // Dec 22: "Weekdays 5:30 am – 10:00 am / Friday: 6:00 am until 1 hour
+    // before Shabbat" came back Monday to Friday 5:30 to 10:00 (B'nai
+    // Sephardim), and a Shabbos that closes at 10 was given the weekdays'
+    // noon (the set-aside mikvahs).
+    'Each day has only the hours of its own line. A day the page gives a line of its own (Friday, Shabbos, Sunday) never takes the hours of the days beside it: when its own line can’t be weekly hours (it ends at sunset or candle lighting), leave that day out of the hours and put its line in that section’s note, in the page’s words. "Weekdays" beside a line for Friday is Monday to Thursday.',
     // Mikvahs that say what they don't do (Dec 20): Scarsdale's "We do not
     // allow Toiveling" read as a keilim note, Adat Yeshurun's "exclusively
     // a women's mikvah" as a men's one; either would show the section as
