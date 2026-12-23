@@ -392,6 +392,59 @@ pages are read, not how. The church gave nothing, rightly. Nusach: two
 given, both Ari from a Chabad name, one of them a yeshiva campus on the
 words "Chabad Mitzvah Mobiles": weak.
 
+## For your one review (Dec 22, the end of the fixer-and-judge push)
+
+Where each reader stands on places it was never tuned on, every mark
+Claude's, each measured at least twice. Nothing is live or merged.
+
+| Reader | Set-aside | Result |
+| --- | --- | --- |
+| Minyan times | 24 shuls, Cleveland, Boston, Detroit; 35 pages | 229 and 231 of 234 right lines read (98–99%); 1 of 42 wrong still read; started at 87% on one reading |
+| Restaurants, matching to Google | 40 places, Five Towns and Los Angeles | 40 of 40 after one fix; no wrong place taken |
+| Restaurants, reading a list | the same two lists | 104 and 104 places; what is left out is rightly out |
+| Mikvahs, matching | 41, TX GA CO MO CT | 41 of 41; no wrong place taken; 30 are in a building Google has |
+| Mikvahs, hours and notes | their 24 sites | 41 right, 1 wrong of 42; hours by day right on the last reading, wrong on the one before |
+| Denomination | the 24 shuls | 12 given, 12 right; then 11 and a church's "Other" |
+| Short description | 14 Los Angeles places | 13 right; the wrong one now withheld |
+| Logo | the 24 shuls | 16 found and loading, all the site's own |
+
+Yours to decide (Claude's recommendation after each):
+1. Is a "learner service" or a "morning blessings" a minyan? (Leave out:
+   a program.)
+2. Office, school and private-home minyanim from GoDaven. (Offices and
+   schools as a kind of their own, later; never a private home.)
+3. Listings whose own data looks wrong: Joy Cafe is Dairy on the guide,
+   Pareve on its certificate; four certificate links that don't lead to
+   the place's certificate (Daniel Israel, Diane's, Mike's Chicken,
+   Insomnia Cookies). (Fix on the guide; a production write, yours.)
+4. Meat/dairy: the kosher list says it for every place, the place's own
+   site almost never. (Fill it from the list.)
+5. Logos: whether and how a listing shows one. (Yes, where the site marks
+   one and it loads; nothing where it doesn't.)
+6. A church Google calls a synagogue, and the like. (A shul from Google
+   alone is never added: a second source or its own site must agree.)
+7. The finders (shuls, restaurants from lists, mikvahs from mikvah.org)
+   are trial scripts, not watches. Making them watches puts new rows in
+   the admin's To do: a design to draw first.
+
+Known limits, written down and not fixed:
+- Mikvah hours by day: steadied by an instruction, not by code, and it
+  has gone wrong and right on successive readings.
+- Mikvah coverage: 11 of 24 set-aside mikvahs with a site gave nothing;
+  three in four have no Google place of their own.
+- Denomination coverage about half: only the home, About and services
+  pages are read. Nusach is rarely said.
+- A weekly bulletin's this-week Mincha read as a usual time; a footnote
+  cut into a note; an "early start" taken as the service time; one
+  unnamed evening time named three ways.
+- A place Google names in another alphabet; a certificate page that
+  isn't one reported as "for another place".
+- Logos for restaurants and mikvahs; a logo where the site marks none.
+- The restaurant list reader's fields (address, type of place) judged
+  only by the names being on the page and the matches that followed.
+- Every score here rests on Claude's marks. The one place a person
+  checked, the new Philly shuls, agreed 26 of 26.
+
 **The second readings on set-aside places** (Dec 22; the bar was twice).
 - Denomination: 40 of 46 lines the same. Kehillath Israel gained its
   Conservative (right). Two were lost to wording, the AI answering with
@@ -408,8 +461,10 @@ words "Chabad Mitzvah Mobiles": weak.
   again, and Bess Israel's "Monday – Friday mornings" lost its Friday to
   the new instruction about a day with a line of its own. The
   instruction is reworded (the word "Weekdays" alone beside a Friday
-  line; a line that names Friday keeps it). Being re-read. Mikvah hours
-  by day are the one reading here that an instruction hasn't steadied.
+  line; a line that names Friday keeps it). Re-read: every hours line right
+  on three earlier mikvahs and on the set-aside ones (East Denver's
+  Shabbos apart, Bess Israel's Monday to Friday whole). One right
+  reading after a wrong one: not steady yet.
 
 **A logo finder** (Dec 22; `findLogo`, `src/lib/logoFinder.ts`; the
 user, Dec 21: "let's also do finding logo photos for the listing", and
