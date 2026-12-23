@@ -69,7 +69,7 @@ const { htmlToText } = await import('../../src/lib/menuReader')
 const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
-const { quoteOn, oneOf } = await import('../../src/lib/quoteCheck')
+const { readMovement } = await import('../../src/lib/movementRead')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 const renderer = pageRenderer()
@@ -104,10 +104,6 @@ function linked(html: string, base: string): string[] {
   }
   return out
 }
-
-const PROMPT = `You are reading a synagogue's own website. Say its denomination and its nusach (the prayer rite it davens), choosing only from the lists given, and only when the site's words say so: "an Orthodox congregation", "affiliated with the OU" (Orthodox), "USCJ" (Conservative), "URJ" (Reform), "Reconstructing Judaism" (Reconstructionist), "Chabad-Lubavitch" (Orthodox, and Ari (Chabad) nusach), "nusach Sefard", "Sephardic tradition", "Spanish and Portuguese" (Sephardi (Edot HaMizrach)). The nusach is the rite of its main services: a Sephardic or other minyan it holds beside its main one ("Sephardic Minyan, 9:00"), or a line of its history ("founded as an Ashkenazic congregation"), doesn't say it, and a shul whose minyanim use different rites has none to give. Never from what you know of the shul. If the site doesn't say, give "". Quote the words each comes from.
-
-Answer as JSON: {"denomination":"one of the list or \\"\\"","denomination_quote":"...","nusach":"one of the list or \\"\\"","nusach_quote":"..."}`
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 const root = path.resolve('trials', name)
@@ -146,43 +142,21 @@ try {
       }
     }
     const lines: string[] = []
+    let asked: unknown = null
     if (!website) summary.noSite++
     else if (!parts.length) summary.unread++
     if (!parts.length) {
       lines.push(`Denomination: ${website ? 'the site couldn’t be read' : 'no website'} · ours: ${ours.denomination || '(empty)'}`)
       if (s.nusachs.length) lines.push(`Nusach: nothing read · ours: ${ours.nusach || '(empty)'}`)
     } else {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: PROMPT },
-            {
-              role: 'user',
-              content: `Shul: ${s.name}, ${s.address}\nDenominations to choose from: ${s.denoms.join(' | ')}\nNusachs to choose from: ${(s.nusachs.length ? s.nusachs : ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot HaMizrach)']).join(' | ')}\n\nWebsite words:\n${parts.join('\n\n---\n\n')}`,
-            },
-          ],
-        }),
-        signal: AbortSignal.timeout(120_000),
-      })
-      const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } }
-      if (!res.ok) throw new Error(body.error?.message ?? String(res.status))
-      const r = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { denomination?: string; denomination_quote?: string; nusach?: string; nusach_quote?: string }
-      // An answer stands only as one of the field's choices, on words that
-      // are on the site (quoteCheck.ts).
-      const nusachChoices = s.nusachs.length ? s.nusachs : ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot HaMizrach)']
-      const stands = (answer: string | undefined, quote: string | undefined, choices: string[]) => {
-        const one = oneOf(answer, choices)
-        if (!(answer ?? '').trim()) return { value: '', why: '' }
-        if (!one) return { value: '', why: ` (it said “${answer}”, not one of the choices)` }
-        if (quoteOn(quote, parts) !== 'on') return { value: '', why: ` (it said ${one}, on words that aren’t on the site: “${quote ?? ''}”)` }
-        return { value: one, why: '' }
-      }
-      const d = stands(r.denomination, r.denomination_quote, s.denoms)
-      const n = stands(r.nusach, r.nusach_quote, nusachChoices)
+      const ask = { name: s.name, address: s.address, denoms: s.denoms, nusachs: s.nusachs, parts }
+      const got = await readMovement(ask, { apiKey: apiKey!, model })
+      // What the reader was given, so a judged reading can become an exam
+      // case (scripts/exam/fields.mts).
+      asked = ask
+      const r = { denomination_quote: got.denominationQuote, nusach_quote: got.nusachQuote }
+      const d = { value: got.denomination, why: got.denominationWhy }
+      const n = { value: got.nusach, why: got.nusachWhy }
       const den = d.value
       const nus = n.value
       if (d.why) summary.denomination.dropped++
@@ -196,6 +170,7 @@ try {
     mkdirSync(dir, { recursive: true })
     writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ shul: `${s.name}, ${s.address} · read: ${read.join(', ') || 'nothing'}`, url: website }, null, 1))
     writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: lines, readFailed: false }, null, 1))
+    if (asked) writeFileSync(path.join(dir, 'asked.json'), JSON.stringify(asked))
     if (website && parts.length) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
       try {

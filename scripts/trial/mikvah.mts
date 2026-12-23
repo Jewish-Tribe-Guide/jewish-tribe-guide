@@ -57,6 +57,8 @@ const renderer = pageRenderer()
 const browser = await chromium.launch({ headless: true })
 const results = []
 let n = 0
+// One clock for the trial, saved with each page.
+const now = Date.now()
 try {
   for (const m of mikvahs) {
     const where = { timezone: m.timezone, mapCenter: { lat: 0, lng: 0 } }
@@ -74,27 +76,33 @@ try {
       continue
     }
     const search = { found: found.candidates.slice(0, READ), unloaded: [] as string[] }
-    const pages: { url: string; lines: string[]; how: string; text?: string }[] = []
+    const pages: { url: string; lines: string[]; how: string; text?: string; source?: unknown }[] = []
     for (const p of search.found) {
       try {
-        const source = await readListingPage(p.url, { timezone: m.timezone, render: renderer.render ?? null })
+        const source = await readListingPage(p.url, { timezone: m.timezone, now, render: renderer.render ?? null })
         if (!source) {
           pages.push({ url: p.url, lines: [], how: 'couldn’t fetch' })
           continue
         }
-        const r = await readPageFor(listing as never, category, reads, source, { apiKey, communityName: m.mikvah, where: where as never })
-        pages.push({ url: p.url, lines: r.read, how: 'read', text: source.text ?? undefined })
+        const r = await readPageFor(listing as never, category, reads, source, { apiKey, communityName: m.mikvah, where: where as never, now })
+        pages.push({ url: p.url, lines: r.read, how: 'read', text: source.text ?? undefined, source })
       } catch (err) {
         pages.push({ url: p.url, lines: [], how: `failed: ${err instanceof Error ? err.message : err}` })
       }
     }
     for (const u of search.unloaded) console.log(`  didn’t load  ${u}`)
     for (const p of pages) console.log(`  ${p.lines.length} lines  ${p.url}  (${p.how})`)
-    for (const p of pages.filter((p) => p.lines.length)) {
+    // SAVE_ALL=1 lays out every page read, the ones that gave nothing too:
+    // a page that gives its note on one reading and nothing on the next is
+    // one the exam should hold (Dec 22).
+    for (const p of pages.filter((p) => p.lines.length || (process.env.SAVE_ALL && p.source))) {
       const id = `${String(++n).padStart(2, '0')}-${slug(m.mikvah)}`
       const dir = path.join(itemsDir, id)
       mkdirSync(dir, { recursive: true })
-      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url: p.url, shul: m.mikvah, capturedAt: new Date().toISOString(), where }, null, 1))
+      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url: p.url, shul: m.mikvah, capturedAt: now, communityName: m.mikvah, where, listing, category, reads }, null, 1))
+      // The page as the reader got it, so a judged page can become an exam
+      // case (scripts/exam/build.mts).
+      if (p.source) writeFileSync(path.join(dir, 'ours.json'), JSON.stringify(p.source))
       writeFileSync(path.join(dir, 'read-ours.json'), JSON.stringify({ read: p.lines }, null, 1))
       if (p.text) writeFileSync(path.join(dir, 'read-text.txt'), p.text)
       await shoot(browser, p.url, dir)
