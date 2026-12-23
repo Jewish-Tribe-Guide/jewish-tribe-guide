@@ -36,12 +36,21 @@ const THIRD = [
   { city: 'Los Angeles', lat: 34.0552, lng: -118.3837, timezone: 'America/Los_Angeles' },
   { city: 'Atlanta', lat: 33.8152, lng: -84.3271, timezone: 'America/New_York' },
 ]
+/** BATCH=4 (Dec 23): a fourth, after the third's faults were rules and
+ *  the two flags for what's missed were built, to see whether new kinds
+ *  of fault are still arriving at five a batch (the user: "start the
+ *  fresh batch"). */
+const FOURTH = [
+  { city: 'Houston', lat: 29.687, lng: -95.458, timezone: 'America/Chicago' },
+  { city: 'Seattle', lat: 47.551, lng: -122.266, timezone: 'America/Los_Angeles' },
+  { city: 'Minneapolis', lat: 44.948, lng: -93.348, timezone: 'America/Chicago' },
+]
 const FIRST = [
   { city: 'Cleveland', lat: 41.4995, lng: -81.5235, timezone: 'America/New_York' },
   { city: 'Boston', lat: 42.3398, lng: -71.1524, timezone: 'America/New_York' },
   { city: 'Detroit', lat: 42.4667, lng: -83.2132, timezone: 'America/Detroit' },
 ]
-const CENTRES = process.env.BATCH === '3' ? THIRD : process.env.BATCH === '2' ? SECOND : FIRST
+const CENTRES = process.env.BATCH === '4' ? FOURTH : process.env.BATCH === '3' ? THIRD : process.env.BATCH === '2' ? SECOND : FIRST
 /** How many shuls a city gives. */
 const EACH = Number(process.env.EACH ?? 8)
 

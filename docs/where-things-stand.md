@@ -1320,6 +1320,26 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **Fable for finding a city's lists** (Dec 23, the user: "For finding
+  lists I feel like I could use fable for that if I really want to.
+  that's actually a one time thing more or less"). An idea, not decided.
+  A city's kosher agency and its list page are found once per city, so a
+  dear model's cost barely counts there. Claude's note: an admin giving
+  the address once does the same job; which is better depends on why a
+  list wasn't found (site down, none published, or there and not
+  recognised), not yet recorded per city.
+- **What's missing counts like a missed minyan** (Dec 23, the user, of
+  the quarter of a kosher list left for a person and the mikvahs with
+  nothing to read: "I view these as almost equal issues to missing
+  minyanim. to be reliable I also want to make sure we lower the amount
+  that's missing (not sacrificing accuracy of course)"). Not built.
+  Claude's suggestions, the same day: count coverage beside right and
+  wrong (of a list's places, how many are on with each fact); match on a
+  second identifier before waiting (a phone or website beside the
+  address); rules for the near-miss addresses seen; a stronger model
+  only on what still waits, at no wrong place taken; for a mikvah with
+  no website, look by name and on its host shul's site, and list it
+  with its phone and "by appointment" as the answer it is.
 - **Something that zooms out and puts a shul's pages together** (Dec 23,
   the user, of a services page saying "evening services" where the
   calendar says Mincha/Maariv: "we don't have anything that zooms out
