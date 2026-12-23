@@ -408,6 +408,8 @@ Claude's, each measured at least twice. Nothing is live or merged.
 | Short description | 14 Los Angeles places | 13 right; the wrong one now withheld |
 | Logo | the 24 shuls | 16 found and loading, all the site's own |
 
+DECIDED Dec 22, the user: "I like all seven of these", so each recommendation in brackets below stands. On 6 they asked whether another source is needed or whether Google's website, read as a shul's, counts; Claude's answer: the site counts when the minyan reader gets davening times from it or a list also names it, and that wording is waiting on the user's word.
+
 Yours to decide (Claude's recommendation after each):
 1. Is a "learner service" or a "morning blessings" a minyan? (Leave out:
    a program.)
