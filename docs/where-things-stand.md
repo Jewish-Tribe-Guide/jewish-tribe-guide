@@ -950,6 +950,11 @@ to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
 
+- Remove the silence on denomination where we can (the user, Dec 23: "I'd
+  love to remove the silence if possible"). Claude's ways, none built: the
+  shul's name (Young Israel, Chabad, Agudah), a link on its site to its
+  movement, the movements' own lists of member shuls. Not guessing from
+  practice.
 - Times given "by appointment": a "By appointment" mark on hours, in
   place of "Open now" (Dec 23; the user asked about showing them as
   hours, then chose note only for now). For later, if many places post
