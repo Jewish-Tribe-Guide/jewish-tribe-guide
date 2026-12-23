@@ -852,6 +852,41 @@ thing that could find a place its name and address didn't. On the saved
 list pages `phoneBeside` finds a phone for 7 of the 28 that wait, so
 how much this settles isn't known yet.
 
+**DECIDED: which of a kosher list's places the food page shows** (Dec
+23; the user, asked "do we want to show counters inside places and
+wholesale and institutions?" and given Claude's view: "Yes, that way").
+The test is whether a visitor can get food from it.
+- Shown: a counter inside a supermarket; a stand or café inside a shul
+  or Chabad house that sells to the public; a caterer or events
+  company, as a service (no shopfront to visit).
+- Left off: wholesale and manufacturers (the certification is on
+  products); institutions not open to the public.
+- Waits for a person: a university's or Hillel's dining hall, with
+  "is it open to the public?" as the question.
+A counter is listed as its own place at its host's address, said to be
+inside the host, taking only the address and the pin from Google's
+record of the host (Claude's recommendation, the user's "Yes"; the
+drawing of that listing, and of a caterer with no hours, comes before
+it is built). The reader sorts by the list's own words where it labels
+a kind; it doesn't decide what a listing is. Earlier the same day the
+user asked whether the reader should decide this: no, the reader says
+what it sees and the decision is the user's.
+Also corrected the same day: of the 74 that wait on the tuned lists,
+KCL's 21 have no address on the list at all, and Mekor Habracha's 13
+all have one and wait because most are counters inside other places.
+Claude had said both lists gave names without addresses.
+BUILT the same day, the sorting only (`listKind`, `leftOff` in
+`placeMatch.ts`): a line the list calls wholesale or an institution is
+left off before Google's places are weighed; a university's or
+Hillel's dining waits with "is it open to the public?"; a caterer is
+matched as any place is. Two tests on made-up lines. The tuned lists'
+149 lines under it: 74 taken, 7 left off, 8 dining halls waiting with
+the question (one of them, Drexel's café, was taken before), and 60
+still waiting: 34 with no address on the list, 12 inside another place
+or under another name there, 3 closed, 11 other. NOT BUILT: the
+listing of a counter inside its host, and of a caterer as a service,
+which are drawn first; an address for a place whose list gives none.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11

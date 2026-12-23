@@ -260,3 +260,41 @@ describe('the list’s phone, tried before a place waits', () => {
     expect(phoneDigits('201-3344')).toBeNull()
   })
 })
+
+// Which of a list's places the food page shows (decided Dec 23: counters
+// and caterers yes, wholesale and institutions no, a university's dining
+// waits). Made-up lines, worded as agencies word theirs.
+describe('the kind of place a list’s line is', () => {
+  it('goes by what the list calls it', async () => {
+    const { listKind } = await import('./placeMatch')
+    expect(listKind({ name: 'Made-up Foods Inc. (Wholesale – with symbol only)' })).toBe('wholesale')
+    expect(listKind({ name: 'Cola Bottling Group' })).toBe('wholesale')
+    expect(listKind({ name: 'Kosher Dining at Made-up University' })).toBe('dining')
+    expect(listKind({ name: 'Cafe 613 at State Hillel' })).toBe('dining')
+    expect(listKind({ name: 'The Harvey Enrichment Center' })).toBe('institution')
+    expect(listKind({ name: 'Community Food Program' })).toBe('institution')
+    expect(listKind({ name: 'Made-up Events', storeType: 'Catering' })).toBe('caterer')
+    expect(listKind({ name: 'Glatt Caterers at Temple Example' })).toBe('caterer')
+    expect(listKind({ name: 'SuperMart - Fresh Fish Counter' })).toBe('counter')
+    expect(listKind({ name: 'Made-up Pizza', storeType: 'Restaurant' })).toBe('shop')
+    // A name that only sounds like one of these is a shop.
+    expect(listKind({ name: 'The Bagel Center' })).toBe('shop')
+    expect(listKind({ name: 'Old School Deli' })).toBe('shop')
+    expect(listKind({ name: 'Made-up Hebrew Day School' })).toBe('institution')
+  })
+
+  it('leaves wholesale and institutions off without weighing Google’s places, and asks about a dining hall', () => {
+    const place: GooglePlace = { placeId: 'p', name: 'Made-up Foods Inc.', address: '1800 Dock St, Springfield, IL', status: 'OPERATIONAL', types: ['food', 'store'] }
+    const opts = { inArea: () => true, areaKnown: true, areaLabel: 'its town' }
+    const plant = choosePlace({ name: 'Made-up Foods Inc. (Wholesale – with symbol only)', address: '1800 Dock St, Springfield' }, [place], opts)
+    expect(plant.place).toBeNull()
+    expect(plant.how).toMatch(/^left off: wholesale/)
+    expect(plant.offered).toEqual([])
+    const hall = choosePlace({ name: 'Kosher Dining at Made-up University', address: '1800 Dock St, Springfield' }, [place], opts)
+    expect(hall.place).toBeNull()
+    expect(hall.how).toBe('waits for a person: a university’s or Hillel’s dining: is it open to the public?')
+    expect(hall.offered).toEqual([place])
+    // A caterer is matched as any place is.
+    expect(choosePlace({ name: 'Made-up Foods Catering', address: '1800 Dock St, Springfield', storeType: 'Catering' }, [place], opts).place).toBe(place)
+  })
+})

@@ -199,6 +199,52 @@ const host = (u: string) => {
 
 const wait = (why: string, offered: GooglePlace[]): Choice => ({ place: null, how: `waits for a person: ${why}`, offered })
 
+// ── Which of a list's places the food page shows (decided Dec 23) ──────────
+// A kosher agency lists what it supervises, and that is more than where a
+// visitor can get food: a bottling plant, a school's kitchen, a
+// university's dining hall. The user, asked whether to show those: counters
+// and caterers yes, wholesale and institutions no, a university's dining
+// waits for a person ("Yes, that way"). The test is whether a visitor can
+// get food from it. This says which kind a line is, from the list's own
+// words; what a listing of each kind looks like isn't decided here.
+
+/** What kind of place a list's line is, by what the list calls it. */
+export type ListKind = 'shop' | 'counter' | 'caterer' | 'dining' | 'wholesale' | 'institution'
+
+const WHOLESALE = /\bwholesale\b|\bsymbol only\b|\bbottling\b|\bmanufactur|\bdistribut(?:or|ion|ing)\b|\bindustrial\b|\bco-?pack/i
+const DINING = /\buniversity\b|\bcollege\b|\bhillel\b|\bcampus\b/i
+/** A school by its name's last word or its kitchen, never a deli that is
+ *  only called "Old School". */
+const INSTITUTION = /\b(?:school|academy|yeshiva)\s*$|\bschool['’]?s? (?:kitchen|cafeteria|lunch)\b|\bday ?care\b|\bnursing\b|\brehab|\bassisted living\b|\bsenior (?:living|center|centre)\b|\bhospital\b|\b(?:enrichment|community|children['’]?s|care|adult day) cent(?:er|re)\b|\bfood program\b|\bsummer camp\b/i
+const CATERER = /\bcater(?:er|ers|ing)\b|\bevents?\b/i
+const COUNTER = /\bcounter\b|\bkiosk\b/i
+
+/** The kind of place a line is. The list's own heading for it ("Catering")
+ *  and its name ("Betty Inc. (Wholesale – with symbol only)") say; a line
+ *  that says nothing of the kind is a shop. Wholesale first: a plant that
+ *  also caters is still not somewhere to buy food. */
+export function listKind(line: Pick<ListLine, 'name' | 'storeType'>): ListKind {
+  const said = `${line.name} ${line.storeType ?? ''}`
+  if (WHOLESALE.test(said)) return 'wholesale'
+  if (DINING.test(said)) return 'dining'
+  if (INSTITUTION.test(said)) return 'institution'
+  if (CATERER.test(said)) return 'caterer'
+  if (COUNTER.test(said)) return 'counter'
+  return 'shop'
+}
+
+/** A kind the food page leaves off, and why, for the line a person reads;
+ *  null for a kind it shows. Left off isn't lost: an admin can still add
+ *  the place by hand. */
+export function leftOff(kind: ListKind): string | null {
+  if (kind === 'wholesale') return 'left off: wholesale or a manufacturer, not somewhere a visitor buys food'
+  if (kind === 'institution') return 'left off: an institution, not open to the public'
+  return null
+}
+
+/** What a person is asked of a university's or Hillel's dining hall. */
+export const DINING_QUESTION = 'a university’s or Hillel’s dining: is it open to the public?'
+
 /** Whether Google's place is the kind of place the list means: null when
  *  it is, or why it isn't, for the line a person reads. */
 export type Accept = (line: ListLine, g: GooglePlace) => string | null
@@ -319,6 +365,12 @@ export function choosePlace(
   },
 ): Choice {
   const all = [...found]
+  // The kinds the food page doesn't show are left off before Google's
+  // places are weighed, and a dining hall waits with its own question.
+  const kind = listKind(line)
+  const off = accept === foodPlace ? leftOff(kind) : null
+  if (off) return { place: null, how: off, offered: [] }
+  if (accept === foodPlace && kind === 'dining') return wait(DINING_QUESTION, all)
   if (!all.length) return { place: null, how: 'Google couldn’t find it', offered: [] }
   // What waiting falls back on: the place with the list's phone, if it
   // passes what every taken place must.
