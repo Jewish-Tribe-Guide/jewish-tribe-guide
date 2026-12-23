@@ -62,8 +62,8 @@ Take every line of those four kinds, and nothing else. Never: a welcome, thanks 
 A line belongs to a section when it is under that section's heading or names it, or when it plainly speaks for the whole place and the page shows the place has that section. A sentence about one section is never another's.
 If the page says the place does NOT have a section ("we do not allow toiveling", "women only"), list its key under "not_offered" and give it no lines.
 Never reword and never add: only line numbers. A section the page says nothing of gets [].
-For each section you give lines, also give "shows": the number of ONE line that shows the place has that section (its heading, or a line that names it: "Men's Mikvah", "Dishes may be immersed…"), or null when no line does. A menu link or another group's name ("Men's Club") shows nothing.
-Answer JSON: {"notes": [{"section": "<key>", "lines": [<number>, ...], "shows": <number or null>}], "not_offered": ["<key>", ...]}`
+Then, as a separate answer that changes nothing above: for each section, "shows" is the number of ONE line that shows the place has that section (its heading, or a line that names it: "Men's Mikvah", "Dishes may be immersed…"), or null when no line does. A menu link or another group's name ("Men's Club") shows nothing. Give a section its lines whether or not a line shows it: a page that only says how to book still gives every section that booking line.
+Answer JSON: {"notes": [{"section": "<key>", "lines": [<number>, ...]}], "not_offered": ["<key>", ...], "shows": {"<key>": <number or null>, ...}}`
 }
 
 type Chosen = { lines: Map<string, Set<number>>; notOffered: Set<string>; shows: Map<string, number> }
@@ -78,7 +78,12 @@ function chosen(raw: unknown, sections: readonly NoteSection[], lines: readonly 
     const r = given.find((g) => g && g.section === s.key)
     const nums = Array.isArray(r?.lines) ? (r!.lines as unknown[]).filter((n): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= lines.length) : []
     out.set(s.key, new Set(nums))
-    if (Number.isInteger(r?.shows) && (r!.shows as number) >= 1 && (r!.shows as number) <= lines.length) shows.set(s.key, r!.shows as number)
+    // Where a line shows the section: its own answer beside the notes
+    // (asked inside each note, the AI stopped giving lines at all: every
+    // made-up page came back empty, Dec 22), or in the note as first asked.
+    const all = (raw as { shows?: unknown }).shows
+    const shown = all && typeof all === 'object' ? (all as Record<string, unknown>)[s.key] : r?.shows
+    if (Number.isInteger(shown) && (shown as number) >= 1 && (shown as number) <= lines.length) shows.set(s.key, shown as number)
   }
   const no = (raw as { not_offered?: unknown }).not_offered
   return { lines: out, notOffered: new Set(Array.isArray(no) ? no.filter((k): k is string => typeof k === 'string') : []), shows }

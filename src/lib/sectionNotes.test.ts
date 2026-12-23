@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildNotes, pageLines, readSectionNotes } from './sectionNotes'
+import { buildNotes, pageLines, readSectionNotes, sectionNotesPrompt } from './sectionNotes'
 
 const sections = [{ key: 'menNotes', label: "Men's" }, { key: 'womenApptNotes', label: "Women's" }]
 // B'nai Sephardim's men's page, as it reads.
@@ -124,6 +124,16 @@ describe('a note copied across sections', () => {
     // One reading in three isn’t most, and a line every section points at shows none of them.
     expect(Object.keys(buildNotes([all({ men: 4 }), all({}), all({})], three, booking) ?? {})).toEqual(['women'])
     expect(Object.keys(buildNotes([all({ women: 1, men: 1, keilim: 1 }), all({ women: 1, men: 1, keilim: 1 })], three, booking) ?? {})).toEqual(['women'])
+  })
+
+  // Dec 22: asked inside each note, "shows" made the AI give no lines at
+  // all (every made-up page came back empty, and four set-aside pages
+  // lost their note). It is its own answer beside the notes now.
+  it('reads where a line shows a section from its own answer, beside the notes', () => {
+    const r = { notes: three.map((s) => ({ section: s.key, lines: [2, 3] })), shows: { women: null, men: null, keilim: 5 } }
+    expect(Object.keys(buildNotes([r, r, r], three, booking) ?? {}).sort()).toEqual(['keilim', 'women'])
+    const [system] = [sectionNotesPrompt(three)]
+    expect(system).toMatch(/Give a section its lines whether or not a line shows it/)
   })
 
   // Scarsdale (Dec 22): one line speaks for both by name.
