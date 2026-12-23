@@ -48,6 +48,16 @@ for (const c of pages) {
   for (const r of data ?? []) shuls.push({ community: c.community_id, name: r.name, address: r.address ?? '', d: r.details ?? {}, denoms: opts('denomination'), nusachs: opts('nusach') })
 }
 
+// SHULS=<trial> reads that trial's shuls.json ([{ shul, website }]) in place
+// of the guide's own, with the guide's choices for each field: the
+// set-aside shuls (Dec 22), which have no listing to compare with.
+if (process.env.SHULS) {
+  const { readFileSync } = await import('node:fs')
+  const given = JSON.parse(readFileSync(path.join('trials', process.env.SHULS, 'shuls.json'), 'utf8')) as { shul: string; website: string }[]
+  const like = shuls[0]
+  shuls.splice(0, shuls.length, ...given.map((g) => ({ community: 'set-aside', name: g.shul, address: '', d: { website: g.website }, denoms: like?.denoms ?? [], nusachs: like?.nusachs ?? [] })))
+}
+
 const realFetch = globalThis.fetch
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const target = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url

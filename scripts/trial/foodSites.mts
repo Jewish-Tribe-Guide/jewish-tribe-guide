@@ -91,7 +91,8 @@ for (const r of rows ?? []) {
 let googleCalls = 0
 const number = (a: string) => a.match(/\b(\d+)[a-z]?\b/i)?.[1] ?? null
 if (matchTrial) {
-  for (const list of ['keystone-k', 'mekor-habracha', 'ikc']) {
+  // LISTS=a,b: other lists of the match trial (the set-aside lists, Dec 22).
+  for (const list of process.env.LISTS?.split(',').filter(Boolean) ?? ['keystone-k', 'mekor-habracha', 'ikc']) {
     const file = path.resolve('trials', matchTrial, 'items', list, 'new.json')
     if (!existsSync(file)) continue
     const places = JSON.parse(readFileSync(file, 'utf8')) as { name: string; address?: string; city?: string; state?: string; store_type?: string; food_type?: string }[]
@@ -167,7 +168,9 @@ mkdirSync(path.join(root, 'items'), { recursive: true })
 const summary = { ours: 0, new: 0, noSite: 0, unread: 0, shortSame: 0, foodType: { agree: 0, differ: 0, siteSilent: 0, oursEmpty: 0, quoteNotOnSite: 0 } }
 const browser = await chromium.launch()
 try {
-  for (const it of items) {
+  // NEW_ONLY=1 reads only the places from the lists; the guide's own still
+  // give the style for a draft.
+  for (const it of process.env.NEW_ONLY ? items.filter((i) => i.group === 'new') : items) {
     if (only && !it.id.includes(only)) continue
     summary[it.group]++
     const dir = path.join(root, 'items', it.id)

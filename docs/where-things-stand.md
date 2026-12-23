@@ -379,6 +379,19 @@ only to measure. To be fixed that way: one shul's page carrying other
 shuls' minyanim; a line with no time; an unnamed or misnamed evening
 service; a footnote cut into a note.
 
+**Denomination and nusach on the set-aside shuls** (Dec 22; the first
+listing field with a set-aside check). The 24 shuls of Cleveland, Boston
+and Detroit, each site's home, About and services pages
+(`SHULS=<trial>`, `shulNusach.mts`): **12 denominations given, all 12
+right**, each with the site's own words (Conservative ×3, Reform ×5,
+Orthodox ×3 with one from a Chabad house's name, Reconstructionist ×2…
+as the sites say). None wrong. For 9 real shuls the pages read don't
+say, among them Temple Israel of Boston and Kehillath Israel, whose
+sites surely do somewhere: coverage about 55%, the gap being which
+pages are read, not how. The church gave nothing, rightly. Nusach: two
+given, both Ari from a Chabad name, one of them a yeshiva campus on the
+words "Chabad Mitzvah Mobiles": weak.
+
 **The list reader on the set-aside lists** (Dec 22). Read, not only
 matched: every name read is in the page's words, and what was left out
 was judged. Los Angeles: 20 left out, all rightly (a fish wholesaler,
