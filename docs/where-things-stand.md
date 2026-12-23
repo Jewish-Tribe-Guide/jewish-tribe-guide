@@ -399,6 +399,37 @@ shuls' sites don't state a movement, so what would fill them is the
 movements' own lists of member shuls: a trial, next. Not done: guessing
 from practice.
 
+**Denomination after the rules, and the movements' own lists** (Dec 23).
+All 61 shuls of the three judged sets were read again from their live
+sites with the rules above (`2026-12-23-nusach-links-*`):
+
+| Set | Right | Silent | Wrong |
+| --- | --- | --- | --- |
+| The guide's own (14) | 8 | 5 | 0 |
+| Set-aside 1 (23) | 13 | 4 | 0 (the church now rightly silent) |
+| Set-aside 2 (24) | 17 | 4 | 0 (first read: 10, 13 and 1) |
+
+On the fresh batch the name gave 3, a link 1, and three readings the
+rest. Frozen as `exam/denomination/cases-set-aside-2.json`.
+The lists trial (`scripts/trial/movementLists.mts`): the Reform and
+Conservative directories answer with a bot check, which we don't go
+around; a Young Israel says so in its name; so one list was read, the
+Orthodox Union's Synagogue Finder, by the keyless request its own page
+makes, keeping a shul's name, street, town, website and movement and
+never the people it names. 285 shuls in seven states; 20 of our 61 are
+on it. Judged by Claude:
+- matched by website, 13: all the right shul. Five were silent shuls
+  whose movement the judge knows, all five Orthodox (Mikveh Israel,
+  Dovid ben Nuchim, Agudas Israel, Edmond J. Safra, U City Shul).
+- matched by name alone, 7: three are another town's shul (Kesher
+  Israel of Harrisburg for Philadelphia's, Sons of Israel of Allentown,
+  another Chicago kollel). A name needs its town, as a restaurant's does.
+With the list by website the three sets would stand at 43 right, 8
+silent, 0 wrong of the 51 the judge knows (38, 13, 0 without it). The
+8: two Reform temples (the blocked directory would have them), and
+shuls no movement lists. NOT BUILT into the reader: where the list is
+read and kept is a new source, the user's call.
+
 **The set-aside shuls, judged before any reader change** (Dec 22). 24
 shuls from Cleveland, Boston and Detroit, eight each, as Google's
 "synagogue" list gave them and no trial had read (`setAside.mts`): 18
