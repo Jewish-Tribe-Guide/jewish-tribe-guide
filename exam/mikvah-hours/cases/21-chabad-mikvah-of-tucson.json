@@ -1,0 +1,194 @@
+{
+ "id": "21-chabad-mikvah-of-tucson",
+ "place": "Chabad Mikvah of Tucson",
+ "url": "https://www.chabadtucson.com/templates/articlecco_cdo/aid/4650834/jewish/Chabad-Mikvah-of-Tucson.htm",
+ "capturedAt": 1797995483781,
+ "communityName": "Chabad Mikvah of Tucson",
+ "where": {
+  "timezone": "America/Phoenix",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-chabad-mikvah-of-tucson",
+  "category": "mikvah",
+  "name": "Chabad Mikvah of Tucson",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadtucson.com/templates/articlecco_cdo/aid/4650834/jewish/Chabad-Mikvah-of-Tucson.htm",
+  "text": "Printed from ChabadTucson.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Weekly Inspiration\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nChabad Tucson Your Jewish Connection\nChabad Tucson\nChabad River\nChabad @ U of A\nChabad Oro Valley\nChabad of Sierra Vista\nChabad Mikvah of Tucson\nChabad Tucson - Young Israel\nAntisemitic Graffiti Discovered on Historic Tucson Synagogue\nKiddush Luncheon\nChabad Mikvah of Tucson - Men\nDaily Minyan\nShabbos & Kiddush\nOur History\nMembership Form\nChabad Centers\nHome\nParent Information\nAbout Us\nGallery\nRegister\nDonate\nInformation and Tour Request Form\nTuition Tax Credit\nTuition Tax Credit\nGiving Tuesday 2026\nLamplighter Chabad Day School\nBrit Milah / Circumcision\nBar/Bat Mitzvah\nMezuzah Orders\nKosher your kitchen\nFunerals / Jewish Burial Society\nCteen club of Tucson\nChabad Hebrew School of Tucson\nCommunity Services\nNew JLI course\nParenting with Purpose\nKitchen of Kindness\nOur Recipe\nVolunteer\nDonate\nRequest a Meal\nFAQ\nUpcoming Events\nWhat's Kosher in Tucson\nKosher Meals on Wheels\nKosher in Tucson Facebook Group\nKosher in Tucson\nDonate\nAbout\nSearch\nContact\nב\"ה\nChabad Centers\nChabad Mikvah of Tucson\nImmersion in the mikvah is the culmination of Taharat Hamishpachah (Family Purity), a system predicated on the woman’s monthly cycle.\nFrom the onset of menstruation and for 7 days after its end, until the woman immerses in the mikvah, husband and wife may not engage in sexual relations.\nExactly a week from when the woman has established the cessation of her flow, she visits the mikvah. Immersion takes place after nightfall of the seventh day and is preceded by a requisite cleansing.\nThe immersion is a special moment for the woman who has adhered to the many nuances of the mitzvah and has anticipated this night.\nThe immersion is valid only when the waters of the mikvah envelop each and every part of the body and, indeed, each hair. To this end, the woman bathes, shampoos, combs her hair and removes from her body anything that might impede her total immersion.\nAfter immersing once, while standing in the waters of the mikvah, the woman recites the blessing for ritual purification and then, in accordance with widespread custom, immerses twice more.\nMany women use this auspicious time for personal prayer and communication with G‑d. After immersion, woman and husband may resume marital relations.\nOpening Hours for Women:\nSunday-Thursday: After nightfall\nFriday: 3:00 PM until sunset\nShabbos: 1 hour after nightfall\nZmanim - Halachic Times for Tucson\nTo schedule an appointment or to study, contact Rebbetzin Chanie Shemtov at (000) 000-0000 or Rebbetzin Feigie Ceitlin (000) 000-0000\nFor men's use of the mikvah - click here\nChabad Centers\nChabad Tucson\nChabad River\nChabad @ U of A\nChabad Oro Valley\nChabad of Sierra Vista\nChabad Mikvah of Tucson\nChabad Mikvah of Tucson - Men\nChabad Tucson - Young Israel\nQuick Links\nContact\nSubscribe\nDonate\nQuick Links\nDaily Minyan\nAdult Education\nLamplighter Preschool & Day School\nWatch your child blossom!\nDonate Today\nKitchen of Kindness\nKeeping Jewish newspaper\nChabad Lubavitch of Tucson, Arizona • 2443 E 4th Street, Tucson, AZ 85719 • (000) 000-0000 • name@example.org • Registered 501(c)3 nonprofit. EIN: 20-3353850\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Sunday-Thursday: After nightfall Friday: 3:00 PM until sunset Shabbos: 1 hour after nightfall To schedule an appointmen…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Sunday-Thursday: After nightfall Friday: 3:00 PM until sunset Shabbos: 1 hour after nightfall To schedule an appointmen…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}

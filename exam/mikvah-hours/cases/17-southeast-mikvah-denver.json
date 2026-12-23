@@ -1,0 +1,198 @@
+{
+ "id": "17-southeast-mikvah-denver",
+ "place": "Southeast Mikvah (Denver)",
+ "url": "https://aishrockies.org/southeast-mikvah/",
+ "capturedAt": 1797995483781,
+ "communityName": "Southeast Mikvah (Denver)",
+ "where": {
+  "timezone": "America/Denver",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-southeast-mikvah-denver",
+  "category": "mikvah",
+  "name": "Southeast Mikvah (Denver)",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://aishrockies.org/southeast-mikvah/",
+  "text": "Skip to content\nAish is now on social media!\nFacebook\nInstagram\nTwitter\nTiktok\nYoutube\nLinkedin\nDONATE\nSearch\nSearch\nDONATE\nSoutheast Mikvah\nHome » Southeast Mikvah\nAbout the Community Mikvah\nThe word Mikvah literally translates as a collection, referring to a collection of water. A kosher Mikvah is connected to a natural source of water. The Mikvah utilizes an intricate system to accumulate fresh rainwater which connects to our Mikvah pools.\nVicki Olesky\nMIKVAH MANAGER\nVicki Olesky serves as the Mikvah Manager since the inception of the Mikvahs in 2008. Her primary focus is customer service and the quality of operations for all the Mikvahs.\nEMAIL\n(000) 000-0000\nVicki Olesky\nMIKVAH MANAGER\nVicki Olesky serves as the Mikvah Manager since the inception of the Mikvahs in 2008. Her primary focus is customer service and the quality of operations for all the Mikvahs.\nEMAIL\n(000) 000-0000\nThe Mizel Community Mikvah for Women\nFor appointments please call: (000) 000-0000\nHours of Operation:\nOpen nightly, by appointment only (48-hours advance notice encouraged)\nWe have dedicated, sensitive and respectful volunteer Mikvah attendants who wish to help every woman have a meaningful experience. Our facility offers a warm and welcoming lobby with a women’s lending library, three beautiful, spotless prep rooms with every amenity imaginable. The Mikvah waters is crystal clear water and maintained at 100 degrees. Our Mikvah service is geared to all backgrounds and levels of Jewish knowledge.\nSuggested Donation:\nImmersion $25\nP.R.I.M.P. Package $54\nKallah (Bride) $72\nSpiritual Immersion $65\nConversion $180\nAdditional Charges:\nAfter normal hours $40\nExtended stay $40\nLate charge for every 10 minutes late $10\nHarris Family Community Mikvah for Men\nNo appointment necessary.\nFor code, please call (000) 000-0000.\nHours of Operation:\nSun-Thu: Sunrise to Noon\nFri & Erev Yom Tov: Sunrise to 50 minutes before sunset\nSat & Yom Tov: Sunrise to 8:00 am.\nSuggested Donation:\n$5\n$10 All Erev Yom Tov\nMens Mikvah General Rules >\nMikvah for the Immersion of Vessels (Keilim Mikvah)\nNo appointment necessary. For code, please call (000) 000-0000 or call Vicki (000) 000-0000.\nJust as the food we eat is kosher; the table upon which we eat represents the holy alter, so too the vessels and utensils we use for food preparation are given special attention. Dishes and utensils previously owned by a non-jew are immersed in a Mikvah before their initial use.\nHours of Operation:\nSunday through Friday – Sunrise to 50 minutes before sunset\nMore About The Mikvah\nWHAT IS A MIKVAH?\nA modern-day Mikvah looks like a miniature swimming pool. They contain waters of a Divine source, and as tradition teaches, the power to purify.\nHISTORY\nAdam sat in the river that flowed from the Garden of Eden (a Mikvah) as part of his Teshuvah (repentance) process.\nThe famed “Well of Miriam” served as a Mikvah for Aaron and his sons’ induction into the priesthood.\nBefore the revelation at Sinai, all Jews were commanded to immerse themselves in the Mikvah in preparation for coming face to face with G-d.\nOn Yom Kippur, the holiest of all days, the High Priest was allowed entrance in the Holy of Holies, into which no other mortal could enter. It was preceded by going to the Mikvah.\nWHEN DO WE USE THE MIKVAH?\nThe primary uses of Mikvah today are delineated in Jewish law and date back to the dawn of Jewish history. They cover many elements of Jewish life.\nA conversion-the final process of\nKEILIM-for immersion of pots, dishes, and utensils used by a Jewish person in the preparation of Kosher food\nNIDDAH-Laws of Family Purity (Taharas Hamishpacha) These laws are of Divine ordinance. Judaism calls for the consecration of human sexuality. Mikvah is an important way of asking for Hashem’s blessing of health, good fortune, and children every month.\nThe Mikvah concept is also the focal point of the TAHARAH, the purification rite of a Jewish person before they are laid to rest and the soul ascends on high. The manual pouring of water in a highly specific manner over the entire body of the deceased serves this purpose. (Taharahs are not performed at the local Mikvahs rather are done in another location).\nMORE REASONS TO USE THE MIKVAH\nImmersion in the Mikvah is described not only in terms of purification, revitalization, and rejuvenation but also, primarily as rebirth. This concept is rooted in the spiritual. It signals a change in status-more correctly, an elevation in status. The spiritual water has the ability to transform.\nHealing : We welcome survivors of trauma in a comforting and supportive environment – from miscarriage, chemotherapy, divorce, rape, abuse, bereavement, and for mental health.\nFertility : Mizel Community Mikvah is just a few short minutes away from a world renown fertility clinic. Many women come here before starting treatment.\nRenewal : The Bride and Groom learn to treasure each other, “So that she will be as beloved as on the day of her marriage.”\nDONATE\nAish of the Rockies is a Jewish religious nonprofit organization recognized as tax-exempt under Section 501(c)(3) of the Internal Revenue Code. Contributions support our mission of Jewish education, Torah learning, and community outreach.\nBusiness Office\n9550 E Belleview Ave.\nGreenwood Village, CO 80111\nOffice Hours\nMon-Thur: 9:00 AM – 4:00 PM\nFriday: 9:00 AM – 3:00 PM\nContact Us\nPhone: (000) 000-0000\nEmail: name@example.org\nI Want To:\nSocial\nFacebook-f\nTwitter\nYoutube\nTiktok\nInstagram\nLinkedin\nBusiness Office\n9550 E Belleview Ave.\nGreenwood Village, CO 80111\nContact Us\nPhone: (000) 000-0000\nEmail: name@example.org\nAish of the Rockies is a Jewish religious nonprofit organization recognized as tax-exempt under Section 501(c)(3) of the Internal Revenue Code. Contributions support our mission of Jewish education, Torah learning, and community outreach.\nI Want To:\nDONATE\nSearch\nSocial\nFacebook-f\nTwitter\nYoutube\nTiktok\nInstagram\nLinkedin\nDONATE\nBusiness Office\n9550 E Belleview Ave.\nGreenwood Village, CO 80111\nAish of the Rockies is a Jewish religious nonprofit organization recognized as tax-exempt under Section 501(c)(3) of the Internal Revenue Code. Contributions support our mission of Jewish education, Torah learning, and community outreach.\nContact Us\nPhone: (000) 000-0000\nEmail: name@example.org\nI Want To:\nSearch\nSocial\nFacebook-f\nTwitter\nYoutube\nTiktok\nInstagram\nLinkedin\n© 2026 Aish of the Rockies. All Rights Reserved.\nTerms of Use | Privacy Policy\nThe Aish of the Rockies website is generously sponsored by an anonymous friend in celebration of the 25th Anniversary year. Thank you! Your support is greatly appreciated.\nMaintained with by Wax Creek\nSubscribe Now\nSubscription Preference\nWeekly Bulletin/Schedules (digital – email)\nQuarterly Newsletter (paper – mail)\nName\nFirst\nLast\nEmail *\nMailing Address *\nStreet Address\nCity\nState / Province / Region\nZIP / Postal Code\nCAPTCHA\nSubscribe Now\nTerms and Conditions - Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: For appointments please call: (000) 000-0000 Open nightly, by appointment only (48-hours advance notice encouraged) Imm…",
+   "Men's Notes: No appointment necessary. For code, please call (000) 000-0000. Sun-Thu: Sunrise to Noon Fri & Erev Yom Tov: Sunrise to…",
+   "Keilim Notes: No appointment necessary. For code, please call (000) 000-0000 or call Vicki (000) 000-0000. Sunday through Friday – Su…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: For appointments please call: (000) 000-0000 Open nightly, by appointment only (48-hours advance notice encouraged) Imm…",
+   "Men's Notes: No appointment necessary. For code, please call (000) 000-0000. Sun-Thu: Sunrise to Noon Fri & Erev Yom Tov: Sunrise to…",
+   "Keilim Notes: No appointment necessary. For code, please call (000) 000-0000 or call Vicki (000) 000-0000. Sunday through Friday – Su…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { byJudge, changed, daysOf, minyanOf, scoreCase, totalOf, withoutContacts, withoutContactsIn } from './score'
+import { byJudge, changed, daysOf, sameLine, minyanOf, scoreCase, totalOf, withoutContacts, withoutContactsIn } from './score'
 
 const judged = { right: ['Shacharis Mon–Fri 7:00 AM', 'Shacharis Sun 8:00 AM', 'Mincha Fri At Candle Lighting · Winter'], wrong: ['Maariv Sat 9:00 PM'] }
 
@@ -145,6 +145,20 @@ describe('byJudge', () => {
     const s = scoreCase(['Shacharis Mon 7:00 AM', 'Mincha Mon 4:30 PM'], judged)
     expect(byJudge(s, judged)).toEqual({ person: [1, 1], claude: [1, 2] })
     expect(byJudge(s, { ...judged, byClaude: undefined })).toEqual({ person: [2, 3], claude: [0, 0] })
+  })
+})
+
+// Dec 22: a mikvah's note, on a saved page whose contacts are made up.
+describe('sameLine for a section’s note', () => {
+  it('is its section and how it begins, up to a phone or an email', () => {
+    const judged = 'Men’s Notes: To schedule an appointment, please complete the form below. For any questions, feel free to contact our scheduler at ev…'
+    const now = 'Men’s Notes: To schedule an appointment, please complete the form below. For any questions, feel free to contact our scheduler at na…'
+    expect(sameLine(judged)).toBe(sameLine(now))
+    expect(sameLine('Men’s Notes: Call 520-881-7956 to book')).toBe(sameLine('Men’s Notes: Call (000) 000-0000 to book'))
+    expect(sameLine('Men’s Notes: By appointment only.')).not.toBe(sameLine('Women’s Notes: By appointment only.'))
+    expect(sameLine('Men’s Notes: By appointment only.')).not.toBe(sameLine('Men’s Notes: Walk in any morning.'))
+    // An hours line is compared whole.
+    expect(sameLine('Men’s Hours, Mon–Thu: 5:30 AM–10:00 AM')).not.toBe(sameLine('Men’s Hours, Mon–Fri: 5:30 AM–10:00 AM'))
   })
 })
 

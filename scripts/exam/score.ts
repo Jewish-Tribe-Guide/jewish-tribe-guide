@@ -57,7 +57,16 @@ export type CaseScore = {
 
 /** A line as it is compared: spacing, dashes and quote marks evened out,
  *  so a line isn't "lost" for a different dash. */
-export const sameLine = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase()
+export const sameLine = (s: string) => {
+  const even = s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase()
+  // A section's note is its section and how it begins. The saved page has
+  // its emails and phones made up (name@example.org), so a note that runs
+  // on to one ends differently from the line that was judged, cut off
+  // mid-address: Beth Jacob's "contact our scheduler at ev…" was "lost"
+  // for it (Dec 22, the mikvah exam's first run).
+  const note = even.match(/^([^:]{1,40} notes): (.*)$/)
+  return note ? `${note[1]}: ${note[2].replace(/\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}/g, '#').replace(/\S+@\S+/g, '@').slice(0, 60).replace(/[#@].*$/, '').trim()}` : even
+}
 
 /** The minyan a line is: which tefillah, which days or date, what time,
  *  which season. Not the note in brackets after it, which the reader words

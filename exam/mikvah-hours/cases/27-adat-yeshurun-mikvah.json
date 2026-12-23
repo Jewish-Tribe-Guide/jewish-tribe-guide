@@ -1,0 +1,194 @@
+{
+ "id": "27-adat-yeshurun-mikvah",
+ "place": "Adat Yeshurun Mikvah",
+ "url": "https://www.adatyeshurun.org/mikvah",
+ "capturedAt": 1797995483781,
+ "communityName": "Adat Yeshurun Mikvah",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-adat-yeshurun-mikvah",
+  "category": "mikvah",
+  "name": "Adat Yeshurun Mikvah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adatyeshurun.org/mikvah",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nAbout Us\nContact Us\nJoin Us\nEruv\nMikvah\nMikvah Checklist\nMikvah Books & Resources\nVisitors\nRegister to Attend Services\nLa Jolla The Jewel\nLocal Resources for Visitors\nKosher Food\nLa Jolla Hotels\nParking\nWalking Directions\nDonate\nChai Legacy Circle\nCalendar\nClasses\nEvents\nAdat Yeshurun Community\nSan Diego Jewish Community\nHolidays\nRosh Hashanah/Yom Kippur\nMelaveh Malka\nSukkot & Simchat Torah\nChanukah\nPurim\nPesach\nYom Haatzmaut\nLag BaOmer\nShavuos\nBulletins\nYouth\nYom Kippur Appeal 5787\nUnified Appeal\nHome\nAbout Us\nContact Us\nJoin Us\nEruv\nMikvah\nMikvah Checklist\nMikvah Books & Resources\nVisitors\nRegister to Attend Services\nLa Jolla The Jewel\nLocal Resources for Visitors\nKosher Food\nLa Jolla Hotels\nParking\nWalking Directions\nDonate\nChai Legacy Circle\nCalendar\nClasses\nEvents\nAdat Yeshurun Community\nSan Diego Jewish Community\nHolidays\nRosh Hashanah/Yom Kippur\nMelaveh Malka\nSukkot & Simchat Torah\nChanukah\nPurim\nPesach\nYom Haatzmaut\nLag BaOmer\nShavuos\nBulletins\nYouth\nYom Kippur Appeal 5787\nUnified Appeal\nHome\nDonate\nHome\n>\nMikvah\nMikvah\nMikvah\nThe use of our mikvah is by appointment only and we kindly ask that all mikvah appointments be made 48 hours in advance, but we will always accommodate any requests as conveniently as possible. We schedule on a first come first served basis and appointments are scheduled in 30-minute increments. If you need a longer appointment, please be sure to request that in your message. Please call our Mikvah at (000) 000-0000 to schedule your appointment.\nThe cost to visit the mikvah is $30 per visit. We also offer an annual membership for $300. We accept checks, credit cards and cash payments. If you are paying with cash it is helpful to the mikvah attendant if you have the exact change.\nPlease note: Kallah/Bride Mikvah appointments vary in price and could be as high as $100, depending on the type of Mikvah visit you book. For more information please speak with Rebbetzin Brooke Reich at (000) 000-0000.\nWhat is a Mikvah?\nA mikvah is a ritual pool of water made of naturally collected rain water. The main use of the mikvah today is by women after completion of their menstrual cycle.\nThe Torah teaches us that when a woman menstruates, a potential life has passed through her body. Life, in each of its forms, contains kedusha (sanctity or holiness.) When kedusha is removed from a place, what’s left in its place is Tumah , or impurity. The way we cleanse impurity is through immersion in a mikvah. The waters of the mikvah are derived from rainwater which is water from a natural source. These waters are like the waters of Creation and are akin to the amniotic fluid from which the world was created. When a woman has experienced the loss of potential life she needs to be reconnected to the source of all life which was the creation of the world. Immersion in the mikvah removes her impurity, thus allowing her, through purity to reconnect to life, and to live-giving activities.\nIn the time of the Temple, mikvah was used by both men and women for different occasions of achieving ritual purity. Nowadays the main use for women is for nidus, menstruation, and for men, general purification. Mikvaot are also used for conversions. The Cojab Mikvah operates exclusively as a women’s mikvah.\nThe Cojab Mikvah\nThe Cojab Mikvah is housed in the same building as Congregation Adat Yeshurun, on the north side of the building.\nWe built our Mikvah with both privacy and safety in mind. The Mikvah’s pathway and entrance are separate from the main shul, on the left-hand side of the shul property when you are driving into the shul’s gates.\nDue to increased security, you must schedule an appointment with the Mikvah attendant to ensure access to the facility. Additionally, we have installed a camera along the pathway so that the Mikvah attendant can observe the women walking down the path. Women must be buzzed into the Mikvah. If husbands bring their wives to the Mikvah, we ask that they please park outside of the security gate on La Jolla Scenic Dr. N. or wait in the Shul parking lot to ensure modesty.\nThank you for your cooperation! Don’t forget to go over your Mikvah Checklist (please see tab).\nMikvah Appointments\nTo make an appointment: (000) 000-0000. To assist with scheduling we kindly ask that all mikvah appointments be made 48 hours in advance, but we will always accommodate any requests as conveniently as possible. When you call the Mikvah telephone line please speak clearly and be sure to leave your name, phone number and the night you need an appointment. The Mikvah Attendant will return your call with your appointment time on the day of your appointment.\n12 Teves 5787\nAre you visiting our Community? Please use this link to register in order to attend services or access our premises. Thank you.\nhttps://forms.gle/DZtwQ5o7YK7jv49D9 (https://forms.gle/DZtwQ5o7YK7jv49D9)\nThe Eruv is up for\nShabbat Vayigash\nMazel Tov to David and Melody Hermel on the birth of their son!\nMazel Tov to Jerry and Sheila Hermel on the birth of their grandson to David and Melody!\nMazel Tov to Rabbi and Chaya Ertel on the birth of their granddaughter to Adir and Baila Haim!\nToday's Calendar\nShacharis : 6:45am\nMincha/Ma'ariv : 4:30pm\nTuesday Night Torah : 7:30pm\nFriday Night\nPlag : 3:46pm\nCandles : 4:30pm\nMincha/Kabbalat Shabbat : 4:30pm\nShabbos Day\nShacharis : 9:00am\nSh'ma: Latest Time : 9:19am\nOpen Beit Midrash : 3:10pm\nMincha : 4:10pm\nRabbi's Class : 4:35pm\nMa'ariv/Shabbat Ends : 5:31pm\nParent/Child Learning : 6:45pm\nShabbos Mevarchim\nShabbos, Jan 2\nView Calendar\nZmanim\nAlos Hashachar\n5:29am\nEarliest Tallis\n5:59am\nNetz (Sunrise)\n6:46am\nLatest Shema\n9:16am\nZman Tefillah\n10:07am\nChatzos (Midday)\n11:48am\nMincha Gedola\n12:13pm\nMincha Ketana\n2:43pm\nPlag HaMincha\n3:46pm\nShkiah (Sunset)\n4:49pm\nTzais Hakochavim\n5:29pm\nMore >>\nHome |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The use of our mikvah is by appointment only and we kindly ask that all mikvah appointments be made 48 hours in advance…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The use of our mikvah is by appointment only and we kindly ask that all mikvah appointments be made 48 hours in advance…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}
