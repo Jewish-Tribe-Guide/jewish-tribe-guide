@@ -430,6 +430,22 @@ Fixed from the faults, not these pages (Dec 22):
 - A day with a line of its own never takes its neighbours' hours; when
   its line ends at a zman it goes in the section's note (the hours
   reader's instructions).
+The shared-note rule then broke something, found by the measuring
+re-read: asked inside each note where a line shows the section, the AI
+gave no lines at all for a page that only says how to book (three
+made-up pages: the booking note four times in four before the rule,
+nothing four times in four after), and four set-aside pages lost their
+note. The three mikvahs it was first checked on all name their sections,
+which is why the check missed it. The question is its own answer beside
+the notes now. Measured again, both ways:
+- the 16 earlier pages: all 29 right lines still read, B'nai Sephardim's
+  wrong hours fixed;
+- the set-aside mikvahs: all 5 wrong lines gone; 39 of the 42 right
+  lines still read (3 notes lost, two of them a page that gave nothing
+  this time); 3 new lines, two right (East Denver's hours, Shabbos on
+  its own line) and one wrong (a men's note at a Fort Worth mikvah
+  whose page shows no men's section). So 41 right and 1 wrong of 42
+  given, against 42 and 5 of 47.
 Checked on three earlier mikvahs, not set-aside ones: B'nai Sephardim's
 men's hours are Monday to Thursday with Friday in the note (was Monday
 to Friday), Scarsdale's men's note is back, Tucson's are unchanged; and
