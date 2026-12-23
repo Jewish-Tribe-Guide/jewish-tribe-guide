@@ -128,7 +128,7 @@
    "Shacharis Wed Dec 23 7:30 AM",
    "Shacharis Thu Dec 24 7:30 AM",
    "Shacharis Fri Dec 25 9:00 AM (Federal Holiday; Late start since most business are closed and congregants can sleep in.)",
-   "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM",
    "Shacharis Sat Dec 26 9:30 AM (Livestream)",
    "Shacharis Sun Dec 27 9:00 AM",
    "Shacharis Mon Dec 28 7:30 AM",
@@ -136,7 +136,7 @@
    "Shacharis Wed Dec 30 7:30 AM",
    "Shacharis Thu Dec 31 7:30 AM",
    "Shacharis Fri Jan 1 9:00 AM (Federal Holiday)",
-   "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM",
    "Shacharis Sat Jan 2 9:30 AM (Livestream)"
   ],
   "wrong": [
@@ -172,7 +172,9 @@
    "Shacharis Fri Jan 1 9:00 AM (Federal Holiday)",
    "Kabbalas Shabbos Fri Jan 1 6:00 PM",
    "Shacharis Sat Jan 2 9:30 AM (Livestream)",
-   "Maariv Sat Jan 2 4:30 PM"
+   "Maariv Sat Jan 2 4:30 PM",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM"
   ]
  },
  "judgedIn": [

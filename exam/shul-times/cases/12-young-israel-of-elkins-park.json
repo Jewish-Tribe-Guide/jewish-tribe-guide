@@ -125,7 +125,7 @@
  "pdf": null,
  "judged": {
   "right": [
-   "Mincha & Kabbalas Shabbos Fri Dec 25 4:22 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:22 PM",
    "Shacharis Mon Dec 28 6:25 AM",
    "Shacharis Tue Dec 22 6:30 AM",
    "Mincha & Maariv Tue Dec 22 4:25 PM",
@@ -156,7 +156,7 @@
    "Maariv Thu Dec 31 8:00 PM (To Be Confirmed)",
    "Shacharis Fri Jan 1 6:30 AM (#1; To Be Confirmed)",
    "Shacharis Fri Jan 1 8:00 AM (#2; New Year’s Day)",
-   "Mincha & Kabbalas Shabbos Fri Jan 1 4:27 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:27 PM",
    "Shacharis Sat Jan 2 8:45 AM (Main Shacharit / Mussaf)",
    "Mincha Sat Jan 2 4:20 PM (Seudah Shelishit)",
    "Maariv Sat Jan 2 5:28 PM (Earliest Havdalah)"
@@ -198,7 +198,9 @@
    "Mincha & Kabbalas Shabbos Fri Jan 1 4:27 PM",
    "Shacharis Sat Jan 2 8:45 AM (Main Shacharit / Mussaf)",
    "Mincha Sat Jan 2 4:20 PM (Seudah Shelishit)",
-   "Maariv Sat Jan 2 5:28 PM (Earliest Havdalah)"
+   "Maariv Sat Jan 2 5:28 PM (Earliest Havdalah)",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:22 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:27 PM"
   ]
  },
  "judgedIn": [

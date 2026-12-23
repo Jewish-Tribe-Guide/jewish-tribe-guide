@@ -1396,7 +1396,7 @@
    "Mincha & Maariv Thu Dec 24 4:20 PM",
    "Shacharis Fri Dec 25 6:45 AM",
    "Shacharis Fri Dec 25 8:15 AM",
-   "Mincha & Kabbalas Shabbos Fri Dec 25 4:25 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:25 PM",
    "Shacharis Sat Dec 26 8:00 AM (8AM Minyan)",
    "Shacharis Sat Dec 26 9:00 AM (Sephardic)",
    "Shacharis Sat Dec 26 9:00 AM (Main Sanctuary)",
@@ -1419,7 +1419,7 @@
    "Mincha & Maariv Thu Dec 31 4:25 PM",
    "Shacharis Fri Jan 1 7:00 AM",
    "Shacharis Fri Jan 1 8:00 AM",
-   "Mincha & Kabbalas Shabbos Fri Jan 1 4:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:30 PM",
    "Shacharis Sat Jan 2 8:00 AM (8AM Minyan)",
    "Shacharis Sat Jan 2 9:00 AM (Sephardic)",
    "Shacharis Sat Jan 2 9:00 AM (Main Sanctuary)",
@@ -1439,6 +1439,10 @@
   "missed": [
    "we don't seem to be hitting sat double mincha. one is regular and one is teen",
    "seems like we duplicated"
+  ],
+  "byClaude": [
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:25 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:30 PM"
   ]
  },
  "judgedIn": [

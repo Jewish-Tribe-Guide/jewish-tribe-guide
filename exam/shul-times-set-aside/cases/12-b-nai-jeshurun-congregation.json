@@ -129,7 +129,7 @@
    "Shacharis Sun 8:00 AM",
    "Shacharis Sat 9:00 AM (in person, via livestream, or on Zoom)",
    "Shacharis Sat 10:15 AM (Once each month)",
-   "Kabbalas Shabbos Fri 6:00 PM (Service styles vary throughout the year and may include special musical or themed worship experiences; Zoom)",
+   "Kabbalas Shabbos & Maariv Fri 6:00 PM",
    "Other Daily 6:00 PM"
   ],
   "wrong": [],
@@ -143,7 +143,8 @@
    "Shacharis Sat 10:15 AM (Once each month)",
    "Kabbalas Shabbos Fri 6:00 PM (Service styles vary throughout the year and may include special musical or themed worship experiences; Zoom)",
    "Other Daily 6:00 PM",
-   "Maariv Sat 6:00 PM"
+   "Maariv Sat 6:00 PM",
+   "Kabbalas Shabbos & Maariv Fri 6:00 PM"
   ]
  },
  "judgedIn": [

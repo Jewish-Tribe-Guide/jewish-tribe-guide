@@ -130,7 +130,7 @@
    "Shacharis Thu Dec 24 7:00 AM (30-45 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
    "Maariv Thu Dec 24 7:00 PM (30 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
    "Shacharis Fri Dec 25 8:30 AM (40 mins; Services are held in-person and on Zoom.)",
-   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM (1 hr.)",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 7:30 PM (1 hr; in-person and on Zoom. Email name@example.org to request the required Passcode.)",
    "Shacharis Sat Dec 26 9:00 AM (3 hrs; Sanctuary)",
    "Mincha Sat Dec 26 12:30 PM (Mincha services will be held in the Chapel each Shabbat after Kiddush, at approximately 12:30 pm.)",
    "Shacharis Sun Dec 27 9:00 AM",
@@ -144,7 +144,7 @@
    "Shacharis Thu Dec 31 7:00 AM",
    "Maariv Thu Dec 31 7:00 PM",
    "Shacharis Fri Jan 1 8:30 AM",
-   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 7:30 PM",
    "Shacharis Sat Jan 2 9:00 AM",
    "Shacharis Sat Jan 2 10:30 AM (ALT Service)",
    "Mincha Sat Jan 2 12:30 PM"
@@ -176,7 +176,9 @@
    "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
    "Shacharis Sat Jan 2 9:00 AM",
    "Shacharis Sat Jan 2 10:30 AM (ALT Service)",
-   "Mincha Sat Jan 2 12:30 PM"
+   "Mincha Sat Jan 2 12:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 7:30 PM (1 hr; in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 7:30 PM"
   ]
  },
  "judgedIn": [

@@ -665,6 +665,25 @@ export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefi
   return maariv ? 'maariv' : tefillah
 }
 
+/** A name with Maariv in it is for a line that says Maariv, its own or
+ *  the heading just above it (the user, Dec 23: "a line that names both
+ *  is named for both"). The AI, given the fuller names to choose from,
+ *  gave them to lines that name neither: "Friday night services are held
+ *  at … following Candle lighting" and a calendar's "Shabbat service"
+ *  came back as Kabbalas Shabbos & Maariv on one run and Kabbalas
+ *  Shabbos on the next (the exam, Dec 23). Only a page's own text can
+ *  say so: a picture's line is the AI's to name. */
+export function maarivOnlyWhereSaid(tefillah: Tefillah | undefined, written: string | null, quote: string): Tefillah | undefined {
+  if (tefillah !== 'kabbalas_shabbos_maariv' && tefillah !== 'mincha_kabbalas_shabbos_maariv') return tefillah
+  if (written === null) return tefillah
+  const lines = written.split('\n')
+  const line = lineOf(written, quote)
+  const at = line === null ? -1 : lines.indexOf(line)
+  const above = at > 0 ? lines.slice(0, at).reverse().find((l) => l.trim()) ?? '' : ''
+  if (/\bma['’]?ariv|\barvit|\barbit/i.test(unmarked(`${quote}\n${line ?? ''}\n${above.length <= 200 ? above : ''}`))) return tefillah
+  return tefillah === 'kabbalas_shabbos_maariv' ? 'kabbalas_shabbos' : 'mincha_kabbalas_shabbos'
+}
+
 /** The sentence or clause of `line` the quote is in, or the quote when
  *  it spans more than one: Sons of Israel's "Mincha & Maariv: … shkiah.
  *  Friday Mincha: …" is two minyanim on one line. */
@@ -894,10 +913,16 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   // A link is checked against the words as written: a picture's or a
   // PDF's can't be, so neither gives one.
   // And a PDF's own words, where it has them (pdfWords.ts): the lines
-  // name their prayers and date their times as a page's do. A quote the
-  // words don't hold is still kept, as a PDF's always was: its words come
-  // out of the file in an order a reader's eye doesn't follow.
+  // name their prayers as a page's do. A quote the words don't hold is
+  // still kept, as a PDF's always was: its words come out of the file in
+  // an order a reader's eye doesn't follow. And they are only for a
+  // line's name and note: what counts the page's dates, its links or a
+  // time written twice goes by a page's own text (\`onThePage\`). A
+  // month's grid in a PDF writes its dates as bare numbers, and with its
+  // words given to those rules its dated Minchas were dropped as the
+  // usual one written again (the exam, Dec 23).
   const written = 'text' in source ? source.text : 'pdf' in source && source.words ? source.words : null
+  const onThePage = 'text' in source ? source.text : null
   const times: ReadRegularTime[] = []
   const counted = new Map<ReadRegularTime, number>()
   const besideTime = new Set<ReadRegularTime>()
@@ -917,7 +942,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // given" and "Times change weekly" came back as lines (Dec 22, the
     // set-aside shuls).
     if (time && NOT_A_TIME.test(time.trim())) continue
-    const named = namedByLine(morningMinyan(WEEK_TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote), clauseOf(lineOf(written, quote), quote))
+    const named = maarivOnlyWhereSaid(namedByLine(morningMinyan(WEEK_TEFILLAH_ORDER.find((o) => o === x.tefillah) as Tefillah | undefined, time, quote), clauseOf(lineOf(written, quote), quote)), onThePage, quote)
     const tefillah = eveningService(named, time, typeof x.date === 'string' ? x.date : null, Array.isArray(x.days) ? x.days : [], lineOf(written, quote) ?? quote)
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
@@ -986,8 +1011,8 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const occasion = date ? str(x.occasion, 40) : null
     // Its links, only as the message writes them (minyanLinks.ts): a
     // group link is a sign-up minyan's.
-    const signUpLink = linkFromMessage(x.signUpLink, written, isGroupLink)
-    const joinLink = linkFromMessage(x.joinLink, written, isJoinLink)
+    const signUpLink = linkFromMessage(x.signUpLink, onThePage, isGroupLink)
+    const joinLink = linkFromMessage(x.joinLink, onThePage, isJoinLink)
     const signUp = x.signUp === true || !!signUpLink
     // The same time given twice (a page's summary and its detail) is one
     // time on all the days either gives, not a second minyan.
@@ -1013,7 +1038,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // Shomrai Emunah's davening page has "Mincha/Maariv 4:30pm" twice on
     // Friday, in two places (Dec 18).
     const sameLine = date ? times.filter((o) => o.date === date && o.tefillah === tefillah && o.quote === quote).length : 0
-    const twice = sameLine > 0 && written != null && sameLine < timesWritten(written, quote)
+    const twice = sameLine > 0 && onThePage != null && sameLine < timesWritten(onThePage, quote)
     const twin = !twice && times.find(
       (o) =>
         o.tefillah === tefillah &&
@@ -1073,7 +1098,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     if (marked) besideTime.add(row)
     if (by !== undefined) counted.set(row, by)
   }
-  times.splice(0, times.length, ...withoutWordsBesideATime(withoutUsualAsDated(workOutCounted(times, counted, written), written, today)))
+  times.splice(0, times.length, ...withoutWordsBesideATime(withoutUsualAsDated(workOutCounted(times, counted, onThePage), onThePage, today)))
   joinEvening(times)
   unmarkedTwice(times, besideTime)
   minyanBeside(times)

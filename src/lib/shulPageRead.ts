@@ -218,7 +218,7 @@ export async function readShulPage(
     return { ...r, times }
   }
 
-  const byWeeks = async (whole: RegularReading & { model: string }, pdf: string) => {
+  const byWeeks = async (whole: RegularReading & { model: string }, pdf: string, asked = days(span.from, span.to)) => {
     const png = await drawPdfPage(Buffer.from(pdf, 'base64'))
     const pictures = png ? await weekPictures(png) : null
     // Not a month's grid: a crowded sheet (B'nai Jacob's half year, with
@@ -245,7 +245,7 @@ export async function readShulPage(
       const read = await Promise.all(
         pieces.map(async (p) => {
           const several = await Promise.all(
-            Array.from({ length: PIECE_READINGS }, () => readRegular({ image: p.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true }).catch(() => null)),
+            Array.from({ length: PIECE_READINGS }, () => readRegular({ image: p.toString('base64'), mime: 'image/png' }, asked, listing.name, { apiKey, fetchImpl, describe: true }).catch(() => null)),
           )
           const times = agreedTimes(several.map((r) => r?.times ?? null))
           const first = several.find((r) => !!r)
@@ -260,7 +260,7 @@ export async function readShulPage(
       return joinedWith(joined)
     }
     const weeks = await Promise.all(
-      pictures.map((p) => readRegular({ image: p.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null)),
+      pictures.map((p) => readRegular({ image: p.toString('base64'), mime: 'image/png' }, asked, listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null)),
     )
     return joinWeeks(whole, weeks)
   }
@@ -329,15 +329,20 @@ export async function readShulPage(
     const words = source.text === null && source.pdf ? await pdfWords(source.pdf) : null
     const sentOn = words ? documentDate(words, today) : null
     const asOf = (d: ReturnType<typeof days>) => (sentOn ? { ...d, sentOn } : d)
-    const read = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf!, ...(words ? { words } : {}) }, asOf(days(sentOn && sentOn < span.from ? sentOn : span.from, span.to)), listing.name, asked).catch(asPicture))
-    const whole = sentOn ? { ...read, times: read.times.filter((t) => !t.date || t.date <= bulletinCoversTo(sentOn)) } : read
+    const itsDays = asOf(days(sentOn && sentOn < span.from ? sentOn : span.from, span.to))
+    const inItsWeek = <R extends RegularReading>(r: R): R => (sentOn ? { ...r, times: r.times.filter((t) => !t.date || t.date <= bulletinCoversTo(sentOn)) } : r)
+    const read = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf!, ...(words ? { words } : {}) }, itsDays, listing.name, asked).catch(asPicture))
+    const whole = inItsWeek(read)
     // A calendar PDF is read again a week at a time (calendarRows.ts): read
     // whole, the band across a row of dates was dropped from the date it
     // starts under (Hillcrest's Sunday, Dec 20). Only one that gives times
     // by date: a table of usual times has lines across it too, and its rows
     // read apart would lose their columns. (Hillcrest's own reading calls it
     // a "schedule", so its kind can't tell.)
-    const raw = source.text === null && whole.times.some((t) => t.date) ? await byWeeks(whole, source.pdf!) : whole
+    // Its pieces are read as of the same day, and cut at the same
+    // Shabbos: read from today, they gave the week after back (the exam,
+    // Dec 23: the bulletin's seven wrong lines were all still read).
+    const raw = source.text === null && whole.times.some((t) => t.date) ? inItsWeek(await byWeeks(whole, source.pdf!, itsDays)) : whole
     const r = onItsWeek(await notHeldElsewhere(raw), { from: today, to: weeks[0].to })
     reads.push(fromReading(r, src(r.complete ? 'schedule' : 'page'), { week: span }))
     // Its usual times, compared as they always were: never a calendar's.

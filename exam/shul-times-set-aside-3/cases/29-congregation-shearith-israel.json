@@ -127,8 +127,8 @@
   "right": [
    "Shacharis Wed Dec 23 7:00 AM",
    "Maariv Wed Dec 23 7:00 PM",
-   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
-   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM"
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 7:30 PM"
   ],
   "wrong": [
    "Shacharis Sat Dec 26 10:30 AM (ALT Service; for all-ages)"
@@ -138,7 +138,9 @@
    "Maariv Wed Dec 23 7:00 PM",
    "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
    "Shacharis Sat Dec 26 10:30 AM (ALT Service; for all-ages)",
-   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM"
+   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 7:30 PM"
   ]
  },
  "judgedIn": [

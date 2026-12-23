@@ -596,6 +596,43 @@ crossed) is not touched by this. NOT RUN: the exams, with the AI
 account's limit reached. The filter in `readShulPage` has no test of
 its own yet.
 
+**The exams on that work, and what they caught** (Dec 23, once the user
+raised the AI account's limit to $50: "we now have $18 more to spend").
+The first run of all eight was down on the minyan exams (266 of 273,
+221 of 234, 298 of 315, 208 of 229). Every lost line was looked at:
+- 17 were the same Friday minyan under its fuller name. Each was checked
+  against its page's line and re-marked (Claude's marks, on Sons of
+  Israel and Elkins Park too, which the user had judged under the old
+  name).
+- The bulletin's cut-off didn't hold: a PDF with dated times is read
+  again in pieces, from today, and the pieces gave the week after back
+  (7 of 7 wrong lines still read). FIXED: the pieces are read as of the
+  bulletin's day and cut at the same Shabbos. Reread, 4 of 4 right and 0
+  of 7 wrong. `shulPageRead.bulletin.test.ts`, on a made-up bulletin,
+  fails without it.
+- A PDF's words, given to every rule, turned on the one that drops a
+  usual time written again as a dated one, and a month's grid in a PDF
+  writes its dates as bare numbers. FIXED: a PDF's words name a line's
+  prayer and note, and nothing else (`onThePage`). Test on a made-up
+  grid, failing without it.
+- The AI, with the fuller names to choose from, gave "& Maariv" to lines
+  that name neither ("Friday night services…", a calendar's "Shabbat
+  service") on some runs. BUILT: `maarivOnlyWhereSaid`, a name with
+  Maariv in it stands only where the page's line or the heading just
+  above says Maariv. Three tests on made-up lines.
+- The rest is the AI differing run to run, checked by rereading ten
+  pages and saving its raw answers: a line read on one pass in three
+  and dropped by two-must-agree (Anshe Emet's "Friday Evening Service at
+  6PM" in a menu), a page read as usual times on one run and dated on
+  the next (Park Synagogue, Young Israel of the Main Line), "Mincha for
+  the week: 5:25" in a grid's Sunday box given to Sunday alone.
+The second run, on the fixed code: minyan 268 of 273, 227 of 234, 298 of
+315, 225 of 229, and of the third batch's 27 wrong lines 2 still read (8
+before). Mikvah, one run, unchanged code: 30 of 31, 38 of 42, 59 of 63,
+59 of 69. Not accepted as the new runs to compare with. NOT DONE: the
+stronger model's clean run, and what the spend came to in dollars (the
+runs above were about 9M tokens in, 2.5M out, on the cheap model).
+
 **Where the readers stand** (Dec 23, Claude's marks throughout). Three
 fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
 wrong lines were kinds the batch before didn't have, and each kind fixed

@@ -2105,3 +2105,28 @@ describe('what the user said of the third batch’s notes (Dec 23)', () => {
   })
 })
 
+
+// The fuller names are for a line that says Maariv (the user, Dec 23:
+// "a line that names both is named for both"). Given them to choose
+// from, the AI gave them to lines that name neither, one run in two (the
+// exam, Dec 23). Made-up pages.
+describe('a name with Maariv in it, only where the page says Maariv', () => {
+  it('goes back to Kabbalas Shabbos on a line that names no Maariv', async () => {
+    const { maarivOnlyWhereSaid } = await import('./scheduleReader')
+    const page = 'Friday Night Services\nFriday night services are held in the chapel following candle lighting.\nShabbat service\nFriday, Dec 25th 7:00p to 8:00p'
+    expect(maarivOnlyWhereSaid('kabbalas_shabbos_maariv', page, 'Friday night services are held in the chapel following candle lighting.')).toBe('kabbalas_shabbos')
+    expect(maarivOnlyWhereSaid('kabbalas_shabbos_maariv', page, 'Friday, Dec 25th 7:00p to 8:00p')).toBe('kabbalas_shabbos')
+    expect(maarivOnlyWhereSaid('mincha_kabbalas_shabbos_maariv', 'Friday\nMincha & Kabbalat Shabbat 4:10pm', 'Mincha & Kabbalat Shabbat 4:10pm')).toBe('mincha_kabbalas_shabbos')
+  })
+  it('stays where its line, or the heading just above, says Maariv', async () => {
+    const { maarivOnlyWhereSaid } = await import('./scheduleReader')
+    expect(maarivOnlyWhereSaid('kabbalas_shabbos_maariv', "Friday, December 25\n6:00pm Kabbalat Shabbat/Ma'ariv in Person", "6:00pm Kabbalat Shabbat/Ma'ariv in Person")).toBe('kabbalas_shabbos_maariv')
+    expect(maarivOnlyWhereSaid('mincha_kabbalas_shabbos_maariv', "Mincha, Kabbalat Shabbat & Ma'ariv Services\n\nFriday, Dec 25 7:30pm", 'Friday, Dec 25 7:30pm')).toBe('mincha_kabbalas_shabbos_maariv')
+    expect(maarivOnlyWhereSaid('mincha_kabbalas_shabbos_maariv', 'Minha, Kabbalat Shabbat & Arbit 4:15', 'Minha, Kabbalat Shabbat & Arbit 4:15')).toBe('mincha_kabbalas_shabbos_maariv')
+  })
+  it('leaves a picture’s line, and every other name, alone', async () => {
+    const { maarivOnlyWhereSaid } = await import('./scheduleReader')
+    expect(maarivOnlyWhereSaid('kabbalas_shabbos_maariv', null, 'Shabbat service 7:00')).toBe('kabbalas_shabbos_maariv')
+    expect(maarivOnlyWhereSaid('mincha_maariv', 'Evening minyan 6:00', 'Evening minyan 6:00')).toBe('mincha_maariv')
+  })
+})

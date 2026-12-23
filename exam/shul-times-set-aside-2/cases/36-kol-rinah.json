@@ -132,7 +132,7 @@
    "Shacharis Thu Dec 24 7:00 AM",
    "Mincha & Maariv Thu Dec 24 6:00 PM (Zoom)",
    "Shacharis Fri Dec 25 7:00 AM (Zoom)",
-   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In Person)",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM (In Person; See Shabbat Page)",
    "Shacharis Sat Dec 26 9:00 AM (In person)",
    "Shacharis Sun Dec 27 8:00 AM (Zoom)",
    "Mincha & Maariv Sun Dec 27 6:00 PM (Zoom)",
@@ -145,7 +145,7 @@
    "Shacharis Thu Dec 31 8:00 AM",
    "Mincha & Maariv Thu Dec 31 6:00 PM (Zoom)",
    "Shacharis Fri Jan 1 7:00 AM (Zoom)",
-   "Kabbalas Shabbos Fri Jan 1 6:00 PM (In Person)",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM (In Person; See Shabbat Page)",
    "Shacharis Sat Jan 2 9:00 AM (In person)",
    "Other Sat Jan 2 10:00 AM (Kids Minyan)"
   ],
@@ -173,7 +173,9 @@
    "Shacharis Fri Jan 1 7:00 AM (Zoom)",
    "Kabbalas Shabbos Fri Jan 1 6:00 PM (In Person)",
    "Shacharis Sat Jan 2 9:00 AM (In person)",
-   "Other Sat Jan 2 10:00 AM (Kids Minyan)"
+   "Other Sat Jan 2 10:00 AM (Kids Minyan)",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM (In Person; See Shabbat Page)",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM (In Person; See Shabbat Page)"
   ]
  },
  "judgedIn": [

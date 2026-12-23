@@ -658,7 +658,7 @@
    "Shacharis Thu Dec 24 6:45 AM",
    "Mincha & Maariv Thu Dec 24 4:45 PM",
    "Shacharis Fri Dec 25 7:30 AM",
-   "Mincha & Kabbalas Shabbos Fri Dec 25 4:43 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:43 PM",
    "Shacharis Sat Dec 26 9:00 AM",
    "Mincha Sat Dec 26 4:40 PM",
    "Shacharis Sun Dec 27 7:30 AM",
@@ -672,7 +672,7 @@
    "Shacharis Thu Dec 31 6:45 AM",
    "Mincha & Maariv Thu Dec 31 4:50 PM",
    "Shacharis Fri Jan 1 7:30 AM",
-   "Mincha & Kabbalas Shabbos Fri Jan 1 4:48 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:48 PM",
    "Shacharis Sat Jan 2 9:00 AM"
   ],
   "wrong": [
@@ -709,7 +709,9 @@
    "Mincha & Kabbalas Shabbos Fri Jan 1 4:48 PM",
    "Shacharis Sat Jan 2 9:00 AM",
    "Mincha & Maariv Sat Jan 2 4:45 PM",
-   "Mincha Sat Jan 2 4:45 PM"
+   "Mincha Sat Jan 2 4:45 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:43 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:48 PM"
   ]
  },
  "judgedIn": [

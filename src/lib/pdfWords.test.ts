@@ -50,3 +50,22 @@ describe('a PDF’s own words', () => {
     expect(await pdfWords(Buffer.from('not a pdf').toString('base64'))).toBeNull()
   })
 })
+
+// A made-up month's grid in a PDF: its dates are bare numbers in boxes,
+// so its words name no date. Given to the rule that drops a usual time
+// written again as a dated one, they lost the grid's own dated Minchas
+// (the exam, Dec 23). A PDF's words name a line's prayer, and no more.
+describe('a month’s grid in a PDF', () => {
+  const grid = 'December 2026\nSunday Monday Tuesday Wednesday Thursday Friday Saturday\nWeekday Shacharis Sun: 8:00 Mon, Thu: 6:30\nWeekday Mincha 5:25\n27\nMincha 5:25\n28\nMincha 5:25\n29\nMincha 5:25'
+  const days = { today: '2026-12-23', days: Array.from({ length: 11 }, (_, i) => ({ date: `2026-12-${String(21 + i).padStart(2, '0')}`, names: [] })) }
+  let n = 0
+  it('keeps its dated times beside the usual one at the same hour', () => {
+    const times = [
+      { tefillah: 'mincha', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '5:25 pm', quote: 'Weekday Mincha 5:25' },
+      { tefillah: 'mincha', date: '2026-12-28', time: '5:25 pm', quote: 'Mincha 5:25' },
+      { tefillah: 'mincha', date: '2026-12-29', time: '5:25 pm', quote: 'Mincha 5:25' },
+    ]
+    const r = tidyRegularReading({ kind: 'week', times }, { pdf: 'x', words: grid }, days, () => `g${++n}`)
+    expect(r.times.filter((t) => t.date).map((t) => t.date)).toEqual(['2026-12-28', '2026-12-29'])
+  })
+})
