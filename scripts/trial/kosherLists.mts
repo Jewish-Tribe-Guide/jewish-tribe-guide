@@ -45,7 +45,7 @@ const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { parseKeystoneList } = await import('../../src/lib/keystoneWatch')
 const { parseMekorList } = await import('../../src/lib/mekorWatch')
 const { readKclList } = await import('../../src/lib/kclRun')
-const { listPieces, pieceIntro, joinPieces, readWhole } = await import('../../src/lib/listPieces')
+const { listPieces, pieceIntro, joinPieces, readWhole, ownPeopleOnly } = await import('../../src/lib/listPieces')
 
 const name = process.argv[2]
 if (!name) {
@@ -241,7 +241,7 @@ try {
       // (the user, Dec 21, on OU's "no longer OU certified").
       // The user, Dec 21: a kitchen that serves only its own people isn't
       // listed ("Yes, leave them out").
-      const dropped = places.filter((p) => p.still_certified === false || p.own_people_only === true)
+      const dropped = places.filter((p) => p.still_certified === false || ownPeopleOnly(p))
       // One place is one name at one address, and a place cut across two
       // parts is read once (joinPieces).
       const unique = places.filter((p) => !dropped.includes(p))

@@ -91,3 +91,18 @@ export function readWhole(read: { piecesFailed: number; places: number; statedCo
   if (read.statedCount && read.statedCount !== read.places) return { whole: false, why: `the page says ${read.statedCount} places, and ${read.places} were read` }
   return { whole: true, why: null }
 }
+
+/** Whether a place a list names serves only its own people, so isn't a
+ *  listing: the AI's answer, unless the list's own word for the place is a
+ *  shop's. The Five Towns' list calls its kosher supermarkets
+ *  "Supermarket", and the AI left all six out as kitchens for their own
+ *  people, the instruction notwithstanding (Dec 22). A wholesale,
+ *  industrial or manufacturing place stays out whatever else it is called. */
+const SHOP = /\b(?:super\s?market|grocery|grocer|mini\s?market|market|butcher|fish store|restaurant|pizza|pizzeria|caf[eé]|take\s?-?out|deli|bagels?|sushi|ice cream)\b/i
+const NOT_FOR_VISITORS = /\b(?:wholesale(?:r)?|industrial|manufactur\w*|factory|commissary|food program)\b/i
+export function ownPeopleOnly(p: { own_people_only?: boolean | null; kind?: string | null; store_type?: string | null }): boolean {
+  if (p.own_people_only !== true) return false
+  const called = `${p.kind ?? ''} ${p.store_type ?? ''}`
+  return !(SHOP.test(called) && !NOT_FOR_VISITORS.test(called))
+}
+

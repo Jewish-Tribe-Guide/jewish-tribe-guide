@@ -379,6 +379,23 @@ only to measure. To be fixed that way: one shul's page carrying other
 shuls' minyanim; a line with no time; an unnamed or misnamed evening
 service; a footnote cut into a note.
 
+**The list reader on the set-aside lists** (Dec 22). Read, not only
+matched: every name read is in the page's words, and what was left out
+was judged. Los Angeles: 20 left out, all rightly (a fish wholesaler,
+senior care and hospital kitchens, industrial bakeries with no address).
+The Five Towns: 9 left out, 3 rightly (a memory care home, a yeshiva's
+kitchen, a nursing home) and 6 wrongly: its kosher supermarkets (Gourmet
+Glatt's two, Seasons, Kolsave, Rockaway Kosher, Bingo Wholesale), all
+called "Supermarket" on the list and all read as serving only their own
+people. Telling the reader so in its instructions changed nothing (a
+measuring re-read left the same six out), so it is code now:
+`ownPeopleOnly` (`listPieces.ts`) takes the AI's answer unless the
+list's own word for the place is a shop's, and a wholesale or industrial
+place stays out whatever else it is called. On Keystone-K's and Star-K's
+lists (not set-aside) everything left out is rightly out and no shop is
+among them. Not re-read after the code rule: by the saved lines the six
+would be kept and the yeshivas and homes stay out.
+
 **The mikvah set-aside** (Dec 22). mikvah.org's mikvahs in Texas,
 Georgia, Colorado, Missouri and Connecticut, states no trial read whole
 (`GROUPS=TX,GA,CO,MO,CT`, `mikvahOrg.mts`, which now keeps Google's

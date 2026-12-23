@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { joinPieces, listPieces, pieceIntro, readWhole } from './listPieces'
+import { joinPieces, listPieces, pieceIntro, readWhole, ownPeopleOnly } from './listPieces'
 
 const lines = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `Place ${from + i}, ${100 + from + i} Main St`).join('\n')
 
@@ -76,3 +76,22 @@ describe('readWhole', () => {
     expect(readWhole({ piecesFailed: 0, places: 72, statedCount: 76 })).toEqual({ whole: false, why: 'the page says 76 places, and 72 were read' })
   })
 })
+
+// Dec 22: a list's kosher supermarkets were left out as kitchens for
+// their own people.
+describe('ownPeopleOnly', () => {
+  it('is the AI’s answer, unless the list calls the place a shop', () => {
+    expect(ownPeopleOnly({ own_people_only: true, kind: 'Supermarket' })).toBe(false)
+    expect(ownPeopleOnly({ own_people_only: true, kind: 'Pizza, Sushi, Mini Market' })).toBe(false)
+    expect(ownPeopleOnly({ own_people_only: true, kind: 'Yeshiva' })).toBe(true)
+    expect(ownPeopleOnly({ own_people_only: true, kind: 'Nursing Home' })).toBe(true)
+    expect(ownPeopleOnly({ own_people_only: true, kind: '' })).toBe(true)
+    expect(ownPeopleOnly({ own_people_only: null, kind: 'Yeshiva' })).toBe(false)
+    expect(ownPeopleOnly({ own_people_only: false, kind: 'Kitchen' })).toBe(false)
+  })
+  it('a wholesale or industrial place stays out whatever else it is called', () => {
+    expect(ownPeopleOnly({ own_people_only: true, kind: 'Wholesale fish market' })).toBe(true)
+    expect(ownPeopleOnly({ own_people_only: true, kind: 'Industrial Bakery' })).toBe(true)
+  })
+})
+
