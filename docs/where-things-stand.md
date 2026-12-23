@@ -392,6 +392,25 @@ pages are read, not how. The church gave nothing, rightly. Nusach: two
 given, both Ari from a Chabad name, one of them a yeshiva campus on the
 words "Chabad Mitzvah Mobiles": weak.
 
+**A logo finder** (Dec 22; `findLogo`, `src/lib/logoFinder.ts`; the
+user, Dec 21: "let's also do finding logo photos for the listing", and
+Dec 22, "logo"). Code, no AI: the picture a place's own page marks as its
+logo (called a logo in the header; one that links home; the
+organization's logo in its structured data; the home-screen icon; last a
+share picture, marked unsure). A picture that links to another site is
+that site's. It finds the address only: nothing is downloaded, stored or
+shown, and whether and how a listing shows a logo is the user's to
+decide. Tried by eye from a sheet of the pictures (`logos.mts`):
+- 24 Philly-area shuls (where its rules were worked out): 17 marked, 13
+  the right logo and loading, 4 that don't load from outside the site
+  (ShulCloud's home-screen icon answers 406 off its own pages).
+- The 24 set-aside shuls, run once and judged after: **16 found and
+  loading, all 16 the site's own logo** (one, a drawing of a building,
+  probably); 1 that doesn't load; 6 with none marked; 1 site that
+  wouldn't open. No wrong picture. About two shuls in three.
+Not done: the picture as it is drawn in the header, for sites that mark
+none; food places and mikvahs.
+
 **Short description and meat/dairy on set-aside places** (Dec 22). 18
 eating places picked at random from the Los Angeles list; 14 were found
 on Google by name and street number and each one's own site read
