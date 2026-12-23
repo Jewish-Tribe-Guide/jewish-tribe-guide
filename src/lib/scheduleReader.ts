@@ -610,8 +610,7 @@ const NOT_A_TIME = /^(?:not (?:given|listed|stated|specified|available)|n\/?a|tb
  *  Maariv, the evening's fixed name, the page's own words staying in its
  *  note. Not a class or a meal the AI called Other. */
 function eveningService(tefillah: Tefillah | undefined, time: string | null, date: string | null, days: readonly unknown[], line: string, above = ''): Tefillah | undefined {
-  // A calendar's "6:15p" is 6:15 pm.
-  const at = time ? parseTimeToMinutes(time.trim().replace(/(\d)\s*([ap])$/i, '$1 $2m')) : NaN
+  const at = time ? parseTimeToMinutes(time) : NaN
   if (!tefillah || !Number.isFinite(at) || at < 16 * 60) return tefillah
   const friday = date ? new Date(`${date}T12:00:00Z`).getUTCDay() === 5 : days.length === 1 && days[0] === 'fri'
   if (tefillah === 'shacharis') return friday ? 'kabbalas_shabbos' : tefillah
@@ -639,6 +638,19 @@ function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quot
   return /minch|\bminhah?\b|ma'?ariv|arvit|arbit|evening|kabbal/i.test(unmarked(quote)) ? tefillah : 'shacharis'
 }
 
+/** How a line says each evening prayer, in any of the spellings shuls
+ *  use: "Minha" and "Arbit" as Sephardic shuls write them, and, once its
+ *  marks are taken off (unmarked), "Minḥah". Said once here: the rules
+ *  that name a minyan from its line all ask the same question. */
+const SAYS = {
+  mincha: /minch|\bminhah?\b/i,
+  kabbalas: /kab+[ao]l/i,
+  maariv: /\bma['’]?ariv|\barvit|\barbit/i,
+} as const
+
+/** Friday night's minyanim, by any of their names. */
+const FRIDAY_NIGHT: readonly Tefillah[] = ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv']
+
 /** An evening minyan takes its name from the words of its own line, when
  *  the line names its prayers and gives one time: Great Neck's "Mincha and
  *  Kabbalat Shabbat 4:10pm" came back three ways on three pages (Dec 18).
@@ -656,9 +668,9 @@ export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefi
   // calendar's "Minẖah/Ma'ariv" came back as Maariv alone, ten times
   // (Dec 23, the third set-aside batch).
   const words = unmarked(quote)
-  const mincha = /minch|\bminhah?\b/i.test(words)
-  const kabbalas = /kab+[ao]l/i.test(words)
-  const maariv = /\bma['’]?ariv|\barvit|\barbit/i.test(words)
+  const mincha = SAYS.mincha.test(words)
+  const kabbalas = SAYS.kabbalas.test(words)
+  const maariv = SAYS.maariv.test(words)
   // Kabbalas Shabbos with Maariv is named for both where the line names
   // both (the user, Dec 23: "Name both"; until then Maariv after
   // Kabbalas Shabbos went without saying), and for all three where it
@@ -679,11 +691,8 @@ export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefi
 export function maarivOnlyWhereSaid(tefillah: Tefillah | undefined, written: string | null, quote: string): Tefillah | undefined {
   if (tefillah !== 'kabbalas_shabbos_maariv' && tefillah !== 'mincha_kabbalas_shabbos_maariv') return tefillah
   if (written === null) return tefillah
-  const lines = written.split('\n')
-  const line = lineOf(written, quote)
-  const at = line === null ? -1 : lines.indexOf(line)
-  const above = at > 0 ? lines.slice(0, at).reverse().find((l) => l.trim()) ?? '' : ''
-  if (/\bma['’]?ariv|\barvit|\barbit/i.test(unmarked(`${quote}\n${line ?? ''}\n${above.length <= 200 ? above : ''}`))) return tefillah
+  const above = lineAbove(written, quote)
+  if (SAYS.maariv.test(unmarked(`${quote}\n${lineOf(written, quote) ?? ''}\n${above.length <= 200 ? above : ''}`))) return tefillah
   return tefillah === 'kabbalas_shabbos_maariv' ? 'kabbalas_shabbos' : 'mincha_kabbalas_shabbos'
 }
 
@@ -906,15 +915,21 @@ function unsaidDays(tefillah: Tefillah | undefined, time: string): MinyanDayKey[
  * and the message's own words for it (from pasted text, words that are in
  * the text). A "week" covers at most 8 days, all of them ahead.
  */
-/** The short line just above a time's own line: a calendar writes an
- *  entry's name there ("Friday Night Services" over "Friday, Dec 25th
- *  6:15p to 7:00p"). Empty when there is none or it is a sentence. */
-function headingAbove(written: string | null, quote: string): string {
+/** The line just above a time's own line, skipping blank ones; empty
+ *  when the time's line isn't found or is the page's first. */
+function lineAbove(written: string | null, quote: string): string {
   if (written === null) return ''
   const lines = written.split('\n')
   const line = lineOf(written, quote)
   const at = line === null ? -1 : lines.indexOf(line)
-  const above = at > 0 ? lines.slice(0, at).reverse().find((l) => l.trim()) ?? '' : ''
+  return at > 0 ? (lines.slice(0, at).reverse().find((l) => l.trim()) ?? '') : ''
+}
+
+/** The short line just above a time's own line: a calendar writes an
+ *  entry's name there ("Friday Night Services" over "Friday, Dec 25th
+ *  6:15p to 7:00p"). Empty when there is none or it is a sentence. */
+function headingAbove(written: string | null, quote: string): string {
+  const above = lineAbove(written, quote)
   // A name, not another entry: a line with a time of its own heads nothing.
   return above.length <= 60 && !/\d{1,2}:\d\d|\b\d{1,2}\s*[ap]\.?m\b/i.test(above) ? above.trim() : ''
 }
@@ -1038,7 +1053,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // "Mincha, Kabbalas Shabbos, and Maariv at Shul" was filed on the
     // Saturday (Dec 23, the second set-aside batch). Not a line that
     // itself names Saturday: that isn't Kabbalas Shabbos, and is left.
-    const fridays = (tefillah === 'kabbalas_shabbos' || tefillah === 'kabbalas_shabbos_maariv' || tefillah === 'mincha_kabbalas_shabbos' || tefillah === 'mincha_kabbalas_shabbos_maariv') && !/\bsat(?:urday)?s?\b/i.test(quote)
+    const fridays = !!tefillah && FRIDAY_NIGHT.includes(tefillah) && !/\bsat(?:urday)?s?\b/i.test(quote)
     // So is a Mincha at candle lighting: a bulletin's "Next Shabbos …
     // Minchah, Candle Lighting 4:30 pm" was filed on the Saturday (Dec 23,
     // the third set-aside batch; judged wrong, on every run since).
@@ -1311,7 +1326,7 @@ function joinEvening(times: ReadRegularTime[]): void {
     // too, Mincha & Kabbalas Shabbos.
     const named = (...of: Tefillah[]) => group.some((t) => of.includes(t.tefillah))
     const withMaariv = named('maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos_maariv')
-    const tefillah: Tefillah = named('kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv')
+    const tefillah: Tefillah = named(...FRIDAY_NIGHT)
       ? named('mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv') ? (withMaariv ? 'mincha_kabbalas_shabbos_maariv' : 'mincha_kabbalas_shabbos') : withMaariv ? 'kabbalas_shabbos_maariv' : 'kabbalas_shabbos'
       : 'mincha_maariv'
     const notes = keep.notes ?? ''

@@ -793,6 +793,33 @@ and matching; mikvahs gathered from several sources; back to shuls
 after the user's spot check. A fifth shul batch waits for after the
 review.
 
+**The day's reader rules, reviewed for fewer and simpler** (Dec 23;
+Claude: "about twenty, most written from one or two examples"; the
+user: "true"). First pass, nothing a rule does changed (the 9,524 unit
+tests pass as before):
+- "6:15p" is read by the one clock reader (`clockMinutes`), so a
+  listing's time written that way sorts and counts as a time
+  everywhere; the reader's own workaround for it is gone. Two others
+  (the exam's scoring, the unread-lines check) scan a whole line and
+  keep theirs.
+- How a line says Mincha, Kabbalas Shabbos and Maariv is written once
+  (`SAYS`), Friday night's four names once (`FRIDAY_NIGHT`), and "the
+  line above a time" once (`lineAbove`), where each was spelled out in
+  two or three rules.
+What the review found and did NOT do:
+- `tidyRegularReading` is 261 lines: one loop that, for each time, runs
+  about fifteen rules in a fixed order, then eleven passes over the
+  list. The order matters and is nowhere stated. The honest fix is to
+  make it a named list of steps, each a function with its test, so a
+  new rule is a new step and its place is a choice someone made. That
+  is a day's careful work with the exams run before and after, and
+  wants doing before the reader takes many more rules.
+- Three checks each know what "not a minyan to come to" is (tots,
+  classes, candle lighting): the reader, the unread-lines check and the
+  section notes. They should share one list.
+- Dates are added to and compared as text in five files, each with its
+  own two lines of arithmetic.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11

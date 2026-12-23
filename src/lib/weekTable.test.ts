@@ -183,6 +183,11 @@ describe('times written one way', () => {
     expect(['7:15am', '7:15 AM', '19:30', '7 am', '12:20pm', '12am'].map(clockMinutes)).toEqual([435, 435, 1170, 420, 740, 0])
     expect(clockMinutes('Call to Confirm')).toBeNull()
     expect(clockMinutes('7')).toBeNull()
+    // A calendar's short form (Dec 23): a clock, where it has its minutes.
+    expect(clockMinutes('6:15p')).toBe(18 * 60 + 15)
+    expect(clockMinutes('9:30a')).toBe(9 * 60 + 30)
+    expect(clockMinutes('12:05a')).toBe(5)
+    expect(clockMinutes('7p')).toBeNull()
   })
   it('a zman rule with its bounds', () => {
     expect(timeText({ time: '', anchor: 'candle_lighting', offsetMinutes: 0, notBefore: '5:00 PM', notAfter: '7:00 PM' })).toBe('at candle lighting, between 5:00 PM and 7:00 PM')
