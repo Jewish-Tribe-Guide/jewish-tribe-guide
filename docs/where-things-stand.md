@@ -922,6 +922,53 @@ gives names, each linked to the place's site. So for a list like KCL's
 there is nothing more to read: such a place is listed as an order-only
 service if how to order can be found, or waits. NOT DECIDED.
 
+**Every waiting restaurant, walked through one by one** (Dec 23; the
+user: "yes you could walk through"). The 82 that wait on the saved
+lists (74 tuned, 8 set-aside), each read with Google's candidates
+beside it, and sorted by what would settle it. Claude's sorting, by
+eye; the counts are close, not exact.
+- **Nowhere to pin, by nature: about 26.** Caterers working from a
+  commissary or a home (11), food trucks (2), order-only bakers and
+  makers (about 13, most of KCL's). Settled by a listing with no pin,
+  the same thing decided for mikvahs, once it is drawn. One of KCL's is
+  a person's own name: a private home is never listed.
+- **Left off by the decision already built: 15** (wholesale,
+  institutions, dining halls, by the list's own words).
+- **A counter inside a host: about 10** (ShopRite's and Whole Foods'
+  counters, Kosher Experience twice, GIANT's and Market Maven's
+  bakeries, a café in a Hillel). Settled by the counter's listing, once
+  drawn.
+- **Needs a person, or a phone: about 18.** The list's link is dead, or
+  Google gave another branch, or two of Google's names fit one line, or
+  it is under a Hebrew name.
+- **Fixable by a matching rule: about 7.** Two digits swapped in a
+  street number with the same name on the same street (Cambridge
+  Farms); a street in the name ("Bagel Boys on Central", Google's
+  "Bagel Boys" on Central Ave); one exact name among two; a list's link
+  to the wrong site, where the one place of that name should still be
+  taken (Navad Bakers); and a chain the list says is certified at every
+  branch (below).
+- **An institution the list doesn't label but Google's kind shows: 4**
+  (a nursing home, a hotel, a yeshiva). **Closed, per Google: 3.**
+So the two listings the user has decided in principle (no pin; a
+counter in its host) would settle about 36 of the 82, the left-off
+rules 22, matching rules 7. The phone and better matching, where the
+day's effort went, are the small part.
+Two things asked the same day, checked:
+- "don't we get around refused usually?" A plain request turned away
+  is drawn in a browser, as the watch does; a bot check is never got
+  round. Here the five sites weren't refusing: the list's links are
+  dead. Three are pages that no longer exist on a restaurant group's
+  site, one is "page not found", and one says "Website Expired". A dead
+  link on a list is itself worth telling an admin (the place may have
+  closed).
+- "for chains do we not have any indication of which one?" Yes, on the
+  list itself: Lighthouse writes "an asterisk denotes that all
+  locations are certified kosher", so "Spicy Moon*" is every branch,
+  and "Greenline Apothecary (Providence Location)" is that one. The
+  reader waited on Spicy Moon as "4 branches share the website"; by
+  the list's own note each branch is a place to list. NOT BUILT.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
