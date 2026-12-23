@@ -392,6 +392,25 @@ pages are read, not how. The church gave nothing, rightly. Nusach: two
 given, both Ari from a Chabad name, one of them a yeshiva campus on the
 words "Chabad Mitzvah Mobiles": weak.
 
+**The second readings on set-aside places** (Dec 22; the bar was twice).
+- Denomination: 40 of 46 lines the same. Kehillath Israel gained its
+  Conservative (right). Two were lost to wording, the AI answering with
+  the movement's body ("USCJ" for Shaarey Zedek, "Chabad-Lubavitch" for
+  a Chabad house): `oneOf` now takes a movement's own body as the
+  movement, where the field has that choice. One new wrong: "Other" for
+  Emmanuel Church, the church Google lists as a synagogue. So 12 given
+  and 12 right, then 12 given, 11 right and one a church's.
+- Short description: the same or the same in other words on all 14
+  ("Burger Joint" and "Burger Shop"); Melrose Burgers now has none, the
+  draft withheld by the new rule.
+- Mikvah hours and notes: 41 lines against 42, the notes steady. The
+  hours are not: East Denver's Shabbos was joined to the weekdays' noon
+  again, and Bess Israel's "Monday – Friday mornings" lost its Friday to
+  the new instruction about a day with a line of its own. The
+  instruction is reworded (the word "Weekdays" alone beside a Friday
+  line; a line that names Friday keeps it). Being re-read. Mikvah hours
+  by day are the one reading here that an instruction hasn't steadied.
+
 **A logo finder** (Dec 22; `findLogo`, `src/lib/logoFinder.ts`; the
 user, Dec 21: "let's also do finding logo photos for the listing", and
 Dec 22, "logo"). Code, no AI: the picture a place's own page marks as its

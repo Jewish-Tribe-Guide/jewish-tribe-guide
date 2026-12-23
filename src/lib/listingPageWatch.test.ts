@@ -338,7 +338,7 @@ describe('what a full read found', () => {
     expect(intro).toContain('Keilim Hours: none listed')
     expect(hoursNowIntro('LMC', two, ['women_s_hours'], {})).toBeNull()
     // Dec 22: a day with a line of its own never takes its neighbours' hours.
-    expect(intro).toMatch(/Each day has only the hours of its own line[^\n]*"Weekdays" beside a line for Friday is Monday to Thursday/)
+    expect(intro).toMatch(/Each day has only the hours of its own line[^\n]*a line that itself names Friday \("Monday – Friday mornings"\) keeps Friday/)
   })
 
   it('tells it each section’s note too, and to give the page’s words only for what the note doesn’t say', () => {

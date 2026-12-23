@@ -30,6 +30,14 @@ export function quoteOn(quote: string | null | undefined, texts: readonly string
 const NO = /\b(?:no|not|never|none|only|solely|exclusively|except|closed|don[’']?t|doesn[’']?t|isn[’']?t|aren[’']?t|cannot|can[’']?t|won[’']?t|without|unavailable|discontinued|no longer)\b/i
 export const saysNo = (quote: string) => NO.test(quote)
 
+/** A movement's own body, and the movement it is. */
+const MOVEMENT_BODIES: [RegExp, string][] = [
+  [/\b(?:uscj|united synagogue of conservative judaism|rabbinical assembly)\b/, 'conservative'],
+  [/\b(?:urj|union for reform judaism|central conference of american rabbis)\b/, 'reform'],
+  [/\b(?:reconstructing judaism|jewish reconstructionist)\b/, 'reconstructionist'],
+  [/\b(?:orthodox union|young israel|chabad|lubavitch|agudath israel)\b/, 'orthodox'],
+]
+
 /** The answer as one of the field's choices, as the field writes it, or
  *  null when it isn't one. */
 export function oneOf(answer: string | null | undefined, choices: readonly string[]): string | null {
@@ -43,6 +51,13 @@ export function oneOf(answer: string | null | undefined, choices: readonly strin
   // names one choice (the longest, when one holds another: "Modern
   // Orthodox" over "Orthodox"), and never one it says no to.
   const esc = (c: string) => c.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // A movement's own body is that movement: the AI gave "USCJ" for
+  // Shaarey Zedek and "Chabad-Lubavitch" for a Chabad house, and each was
+  // thrown out as not a choice (Dec 22, the set-aside shuls, second
+  // reading). Only where the field has that choice.
+  const body = MOVEMENT_BODIES.find(([words]) => words.test(a))?.[1]
+  const asBody = body && choices.find((c) => c.trim().toLowerCase() === body)
+  if (asBody) return asBody
   const named = choices.filter((c) => c.trim() && new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`).test(a) && !new RegExp(`\\b(?:non|not|no longer|formerly|un)[\\s-]+${esc(c)}`).test(a))
   if (!named.length) return null
   const longest = [...named].sort((x, y) => y.length - x.length)[0]

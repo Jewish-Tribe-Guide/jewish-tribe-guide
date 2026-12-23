@@ -129,8 +129,9 @@ export function hoursNowIntro(name: string, category: Pick<CategoryConfig, 'deta
     // Dec 22: "Weekdays 5:30 am – 10:00 am / Friday: 6:00 am until 1 hour
     // before Shabbat" came back Monday to Friday 5:30 to 10:00 (B'nai
     // Sephardim), and a Shabbos that closes at 10 was given the weekdays'
-    // noon (the set-aside mikvahs).
-    'Each day has only the hours of its own line. A day the page gives a line of its own (Friday, Shabbos, Sunday) never takes the hours of the days beside it: when its own line can’t be weekly hours (it ends at sunset or candle lighting), leave that day out of the hours and put its line in that section’s note, in the page’s words. "Weekdays" beside a line for Friday is Monday to Thursday.',
+    // noon (the set-aside mikvahs). The first wording then took Friday
+    // off a line that names it ("Monday – Friday mornings", second reading).
+    'Each day has only the hours of its own line. A day the page gives a line of its own (Friday, Shabbos, Sunday) never takes the hours of the days beside it: when its own line can’t be weekly hours (it ends at sunset or candle lighting), leave that day out of the hours and put its line in that section’s note, in the page’s words. The word "Weekdays" alone, beside a separate line for Friday, is Monday to Thursday; a line that itself names Friday ("Monday – Friday mornings") keeps Friday, even when another line gives Erev Shabbat more hours.',
     // Mikvahs that say what they don't do (Dec 20): Scarsdale's "We do not
     // allow Toiveling" read as a keilim note, Adat Yeshurun's "exclusively
     // a women's mikvah" as a men's one; either would show the section as

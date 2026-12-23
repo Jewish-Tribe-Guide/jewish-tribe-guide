@@ -47,6 +47,11 @@ describe('oneOf', () => {
     expect(oneOf('Orthodox and Conservative', [...choices, 'Conservative'])).toBeNull()
     expect(oneOf('Unorthodox', choices)).toBeNull()
     expect(oneOf('Traditional', choices)).toBeNull()
+    // A movement's own body is the movement, where the field has it.
+    expect(oneOf('USCJ', [...choices])).toBe('Conservative')
+    expect(oneOf('Chabad-Lubavitch', choices)).toBe('Orthodox')
+    expect(oneOf('Union for Reform Judaism', choices)).toBeNull()
+    expect(oneOf('Union for Reform Judaism', [...choices, 'Reform'])).toBe('Reform')
     expect(oneOf('', choices)).toBeNull()
     expect(oneOf(undefined, choices)).toBeNull()
   })
