@@ -392,6 +392,16 @@ pages are read, not how. The church gave nothing, rightly. Nusach: two
 given, both Ari from a Chabad name, one of them a yeshiva campus on the
 words "Chabad Mitzvah Mobiles": weak.
 
+**All movements stay** (DECIDED Dec 22). The user asked whether the
+reading is hard because of non-Orthodox shuls and whether to use only
+Orthodox ones; shown the set-aside marks split by movement, "Keep all
+movements". The split: Orthodox 132 right and 36 wrong, 30 of them one
+neighbourhood table; the others 117 and 6. The kinds differ: pages that
+describe services in words ("Shabbat service", "Evening Minyan") give
+naming faults; daily timetables give more to get wrong on a page.
+Claude's thought, not decided: daily timetables as the first kind of
+page allowed to update a listing unasked.
+
 ## For your one review (Dec 22, the end of the fixer-and-judge push)
 
 Where each reader stands on places it was never tuned on, every mark
