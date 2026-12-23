@@ -545,9 +545,16 @@ pages judged by the user; 28 as Claude had them. The three:
   read alone; taking the calendar's name when a shul's pages are joined
   is NOT BUILT, and is the chooser's to do.
 - "Kabbalas Shabbos Fri Jan 1 6:00 PM", the page's "Kabbalat Shabbat &
-  Ma'ariv": marked wrong, "not sure if that matters". By the user's Dec
-  18 call, Maariv after Kabbalas Shabbos goes without saying; asked
-  again, not changed.
+  Ma'ariv": marked wrong, "not sure if that matters". DECIDED Dec 23,
+  the user: "Name both". A change to Dec 18's "Maariv after Kabbalas
+  Shabbos goes without saying". BUILT: a new name, Kabbalas Shabbos &
+  Maariv (`kabbalas_shabbos_maariv`), given where a line names both and
+  no Mincha; it counts as Kabbalas Shabbos and as Maariv in search, the
+  Minyanim filters, Right now and the editor's Shabbos box. A line that
+  names Mincha too stays Mincha & Kabbalas Shabbos: whether that one
+  should name all three is not asked yet. Unit suite passes; e2e not
+  run (the user's dev server holds port 3000) and no exam (the AI
+  account's limit).
 - Or VeShalom's "Shacharis Sat Jan 2 8:46 AM": "is there a schedule I'm
   not seeing?" It is from the site's calendar feed, which the judging
   page's picture doesn't show: a gap in the judging page, to fix.
@@ -1177,6 +1184,15 @@ Every idea the user has raised and not had built, in one place, so none
 gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
+
+- **Something that zooms out and puts a shul's pages together** (Dec 23,
+  the user, of a services page saying "evening services" where the
+  calendar says Mincha/Maariv: "we don't have anything that zooms out
+  and puts it all together"). An idea, not decided. Today each page is
+  read alone; the joining decides which page speaks for the weekdays,
+  Shabbos and each week, and treats two names as one minyan, but it
+  never takes the better name from another page, and never uses two
+  pages agreeing (or not) as a sign of how far to trust a time.
 
 - **A stronger AI model for the readers, if it really moves accuracy**
   (Dec 23, the user: "I'd rather accuracy over money if you think it

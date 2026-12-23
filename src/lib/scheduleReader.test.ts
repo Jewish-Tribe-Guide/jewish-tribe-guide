@@ -388,7 +388,9 @@ describe('reading a shul’s regular times', () => {
     expect(read('mincha_maariv', 'Mincha / Kabbalat Shabbat / Ma’ariv 4:10pm')).toBe('mincha_kabbalas_shabbos')
     expect(read('kabbalas_shabbos', 'Mincha & Kabbalas Shabbos : 4:10pm')).toBe('mincha_kabbalas_shabbos')
     expect(read('mincha_maariv', 'Kabbalat Shabbat 4:10pm')).toBe('kabbalas_shabbos')
-    expect(read('mincha_maariv', 'Kabbalat Shabbat & Maariv 4:10pm')).toBe('kabbalas_shabbos')
+    // The user, Dec 23: "Name both".
+    expect(read('mincha_maariv', 'Kabbalat Shabbat & Maariv 4:10pm')).toBe('kabbalas_shabbos_maariv')
+    expect(read('kabbalas_shabbos', '6:00pm Kabbalat Shabbat & Ma’ariv'.replace('6:00', '4:10'))).toBe('kabbalas_shabbos_maariv')
     expect(read('kabbalas_shabbos', 'Mincha 4:10pm')).toBe('mincha')
     expect(read('mincha', 'Mincha/Maariv 4:10pm')).toBe('mincha_maariv')
     // A line that names no prayer, or two times, leaves the AI's name.

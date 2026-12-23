@@ -262,6 +262,8 @@ export function minyanimOn(shuls: ShulMinyanim[], day: MinyanDayKey[], season: S
  *  "Mincha & Maariv" or "Mincha & Kabbalas Shabbos" starts with Mincha,
  *  so it is one. */
 function countsAs(t: Tefillah): Tefillah {
+  // "Kabbalas Shabbos & Maariv" starts with Kabbalas Shabbos.
+  if (t === 'kabbalas_shabbos_maariv') return 'kabbalas_shabbos'
   return t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' ? 'mincha' : t
 }
 

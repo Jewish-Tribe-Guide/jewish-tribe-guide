@@ -324,7 +324,7 @@ function OneMinyan({
           }}
           className={`${input} w-full font-semibold`}
         >
-          {TEFILLAH_ORDER.filter((t) => t === row.tefillah || (USUAL_TEFILLOS.includes(t) && !(box === 'weekday' && (t === 'kabbalas_shabbos' || t === 'mincha_kabbalas_shabbos')))).map((t) => (
+          {TEFILLAH_ORDER.filter((t) => t === row.tefillah || (USUAL_TEFILLOS.includes(t) && !(box === 'weekday' && (t === 'kabbalas_shabbos' || t === 'kabbalas_shabbos_maariv' || t === 'mincha_kabbalas_shabbos')))).map((t) => (
             <option key={t} value={t}>
               {TEFILLAH_LABELS[t]}
             </option>

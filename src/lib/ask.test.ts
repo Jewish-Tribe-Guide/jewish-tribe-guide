@@ -136,7 +136,7 @@ describe('parseAsk', () => {
     expect(when('shabbos morning minyan')?.[0]).toMatchObject({ day: 'sat', label: 'Shabbos morning' })
     expect(when('motzei shabbos maariv')?.[0]).toMatchObject({ day: 'sat', label: 'Motzei Shabbos' })
     expect(when('kabbalas shabbos')?.map((w) => w.label)).toEqual(['Friday night', 'Shabbos'])
-    expect(parseAsk('kabbalas shabbos').minyan?.tefillos).toEqual(['kabbalas_shabbos', 'mincha_kabbalas_shabbos'])
+    expect(parseAsk('kabbalas shabbos').minyan?.tefillos).toEqual(['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos'])
     expect(parseAsk('kabbalas shabbos').times).toBeNull()
     for (const q of ['shacharis tomorrow', 'friday night minyan', 'shabbos morning minyan']) expect(parseAsk(q).terms, q).toEqual([])
     // Not a minyan question: the day stays the store's.
@@ -151,7 +151,7 @@ describe('parseAsk', () => {
     expect(when('shemini atzeret davening')?.[0].label).toBe('Shemini Atzeres')
     expect(when("sh'mini atzeres minyan")?.[0].label).toBe('Shemini Atzeres')
     expect(when('maariv simchat torah night')).toEqual([
-      { day: { name: 'Simchas Torah', festival: false, night: true }, label: 'Simchas Torah night', tefillos: ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos', 'mincha_kabbalas_shabbos'] },
+      { day: { name: 'Simchas Torah', festival: false, night: true }, label: 'Simchas Torah night', tefillos: ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos'] },
     ])
     expect(when('shacharis sukkot')?.[0].day).toEqual({ name: 'Sukkos', festival: true, night: false })
     expect(when('mincha erev yom kippur')?.[0].label).toBe('Erev Yom Kippur')
@@ -164,7 +164,7 @@ describe('parseAsk', () => {
 
   it('reads a minyan question: which tefillah, and a time if one was said', () => {
     expect(parseAsk('is there a maariv minyan at 6:45').minyan).toEqual({
-      tefillos: ['maariv', 'mincha_maariv'],
+      tefillos: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv'],
       at: { hour: 6, minute: 45, meridiem: null },
       when: null,
     })

@@ -66,6 +66,7 @@ function isRealDay(d: MinyanDayKey): d is DayKey {
 export type Tefillah =
   | 'shacharis'
   | 'kabbalas_shabbos'
+  | 'kabbalas_shabbos_maariv'
   | 'mincha_kabbalas_shabbos'
   | 'shabbos_mussaf'
   | 'mincha'
@@ -85,6 +86,9 @@ export const TEFILLAH_ORDER: Tefillah[] = [
   'selichos',
   'shacharis',
   'kabbalas_shabbos',
+  // "Kabbalat Shabbat & Ma'ariv", where the shul's line names both (the
+  // user, Dec 23: "Name both").
+  'kabbalas_shabbos_maariv',
   // Friday's "Mincha and Kabbalat Shabbat", named as the shul's line
   // names it (Dec 18).
   'mincha_kabbalas_shabbos',
@@ -149,6 +153,7 @@ export function isSomeWeeks(m: { notes?: string }): boolean {
 export const TEFILLAH_LABELS: Record<Tefillah, string> = {
   shacharis: 'Shacharis',
   kabbalas_shabbos: 'Kabbalas Shabbos',
+  kabbalas_shabbos_maariv: 'Kabbalas Shabbos & Maariv',
   mincha_kabbalas_shabbos: 'Mincha & Kabbalas Shabbos',
   shabbos_mussaf: 'Shabbos Mussaf',
   mincha: 'Mincha',
@@ -192,7 +197,7 @@ export const DAY_FULL: Record<MinyanDayKey, string> = {
  *  etc. are always clock times in practice. Kabbalas Shabbos is the one
  *  Friday-only exception: shuls commonly set it relative to candle-lighting
  *  or sunset rather than a fixed clock time, same as Mincha/Maariv. */
-export const RELATIVE_ELIGIBLE: Tefillah[] = ['kabbalas_shabbos', 'mincha_kabbalas_shabbos', 'mincha', 'maariv', 'mincha_maariv']
+export const RELATIVE_ELIGIBLE: Tefillah[] = ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha', 'maariv', 'mincha_maariv']
 
 /** A zman a minyan can be defined relative to, instead of a fixed clock time. */
 export type ZmanAnchor = 'sunset' | 'candle_lighting' | 'havdalah'
@@ -406,7 +411,7 @@ export function fridayIsShabbos({ tefillah, time, anchor }: { tefillah?: Tefilla
   return parseTimeToMinutes(time) >= FRIDAY_SHABBOS_FROM
 }
 
-const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos', 'mincha_kabbalas_shabbos']
+const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos']
 const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
 
 /** One minyan, whatever a source calls it: Friday's "Mincha / Kabbalat
