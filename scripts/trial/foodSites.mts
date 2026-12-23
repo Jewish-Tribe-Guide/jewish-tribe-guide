@@ -63,7 +63,7 @@ const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { namesOverlap, fetchPlaceSync } = await import('../../src/lib/googlePlaces')
-const { quoteOn, oneOf } = await import('../../src/lib/quoteCheck')
+const { quoteOn, oneOf, contradicted } = await import('../../src/lib/quoteCheck')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 type Item = {
@@ -220,7 +220,12 @@ try {
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } }
     if (!res.ok) throw new Error(body.error?.message ?? String(res.status))
     const r = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { short_description?: string; short_from?: string; food_type?: string; food_type_quote?: string }
-    const short = (r.short_description ?? '').trim()
+    // A draft the place's own name or its list contradicts doesn't stand
+    // (quoteCheck.ts): it is left for a person, and the line says why.
+    const drafted = (r.short_description ?? '').trim()
+    const clash = drafted ? contradicted(drafted, { name: it.name, foodType: it.group === 'new' ? it.listFoodType : '' }) : null
+    const short = clash ? '' : drafted
+    if (clash) r.short_from = `not kept: “${drafted}” (${r.short_from || '?'}), but ${clash}`
     // Meat, Dairy or Parve stands only on words that are on the site, and
     // only as one of the three (quoteCheck.ts).
     const said = oneOf(r.food_type, ['Meat', 'Dairy', 'Parve'])

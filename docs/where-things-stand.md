@@ -420,7 +420,10 @@ on Google by name and street number and each one's own site read
   characters. The wrong one: "Vegan Cafe", from Google's summary, for
   Melrose Burgers 'N Fries Glatt Kosher Grill. A draft from Google's
   summary that the place's own name or the list's Meat contradicts
-  should not stand; not fixed.
+  should not stand: fixed in code (`contradicted`, `quoteCheck.ts`), a
+  meatless draft against a list's Meat or a name only a meat place has
+  ("Glatt", a steakhouse), a meat word against a list's Dairy or Parve.
+  The draft is left for a person and the line says why.
 - Meat/dairy from the site: said for 1 of 14 (Continental Kosher Bakery,
   "All products are kosher pareve", which is right) and "the site
   doesn't say" for 13. Nothing wrong, almost nothing found. The list
@@ -441,8 +444,12 @@ measuring re-read left the same six out), so it is code now:
 list's own word for the place is a shop's, and a wholesale or industrial
 place stays out whatever else it is called. On Keystone-K's and Star-K's
 lists (not set-aside) everything left out is rightly out and no shop is
-among them. Not re-read after the code rule: by the saved lines the six
-would be kept and the yeshivas and homes stay out.
+among them. Re-read after the code rule, to measure: the Five Towns' list gives 104
+places and leaves out 3, all rightly (a memory care home, a yeshiva's
+kitchen, a nursing home); the six supermarkets are kept. Los Angeles:
+104 and 15, all rightly out. Two yeshivas the reading before left out
+are kept this time: the AI's answer for a yeshiva's kitchen comes and
+goes.
 
 **The mikvah set-aside** (Dec 22). mikvah.org's mikvahs in Texas,
 Georgia, Colorado, Missouri and Connecticut, states no trial read whole

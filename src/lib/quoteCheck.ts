@@ -48,3 +48,23 @@ export function oneOf(answer: string | null | undefined, choices: readonly strin
   const longest = [...named].sort((x, y) => y.length - x.length)[0]
   return named.every((c) => longest.toLowerCase().includes(c.trim().toLowerCase())) ? longest : null
 }
+
+/** A drafted description that the place's own name or its kosher list
+ *  contradicts, so it doesn't stand: "Vegan Cafe", from Google's summary,
+ *  for Melrose Burgers 'N Fries Glatt Kosher Grill, which its list marks
+ *  Meat (Dec 22, the set-aside places). Only the plain clashes: a meatless
+ *  word against Meat or a meat place's name, a meat word against Dairy or
+ *  Parve. The reason, or null. */
+const MEATLESS = /\b(?:vegan|vegetarian|plant[- ]based|dairy|cheese|pizza(?:ria)?)\b/i
+const MEATY = /\b(?:steak\w*|burgers?|bbq|barbecue|grill|shawarma|deli|smokehouse|glatt|fleishig|meat)\b/i
+const SURELY_MEAT = /\b(?:glatt|steak\w*|bbq|barbecue|smokehouse|shawarma|fleishig)\b/i
+export function contradicted(short: string, { name = '', foodType = '' }: { name?: string; foodType?: string }): string | null {
+  const meat = /\bmeat\b/i.test(foodType) && !/dairy|parve|pareve/i.test(foodType)
+  const meatless = /\b(?:dairy|parve|pareve)\b/i.test(foodType) && !/\bmeat\b/i.test(foodType)
+  // By its name only on words no meatless place uses: a vegan place can be
+  // a "Burger" or a "Grill", not "Glatt" or a steakhouse.
+  if (MEATLESS.test(short) && (meat || (SURELY_MEAT.test(name) && !MEATLESS.test(name)))) return meat ? 'its list says Meat' : 'its own name says otherwise'
+  if (MEATY.test(short) && !/\bgrill(?:ed)? cheese\b/i.test(short) && meatless && !MEATY.test(name)) return `its list says ${foodType}`
+  return null
+}
+

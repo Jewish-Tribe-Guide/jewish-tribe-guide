@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { oneOf, quoteOn, saysNo } from './quoteCheck'
+import { contradicted, oneOf, quoteOn, saysNo } from './quoteCheck'
 
 const page = 'Welcome to Mekor.\nWe are a vibrant, inclusive “Modern Orthodox” community — in Center City.\nבשר בית יוסף'
 
@@ -51,3 +51,20 @@ describe('oneOf', () => {
     expect(oneOf(undefined, choices)).toBeNull()
   })
 })
+
+// Dec 22, the set-aside places: "Vegan Cafe" for a glatt burger grill.
+describe('contradicted', () => {
+  it('a meatless draft for a place its list marks Meat, or whose own name is a meat place’s', () => {
+    expect(contradicted('Vegan Cafe', { name: 'Melrose Burgers ‘N Fries Glatt Kosher Grill', foodType: 'Meat' })).toBe('its list says Meat')
+    expect(contradicted('Vegan Cafe', { name: 'Uptown Steakhouse' })).toBe('its own name says otherwise')
+    expect(contradicted('Steakhouse', { name: 'Milk & Honey', foodType: 'Dairy' })).toBe('its list says Dairy')
+  })
+  it('nothing where they don’t clash, or the list says both', () => {
+    expect(contradicted('Burger Joint', { name: 'Corridor 18', foodType: 'Meat' })).toBeNull()
+    expect(contradicted('Vegan Gluten-Free Bakery', { name: 'Erin McKenna’s Bakery', foodType: 'Parve' })).toBeNull()
+    expect(contradicted('Pizza & Sushi', { name: 'Seasons Express', foodType: 'Meat, Dairy, Parve' })).toBeNull()
+    expect(contradicted('Vegan Burgers', { name: 'Green Burger', foodType: '' })).toBeNull()
+    expect(contradicted('Thai Restaurant', { name: 'Beverly Hills Thai', foodType: 'Meat' })).toBeNull()
+  })
+})
+
