@@ -126,6 +126,17 @@ describe('a note copied across sections', () => {
     expect(Object.keys(buildNotes([all({ women: 1, men: 1, keilim: 1 }), all({ women: 1, men: 1, keilim: 1 })], three, booking) ?? {})).toEqual(['women'])
   })
 
+  // Scarsdale (Dec 22): one line speaks for both by name.
+  it('is both sections’ when the line the readings point at names each', () => {
+    const both = pageLines(['Mikveh', 'The Mikveh is by appointment only for Men and Women.', 'Please call the office.'].join('\n'))
+    const two = [{ key: 'women', label: 'Women’s' }, { key: 'men', label: 'Men’s' }]
+    const r = { notes: two.map((s) => ({ section: s.key, lines: [2, 3], shows: 2 })) }
+    expect(Object.keys(buildNotes([r, r, r], two, both) ?? {}).sort()).toEqual(['men', 'women'])
+    // "Women" doesn't name men: a women's line shows no men's section.
+    const womenOnly = pageLines(['Mikveh', 'Appointments for women are made online.', 'Please call the office.'].join('\n'))
+    expect(Object.keys(buildNotes([r, r, r], two, womenOnly) ?? {})).toEqual(['women'])
+  })
+
   it('and where the listing already has a note for it, or the section has lines of its own', () => {
     expect(Object.keys(buildNotes([all({}), all({})], three, booking, { men: 'By appointment.' }) ?? {}).sort()).toEqual(['men', 'women'])
     const own = { notes: [{ section: 'women', lines: [2, 3] }, { section: 'men', lines: [2] }, { section: 'keilim', lines: [5] }] }

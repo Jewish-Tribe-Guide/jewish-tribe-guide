@@ -402,9 +402,24 @@ answers too). Judged by Claude before any rule was touched.
 - 11 of the 24 gave nothing. Not all looked into: most are a Chabad
   house's general site with no mikvah page; one, mikvahrsvp.com, has
   pages named hours, men's and keilim that the fetch couldn't get.
-To fix from the faults, not these pages: a section's note only where
-the page shows the section; a day with its own hours not joined to the
-others; hours that end at a zman.
+Fixed from the faults, not these pages (Dec 22):
+- A note every section shares stays with the first section; another
+  keeps it only where most readings point at a line that shows the place
+  has it (a line of its own, or one that names it), or the listing
+  already has a note there (`buildNotes`). The first cut of the rule
+  dropped Scarsdale's men's note ("by appointment only for Men and
+  Women"), found by re-reading the earlier mikvahs and comparing; a line
+  that names the section now counts.
+- A day with a line of its own never takes its neighbours' hours; when
+  its line ends at a zman it goes in the section's note (the hours
+  reader's instructions).
+Checked on three earlier mikvahs, not set-aside ones: B'nai Sephardim's
+men's hours are Monday to Thursday with Friday in the note (was Monday
+to Friday), Scarsdale's men's note is back, Tucson's are unchanged; and
+across the 16 earlier pages nothing else changed. Not yet measured again
+on the set-aside mikvahs. Not fixed: hours that end at a zman given as
+their own line (Bess Israel's Erev Shabbat); the 11 mikvahs that gave
+nothing.
 
 **The matching exam, for restaurants** (Dec 22; `scripts/exam/match.mts`).
 Choosing Google's place for a list's line is code, not AI, so with

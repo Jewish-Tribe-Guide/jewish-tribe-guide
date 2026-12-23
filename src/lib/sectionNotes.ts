@@ -153,7 +153,13 @@ export function buildNotes(
     const same = sections.filter((o) => o.key !== s.key && lineSets.get(o.key) === mine)
     if (!same.length) continue
     const shown = (key: string) => good.map((g) => g.shows.get(key)).filter((n): n is number => n !== undefined)
-    const own = shown(s.key).filter((n) => !same.some((o) => shown(o.key).includes(n)))
+    // A line of its own, or one that names it beside another: Scarsdale's
+    // "by appointment only for Men and Women" is both sections', and its
+    // men's note was dropped as a copy (Dec 22, the re-read of the earlier
+    // mikvahs). The section's own name, from its label, as a whole word.
+    const stem = s.label.toLowerCase().replace(/[’']s\b/g, '').replace(/[^a-z ]/g, '').trim()
+    const namesIt = (n: number) => !!stem && new RegExp(`\\b${stem}(?:[’']?s)?\\b`, 'i').test(lines[n - 1] ?? '')
+    const own = shown(s.key).filter((n) => namesIt(n) || !same.some((o) => shown(o.key).includes(n)))
     // The first of the like sections, in the category's order, always
     // stands: the page speaks of the place, and its first section is the
     // place (a section the page says it lacks is already out, above).
