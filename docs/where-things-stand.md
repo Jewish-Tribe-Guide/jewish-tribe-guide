@@ -408,7 +408,7 @@ Claude's, each measured at least twice. Nothing is live or merged.
 | Short description | 14 Los Angeles places | 13 right; the wrong one now withheld |
 | Logo | the 24 shuls | 16 found and loading, all the site's own |
 
-DECIDED Dec 22, the user: "I like all seven of these", so each recommendation in brackets below stands. On 6 they asked whether another source is needed or whether Google's website, read as a shul's, counts; Claude's answer: the site counts when the minyan reader gets davening times from it or a list also names it, and that wording is waiting on the user's word.
+DECIDED Dec 22, the user: "I like all seven of these", so each recommendation in brackets below stands. On 6 they asked whether another source is needed or whether Google's website, read as a shul's, counts; Claude's answer, and the user's "Yes, that rule" the same day: **a shul is added from Google when its own site gives davening times (the minyan reader reads them from it), or when a directory names it (OU, Young Israel, Chabad, Reconstructing Judaism). Google's "synagogue" label alone, or a denomination read from the site alone, is not enough; anything else waits for a person in To do.** A real shul whose site posts no times and no directory lists is left for a person to add: the side to err on.
 
 Yours to decide (Claude's recommendation after each):
 1. Is a "learner service" or a "morning blessings" a minyan? (Leave out:
