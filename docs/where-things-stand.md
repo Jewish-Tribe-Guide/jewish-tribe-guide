@@ -1328,6 +1328,11 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   the address once does the same job; which is better depends on why a
   list wasn't found (site down, none published, or there and not
   recognised), not yet recorded per city.
+  The user, later that day, on what was meant: "with fable I didn't
+  mean coding that in I just meant finding lists could be done ad hoc
+  like we're doing now in theory. not saying we should". So: Claude in
+  a session like this one finding a city's list by hand, not a model
+  wired into the site.
 - **What's missing counts like a missed minyan** (Dec 23, the user, of
   the quarter of a kosher list left for a person and the mikvahs with
   nothing to read: "I view these as almost equal issues to missing
@@ -1340,6 +1345,18 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   only on what still waits, at no wrong place taken; for a mikvah with
   no website, look by name and on its host shul's site, and list it
   with its phone and "by appointment" as the answer it is.
+  **Decided the same day: a place's phone may be used to confirm a
+  match** (the user, of matching a list's place to Google's on a second
+  identifier: "I like the phone idea btw"). A business's public phone,
+  for confirming that a list's place and Google's are one; not a
+  person's, and the rule on what is taken from directories stands
+  otherwise. Not built. Also the user's, on mikvahs with nothing to
+  read: "is google the only option here? Like is there a way to find
+  the website? … it could give us a primary source of info at least".
+  Not tried yet: our own shul list for the shul a mikvah sits in, a
+  plain web search by name and town, the host's site from the contact
+  mikvah.org gives, Chabad's directory (the user: "I'm open to chabad
+  btw"), and finding by hand in a session what's left.
 - **Something that zooms out and puts a shul's pages together** (Dec 23,
   the user, of a services page saying "evening services" where the
   calendar says Mincha/Maariv: "we don't have anything that zooms out
