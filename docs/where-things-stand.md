@@ -633,6 +633,27 @@ before). Mikvah, one run, unchanged code: 30 of 31, 38 of 42, 59 of 63,
 stronger model's clean run, and what the spend came to in dollars (the
 runs above were about 9M tokens in, 2.5M out, on the cheap model).
 
+**The stronger model, a clean run** (Dec 23; the user, asked whether to
+go ahead: "I think we're good"). gpt-6-sol on the four minyan exams, one
+at a time, no refusals, on the same fixed code:
+
+| Exam | gpt-6-luna | gpt-6-sol |
+|---|---|---|
+| Frozen pages | 268 of 273, wrong still read 4 of 16 | 265, 5 of 16 |
+| Batch 1 | 227 of 234, 2 of 42 | 224, 1 of 42 |
+| Batch 2 | 298 of 315, 1 of 10 | 298, 1 of 10 |
+| Batch 3 | 225 of 229, 2 of 27 | 222, 1 of 27 |
+
+The same within a run's noise. The morning's gap (0 of 27 wrong against
+8) was the bulletin and the names, which code now settles for either
+model. It misses the same kinds the cheap one does (a page read as
+dated on one run and usual on the next, "Mincha for the week" given to
+Sunday alone), and read the half-year sheet no better (18 of 20 against
+20). It gives more lines nobody has judged (163 against 123). 2.85M
+tokens in, 0.49M out. Claude's view: stay on the cheap model; a
+stronger one doesn't buy accuracy here. Not tried: a stronger model
+only as the check where two readings disagree.
+
 **Where the readers stand** (Dec 23, Claude's marks throughout). Three
 fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
 wrong lines were kinds the batch before didn't have, and each kind fixed
