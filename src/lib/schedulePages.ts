@@ -155,6 +155,24 @@ export function pastMonths(words: string, today: string): boolean {
   return y * 12 + last < ty * 12 + (tm - 1)
 }
 
+/** How old a file's own date may be before the file is that day's and no
+ *  longer the shul's schedule. */
+const FILE_DATE_DAYS = 60
+
+/** A file whose name carries a day long past, as shuls name a week's
+ *  bulletin: "Bulletin-8-12-22.pdf", "bulletin_2022-08-12.pdf". Only a
+ *  whole date in a file's name, month first as American shuls write it. */
+export function datedLongAgo(pathname: string, today: string): boolean {
+  const file = decodeURIComponent(pathname.split('/').pop() ?? '')
+  if (!/\.(?:pdf|docx?|jpe?g|png)$/i.test(file)) return false
+  const iso = /(?<!\d)(20\d\d)[-_.](\d{1,2})[-_.](\d{1,2})(?!\d)/.exec(file)
+  const us = /(?<!\d)(\d{1,2})[-_.](\d{1,2})[-_.]((?:20)?\d\d)(?!\d)/.exec(file)
+  const [y, m, d] = iso ? [Number(iso[1]), Number(iso[2]), Number(iso[3])] : us ? [Number(us[3]) % 100 + 2000, Number(us[1]), Number(us[2])] : [0, 0, 0]
+  if (!y || m < 1 || m > 12 || d < 1 || d > 31) return false
+  const on = Date.UTC(y, m - 1, d)
+  return on + FILE_DATE_DAYS * 86_400_000 < Date.parse(`${today}T00:00:00Z`)
+}
+
 /** The words in a URL's path and query, as a link's text would say them. */
 function pathWords(url: URL): string {
   return decodeURIComponent(url.pathname + url.search)
@@ -209,6 +227,15 @@ export function scheduleLinks(html: string, base: string, today = new Date().toI
     if (season === 'out') continue
     if (season === null && words.oneOccasion.test(`${text} ${pathWords(url)}`)) score *= 0.3
     if (pastMonths(`${text} ${pathWords(url)}`, today)) continue
+    // A file named for a day long past ("KI-Weekly-Bulletin-8-12-22.pdf")
+    // is that day's, and a link that says it is the latest one comes
+    // first. Kenesseth Israel's bulletin page links this week's as "Open
+    // PDF", at an address with no ".pdf" on it, and it was passed over
+    // for two files from 2022 that no longer opened (Dec 23, the fourth
+    // set-aside batch: one of two shuls whose times were there and not
+    // reached).
+    if (datedLongAgo(url.pathname, today)) continue
+    if (/\b(?:latest|current|this week['’]?s?)\b/.test(`${text} ${pathWords(url)}`)) score += 1.5
     if (pastJewishYear(`${text} ${pathWords(url)}`, today)) continue
     const key = pageKey(url.toString())
     const before = found.get(key)

@@ -765,6 +765,34 @@ of 229, in their usual range. NOT FIXED: usual times left unread beside
 a calendar; a Shabbos table of a row a week; the 8 shuls that gave
 nothing. The batch is no longer fresh.
 
+**The eight shuls of the fourth batch that gave nothing, sorted** (Dec
+23; the user: "you can go"). Each one's pages fetched as the watch
+fetches them, and the text read.
+- Not shuls with services, 3: Chabad Outreach of Houston (a prison
+  outreach), Masa Seattle (a community group), Or Emet (a humanistic
+  congregation; monthly programmes). Google's "synagogue" kind is
+  loose.
+- The site's doing, 3: Temple De Hirsch Sinai refuses the reader;
+  Ezra Bessaroth's partly does, and its calendar came back a blank
+  form; Sephardic Bikur Holim's "Tefillah and Class Schedule" says "No
+  events at the moment".
+- Ours, 2: Kenesseth Israel's bulletin is a PDF behind "Open PDF", at
+  an address with no ".pdf" on it, passed over for two files from 2022
+  that no longer open; Meyerland Minyan's "Schedule" is a menu button
+  with no address, and its site is drawn by a program.
+So of 21 shuls with services, 16 gave times, 3 couldn't for reasons on
+their side, 2 we missed. FIXED for the first: the finder leaves out a
+file named for a day long past (`datedLongAgo`) and puts a link that
+says "latest", "current" or "this week's" first; on the real site this
+week's bulletin is now fifth of the six pages read, with the 2022 file
+gone. Tests on a made-up page, failing without. NOT DONE: that PDF read
+end to end (a 3.8 MB file; not spent on), and Meyerland's button.
+Agreed order from here (the user, Dec 23: "Yes, that order"): a review
+of the day's reader rules for fewer and simpler; restaurants' finding
+and matching; mikvahs gathered from several sources; back to shuls
+after the user's spot check. A fifth shul batch waits for after the
+review.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
@@ -1462,6 +1490,13 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   mikvah says so), beside mikvah.org, Chabad's directory and a
   community's own "resources" page; and a listing that can stand
   without a map pin, with its address as the list gives it.
+  **Decided, Dec 23** (the user, asked whether a mikvah's booking
+  number can go on its listing and whether a mikvah can be listed
+  without a map pin: "yes"). Both. A mikvah's own number to book on is
+  the service's contact and goes on its listing; a person's details
+  from a directory still aren't taken. A mikvah that isn't on Google
+  Maps is listed on the address its source gives. Not built: how a
+  listing with no pin looks and sorts by distance is a drawing first.
 - **Something that zooms out and puts a shul's pages together** (Dec 23,
   the user, of a services page saying "evening services" where the
   calendar says Mincha/Maariv: "we don't have anything that zooms out

@@ -268,12 +268,40 @@ describe('a schedule behind a picture button', () => {
   const html = '<nav><div><a href="https://www.google.com/maps/dir//7926+Algon+Ave"><img src="images/map.webp" alt="directions"></a></div><div id="schedule"><a href="current-zmanim.pdf"><img src="images/schedule_gray.webp" alt="schedule"></a></div></nav>'
 
   it('is found by what its picture is called', () => {
-    expect(scheduleLinks(html, home, '2026-12-22')).toEqual([{ url: 'https://bmhbj.org/current-zmanim.pdf', text: 'schedule', score: 4 }])
+    expect(scheduleLinks(html, home, '2026-12-22')).toEqual([{ url: 'https://bmhbj.org/current-zmanim.pdf', text: 'schedule', score: 4 + 1.5 }])
+    // "current" in its name puts it first among a site's links (Dec 23).
   })
 
   it('is found by its address when its picture says nothing', () => {
     const bare = '<a href="current-zmanim.pdf"><img src="images/s.webp" alt=""></a><a href="/gallery"><img src="a.jpg" alt="Purim 2025"></a>'
-    expect(scheduleLinks(bare, home, '2026-12-22').map((l) => [l.url, l.score])).toEqual([['https://bmhbj.org/current-zmanim.pdf', 3 * 0.9]])
+    expect(scheduleLinks(bare, home, '2026-12-22').map((l) => [l.url, l.score])).toEqual([['https://bmhbj.org/current-zmanim.pdf', 3 * 0.9 + 1.5]])
   })
 })
 
+
+// One of the two shuls of the fourth set-aside batch whose times were
+// there and not reached (Dec 23): this week's bulletin, linked as "Open
+// PDF" at an address with no ".pdf" on it, was passed over for two files
+// from years back. A made-up page.
+describe('this week’s bulletin over old files (Dec 23)', () => {
+  const today = '2026-12-23'
+  it('doesn’t take a file named for a day long past', async () => {
+    const { datedLongAgo } = await import('./schedulePages')
+    expect(datedLongAgo('/wp-content/uploads/2022/08/Shul-Weekly-Bulletin-8-12-22.pdf', today)).toBe(true)
+    expect(datedLongAgo('/files/bulletin_2022-08-12.pdf', today)).toBe(true)
+    // This month's, a file with no date, and a page are left alone.
+    expect(datedLongAgo('/files/Bulletin-12-18-26.pdf', today)).toBe(false)
+    expect(datedLongAgo('/wp-content/uploads/2022/10/Zmanim.pdf', today)).toBe(false)
+    expect(datedLongAgo('/events/8-12-22', today)).toBe(false)
+  })
+
+  it('puts the link that says it is the latest above the rest, and leaves the old file out', () => {
+    const html = `<a href="/bulletin">Weekly Bulletin</a>
+      <a href="/api/public/bulletins/latest/pdf"><img src="cover.png" alt="Bulletin Parshas Vayigash, bulletin cover"></a>
+      <a href="/wp-content/uploads/2022/08/Shul-Weekly-Bulletin-8-12-22.pdf">Weekly Bulletin</a>
+      <a href="/archive/bulletins/old">Bulletin archive</a>`
+    const got = scheduleLinks(html, 'https://shul.example/latest-bulletin', today)
+    expect(got.map((l) => l.url)).not.toContain('https://shul.example/wp-content/uploads/2022/08/Shul-Weekly-Bulletin-8-12-22.pdf')
+    expect(got[0].url).toBe('https://shul.example/api/public/bulletins/latest/pdf')
+  })
+})
