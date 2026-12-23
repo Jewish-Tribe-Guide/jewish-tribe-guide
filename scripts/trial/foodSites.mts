@@ -63,6 +63,7 @@ const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { namesOverlap, fetchPlaceSync } = await import('../../src/lib/googlePlaces')
+const { asFoodType, foodTypeFrom } = await import('../../src/lib/kosherListFood')
 const { readShort } = await import('../../src/lib/shortDescription')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
@@ -196,10 +197,16 @@ try {
     const short = got.short
     const said = got.foodTypeSaid
     const ft = got.foodType
+    // The list's Meat, Dairy or Parve fills what the site leaves unsaid;
+    // two that differ say nothing (kosherListFood.ts).
+    const listed = it.group === 'new' ? asFoodType(it.listFoodType) : ''
+    const filled = foodTypeFrom(listed, asFoodType(ft))
     if (said && !ft) summary.foodType.quoteNotOnSite++
     const read = [
       `Short Description: ${short || '(none)'}${short.length > 27 ? ` (${short.length} characters, over 27)` : ''} · from ${r.short_from || '?'}${it.group === 'ours' ? ` · ours: ${it.oursShort || '(empty)'}` : ''}`,
-      `Meat/Dairy: ${ft || 'the site doesn’t say'}${ft && r.food_type_quote ? ` · "${r.food_type_quote}"` : said && !ft ? ` (it said ${said}, on words that aren’t on the site: “${r.food_type_quote ?? ''}”)` : ''}${it.group === 'ours' ? ` · ours: ${it.oursFoodType || '(empty)'}` : it.listFoodType ? ` · the list: ${it.listFoodType}` : ''}`,
+      it.group === 'new' && listed
+        ? `Meat/Dairy: ${filled.value || `nothing (${filled.why})`} · the list: ${listed} · the site: ${ft || 'doesn’t say'}`
+        : `Meat/Dairy: ${ft || 'the site doesn’t say'}${ft && r.food_type_quote ? ` · "${r.food_type_quote}"` : said && !ft ? ` (it said ${said}, on words that aren’t on the site: “${r.food_type_quote ?? ''}”)` : ''}${it.group === 'ours' ? ` · ours: ${it.oursFoodType || '(empty)'}` : it.listFoodType ? ` · the list: ${it.listFoodType}` : ''}`,
     ]
     if (it.group === 'ours') {
       if (short.toLowerCase() === (it.oursShort ?? '').toLowerCase()) summary.shortSame++

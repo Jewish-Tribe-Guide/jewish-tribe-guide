@@ -127,6 +127,8 @@ Also give stated_count if the page says how many places it lists ("Showing 76 of
 
 Answer as JSON: {"places":[...],"stated_count":null,"updated":null,"heading_at_end":""}`
 
+const { listFoodType } = await import('../../src/lib/kosherListFood')
+
 async function readPiece(agency: string, url: string, text: string, n: number, of: number, intro = ''): Promise<Reading> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -144,7 +146,12 @@ async function readPiece(agency: string, url: string, text: string, n: number, o
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] }
   if (!res.ok) throw new Error(`${res.status} ${body.error?.message ?? ''}`)
   const raw = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as Reading
-  return { places: Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : [], stated_count: raw.stated_count ?? null, updated: raw.updated ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
+  const read = Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : []
+  // Meat, Dairy or Parve only as the page's own words for the place say
+  // it (kosherListFood.ts): the AI's answer alone is never kept.
+  const names = read.map((p) => p.name)
+  const places = read.map((p) => ({ ...p, food_type: listFoodType(p, text, names).value }))
+  return { places, stated_count: raw.stated_count ?? null, updated: raw.updated ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
 }
 
 // The fields a listing would get, then what's left of the page's words.

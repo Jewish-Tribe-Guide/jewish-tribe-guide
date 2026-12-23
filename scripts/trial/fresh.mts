@@ -56,9 +56,11 @@ const model = JSON.parse(readFileSync(path.join(base, readdirSync(base).sort()[0
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-// One clock for the whole trial, saved with each page, so the exam can
-// read a saved page as of the moment it was saved (Dec 22).
-const now = Date.now()
+// Each page's own clock, taken as it is fetched and saved with it, so the
+// exam reads a saved page as of the moment it was saved (Dec 22). One
+// clock for the whole trial read a page fetched ten minutes later, past
+// midnight, as the day before: its "Tomorrow" came out a day early (Dec
+// 23, the second set-aside batch).
 const renderer = pageRenderer()
 const browser = await chromium.launch({ headless: true })
 const results = []
@@ -71,8 +73,9 @@ try {
     console.log(`\n${s.shul}  (${s.website}${found.drawn ? ', drawn' : ''})`)
     if (!found.home) console.log('  couldn’t open the website')
 
-    const pages: { url: string; lines: string[]; how: string; text?: string; source?: unknown }[] = []
+    const pages: { url: string; lines: string[]; how: string; text?: string; source?: unknown; at?: number }[] = []
     for (const c of found.candidates.slice(0, READ)) {
+      const now = Date.now()
       try {
         const source = await readListingPage(c.url, { timezone: where.timezone, now, pictures: true, render: renderer.render })
         if (!source) {
@@ -80,7 +83,7 @@ try {
           continue
         }
         const r = await readPageFor(listing as never, model.category, model.reads, source, { apiKey, communityName: s.shul, where, now, watchUrl: c.url })
-        pages.push({ url: c.url, lines: r.read, how: 'read', text: source.text ?? undefined, source })
+        pages.push({ url: c.url, lines: r.read, how: 'read', text: source.text ?? undefined, source, at: now })
       } catch (err) {
         pages.push({ url: c.url, lines: [], how: `failed: ${err instanceof Error ? err.message : err}` })
       }
@@ -98,7 +101,7 @@ try {
       // for the admin, not a line of times: as a line it was judged as one
       // (Dec 20), and the site never shows it to a visitor.
       const note = url === speaks.weekday && fridayMinchaMissingFromRead(lines.map((l) => l.line)) ? 'Friday Mincha not found.' : undefined
-      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: now, communityName: s.shul, where, note, listing, category: model.category, reads: model.reads }, null, 1))
+      writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, url, shul: s.shul, capturedAt: pages.find((p) => p.url === url)?.at ?? Date.now(), communityName: s.shul, where, note, listing, category: model.category, reads: model.reads }, null, 1))
       // The page as the reader got it, so a judged page can become an exam
       // case (scripts/exam/build.mts). Until Dec 22 a fresh trial kept only
       // the reader's lines and the page's words, and couldn't.

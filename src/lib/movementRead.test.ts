@@ -103,3 +103,41 @@ describe('agreedMovement', () => {
     expect(agreedMovement([read('Orthodox', 'Sefard'), read('Orthodox'), read('Orthodox', 'Sefard')]).nusach).toBe('Sefard')
   })
 })
+
+describe('a movement’s own list (movementLists.ts)', () => {
+  const quiet = { ...ask, parts: ['Welcome to Ohr Chaim. Join us for davening and learning.'] }
+  const listed = { movement: 'orthodox', list: 'the Orthodox Union’s synagogue list', as: 'Ohr Chaim, Springfield' }
+
+  it('fills a silence the site, the name and the links leave', () => {
+    const r = tidyMovement({}, { ...quiet, listed })
+    expect(r.denomination).toBe('Orthodox')
+    expect(r.denominationQuote).toBe('on the Orthodox Union’s synagogue list, as Ohr Chaim, Springfield')
+    expect(tidyMovement({}, quiet).denomination).toBe('')
+  })
+
+  it('fills in where the AI said Other', () => {
+    expect(tidyMovement({ denomination: 'Other', denomination_quote: 'Welcome to Ohr Chaim' }, { ...quiet, listed }).denomination).toBe('Orthodox')
+  })
+
+  it('agrees with the site’s own words, and leaves them as the reason', () => {
+    const r = tidyMovement({ denomination: 'Orthodox', denomination_quote: 'an Orthodox congregation' }, { ...ask, listed })
+    expect(r.denomination).toBe('Orthodox')
+    expect(r.denominationQuote).toBe('an Orthodox congregation')
+  })
+
+  it('stays silent against the site’s own words, and says why', () => {
+    const r = tidyMovement({ denomination: 'Conservative', denomination_quote: 'United Synagogue of Conservative Judaism' }, { ...ask, listed })
+    expect(r.denomination).toBe('')
+    expect(r.denominationWhy).toMatch(/Orthodox Union’s synagogue list has it, as Ohr Chaim, Springfield; the site says Conservative/)
+  })
+
+  it('doesn’t settle a name and a site that disagree', () => {
+    const r = tidyMovement({ denomination: 'Conservative', denomination_quote: 'United Synagogue of Conservative Judaism' }, { ...ask, name: 'Young Israel of Springfield', listed })
+    expect(r.denomination).toBe('')
+    expect(r.denominationWhy).toMatch(/the name says/)
+  })
+
+  it('is nothing where the field has no such choice', () => {
+    expect(tidyMovement({}, { ...quiet, denoms: ['Reform', 'Conservative'], listed }).denomination).toBe('')
+  })
+})

@@ -430,6 +430,60 @@ silent, 0 wrong of the 51 the judge knows (38, 13, 0 without it). The
 shuls no movement lists. NOT BUILT into the reader: where the list is
 read and kept is a new source, the user's call.
 
+**The second batch's faults fixed as rules, the OU list and Meat/Dairy
+built** (Dec 23; the user, of the order fixes, OU list, meat or dairy,
+a third batch, their spot check, then Philly as proposals: "Yes, that
+order"; of the OU list: "I think so"). Every rule is written from the
+fault and tested on a made-up page, never on the set-aside page; each
+test fails without its rule (5 in `scheduleReader.test.ts`, 6 in
+`sectionNotes.test.ts`, 3 in `movementRead.test.ts`).
+- Minyan (`scheduleReader.ts`): a line takes its name from the page line
+  that is its quote before a longer one that holds it (Friday's "4:10pm
+  Mincha" under "4:10pm Mincha/Maariv"); Kabbalas Shabbos is filed on the
+  Friday whatever day it came back on; a time in words on a date that
+  has that minyan at a time is left out; a usual time written again as a
+  dated line, on a date the page doesn't write out, is left out
+  (`withoutUsualAsDated`). The "tomorrow" a day off was the trial's own
+  clock, taken once at the start and ten minutes old by midnight:
+  `fresh.mts` now takes each page's clock as it is fetched. The watch
+  always did.
+- A first, wider form of the dated rule (any date the page doesn't write)
+  lost about 30 right lines on the exams: a month's grid writes most
+  dates as a bare number. The exam caught it before anything was kept.
+- Mikvah notes (`sectionNotes.ts`): a label ("View Hours", "Men's
+  Membership & Usage Fee"), a short pointer ("…please click here") and
+  the laws of mikvah in general can't be a note; a price standing alone
+  is joined to the fee named above it (`noteLines`), and otherwise
+  stands only under a chosen line. Not fixed: a page's main booking line
+  missed, which no code rule can find.
+- The exams, accepted run then two runs after: minyan right lines 272,
+  then 272 and 272 of 273; 226, then 228 and 229 of 234; 299, then 290
+  and 296 of 315 (four of those a page the readings flip on with the old
+  reader too). Wrong minyan lines still read on the second batch: 4,
+  then 1 and 1 of 10. Mikvah right lines 29, then 29 and 29 of 31; 40,
+  then 36 and 35 of 42 (notes that lost a heading or a label line count
+  as lost); 60, then 60 and 59 of 63. Wrong mikvah notes still read on
+  the second batch: 5, then 0 and 0 of 7.
+- The OU list (`movementLists.ts`): read a state at a time, a shul
+  matched by its website's host only, never by name, never on a host
+  many places share. It fills a silence; against the site's words or the
+  name it says nothing and the reason is kept. All 61 shuls read again
+  live with it (`2026-12-23-nusach-lists-*`): **42 right, 11 silent, 0
+  wrong** (38, 13, 0 without). It filled Mikveh Israel, Dovid ben
+  Nuchim, Agudas Israel, Edmond J. Safra and U City Shul, all rightly.
+- Meat, Dairy or Parve from a kosher list (`kosherListFood.ts`): the
+  AI's answer is kept only when the page's own words for the place say
+  it (what the list calls it, else what it says of it, else a line under
+  its name), and a place whose words name two says nothing. On the saved
+  readings, with no AI asked again: the second batch's lists 116 said,
+  116 kept, 114 right and 2 in doubt by Claude's marks (a grocery with a
+  butcher that the list calls Dairy, and one it calls Pareve), none
+  wrong; the cRC 45 of 45; Keystone-K 20 of 24, Mekor 9 of 12, Star-K 12
+  of 16, the rest places that are two kinds at once. For the second
+  batch's 24 new food places the list and the site together fill 19 (the
+  site alone 6, agreeing with the list on all 6).
+- Still trial scripts, not watches: none of this files anything.
+
 **The set-aside shuls, judged before any reader change** (Dec 22). 24
 shuls from Cleveland, Boston and Detroit, eight each, as Google's
 "synagogue" list gave them and no trial had read (`setAside.mts`): 18

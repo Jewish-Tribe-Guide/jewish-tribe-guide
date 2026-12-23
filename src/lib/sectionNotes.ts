@@ -49,6 +49,68 @@ export function pageLines(text: string): string[] {
   return out.slice(0, MAX_LINES)
 }
 
+const FEE_LABEL = /\b(?:fees?|costs?|prices?|charges?|rates?|admission|per (?:visit|use|immersion))\b/i
+const BARE_PRICE = /^\$\s?\d+(?:\.\d\d)?$/
+const words = (line: string) => line.split(/\s+/).filter(Boolean).length
+
+/** The lines a note is chosen from: the page's lines, with a price that
+ *  stands alone joined to the fee named on the line above it. A page's
+ *  price table reads as "Keilim Mikvah Usage Fee" and then "$20": the
+ *  first came back as a note with no price and, on another page, the
+ *  second as a note with nothing to say what for (Dec 23, the second
+ *  set-aside batch). */
+export function noteLines(text: string): string[] {
+  const out: string[] = []
+  for (const line of pageLines(text)) {
+    const above = out.at(-1)
+    if (BARE_PRICE.test(line) && above && words(above) <= 8 && !/\d/.test(above) && FEE_LABEL.test(above)) out[out.length - 1] = `${above.replace(/[:\s]+$/, '')}: ${line}`
+    else out.push(line)
+  }
+  return out
+}
+
+/** Words that make a short line say something a visitor can use. */
+const SAYS = /\b(?:by appointment|appointments? (?:only|required|necessary|needed|preferred)|no appointment|walk-?ins?|call|text|email|e-mail|whatsapp|ring|knock|enter|entrance|door|park|parking|free|no charge|closed|open|cash|check|venmo|zelle|required|only|please|must|available|located|is|are|at|on|in|behind|through|before|after|until|from)\b/i
+const POINTS_ELSEWHERE = /\b(?:click here|tap here|learn more|read more)\b/i
+const ONLY_POINTS = /^(?:(?:please\s+)?(?:click|tap) here|learn more|read more)[.!]?$/i
+const BOOKING_FACT = /\b(?:by appointment|appointments? (?:only|required|necessary|needed|preferred|are|is)|no appointment|walk-?ins?)\b/i
+const THE_LAWS = /\b(?:menstruat\w*|nidd?ah|spotless|seven (?:clean|white) days|hefsek|bedik\w*|marital (?:relations|intimacy)|laws of family purity)\b/i
+/** Part of a sentence the page breaks over lines ("To make an
+ *  appointment," then "contact the office:"), not a label. */
+const A_PIECE = /[,:;]$|^[a-z]\S*\s+\S/
+
+/** A line that can't be a note, whatever the readings chose (Dec 23, the
+ *  second set-aside batch; told not to, the readings took them all the
+ *  same): a button's or a menu's label ("View Hours", "Men's Membership &
+ *  Usage Fee"), which is a few words with no number and nothing said; a
+ *  short pointer to somewhere the note can't follow ("For appointment
+ *  information please click here"); and the laws of mikvah in general,
+ *  which are about the practice and not this place. */
+export function saysNothing(line: string): boolean {
+  if (THE_LAWS.test(line)) return true
+  // A number, an email address or a web address is something said.
+  if (/\d|@|\bwww\.|https?:/.test(line)) return false
+  if (POINTS_ELSEWHERE.test(line) && words(line) < 9 && !BOOKING_FACT.test(line)) return true
+  return words(line) < 6 && !SAYS.test(line) && !A_PIECE.test(line.trim())
+}
+
+/** The chosen lines that can stand in a note, by what they are and what
+ *  is chosen beside them: nothing that says nothing; a price standing
+ *  alone ("$20") only under a chosen line, which says what for; and the
+ *  start of a sentence whose end was only "click here". */
+export function standing(picked: ReadonlySet<number>, lines: readonly string[]): Set<number> {
+  const out = new Set([...picked].filter((n) => !saysNothing(lines[n - 1])))
+  for (const n of [...out].sort((a, b) => a - b)) {
+    const line = lines[n - 1]
+    if (BARE_PRICE.test(line) && !out.has(n - 1)) out.delete(n)
+  }
+  for (const n of picked) {
+    const before = lines[n - 2] ?? ''
+    if (ONLY_POINTS.test(lines[n - 1].trim()) && out.has(n - 1) && words(before) < 9 && !/\d/.test(before)) out.delete(n - 1)
+  }
+  return out
+}
+
 export type NoteSection = { /** The notes field's key. */ key: string; label: string }
 
 export function sectionNotesPrompt(sections: readonly NoteSection[]): string {
@@ -139,11 +201,14 @@ export function buildNotes(
     if (!picked.size) continue
     // A line the note holds stays if any reading still chose it.
     lines.forEach((l, i) => void (now && votes.has(i + 1) && held(l, now) && picked.add(i + 1)))
+    // Only lines that can stand in a note (standing).
+    const stands = standing(picked, lines)
+    if (!stands.size) continue
     const seen = new Set<string>()
-    const mine = [...picked].sort((a, b) => a - b).map((n) => lines[n - 1]).filter((l) => (seen.has(squash(l)) ? false : (seen.add(squash(l)), true)))
+    const mine = [...stands].sort((a, b) => a - b).map((n) => lines[n - 1]).filter((l) => (seen.has(squash(l)) ? false : (seen.add(squash(l)), true)))
     const note = mine.join(' ')
     out[s.key] = now && mine.every((l) => squash(now).includes(squash(l))) ? now : note
-    lineSets.set(s.key, [...picked].sort((a, b) => a - b).join(','))
+    lineSets.set(s.key, [...stands].sort((a, b) => a - b).join(','))
   }
   // A note that is another section's, line for line, speaks for the whole
   // place, and is this section's only where the page shows the place has
@@ -183,7 +248,7 @@ export async function readSectionNotes(
   text: string,
   { apiKey, address, listed = {}, model = DEFAULT_READER_MODEL, fetchImpl = fetch, readings = NOTE_READINGS, kept }: { apiKey: string; address?: string | null; listed?: Record<string, unknown>; model?: string; fetchImpl?: typeof fetch; readings?: number; kept?: KeptLines },
 ): Promise<Record<string, string> | null> {
-  const lines = pageLines(text)
+  const lines = noteLines(text)
   if (!sections.length || !lines.length) return {}
   const ask = async (): Promise<unknown> => {
     const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {

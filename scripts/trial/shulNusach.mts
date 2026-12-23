@@ -39,7 +39,7 @@ const { data: cats, error: catErr } = await db.from('category').select('id, comm
 if (catErr) throw new Error(catErr.message)
 // A shul page: one with minyan times and a Denomination field.
 const pages = (cats ?? []).filter((c) => (c.fields as Field[]).some((f) => f.type === 'minyanim') && (c.fields as Field[]).some((f) => f.key === 'denomination'))
-const shuls: { community: string; name: string; address: string; d: Record<string, unknown>; denoms: string[]; nusachs: string[] }[] = []
+const shuls: { community: string; name: string; address: string; state?: string; d: Record<string, unknown>; denoms: string[]; nusachs: string[] }[] = []
 for (const c of pages) {
   const fields = c.fields as Field[]
   const opts = (k: string) => (fields.find((f) => f.key === k)?.options ?? []).map((o) => o.value)
@@ -53,9 +53,12 @@ for (const c of pages) {
 // set-aside shuls (Dec 22), which have no listing to compare with.
 if (process.env.SHULS) {
   const { readFileSync } = await import('node:fs')
-  const given = JSON.parse(readFileSync(path.join('trials', process.env.SHULS, 'shuls.json'), 'utf8')) as { shul: string; website: string }[]
+  const given = JSON.parse(readFileSync(path.join('trials', process.env.SHULS, 'shuls.json'), 'utf8')) as { shul: string; website: string; city?: string }[]
   const like = shuls[0]
-  shuls.splice(0, shuls.length, ...given.map((g) => ({ community: 'set-aside', name: g.shul, address: '', d: { website: g.website }, denoms: like?.denoms ?? [], nusachs: like?.nusachs ?? [] })))
+  // The set-aside shuls have a city and no address: its state, for the
+  // movement's list.
+  const STATE: Record<string, string> = { Cleveland: 'OH', Boston: 'MA', Detroit: 'MI', Chicago: 'IL', Miami: 'FL', 'St. Louis': 'MO', Baltimore: 'MD', 'Los Angeles': 'CA', Atlanta: 'GA' }
+  shuls.splice(0, shuls.length, ...given.map((g) => ({ community: 'set-aside', name: g.shul, address: '', state: STATE[g.city ?? ''], d: { website: g.website }, denoms: like?.denoms ?? [], nusachs: like?.nusachs ?? [] })))
 }
 
 const realFetch = globalThis.fetch
@@ -70,6 +73,15 @@ const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { readMovementAgreed } = await import('../../src/lib/movementRead')
+const { fetchOuShuls, onOuList, stateOf } = await import('../../src/lib/movementLists')
+// The Orthodox Union's list, a state at a time, read once a run. A state
+// whose list can't be read gives nothing, and the shul is read without it.
+const ouLists = new Map<string, Awaited<ReturnType<typeof fetchOuShuls>>>()
+const ouList = async (state: string) => {
+  if (!state) return []
+  if (!ouLists.has(state)) ouLists.set(state, await fetchOuShuls(state).catch(() => []))
+  return ouLists.get(state)!
+}
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 const renderer = pageRenderer()
@@ -166,7 +178,8 @@ try {
       lines.push(`Denomination: ${website ? 'the site couldn’t be read' : 'no website'} · ours: ${ours.denomination || '(empty)'}`)
       if (s.nusachs.length) lines.push(`Nusach: nothing read · ours: ${ours.nusach || '(empty)'}`)
     } else {
-      const ask = { name: s.name, address: s.address, denoms: s.denoms, nusachs: s.nusachs, parts, links: [...links] }
+      const listed = process.env.NO_LISTS ? null : onOuList(website, await ouList(s.state ?? stateOf(s.address)))
+      const ask = { name: s.name, address: s.address, denoms: s.denoms, nusachs: s.nusachs, parts, links: [...links], ...(listed ? { listed } : {}) }
       const got = await readMovementAgreed(ask, { apiKey: apiKey!, model })
       // What the reader was given, so a judged reading can become an exam
       // case (scripts/exam/fields.mts).

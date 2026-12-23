@@ -29,12 +29,19 @@ const SECOND = [
   { city: 'Miami', lat: 25.933, lng: -80.163, timezone: 'America/New_York' },
   { city: 'St. Louis', lat: 38.664, lng: -90.335, timezone: 'America/Chicago' },
 ]
+/** BATCH=3 (Dec 23): a third, after the faults of the second were fixed as
+ *  rules, to see whether they hold on places nobody has read. */
+const THIRD = [
+  { city: 'Baltimore', lat: 39.3655, lng: -76.7075, timezone: 'America/New_York' },
+  { city: 'Los Angeles', lat: 34.0552, lng: -118.3837, timezone: 'America/Los_Angeles' },
+  { city: 'Atlanta', lat: 33.8152, lng: -84.3271, timezone: 'America/New_York' },
+]
 const FIRST = [
   { city: 'Cleveland', lat: 41.4995, lng: -81.5235, timezone: 'America/New_York' },
   { city: 'Boston', lat: 42.3398, lng: -71.1524, timezone: 'America/New_York' },
   { city: 'Detroit', lat: 42.4667, lng: -83.2132, timezone: 'America/Detroit' },
 ]
-const CENTRES = process.env.BATCH === '2' ? SECOND : FIRST
+const CENTRES = process.env.BATCH === '3' ? THIRD : process.env.BATCH === '2' ? SECOND : FIRST
 /** How many shuls a city gives. */
 const EACH = Number(process.env.EACH ?? 8)
 

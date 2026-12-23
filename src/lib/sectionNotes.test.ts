@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildNotes, pageLines, readSectionNotes, sectionNotesPrompt } from './sectionNotes'
+import { buildNotes, noteLines, pageLines, readSectionNotes, saysNothing, sectionNotesPrompt, standing } from './sectionNotes'
 
 const sections = [{ key: 'menNotes', label: "Men's" }, { key: 'womenApptNotes', label: "Women's" }]
 // B'nai Sephardim's men's page, as it reads.
@@ -154,3 +154,40 @@ describe('a note copied across sections', () => {
   })
 })
 
+
+// Rules written from the faults of the second set-aside batch (Dec 23),
+// on made-up pages: those pages themselves are never fixed against.
+describe('lines that can’t be a note, whatever the readings chose', () => {
+  const made = noteLines(['View Times', 'Membership & Usage Charge', 'Dishes Mikvah Fee', '$15', 'Use of the mikvah is by appointment only.', 'For booking details please click here', 'Donate', '$20', 'After her monthly menstruation a woman counts seven days before immersing.', 'Entrance on Oak Lane'].join('\n'))
+  const all = made.map((_, i) => i + 1)
+  const read = { notes: [{ section: 'menNotes', lines: [] }, { section: 'womenApptNotes', lines: all }] }
+
+  it('joins a price that stands alone to the fee named above it', () => {
+    expect(made).toContain('Dishes Mikvah Fee: $15')
+    expect(made).toContain('$20')
+  })
+
+  it('keeps only the lines that say something', () => {
+    expect(buildNotes([read, read, read], sections, made)).toEqual({ womenApptNotes: 'Dishes Mikvah Fee: $15 Use of the mikvah is by appointment only. Entrance on Oak Lane' })
+  })
+
+  it('gives no note when every chosen line is a label', () => {
+    const labels = noteLines('View Times\nreserve\nMembership & Usage Charge')
+    expect(buildNotes([{ notes: [{ section: 'womenApptNotes', lines: [1, 2, 3] }] }], sections, labels)).toEqual({})
+  })
+
+  it('tells a label from a short line that says something', () => {
+    for (const l of ['By appointment only', 'Walk-ins welcome', 'Appointments required: click here', 'Call the office to book', 'Parking behind the building', 'To make a booking,', 'contact the office:', 'Weekdays $4', 'office@mikvah.example']) expect(saysNothing(l), l).toBe(false)
+    for (const l of ['View Hours', 'reserve', 'Schedule Your Visit', 'For booking details please click here']) expect(saysNothing(l), l).toBe(true)
+  })
+
+  it('keeps a price under a chosen line, which says what for', () => {
+    const page = noteLines('A year of immersion and use of the dishes mikvah\n$180\nDonate\n$20')
+    expect([...standing(new Set([1, 2, 4]), page)]).toEqual([1, 2])
+  })
+
+  it('drops the start of a sentence whose end was only "click here"', () => {
+    const page = noteLines('For booking details please\nclick here\nUse of the mikvah is by appointment only.')
+    expect([...standing(new Set([1, 2, 3]), page)]).toEqual([3])
+  })
+})

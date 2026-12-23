@@ -1,4 +1,4 @@
-import { formatAnchorRule, isUsualDayKey, type MinyanDayKey, NOT_EVERY_WEEK, parseTimeToMinutes, SOME_WEEKS_MARK, RELATIVE_ELIGIBLE, HOLIDAY_TEFILLOS, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
+import { formatAnchorRule, isUsualDayKey, type MinyanDayKey, NOT_EVERY_WEEK, parseTimeToMinutes, SOME_WEEKS_MARK, RELATIVE_ELIGIBLE, HOLIDAY_TEFILLOS, sameMinyan, TEFILLAH_LABELS, TEFILLAH_ORDER, type Tefillah, type ZmanAnchor } from './davening'
 import { datesBetween, type DayZmanim, type ReadRegularTime, type RegularReading } from './scheduleUpdate'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { noteAiRead, type ModelUsage } from './aiReadLog'
@@ -517,6 +517,7 @@ function workOutCounted(times: ReadRegularTime[], counted: Map<ReadRegularTime, 
 const NAMES_A_DATE = /\b(?:week of|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?\b)/i
 const NOT_DAVENING = /\b(?:dial|call|tehillim|class|classes|shiur|shiurim|study|lecture|program|event)\b/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const dayBefore = (date: string) => new Date(Date.parse(`${date}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
 const DAY_NAMES: [RegExp, number][] = [
   [/\bsun(?:day)?\b/, 0],
   [/\bmon(?:day)?\b/, 1],
@@ -753,7 +754,74 @@ function nameInQuote(quote: string): string | null {
  *  (a calendar's): a paragraph about several says nothing of one. */
 function lineOf(written: string | null, quote: string): string | null {
   const q = ` ${plain(quote)} `
-  return written?.split('\n').find((l) => l.length <= 200 && ` ${plain(l)} `.includes(q)) ?? null
+  const lines = written?.split('\n').filter((l) => l.length <= 200) ?? []
+  // The line that is the quote, before a longer one that holds it: a
+  // calendar's Friday "4:10pm Mincha" under four days of "4:10pm
+  // Mincha/Maariv" took its name from the first of those (Dec 23, the
+  // second set-aside batch).
+  return lines.find((l) => ` ${plain(l)} ` === q) ?? lines.find((l) => ` ${plain(l)} `.includes(q)) ?? null
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const WRITTEN_DATE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b|\b(\d{1,2})\/(\d{1,2})\b/gi
+/** A page that says its dates cover more days than it writes out. */
+const COVERS_MORE = /\bweek of\b|\bthis week\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\s*(?:[-–—]|to|through|thru)\s*(?:[a-z]+\.?\s+)?\d{1,2}\b|\b\d{1,2}\/\d{1,2}\s*[-–—]\s*\d{1,2}\/\d{1,2}\b/i
+const DATES_ITSELF = /\b(?:today|tonight|tomorrow|this (?:shabb?[ao][st]h?|friday|saturday|sunday|monday|tuesday|wednesday|thursday|evening|morning))/i
+/** A parsha by name ("Parshat Vayigash"), not the word in a heading. */
+const NAMES_A_PARSHA = /\b[Pp]ar(?:a)?sh(?:a|ah|at|as)\s+[A-Z][a-z]/
+
+/** The dates a page writes out with their month ("Thursday, December
+ *  24", "Dec. 24th", "12/24"), each in the year nearest today. */
+export function datesWritten(written: string, today: string): Set<string> {
+  const out = new Set<string>()
+  const year = Number(today.slice(0, 4))
+  for (const m of written.matchAll(WRITTEN_DATE)) {
+    const month = m[1] ? MONTHS.indexOf(m[1].toLowerCase()) + 1 : Number(m[3])
+    const day = Number(m[2] ?? m[4])
+    if (month < 1 || month > 12 || day < 1 || day > 31) continue
+    const near = [year - 1, year, year + 1]
+      .map((y) => `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
+      .sort((a, b) => Math.abs(Date.parse(a) - Date.parse(today)) - Math.abs(Date.parse(b) - Date.parse(today)))[0]
+    out.add(near)
+  }
+  return out
+}
+
+/** A usual time written again as a dated one. A page that lists dates of
+ *  its own ("Thursday, December 24: Minyan at 8:30AM", for a holiday
+ *  week) beside its usual times had the usual times written onto the days
+ *  between as well: "Tue Dec 22 7:00 AM", from "Tuesdays 7AM" (Dec 23, the
+ *  second set-aside batch). A time on a date the page doesn't write out,
+ *  at the hour of a usual time the same reading gives for that weekday,
+ *  is that usual time again and is left out; the usual time stands.
+ *  Unless its own line or the one above dates it in words ("Today", "This
+ *  Shabbat", a parsha), or the page says its dates cover more days than
+ *  it writes ("Week of", "December 21 - 24"). A calendar's own times are
+ *  never touched: it gives no usual times to be written again (a month's
+ *  grid writes most of its dates as a bare number). */
+function withoutUsualAsDated(times: ReadRegularTime[], written: string | null, today: string): ReadRegularTime[] {
+  if (written === null || COVERS_MORE.test(written)) return times
+  const usual = times.filter((t) => !t.date)
+  if (!usual.length) return times
+  const given = datesWritten(written, today)
+  const lines = written.split('\n')
+  const datedInWords = (quote: string) => {
+    const q = ` ${plain(quote)} `
+    const i = lines.findIndex((l) => ` ${plain(l)} `.includes(q))
+    const near = i >= 0 ? `${lines[i - 1] ?? ''}\n${lines[i]}` : quote
+    return DATES_ITSELF.test(`${quote}\n${near}`) || NAMES_A_PARSHA.test(near)
+  }
+  const weekday = (date: string) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${date}T12:00:00Z`).getUTCDay()]
+  const again = (t: ReadRegularTime) => usual.some((u) => u.tefillah === t.tefillah && (u.days as readonly string[]).includes(weekday(t.date!)) && sameClock(u.time, t.time) && u.anchor === t.anchor)
+  return times.filter((t) => !t.date || given.has(t.date) || !again(t) || datedInWords(t.quote ?? ''))
+}
+
+/** A minyan's time in words on a date that has that minyan at a time
+ *  says nothing more: "Time based on that week's Candle Lighting Time"
+ *  beside Friday's own 4:30pm. */
+function withoutWordsBesideATime(times: ReadRegularTime[]): ReadRegularTime[] {
+  const timed = (t: ReadRegularTime) => !!t.anchor || Number.isFinite(parseTimeToMinutes(t.time))
+  return times.filter((t) => !t.date || timed(t) || !times.some((o) => o !== t && o.date === t.date && timed(o) && sameMinyan(o.tefillah, t.tefillah)))
 }
 
 /** The most times one reading keeps: six weeks of a shul's month calendar
@@ -816,13 +884,20 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     const tefillah = eveningService(named, time, typeof x.date === 'string' ? x.date : null, Array.isArray(x.days) ? x.days : [], lineOf(written, quote) ?? quote)
     // A one-off can be months ahead (Thanksgiving); a week's dates are
     // checked against the days ahead below.
-    const date = typeof x.date === 'string' && DATE_RE.test(x.date) && x.date >= today && x.date <= yearOn ? x.date : undefined
+    // Kabbalas Shabbos is Friday night's, whatever day it came back on:
+    // "Mincha, Kabbalas Shabbos, and Maariv at Shul" was filed on the
+    // Saturday (Dec 23, the second set-aside batch). Not a line that
+    // itself names Saturday: that isn't Kabbalas Shabbos, and is left.
+    const fridays = (tefillah === 'kabbalas_shabbos' || tefillah === 'mincha_kabbalas_shabbos') && !/\bsat(?:urday)?s?\b/i.test(quote)
+    const saidDate = typeof x.date === 'string' && DATE_RE.test(x.date) ? (fridays && new Date(`${x.date}T12:00:00Z`).getUTCDay() === 6 ? dayBefore(x.date) : x.date) : null
+    const date = saidDate && saidDate >= today && saidDate <= yearOn ? saidDate : undefined
+    if (fridays && saidDate && !date) continue
     // Yom Tov never from a line about the other holidays: "Sundays & Legal
     // Holidays" is no festival (Riverdale, Dec 19).
     // Nor from a line about Chol HaMoed that names no festival.
     const line = lineOf(written, quote) ?? quote
     const notYomTov = SECULAR_HOLIDAYS.test(quote) || ((CHOL_HAMOED.test(line) || NOT_FESTIVALS.test(line)) && !FESTIVAL.test(line))
-    const givenDays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey).filter((d) => !(notYomTov && d === 'yom_tov')))]
+    const givenDays = [...new Set((Array.isArray(x.days) ? x.days : []).filter(isUsualDayKey).filter((d) => !(notYomTov && d === 'yom_tov')).map((d) => (fridays && d === 'sat' ? ('fri' as const) : d)))]
     // Words in place of a time, on a line that names no day, given for
     // weekdays and Shabbos at once, are the weekdays': one read in three
     // gave B'nai Abraham's "call to find out" Saturday too, over Shabbos's
@@ -956,7 +1031,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     if (marked) besideTime.add(row)
     if (by !== undefined) counted.set(row, by)
   }
-  times.splice(0, times.length, ...workOutCounted(times, counted, written))
+  times.splice(0, times.length, ...withoutWordsBesideATime(withoutUsualAsDated(workOutCounted(times, counted, written), written, today)))
   joinEvening(times)
   unmarkedTwice(times, besideTime)
   minyanBeside(times)

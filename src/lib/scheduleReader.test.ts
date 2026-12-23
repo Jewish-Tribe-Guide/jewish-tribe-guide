@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { agreedReading, asRegularTime, clipNote, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { agreedReading, asRegularTime, clipNote, datesWritten, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -1976,3 +1976,75 @@ describe('readings that each differ by a line', () => {
   })
 })
 
+
+// Rules written from the faults of the second set-aside batch (Dec 23),
+// on made-up pages: those pages themselves are never fixed against.
+describe('what the second set-aside batch read wrong (Dec 23)', () => {
+  const week = (from: string, n = 14) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(`${from}T12:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10), names: [] }))
+  const lines = (r: { times: { tefillah: string; date?: string; days: readonly string[]; time: string }[] }) => r.times.map((t) => `${t.tefillah} ${t.date ?? t.days.join(',')} ${t.time.replace(/\s+/g, '').toLowerCase()}`)
+
+  it('names Friday’s Mincha from its own line, not a longer one that holds it', () => {
+    const text = 'Monday, January 4\n4:30pm Mincha/Maariv\nTuesday, January 5\n4:30pm Mincha/Maariv\nFriday, January 8\n4:30pm Mincha\n4:25pm Candle Lighting'
+    const times = [
+      { tefillah: 'mincha_maariv', date: '2027-01-04', time: '4:30pm', quote: '4:30pm Mincha/Maariv' },
+      { tefillah: 'mincha_maariv', date: '2027-01-08', time: '4:30pm', quote: '4:30pm Mincha' },
+    ]
+    const r = tidyRegularReading({ kind: 'week', times }, { text }, { today: '2027-01-03', days: week('2027-01-03') }, id)
+    expect(lines(r)).toEqual(['mincha_maariv 2027-01-04 4:30pm', 'mincha 2027-01-08 4:30pm'])
+  })
+
+  it('files Kabbalas Shabbos on the Friday, whatever day it came back on', () => {
+    const text = 'Shabbos\nMincha and Kabbalas Shabbos at Shul 4:20pm\nShacharis 9:00am'
+    const times = [
+      { tefillah: 'mincha_kabbalas_shabbos', date: '2027-01-09', time: '4:20pm', quote: 'Mincha and Kabbalas Shabbos at Shul 4:20pm' },
+      { tefillah: 'shacharis', date: '2027-01-09', time: '9:00am', quote: 'Shacharis 9:00am' },
+    ]
+    const days = week('2027-01-03')
+    expect(lines(tidyRegularReading({ kind: 'week', times }, { text }, { today: '2027-01-04', days }, id))).toEqual(['mincha_kabbalas_shabbos 2027-01-08 4:20pm', 'shacharis 2027-01-09 9:00am'])
+    // Read on that Saturday, its Friday is over.
+    expect(lines(tidyRegularReading({ kind: 'week', times }, { text }, { today: '2027-01-09', days }, id))).toEqual(['shacharis 2027-01-09 9:00am'])
+    // As a usual time, Saturday is Friday.
+    const usual = tidyRegularReading({ kind: 'schedule', times: [{ tefillah: 'kabbalas_shabbos', days: ['sat'], time: '6:00pm', quote: 'Kabbalas Shabbos at Shul 4:20pm'.replace('4:20', '6:00') }] }, { text: 'Kabbalas Shabbos at Shul 6:00pm' }, { today: '2027-01-04', days }, id)
+    expect(lines(usual)).toEqual(['kabbalas_shabbos fri 6:00pm'])
+  })
+
+  it('drops a time in words on a date that has that minyan at a time', () => {
+    const text = 'Kabbalat Shabbat : 4:30pm\nMincha, Kabbalas Shabbos, and Maariv - Time follows the week’s candle lighting'
+    const times = [
+      { tefillah: 'kabbalas_shabbos', date: '2027-01-08', time: '4:30pm', quote: 'Kabbalat Shabbat : 4:30pm' },
+      { tefillah: 'mincha_kabbalas_shabbos', date: '2027-01-09', time: 'Time follows the week’s candle lighting', quote: 'Mincha, Kabbalas Shabbos, and Maariv - Time follows the week’s candle lighting' },
+    ]
+    const r = tidyRegularReading({ kind: 'week', times }, { text }, { today: '2027-01-04', days: week('2027-01-03') }, id)
+    expect(lines(r)).toEqual(['kabbalas_shabbos 2027-01-08 4:30pm'])
+  })
+
+  const holidayPage = (above = '') =>
+    `Morning Minyan\nMondays to Fridays\n6:45AM\nSundays\n8:00AM\n${above}Thanksgiving week:\nThursday, November 26\nMinyan at 8:00AM\nFriday, November 27\nMinyan at 8:15AM`
+  const holidayTimes = [
+    { tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '6:45AM', quote: '6:45AM' },
+    { tefillah: 'shacharis', date: '2026-11-24', time: '6:45AM', quote: '6:45AM' },
+    { tefillah: 'shacharis', date: '2026-11-26', time: '8:00AM', quote: 'Minyan at 8:00AM' },
+    { tefillah: 'shacharis', date: '2026-11-27', time: '8:15AM', quote: 'Minyan at 8:15AM' },
+  ]
+  const read = (text: string) => lines(tidyRegularReading({ kind: 'schedule', times: holidayTimes }, { text }, { today: '2026-11-23', days: week('2026-11-22') }, id))
+
+  it('leaves out a usual time written again on a date the page doesn’t give', () => {
+    expect(read(holidayPage())).toEqual(['shacharis mon,tue,wed,thu,fri 6:45am', 'shacharis 2026-11-26 8:00am', 'shacharis 2026-11-27 8:15am'])
+  })
+
+  it('keeps it where the page says its dates cover more days, or dates the line in words', () => {
+    expect(read(holidayPage('Week of November 22\n'))).toContain('shacharis 2026-11-24 6:45am')
+    expect(read(holidayPage().replace('Mondays to Fridays', 'Tomorrow'))).toContain('shacharis 2026-11-24 6:45am')
+  })
+
+  // A month's grid writes most dates as a bare number: its times are its own.
+  it('never touches a calendar’s own dated times', () => {
+    const text = 'Sunday, January 3, 2027:\n8:00am Shacharis\n4\n6:30am Shacharis\n5\n6:40am Shacharis\nThursday, January 7, 2027:\n6:30am Shacharis'
+    const times = [['2027-01-03', '8:00am'], ['2027-01-04', '6:30am'], ['2027-01-05', '6:40am'], ['2027-01-07', '6:30am']].map(([date, time]) => ({ tefillah: 'shacharis', date, time, quote: `${time} Shacharis` }))
+    expect(tidyRegularReading({ kind: 'week', times }, { text }, { today: '2027-01-03', days: week('2027-01-03') }, id).times).toHaveLength(4)
+  })
+
+  it('reads the dates a page writes with their month', () => {
+    expect([...datesWritten('Thursday, December 24\nFri Jan. 1st\n12/28 Mincha', '2026-12-23')].sort()).toEqual(['2026-12-24', '2026-12-28', '2027-01-01'])
+  })
+})

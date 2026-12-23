@@ -9,6 +9,7 @@
 
 import { oneOf, quoteOn } from './quoteCheck'
 import { DEFAULT_READER_MODEL } from './readQuestion'
+import type { OnAList } from './movementLists'
 
 export const MOVEMENT_PROMPT = `You are reading a synagogue's own website. Say its denomination and its nusach (the prayer rite it davens), choosing only from the lists given, and only when the site's words say so: "an Orthodox congregation", "affiliated with the OU" (Orthodox), "USCJ" (Conservative), "URJ" (Reform), "Reconstructing Judaism" (Reconstructionist), "Chabad-Lubavitch" (Orthodox, and Ari (Chabad) nusach), "nusach Sefard", "Sephardic tradition", "Spanish and Portuguese" (Sephardi (Edot HaMizrach)). The nusach is the rite of its main services: a Sephardic or other minyan it holds beside its main one ("Sephardic Minyan, 9:00"), or a line of its history ("founded as an Ashkenazic congregation"), doesn't say it, and a shul whose minyanim use different rites has none to give. Never from what you know of the shul. If the site doesn't say, give "". Quote the words each comes from.
 
@@ -17,7 +18,7 @@ Answer as JSON: {"denomination":"one of the list or \\"\\"","denomination_quote"
 /** The nusachs offered when a community's page has no Nusach field. */
 export const USUAL_NUSACHS = ['Ashkenaz', 'Sefard', 'Ari (Chabad)', 'Sephardi (Edot HaMizrach)']
 
-export type MovementAsk = { name: string; address: string; denoms: readonly string[]; nusachs: readonly string[]; /** The site's pages, as words. */ parts: readonly string[]; /** The hosts those pages link out to. */ links?: readonly string[] }
+export type MovementAsk = { name: string; address: string; denoms: readonly string[]; nusachs: readonly string[]; /** The site's pages, as words. */ parts: readonly string[]; /** The hosts those pages link out to. */ links?: readonly string[]; /** Its place on a movement's own list of shuls, matched by website (movementLists.ts). */ listed?: OnAList | null }
 export type MovementRead = { denomination: string; denominationQuote: string; denominationWhy: string; nusach: string; nusachQuote: string; nusachWhy: string }
 
 // ── What needs no reading (Dec 23) ───────────────────────────────────────────
@@ -113,6 +114,18 @@ export function tidyMovement(raw: unknown, ask: MovementAsk): MovementRead {
   } else if (!d.value && linked.value) {
     d.value = linked.value
     d.quote = `its site links to ${linked.host}`
+    d.why = ''
+  }
+  // Its movement's own list has it (movementLists.ts): that fills a
+  // silence the site, the name and the links leave. Against the site's
+  // own words, or the name, neither stands: a person decides.
+  const listed = ask.listed ? choice(ask.listed.movement, ask.denoms) : ''
+  if (listed && ask.listed && d.value && d.value !== listed) {
+    d.why = ` (${ask.listed.list} has it, as ${ask.listed.as}; the ${named === d.value ? 'name says' : 'site says'} ${d.value})`
+    d.value = ''
+  } else if (listed && ask.listed && !d.value && !d.why.startsWith(' (the name says')) {
+    d.value = listed
+    d.quote = `on ${ask.listed.list}, as ${ask.listed.as}`
     d.why = ''
   }
   // A Chabad house davens the Chabad rite.
