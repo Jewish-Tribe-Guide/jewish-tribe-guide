@@ -654,6 +654,59 @@ tokens in, 0.49M out. Claude's view: stay on the cheap model; a
 stronger one doesn't buy accuracy here. Not tried: a stronger model
 only as the check where two readings disagree.
 
+**The steady wrong lines, gone through one by one** (Dec 23; the user:
+"Yes, go through them", then "fix the stale marks").
+- BUILT: a Mincha at candle lighting that came back on the Shabbos goes
+  on the Friday (a bulletin's "Next Shabbos … Minchah, Candle Lighting
+  4:30 pm"); a time a month's grid gives "for the week" in one day's box
+  is each weekday's to Thursday where the day has none of its own, never
+  Friday (`forTheWeek`; Young Israel of Greater Miami's Mincha, 2 of 6
+  on four runs, 6 of 6 after). Tests on made-up pages, failing without.
+- The exam counted "6:15p" and "6:15 PM" as two minyanim. Fixed in
+  `score.ts`, with a test.
+- Stale marks, changed at the user's word (Claude's marks now): Sons of
+  Israel's two "9:00 AM (Main Sanctuary Minyan)" lines and its Teen
+  Minyan's Mincha are right as read today; Mekor's "Holiday 8:30 AM" is
+  on the page ("Major secular holidays: 8:30 AM").
+- Left: Sons of Israel's "Mincha & Maariv Sun–Thu 15 min before sunset"
+  (both day ranges were judged wrong; needs its calendar beside it), the
+  half-year sheet's Maariv at 6:02 (crossed columns), Young Israel of
+  Skokie's "Tomorrow" on a page saved at midnight (Claude's own mark may
+  be the mistake). A bulletin gives "Maariv Wed Dec 23 8:45 PM" twice,
+  not chased.
+On those rules: minyan 272 of 273, 228 of 234, 296 of 315, 219 of 229;
+wrong lines still read 1 of 12 (with the marks fixed), 2 of 42, 1 of 10,
+1 of 27.
+
+**Two flags for what is missed** (Dec 23; the user: "build the one
+reading saw this flag", then of what's missed when it's on the page:
+"anything to do about those", "in a reliable and responsible way").
+Both go on the note an admin already sees on the place ("Friday Mincha
+not found" rides there), are never filed, and no visitor sees them.
+- **Seen on one reading only** (`seenByOne`, scheduleReader.ts). The
+  watch reads words two or three times and keeps what two agree on; a
+  minyan only one gave was dropped unheard. The other readings are now
+  kept beside the agreed one (in the memo too), and a minyan of theirs
+  at a weekday and time the agreed reading has nothing at is said. Not a
+  reading that names it differently or gives other days; not a line the
+  page doesn't say; only a time with a number or a zman's rule. On the
+  four minyan exams it named about 37 lines and 7 of the 40 lost were
+  among them; on a run where one reading covered a week the others
+  didn't, 10 of 21.
+- **On the page, not read** (`unreadLines.ts`). Code alone: a line of
+  the page's text giving a prayer one clock time that no read of the
+  page gave anywhere. Skips days that have passed, zmanim, classes,
+  tots, parts of a service, lines with two times. Text pages only.
+  Measured on the 157 saved pages before it was wired: 39 lines at
+  first, tightened to about 8 on 6 pages, steady over five saved runs,
+  each a real line (Mikveh Israel's Friday night and Shabbos morning and
+  the Little Shul's first Saturday, both of which the user had noted as
+  missed; Brookline's 10 PM Maariv).
+Tests on made-up pages for each, failing without. The exam prints both
+and counts the lost lines the first one named. NOT DONE: looking at
+either on an admin's screen; the cross-page check; a check that asks
+"does the page say exactly this?" of a line about to be filed.
+
 **Where the readers stand** (Dec 23, Claude's marks throughout). Three
 fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
 wrong lines were kinds the batch before didn't have, and each kind fixed

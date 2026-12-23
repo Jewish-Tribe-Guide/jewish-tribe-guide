@@ -903,6 +903,29 @@ function unsaidDays(tefillah: Tefillah | undefined, time: string): MinyanDayKey[
  * and the message's own words for it (from pasted text, words that are in
  * the text). A "week" covers at most 8 days, all of them ahead.
  */
+/** A time a month's grid gives "for the week" in one day's box is each
+ *  weekday's from that day to Thursday: Young Israel of Greater Miami's
+ *  "Mincha for the week: 5:25" sits in Sunday's box, and came back as
+ *  Sunday's alone on four runs of five, on either model (Dec 23; judged
+ *  missed). Only a day that has no time of that prayer of its own, and
+ *  never Friday, whose Mincha goes by candle lighting. The page says the
+ *  week; this writes its days out, and adds no time it doesn't give. */
+export function forTheWeek(times: readonly unknown[]): unknown[] {
+  const out = [...times]
+  const has = (date: string, tefillah: unknown) => out.some((o) => !!o && typeof o === 'object' && (o as { date?: unknown }).date === date && (o as { tefillah?: unknown }).tefillah === tefillah)
+  for (const t of times) {
+    if (!t || typeof t !== 'object') continue
+    const x = t as { date?: unknown; quote?: unknown; tefillah?: unknown }
+    if (typeof x.date !== 'string' || !DATE_RE.test(x.date) || typeof x.quote !== 'string' || !/\bfor the week\b/i.test(x.quote)) continue
+    const day = new Date(`${x.date}T12:00:00Z`).getUTCDay()
+    for (let on = day + 1; on <= 4; on++) {
+      const date = new Date(Date.parse(`${x.date}T12:00:00Z`) + (on - day) * 86_400_000).toISOString().slice(0, 10)
+      if (!has(date, x.tefillah)) out.push({ ...x, date })
+    }
+  }
+  return out
+}
+
 export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today, days }: ReadingDays, newId: () => string): RegularReading {
   const body = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   // Days before today are there only to place an old message's "this
@@ -926,7 +949,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   const times: ReadRegularTime[] = []
   const counted = new Map<ReadRegularTime, number>()
   const besideTime = new Set<ReadRegularTime>()
-  for (const t of Array.isArray(body.times) ? body.times.slice(0, MOST_TIMES) : []) {
+  for (const t of Array.isArray(body.times) ? forTheWeek(body.times).slice(0, MOST_TIMES) : []) {
     if (!t || typeof t !== 'object') continue
     const x = t as Record<string, unknown>
     // A mark written beside a time, "5:05(S)", is that minyan's note:
@@ -951,7 +974,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // Saturday (Dec 23, the second set-aside batch). Not a line that
     // itself names Saturday: that isn't Kabbalas Shabbos, and is left.
     const fridays = (tefillah === 'kabbalas_shabbos' || tefillah === 'kabbalas_shabbos_maariv' || tefillah === 'mincha_kabbalas_shabbos' || tefillah === 'mincha_kabbalas_shabbos_maariv') && !/\bsat(?:urday)?s?\b/i.test(quote)
-    const saidDate = typeof x.date === 'string' && DATE_RE.test(x.date) ? (fridays && new Date(`${x.date}T12:00:00Z`).getUTCDay() === 6 ? dayBefore(x.date) : x.date) : null
+    // So is a Mincha at candle lighting: a bulletin's "Next Shabbos …
+    // Minchah, Candle Lighting 4:30 pm" was filed on the Saturday (Dec 23,
+    // the third set-aside batch; judged wrong, on every run since).
+    const atCandles = !!tefillah && /^mincha/.test(tefillah) && !!time && /\d/.test(time) && /\bcandle[\s-]*lighting\b/i.test(`${quote} ${lineOf(written, quote) ?? ''}`) && !/\bsat(?:urday)?s?\b/i.test(quote)
+    const saidDate = typeof x.date === 'string' && DATE_RE.test(x.date) ? ((fridays || atCandles) && new Date(`${x.date}T12:00:00Z`).getUTCDay() === 6 ? dayBefore(x.date) : x.date) : null
     const date = saidDate && saidDate >= today && saidDate <= yearOn ? saidDate : undefined
     if (fridays && saidDate && !date) continue
     // Yom Tov never from a line about the other holidays: "Sundays & Legal
@@ -1120,6 +1147,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
   let from = typeof body.from === 'string' && ahead.has(body.from) ? body.from : (dated.find((d) => ahead.has(d)) ?? null)
   let to = typeof body.to === 'string' && ahead.has(body.to) ? body.to : ([...dated].reverse().find((d) => ahead.has(d)) ?? null)
   if (from && to && from > to) [from, to] = [to, from]
+  // A time given "for the week" runs to its Thursday (forTheWeek), past
+  // the last date the reading named: the week ends there, not at the box
+  // the words were in.
+  const weeksEnd = times.filter((t) => t.date && ahead.has(t.date) && /\bfor the week\b/i.test(t.quote)).map((t) => t.date!).sort().at(-1)
+  if (to && weeksEnd && weeksEnd > to) to = weeksEnd
   // A week runs no wider than its dated times: Bais Medrash's "Week of
   // December 20" came back to Shabbos the 26th with no time on it, nine
   // days, and was thrown away as no week (Dec 18).
@@ -1152,7 +1184,46 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     to: kind === 'week' ? to : null,
     times: weekTimes,
     ...(kind === 'week' && body.namesDates === true ? { namesDates: true as const } : {}),
+    ...seenByOne(body.seenOnce, weekTimes, (other) => tidyRegularReading(other, source, { today, days }, newId).times),
   }
+}
+
+/** The day and time a minyan is at, a weekday at a time: a reading that
+ *  dates it and one that gives it as usual are speaking of one minyan. */
+const slotsOf = (t: ReadRegularTime): string[] => {
+  const at = t.anchor ? `${t.anchor}${t.offsetMinutes ?? 0}` : Number.isFinite(parseTimeToMinutes(t.time)) ? String(parseTimeToMinutes(t.time)) : t.time.trim().toLowerCase()
+  const on = t.date ? [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${t.date}T12:00:00Z`).getUTCDay()]] : t.days
+  return on.map((d) => `${d}|${at}`)
+}
+
+/** What one reading saw and the others didn't. The watch reads the same
+ *  words two or three times and keeps what two agree on; until Dec 23 a
+ *  line only one gave was dropped and nobody heard of it. Anshe Emet's
+ *  "Friday Evening Service at 6PM • Saturday Morning Service at 9:30AM",
+ *  in a page's menu, was read on one pass in three, on run after run
+ *  (the exam). The user, Dec 23: "build the one reading saw this flag".
+ *  The other readings are kept beside the agreed one (readRegular), and
+ *  a minyan of theirs at a day and time the agreed reading has nothing
+ *  at is given here, for a person to check. Never filed: a reading that
+ *  names a minyan differently, or gives it other days, isn't this. */
+function seenByOne(others: unknown, agreed: readonly ReadRegularTime[], tidied: (other: unknown) => ReadRegularTime[]): { seenOnce?: ReadRegularTime[] } {
+  if (!Array.isArray(others) || !others.length) return {}
+  const have = new Set(agreed.flatMap(slotsOf))
+  const once: ReadRegularTime[] = []
+  for (const other of others.slice(0, 3)) {
+    if (!other || typeof other !== 'object') continue
+    for (const t of tidied({ ...(other as Record<string, unknown>), seenOnce: undefined })) {
+      const slots = slotsOf(t)
+      // Only a time a person can check: a clock, or a rule from a zman.
+      // One reading's "View our Minyan schedule during the holidays" as
+      // a time, and "every morning", were flagged on the first run.
+      if (!t.anchor && !/\d/.test(t.time)) continue
+      if (!slots.length || slots.some((sl) => have.has(sl))) continue
+      for (const sl of slots) have.add(sl)
+      once.push(t)
+    }
+  }
+  return once.length ? { seenOnce: once } : {}
 }
 
 /** "Mincha / Kabbalat Shabbat / Ma'ariv 7:00 PM" is one minyan, however
@@ -1439,9 +1510,22 @@ export async function readRegular(
   // Only the watch's reads, which are kept: a paste goes to a person.
   if (!memo) return { ...tidyRegularReading(await callReader(messages, { apiKey, model, fetchImpl }), source, days, newId), model }
   const tidied = (r: unknown) => tidyRegularReading(r, source, days, () => '')
-  const { raw, agreed } = await agreedReading(() => callReader(messages, { apiKey, model, fetchImpl }), (r) => readingSignature(tidied(r)), (raws) => readingOfMost(raws, tidied))
-  if (agreed) memo.keep(messages, model, days.today, raw)
-  return { ...tidyRegularReading(raw, source, days, newId), model }
+  // Every reading asked for, so what only one of them saw isn't lost
+  // with it (seenByOne): they are kept beside the agreed one, in the memo
+  // too, so the next night's read of the same words says it again.
+  const asked: unknown[] = []
+  const ask = async () => {
+    const r = await callReader(messages, { apiKey, model, fetchImpl })
+    asked.push(r)
+    return r
+  }
+  const { raw, agreed } = await agreedReading(ask, (r) => readingSignature(tidied(r)), (raws) => readingOfMost(raws, tidied))
+  const others = asked.filter((r) => r && typeof r === 'object' && r !== raw)
+  const whole = raw && typeof raw === 'object' && others.length ? { ...(raw as Record<string, unknown>), seenOnce: others } : raw
+  const reading = tidyRegularReading(whole, source, days, newId)
+  // Kept with the others only when they saw something it didn't.
+  if (agreed) memo.keep(messages, model, days.today, reading.seenOnce ? whole : raw)
+  return { ...reading, model }
 }
 
 /** What a reading says, for telling whether two readings agree: each

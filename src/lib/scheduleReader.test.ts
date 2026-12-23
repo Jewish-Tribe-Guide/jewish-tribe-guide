@@ -2130,3 +2130,51 @@ describe('a name with Maariv in it, only where the page says Maariv', () => {
     expect(maarivOnlyWhereSaid('mincha_maariv', 'Evening minyan 6:00', 'Evening minyan 6:00')).toBe('mincha_maariv')
   })
 })
+
+// The steady wrong lines, gone through one by one (the user, Dec 23:
+// "Yes, go through them"). Made-up pages.
+describe('a Mincha at candle lighting is Friday’s', () => {
+  const days = { today: '2026-12-23', days: Array.from({ length: 11 }, (_, i) => ({ date: `2026-12-${String(21 + i).padStart(2, '0')}`, names: [] })) }
+  let n = 0
+  const read = (times: unknown[], text: string) => tidyRegularReading({ kind: 'week', times }, { text }, days, () => `c${++n}`).times.map((t) => `${t.tefillah} ${t.date} ${t.time}`)
+  it('goes on the Friday when it came back on the Shabbos', () => {
+    const page = 'Next Shabbos\nParshas Vayechi\nMinchah, Candle Lighting 4:30 pm\nShacharis 8:30 am\nMinchah 4:00 pm'
+    const got = read(
+      [
+        { tefillah: 'mincha', date: '2026-12-26', time: '4:30 pm', quote: 'Minchah, Candle Lighting 4:30 pm' },
+        { tefillah: 'mincha', date: '2026-12-26', time: '4:00 pm', quote: 'Minchah 4:00 pm' },
+      ],
+      page,
+    )
+    expect(got).toContain('mincha 2026-12-25 4:30 pm')
+    // Shabbos's own Mincha stays on Shabbos.
+    expect(got).toContain('mincha 2026-12-26 4:00 pm')
+    expect(got).not.toContain('mincha 2026-12-26 4:30 pm')
+  })
+})
+
+describe('a time given for the week', () => {
+  it('is kept past the last date the reading named, to its Thursday', () => {
+    const days = { today: '2026-12-23', days: Array.from({ length: 12 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10), names: [] })) }
+    let n = 0
+    const r = tidyRegularReading(
+      { kind: 'week', from: '2026-12-25', to: '2026-12-27', times: [{ tefillah: 'mincha', date: '2026-12-25', time: '5:26pm', quote: 'Mincha: 5:26' }, { tefillah: 'mincha', date: '2026-12-27', time: '5:25pm', quote: 'Mincha for the week:5:25' }] },
+      { pdf: 'x' },
+      days,
+      () => `w${++n}`,
+    )
+    expect(r.times.map((t) => t.date)).toEqual(['2026-12-25', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'])
+  })
+  it('is each weekday’s from its box to Thursday, where the day has none of its own', async () => {
+    const { forTheWeek } = await import('./scheduleReader')
+    const got = forTheWeek([
+      { tefillah: 'mincha', date: '2026-12-27', time: '5:25', quote: 'Mincha for the week:5:25' },
+      { tefillah: 'mincha', date: '2026-12-29', time: '1:30', quote: 'Early Mincha 1:30' },
+      { tefillah: 'shacharis', date: '2026-12-27', time: '8:00', quote: 'Shacharis 8:00' },
+    ]) as { tefillah: string; date: string; time: string }[]
+    expect(got.filter((t) => t.tefillah === 'mincha').map((t) => `${t.date} ${t.time}`).sort()).toEqual(['2026-12-27 5:25', '2026-12-28 5:25', '2026-12-29 1:30', '2026-12-30 5:25', '2026-12-31 5:25'])
+    // Never Friday or Shabbos, and nothing for a line that doesn't say the week.
+    expect(got.some((t) => t.date > '2026-12-31')).toBe(false)
+    expect(got.filter((t) => t.tefillah === 'shacharis')).toHaveLength(1)
+  })
+})

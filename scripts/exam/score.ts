@@ -73,7 +73,10 @@ export const sameLine = (s: string) => {
  *  afresh each time ("(Masked; In-person)", "(MASKED), In-Person"): Kol
  *  Tzedek's Shabbos morning was "lost" for its note alone. */
 export const minyanOf = (line: string) => {
-  const s = sameLine(line)
+  // One clock however it's spelled: a calendar's "6:15p" comes back as
+  // written on one run and as "6:15 PM" on the next, and Temple Sholom's
+  // Friday service was "lost" for its spelling (Dec 23).
+  const s = sameLine(line).replace(/\b(\d{1,2}:\d{2})\s*([ap])\.?(?:m\b\.?)?(?=[\s(,;·]|$)/g, '$1 $2m')
   const note = s.search(/\s*[(,;]/)
   const time = s.match(/\b\d{1,2}:\d{2}\s*(?:am|pm)?|\b(?:at|before|after)\b[^(·]*/)
   // Everything up to the end of its time, and its season if it names one.

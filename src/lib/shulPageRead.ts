@@ -9,6 +9,7 @@ import { fetchDatesInfo } from '@/lib/dateZmanim'
 import { CALENDAR_HEADING, calendarWeeks } from '@/lib/calendarFeed'
 import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
 import { bulletinCoversTo, documentDate, pdfWords } from '@/lib/pdfWords'
+import { unreadLines } from '@/lib/unreadLines'
 import { currentSeason, type Season } from '@/lib/season'
 import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonFromNotes, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
@@ -218,6 +219,20 @@ export async function readShulPage(
     return { ...r, times }
   }
 
+  // What only one of a reading's two or three passes saw, from every
+  // read of this page: said to the admin below, never filed (the user,
+  // Dec 23: "build the one reading saw this flag").
+  const seenOnce: NonNullable<RegularReading['seenOnce']> = []
+  // Every time any read of this page gave, as written: what a line of the
+  // page is held against to say nothing was read from it (unreadLines).
+  const timesRead: string[] = []
+  const readIt: typeof readRegular = async (...asking) => {
+    const r = await readRegular(...asking)
+    seenOnce.push(...(r.seenOnce ?? []))
+    timesRead.push(...r.times.map((t) => t.time), ...(r.seenOnce ?? []).map((t) => t.time))
+    return r
+  }
+
   const byWeeks = async (whole: RegularReading & { model: string }, pdf: string, asked = days(span.from, span.to)) => {
     const png = await drawPdfPage(Buffer.from(pdf, 'base64'))
     const pictures = png ? await weekPictures(png) : null
@@ -245,7 +260,7 @@ export async function readShulPage(
       const read = await Promise.all(
         pieces.map(async (p) => {
           const several = await Promise.all(
-            Array.from({ length: PIECE_READINGS }, () => readRegular({ image: p.toString('base64'), mime: 'image/png' }, asked, listing.name, { apiKey, fetchImpl, describe: true }).catch(() => null)),
+            Array.from({ length: PIECE_READINGS }, () => readIt({ image: p.toString('base64'), mime: 'image/png' }, asked, listing.name, { apiKey, fetchImpl, describe: true }).catch(() => null)),
           )
           const times = agreedTimes(several.map((r) => r?.times ?? null))
           const first = several.find((r) => !!r)
@@ -260,7 +275,7 @@ export async function readShulPage(
       return joinedWith(joined)
     }
     const weeks = await Promise.all(
-      pictures.map((p) => readRegular({ image: p.toString('base64'), mime: 'image/png' }, asked, listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null)),
+      pictures.map((p) => readIt({ image: p.toString('base64'), mime: 'image/png' }, asked, listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null)),
     )
     return joinWeeks(whole, weeks)
   }
@@ -284,7 +299,7 @@ export async function readShulPage(
   // which would lapse with the week (Dec 22). So pictures are first read
   // whole, as a PDF is: when they give times with no dates they are the
   // usual times; when they give dates they are a calendar, read by weeks.
-  const pictured = images ? await readRegular({ images }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null) : null
+  const pictured = images ? await readIt({ images }, days(span.from, span.to), listing.name, { apiKey, fetchImpl, describe: true, memo }).catch(() => null) : null
   const standing = pictured && pictured.times.length && !pictured.times.some((t) => t.date) ? pictured : null
   if (source.weeks && !standing) {
     // A calendar: a week at a time. It is the shul's schedule when it
@@ -299,7 +314,7 @@ export async function readShulPage(
         reads.push({ source: src('calendar'), shape, shows, ...extra, times: [] })
         continue
       }
-      const r = await readRegular(images ? { images } : { text: [CALENDAR_HEADING, ...w.lines].join('\n') }, days(shows.from, shows.to), listing.name, { apiKey, fetchImpl, describe: true, memo })
+      const r = await readIt(images ? { images } : { text: [CALENDAR_HEADING, ...w.lines].join('\n') }, days(shows.from, shows.to), listing.name, { apiKey, fetchImpl, describe: true, memo })
       const got = fromReading(await notHeldElsewhere(r), src('calendar'), { week: shows, shows, shape, ...extra })
       // The calendar's join links onto its times, by code: a time on a
       // date the calendar links, at that time (calendarJoins).
@@ -318,7 +333,7 @@ export async function readShulPage(
     const asPicture = async (err: unknown) => {
       const png = source.text === null && source.pdf ? await drawPdfPage(Buffer.from(source.pdf, 'base64')) : null
       if (!png) throw err
-      return readRegular({ image: png.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, asked)
+      return readIt({ image: png.toString('base64'), mime: 'image/png' }, days(span.from, span.to), listing.name, asked)
     }
     // A PDF's own words, for code to check the reading against, and the
     // day a bulletin was written for (pdfWords.ts): one read the week
@@ -331,7 +346,7 @@ export async function readShulPage(
     const asOf = (d: ReturnType<typeof days>) => (sentOn ? { ...d, sentOn } : d)
     const itsDays = asOf(days(sentOn && sentOn < span.from ? sentOn : span.from, span.to))
     const inItsWeek = <R extends RegularReading>(r: R): R => (sentOn ? { ...r, times: r.times.filter((t) => !t.date || t.date <= bulletinCoversTo(sentOn)) } : r)
-    const read = standing ?? (await readRegular(source.text !== null ? { text: source.text } : { pdf: source.pdf!, ...(words ? { words } : {}) }, itsDays, listing.name, asked).catch(asPicture))
+    const read = standing ?? (await readIt(source.text !== null ? { text: source.text } : { pdf: source.pdf!, ...(words ? { words } : {}) }, itsDays, listing.name, asked).catch(asPicture))
     const whole = inItsWeek(read)
     // A calendar PDF is read again a week at a time (calendarRows.ts): read
     // whole, the band across a row of dates was dropped from the date it
@@ -423,7 +438,17 @@ export async function readShulPage(
   // A Shabbos Shacharis at the weekdays' time beside another that day:
   // read as the page has it, and said to the admin (Penn Wynne, Dec 22).
   const looksOff = weekdayTimeOnShabbosNote(dated)
-  const note = [waitingNote(decided), ...leftTo, ...elsewhere.map((l) => `${l}.`), noFriday, looksOff].filter(Boolean).join(' ') || undefined
+  // A minyan one pass read and the others didn't, at a day and time
+  // nothing here was read at: for a person to check against the page.
+  const onceLines = timesReadLines(seenOnce.filter((t) => !t.date || (t.date >= span.from && t.date <= span.to)).flatMap((t) => (t.date ? [t.date] : t.days).map((day): UpdateRow => ({ id: '', day, tefillah: t.tefillah, time: t.time, ...(t.notes ? { notes: t.notes } : {}), status: 'new' })))).filter((l) => !read.includes(l))
+  const once = onceLines.length ? `Seen on one reading only: ${[...new Set(onceLines)].slice(0, 6).join('; ')}.` : ''
+  // A line of the page's own text that gives a prayer a clock time no
+  // read of it gave, by code alone (unreadLines): for a person to check.
+  // Not a PDF or a picture, which have no lines to go by, and not a page
+  // nothing was read from at all, which the watch already says.
+  const notRead = source.text && timesRead.length ? unreadLines(source.text, timesRead, today, 4) : []
+  const unread = notRead.length ? `On the page, not read: ${notRead.map((l) => `“${l}”`).join('; ')}.` : ''
+  const note = [waitingNote(decided), ...leftTo, ...elsewhere.map((l) => `${l}.`), noFriday, looksOff, once, unread].filter(Boolean).join(' ') || undefined
   const proposal = changes.length ? { submission: editSubmission(category, listing, { [key]: minyanim, [sk]: schedules }), lines: changes, keys: [key, sk], weekLines } : null
   // Kept only when it says something of a date: a calendar's empty week
   // does, a page of usual times doesn't.

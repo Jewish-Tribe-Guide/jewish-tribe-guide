@@ -93,6 +93,10 @@ export type RegularReading = {
   shape?: 'schedule' | 'highlight' | 'event'
   heading?: string | null
   cancelled?: { date: string; tefillah?: Tefillah; quote: string }[]
+  /** Minyanim only one of the watch's readings of these words gave, at a
+   *  day and time the agreed reading has nothing at: never filed, said to
+   *  the admin to check (scheduleReader's seenByOne). */
+  seenOnce?: ReadRegularTime[]
 }
 
 export type RowStatus = 'same' | 'changed' | 'new' | 'gone' | 'kept'

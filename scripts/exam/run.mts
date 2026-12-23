@@ -23,7 +23,7 @@
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { byJudge, changed, scoreCase, totalOf, type CaseScore } from './score'
+import { byJudge, changed, daysOf, scoreCase, totalOf, type CaseScore } from './score'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const apiKey = process.env.OPENAI_API_KEY
@@ -65,7 +65,7 @@ process.on('exit', () => console.log(`AI: ${used.calls} requests, ${used.in} tok
 const { readPageFor } = await import('../../src/lib/listingPageRun')
 const { readingMemo } = await import('../../src/lib/readingMemo')
 
-type Run = { ranAt: string; commit: string; cases: Record<string, { read: string[]; failed?: string }> }
+type Run = { ranAt: string; commit: string; cases: Record<string, { read: string[]; failed?: string; seenOnce?: string[]; unread?: string[] }> }
 
 const args = process.argv.slice(2)
 const accept = args.includes('--accept')
@@ -108,7 +108,14 @@ for (const kind of kinds.length ? kinds : allKinds) {
     try {
       // As the watch reads: two readings that agree (readingMemo.ts).
       const reading = await readPageFor(c.listing as never, c.category as never, c.reads as never, { ...c.source, pdf: c.pdf } as never, { apiKey, communityName: c.communityName, where: c.where as never, now: c.capturedAt, watchUrl: c.url, memo: readingMemo({}) })
-      run.cases[c.id] = { read: reading.read }
+      // What only one of the watch's readings saw, said to the admin on
+      // the page's note and never read (seenByOne, Dec 23): kept with the
+      // run, so a lost line that was flagged can be told from one nobody
+      // would have heard of.
+      const once = /Seen on one reading only: (.*?)\.(?: On the page|$)/.exec(reading.note ?? '')?.[1].split(/; (?=[A-Z][a-z]+(?:,| &| [A-Z]| \w{3}\b))/)
+      // And the page's lines nothing was read from (unreadLines).
+      const unread = /On the page, not read: (.*)\.$/.exec(reading.note ?? '')?.[1].split('”; “').map((l) => l.replace(/^“|”$/g, ''))
+      run.cases[c.id] = { read: reading.read, ...(once?.length ? { seenOnce: once } : {}), ...(unread?.length ? { unread } : {}) }
     } catch (err) {
       run.cases[c.id] = { read: [], failed: err instanceof Error ? err.message : String(err) }
     }
@@ -116,6 +123,7 @@ for (const kind of kinds.length ? kinds : allKinds) {
   const scores: CaseScore[] = []
   const who = { person: [0, 0], claude: [0, 0] }
   let gained = 0, lost = 0
+  let flagged = 0, flags = 0, unreadLinesSaid = 0
   for (const c of cases) {
     const got = run.cases[c.id]
     const s = scoreCase(got.read, c.judged)
@@ -127,7 +135,14 @@ for (const kind of kinds.length ? kinds : allKinds) {
     lost += since.lost.length
     const clean = !got.failed && !s.rightLost.length && !s.wrongStill.length && !since.gained.length && !since.lost.length
     console.log(`${clean ? '  ✓' : '  ·'} ${c.place}  right ${s.rightKept.length}/${s.rightKept.length + s.rightLost.length}${s.wrongStill.length + s.wrongGone.length ? `  wrong still read ${s.wrongStill.length}/${s.wrongStill.length + s.wrongGone.length}` : ''}${s.gapClosed.length + s.gapOpen.length ? `  gaps closed ${s.gapClosed.length}/${s.gapClosed.length + s.gapOpen.length}` : ''}${s.unjudged.length ? `  not judged ${s.unjudged.length}` : ''}${got.failed ? `  FAILED: ${got.failed}` : ''}`)
-    for (const l of s.rightLost) console.log(`      lost (was right): ${l}`)
+    const onceDays = new Set((got.seenOnce ?? []).flatMap(daysOf))
+    const wasFlagged = (l: string) => daysOf(l).every((d) => onceDays.has(d))
+    flagged += s.rightLost.filter(wasFlagged).length
+    flags += got.seenOnce?.length ?? 0
+    for (const l of s.rightLost) console.log(`      lost (was right${wasFlagged(l) ? ', but said to the admin as seen on one reading' : ''}): ${l}`)
+    for (const l of got.seenOnce ?? []) console.log(`      seen on one reading only: ${l}`)
+    for (const l of got.unread ?? []) console.log(`      on the page, not read: ${l}`)
+    unreadLinesSaid += got.unread?.length ?? 0
     for (const l of s.wrongStill) console.log(`      still wrong: ${l}`)
     for (const [was, is] of s.wrongMaybe) console.log(`      maybe still wrong (judged wrong with another note): “${was}” → “${is}”`)
     for (const l of s.gapClosed) console.log(`      gap closed (right, never read before): ${l}`)
@@ -142,6 +157,8 @@ for (const kind of kinds.length ? kinds : allKinds) {
   }
   const t = totalOf(scores)
   console.log(`\n${kind}: ${t.rightKept} of ${t.right} right lines read (${t.right ? Math.round((100 * t.rightKept) / t.right) : 0}%); ${t.wrongStill} of ${t.wrong} wrong lines still read; ${t.gapsClosed} of ${t.gaps} lines the reader had never read are read now; ${t.unjudged} lines nobody has judged${accepted ? `; since the accepted run: ${gained} new, ${lost} gone` : ''}`)
+  if (flags) console.log(`  seen on one reading only: ${flags} lines said to the admin; ${flagged} of the ${t.right - t.rightKept} right lines lost are among them`)
+  if (unreadLinesSaid) console.log(`  on the page, not read: ${unreadLinesSaid} lines said to the admin`)
   // Whose marks the score rests on (Dec 22): a person's, or Claude's alone.
   if (who.claude[1]) console.log(`  of those right lines: ${who.person[0]} of ${who.person[1]} a person judged; ${who.claude[0]} of ${who.claude[1]} only Claude judged`)
   // A saved run marked again can be the accepted one too: until Dec 22

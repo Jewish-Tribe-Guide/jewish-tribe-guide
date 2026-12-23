@@ -162,3 +162,15 @@ describe('sameLine for a section’s note', () => {
   })
 })
 
+
+// Temple Sholom's calendar writes "6:15p": read back as written on one
+// run and as "6:15 PM" on the next, its Friday service was "lost" (Dec 23).
+describe('one clock, however it is spelled', () => {
+  it('counts "6:15p" and "6:15 PM" as the same minyan', () => {
+    const s = scoreCase(['Kabbalas Shabbos Fri Dec 25 6:15 PM (Zoom, or at Temple)'], { right: ['Kabbalas Shabbos Fri Dec 25 6:15p (Until 7:30p)'], wrong: [] })
+    expect(s.rightLost).toEqual([])
+    expect(minyanOf('Shacharis Sat 9:00a (until 9:45 AM)')).toBe(minyanOf('Shacharis Sat 9:00 AM'))
+    // A different time is still a different minyan.
+    expect(minyanOf('Kabbalas Shabbos Fri 6:15p')).not.toBe(minyanOf('Kabbalas Shabbos Fri 6:15 AM'))
+  })
+})

@@ -1400,7 +1400,7 @@
    "Shacharis Sat Dec 26 8:00 AM (8AM Minyan)",
    "Shacharis Sat Dec 26 9:00 AM (Sephardic)",
    "Shacharis Sat Dec 26 9:00 AM (Main Sanctuary)",
-   "Mincha & Maariv Sat Dec 26 4:05 PM (Teen Minyan; Join for Mincha, stay for special Seudah Shlishit just for teens.)",
+   "Mincha Sat Dec 26 4:05 PM (Teen Minyan)",
    "Maariv Sat Dec 26 5:25 PM",
    "Shacharis Sun Dec 27 7:00 AM",
    "Shacharis Sun Dec 27 8:00 AM",
@@ -1428,10 +1428,7 @@
    "Maariv Sat Jan 2 5:30 PM"
   ],
   "wrong": [
-   "Mincha & Maariv Sun Dec 20 4:05 PM",
-   "Mincha Sat Dec 26 4:05 PM (Teen Minyan)",
-   "Shacharis Sat Jan 2 9:00 AM (Main Sanctuary Minyan)",
-   "Shacharis Sat Dec 26 9:00 AM (Main Sanctuary Minyan)"
+   "Mincha & Maariv Sun Dec 20 4:05 PM"
   ],
   "rightElsewhere": [
    "Mincha Sat Dec 26 4:05 PM"
@@ -1442,7 +1439,8 @@
   ],
   "byClaude": [
    "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:25 PM",
-   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:30 PM"
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:30 PM",
+   "Mincha Sat Dec 26 4:05 PM (Teen Minyan)"
   ]
  },
  "judgedIn": [
