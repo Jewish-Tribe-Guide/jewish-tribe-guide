@@ -32,11 +32,35 @@ if (!apiKey) {
   process.exit(1)
 }
 const realFetch = globalThis.fetch
+const examModel = process.env.EXAM_MODEL || null
+const used = { calls: 0, in: 0, out: 0 }
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const target = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
   if (target.includes('supabase')) throw new Error(`Exam: refused ${target}`)
+  // EXAM_MODEL=<model>: the same saved pages read by another AI model, to
+  // see what a stronger one changes before paying for it (the user, Dec
+  // 23). Only the model named in each request to the AI is swapped; the
+  // tokens it used are added up for the cost. Never with --accept.
+  if (examModel && target.includes('api.openai.com') && typeof init?.body === 'string') {
+    const body = JSON.parse(init.body) as { model?: string }
+    const res = await realFetch(input, { ...init, body: JSON.stringify({ ...body, model: examModel }) })
+    const usage = ((await res.clone().json().catch(() => null)) as { usage?: { prompt_tokens?: number; completion_tokens?: number } } | null)?.usage
+    used.calls++
+    used.in += usage?.prompt_tokens ?? 0
+    used.out += usage?.completion_tokens ?? 0
+    return res
+  }
+  if (target.includes('api.openai.com')) {
+    const res = await realFetch(input, init)
+    const usage = ((await res.clone().json().catch(() => null)) as { usage?: { prompt_tokens?: number; completion_tokens?: number } } | null)?.usage
+    used.calls++
+    used.in += usage?.prompt_tokens ?? 0
+    used.out += usage?.completion_tokens ?? 0
+    return res
+  }
   return realFetch(input, init)
 }) as typeof fetch
+process.on('exit', () => console.log(`AI: ${used.calls} requests, ${used.in} tokens in, ${used.out} out${examModel ? `, read with ${examModel}` : ''}`))
 
 const { readPageFor } = await import('../../src/lib/listingPageRun')
 const { readingMemo } = await import('../../src/lib/readingMemo')
@@ -45,6 +69,10 @@ type Run = { ranAt: string; commit: string; cases: Record<string, { read: string
 
 const args = process.argv.slice(2)
 const accept = args.includes('--accept')
+if (accept && examModel) {
+  console.error('EXAM_MODEL is for comparing: a run with it is never the accepted one.')
+  process.exit(1)
+}
 const fromAt = args.indexOf('--from')
 /** A saved run to mark again, with no reading (after the marking changes). */
 const from: Run | null = fromAt >= 0 ? JSON.parse(readFileSync(args[fromAt + 1], 'utf8')) : null

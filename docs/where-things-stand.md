@@ -1158,6 +1158,19 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   fresh batches by kind of page: a shul's calendar 96% of lines right
   (98% without the "Minḥah" naming bug, since fixed), other pages 89%,
   PDFs and pictures 75% (only three pages).
+  The test (`EXAM_MODEL=<model> npm run exam`, which swaps only the
+  model and counts tokens), one clean run each on the two newest minyan
+  batches, Dec 23: gpt-6-luna (today's) 295 to 296 of 315 and 222 to 223
+  of 229 right lines, 8 of 27 wrong still read on the third batch;
+  gpt-6-sol 307 of 315 and 223 of 229, 0 of 27 wrong still read, and it
+  read the old bulletin PDF as only the days it covers; gpt-6.3-astra
+  211 and 191, dropping right lines, so out. Mikvah the same on all
+  three. NOT SETTLED: gpt-6-sol's second and third runs are void (the
+  first refused for too many requests at once, four exams in parallel;
+  the next because the OpenAI organization reached its spend limit
+  mid-run, which stopped every model). About 40 lines it gave are
+  unjudged, and its price per community isn't worked out. One exam of 32
+  pages is about 0.8M tokens in, 0.1M to 0.3M out.
 
 
 - Remove the silence on denomination where we can (the user, Dec 23: "I'd
