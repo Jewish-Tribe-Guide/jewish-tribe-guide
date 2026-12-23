@@ -335,8 +335,8 @@ export type MinyanWhen = { day: 'tomorrow' | DayKey | CalendarAsk; label: string
 export type CalendarAsk = { name: string; festival: boolean; night: boolean }
 
 const MORNING: Tefillah[] = ['shacharis', 'shabbos_mussaf']
-const AFTERNOON: Tefillah[] = ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos']
-const EVENING: Tefillah[] = ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos']
+const AFTERNOON: Tefillah[] = ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv']
+const EVENING: Tefillah[] = ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv']
 const PARTS: Record<string, { label: string; tefillos: Tefillah[] }> = {
   morning: { label: 'morning', tefillos: MORNING },
   afternoon: { label: 'afternoon', tefillos: AFTERNOON },
@@ -390,7 +390,7 @@ function readMinyanWhen(text: string): { when: MinyanWhen[] | null; rest: string
     [/\bmotzei (?:shabbos|shabbat)\b/, () => [{ day: 'sat', label: 'Motzei Shabbos', tefillos: ['maariv', 'mincha_maariv'] }]],
     [/\b(?:shabbos|shabbat|saturday) (?:morning|day)\b/, () => [{ day: 'sat', label: 'Shabbos morning', tefillos: MORNING }]],
     [/\b(?:shabbos|shabbat) (afternoon|mincha)\b/, () => [{ day: 'sat', label: 'Shabbos afternoon', tefillos: AFTERNOON }]],
-    [/\b(?:shabbos|shabbat)\b/, () => [{ day: 'fri', label: 'Friday night', tefillos: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'maariv', 'mincha_maariv'] }, { day: 'sat', label: 'Shabbos', tefillos: null }]],
+    [/\b(?:shabbos|shabbat)\b/, () => [{ day: 'fri', label: 'Friday night', tefillos: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv', 'maariv', 'mincha_maariv'] }, { day: 'sat', label: 'Shabbos', tefillos: null }]],
     [new RegExp(`\\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)${part}\\b`), (m) => [{ day: WEEKDAYS[m[1]], label: m[2] ? `${capital(m[1])} ${PARTS[m[2]].label}` : capital(m[1]), tefillos: m[2] ? PARTS[m[2]].tefillos : null }]],
     [new RegExp(`\\btomorrow${part}\\b`), (m) => [{ day: 'tomorrow', label: m[1] ? `tomorrow ${PARTS[m[1]].label}` : 'tomorrow', tefillos: m[1] ? PARTS[m[1]].tefillos : null }]],
   ]
@@ -406,8 +406,8 @@ function readMinyanWhen(text: string): { when: MinyanWhen[] | null; rest: string
 
 const TEFILLAH_WORDS: Record<string, Tefillah[] | null> = {
   shacharis: ['shacharis'],
-  mincha: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos'],
-  maariv: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv'],
+  mincha: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
+  maariv: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos_maariv'],
   // Shabbos's Mussaf and a Yom Tov's (Dec 21).
   mussaf: ['shabbos_mussaf', 'mussaf'],
   musaf: ['shabbos_mussaf', 'mussaf'],
@@ -432,9 +432,9 @@ const TEFILLAH_WORDS: Record<string, Tefillah[] | null> = {
   davening: null,
   service: null,
   // "kabbalas" and "kabbalat" as fold() leaves them.
-  kabbala: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos'],
-  kabbalat: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos'],
-  kabbolas: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos'],
+  kabbala: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
+  kabbalat: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
+  kabbolas: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
 }
 
 // A time someone typed: "6:45", "6:45pm", "7 pm", "at 7". A bare number
@@ -460,7 +460,7 @@ export function minutesAsked(at: NonNullable<MinyanAsk['at']>, tefillos: Tefilla
   if (at.meridiem === 'am') return base
   if (at.meridiem === 'pm') return base + 12 * 60
   if (tefillos && tefillos.every((t) => t === 'shacharis')) return base
-  if (tefillos && tefillos.every((t) => t === 'mincha' || t === 'maariv' || t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos')) return base + 12 * 60
+  if (tefillos && tefillos.every((t) => t === 'mincha' || t === 'maariv' || t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' || t === 'mincha_kabbalas_shabbos_maariv')) return base + 12 * 60
   return base >= nowMinutes ? base : base + 12 * 60 >= nowMinutes ? base + 12 * 60 : base
 }
 

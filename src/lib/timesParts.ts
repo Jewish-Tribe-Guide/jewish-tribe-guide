@@ -258,7 +258,7 @@ export function partsFromRead(lines: readonly string[]): PartGiven[] {
  *  may or may not mean Friday; Woodmere, Dec 19), so it is never
  *  assumed: the watch says it didn't find one. Kabbalas Shabbos counts,
  *  since a shul that gives only that davens Mincha before it. */
-const FRIDAY_MINCHA: readonly Tefillah[] = ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv']
+const FRIDAY_MINCHA: readonly Tefillah[] = ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv']
 
 export function fridayMinchaMissing(minyanim: readonly { tefillah: Tefillah; days: readonly string[] }[]): boolean {
   const days = new Set(minyanim.filter((m) => FRIDAY_MINCHA.includes(m.tefillah)).flatMap((m) => m.days))

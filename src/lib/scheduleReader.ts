@@ -287,7 +287,7 @@ export function readZmanTime(time: string): { anchor: ZmanAnchor; offsetMinutes:
   return null
 }
 
-const EVENING: Tefillah[] = ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha', 'maariv', 'mincha_maariv']
+const EVENING: Tefillah[] = ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv', 'mincha', 'maariv', 'mincha_maariv']
 /** A bare clock time is the evening for these: no shul says Kol Nidre or
  *  Neilah at 6:30 in the morning. A Megillah is read at night and in the
  *  morning, so its bare time is left as written, like an "other". */
@@ -656,9 +656,9 @@ export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefi
   const maariv = /\bma['’]?ariv|\barvit|\barbit/i.test(words)
   // Kabbalas Shabbos with Maariv is named for both where the line names
   // both (the user, Dec 23: "Name both"; until then Maariv after
-  // Kabbalas Shabbos went without saying). With Mincha too, the name
-  // stays Mincha & Kabbalas Shabbos.
-  if (kabbalas) return mincha ? 'mincha_kabbalas_shabbos' : maariv ? 'kabbalas_shabbos_maariv' : 'kabbalas_shabbos'
+  // Kabbalas Shabbos went without saying), and for all three where it
+  // names Mincha too ("name all three").
+  if (kabbalas) return mincha ? (maariv ? 'mincha_kabbalas_shabbos_maariv' : 'mincha_kabbalas_shabbos') : maariv ? 'kabbalas_shabbos_maariv' : 'kabbalas_shabbos'
   if (mincha) return maariv ? 'mincha_maariv' : 'mincha'
   return maariv ? 'maariv' : tefillah
 }
@@ -919,7 +919,7 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // "Mincha, Kabbalas Shabbos, and Maariv at Shul" was filed on the
     // Saturday (Dec 23, the second set-aside batch). Not a line that
     // itself names Saturday: that isn't Kabbalas Shabbos, and is left.
-    const fridays = (tefillah === 'kabbalas_shabbos' || tefillah === 'kabbalas_shabbos_maariv' || tefillah === 'mincha_kabbalas_shabbos') && !/\bsat(?:urday)?s?\b/i.test(quote)
+    const fridays = (tefillah === 'kabbalas_shabbos' || tefillah === 'kabbalas_shabbos_maariv' || tefillah === 'mincha_kabbalas_shabbos' || tefillah === 'mincha_kabbalas_shabbos_maariv') && !/\bsat(?:urday)?s?\b/i.test(quote)
     const saidDate = typeof x.date === 'string' && DATE_RE.test(x.date) ? (fridays && new Date(`${x.date}T12:00:00Z`).getUTCDay() === 6 ? dayBefore(x.date) : x.date) : null
     const date = saidDate && saidDate >= today && saidDate <= yearOn ? saidDate : undefined
     if (fridays && saidDate && !date) continue
@@ -1143,8 +1143,9 @@ function joinEvening(times: ReadRegularTime[]): void {
     // With Kabbalas Shabbos it's named for it (namedByLine): with Mincha
     // too, Mincha & Kabbalas Shabbos.
     const named = (...of: Tefillah[]) => group.some((t) => of.includes(t.tefillah))
-    const tefillah: Tefillah = named('kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos')
-      ? named('mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos') ? 'mincha_kabbalas_shabbos' : named('maariv', 'kabbalas_shabbos_maariv') ? 'kabbalas_shabbos_maariv' : 'kabbalas_shabbos'
+    const withMaariv = named('maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos_maariv')
+    const tefillah: Tefillah = named('kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv')
+      ? named('mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv') ? (withMaariv ? 'mincha_kabbalas_shabbos_maariv' : 'mincha_kabbalas_shabbos') : withMaariv ? 'kabbalas_shabbos_maariv' : 'kabbalas_shabbos'
       : 'mincha_maariv'
     const notes = keep.notes ?? ''
     Object.assign(keep, {

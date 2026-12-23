@@ -14,10 +14,10 @@ const WEEK = [
 
 describe('searching on the Minyanim tab', () => {
   it('reads the tab’s own suggestions', () => {
-    expect(readMinyanimSearch('mincha tonight')).toEqual({ tefillos: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos'], named: true, when: null, nearMe: false, terms: [], at: null })
+    expect(readMinyanimSearch('mincha tonight')).toEqual({ tefillos: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'], named: true, when: null, nearMe: false, terms: [], at: null })
     expect(readMinyanimSearch('shacharis tomorrow')).toMatchObject({ tefillos: ['shacharis'], when: { day: 'tomorrow' } })
     expect(readMinyanimSearch('Shabbos morning')).toMatchObject({ tefillos: ['shacharis', 'shabbos_mussaf'], named: false, when: { day: 'sat', label: 'Shabbos morning' } })
-    expect(readMinyanimSearch('maariv near me')).toMatchObject({ tefillos: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv'], nearMe: true, terms: [] })
+    expect(readMinyanimSearch('maariv near me')).toMatchObject({ tefillos: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos_maariv'], nearMe: true, terms: [] })
     expect(readMinyanimSearch('  ')).toBeNull()
   })
 
@@ -38,7 +38,7 @@ describe('searching on the Minyanim tab', () => {
   it('a day alone is a day here, with no tefillah word needed', () => {
     expect(readMinyanimSearch('shabbos')).toMatchObject({ tefillos: null, when: { day: 'sat' } })
     // Kabbalas Shabbos is Friday's.
-    expect(readMinyanimSearch('kabbalas shabbos')).toMatchObject({ tefillos: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos'], when: { day: 'fri' } })
+    expect(readMinyanimSearch('kabbalas shabbos')).toMatchObject({ tefillos: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'], when: { day: 'fri' } })
   })
 
   it('finds the day typed in the week', () => {

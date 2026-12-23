@@ -550,11 +550,13 @@ pages judged by the user; 28 as Claude had them. The three:
   Shabbos goes without saying". BUILT: a new name, Kabbalas Shabbos &
   Maariv (`kabbalas_shabbos_maariv`), given where a line names both and
   no Mincha; it counts as Kabbalas Shabbos and as Maariv in search, the
-  Minyanim filters, Right now and the editor's Shabbos box. A line that
-  names Mincha too stays Mincha & Kabbalas Shabbos: whether that one
-  should name all three is not asked yet. Unit suite passes; e2e not
-  run (the user's dev server holds port 3000) and no exam (the AI
-  account's limit).
+  Minyanim filters, Right now and the editor's Shabbos box. And a line
+  that names Mincha too (DECIDED Dec 23, the user: "name all three"):
+  Mincha, Kabbalas Shabbos & Maariv (`mincha_kabbalas_shabbos_maariv`),
+  BUILT the same way; a line of Mincha and Kabbalas Shabbos alone stays
+  Mincha & Kabbalas Shabbos. Listings keep the names they have until
+  their page is next read. Unit suite passes; e2e not run (the user's
+  dev server holds port 3000) and no exam (the AI account's limit).
 - Or VeShalom's "Shacharis Sat Jan 2 8:46 AM": "is there a schedule I'm
   not seeing?" It is from the site's calendar feed, which the judging
   page's picture doesn't show: a gap in the judging page, to fix.
@@ -1193,6 +1195,14 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Shabbos and each week, and treats two names as one minyan, but it
   never takes the better name from another page, and never uses two
   pages agreeing (or not) as a sign of how far to trust a time.
+  The user, later that day: these are "little notes and you can take
+  what you think makes sense", not decisions; and whether a stronger
+  model could be the one that puts the pages together while cheaper ones
+  read. Claude's view: the putting together should be code's (which page
+  speaks, whether two agree), with a stronger model only on the few
+  cases code can't settle: a PDF or a picture, two pages that disagree,
+  a change about to be filed. To be tried on the exams once the AI
+  account's limit allows.
 
 - **A stronger AI model for the readers, if it really moves accuracy**
   (Dec 23, the user: "I'd rather accuracy over money if you think it

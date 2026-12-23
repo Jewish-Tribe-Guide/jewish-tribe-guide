@@ -264,7 +264,7 @@ export function minyanimOn(shuls: ShulMinyanim[], day: MinyanDayKey[], season: S
 function countsAs(t: Tefillah): Tefillah {
   // "Kabbalas Shabbos & Maariv" starts with Kabbalas Shabbos.
   if (t === 'kabbalas_shabbos_maariv') return 'kabbalas_shabbos'
-  return t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' ? 'mincha' : t
+  return t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' || t === 'mincha_kabbalas_shabbos_maariv' ? 'mincha' : t
 }
 
 /** Right now's minyan row (board right-now-minyan-count-dec13; the user,

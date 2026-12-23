@@ -88,6 +88,6 @@ export function shulMatches(item: DirectoryResource, terms: readonly string[], e
 /** "Mincha", "Mincha & Maariv", or "Minyanim", for the answer. */
 export function tefillosLabel(tefillos: readonly Tefillah[] | null): string {
   if (!tefillos || tefillos.length === 0) return 'Minyanim'
-  const own = tefillos.filter((t) => t !== 'mincha_maariv' && t !== 'mincha_kabbalas_shabbos' && t !== 'kabbalas_shabbos_maariv')
+  const own = tefillos.filter((t) => t !== 'mincha_maariv' && t !== 'mincha_kabbalas_shabbos' && t !== 'kabbalas_shabbos_maariv' && t !== 'mincha_kabbalas_shabbos_maariv')
   return (own.length ? own : tefillos).map((t) => TEFILLAH_LABELS[t]).join(' & ')
 }

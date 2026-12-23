@@ -385,7 +385,8 @@ describe('reading a shul’s regular times', () => {
     const read = (tefillah: string, quote: string) =>
       tidyRegularReading({ kind: 'week', from: '2026-12-18', to: '2026-12-18', times: [{ tefillah, date: '2026-12-18', time: '4:10pm', quote }] }, { text: quote }, days, id).times[0]?.tefillah
     expect(read('mincha', 'Mincha and Kabbalat Shabbat 4:10pm')).toBe('mincha_kabbalas_shabbos')
-    expect(read('mincha_maariv', 'Mincha / Kabbalat Shabbat / Ma’ariv 4:10pm')).toBe('mincha_kabbalas_shabbos')
+    // The user, Dec 23: "name all three".
+    expect(read('mincha_maariv', 'Mincha / Kabbalat Shabbat / Ma’ariv 4:10pm')).toBe('mincha_kabbalas_shabbos_maariv')
     expect(read('kabbalas_shabbos', 'Mincha & Kabbalas Shabbos : 4:10pm')).toBe('mincha_kabbalas_shabbos')
     expect(read('mincha_maariv', 'Kabbalat Shabbat 4:10pm')).toBe('kabbalas_shabbos')
     // The user, Dec 23: "Name both".
@@ -884,8 +885,8 @@ describe('reading a shul’s regular times', () => {
       id,
     )
     expect(r.times.map((t) => `${t.days.join(',')} ${t.tefillah} ${t.notes ?? ''}`)).toEqual([
-      'fri mincha_kabbalas_shabbos Summer only',
-      'fri mincha_kabbalas_shabbos Winter only',
+      'fri mincha_kabbalas_shabbos_maariv Summer only',
+      'fri mincha_kabbalas_shabbos_maariv Winter only',
     ])
   })
 
