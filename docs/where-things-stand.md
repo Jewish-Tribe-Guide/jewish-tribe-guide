@@ -392,6 +392,22 @@ pages are read, not how. The church gave nothing, rightly. Nusach: two
 given, both Ari from a Chabad name, one of them a yeshiva campus on the
 words "Chabad Mitzvah Mobiles": weak.
 
+**Short description and meat/dairy on set-aside places** (Dec 22). 18
+eating places picked at random from the Los Angeles list; 14 were found
+on Google by name and street number and each one's own site read
+(`LISTS=… NEW_ONLY=1`, `foodSites.mts`).
+- Short description: **13 of 14 right** ("Thai Restaurant", "Vegan
+  Gluten-Free Bakery", "Israeli Grill & Falafel"), all within 27
+  characters. The wrong one: "Vegan Cafe", from Google's summary, for
+  Melrose Burgers 'N Fries Glatt Kosher Grill. A draft from Google's
+  summary that the place's own name or the list's Meat contradicts
+  should not stand; not fixed.
+- Meat/dairy from the site: said for 1 of 14 (Continental Kosher Bakery,
+  "All products are kosher pareve", which is right) and "the site
+  doesn't say" for 13. Nothing wrong, almost nothing found. The list
+  itself says it for all 14. So this field is the list's to fill, the
+  site's only to confirm: the reader isn't the gap, the source is.
+
 **The list reader on the set-aside lists** (Dec 22). Read, not only
 matched: every name read is in the page's words, and what was left out
 was judged. Los Angeles: 20 left out, all rightly (a fish wholesaler,
