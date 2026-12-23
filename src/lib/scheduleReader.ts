@@ -435,6 +435,7 @@ Answer in JSON only: {"kind": "...", "complete": true, "season": null, "title": 
 /** Once a month, on a set week: its named dates are all of it. */
 const ONCE_A_MONTH = /\b(?:once (?:a|per|each|every) month|monthly|(?:the )?(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)(?: nights?| mornings?| evenings?)? of (?:the|each|every)(?: english| hebrew)? month)\b/i
 /** A service for small children: a program, whatever prayer it is called. */
+const TOTS_SERVICE = /\btots?\b|\btoddlers?\b|\bpre-?school(?:ers)?\b/i
 const CHILDRENS_SERVICE = /\b(?:tot|tots|toddlers?|children[’']?s?|kids?|young famil(?:y|ies)|pre-?school(?:ers)?)\b/i
 // Words that say a service isn't held every week are davening.ts's
 // (NOT_EVERY_WEEK), since Dec 22 a minyan's grey Some weeks mark.
@@ -597,8 +598,15 @@ function eveningService(tefillah: Tefillah | undefined, time: string | null, dat
   const friday = date ? new Date(`${date}T12:00:00Z`).getUTCDay() === 5 : days.length === 1 && days[0] === 'fri'
   if (tefillah === 'shacharis') return friday ? 'kabbalas_shabbos' : tefillah
   if (tefillah === 'other' && /\bevening (?:minyan|services?|prayers?|davening)\b/i.test(line)) return friday ? 'kabbalas_shabbos' : 'maariv'
+  // And a Friday evening's "Shabbat Service", which came back as Other
+  // (Dec 23, the third set-aside batch).
+  if (tefillah === 'other' && friday && /\bshabb?[ao][st]h? (?:worship |evening )?services?\b/i.test(line)) return 'kabbalas_shabbos'
   return tefillah
 }
+
+/** Words without the marks a careful transliteration puts under or
+ *  over a letter ("Minḥah", "Shaḥarit"). */
+const unmarked = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
 
 function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quote: string): Tefillah | undefined {
   // A Hashkama minyan is an early Shacharis. Young Israel of the Main
@@ -608,7 +616,7 @@ function morningMinyan(tefillah: Tefillah | undefined, time: string | null, quot
   if (tefillah === 'shabbos_mussaf' && /hashk[ao]m|shac?h[ae]ri|vasikin|vatikin/i.test(quote)) return 'shacharis'
   const evening = tefillah === 'mincha' || tefillah === 'maariv' || tefillah === 'mincha_maariv'
   if (!evening || !time || !/^\s*\d{1,2}(:\d\d)?\s*a\.?m\b/i.test(time)) return tefillah
-  return /minch|\bminha\b|ma'?ariv|arvit|arbit|evening|kabbal/i.test(quote) ? tefillah : 'shacharis'
+  return /minch|\bminhah?\b|ma'?ariv|arvit|arbit|evening|kabbal/i.test(unmarked(quote)) ? tefillah : 'shacharis'
 }
 
 /** An evening minyan takes its name from the words of its own line, when
@@ -624,9 +632,13 @@ export function namedByLine(tefillah: Tefillah | undefined, quote: string): Tefi
   if ((quote.match(/\b\d{1,2}:\d\d|\b\d{1,2}\s*[ap]\.?m\b/gi) ?? []).length !== 1) return tefillah
   // "Minha" too, as Sephardic shuls write it: Shearith Israel's "Early
   // Minha/Arbit: 4:25 pm" came back as Maariv (Dec 20).
-  const mincha = /minch|\bminha\b/i.test(quote)
-  const kabbalas = /kab+[ao]l/i.test(quote)
-  const maariv = /\bma['’]?ariv|\barvit|\barbit/i.test(quote)
+  // And "Minḥah", "Minẖah", as a shul that marks its ches writes it: a
+  // calendar's "Minẖah/Ma'ariv" came back as Maariv alone, ten times
+  // (Dec 23, the third set-aside batch).
+  const words = unmarked(quote)
+  const mincha = /minch|\bminhah?\b/i.test(words)
+  const kabbalas = /kab+[ao]l/i.test(words)
+  const maariv = /\bma['’]?ariv|\barvit|\barbit/i.test(words)
   if (kabbalas) return mincha ? 'mincha_kabbalas_shabbos' : 'kabbalas_shabbos'
   if (mincha) return maariv ? 'mincha_maariv' : 'mincha'
   return maariv ? 'maariv' : tefillah
@@ -938,6 +950,11 @@ export function tidyRegularReading(raw: unknown, source: ScheduleSource, { today
     // Shabbat, "1st and 3rd Saturdays of every month", read as a second
     // Shacharis): a program, not a minyan.
     if (someWeeks && CHILDRENS_SERVICE.test(`${quote} ${notes ?? ''}`)) continue
+    // A service for tots is a program whenever it is held: "Tot Shabbat"
+    // on a calendar's date came back as that Shabbos's Shacharis, on three
+    // shuls' pages (Dec 23, the third set-aside batch). Only tots: a youth
+    // or a teen minyan is a minyan.
+    if (TOTS_SERVICE.test(`${quote} ${lineOf(written, quote) ?? ''} ${notes ?? ''}`)) continue
     if (!date && NAMES_A_DATE.test(quote)) continue
     if (tefillah === 'other' && NOT_DAVENING.test(`${quote} ${notes ?? ''}`)) continue
     const unsure = str(x.unsure, 200)
@@ -1198,7 +1215,7 @@ function minyanBeside(times: ReadRegularTime[]): void {
     if (!t.notes) t.notes = nameInQuote(t.quote) ?? undefined
   }
 }
-const PRAYER_NAMED = /shac?h[ae]r|minch|\bminha\b|ma['’]?ariv|arvit|arbit|kab+[ao]l|musaf|neilah|selichos|selichot/i
+const PRAYER_NAMED = /shac?h[ae]r|minch|\bminhah?\b|ma['’]?ariv|arvit|arbit|kab+[ao]l|musaf|neilah|selichos|selichot/i
 
 /** Two minyanim at one time on one date, told apart by their names: one
  *  with no note takes its name from its line ("Sephardic Minyan"), so the

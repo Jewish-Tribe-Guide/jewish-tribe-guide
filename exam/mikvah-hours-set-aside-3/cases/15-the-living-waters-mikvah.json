@@ -1,0 +1,194 @@
+{
+ "id": "15-the-living-waters-mikvah",
+ "place": "The Living Waters Mikvah",
+ "url": "https://www.jewishkenosha.com/templates/articlecco_cdo/aid/7140223/jewish/The-Living-Waters-Mikvah.htm",
+ "capturedAt": 1798035228360,
+ "communityName": "The Living Waters Mikvah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-living-waters-mikvah",
+  "category": "mikvah",
+  "name": "The Living Waters Mikvah",
+  "address": "6520 67th st, Kenosha, Wi 53142",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishkenosha.com/templates/articlecco_cdo/aid/7140223/jewish/The-Living-Waters-Mikvah.htm",
+  "text": "Printed from JewishKenosha.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Weekly Email\nView all subscriptions »\nContact\nHome\nAbout\nChabad of Kenosha\nOur Mission\nMeet the Rabbi\nMaps and Directions\nAbout Chabad Lubavitch\nAbout\nShabbat Services\nMaps & Directions\nKiddush Sponsor\nThe Living Waters Mikvah\nMemorial-Yahrtzeit Plaques\nThe Shul\nJLI Courses\nTorah N Tea\nYouth\nTorah Studies\nOne on One with the Rabbi\nDaily Study\nLibrary\nRegistration\nYouth Zone\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nJewish Education\nRosh Hashanah 2026\nChinese Dinner and Movie Night\nKenosha Public Menorah Lighting and Chanukah Party\nUpcoming Events\nHigh Holidays 2027\nSukkot & Simchat Torah 2027\nChanukah - Hanukkah 2026\nAsarah B'Tevet (Tevet 10) 2026\n15 Shevat 2027\nPurim 2027\nPassover (Pesach) 2027\nPesach Sheni 2027\nLag BaOmer 2027\nShavuot 2027\nSefirat HaOmer\nTisha B’Av and the 3 Weeks 2027\n15th of Av - Tu B’Av 2027\nSpecial Years\nEruv Tavshilin\nRosh Hashanah 2027\nYom Kippur 2027\nMonth of Elul\nMonth of Tishrei\nAseret Yemei Teshuvah\nHoliday Dates\nSukkot 2027\nShemini Atzeret / Simchat Torah 2027\nWhat Is Hanukkah?\nChanukah Basics\nHow-To\nThe Chanukah Story\nInsights & Stories\nVideos and Songs\nChanukah Recipes\nChanukah for Kids\nFeatures\nChanukah News from Across the Globe\nHanukkah Quizzes\nChanukah Greeting Cards\nChanukah Event Directory\nOther Languages\nChanukah Companion\nHanukkah Prayers: How to Say the Menorah Blessings\nFree Chanukah Cookbook\nAsarah B'Tevet Info\nAsarah B'Tevet Teachings\nAsarah B'Tevet Reflections\nAsarah B'Tevet Audio Classes\n15 Shevat Info\n15 Shevat Essays\nMan and Tree\nNature & Environment\n15 Shevat Audio\n15 Shevat Video\n15 Shevat for Kids\n15 Shevat Recipes\nPurim Basics\nStory of Purim\nThe Megillah\nPurim Study\nPurim Stories\nPurim Audio & Video\nThe Fast of Esther (Taanit Esther)\nPurim Foods\nFeatures\nKids Site\nPurim In Other Languages\nPurim at Home\nPurim Event Directory\nWhat Is Passover (Pesach)?\nHow to Celebrate Passover\nPassover Seder\nHaggadah\nPassover History & Study\nThe Last Days of Passover\nPassover Recipes\nPassover Stories\nPassover Audio and Video\nTools & Resources\nSell Your Chametz\nFind a Passover Seder Near You\nPassover Store\nOrder Matzah Online\nPassover Kids Site\nPassover Cards & Invitations\nPassover in other Languages\nPassover 2027\nEssays\nAudio & Video\nPesach Sheni with the Rebbe (Videos)\nRecovery and Pesach Sheni\nTake the Pesach Sheni Quiz\nWhat Is Lag BaOmer?\nCustoms & Traditions\nEvent Search\nInsights\nHistory\nQ & A\nStories\nAudio Classes\nVideos\nLag BaOmer Parades with the Rebbe\n7 Ways Lag Baomer 2025 Is Unique\nFeature\n13 Recipes to Make for Lag BaOmer\nHow to Celebrate Lag BaOmer\nHow to Dye Eggs Red (Using Onion Skins) for Lag BaOmer\nHow to Eat Carob (and Why We Eat it on Lag BaOmer)\nWhat Is Shavuot?\nPractical Shavuot\nAbout Shavuot\nShavuot Insights\nShavuot Audio and Video\nShavuot Kids Site\nShavuot Recipes\nFeature\nShavuot Synagogue Search\nShavuot at Home\nOmer Info\nOmer Insights\nOmer Q&A\nWeekly and Daily Growth\nOmer Audio & Video\nOmer Counting Tools\nWhat Are the Three Weeks?\nGuide\nThe 9th of Av - Tisha B'Av 2027\nHistory\nLearn About the Holy Temple in Depth\nInsights\nMultimedia\nShabbat Chazon\nThe Three Weeks With the Rebbe\n15th of Av Essays\n15th of Av Videos\n15th of Av Audio Classes\nHakhel\nShemitah\nBirkat Hachamah\nThe Jewish Leap Year\nEruv Tavshilin\nWhat You Need to Know About Eruv Tavshilin\nWhy We Make an Eruv Tavshilin\nWhat If I Forgot to Set Aside an Eruv Tavshilin?\nJewish Holidays\nDonate\nAbout\nSearch\nContact\nב\"ה\nThe Shul\nThe Living Waters Mikvah\nTo the uninitiated, a modern-day Mikvah looks like a miniature swimming pool. In a religion rich with detail, beauty, and ornamentation against the backdrop of the ancient Temple or even modern-day synagogues, the Mikvah is surprisingly nondescript, a humble structure.\nIts ordinary appearance, however, belies its primary place in Jewish life and law. The Mikvah offers the individual, the community, and the nation of Israel the remarkable gift of purity and holiness. No other religious establishment, structure, or rite can affect the Jew in this way.\nContact Rivkie to schedule your private appointment!\nThe Shul\nShabbat Services\nMaps & Directions\nKiddush Sponsor\nThe Living Waters Mikvah\nMemorial-Yahrtzeit Plaques\nQuick Links\nContact\nSubscribe\nDonate\nPrograms\nShabbat Services\nAdult Education\nHoliday Celebrations\nAsk the Rabbi\nAccurate Shabbat Candle-Lighting Times\nWhen to light Shabbat candles anywhere\nFollow us on Facebook\nPrint Options:\nPrint without images\nPrint\nChabad of Kenosha\n6520 67th Street\nKenosha, WI 53142\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Contact Rivkie to schedule your private appointment!"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Contact Rivkie to schedule your private appointment!"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

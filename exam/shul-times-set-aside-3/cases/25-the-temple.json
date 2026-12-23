@@ -1,0 +1,138 @@
+{
+ "id": "25-the-temple",
+ "place": "The Temple",
+ "url": "https://www.the-temple.org/shabbat",
+ "capturedAt": 1798036116932,
+ "communityName": "The Temple",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-temple",
+  "category": "synagogue",
+  "name": "The Temple",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.the-temple.org/shabbat",
+  "text": "Sign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nSupport The Temple\nI'm New Here\nHome\n>\nJewish Life\n>\nShabbat\nShabbat\nSupport The Temple\nI'm New Here\nAbout\nVision & Values\nHistory\nRabbi David Marx\nRabbi Jacob Rothschild\nRabbi Alvin Sugarman, Ph.D., Emeritus\nReform Judaism\nThe Lynching of Leo Frank\nThe Temple Bombing\nThe Temple featured in Driving Miss Daisy\nClergy\nRabbi Peter S. Berg\nRabbi Loren Filson Lapidus\nCantor Tracey Scher\nRabbi Steven H. Rau, RJE\nRabbi Lydia Medwin\nRabbi Lara Tessler\nRabbi Alvin Sugarman, Emeritus\nCantor Deborah L. Hartman, Emerita\nStaff\nJeremy Perlin, Executive Director\nSarah Shinsky, WELC Director\nKelli Harran, Director of Engagement & Communications\nMark R. Jacobson, Executive Director Emeritus\nBoard of Trustees\nBulletins\nMembership\nProspective Member Events\nMembership Inquiry Form\nContact Us\nDirections\nOur Facility\nTour of the Temple\nFacility Rentals\nPolicies\nCode of Ethics\nService, Emotional Support, Therapy Animal Policy\nSupport The Temple\nDream - Build - Inspire: A Campaign for the Ages\nDream For Tomorrow: The Lynne and Howard Halpern Endowment Fund\nDonation Form\nTribute Funds\nPlanned Giving\nYahrzeit Plaques\nJewish Life\nShabbat\nMini Shabbat Mornings\nHolidays\nChanukah\nFestivals\nLife Cycle\nBirth\nConsecration\nB'nei Mitzvah\nConversion\nIllness\nDeath & Funerals\nWeddings\nMusic\nMusicians\nMusic Groups\nThe Organ\nPrayer\nStreaming and Service Archives\nLife Cycle Ladies Podcast\nCommunity\nAge & Stage Programs\nCollege Outreach\nYoung Professionals\nYoung Families\nSchool-Age Families\nNu? Empty Nesters\nKulanu\nSages\nInterfaith Family Programs\nNew Member Programs\nShalomCare: Mental Health Support\nTemple Connect Small Groups\nFind Your Tribe - Small Group List\nRelational Question Bank\nMen's Club\nSandwich Salon\nTemple Mosaic\nTravel Opportunities\nMUSAC\nSocial Justice\nRothschild Social Justice Institute\nRSJI Upcoming Events\nEnvironment Protection & Sustainability\nGun Violence Prevention\nHomelessness\nImmigration Outreach\nLGBTQIA+ Inclusivity & Equality\nPublic Education\nRacial Justice\nWomen's Rights\nProtecting Democracy\nProject Connect - Social Justice for Teens\nVolunteer Opportunities\nZaban Paradies Center\nHorizons\nMidtown Assistance Center\nWELC Preschool\nAbout WELC\nWELC Program\nInfant Program\nToddler Program\n2 year olds Program\n3 year old Program\n4 Year Old Program\nFamily Resources\nCalendar\nApplication\nCamps\nALEF Fund\nMedia\nJoin Our Team\nEducation\nBreman Education Center (BEC)\nCalendar\nCurriculum\nBreman Education Center Registration\nForms & Handbooks\nParent Involvement\nFamily Involvement\nHolland Youth Library\nI’d Like to Teach at the Breman Education Center\nYouth Programs\nProject Connect\nProject Tolerance\nJewish Summer Camp\nTrips\nAdult Education\nClasses\nAdult B'nei Mitzvah\nMontag Speaker Series\nBrockey-Rothschild Institute\nB'nei Mitzvah Resources\nLibrary Resources\nCalendar\nStreaming & Service Archives\nVideo Archives\nSHABBAT WORSHIP\n“Observe the Sabbath and keep it holy” (Exodus 20:8). At The Temple, we fulfill this commandment in the synagogue. Shabbat is an opportunity for our community to gather together and share in each other’s company.\nEvery Friday at 6:00 PM, we host a Shabbat service where we welcome the Sabbath. We gather with snacks and sips beginning at 5:30 PM for Happy Half Hour.\nIf you are exploring which Shabbat service is the best fit for you— whether this week or over time—explore the descriptions below. We encourage you to experience multiple kinds of services throughout the year; discovering different pathways into Shabbat. Each service offers its own spirit and style, yet certain prayers and customs unite them all. From the blessings we offer those in need of healing to the sacred words of the Mourner’s Kaddish, these shared moments anchor us in comfort, connection, and community.\nShabbat on the Dock\nIf you love casual community and fresh air, this outdoor service— held in warmer months—is relaxed, joyful, and filled with spirit. It’s the perfect way to welcome Shabbat under the stars. With camp-style music, plenty of space for kids to move, and moments where our youngest voices help lead, this service radiates warmth and inclusivity. Led by our house band of talented professional musicians, Shabbat on the Dock blends soulful music with a laid-back vibe that’s ideal for families and anyone looking to connect in an open-air setting.\nShir Chadash\nLed by our talented volunteer band, this spirited service is full of soulful energy, song, and community. Many services feature a special family sharing what inspires them—how they experience Jewish life, what fills them with joy at our Temple, and how they celebrate being Jewish beyond the sanctuary walls. Through their stories and music, we come together to celebrate connection, inspiration, and the vibrant spirit of our community. Simply Shabbat If you appreciate a more classic sanctuary service, this service is for you. Our more traditional service features thoughtful prayers, rich melodies, and a formal sermon or invited speaker who will inspire, encourage and challenge through Jewish texts and ideas. It’s a space to engage deeply, reflect thoughtfully, and connect with the enduring wisdom and intellectual curiosity of our tradition.\nShabbat HaNefesh\nFor those who crave a calmer, soulful experience, Shabbat HaNefesh offers a gentle pause—a space to breathe, reflect, and renew. This creative out-of-the-box service in our chapel setting is designed to center your heart and nourish your spirit. Shabbat HaNefesh goes beyond traditional prayer, weaving together unique experiences—meditation, drawing, journaling, dialogue, or text study. This is Shabbat, reimagined: crafted to touch your soul and lift your spirit.\nShabbat for Young Professionals\nSeptember 18, November 20, March 26, May 14\nThese quarterly gatherings are dynamic, relevant, and designed with our young professionals in mind. With meaningful prayers, engaging conversations, and a welcoming atmosphere, it’s the perfect way to find community, reflect, and unwind from the week. Featuring a camp-like musical style with guitar, this service is a time for the YP community to gather to join their voices in both conversation and song.\n13 Tevet 5787\nUpdate\nToday's Calendar\nOffice Closed\nWELC CLOSED\nUpcoming Programs & Events\nDec\n23\nOffice Closed\nWednesday, Dec 23\nDec\n23\nWELC CLOSED\nWednesday, Dec 23\nDec\n24\nOffice Closed\nThursday, Dec 24\nDec\n24\nWELC CLOSED\nThursday, Dec 24\nDec\n25\nOffice Closed\nFriday, Dec 25\nThis week's Torah portion is Parashat Va-y'chi\nShabbat, Dec 26\nTu BiSh'vat\nShabbat, Jan 23\nView Calendar\nthis content.\nCalendar\nContact\nAbout\nJewish Life\nEducation\nCommunity\nSocial Justice\nSupport The Temple\n1589 Peachtree St. NE\nAtlanta, GA 30309-2406\n(000) 000-0000\nprivacy policy login\n© 2017 The Temple. All Rights Reserved.\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

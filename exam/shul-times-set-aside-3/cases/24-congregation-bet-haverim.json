@@ -1,0 +1,158 @@
+{
+ "id": "24-congregation-bet-haverim",
+ "place": "Congregation Bet Haverim",
+ "url": "https://www.congregationbethaverim.org/cal.php",
+ "capturedAt": 1798036023551,
+ "communityName": "Congregation Bet Haverim",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-bet-haverim",
+  "category": "synagogue",
+  "name": "Congregation Bet Haverim",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.congregationbethaverim.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nVirtual and Live Streaming\nDonate\nVirtual and Live Streaming\nDonate\nWho We Are\nHow we are different\nCBH Staff\nCBH Board\nVa'ads & Teams\nOur history\nCBH in the News\nPublic Statments\nJobs\nContact us\nCOVID-19 Resources\nHealth and Wellbeing Protocols\nBrit Briyut\nCovid-19 Useful Resources\nLearning\nBrit Mitzvah\nCBH Community School\nRegister for CBHCS\nAdult Education\nSpirit\nHigh Holidays 2026\nServices\nStreaming Services\nPast Services\nMusic\n2025 Friends of Music Fundraiser\nBuy CBH Music\nHolidays\nTikkun Olam\nCare Team\nThe Daffodil Project\nSocial Action / Tikkun Olam Photos\nLifecycle\nCourageous Caregiving\nCemetery & Burial\nMembership\nMembership Application\nDues Renewal\nEngage\nOffer or Request Care from the CBH Care Team\nVolunteer at CBH\nProgram & Event Submission Guidelines\nCBH Program Grants\nHaMaagal Archive\nHaMa'agal / Newsletter Submissions\nSponsor an Oneg\nRitual Feedback Form\nLegacy Giving\nPronoun Name Tags\nDonate\nCalendar\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Programming & Education\nCBH Community School\nHigh Holidays\nHolidays\nKids & Family\nMusic\nOpen Office Hours\nService\nSocial Events\nTikkun Olam\nVa'ad Meetings\nEnglish Birthdays\nAnniversaries\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Bet Haverim\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n8:00pm 15 Minute Evening Minyan\nMonday, December 21, 2026:\n21 Tevet 11\n8:45am Mindful Moments\n8:00pm 15 Minute Evening Minyan\n22 Tevet 12\n8:45am Mindful Moments\n12:00pm Lunchtime Torah Study\n8:00pm 15 Minute Evening Minyan\n23 Tevet 13\n8:45am Mindful Moments\n8:00pm 15 Minute Evening Minyan\n24 Tevet 14\n8:45am Mindful Moments\n8:00pm 15 Minute Evening Minyan\nFriday, December 25, 2026:\n25 Tevet 15\nOFFICE CLOSED\n6:00pm 15 Minute Minyan\nSaturday, December 26, 2026:\n26 Tevet 16\n6:00pm 15 Minute Minyan\nSunday, December 27, 2026:\n27 Tevet 17\n2:00pm Mah jong Sundays\n5:00pm CBHers Caring or Supporting Someone Who is Ill\n8:00pm 15 Minute Evening Minyan\nMonday, December 28, 2026:\n28 Tevet 18\nOFFICE CLOSED\n8:45am Mindful Moments\n8:00pm 15 Minute Evening Minyan\nTuesday, December 29, 2026:\n29 Tevet 19\nOFFICE CLOSED\n8:45am Mindful Moments\n12:00pm Lunchtime Torah Study\n8:00pm 15 Minute Evening Minyan\nWednesday, December 30, 2026:\n30 Tevet 20\nOFFICE CLOSED\n8:45am Mindful Moments\n8:00pm 15 Minute Evening Minyan\nThursday, December 31, 2026:\n31 Tevet 21\nOFFICE CLOSED\n8:45am Mindful Moments\n8:00pm 15 Minute Evening Minyan\n1 Tevet 22\nNew Year's Day\nOFFICE CLOSED\nShabbat Hevrot\n6:00pm 15 Minute Minyan\n2 Tevet 23\nShabbat Mevarchim\n5:30pm Havdalah Sound Mikvah\n6:00pm 15 Minute Minyan\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n8:00pm\n15 Minute Evening Minyan\nJoin us for a 15 Minute Evening Minyan via Zoom: https://us04web.zoom.us/j/example1\nMonday, December 21, 2026 • 11 Tevet 5787\n8:45am\nMindful Moments\nhttps://us02web.zoom.us/j/example2\n8:00pm\n15 Minute Evening Minyan\nJoin us for a 15 Minute Evening Minyan via Zoom: https://us04web.zoom.us/j/example1\n8:45am\nMindful Moments\nhttps://us02web.zoom.us/j/example2\n12:00pm\nLunchtime Torah Study\nhttps://us02web.zoom.us/j/example3\n8:00pm\n15 Minute Evening Minyan\nJoin us for a 15 Minute Evening Minyan via Zoom: https://us04web.zoom.us/j/example1\n8:45am\nMindful Moments\nhttps://us02web.zoom.us/j/example2\n8:00pm\n15 Minute Evening Minyan\nJoin us for a 15 Minute Evening Minyan via Zoom: https://us04web.zoom.us/j/example1\n8:45am\nMindful Moments\nhttps://us02web.zoom.us/j/example2\n8:00pm\n15 Minute Evening Minyan\nJoin us for a 15 Minute Evening Minyan via Zoom: https://us04web.zoom.us/j/example1\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nOFFICE CLOSED\n6:00pm\n6:15pm\n15 Minute Minyan\nZoom\nShabbat, December 26, 2026 • 16 Tevet 5787\n6:00pm\n15 Minute Minyan\nJoin us for a 15 Minute Minyan via Zoom\nLast Week\nNext Week\nCongregation Bet Haverim | 2074 Lavista Road, Atlanta, GA 30329 | 404•315•6446\nemail: name@example.org\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Programming & Education\nCBH Community School\nHigh Holidays\nHolidays\nKids & Family\nMusic\nOpen Office Hours\nService\nSocial Events\nTikkun Olam\nVa'ad Meetings\nLifecycles\nEnglish Birthdays\nAnniversaries\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\n5:30pm Havdalah Sound Mikvah\n6:00pm 15 Minute Minyan"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Maariv Wed Dec 23 8:00 PM (Zoom)",
+   "Maariv Thu Dec 24 8:00 PM (Zoom)",
+   "Other Fri Dec 25 6:00 PM (until 6:15pm; Zoom)",
+   "Other Sat Dec 26 6:00 PM (Zoom)",
+   "Maariv Sun Dec 27 8:00 PM",
+   "Maariv Mon Dec 28 8:00 PM",
+   "Maariv Tue Dec 29 8:00 PM",
+   "Maariv Wed Dec 30 8:00 PM",
+   "Maariv Thu Dec 31 8:00 PM",
+   "Other Fri Jan 1 6:00 PM",
+   "Other Sat Jan 2 6:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Maariv Wed Dec 23 8:00 PM (Zoom)",
+   "Maariv Thu Dec 24 8:00 PM (Zoom)",
+   "Other Fri Dec 25 6:00 PM (until 6:15pm; Zoom)",
+   "Other Sat Dec 26 6:00 PM (Zoom)",
+   "Maariv Sun Dec 27 8:00 PM",
+   "Maariv Mon Dec 28 8:00 PM",
+   "Maariv Tue Dec 29 8:00 PM",
+   "Maariv Wed Dec 30 8:00 PM",
+   "Maariv Thu Dec 31 8:00 PM",
+   "Other Fri Jan 1 6:00 PM",
+   "Other Sat Jan 2 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

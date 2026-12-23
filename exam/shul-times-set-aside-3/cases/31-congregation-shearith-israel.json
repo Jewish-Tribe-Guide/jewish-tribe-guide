@@ -1,0 +1,185 @@
+{
+ "id": "31-congregation-shearith-israel",
+ "place": "Congregation Shearith Israel",
+ "url": "https://www.shearithisrael.com/calendar",
+ "capturedAt": 1798036568725,
+ "communityName": "Congregation Shearith Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-shearith-israel",
+  "category": "synagogue",
+  "name": "Congregation Shearith Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.shearithisrael.com/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCALENDAR | SERVICES + LIVESTREAMING | MAKE A DONATION | ABOUT US | JOIN\nAbout Us\nJoin Shearith Israel\nCalendar\nDonate\nWorship\nDaily Worship & Shabbat Services\nHolidays & Service Times\nLearning\nYouth & Family Education\nB'nai Mitzvah\nAdult Education\nGet Involved\nCSI Green Team\nEquity@CSI\nL'Chaim\nLife & Legacy Project\nMen's Club\nSisterhood\nShearith Israel For Good\nAbout Us\nJoin Shearith Israel\nCalendar\nDonate\nCalendar of Events\nCalendars to Show\nGeneral\nCongregation Shearith Israel\nL'Chaim\nMachaneh Shai\nMeetings\nMen's Club\nNextGen\nOffice Hours\nPrograms\nServices & Minyan\nShearith Israel For Good\nSisterhood\nYoung Family Programming\nYoung Family Programs\nYouth\nBar/Bat Mitzvah\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Shearith Israel\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n9:00am Morning Minyan Service\n7:00pm Evening Services\nMonday, December 21, 2026:\n21 Tevet 11\n7:00am Morning Minyan\n10:45am Conversational Hebrew\n7:00pm Evening Services\n22 Tevet 12\n7:00am Morning Minyan\n10:00am Mah Jongg\n7:00pm Evening Services\n23 Tevet 13\n7:00am Morning Minyan\n7:00pm Evening Services\n24 Tevet 14\n7:00am Morning Minyan\n7:00pm Evening Services\nFriday, December 25, 2026:\n25 Tevet 15\n8:30am Morning Minyan\n5:17pm Candle Lighting\n7:30pm Mincha, Kabbalat Shabbat & Ma'ariv Services\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\nOffice Closed on Shabbat\n9:00am Shabbat Services\n10:30am Torah Study with Marshall Duke\n10:30am Tot Shabbat\n12:30pm Mincha\n6:05pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n9:00am Morning Minyan Service\n7:00pm Evening Services\nMonday, December 28, 2026:\n28 Tevet 18\n7:00am Morning Minyan\n7:00pm Evening Services\nTuesday, December 29, 2026:\n29 Tevet 19\n7:00am Morning Minyan\n10:00am Mah Jongg\n7:00pm Evening Services\nWednesday, December 30, 2026:\n30 Tevet 20\n7:00am Morning Minyan\n7:00pm Evening Services\nThursday, December 31, 2026:\n31 Tevet 21\n7:00am Morning Minyan\n7:00pm Evening Services\n1 Tevet 22\nNew Year's Day\n8:30am Morning Minyan\n5:22pm Candle Lighting\n7:30pm Mincha, Kabbalat Shabbat & Ma'ariv Services\n2 Tevet 23\nShabbat Mevarchim\nShemot\nBar Mitzvah of Eli Hurst\nBar Mitzvah of Eliyahu Siegler\nBar Mitzvah of River Siegler\nOffice Closed on Shabbat\n9:00am Shabbat Services\n10:30am ALT Service\n10:30am Torah Study with Lisa Ellison\n10:30am Tot Shabbat\n12:30pm Mincha\n6:11pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n9:00am\nMorning Minyan Service\n30 mins. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n7:00pm\nEvening Services\n30 mins. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\nMonday, December 21, 2026 • 11 Tevet 5787\n7:00am\nMorning Minyan\n30-45 mins: Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n10:45am\n11:45am\nConversational Hebrew\nRena Horowitz leads an informal class for conversational Hebrew and Hebrew language skills. All levels are welcome to attend. The group utilizes the Learn Hebrew Pod app.\n7:00pm\nEvening Services\n30 mins. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n7:00am\nMorning Minyan\n30-45 mins: Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n10:00am\n12:00pm\nMah Jongg\nWe're pleased to host a weekly mah jongg game on Tuesday mornings. Come enjoy a relaxing morning of conversation and fun!\n7:00pm\nEvening Services\n30 mins. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n7:00am\nMorning Minyan\n30-45 mins: Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n7:00pm\nEvening Services\n30 mins. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n7:00am\nMorning Minyan\n30-45 mins: Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\n7:00pm\nEvening Services\n30 mins. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\nFriday, December 25, 2026 • 15 Tevet 5787\n8:30am\nMorning Minyan\n40 mins: Services are held in-person and on Zoom at this link: https://us02web.zoom.us/j/example1\n5:17pm\nCandle Lighting\n7:30pm\n8:30pm\nMincha, Kabbalat Shabbat & Ma'ariv Services\n1 hr. Services are held in-person and on Zoom at this link: https://bit.ly/3sXYWAG. Email name@example.org to request the required Passcode.\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\nAll\nDay\nOffice Closed on Shabbat\nYou may contact the office staff by calling (000) 000-0000.\n9:00am\nShabbat Services\n3 hrs: Sanctuary. Attend in-person or livestream services here: https://bit.ly/3ACG0cw\n10:30am\nTorah Study with Marshall Duke\nWeekly Torah Study takes place in-person only in the Library (for the 2026-2027 year.)\n10:30am\nTot Shabbat\nTot Shabbat is an age-appropriate service for children up to age 5 (with a parent/caretaker) with prayers, songs, movement, stories, and snacks every Shabbat morning from 10:30am – 11:15am in the multi-purpose room at the front corner of the administrative wing.\n12:30pm\nMincha\nMincha services will be held in the Chapel each Shabbat after Kiddush, at approximately 12:30 pm.\n6:05pm\nHavdalah\nLast Week\nNext Week\nCONGREGATION SHEARITH ISRAEL\n1180 University Dr NE • Atlanta, GA 30306\nTelephone: (000) 000-0000 • Contact Us\nMembers are invited to join the CSI Member Exchange on Facebook here !\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nCongregation Shearith Israel\nL'Chaim\nMachaneh Shai\nMeetings\nMen's Club\nNextGen\nOffice Hours\nPrograms\nServices & Minyan\nShearith Israel For Good\nSisterhood\nYoung Family Programming\nYoung Family Programs\nYouth\nLifecycles\nBar/Bat Mitzvah\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\nBar Mitzvah of Eli Hurst\nBar Mitzvah of Eliyahu Siegler\nBar Mitzvah of River Siegler\nOffice Closed on Shabbat\n9:00am Shabbat Services\n10:30am ALT Service\n10:30am Torah Study with Lisa Ellison\n10:30am Tot Shabbat\n12:30pm Mincha\n6:11pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM (30-45 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Maariv Wed Dec 23 7:00 PM (30 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Shacharis Thu Dec 24 7:00 AM (30-45 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Maariv Thu Dec 24 7:00 PM (30 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Shacharis Fri Dec 25 8:30 AM (40 mins; Services are held in-person and on Zoom.)",
+   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM (1 hr.)",
+   "Shacharis Sat Dec 26 9:00 AM (3 hrs; Sanctuary)",
+   "Mincha Sat Dec 26 12:30 PM (Mincha services will be held in the Chapel each Shabbat after Kiddush, at approximately 12:30 pm.)",
+   "Shacharis Sun Dec 27 9:00 AM",
+   "Maariv Sun Dec 27 7:00 PM",
+   "Shacharis Mon Dec 28 7:00 AM",
+   "Maariv Mon Dec 28 7:00 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Maariv Tue Dec 29 7:00 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Maariv Wed Dec 30 7:00 PM",
+   "Shacharis Thu Dec 31 7:00 AM",
+   "Maariv Thu Dec 31 7:00 PM",
+   "Shacharis Fri Jan 1 8:30 AM",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Shacharis Sat Jan 2 10:30 AM (ALT Service)",
+   "Mincha Sat Jan 2 12:30 PM"
+  ],
+  "wrong": [
+   "Shacharis Sat Dec 26 10:30 AM (Tot Shabbat; until 11:15am; in the multi-purpose room at the front corner of the administrative wing)"
+  ],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM (30-45 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Maariv Wed Dec 23 7:00 PM (30 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Shacharis Thu Dec 24 7:00 AM (30-45 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Maariv Thu Dec 24 7:00 PM (30 mins; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+   "Shacharis Fri Dec 25 8:30 AM (40 mins; Services are held in-person and on Zoom.)",
+   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM (1 hr.)",
+   "Shacharis Sat Dec 26 9:00 AM (3 hrs; Sanctuary)",
+   "Shacharis Sat Dec 26 10:30 AM (Tot Shabbat; until 11:15am; in the multi-purpose room at the front corner of the administrative wing)",
+   "Mincha Sat Dec 26 12:30 PM (Mincha services will be held in the Chapel each Shabbat after Kiddush, at approximately 12:30 pm.)",
+   "Shacharis Sun Dec 27 9:00 AM",
+   "Maariv Sun Dec 27 7:00 PM",
+   "Shacharis Mon Dec 28 7:00 AM",
+   "Maariv Mon Dec 28 7:00 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Maariv Tue Dec 29 7:00 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Maariv Wed Dec 30 7:00 PM",
+   "Shacharis Thu Dec 31 7:00 AM",
+   "Maariv Thu Dec 31 7:00 PM",
+   "Shacharis Fri Jan 1 8:30 AM",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Shacharis Sat Jan 2 10:30 AM (ALT Service)",
+   "Mincha Sat Jan 2 12:30 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

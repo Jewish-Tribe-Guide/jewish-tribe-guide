@@ -1,0 +1,194 @@
+{
+ "id": "28-mikvah-mei-chaya",
+ "place": "Mikvah Mei Chaya",
+ "url": "https://www.chabadnashville.com/2246015",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah Mei Chaya",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-mei-chaya",
+  "category": "mikvah",
+  "name": "Mikvah Mei Chaya",
+  "address": "95 Bellevue Road, Nashville, TN 37221",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadnashville.com/templates/section_cdo/aid/2246015/jewish/Mikvah.htm",
+  "text": "Printed from ChabadNashville.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to e-torah list\nView all subscriptions »\nContact\nHome\nAbout\nDonate\nHi\nMy Profile\nMy Calendar\nMy Subscriptions\nLogout\nChabad of Nashville Judaism, Done Joyfully!\nMagazine\nParshah (Weekly Torah)\nJewish Calendar\nJewish Holidays\nCommunity & Family\nMitzvahs & Traditions\nLifecycle Events\nEssentials\nChassidic Thought\nThe Jewish Woman\nJewishKids.org\nAudio Classes\nChabad.org Video\nTexts & Writings\nKnowledge Base\nAsk the Rabbi\nChabad Centers and Synagogue Directory\nTheRebbe.org\nJewish News\nCurrent Issue\nPast Issues\nCurrent Parshah\nParshah Text\nHaftarah Text\nParshah in a Nutshell\nHaftorah in a Nutshell\nAliyot Summary\nParshah in Depth\nFrom the Chassidic Masters\nParshah Columnists\nParshah Videos\nParshah Audio Classes\nFamily Parshah\nComplete Parshah List\nAll Parshah in a Nutshells\nJewish Calendar\nJewish Holidays\nHebrew Months\nTimes\nAccurate Shabbat Candle-Lighting Times\nZmanim - Halachic Times\nAbout the Jewish Calendar\nCalculators\nJewish / Hebrew Date Converter\nJewish Birthday Calculator\nBar/Bat Mitzvah Calculator\nYahrzeit Calculator\nFeatures\nDaily Study\nThe Week in Jewish History\nFind Local Events\nMy Calendar\nManage My Events\nEvent Reminders\nShabbat Time Alerts\nShare My Calendar\nHigh Holidays 2027\nSukkot & Simchat Torah 2027\nChanukah - Hanukkah 2026\nAsarah B'Tevet (Tevet 10) 2026\n15 Shevat 2027\nPurim 2027\nPassover (Pesach) 2027\nPesach Sheni 2027\nLag BaOmer 2027\nShavuot 2027\nSefirat HaOmer\nTisha B’Av and the 3 Weeks 2027\n15th of Av - Tu B’Av 2027\nFeatures\nSpecial Years\nEruv Tavshilin\nParenting\nRelationships\nHealth & Wellness\nJewish Life\nMoney & Personal Finance\nJewish News\nThe Jewish Woman\nKosher Cooking\nJewishKids.org\nChabad Centers and Synagogue Directory\nSpecialty Sites\nThe Jewish Woman\nJewishKids.org\nJewish News\nKosher Cooking\nKosher\nShabbat\nTefillin\nMezuzah\nPrayer in Judaism\nBrachot: Blessings for Food & Other Occasions\nTzedakah: Charity\nMikvah\nTallit and Tzitzit\nThe Synagogue\nHonoring Parents\nKiddush Levana: Sanctification of the Moon\nMore Mitzvahs & Traditions\nWhat to Expect at . . .\nThe 613 Commandments (Mitzvot)\nTen Mitzvahs\nMitzvah Minutes\nJewishWoman.org: Acts of Transformation\nHalachah for Life\nThe Rebbe’s Call to Build Holy Home Libraries\nBirth & Parenting\nThe Hebrew Name\nBris: Circumcision\nPidyon Haben\nBirthday\nThe Upsherin\nJewish Education: Chinuch\nBar Mitzvah\nBat Mitzvah\nThe Jewish Wedding and Marriage\nJewish Divorce: Get\nAging & Retirement\nDeath & Mourning\nMourner's Kaddish\nAn Introduction to Jews and Judaism\nMoshiach 101\nIsrael\nHebrew\nThe Holy Temple\nThe Ten Commandments\nJewish Identity\nMaimonides' 13 Principles of Faith\nRambam Daily Study Program\nIssues\nMitzvah Studies\nBuilding Blocks of Jewish Thought\nJudaism Essentials Audio & Video\nRelated Readings\nKey Jewish Facts\nJewish FAQ's\nChabadThink\nBibliaphilia\nYiddish\nThe Seven Laws of Noah\nThe Torah\nChabadThink\nEssays\nInsights & Readings\nAnthologies\nResearch & Scholarship\nSpirituality & the Feminine\nRelationships & Marriage\nBirth & Parenting\nVoices & Inspiration\nHome & Health\nChildren's Videos\nGames\nHolidays\nFun Stuff\nStory Time\nJewish Music\nFeatures\nTzivos Hashem Club\nSpirituality\nJewish Practice\nIdeas & Beliefs\nLiving\nLifecycles\nParshah\nTorah Study\nHolidays\nHistory\nMayanot Audio Channel\nRelated\nJewish Music (Audio)\nListen to Liturgy\nChabad.org Live Radio\nThe Rebbe\nChabadU\nParshah\nInspiration\nShort Insights\nLectures\nTorah Classes\nYeshiva\nWomen’s Learning\nDocumentary\nConversations\nKosher Food\nIsrael\nHolidays\nDIY\nInside Chabad-Lubavitch\nKids\nJewish Music\nCTeen Channel\nForeign Language\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nSearch\nBrowse by Author\nBrowse by Genre\nGlossary\nChabad.org AI\nQuestion of the Week\nNewest Questions\nAsk Rachel\nGlobal Directory\nEvent Directory\nCampus Directory\nHebrew Schools\nCamp Directory\nBar Mitzvah Services\nFind a Bat Mitzvah Club\nLife & Times\nWisdom & Teachings\nMultimedia\nImpact\nHome\nNews\nInsight & Commentary\nObituaries\nNews Photos\nVideos\nIn the Media\nJewish\nResources\nJewish Learning Institute\nT.G.I.S Shabbat Dinner\nMikvah\nJewish Women's Circle\nDaily Mitzvah App\nFamily & Torah Learning Center\nAbout\nVirtual Tour\nArticles\nJewish Learning Institute\nT.G.I.S Shabbat Dinner\nMikvah\nJewish Women's Circle\nDaily Mitzvah App\nFamily & Torah Learning Center\nFamily & Torah\nLearning Center\nChildren\n& Youth\nShabbat Morning Service\nD'var Torah\nShabbat Day Kiddush\nShabbatons\nLamplighters Video\nThe Map for the Nashville Eruv - West\nJewish Women's Circle\nDownload Map\nOur\nShul\nFAQ\nKosher Food\nMinyan Prayer Services\nJewish Day Schools\nJewish Community Center\nThe Nashville Holocaust Memorial\nThe Map for the Nashville Eruv - West\nNashville Kosher Take Out\nHoly Smokes Kosher Food Truck\nNova Cafe\nVisitors Form\nDownload Map\nTourist\nInfo\nBody and Soul\nC-Kids\nTGIS Dinner Hosting\nSunday Funday\nPaint and Sip\nChanukah Party\nMenorahs and Martinis\nA Wild Jewish Love Story\nUpcoming\nEvents\nRosh Hashanah 5778\nCamp Gan Israel\nTorah Dedication Ceremony\nSpecial events at Chabad\n15 Years Gala Celebration - March 2014\nBertram & Beatrice King Chabad Hebrew School\nArtist in Residence\nHebrew School Dedication - June 24, 2016\nBuilding Dedication\nThe Building Groundbreaking\nPhoto\nGallery\nMemorial Board Plaque Dedication\nDonate\nAbout\nUs\nHome\n|\nAbout\n|\nVirtual Tour\n|\nArticles\nב\"ה\nwelcome\nThe tradition of Mikvah and the laws of Family Purity are central to Jewish life. Discover more about the tradition that can become a rich and fulfilling part of your marriage.\nMore...\nOur Mikvah\nExperience the beauty of this special Mitzvah in the privacy and intimacy of a tastefully decorated Mikvah. Our Mikvah is flawlessly maintained, fully equipped, and beautifully appointed to make your visit a pleasurable one.\nOur state-of-the-art mikvah facility offers the best in comfort, hygiene, aesthetics, and privacy. Our mikvah is fully equipped mikvah with all the supplies needed for preparation for immersion. The Mikvah is discreetly located and is under strict halachic supervision.\nPhoto Gallery\nView more\nUpdates\nNew Mikvah\nWe are proud of our brand new state of the art Mikvah recently opened here in Nashville. Please be sure to browse this minisite for all the information you need about our Mikvah and about this special ritual.\nFor Mikvah appointments call or text (000) 000-0000.\nPrint Options:\nPrint without images\nPrint\nThe Chabad Center for Jewish Awareness 95 Bellevue Road, Nashville,TN 37221\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: For Mikvah appointments call or text (000) 000-0000."
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: For Mikvah appointments call or text (000) 000-0000."
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

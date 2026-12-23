@@ -72,6 +72,11 @@ export function noteLines(text: string): string[] {
 /** Words that make a short line say something a visitor can use. */
 const SAYS = /\b(?:by appointment|appointments? (?:only|required|necessary|needed|preferred)|no appointment|walk-?ins?|call|text|email|e-mail|whatsapp|ring|knock|enter|entrance|door|park|parking|free|no charge|closed|open|cash|check|venmo|zelle|required|only|please|must|available|located|is|are|at|on|in|behind|through|before|after|until|from)\b/i
 const POINTS_ELSEWHERE = /\b(?:click here|tap here|learn more|read more)\b/i
+/** A sentence that only sends the reader round the site ("Please
+ *  navigate through our site to make an appointment, learn more…", "For
+ *  current information… visit example.org/mikvah"): both came back as
+ *  notes (Dec 23, the third set-aside batch). */
+const SENDS_TO_THE_SITE = /\b(?:navigate through|browse)\s+(?:our|the|this)\s+(?:web)?(?:mini)?site\b|\bvisit\s+[a-z0-9.-]+\.(?:org|com|net)\S*\s*\.?$/i
 const ONLY_POINTS = /^(?:(?:please\s+)?(?:click|tap) here|learn more|read more)[.!]?$/i
 const BOOKING_FACT = /\b(?:by appointment|appointments? (?:only|required|necessary|needed|preferred|are|is)|no appointment|walk-?ins?)\b/i
 const THE_LAWS = /\b(?:menstruat\w*|nidd?ah|spotless|seven (?:clean|white) days|hefsek|bedik\w*|marital (?:relations|intimacy)|laws of family purity)\b/i
@@ -89,6 +94,7 @@ const A_PIECE = /[,:;]$|^[a-z]\S*\s+\S/
 export function saysNothing(line: string): boolean {
   if (THE_LAWS.test(line)) return true
   // A number, an email address or a web address is something said.
+  if (SENDS_TO_THE_SITE.test(line) && words(line) < 30 && !BOOKING_FACT.test(line) && !/\d{3}|@/.test(line)) return true
   if (/\d|@|\bwww\.|https?:/.test(line)) return false
   if (POINTS_ELSEWHERE.test(line) && words(line) < 9 && !BOOKING_FACT.test(line)) return true
   return words(line) < 6 && !SAYS.test(line) && !A_PIECE.test(line.trim())

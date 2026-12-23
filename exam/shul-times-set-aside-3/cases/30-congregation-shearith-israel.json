@@ -1,0 +1,156 @@
+{
+ "id": "30-congregation-shearith-israel",
+ "place": "Congregation Shearith Israel",
+ "url": "https://www.shearithisrael.com/daily-minyan",
+ "capturedAt": 1798036535943,
+ "communityName": "Congregation Shearith Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-shearith-israel",
+  "category": "synagogue",
+  "name": "Congregation Shearith Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.shearithisrael.com/daily-minyan",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCALENDAR | SERVICES + LIVESTREAMING | MAKE A DONATION | ABOUT US | JOIN\nAbout Us\nJoin Shearith Israel\nCalendar\nDonate\nWorship\nDaily Worship & Shabbat Services\nHolidays & Service Times\nLearning\nYouth & Family Education\nB'nai Mitzvah\nAdult Education\nGet Involved\nCSI Green Team\nEquity@CSI\nL'Chaim\nLife & Legacy Project\nMen's Club\nSisterhood\nShearith Israel For Good\nAbout Us\nJoin Shearith Israel\nCalendar\nDonate\nHome\n>\nWorship\n>\nDaily Worship & Shabbat Services\nDaily Minyan & Shabbat Services\nDaily minyan & shabbat services\nDaily and shabbat Services at csi:\nMinyan is held every morning and evening at Shearith Israel. Weekday Shacharit begins at 7:00 a.m.; Sundays start at 9:00 am; most federal holidays at 8:30 am. Weekday Mincha/Ma’ariv (afternoon and evening) are held at 7:00 pm*. Please consult the calendar for specific times! Enter for minyan from our parking lot off University Drive.\n*During the winter months (until Daylight Saving Time) we will only recite Ma'ariv in our weekday evening services, held at 7 pm . The afternoon Mincha service will not be recited since nightfall will have already taken place. Mincha will resume during Daylight Saving Time.\nPlease note: Saturday evening Ma'ariv and Havdalah services will now be held by request only . Please email rabbikaiman@ shearithisrael.com to request this service take place on a particular week.\nEgalitarian services are led by volunteers in the traditional manner of Ashkenazi congregations, and are accessible to everyone no matter their level of knowledge. If you are in mourning after the death of a loved one, observing a yahrzeit (anniversary of the date), or want to join our kehilla for a few minutes of reflection and community, please join us any morning or evening. If you are eager to lift your spiritual life through daily prayer, make the Shearith Israel minyan part of your routine.\nsERVICE TIMES: friday, december 18 - thursDAY, december 24:\n* Kabbalat Shabbat In-the-Round in partnership with Ma'alot will begin at 6 pm on Friday, December 18 .\n^Ma'ariv and Havdalah will be held at 6:30 pm on Saturday, December 19 in advance of the Song Circle with Hadar Atlanta at 7 pm.\nDAILY MINYAN ON ZOOM\nTo be a part of Daily Minyan services on Zoom, visit the following link at the appropriate time.\nDaily Minyan Services via Zoom - Gather Here (https://us02web.zoom.us/j/example1)\nTo join via the Zoom website instead, go to https://zoom.us , click \"Join a Meeting\" and then enter the Meeting ID and Passcode.\nCSI members: Please check your email for the passcode, which is required for entry . Non-members who wish to request access to our minyan may email name@example.org .\nlivestream & sHABBAT Services:\nClick the buttons below for information on our Shabbat services, including weekly Tot Shabbat , ALT Service , and Torah Study .\nCandlelighting Times & Shabbat Services Info\nLivestream Shabbat Morning Services\nShearith israel Minyan Listserv and WhatsApp\nFor general davening information and questions, including to express interest in leading Shabbat and/or Yom Tov services, chanting the Haftarah, and serving as a Shamash or Gabbai, please contact us at name@example.org .\nWe have a newsgroup! Join our minyan newsgroup by emailing siminyan+subscribe@ googlegroups.com . Members of this group may post messages on the forum advising others of an upcoming yahrzeit or simcha, notifying the group if a regular attendee will be missing services as well as other minyan-related matters.\nFor same-day communications about daily minyan, you can join either or both our morning or evening minyan WhatsApp groups by emailing name@example.org .\nRABBINICAL ASSEMBLY SIDDURIM \"CROSSWALK\"\nWe know that congregants may be participating in services from home with a variety of siddurim! Please find a breakdown of page numbers for prayer services across the Rabbinical Assembly's Sim Shalom and Lev Shalem siddurim.\nSiddur \"Crosswalk\" for Shabbat\nSiddur \"Crosswalk\" for Weekdays\nPURCHASING OR DOWNLOADING A prayer book:\nTo view the prayer book for weekday and Shabbat services, or to order a prayer book (or an Etz Chaim chumash), click the appropriate button below:\nSiddur Sim Shalom / Etz Chaim Chumash / Mahzor Lev Shalem - ORDER HERE\nView Siddur Sim Shalom for Weekday Services\nView Siddur Sim Shalom for Shabbat & Festivals\nWANT TO LEAD SERVICES OR CHANT/LEYN HAFTARAH OR TORAH?\nShearith Israel davening is lay led; we are eager to expand the group of Shearith Israelites who lead services, chant Haftarah, and leyn Torah. To leyn Torah, please contact Baruch Stiftel and Howard Zandman at name@example.org . To lead a Shabbat or Yom Tov service or chant Haftarah, please contact Michael Rich at name@example.org .\nWeekday service leaders are chosen on the spot, so we encourage you to just show up and make known your yahrzeit/mourning or other interest in leading. We welcome the opportunity to help you learn (or brush up on) these skills. Reach out to Baruch and Howard (for Torah reading) or Michael (for haftara reading) and/or check out our study resource guides:\nResources for learning how to lead tefila at Congregation Shearith Israel\nResources for learning how to read Torah and Haftara at Congregation Shearith Israel\nReflections on Praying with a Conservative Minyan\n“…people seemed to daven as if they meant it. They exuded this sense that something could happen in prayer.” –Rabbi Elie Kaunfer. Empowered Judaism 2010, p.8.\n“This is really a good tent of Jacob, you know, a place where I am happy to dwell, an honest-to-goodness house of G-d.”-Arnold Eisen, Chancellor of the Jewish Theological Seminary. Conservative Judaism: Today and Tomorrow, 2015, p.25.\nPrayer is many things to each of us, often different things on different days. These personal reflections by Conservative/Masorti Jews share their experiences of minyan:\nHow To Say Kaddish For Your Father in 7 Different Cities by Rob Kutner\nReflections on my Mother’s Death: Minyan by Mark Novak\nThoughts as the End of Kaddish Nears by Bruce Stiftel\n13 Tevet 5787\nToday's Calendar\nMorning Minyan : 7:00am\nEvening Services : 7:00pm\nUpcoming Programs & Events\nDec\n25\nMincha, Kabbalat Shabbat & Ma'ariv Services\nFriday, Dec 25 7:30pm\nDec\n29\nMah Jongg\nTuesday, Dec 29 10:00am\nJan\n1\nMincha, Kabbalat Shabbat & Ma'ariv Services\nFriday, Jan 1 7:30pm\nJan\n5\nMah Jongg\nTuesday, Jan 5 10:00am\nJan\n5\nMachaneh Shai\nTuesday, Jan 5 4:30pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 5:17pm\nHavdalah\nMotzei Shabbat, Dec 26, 6:05pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\ncapital campaign\nOur community is bursting at the seams! It's time to shape our synagogue's future together.\nLearn More\nALT SERVICE\nJoin us for our weekly ALT Service (for all-ages) with CSI Spiritual Music Innovator Ori Salzberg on Shabbat mornings at 10:30 am!\nALT Service\npresident's corner\nRead the latest update from our President, Jeff Kirsh, on the launch of the “ University on University ”, a new institute for Jewish and civic learning based at Congregation Shearith Israel.\nView the Message\nstories@csi\nCheck out the latest, select highlights from our community on our Stories@CSI blog.\nStories@CSI\nbylaws\nView our Bylaws and learn about our ongoing revisions process. Click below for details.\nCSI Bylaws\nthe United synagogue of conservative judaism\nShearith Israel is affiliated with USCJ , a network of thriving centers of Jewish practice across North America, Israel, and beyond that celebrate both tradition and contemporary life.\nCONGREGATION SHEARITH ISRAEL\n1180 University Dr NE • Atlanta, GA 30306\nTelephone: (000) 000-0000 • Contact Us\nMembers are invited to join the CSI Member Exchange on Facebook here !\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Holiday 8:30 AM",
+   "Shacharis Sun 9:00 AM",
+   "Shacharis Sat 10:30 AM (ALT Service (for all-ages))",
+   "Maariv Mon–Thu 7:00 PM · Winter",
+   "Maariv Sat By request only (Saturday evening Ma'ariv and Havdalah services; email rabbikaiman@ shearithisrael.com to request this service take…)",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Maariv Wed Dec 23 7:00 PM",
+   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Holiday 8:30 AM",
+   "Shacharis Sun 9:00 AM",
+   "Shacharis Sat 10:30 AM (ALT Service (for all-ages))",
+   "Maariv Mon–Thu 7:00 PM · Winter",
+   "Maariv Sat By request only (Saturday evening Ma'ariv and Havdalah services; email rabbikaiman@ shearithisrael.com to request this service take…)",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Maariv Wed Dec 23 7:00 PM",
+   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

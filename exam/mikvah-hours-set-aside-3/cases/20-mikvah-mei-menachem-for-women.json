@@ -1,0 +1,194 @@
+{
+ "id": "20-mikvah-mei-menachem-for-women",
+ "place": "Mikvah Mei Menachem for Women",
+ "url": "https://www.chabadmequon.org/templates/articlecco_cdo/aid/215780/jewish/Mikvah.htm",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah Mei Menachem for Women",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-mei-menachem-for-women",
+  "category": "mikvah",
+  "name": "Mikvah Mei Menachem for Women",
+  "address": "2233 West Mequon Road, Mequon, WI 53092",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadmequon.org/templates/articlecco_cdo/aid/215780/jewish/Mikvah.htm",
+  "text": "Printed from ChabadMequon.org\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to CFJL Email Update\nView all subscriptions »\nContact\nHome\nAbout\nThe Joseph and Rebecca Peltz Center for Jewish Life\nAbout CFJL\nSupport our Vision\nAgudas Achim Chabad\nMequon Jewish Preschool\nHarry & Jeanette Weinberg Intergenerational Center\nMikvah Mei Menachem\nJudaic Library\nCelebration Dinner\nCrown Judaica\nThe Deli On Crown\nJewish Discovery Center\nSubscribe\nThe Chabad Mission\nMajor Gifts\nCharidy\nBequests\nLifetime Gifts of Appreciated Property\nCharitable Remainder Trust\nCharitable Lead Trusts\nGifts of Life Insurance\nGifts of Stocks, Securities and Property\nYizkor Memorial Booklet\nJewish Legacy Program\nSpecial Campaign Form\nSephardic Torah\nService Schedule\nPelz Hebrew School\nKiddush\nBar Bat Mitzvah\nFriday Night Dinner\nPrograms\nYouth Minyan\nCemetery\nMen's Mikvah\nDues Form\nHoliday Programs\nCTeen Mequon\nCYP MEQUON\nSenior Programs\nYouth Programs\nCigars, Scotch and The Spirit of Kabbala!\nIsraeli Schwarma Night\nJewish Recovery\nTeen Programs\nVisitor Information\nActs of Kindness\nCommunity BBQ\nNew York Trip\nMother's Day Brunch\nEvery Home A Sanctuary\nWinter Shabbaton Retreat\nChabad of Grafton\nBLT\nConfronting Antisemitism\nThis World is a Garden\nEnd Of Summer BBQ\nFamily Game Night\nScribe in Mequon\nDinner Response Form\nWindows to Redemption\nContact Us\nWine Club\nCrown Judaica Wine Club\nEdelman Family\nDeli Summer Nights\nJuly 4th Shabbat Dinner\nJuly 4th Shabbat Day\nCFJL\nService Schedule\nPelz Hebrew School\nKiddush\nBar Bat Mitzvah\nFriday Night Dinner\nPrograms\nYouth Minyan\nCemetery\nMen's Mikvah\nDues Form\nHigh Holiday Schedule\nCelebrate Passover 2026\nShavuos Service Schedule\nMinyan Men\nShabbos 250\nAbout\nHS Registration\nHandbook\nCalendar\nCurriculum\nFees & Information\nEnd Of Year Program\nGraduation Kiddush\nShabbat Dinner Reservation\nCKids Shabbat\nPizza Party\nShabbat Tots\nTehillim for Israel\nBackyard Shabbat Party\nFather and Son Minyan\nYouth Minyan Trip\nCemetery Payment\nCemetery Policies\nMap of Cemetery\nAgudas Achim\nAdult Education - General\nThe Hybrid Virtual Classroom\nFireside Series 2026\nFireside Series 2025\nJLI\nTorah Studies\nJewish Audio Classes\nResource Library\nLecture Series\nParshah (Weekly Torah)\nDaily Torah Study\nHigh Holiday Boot Camp\nThe Last Day In History\nYeshiva Night\nFireside Series 2024\nMequon Jewish Business Network\nThe Accidental Talmudist\nTanya for Women\nCourage Amid Chaos\nStories & Song\nCaffeinated Rabbi\nCourage Amid Chaos\nNeo-Nazi To Jew-Lover\nLifecycles\nMitzvahs & Traditions\nLibrary Resource\nSociety & Living\nEssentials\nSpirituality\nWitness\nTorah's Solutions for Security and Peace Amid Rising Antisemitism.\nTears, Love & Awe: Visiting Wartime Israel.\nA Paratrooper's Perspective: From Mequon to the IDF\nJBN Launch\nJoin The JBN\nMequon Torah Center\nHoliday Programs\nCTeen Mequon\nCYP MEQUON\nSenior Programs\nYouth Programs\nCigars, Scotch and The Spirit of Kabbala!\nIsraeli Schwarma Night\nJewish Recovery\nTeen Programs\nVisitor Information\nActs of Kindness\nCommunity BBQ\nNew York Trip\nMother's Day Brunch\nEvery Home A Sanctuary\nWinter Shabbaton Retreat\nChabad of Grafton\nBLT\nConfronting Antisemitism\nThis World is a Garden\nPre-High Holiday Lecture\nApple Picking\nSukkos 2026\nPurim Schedule & Site\nChanukah 2026\nLag B'Omer\nIce Cream Party\nYud Tes Kislev Farbrengen\nBagel Lox and Shmooze\nHomestead Shabbat Dinner!\nPre Chanukah Craft & Cocktail\nSPARK\nCircle of Drums\nCYP NYC Encounter\nSiddur Party Craft & Cocktail\nBat Mitzvah Club\nCKIDS\nChildren's Torah\nG'night with the Girls\nGirls Club\nHebrew Club\nBackyard Shabbat Kids\nSchwarma Night RSVP\nMequon Jewish Teen Center\nFriday Night Dinner\nKosher Food Club\nInternational Shabbaton\nThe CTeen Lounge\nCTeen Girls\nShmooze With The Rabbi\nKosher Food\nShabbos Hospitality\nLocal Information\nHotels Accomodations\nAttractions\nBlood Drive\nTobi's Fund\nTsila\nBBQ RSVP\nMother's Day Response\nShabbaton RSVP\nHeart and Soul Shabbaton\nLecture registration\nGarden RSVP\nOutreach Center\nLadies Shabbos Gathering\nRosh Chodesh Society\nLadies Book Club\nMikvah Mei Menachem – Women's Mikvah\nChof Hey Adar\nShabbos Mevorchim\nHey Teves Women\nPre Shavuos For Women\nRosh Chodesh Society Registration\nBook Club Schlanger\nWomen's Programs\nDonate\nAbout\nSearch\nContact\nב\"ה\nWomen's Programs\nMikvah Mei Menachem – Women's Mikvah\nA Spa-like exeperience for the feminine you\nMikvah Mei Menachem – Women's Mikvah\nExperience the beauty of this special Mitzvah in the privacy and intimacy of a tastefully decorated Mikvah. Our Mikvah is flawlessly maintained, fully equipped, and beautifully appointed to make your visit a pleasurable one.\nA mikvah (or mikveh) is a place used for ritual immersions. A proper mikvah contains a minimum of 40 SE'AH ( about 87 gallons) of undrawn water (not filled by bucket or by metal pipes). In general, if there are more than 40 SE'AH, then the remainder of the water may come from any source. Natural lakes, whether or not fed by streams or rivers, qualify. However, these waters may be inaccessible or dangerous and have problems of inclement weather and lack of privacy. Jewish life therefore requires the construction of mikvahs and this has been done in every age and circumstance. Indoor mikvahs, such as the new mikvah at the Peltz Center for Jewish Life, may th us be used if they meet stringent halachic standards.\nOur mikvah is beautiful and aesthetic. It is located in the Peltz Center for Jewish Life.\nThe mikvah is available for women most evenings. Reservations by appointment only. Please call for an appointment 48 hours in advance. The preparation room is fully equipped to make your visit a pleasurable one. The private number to make reservations is (000) 000-0000.\nFor women , rates will be issued in the near future. Annual membership fees will be available and encouraged. In the interim, the suggested fee for ladies is $18/visit.\nWomen's Programs\nLadies Shabbos Gathering\nRosh Chodesh Society\nLadies Book Club\nMikvah Mei Menachem – Women's Mikvah\nChof Hey Adar\nShabbos Mevorchim\nHey Teves Women\nPre Shavuos For Women\nQuick Links\nContact\nSubscribe\nDonate\nPrograms\nService Schedule\nAdult Education\nHebrew School\nHoliday Celebrations\nWomen's Programs\nOutreach Center\nPrint Options:\nPrint without images\nPrint\nThe Joseph and Rebecca Peltz Center for Jewish Life\n2233 West Mequon Road\nMequon, WI 53092\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The mikvah is available for women most evenings. Reservations by appointment only. Please call for an appointment 48 ho…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The mikvah is available for women most evenings. Reservations by appointment only. Please call for an appointment 48 ho…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

@@ -2048,3 +2048,34 @@ describe('what the second set-aside batch read wrong (Dec 23)', () => {
     expect([...datesWritten('Thursday, December 24\nFri Jan. 1st\n12/28 Mincha', '2026-12-23')].sort()).toEqual(['2026-12-24', '2026-12-28', '2027-01-01'])
   })
 })
+
+// Rules written from the faults of the third set-aside batch (Dec 23), on
+// made-up pages.
+describe('what the third set-aside batch read wrong (Dec 23)', () => {
+  const week = (from: string) => Array.from({ length: 14 }, (_, i) => ({ date: new Date(Date.parse(`${from}T12:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10), names: [] }))
+  const read = (text: string, times: Record<string, unknown>[], kind = 'week') => tidyRegularReading({ kind, times }, { text }, { today: '2027-01-03', days: week('2027-01-03') }, id).times.map((t) => `${t.tefillah} ${t.date ?? t.days.join(',')}`)
+
+  it('names Minḥah/Ma’ariv, however its ches is marked', () => {
+    const text = '7:30am Shaḥarit\n6:00pm Minẖah/Ma\'ariv\n4:30pm Minḥah'
+    expect(read(text, [
+      { tefillah: 'maariv', date: '2027-01-04', time: '6:00pm', quote: '6:00pm Minẖah/Ma\'ariv' },
+      { tefillah: 'maariv', date: '2027-01-05', time: '4:30pm', quote: '4:30pm Minḥah' },
+    ])).toEqual(['mincha_maariv 2027-01-04', 'mincha 2027-01-05'])
+    expect(namedByLine('maariv', '6:00pm Minẖah/Ma\'ariv')).toBe('mincha_maariv')
+  })
+
+  it('leaves out a service for tots, dated or usual, and keeps a youth minyan', () => {
+    const text = '9:00am Shacharit\n10:30am Tot Shabbat\n9:15am Youth Minyan\nTorah for Tots Saturdays, 10:30 a.m.'
+    expect(read(text, [
+      { tefillah: 'shacharis', date: '2027-01-09', time: '9:00am', quote: '9:00am Shacharit' },
+      { tefillah: 'shacharis', date: '2027-01-09', time: '10:30am', quote: '10:30am Tot Shabbat' },
+      { tefillah: 'shacharis', date: '2027-01-09', time: '9:15am', quote: '9:15am Youth Minyan' },
+    ])).toEqual(['shacharis 2027-01-09', 'shacharis 2027-01-09'])
+    expect(read(text, [{ tefillah: 'shacharis', days: ['sat'], time: '10:30 a.m.', quote: 'Torah for Tots Saturdays, 10:30 a.m.' }], 'schedule')).toEqual([])
+  })
+
+  it('names a Friday evening’s Shabbat Service Kabbalas Shabbos', () => {
+    const text = '6:15pm Shabbat Service\n10:30am Morning Service'
+    expect(read(text, [{ tefillah: 'other', date: '2027-01-08', time: '6:15pm', quote: '6:15pm Shabbat Service' }])).toEqual(['kabbalas_shabbos 2027-01-08'])
+  })
+})

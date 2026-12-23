@@ -1,0 +1,199 @@
+{
+ "id": "01-charleston-community-mikvah-at-bsbi",
+ "place": "Charleston Community Mikvah at BSBI",
+ "url": "https://www.bsbisynagogue.org/mikvah.html",
+ "capturedAt": 1798035228360,
+ "communityName": "Charleston Community Mikvah at BSBI",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-charleston-community-mikvah-at-bsbi",
+  "category": "mikvah",
+  "name": "Charleston Community Mikvah at BSBI",
+  "address": "182 Rutledge Ave, Charleston, SC 29403",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bsbisynagogue.org/mikvah.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nContact Us\nHome\nDonate\nContact Us\nHome\nAbout Us\nHistory and Mission\nMessage From The Rabbi\nStaff\nBoard of Trustees\nCommittees\nSisterhood\nBrotherhood\nLocation\nCommunity\nVisiting Charleston - Frequently Asked Questions\nEruv\nKosher\nMikvah\nVisit Charleston\nHotels\nChevra Kadisha\nJewish Schools\nRentals\nKosher Meals To Go\nShabbos Hospitality\nClasses and Events\nCalendar\nServices\nWeekly Classes\nPast Events\nZmanim\nHaftorah Sign Up\nPhoto Gallery\nCemetery Map\nDonate\nEvent Sponsorships\nKiddush Sponsorships\nHavdalah Sponsorships\nGeneral Donation/Weekly Bulletin - General Fund\nWeekly Bulletin - Melvin Robinson Kiddush Fund\nWeekly Bulletin - Joe Engel Holocaust Fund\nWeekly Bulletin - Safety Fund\nWeekly Bulletin - Rabbi's Discretionary Fund\nWeekly Bulletin - Ruth Kirshtein Kaplan Memorial Mikvah Fund\nShabbos House Donations\nMikvah\nHome\nMikvah\nThe CHARLESTON COMMUNITY MIKVAH\nAT BSBI\nWe kindly request that reservations for the Mikvah be made 24 hours in advance.\nPlease contact Rebbetzin Rivka Bart to make an appointment at (000) 000-0000 or name@example.org\nOur dish mikvah is available for toveling dishes. Please call the office or email name@example.org .\nFor any other questions about the mikvah, contact the Synagogue Office at (000) 000-0000.\nWhat is a Mikvah?\nA mikvah is a natural body of water or a gathering of water that has a designated connection to natural water. The pool is designed specifically for immersion, according to the rules and customs of Jewish law. It contains about 200 gallons of water.\nWhat is special about the water in a Mikvah?\nWater is the primary source of all living things. It has the power to purify, to restore and replenish life. A mikvah must be filled with living waters from a flowing source that has never been dormant, such as fresh spring water, rainwater, or even melted snow. The water is kept under strict hygienic control, cleaned daily and chlorinated.\nWhat is Taharat Mishpacha, Family Sanctity?\nThe Jewish marriage sanctifies husband and wife. Taharas Hamishpacha observance introduces times of separation and reunion as part of a cycle in married life. Separation begins with the onset of the menstrual flow. It is a time when the depth of the husband-wife relationship is expressed without physical intimacy. It is a period of anticipation and preparation for mikvah immersion. The reunion, which follows, holds the highest potential for sanctity in marriage.\nHow does one prepare for Mikvah immersion?\nFollowing one’s monthly menstruation, a woman counts seven “spotless” days. During this entire time, from the onset of menstruation until mikvah immersion, couples should refrain from marital relations. Prior to immersion, a woman must cleanse herself thoroughly. She immerses after nightfall.\nWhy should I go to the Mikvah?\nImmersion in the mikvah is a biblical commandment of the hightest ordinance, equated with mitzvos (commandments), such as Kashruth and Shabbos. Immersion is also a way of drawing G-d into your marriage, by making Him an integral part of it. Mikvah helps create a husband-wife relationship that is in a state of continuous renewal. With marriages failing daily, the laws of Family Sanctity may help you find fulfillment within a sanctified marriage that is caring, romantic and strong enough to last a lifetime.\nIs the Mikvah only used by Women?\nNo, the mikvah is used for various things:\nIt is the final stage of conversion to Judaism\nIt is used by men customarily at auspicious times, such as before Yom Kippur and a groom on his wedding day. Many men use it Erev Shabbos, while some chassidic men even use the mikvah daily before prayer.\nGenerally, new dishes should also be immersed in the mikvah before use. Our dish mikvah is available for toiveling dishes. Please call the office or email name@example.org .\nComplete understanding and observance of these laws necessitates in-depth study and subsequent review on a woman-to-woman basis, in private or group settings, with open sharing of knowledge and experience.\nStay tuned\nfor our upcoming new mikvah project!\n13 Tevet 5787\nJoin Our Mailing List\nZmanim\nAlot Hashachar\n6:00am\nEarliest Tallit\n6:30am\nNetz (Sunrise)\n7:19am\nLatest Shema\n9:48am\nZman Tefillah\n10:39am\nChatzot (Midday)\n12:19pm\nMincha Gedola\n12:44pm\nMincha Ketana\n3:14pm\nPlag HaMincha\n4:16pm\nShkiah (Sunset)\n5:19pm\nTzeit Hakochavim\n5:59pm\nMore >>\nToday's Calendar\nShacharit : 7:00am\nMincha/Maariv : 5:00pm\nFriday Night\nMincha/Kabbalat Shabbat : 5:00pm\nCandle Lighting : 5:01pm\nShabbat Day\nShacharit : 9:00am\nLatest Shema : 9:50am\nMincha : 4:40pm\nHavdalah : 6:01pm\nUpcoming Programs & Events\nDec\n24\nChinese Dinner, (12/24/26), 5:30PM\nThursday, Dec 24 5:30pm\nDec\n31\nRotisserie Chicken Order (Pick up, Thursday,December 31st)\nThursday, Dec 31 1:00pm\nJan\n10\nFried Chicken Dinner, (01/10/2027), 5:45PM\nSunday, Jan 10 5:45pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 5:01pm\nHavdalah\nMotzei Shabbat, Dec 26, 6:01pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nERUV STATUS:\n(last updated 12/17/2026)\nDowntown Eruv: UP\nSouth Windermere Eruv: UP\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: We kindly request that reservations for the Mikvah be made 24 hours in advance. Please contact Rebbetzin Rivka Bart to …",
+   "Keilim Notes: Our dish mikvah is available for toveling dishes. Please call the office or email name@example.org ."
+  ],
+  "wrong": [
+   "Men's Notes: We kindly request that reservations for the Mikvah be made 24 hours in advance. Please contact Rebbetzin Rivka Bart to …"
+  ],
+  "byClaude": [
+   "Women’s Notes: We kindly request that reservations for the Mikvah be made 24 hours in advance. Please contact Rebbetzin Rivka Bart to …",
+   "Men's Notes: We kindly request that reservations for the Mikvah be made 24 hours in advance. Please contact Rebbetzin Rivka Bart to …",
+   "Keilim Notes: Our dish mikvah is available for toveling dishes. Please call the office or email name@example.org ."
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

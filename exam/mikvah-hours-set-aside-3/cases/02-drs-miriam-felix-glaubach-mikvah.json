@@ -1,0 +1,196 @@
+{
+ "id": "02-drs-miriam-felix-glaubach-mikvah",
+ "place": "Drs. Miriam & Felix Glaubach Mikvah",
+ "url": "https://www.dortikvah.org/mikvah",
+ "capturedAt": 1798035228360,
+ "communityName": "Drs. Miriam & Felix Glaubach Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-drs-miriam-felix-glaubach-mikvah",
+  "category": "mikvah",
+  "name": "Drs. Miriam & Felix Glaubach Mikvah",
+  "address": "1645 Raoul Wallenberg Blvd, Charleston, SC, Charleston, SC 29407",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.dortikvah.org/mikvah",
+  "text": "top of page\nב\"ה\nA Spa for the Soul\nSee also our Campaign & Construction page\nThe Drs. Miriam & Felix Glaubach Mikvah is now open!\nTo book a confidential appointment, call/text Zahava at (000) 000-0000 , email name@example.org , or book online at mikvahcloud.com .\nAppointments are required. Please book three days in advance.​ ​\nABOUT\nOur new Mikvah is a 21st-century, state-of-the-art creation rooted in ancient tradition. A spa for the soul, designed to serve the Jewish community of today.\n​\nThe Mikvah was built to meet the urgent needs of the Jewish community in Charleston, South Carolina. It is a stunning facility where women from throughout the community and beyond can fulfill this most special and beautiful mitzvah. It will also serve to promote the observance of the laws of family purity (Taharat Hamishpacha).\nGALLERY\nPhoto Album\nFEATURES\nWelcoming\nOpen to Jewish women from all communities\nAvailable\nOnly closed on Yom Kippur and Tisha B'Av nights\nAccessible\nIncludes ADA-compliant rooms and a pool lift\nLuxury\nState-of-the-art facilities and amenities\nBridal Suite\nStunning suit e and preparation rooms\nPrivacy\nAll appointm ents are facilitated with utmost sensitivity\nFAQ's\nWhere is the mikvah located?\nOur address is 1645 Raoul Wallenberg Blvd, Charleston, SC.\nPark in the private Mikvah lot and use the dedicated Mikvah entrance. Click here for the exact location or to navigate.\nWhat should I bring?\nJust bring yourself! We provide towels, bathrobes, personal toiletries, and more for your comfort.\nWhen is the mikvah open?\nThe earliest Tevilah (immersion) is at nightfall (38 minutes after sunset). Appointments are available starting 30 minutes before nightfall to allow time for preparation.\nCheck today's nightfall time at dortikvah.org/zmanim or look up a future date here . The earliest appointment time for our mikvah is also listed at mikvahcloud.com .\nIs there a bath option available?\nYes, each preparation room is equipped with both a bath and a shower.\nIs the mikvah water safe and clean?\nYes! The water is continuously filtered and treated to the highest standards, making it even cleaner than the vast majority of public and private swimming pools.\nIn addition to regular sanitization, we use a custom-made MikvahTech filter with AOP technology (FLT+AOP 150 Pro), the first mikvah in the United States authorized by MikvahUSA to use this system. This state-of-the-art filter ensures the highest level of cleanliness while fully conforming to all halachic opinions.\nHow big/deep is the mikvah pool?\nOur mikvah is spacious, measuring 7 ft 6 in wide by 9 ft long, with a depth of 4.5 ft (1.4 m) at its deepest point. That’s shallower than the height of over 98% of adults, so there is no risk of drowning even if you don’t swim!\nThe pool holds about 2,000 gallons of water, providing both comfort and safety.\nIs the mikvah pool comfortable?\nYes. The pool is maintained at a cosy 97°F (36°C), ensuring a warm and comfortable experience.\nWho certifies the kashrus of the Mikvah?\nOur Mikvah was built in conjunction with MikvahUSA and under the guidance of their Rabbonim, including the renowned Rav Yitzchok Treiger.\nOur Mikvah was built to meet the highest standards and is checked regularly.\nWe have three Otzros Mei Geshomim (rainwater reservoirs), including a Bor Hashoka (connecting pool) made up of two sections, a Bor Zeriah (seeding pool), and a Bor Al Gabei Bor (a rainwater pool underneath the Bor Tevilah), each holding between 250 and 440 gallons.\nFor specific halachic questions, please contact Rabbi Mimran .\nWho can use the mikvah?\nThe mikvah was built to serve Jewish married women and brides (kallahs) for the mitzvah of Taharas Hamishpacha (family purity).\nHow do I book an appointment?\nAppointments are required. To book a confidential appointment, call/text Zahava at (000) 000-0000 , email name@example.org , or book online at mikvahcloud.com .\nDONATE\nObserving Taharat Hamishpacha is a time-tested segula for children, health, and prosperity. By partnering to create this space for Charleston Jewish women, you join a dedicated group building for ourselves and for future generations.\nClick below to contribute!\nDonate here\nKEILIM MIKVAH\nOur Keilim Mikvah can be used to toivel (dip) utensils of any size!\nThe Keilim Mikvah (utensils pool) is located in the Mikvah Courtyard, accessible via the front entrance, and is open daily until 4:00 PM (strictly no access after this time).\nThe courtyard entry code is ב-ג-א-ד ( כלים ).\nFor a list of utensils requiring tevilah, see this guide by OK Kosher.\nQuestions? Contact Rabbi Mimran .\nEDUCATION\nDiscover the meaning and beauty of Mikvah. We were honored to have two visiting scholars deliver fascinating introductions to Mikvah at our 'Mystery of the Mikvah' gourmet buffet.\nWatch the event slideshow and their inspiring remarks below!\nView the event album here\nPARTNERS AND DONORS\nWe are grateful to Mikvah USA for their financial support, practical assistance, and halachic guidance throughout this special project.\nWith deep gratitude to Anita Zucker, Jonathan Zucker, and family for their extraordinary generosity in contributing the Mikvah property, funding the architecture team & more, and for their unwavering support as dedicated financial patrons.\n-\n• Shevet Glaubach - Mikvah Naming: Drs. Miriam & Felix Glaubach Mikvah\n-\n• Rubin Family Endowment - Preparation Room One, dedicated with love to the Charleston Jewish Community\nלעילוי נשמת אבי מורי אברם בן יוסף נפטר י׳ שבט תשל״ג\n• Linda and David Gilston - Preparation Room Two\n• Family Scher (MikvahUSA) - בור טבילה / Mikvah Pool ,\nלע ״ נ האשה החשובה מרת גיטל ע ״ ה בת יבלחט ״ א הרה ״ ג ר ׳ אהרן מנחם שליט ״ א, נפטרה כ ׳ ניסן תשפ ״ ה, זכות טהרת ישראל יגן בעדה סלה\n• Yossi and Estie Snyder and Rafi and Suri Weiss of Brooklyn, NY (MikvahUSA) - whose generosity ensured the mikvah’s completion\n-\n• Kahal Kol Torah of Brooklyn, NY, Rav Lipa Geldwerth Shlita and congregants (MikvahUSA) - גומר המקוה / Gomer Hamikvah (completing the mikvah), as a zechus for their entire Kehilla, may Hashem grant them boundless Bracha and Hatzlacha\n• Mr. and Mrs. Shimon Greisman (MikvahUSA)\nלע״נ ר׳ ראובן בן הרב ישעיהו אליהו ואת חוואליא לאה בת הרב דוד הוכברג ולע״נ ר׳ ברוך בן הרב יעקב גרייזמאן\n• Anonymous (MikvahUSA) - בור מי גשמים / Rainwater Pool\nלע״נ האשה החשובה נחמה ע״ה בת ר׳ אהרן הכהן נחמה (פאם) שוורצמאן ג׳ תמוז תשע״ז\n• Nussi and Chayale Kaufman, Lakewood, NJ (MikvahUSA) - בור מי גשמים / Rainwater Pool\nלזכות הצלחת בניהם ובנותיהם בתורה ויראת שמים\n• Barbie and Lenny Zucker - Reception Area, in honor of Rabbi Sholom S. Mimran and Family\n• Family R. Wolf (MikvahUSA), ברכת הטבילה / Birchat Hatevilah\nלזכות בנינו היקרים מרדכי וחיים ישראל ני״ו ע״י משפחת וואלף\n• Drs. Miriam and Felix Glaubach - Mikvah Courtyard\n• Jennifer and Yonah Barger - Entrance Garden\n• Barbara and Lowell Epstein, Lynn and Paul Rundbaken, Lynn and Mark Hunsinger, and Susan Chase & family - Housekeeping Room, in memory of Phyllis Shorago\n• Marcie and David Rosenberg - Keilim Mikvah\n• Ezra and Lauren Kest (MikvahUSA)\n• Susan, Ben, Sam, and Hannah Chase - Wraparound Corridor\n-\n• Andrea and Ira Berendt - Ritual Washing Station\n• Lori and Slade Gleaton - Mezuza (Housekeeping Room)\n• Ashley and Michael Kirshtein - Mezuza (Maintenance Room), in memory of Uncle Allan Levin\n• The Danesh, Chadorchi, and Zahabian Families\n• Henry and Sylvia Yaschik Foundation\n• Jason, Samantha, Harry & Felix Goldberg\n• Nathan Kirshstein\n• Jennifer Schager - Courtyard Gates, to all the Jewish women in the past, present, and future\n• Arlene and Peter Rosenthal\n• Michelle Waters and Elie Avrahami\n• Anonymous - Mezuza (Corridor), in honor of a Woman of Valor\n• Anonymous - Mezuza (Reception), in memory of Linda Kirshstein\n• Anonymous\n• Anonymous\n• Esther and David Beckman - Mezuza (Entrance)\n• Susan Addlestone and Nico Berlijn\n• Debbie, Greg, and Truere Rothschild\n• Katie Bielsky\n• Leeron and Raanan Dobkin\n• Stuart Feldman\n• The Lester M & Sally Entin Foundation\n• Charles Lipman\n• Josh Nass\n• The Stonefield Family\n• Ruth and Barry Warren - Mezuza (Exit)\n-\nAnd many other contributions under $1,800...\nSee also causematch.com/mikvah\nVISIT\n1645 Raoul Wallenberg Blvd.\nCharleston, SC 29407\nCONNECT\nCONTACT\n​ Phone: (000) 000-0000\nEmail: name@example.org\n&copy; 2026 Congregation Dor Tikvah\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: To book a confidential appointment, call/text Zahava at (000) 000-0000 , email name@example.org , or book online at…",
+   "Keilim Notes: The Keilim Mikvah (utensils pool) is located in the Mikvah Courtyard, accessible via the front entrance, and is open da…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: To book a confidential appointment, call/text Zahava at (000) 000-0000 , email name@example.org , or book online at…",
+   "Keilim Notes: The Keilim Mikvah (utensils pool) is located in the Mikvah Courtyard, accessible via the front entrance, and is open da…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

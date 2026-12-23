@@ -1,0 +1,196 @@
+{
+ "id": "31-kansas-city-community-mikvah",
+ "place": "Kansas City Community Mikvah",
+ "url": "http://www.kansasmikvah.org/contact",
+ "capturedAt": 1798035228360,
+ "communityName": "Kansas City Community Mikvah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-kansas-city-community-mikvah",
+  "category": "mikvah",
+  "name": "Kansas City Community Mikvah",
+  "address": "10501 Conser, Overland Park, KS 66212",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://www.kansasmikvah.org/contact",
+  "text": "Menu\nname@example.org\nOVERLAND PARK, KS\nKansas Mikvah Association\nYour Custom Text Here\nTo make an appointment to use Mikvah Zichron Tzvi: The Kansas City Community Mikvah, please contact us via e-mail at name@example.org at least three days in advance. Please see below for a list of attendants if you know your night and would like to contact them directly.\nArrangements for conversions are done through local rabbinic authorities; please have your rabbi send an e-mail to the KI Office to arrange conversions during KI office hours, or to name@example.org for conversions outside of office hours.\nImmersion of utensils should be arranged through the KI Office at (000) 000-0000.\nInformation about the cost of using the Mikvah can be found on our \"DONATE\" tab.\nIf you would like general information, feel free to fill out the form below, and someone from the Kansas Mikvah Association will contact you.\nNIGHTLY SCHEDULE OF ATTENDANTS\nSunday - Anne Green - (000) 000-0000\nMonday - Justine Valdivia - (000) 000-0000\nTuesday - Tammy Sandler - (000) 000-0000\nWednesday - Malkah Elias - (000) 000-0000\nThursday - name@example.org\nFriday - Leah Malka Miller (000) 000-0000\nSaturday - name@example.org\nALTERNATES:\nElizabeth Bonney-Cohen - (000) 000-0000\nBecca Grussgott - (000) 000-0000\nRachel Horwitz - (000) 000-0000\nJessica Rich - name@example.org\nAryn Soffer - (000) 000-0000\nKatie White - (000) 000-0000\nSummary Block\nThis block is invalid. Please check the block settings and try again.\nFeatured\nAenean eu leo Quam\nQuisque iaculis facilisis lacinia. Mauris euismod pellentesque tellus sit amet mollis.\nRead more →\nPowered by Squarespace"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: To make an appointment to use Mikvah Zichron Tzvi: The Kansas City Community Mikvah, please contact us via e-mail at kc…",
+   "Keilim Notes: Immersion of utensils should be arranged through the KI Office at (000) 000-0000. Information about the cost of using t…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: To make an appointment to use Mikvah Zichron Tzvi: The Kansas City Community Mikvah, please contact us via e-mail at kc…",
+   "Keilim Notes: Immersion of utensils should be arranged through the KI Office at (000) 000-0000. Information about the cost of using t…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

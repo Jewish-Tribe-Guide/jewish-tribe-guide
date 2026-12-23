@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildHours, byAppointment, clockTimesOn, daysFor, daysOn } from './sectionHours'
+import { buildHours, byAppointment, clockTimesOn, daysFor, daysOn, forASeason } from './sectionHours'
 
 const men = [{ key: 'men_s_hours', label: 'Men’s' }]
 const shown = (r: ReturnType<typeof buildHours>) => (r ?? []).map((c) => `${c.key} ${(c.hours!.days as string[]).join(',')} ${c.hours!.closed ? 'closed' : `${c.hours!.open}-${c.hours!.close}`}`)
@@ -118,3 +118,18 @@ describe('buildHours', () => {
     expect(shown(buildHours([r, r, r], men, page))).toEqual(['men_s_hours sun 09:00-13:00', 'men_s_hours sat closed'])
   })
 })
+
+// Written from a fault of the third set-aside batch (Dec 23), on a made-up page.
+describe('hours given for a season', () => {
+  const line = 'Men may use the mikvah before Shabbos from 3-6 pm in the summer, and 1:30 – 4 p.m. in the winter. The office is open 9:00 am to 5:00 pm.'
+  it('aren’t the week’s hours', () => {
+    expect(forASeason(line, { open: 15 * 60, close: 18 * 60 })).toBe(true)
+    expect(forASeason(line, { open: 13 * 60 + 30, close: 16 * 60 })).toBe(true)
+    const read = { menHours: [{ line: 1, open: '15:00', close: '18:00' }, { line: 1, open: '13:30', close: '16:00' }] }
+    expect(buildHours([read, read, read], [{ key: 'menHours', label: "Men's Hours" }], [line])?.[0]?.value ?? []).toEqual([])
+  })
+  it('and hours in another sentence stay', () => {
+    expect(forASeason(line, { open: 9 * 60, close: 17 * 60 })).toBe(false)
+  })
+})
+

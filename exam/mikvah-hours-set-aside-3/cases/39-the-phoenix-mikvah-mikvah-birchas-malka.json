@@ -1,0 +1,197 @@
+{
+ "id": "39-the-phoenix-mikvah-mikvah-birchas-malka",
+ "place": "The Phoenix Mikvah - Mikvah Birchas Malka",
+ "url": "https://www.phoenixmikvah.org/mens-mikvah.html",
+ "capturedAt": 1798035228360,
+ "communityName": "The Phoenix Mikvah - Mikvah Birchas Malka",
+ "where": {
+  "timezone": "America/Phoenix",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-phoenix-mikvah-mikvah-birchas-malka",
+  "category": "mikvah",
+  "name": "The Phoenix Mikvah - Mikvah Birchas Malka",
+  "address": "840 East Maryland Ave, Phoenix, AZ 85014",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.phoenixmikvah.org/mens-mikvah.html",
+  "text": "Men's Mikvah\nThe Men's Mikvah is open for use 7 days a week.\nFor yearly membership please fill out the form below and enter your payment with the PayPal button below. We will be in contact with you regarding access.\nFor a 7 day vacation pass or single use please contact us via TEXT at (000) 000-0000 .\nPay membership with PayPal\nIf the form does not load, open it directly (https://docs.google.com/forms/d/e/1FAIpQLSfchAObDpKMZkIbRzfYIsq8QVMPpPBZ0pE1rxdwWGuNHvdnmg/viewform).\nThe Phoenix Mikvah\n840 East Maryland Ave\nPhoenix, AZ 85014\n(000) 000-0000\nname@example.org"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Notes: For yearly membership please fill out the form below and enter your payment with the PayPal button below. We will be in…"
+  ],
+  "wrong": [],
+  "missed": [
+   "Men's: open 7 days a week"
+  ],
+  "byClaude": [
+   "Men's Notes: For yearly membership please fill out the form below and enter your payment with the PayPal button below. We will be in…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

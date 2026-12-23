@@ -1,0 +1,156 @@
+{
+ "id": "21-young-israel-of-century-city",
+ "place": "Young Israel of Century City",
+ "url": "https://www.yicc.org/",
+ "capturedAt": 1798035788767,
+ "communityName": "Young Israel of Century City",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-century-city",
+  "category": "synagogue",
+  "name": "Young Israel of Century City",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.yicc.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\na\nYICC Twitter Feed\nc\nd\nJoin YICC\na\nYICC Twitter Feed\nc\nd\nJoin YICC\nAbout Us\nHistory\nMeet Our Rabbis\nMeet Our Staff\nYoetzet Halacha\nMission and Leadership\nPublications\nPress\nCalendars\nYICC Weekly Calendar\nZmanim\nWeekly Shiurim\nProgram Calendar\nExplore YICC\nYouth\nShabbat Morning Program\nTeen Minyan\nYoung Community\nChesed\nYICC Hospitality\nHelping Hands\nPhoto Albums\nVideo Gallery\nTorah Online\nTorah for the Shabbat Table\nRabbi Muskin's Parasha Shiur\nShiurim Archive\nAriel Avrech Memorial Lectures\nHigh Holiday Melodies\nVisiting LA\nLocal Info\nPlan An Event\nPlan An Event\nKiddush & Seudah Shlishit Sponsorship Options\nContact Us\nContact Us\nJoin Mailing List\nChange of Email Request\nAsk the Rabbi\nYICC Membership\nMembership Renewal & Dues\nJoin YICC - New Members\nDonate\nDonate\nDonation In Memory Of...\nHome\nCLICK HERE TO GET YOUR TICKETS!\nPrevious\nNext\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\nRead Our Weekly Bulletin\nJoin the YICC Mailing List\nManage My Subscriptions\nSponsor | Donate | Manage\nMy Account New Member Application Renew Membership\nSponsor Daf Yomi Sponsor Seudah Shlishit Sponsor Kiddush\nMemorial Plaque\nFlip Through Our Award-Winning\nAnnual Program Calendar!\nAdditional Form of Payment for Your Convenience!\nVenmo: @YICC-613\nPROGRAMS AND EVENTS\nListen on:\nApple Podcast s\nSpotify\nCheck Out Our Videos\nVisit our video gallery for a some of most recent videos.\nMissed A Shiur?\nView our Torah online page to access our vast archives of shiurim and lectures.\nComing to LA?\nCheck out our ' Visiting LA ' page for all the information you will need.\nA Conversation With Rabbi Muskin\nRabbi Muskin featured as a guest Jay's 4 Questions, on popular podcast hosted by Jay Sanderson, President & CEO of The Jewish Federation of Greater Los Angeles.\nClick here to find out more and listen\nCheck Out Our Beautiful New Building\nOur Mission\nYoung Israel of Century City (“YICC”) strives for excellence. The Shul’s primary purposes are: to offer an uplifting spiritual prayer experience; to impart a wide-ranging education of Torah, Judaism and Religious Zionism; and to inspire its members to live a life of learning, leadership, and involvement in the Jewish community and society at large. YICC values the inclusion of people of all ages, embracing its members and guests in a warm and welcoming environment.\n13 Tevet 5787\nToday's Calendar\nShacharit : 6:00am\nShacharit : 7:00am\nShacharit : 8:00am\nMincha/Maariv : 4:35pm\nShkiah : 4:45pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nFriday Night\nCandle Lighting : 4:27pm\nMincha/Maariv : 4:35pm\nShkiah : 4:45pm\nShabbat Day\nHashkama : 7:15am\nMain Minyan : 9:00am\nYoung Community Minyan : 9:30am\nMincha : 4:10pm\nShkiah : 4:45pm\nMaariv : 5:26pm\nHavdalah : 5:36pm\nView Calendar\n9317 W Pico Blvd\nLos Angeles CA 90035\nTel: (000) 000-0000\nEmail : name@example.org\nHome | Contact Us | Join\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 6:00 AM",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Wed Dec 23 8:00 AM",
+   "Mincha & Maariv Wed Dec 23 4:35 PM",
+   "Mincha & Maariv Fri Dec 25 4:35 PM",
+   "Shacharis Sat Dec 26 7:15 AM (Hashkama)",
+   "Shacharis Sat Dec 26 9:00 AM (Main Minyan)",
+   "Shacharis Sat Dec 26 9:30 AM (Young Community Minyan)",
+   "Mincha Sat Dec 26 4:10 PM",
+   "Maariv Sat Dec 26 5:26 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 6:00 AM",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Wed Dec 23 8:00 AM",
+   "Mincha & Maariv Wed Dec 23 4:35 PM",
+   "Mincha & Maariv Fri Dec 25 4:35 PM",
+   "Shacharis Sat Dec 26 7:15 AM (Hashkama)",
+   "Shacharis Sat Dec 26 9:00 AM (Main Minyan)",
+   "Shacharis Sat Dec 26 9:30 AM (Young Community Minyan)",
+   "Mincha Sat Dec 26 4:10 PM",
+   "Maariv Sat Dec 26 5:26 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

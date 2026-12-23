@@ -1,0 +1,405 @@
+{
+ "ranAt": "2026-12-23T14:48:40.992Z",
+ "commit": "64df7788",
+ "cases": {
+  "04-bolton-street-synagogue": {
+   "read": [
+    "Kabbalas Shabbos Fri Jan 1 6:30 PM (New Year’s Day Oneg)"
+   ]
+  },
+  "03-chizuk-amuno-congregation": {
+   "read": [
+    "Shacharis Wed Dec 23 7:30 AM",
+    "Maariv Wed Dec 23 6:00 PM",
+    "Shacharis Thu Dec 24 7:30 AM",
+    "Maariv Thu Dec 24 6:00 PM (ZOOM ONLY)",
+    "Shacharis Fri Dec 25 9:00 AM (Federal Holiday; Late start since most business are closed and congregants can sleep in.)",
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+    "Shacharis Sat Dec 26 9:30 AM (Livestream)",
+    "Maariv Sat Dec 26 4:30 PM (Livestream)",
+    "Shacharis Sun Dec 27 9:00 AM",
+    "Maariv Sun Dec 27 6:00 PM",
+    "Shacharis Mon Dec 28 7:30 AM",
+    "Maariv Mon Dec 28 6:00 PM",
+    "Shacharis Tue Dec 29 7:30 AM",
+    "Maariv Tue Dec 29 6:00 PM",
+    "Shacharis Wed Dec 30 7:30 AM",
+    "Maariv Wed Dec 30 6:00 PM",
+    "Shacharis Thu Dec 31 7:30 AM",
+    "Maariv Thu Dec 31 6:00 PM",
+    "Shacharis Fri Jan 1 9:00 AM (Federal Holiday)",
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+    "Shacharis Sat Jan 2 9:30 AM (Livestream)",
+    "Maariv Sat Jan 2 4:30 PM"
+   ]
+  },
+  "05-bolton-street-synagogue": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:30 PM (until 7:30 PM; Online only)",
+    "Kabbalas Shabbos Fri Jan 1 6:30 PM (until 7:30 PM)"
+   ]
+  },
+  "01-chizuk-amuno-congregation": {
+   "read": [
+    "Shacharis Wed Dec 23 7:30 AM",
+    "Maariv Wed Dec 23 6:00 PM"
+   ]
+  },
+  "07-baltimore-hebrew-congregation": {
+   "read": [
+    "Shacharis Sat Jan 2 10:00a (until 10:30a; first Saturday morning of each month unless noted)"
+   ]
+  },
+  "02-chizuk-amuno-congregation": {
+   "read": [
+    "Shacharis Mon–Fri 7:30 AM (On-site)",
+    "Shacharis Sun, Holiday 9:00 AM (On-site and on livestream)",
+    "Shacharis Sat 9:30 AM (In person and on livestream)",
+    "Shacharis Sat 10:30 AM (Family Service; Hoffberger Chapel; meets weekly during the school year)",
+    "Shacharis Sat 10:30 AM (Torah for Tots; Esterson Auditorium)",
+    "Kabbalas Shabbos Fri 6:00 PM (On-site)",
+    "Maariv Sun–Thu 6:00 PM (On-site and on livestream)"
+   ]
+  },
+  "09-baltimore-hebrew-congregation": {
+   "read": [
+    "Shacharis Sat Jan 2 10:00 AM (until 10:30 AM; Tot Shabbat will continue the first Saturday morning of each month unless noted.)"
+   ]
+  },
+  "08-baltimore-hebrew-congregation": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:15 PM",
+    "Shacharis Sat Dec 26 10:30 AM",
+    "Kabbalas Shabbos Fri Jan 1 6:15 PM",
+    "Shacharis Sat Jan 2 10:30 AM"
+   ]
+  },
+  "06-bolton-street-synagogue": {
+   "read": [
+    "Shacharis Sat 9:00 AM · Summer (Tot Shabbat; During the nicer months of the year; in our meadow)",
+    "Shacharis Sat 10:30 AM (Please consult the Bolton Street Synagogue calendar for dates of our upcoming Shabbat morning services)",
+    "Kabbalas Shabbos Fri 6:30 PM"
+   ]
+  },
+  "11-ohr-hamizrach-congregation-sephardic-synagogue": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Shacharis Wed Dec 23 7:30 AM",
+    "Mincha & Maariv Wed Dec 23 4:31 PM",
+    "Maariv Wed Dec 23 9:45 PM",
+    "Shacharis Thu Dec 24 6:50 AM",
+    "Shacharis Thu Dec 24 7:20 AM",
+    "Mincha & Maariv Thu Dec 24 4:31 PM",
+    "Maariv Thu Dec 24 9:45 PM",
+    "Shacharis Fri Dec 25 7:00 AM",
+    "Shacharis Fri Dec 25 7:30 AM",
+    "Mincha Fri Dec 25 4:31 PM",
+    "Shacharis Sat Dec 26 6:30 AM",
+    "Shacharis Sat Dec 26 8:00 AM",
+    "Shacharis Sat Dec 26 9:00 AM (Youth Minyan)",
+    "Mincha Sat Dec 26 4:00 PM",
+    "Maariv Sat Dec 26 5:37 PM",
+    "Shacharis Sun Dec 27 7:00 AM",
+    "Shacharis Sun Dec 27 7:30 AM",
+    "Mincha & Maariv Sun Dec 27 4:36 PM",
+    "Maariv Sun Dec 27 9:45 PM",
+    "Shacharis Mon Dec 28 6:50 AM",
+    "Shacharis Mon Dec 28 7:20 AM",
+    "Mincha & Maariv Mon Dec 28 4:36 PM",
+    "Maariv Mon Dec 28 9:45 PM",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Shacharis Tue Dec 29 7:30 AM",
+    "Mincha & Maariv Tue Dec 29 4:36 PM",
+    "Maariv Tue Dec 29 9:45 PM",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Shacharis Wed Dec 30 7:30 AM",
+    "Mincha & Maariv Wed Dec 30 4:36 PM",
+    "Maariv Wed Dec 30 9:45 PM",
+    "Shacharis Thu Dec 31 6:50 AM",
+    "Shacharis Thu Dec 31 7:20 AM",
+    "Mincha & Maariv Thu Dec 31 4:36 PM",
+    "Maariv Thu Dec 31 9:45 PM",
+    "Shacharis Fri Jan 1 7:00 AM",
+    "Shacharis Fri Jan 1 7:30 AM",
+    "Mincha Fri Jan 1 4:36 PM",
+    "Shacharis Sat Jan 2 6:30 AM",
+    "Shacharis Sat Jan 2 8:00 AM",
+    "Mincha Sat Jan 2 4:00 PM",
+    "Maariv Sat Jan 2 5:42 PM"
+   ]
+  },
+  "12-kol-torah": {
+   "read": [
+    "Shacharis Mon, Thu 6:15 AM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Shacharis Tue, Wed, Fri 6:30 AM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Shacharis Mon–Fri 6:50 AM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Shacharis Mon, Thu 6:55 AM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Shacharis Tue, Wed, Fri 7:00 AM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Shacharis Sun 7:15 AM",
+    "Shacharis Mon–Fri 7:20 AM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Shacharis Sun 8:15 AM",
+    "Shacharis Sat 8:30 AM",
+    "Mincha Sun–Thu 2:00 PM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Mincha Sat 3:15 PM",
+    "Mincha Sat 6:00 PM",
+    "Mincha & Maariv Fri 6:45 PM",
+    "Maariv Sun–Thu 9:20 PM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Maariv Sun–Thu 10:05 PM (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Maariv Sun–Thu 20 min after Sunset (Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays)",
+    "Maariv Sat B'zman (See Bulletin)"
+   ]
+  },
+  "13-rabbi-velvel-belinsky": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:30 PM",
+    "Shacharis Sat Dec 26 10:00 AM",
+    "Kabbalas Shabbos Fri Jan 1 6:30 PM"
+   ]
+  },
+  "14-bais-medrash-of-ranchleigh": {
+   "read": [
+    "Maariv Mon–Thu 8:45 PM",
+    "Mincha & Maariv Sun see newsletter for time"
+   ]
+  },
+  "10-ohr-hamizrach-congregation-sephardic-synagogue": {
+   "read": [
+    "Shacharis Rosh Chodesh 6:45 AM (Baruch Sheamar)",
+    "Shacharis Mon, Thu 6:50 AM (Baruch Sheamar)",
+    "Shacharis Sun, Tue, Wed, Fri 7:00 AM (Baruch Sheamar)",
+    "Shacharis Mon, Thu 7:20 AM (Baruch Sheamar)",
+    "Shacharis Sun, Tue, Wed, Fri 7:30 AM (Baruch Sheamar)",
+    "Maariv Sun–Thu 9:45 PM (2nd Minyan)",
+    "Mincha Sun–Thu 18 min before Sunset (see above monthly schedule)"
+   ]
+  },
+  "17-temple-isaiah": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:15 PM (Online only; until 7:15 PM)"
+   ]
+  },
+  "18-temple-emanuel-of-beverly-hills": {
+   "read": []
+  },
+  "19-b-nai-david-judea-congregation": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Mincha & Maariv Wed Dec 23 4:30 PM",
+    "Mincha & Maariv Fri Dec 25 4:30p",
+    "Mincha & Maariv Fri Jan 1 4:40p"
+   ]
+  },
+  "21-young-israel-of-century-city": {
+   "read": [
+    "Shacharis Wed Dec 23 6:00 AM",
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Shacharis Wed Dec 23 8:00 AM",
+    "Mincha & Maariv Wed Dec 23 4:35 PM",
+    "Mincha & Maariv Fri Dec 25 4:35 PM",
+    "Shacharis Sat Dec 26 7:15 AM (Hashkama)",
+    "Shacharis Sat Dec 26 9:00 AM (Main Minyan)",
+    "Shacharis Sat Dec 26 9:30 AM (Young Community Minyan)",
+    "Mincha Sat Dec 26 4:10 PM",
+    "Maariv Sat Dec 26 5:26 PM"
+   ]
+  },
+  "20-b-nai-david-judea-congregation": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Mincha & Maariv Wed Dec 23 4:30 PM",
+    "Shacharis Thu Dec 24 6:45 AM",
+    "Mincha & Maariv Thu Dec 24 4:30 PM",
+    "Shacharis Fri Dec 25 8:00 AM (Late Shacharit)",
+    "Mincha & Maariv Fri Dec 25 4:30 PM",
+    "Shacharis Sat Dec 26 8:45 AM (Early Minyan)",
+    "Shacharis Sat Dec 26 9:15 AM",
+    "Mincha & Maariv Sat Dec 26 4:20 PM",
+    "Shacharis Sun Dec 27 8:00 AM",
+    "Mincha & Maariv Sun Dec 27 4:35 PM",
+    "Shacharis Mon Dec 28 6:45 AM",
+    "Mincha & Maariv Mon Dec 28 4:35 PM",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Mincha & Maariv Tue Dec 29 4:35 PM",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Mincha & Maariv Wed Dec 30 4:35 PM",
+    "Shacharis Thu Dec 31 6:45 AM",
+    "Mincha & Maariv Thu Dec 31 4:35 PM",
+    "Shacharis Fri Jan 1 8:00 AM (Late Shacharit)",
+    "Mincha & Maariv Fri Jan 1 4:40 PM",
+    "Shacharis Sat Jan 2 8:45 AM (Early Minyan)",
+    "Shacharis Sat Jan 2 9:15 AM",
+    "Mincha & Maariv Sat Jan 2 4:25 PM"
+   ]
+  },
+  "16-bais-medrash-of-ranchleigh": {
+   "read": [
+    "Shacharis Wed Dec 23 6:15 AM",
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Maariv Wed Dec 23 8:45 PM",
+    "Maariv Wed Dec 23 8:45 PM",
+    "Shacharis Thu Dec 24 6:45 AM",
+    "Maariv Thu Dec 24 8:45 PM",
+    "Maariv Thu Dec 24 8:45 PM",
+    "Shacharis Fri Dec 25 7:00 AM",
+    "Mincha Fri Dec 25 4:30 PM",
+    "Shacharis Sun Dec 27 8:00 AM",
+    "Mincha Sun Dec 27 4:00 PM",
+    "Maariv Sun Dec 27 5:31 PM",
+    "Maariv Sun Dec 27 5:58 PM (72 min)",
+    "Shacharis Mon Dec 28 6:45 AM",
+    "Mincha Mon Dec 28 4:00 PM",
+    "Maariv Mon Dec 28 5:31 PM",
+    "Maariv Mon Dec 28 5:58 PM (72 min)",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Mincha Tue Dec 29 4:00 PM",
+    "Maariv Tue Dec 29 5:31 PM",
+    "Maariv Tue Dec 29 5:58 PM (72 min)",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Mincha Wed Dec 30 4:00 PM",
+    "Maariv Wed Dec 30 5:31 PM",
+    "Maariv Wed Dec 30 5:58 PM (72 min)",
+    "Shacharis Thu Dec 31 6:45 AM",
+    "Mincha Thu Dec 31 4:00 PM",
+    "Maariv Thu Dec 31 5:31 PM",
+    "Maariv Thu Dec 31 5:58 PM (72 min)",
+    "Shacharis Fri Jan 1 7:00 AM"
+   ]
+  },
+  "15-bais-medrash-of-ranchleigh": {
+   "read": [
+    "Mincha & Kabbalas Shabbos Fri Dec 25 4:30 PM",
+    "Shacharis Sat Dec 26 8:30 AM",
+    "Mincha Sat Dec 26 2:00 PM",
+    "Mincha Sat Dec 26 4:05 PM",
+    "Maariv Sat Dec 26 5:35 PM",
+    "Maariv Sat Dec 26 6:02 PM",
+    "Shacharis Sun Dec 27 8:00 AM",
+    "Mincha Sun Dec 27 4:40 PM",
+    "Shacharis Mon Dec 28 6:45 AM",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Shacharis Thu Dec 31 6:45 AM",
+    "Shacharis Fri Jan 1 7:00 AM",
+    "Mincha & Kabbalas Shabbos Fri Jan 1 4:35 PM",
+    "Shacharis Sat Jan 2 8:30 AM",
+    "Mincha Sat Jan 2 2:00 PM",
+    "Mincha Sat Jan 2 4:10 PM",
+    "Maariv Sat Jan 2 5:40 PM"
+   ]
+  },
+  "22-the-westwood-village-synagogue": {
+   "read": [
+    "Shacharis Sat 9:30 AM (In-person)"
+   ]
+  },
+  "25-the-temple": {
+   "read": [
+    "Kabbalas Shabbos Fri 6:00 PM"
+   ]
+  },
+  "24-congregation-bet-haverim": {
+   "read": [
+    "Maariv Wed Dec 23 8:00 PM (15 Minute Evening Minyan)",
+    "Maariv Thu Dec 24 8:00 PM (15 Minute Evening Minyan)",
+    "Other Fri Dec 25 6:00 PM (15 Minute Minyan; until 6:15pm; Zoom)",
+    "Other Sat Dec 26 6:00 PM (15 Minute Minyan; Zoom)",
+    "Maariv Sun Dec 27 8:00 PM (15 Minute Evening Minyan)",
+    "Maariv Mon Dec 28 8:00 PM (15 Minute Evening Minyan)",
+    "Maariv Tue Dec 29 8:00 PM (15 Minute Evening Minyan)",
+    "Maariv Wed Dec 30 8:00 PM (15 Minute Evening Minyan)",
+    "Maariv Thu Dec 31 8:00 PM (15 Minute Evening Minyan)",
+    "Other Fri Jan 1 6:00 PM (15 Minute Minyan)",
+    "Other Sat Jan 2 6:00 PM (15 Minute Minyan)"
+   ]
+  },
+  "23-congregation-bet-haverim": {
+   "read": [
+    "Maariv Wed Dec 23 8:00 PM",
+    "Maariv Thu Dec 24 8:00 PM",
+    "Maariv Sat Dec 26 6:00 PM",
+    "Maariv Sun Dec 27 8:00 PM"
+   ]
+  },
+  "28-chabad-intown": {
+   "read": [
+    "Other Fri Dec 25 5:15 PM (Candle lighting)"
+   ]
+  },
+  "26-the-temple": {
+   "read": [
+    "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:00pm)",
+    "Kabbalas Shabbos Fri Jan 1 6:00 PM"
+   ]
+  },
+  "27-congregation-or-veshalom": {
+   "read": [
+    "Maariv Fri Dec 25 6:00 PM",
+    "Shacharis Sat Dec 26 8:46 AM",
+    "Mincha & Maariv Sat Dec 26 4:40 PM",
+    "Shacharis Sun Dec 27 8:30 AM (until 9:30 PM)",
+    "Maariv Fri Jan 1 6:00 PM",
+    "Shacharis Sat Jan 2 8:46 AM",
+    "Mincha & Maariv Sat Jan 2 4:40 PM"
+   ]
+  },
+  "31-congregation-shearith-israel": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM (30-45 mins; Services are held in-person and on Zoom.)",
+    "Maariv Wed Dec 23 7:00 PM (30 mins; Services are held in-person and on Zoom.)",
+    "Shacharis Thu Dec 24 7:00 AM (30-45 mins; Services are held in-person and on Zoom.)",
+    "Maariv Thu Dec 24 7:00 PM (30 mins; Services are held in-person and on Zoom.)",
+    "Shacharis Fri Dec 25 8:30 AM (40 mins; Services are held in-person and on Zoom.)",
+    "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM (1 hr.; Services are held in-person and on Zoom. Email name@example.org to request the required Passcode.)",
+    "Shacharis Sat Dec 26 9:00 AM (3 hrs; Sanctuary.)",
+    "Shacharis Sat Dec 26 10:30 AM (Tot Shabbat; an age-appropriate service for children up to age 5 (with a parent/caretaker).)",
+    "Mincha Sat Dec 26 12:30 PM (Mincha services will be held in the Chapel each Shabbat after Kiddush, at approximately 12:30 pm.)",
+    "Shacharis Sun Dec 27 9:00 AM",
+    "Maariv Sun Dec 27 7:00 PM",
+    "Shacharis Mon Dec 28 7:00 AM",
+    "Maariv Mon Dec 28 7:00 PM",
+    "Shacharis Tue Dec 29 7:00 AM",
+    "Maariv Tue Dec 29 7:00 PM",
+    "Shacharis Wed Dec 30 7:00 AM",
+    "Maariv Wed Dec 30 7:00 PM",
+    "Shacharis Thu Dec 31 7:00 AM",
+    "Maariv Thu Dec 31 7:00 PM",
+    "Shacharis Fri Jan 1 8:30 AM",
+    "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
+    "Shacharis Sat Jan 2 9:00 AM",
+    "Shacharis Sat Jan 2 10:30 AM (ALT Service)",
+    "Shacharis Sat Jan 2 10:30 AM (Tot Shabbat)",
+    "Mincha Sat Jan 2 12:30 PM (Mincha services will be held in the Chapel each Shabbat after Kiddush, at approximately 12:30 pm.)"
+   ]
+  },
+  "32-congregation-anshi-s-fard": {
+   "read": [
+    "Shacharis Sat Dec 26 9:30 AM (Mussaf; until 10:45 AM)",
+    "Shacharis Sat Jan 2 9:30 AM (Mussaf; until 10:45 AM)"
+   ]
+  },
+  "30-congregation-shearith-israel": {
+   "read": [
+    "Shacharis Mon–Fri 7:00 AM",
+    "Shacharis Holiday 8:30 AM (most federal holidays)",
+    "Shacharis Sun 9:00 AM",
+    "Shacharis Sat 10:30 AM (ALT Service (for all-ages) with CSI Spiritual Music Innovator Ori Salzberg)",
+    "Mincha & Maariv Mon–Thu 7:00 PM · Summer",
+    "Maariv Mon–Thu 7:00 PM · Winter",
+    "Maariv Sat by request only (Please email rabbikaiman@ shearithisrael.com to request this service take place on a particular week.)",
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Maariv Wed Dec 23 7:00 PM",
+    "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
+    "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM"
+   ]
+  },
+  "29-congregation-shearith-israel": {
+   "read": [
+    "Shacharis Wed Dec 23 7:00 AM",
+    "Maariv Wed Dec 23 7:00 PM",
+    "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
+    "Shacharis Sat Dec 26 10:30 AM (ALT Service (for all-ages))",
+    "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM"
+   ]
+  }
+ }
+}

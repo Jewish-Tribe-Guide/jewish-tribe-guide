@@ -143,14 +143,28 @@ export function daysFor(line: string, what: { open: number; close: number } | 'c
  *  10-2pm" keeps its Friday, and "an appointment outside our regular hours
  *  (Monday-Friday, 9:00am-2:00pm)" is AJU's regular hours. */
 export function byAppointment(line: string, range: { open: number; close: number }): boolean {
+  return /\bby (?:appointment|appt)\b|\bappointments? only\b/.test(sentenceOf(line, range) ?? '')
+}
+
+/** The sentence of `line` a range of hours is in, or null. */
+function sentenceOf(line: string, range: { open: number; close: number }): string | null {
   const s = even(line)
   const tokens = clockTokens(s)
   const o = tokens.find((t) => t.mins.includes(range.open) && tokens.some((c) => c.at > t.at && c.mins.includes(range.close)))
-  if (!o) return false
+  if (!o) return null
   const ends = [...s.matchAll(/(?<!\b[ap]\.m)[.!?]\s/g)].map((m) => m.index! + 1)
   const from = Math.max(0, ...ends.filter((e) => e <= o.at))
   const to = Math.min(s.length, ...ends.filter((e) => e > o.at))
-  return /\bby (?:appointment|appt)\b|\bappointments? only\b/.test(s.slice(from, to))
+  return s.slice(from, to)
+}
+
+/** Hours its own sentence gives for a season ("from 3-6 pm in the summer,
+ *  and 1:30 – 4 p.m. in the winter") aren't the week's hours: the table
+ *  can't say which season it is, and both came back as Friday's, one
+ *  over the other (Dec 23, the third set-aside batch). They are the
+ *  section's note. */
+export function forASeason(line: string, range: { open: number; close: number }): boolean {
+  return /\b(?:summer|winter)\b/.test(sentenceOf(line, range) ?? '')
 }
 
 const minutes = (hhmm: unknown): number | null => {
@@ -191,7 +205,7 @@ function entriesOf(raw: unknown, lines: readonly string[]): Entry[] {
     const open = minutes(e.open)
     const close = minutes(e.close)
     const on = clockTimesOn(line)
-    const timed = !closed && open !== null && close !== null && on.has(open) && on.has(close) && !byAppointment(line, { open, close })
+    const timed = !closed && open !== null && close !== null && on.has(open) && on.has(close) && !byAppointment(line, { open, close }) && !forASeason(line, { open, close })
     out.push({ line: n, open: timed ? open : null, close: timed ? close : null, closed, days })
   }
   return out

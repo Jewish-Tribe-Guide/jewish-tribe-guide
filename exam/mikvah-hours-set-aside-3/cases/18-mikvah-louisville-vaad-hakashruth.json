@@ -1,0 +1,201 @@
+{
+ "id": "18-mikvah-louisville-vaad-hakashruth",
+ "place": "Mikvah: Louisville Vaad Hakashruth",
+ "url": "https://www.louisvillevaad.org/copy-of-mikvah",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah: Louisville Vaad Hakashruth",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-louisville-vaad-hakashruth",
+  "category": "mikvah",
+  "name": "Mikvah: Louisville Vaad Hakashruth",
+  "address": "3700 Dutchmans Lane, Louisville, KY 40205",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.louisvillevaad.org/copy-of-mikvah",
+  "text": "top of page\nThe Louisville\nVaad HaKashruth\nWe are dedicated to enriching Jewish Life in Louisville by promoting and supervising community events and working with local businesses that provide/prepare Kosher foods within our community. The Vaad Advantage: Local & Affordable\nThe renovation to the Mikvah is almost complete. The only thing yet to do is replace some ceiling mounted light fixtures. We will keep you posted regarding availability and progress. Visit the mikvah and see the improvements!!\n____________________________________________________________________________\nUpdated Mikvah Protocols (as of August xx, 2026)\nMikvah Guidelines\nThe Louisville Community Mikvah welcomes and encourages use by all Jews of any background and/or affiliation. Our mikvah was built with community funds and is currently maintained by the Louisville Vaad HaKashruth through fees from member congregations (presently Adath Jeshurun, Anshei Sfard, Keneseth Israel and Chabad of Kentucky), families, individuals and donations. In order to help cover the ongoing costs of maintaining a clean, safe, and comfortable environment, we ask all mikvah patrons to contribute to the mikvah.\n​\nUPDATED MIKVAH PROTOCOLS: These policies remain in place until further notice:\nScheduling\nAppointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment than to schedule one last minute.\nContacts\nWomen\nGoldie Litvin (000) 000-0000\nRivka Lederman (000) 000-0000\nAriane Barrie-Stern (000) 000-0000\nSheila Lynch (000) 000-0000\nConversions and Dishes\nCarla Crum , Vaad HaKashrut of Louisville Secretary\n(000) 000-0000 name@example.org\nMen and Any Questions/Comments\nRabbi Yaakov Lederman , Louisville Vaad HaKashrut Administrator\n(000) 000-0000 name@example.org\n​ ​\nFees\nPayable via cash or check to the Louisville Vaad HaKashrut in the Mikvah donation box or through this link https://www.paypal.com/ncp/payment/3CBDM4JP2WBH8 or use the QR code provided at the mikvah.\nFree for members of Shuls that are part of the Vaad.\n$36 for conversions by non member synagogues/temples.\n$18 per use by non-member patron (for other than conversion).\n$10 Late Fee for appointments scheduled less than 72 hours in advance.\n$5 Towel/Robe.\n$9 per session Toveling (for non-member patrons).\nHouseholds unaffiliated with member congregations shall pay an annual fee of $180 for unlimited use. Households are defined as a person or group of people occupying a single dwelling.\n​ ​\nHours\nConversions and Dishes\nBy appointment during the daytime only\nNot past 1 hour prior to sunset on a weekday\nNot past 12:00 p.m. on Fridays and Erev Yom Tov\nMen\nBefore Shabbos and Yom Tov\n3:00-6:00 p.m. summer/1:30-4 p.m. winter\n*Please check the Mikvah door for information on closings on Erev Shabbos/Yom Tov for women appointments.*\n​\nALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 3 full days (72 hours). Several people are contacted in order to have the Mikvah clean, filled, heated and available at the times requested. Failure to provide adequate notice may create situation where the Mikvah is empty. Filling the Mikvah takes time. The shower in the Mikvah is available for use. Please wipe down and remove all hair and debris after using the shower.\n​\nDO NOT LEAVE PERSONAL BELONGINGS BEHIND AS THEY WILL BE DISCARDED\n​ ​ ​\nRabbi Yaakov Lederman at (000) 000-0000 Email: name@example.org\n&copy; 2026 by Louisville Vaad HaKashruth. Proudly created with Wix.com\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Appointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment …",
+   "Men's Notes: Appointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment …",
+   "Keilim Notes: Appointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment …"
+  ],
+  "wrong": [
+   "Men's Hours, Fri: 3:00 PM–6:00 PM"
+  ],
+  "byClaude": [
+   "Men's Hours, Fri: 3:00 PM–6:00 PM",
+   "Women’s Notes: Appointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment …",
+   "Men's Notes: Appointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment …",
+   "Keilim Notes: Appointments must be scheduled at least 72 hours in advance. It is better to cancel a previously scheduled appointment …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

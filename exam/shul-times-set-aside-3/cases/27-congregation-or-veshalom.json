@@ -1,0 +1,309 @@
+{
+ "id": "27-congregation-or-veshalom",
+ "place": "Congregation Or VeShalom",
+ "url": "https://www.orveshalom.org/",
+ "capturedAt": 1798036284341,
+ "communityName": "Congregation Or VeShalom",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-or-veshalom",
+  "category": "synagogue",
+  "name": "Congregation Or VeShalom",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.orveshalom.org/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-25 (Fri) 12:00 AM: Christmas Day\n2026-12-25 (Fri) 5:16 PM: Candle Lighting\n2026-12-25 (Fri) 6:00 PM: Arvit\n2026-12-26 (Sat) 12:00 AM: Parshat Vayechi\n2026-12-26 (Sat) 8:46 AM: Shacharit\n2026-12-26 (Sat) 12:30 PM–1:30 PM: Hebrew for Prayer\n2026-12-26 (Sat) 4:40 PM: Mincha/Maariv\n2026-12-26 (Sat) 6:11 PM: Havdalah\n2026-12-27 (Sun) 8:30 AM–9:30 PM: Sunday Morning Minyan\n2026-12-29 (Tue) 9:30 AM: Bureka Making\n2027-01-01 (Fri) 12:00 AM: New Year's Day\n2027-01-01 (Fri) 5:21 PM: Candle Lighting\n2027-01-01 (Fri) 6:00 PM: Arvit\n2027-01-02 (Sat) 12:00 AM: Shabbat Mevarchim\n2027-01-02 (Sat) 12:00 AM: Parshat Shemot\n2027-01-02 (Sat) 8:46 AM: Shacharit\n2027-01-02 (Sat) 10:30 AM–11:30 AM: Shabbat Together\n2027-01-02 (Sat) 12:30 PM–1:30 PM: Hebrew for Prayer\n2027-01-02 (Sat) 4:40 PM: Mincha/Maariv\n2027-01-02 (Sat) 6:16 PM: Havdalah\n\nSkip to content\nORDER BUREKAS\n&times;\nSearch\n&times;\nSearch\nORDER BUREKAS\n&times;\nSearch\n&times;\nSearch\nUplifting.\nInclusive.\nGenerational.\nWelcome to Congregation Or VeShalom\nHanukkah\nSupport OVS\nChildren\nSpiritual Life\nUPCOMING EVENTS\nOrder your Mah Jongg Cards today\nGet your Mah Jongg card early and support OVS. Click here to buy now.\nShabbat Guest Speaker\nJoin us for Shabbat on January 9 and welcome our special guest speaker Jessica Steinberg from the Times of Israel.\nTrip to Panama\nJoin OVS on a trip to Panama! Email Rabbi Hearshen at name@example.org to learn more.\nTrivia Night\nJoin us for a fun night out with family and friends. Click here to sign up.\nShabbat Together\nJoin us for Shabbat Together with our adult Kavanah Minyan and Tot Shabbat for the Kids.\nJanuary 2 & 16!\nAbout\nCongregation\nOr Veshalom\nAt Congregation Or VeShalom, we embrace the intricacies of modern Jewish life while valuing tradition informed by our Sephardic roots. We are an uplifting, inclusive, and egalitarian synagogue, welcoming a broad range of customs and observance.\nLEARN MORE\nREGULAR SERVICE & SHABBAT TIMES\nCANDLE LIGHTING TIMES\nKABBALAT SHABBAT\n6:00 pm on Friday Evenings\nSHABBAT MORNING\n8:45 am on Saturdays\nMINYAN\n8:30 am on Sunday Mornings\nVIEW FULL CALENDAR\nBecome a Member of Our Or VeShalom Family\nWe provide a diverse range of religious, cultural, educational, and social activities designed to engage individuals of all ages. Whether you’re interested in scheduling a tour, joining an upcoming program, or simply learning more, click below to connect with us!\nLEARN MORE\nCongregation Or VeShalom\n1681 North Druid Hills Road | Brookhaven, GA 30319\n(000) 000-0000 | name@example.org\nFacebook-f\nInstagram\n©2026 . All rights reserved.\nDONATE\nCALENDAR\nMY ACCOUNT\nCONTACT US",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-25 (Fri) 12:00 AM: Christmas Day",
+     "2026-12-25 (Fri) 5:16 PM: Candle Lighting",
+     "2026-12-25 (Fri) 6:00 PM: Arvit",
+     "2026-12-26 (Sat) 12:00 AM: Parshat Vayechi",
+     "2026-12-26 (Sat) 8:46 AM: Shacharit",
+     "2026-12-26 (Sat) 12:30 PM–1:30 PM: Hebrew for Prayer",
+     "2026-12-26 (Sat) 4:40 PM: Mincha/Maariv",
+     "2026-12-26 (Sat) 6:11 PM: Havdalah"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 8:30 AM–9:30 PM: Sunday Morning Minyan",
+     "2026-12-29 (Tue) 9:30 AM: Bureka Making",
+     "2027-01-01 (Fri) 12:00 AM: New Year's Day",
+     "2027-01-01 (Fri) 5:21 PM: Candle Lighting",
+     "2027-01-01 (Fri) 6:00 PM: Arvit",
+     "2027-01-02 (Sat) 12:00 AM: Shabbat Mevarchim",
+     "2027-01-02 (Sat) 12:00 AM: Parshat Shemot",
+     "2027-01-02 (Sat) 8:46 AM: Shacharit",
+     "2027-01-02 (Sat) 10:30 AM–11:30 AM: Shabbat Together",
+     "2027-01-02 (Sat) 12:30 PM–1:30 PM: Hebrew for Prayer",
+     "2027-01-02 (Sat) 4:40 PM: Mincha/Maariv",
+     "2027-01-02 (Sat) 6:16 PM: Havdalah"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-25",
+     "time": "6:00 PM",
+     "url": "https://www.orveshalom.org/event/arvit-91",
+     "title": "Arvit"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "8:46 AM",
+     "url": "https://www.orveshalom.org/event/shacharit-91",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "12:30 PM",
+     "end": "1:30 PM",
+     "url": "https://www.orveshalom.org/event/hebrew-for-prayer/2026-12-26",
+     "title": "Hebrew for Prayer"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "4:40 PM",
+     "url": "https://www.orveshalom.org/event/mincha-maariv-91",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "6:11 PM",
+     "url": "https://www.orveshalom.org/event/havdalah-98",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2026-12-27",
+     "time": "8:30 AM",
+     "end": "9:30 PM",
+     "url": "https://www.orveshalom.org/event/sunday-morning-minyan/2026-12-27",
+     "title": "Sunday Morning Minyan"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "6:00 PM",
+     "url": "https://www.orveshalom.org/event/arvit-92",
+     "title": "Arvit"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "8:46 AM",
+     "url": "https://www.orveshalom.org/event/shacharit-92",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "12:30 PM",
+     "end": "1:30 PM",
+     "url": "https://www.orveshalom.org/event/hebrew-for-prayer/2027-01-02",
+     "title": "Hebrew for Prayer"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "4:40 PM",
+     "url": "https://www.orveshalom.org/event/mincha-maariv-92",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "6:16 PM",
+     "url": "https://www.orveshalom.org/event/havdalah-99",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2027-01-03",
+     "time": "8:30 AM",
+     "end": "9:30 PM",
+     "url": "https://www.orveshalom.org/event/sunday-morning-minyan/2027-01-03",
+     "title": "Sunday Morning Minyan"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "6:00 PM",
+     "url": "https://www.orveshalom.org/event/arvit-93",
+     "title": "Arvit"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "8:46 AM",
+     "url": "https://www.orveshalom.org/event/shacharit-93",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "12:30 PM",
+     "end": "1:30 PM",
+     "url": "https://www.orveshalom.org/event/hebrew-for-prayer/2027-01-09",
+     "title": "Hebrew for Prayer"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "4:50 PM",
+     "url": "https://www.orveshalom.org/event/mincha-maariv-93",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "6:22 PM",
+     "url": "https://www.orveshalom.org/event/havdalah-100",
+     "title": "Havdalah"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Maariv Fri Dec 25 6:00 PM",
+   "Shacharis Sat Dec 26 8:46 AM",
+   "Mincha & Maariv Sat Dec 26 4:40 PM",
+   "Shacharis Sun Dec 27 8:30 AM (until 9:30 PM)",
+   "Maariv Fri Jan 1 6:00 PM",
+   "Shacharis Sat Jan 2 8:46 AM",
+   "Mincha & Maariv Sat Jan 2 4:40 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Maariv Fri Dec 25 6:00 PM",
+   "Shacharis Sat Dec 26 8:46 AM",
+   "Mincha & Maariv Sat Dec 26 4:40 PM",
+   "Shacharis Sun Dec 27 8:30 AM (until 9:30 PM)",
+   "Maariv Fri Jan 1 6:00 PM",
+   "Shacharis Sat Jan 2 8:46 AM",
+   "Mincha & Maariv Sat Jan 2 4:40 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

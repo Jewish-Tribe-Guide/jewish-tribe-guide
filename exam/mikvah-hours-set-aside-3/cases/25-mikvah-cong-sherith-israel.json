@@ -1,0 +1,198 @@
+{
+ "id": "25-mikvah-cong-sherith-israel",
+ "place": "Mikvah Cong. Sherith Israel",
+ "url": "https://www.sherithisrael.com/mikvah",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah Cong. Sherith Israel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-cong-sherith-israel",
+  "category": "mikvah",
+  "name": "Mikvah Cong. Sherith Israel",
+  "address": "3600 West End Avenue, Nashville, TN 37205",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.sherithisrael.com/mikvah",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nHome\nAbout\nAbout Us\nOur Clergy\nOur History\nVisiting Nashville\nContact Us\nHappenings\nUpcoming Events\nFull Calendar\nClasses\nShabbat\nYouth Programs\nWomen's Programs\nMusic\nCommunity\nNashville's Jewish Community\nEruv\nKeeping Kosher in Nashville\nCSI Kosher Sushi\nRimon Preschool\nMikvah\nCemetery\nJoin\nInformation\nApplication Form\nRequest Reduced Dues\nSubscribe to Newsletter\nGive\nDonate\nLife and Legacy\nHome\nAbout\nAbout Us\nOur Clergy\nOur History\nVisiting Nashville\nContact Us\nHappenings\nUpcoming Events\nFull Calendar\nClasses\nShabbat\nYouth Programs\nWomen's Programs\nMusic\nCommunity\nNashville's Jewish Community\nEruv\nKeeping Kosher in Nashville\nCSI Kosher Sushi\nRimon Preschool\nMikvah\nCemetery\nJoin\nInformation\nApplication Form\nRequest Reduced Dues\nSubscribe to Newsletter\nGive\nDonate\nLife and Legacy\nHome\nHome\n>\nCommunity\n>\nMikvah\nMikvah\nWelcome\nThe Sherith Israel Mikvah - a place to renew your spirit and soul.\nOpen to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 3600 West End Avenue.\nAvailability\nEvenings (9PM or 10PM):\nFamily Purity - Please click here to register.\nDaytime (Before 9PM):\nPlease register here for any of the following visits :\nBrides\nPeople undergoing the conversion process\nMen before Shabbat and holidays\nThose wishing to tovel dishes\nIf you don't hear back within a day after registering, please call (000) 000-0000).\nAlso, please register or call ahead to schedule appointments for Fridays and Yom Tov nights. If you will be out of town and need to go to mikvah during Shabbat or Yom Tov, please register or call before Shabbat to make arrangements.\n​​​​​​​\nDetails\nWe offer a shower, towels and the space to perform your preparations before going to the Mikvah. The Mikvah is carefully cleaned through a natural oxidation process. If you are interested in learning more about the Mikvah or would like further guidance feel free to call Rabbi Strosberg, at (000) 000-0000.\nFees and Membership\nThere is no charge for use of the Mikvah but we suggest donations of $18 (cash or checks payable to \"Sherith Israel Mikvah”) to help cover the costs of operating the Mikvah.\nAnnual Membership entitles you to one year’s use of the Mikvah and the honor of being a leadership partner in this most vital mitzvah.\n13 Tevet 5787\nToday's Calendar\nShacharit (Tues/Wed/Fri) : 6:30am\nMincha/Maariv : 4:20pm\nTomorrow's Calendar\nShacharit (Mon/Thurs) : 6:25am\nMincha/Maariv : 4:20pm\nFriday Night\nCandle Lighting : 4:20pm\nAbraham and Sarah's Tent : 5:30pm\nShabbat Day\nShacharit : 9:00am\nMincha : 4:10pm\nHavdalah : 5:22pm\nUpcoming Programs & Events\nDec\n25\nAbraham and Sarah's Tent\nFriday, Dec 25 5:30pm\nJan\n1\nAbraham and Sarah's Tent\nFriday, Jan 1 5:25pm\nJan\n1\nAbraham and Sarah's Tent\nFriday, Jan 1 5:55pm\nJan\n8\nAbraham and Sarah's Tent\nFriday, Jan 8 5:30pm\nJan\n15\nAbraham and Sarah's Tent\nFriday, Jan 15 5:40pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:20pm\nHavdalah\nMotzei Shabbat, Dec 26, 5:22pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\n3600 West End Ave,\nNashville, TN 37205\n(000) 000-0000\nZmanim (ritual times)\nAlot Hashachar\n5:33am\nEarliest Tallit\n6:04am\nNetz (Sunrise)\n6:55am\nLatest Shema\n9:20am\nZman Tefillah\n10:09am\nChatzot (Midday)\n11:46am\nMincha Gedola\n12:11pm\nMincha Ketana\n2:36pm\nPlag HaMincha\n3:37pm\nShkiah (Sunset)\n4:37pm\nTzeit Hakochavim\n5:20pm\nMore >>\nHome |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Open to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 360…",
+   "Men's Notes: Open to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 360…",
+   "Keilim Notes: Open to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 360…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Open to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 360…",
+   "Men's Notes: Open to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 360…",
+   "Keilim Notes: Open to the entire Jewish community, the Mikvah is located on the lower level of the the Sherith Israel building at 360…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

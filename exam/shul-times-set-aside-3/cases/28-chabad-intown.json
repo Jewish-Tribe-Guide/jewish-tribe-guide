@@ -1,0 +1,138 @@
+{
+ "id": "28-chabad-intown",
+ "place": "Chabad Intown",
+ "url": "https://www.chabadintown.org/events/chinese-shabbat",
+ "capturedAt": 1798036392607,
+ "communityName": "Chabad Intown",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-intown",
+  "category": "synagogue",
+  "name": "Chabad Intown",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadintown.org/events/chinese-shabbat",
+  "text": "Skip to Content\nOpen Menu\nClose Menu\n0\n0\nDonate & Support\n0\n0\nDonate & Support\nOpen Menu\nClose Menu\nBack to All Events\nChinese Shabbat Dinner\nFriday, December 25, 2026\n5:15 PM\n8:00 PM\nGoogle Calendar\nICS\nDid Someone Say Chinese Shabbat Dinner?\nThis year, December 25th falls on a Friday night, so our annual Chinese dinner is getting a Shabbat upgrade! Join us for Shabbat services followed by a deliciously curated Chinese Shabbat dinner. Enjoy Shabbat songs and stories, family fun BINGO and great company.\nReserve your seat! →\nCheck out some photos from last year’s Chinese dinner!\nThe Details:\nWhere\nChabad Intown\n730 Ponce De Leon Place NE\nAtlanta, GA 30306\nWhen\nFriday, December 25 2026\n5:15 pm - Candle lighting and services\n6:00 pm - Chinese Shabbat Dinner\nCost\n$36 per adult\n$18 per child\nSponsorships available\nPosted In: Community , Adults , youth\nPrevious\nPrevious\nDecember 23\nThe Conversation: A New Take on Torah Studies\nNext\nNext\nDecember 26\nMysticism & Muffins\nLight Shabbat Candles in Atlanta at 5:13 pm\n-\nLight Shabbat Candles in Atlanta at 5:13 pm -\nStart your Jewish journey with Chabad.\nChabad Intown is committed to helping Atlanta Jews, no matter their background, to develop their relationship with G-d and to inspire an increase in their Jewish activity in their day-to-day lives.\nNewsletter Block\nThis newsletter signup form needs a storage option. Edit the block and enter a storage location via the Storage tab.\nSubscribe\nSign up with your email address to receive news and updates.\nEmail Address\nStay in the Know!\nWe respect your privacy.\nThank you!\nBrowse\nAbout Us\nOur Team\nFAQs\nEvents\nYouth\nAdult\nCommunity\nPrograms\nIntown Shul\nIntown Jewish Preschool\nIntown Hebrew School\nCteen Intown\nYoung Jewish Professionals\nIntown Jewish Academy\nJewish Business Network\nRosh Chodesh Society\nJeff’s Place\nResources\nBlog\nContact\nVisitors\nLifecycle\nWe’re Hiring\nPrivacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 5:15 PM (Candle lighting)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 5:15 PM (Candle lighting)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "id": "05-mikvah-chabad",
+ "place": "Mikvah Chabad",
+ "url": "https://www.chabadofcharlottesville.org/templates/articlecco_cdo/aid/78252/jewish/Visiting.htm",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah Chabad",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-chabad",
+  "category": "mikvah",
+  "name": "Mikvah Chabad",
+  "address": "2014 Lewis Mountain Road, Charlottesville, Va 22903",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadofcharlottesville.org/templates/articlecco_cdo/aid/78252/jewish/Visiting.htm",
+  "text": "Printed from ChabadofCharlottesville.org\nContact\nHome\nAbout\nRohr Chabad House at UVa Where Every Jew Belongs\nOur Staff\nOur Locations\nFAQ's About Chabad\nAbout Us\nStudent Quick Sign Up\nParents\nStudent Board\nFamily Weekend 2025\nPhoto Gallery\nStudents Speak\nMezuzah Lend-a-Way Program\nSpring 2025\nFall 2024\nSpring 2024\nFall 2023\nSpring 2023\nFall 2022\nSpring 2022\nFall 2021\nSpring 2021\nFall 2020\nSpring 2020\nFall 2019\nSpring 2019\nFall 2018\nChanukah 2018\nSpring 2018\n2017\nFall 2016\nFall 2025\nUVA Undergrads\nYoung Professionals/Grads\nCommunity Social Services\nContact Us\nChanukah 2025\nChanukah on the Downtown Mall 2025\nPassover 2026\nCommunity\nVisiting\nUVA Hospital\nTravelers\nDonate\nAbout\nSearch\nContact\nב\"ה\nTravelers\nVisiting\nJewish Resources in Charlottesville\nEmail name@example.org\nPlanning a visit or relocating to Charlottesville? We're glad you are here. While the local Jewish infrastructure is still developing, the following information may be helpful.\nMinyanim\nThere are currently no regular daily or Shabbat minyanim in Charlottesville. However, davening takes place each Shabbat, typically without a guaranteed minyan. The closest consistent minyanim are located in Richmond, approximately one hour away. High Holiday services are hosted locally; please reach out in advance of Rosh Hashanah and Yom Kippur for details.\nKosher Food\nKosher options are limited, though several local stores carry basic items. Trader Joe’s offers kosher chicken, ground beef, challah, and wine. Wegmans carries kosher deli meats, chicken, and select frozen items. Catering and prepared meals are not available for travelers, but guidance can be provided upon request.\nMikvah Access\nA mikvah is available at the Chabad House. To arrange a visit, please contact Channa Mayer at (000) 000-0000.\nFor any additional needs during your time in Charlottesville, please feel free to reach out. Assistance and guidance are available.\nTravelers\nVisiting\nUVA Hospital\nQuick Links\nContact\nDonate\nAbout Us\nCommunity\nUVA Undergrads\nGraduate Students\nSupport Chabad\nTravelers\nPrint Options:\nPrint without images\nPrint\nRohr Chabad House at UVa • 2014 Lewis Mountain Road Charlottesville, VA 22903 • name@example.org• (000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: A mikvah is available at the Chabad House. To arrange a visit, please contact Channa Mayer at (000) 000-0000."
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: A mikvah is available at the Chabad House. To arrange a visit, please contact Channa Mayer at (000) 000-0000."
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

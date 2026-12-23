@@ -484,6 +484,67 @@ test fails without its rule (5 in `scheduleReader.test.ts`, 6 in
   site alone 6, agreeing with the list on all 6).
 - Still trial scripts, not watches: none of this files anything.
 
+**A third set-aside batch, fresh, after those rules** (Dec 23; the user:
+"Yes, that order"). 24 shuls of Baltimore, Los Angeles and Atlanta
+(`BATCH=3`), 33 mikvah sites from mikvah.org in thirteen states no trial
+had read, and Pittsburgh's kosher list. Every line judged by Claude
+before any rule was touched.
+
+| Reader | Second batch | Third batch |
+| --- | --- | --- |
+| Minyan times | 315 of 325 (97%), 3 missed | **229 of 256 (89%)**, 7 missed, 18 of 24 shuls gave times |
+| Mikvah hours by day | 16 of 16 | 7 of 10 |
+| Mikvah notes | 47 of 54 | 62 of 66 (94%) |
+| Denomination | 17 right, 4 silent, 0 wrong (with the rules) | 15 right, 8 silent, 0 wrong; the OU list gave 3 |
+| Meat/Dairy from the list | 116 said, none wrong | Pittsburgh 7 of 21 said, 4 right and 3 in doubt (caterers), none wrong |
+
+None of the second batch's faults came back: Friday's Mincha was named
+right on a calendar of "Minha/Arbit", no label, law or lone price was a
+note, "by appointment" hours stayed notes. The 27 wrong minyan lines are
+other kinds:
+- 10: "Minẖah/Ma'ariv", with its ches marked, named Maariv alone (one
+  shul's two pages);
+- 7: an old bulletin's "next week" written on the week after it, and its
+  Friday Mincha on Shabbos too (a PDF);
+- 4: Tot Shabbat, a children's program, read as Shacharis (three shuls);
+- 3: a half-year sheet's columns crossed (a PDF: the Sunday column's time
+  on Friday and on the wrong week, a zman as a Maariv);
+- 2: a Friday evening "Shabbat Service" named Other; 1: a weekly service
+  written on a date the calendar doesn't have it.
+The 7 wrong mikvah lines: men's hours given for summer and for winter
+both filed as Friday's (3), two sentences that only send the reader
+round the site, a women's booking line under Men's, and one more pointer.
+A Buddhist temple Google lists as a synagogue gave no line and no
+denomination. The Atlanta list's address was the wrong page and gave
+nothing: not a reading.
+Frozen as `exam/shul-times-set-aside-3` (32 pages) and
+`exam/mikvah-hours-set-aside-3` (46 pages).
+
+Rules written from these, on made-up pages, each test failing without
+its rule (5): a marked ches ("Minḥah") is read as Mincha; a service for
+tots is left out whenever it is held (a youth minyan stays); a Friday
+evening's "Shabbat Service" is Kabbalas Shabbos; hours a sentence gives
+for a season are a note, not the week's hours (`forASeason`); a sentence
+that only sends the reader round the site can't be a note. Not fixed,
+with no words for code to check: the two PDFs' faults.
+All eight exams, the run before then two after: minyan right lines 272,
+then 272 and 271 of 273; 229, then 226 and 227 of 234; 296, then 295 and
+296 of 315; third batch 222, then 222 and 223 of 229, its wrong lines
+still read 17, then 8 and 8 of 27. Mikvah 29, then 28 and 29 of 31; 35,
+then 39 and 38 of 42; 59, then 59 and 59 of 63; third batch 60, then 57
+and 61 of 69, its wrong lines still read 7, then 1 and 1 of 7. The third
+batch's own pages show only that each rule does what it says; whether
+they hold is for the next fresh batch.
+
+**Where the readers stand** (Dec 23, Claude's marks throughout). Three
+fresh batches of minyan times: 87%, 97%, 89% of lines right. Each batch's
+wrong lines were kinds the batch before didn't have, and each kind fixed
+stayed fixed on the next. So the count of kinds is still growing, about
+five new ones a batch, and a fresh shul in five has a wrong line. Not
+ready to write on its own; ready to file proposals for an admin. Next,
+in the agreed order: the user's spot check of a batch's marks, then
+Philly as proposals for some weeks.
+
 **The set-aside shuls, judged before any reader change** (Dec 22). 24
 shuls from Cleveland, Boston and Detroit, eight each, as Google's
 "synagogue" list gave them and no trial had read (`setAside.mts`): 18

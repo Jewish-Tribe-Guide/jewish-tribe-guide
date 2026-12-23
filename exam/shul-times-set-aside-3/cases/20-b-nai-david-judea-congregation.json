@@ -1,0 +1,184 @@
+{
+ "id": "20-b-nai-david-judea-congregation",
+ "place": "B’nai David-Judea Congregation",
+ "url": "https://www.bnaidavid.com/cal.php",
+ "capturedAt": 1798035620540,
+ "communityName": "B’nai David-Judea Congregation",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-b-nai-david-judea-congregation",
+  "category": "synagogue",
+  "name": "B’nai David-Judea Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bnaidavid.com/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nDonate\nAbout\nMission\nLeadership\nProfessional Leadership\nFemale Leadership\nInclusion\nOur Space\nCommunity\nYouth\nTeens\nYoung Professionals\nHappening at BDJ\nCalendar\nWeekly Bulletin\nLearning\nMishnah Yomit\nBlog\nConnect\nNew to BDJ?\nMember Resources\nDonate\nDonations & Payments\nShabbat Sponsorships\nSoirée 2027\nCalendar of Events\nCalendars to Show\nGeneral\nB'nai Mitzvah\nDaily Minyanim\nHigh Holidays\nIsrael\nPesach\nPurim\nShavuot\nTeen\nYoung Professionals\nz - BDJ Babies\nz - BDJ Boomers\nz - Education\nz - Rechov Yeladim\nz - Shirat Chana\nz - Tikkun Olam\nBar/Bat Mitzvah\nUfrufs\nWeddings\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nB'nai David-Judea Congregation\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n5:42am Fast Starts\n8:00am Shacharit\n4:20pm Mincha/Maariv\n5:18pm Fast Ends\nMonday, December 21, 2026:\n21 Tevet 11\n6:45am Shacharit\n4:30pm Mincha/Maariv\n22 Tevet 12\n7:00am Shacharit\n4:30pm Mincha/Maariv\n23 Tevet 13\n7:00am Shacharit\n4:30pm Mincha/Maariv\n24 Tevet 14\nBM: Lola Kaplan\n6:45am Shacharit\n4:30pm Mincha/Maariv\nFriday, December 25, 2026:\n25 Tevet 15\n8:00am Late Shacharit\n4:30pm Mincha/Maariv\n4:32pm Candle Lighting\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n8:45am Early Minyan\n9:15am Rechov Yeladim\n9:15am Shacharit\n4:20pm Mincha/Maariv\n5:32pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n8:00am Shacharit\n4:35pm Mincha/Maariv\nMonday, December 28, 2026:\n28 Tevet 18\n6:45am Shacharit\n4:35pm Mincha/Maariv\nTuesday, December 29, 2026:\n29 Tevet 19\n7:00am Shacharit\n4:35pm Mincha/Maariv\nWednesday, December 30, 2026:\n30 Tevet 20\n7:00am Shacharit\n4:35pm Mincha/Maariv\nThursday, December 31, 2026:\n31 Tevet 21\n6:45am Shacharit\n4:35pm Mincha/Maariv\n1 Tevet 22\nNew Year's Day\n8:00am Late Shacharit\n4:37pm Candle Lighting\n4:40pm Mincha/Maariv\n2 Tevet 23\nShabbat Mevarchim\nShemot\n8:45am Early Minyan\n9:15am Rechov Yeladim\n9:15am Shacharit\n11:45am Post-Davening Talk with Rachel Lester\n4:25pm Mincha/Maariv\n5:37pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n5:42am\nFast Starts\n8:00am\nShacharit\n4:20pm\nMincha/Maariv\n5:18pm\nFast Ends\nMonday, December 21, 2026 • 11 Tevet 5787\n6:45am\nShacharit\nTorah Reading Days\n4:30pm\nMincha/Maariv\n7:00am\nShacharit\nNo Torah Reading Weekdays\n4:30pm\nMincha/Maariv\n7:00am\nShacharit\nNo Torah Reading Weekdays\n4:30pm\nMincha/Maariv\nAll\nDay\nBM: Lola Kaplan\n6:45am\nShacharit\nTorah Reading Days\n4:30pm\nMincha/Maariv\nFriday, December 25, 2026 • 15 Tevet 5787\n8:00am\nLate Shacharit\n4:30pm\nMincha/Maariv\n4:32pm\nCandle Lighting\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n8:45am\nEarly Minyan\nEarly Minyan\n9:15am\nRechov Yeladim\n9:15am\nShacharit\nBDJ Main Sanctuary\n4:20pm\nMincha/Maariv\nShabbat Day\n5:32pm\nHavdalah\nLast Week\nNext Week\nContact Us\nSupport\nLearn More\nB’nai David-Judea Congregation | www.bnaidavid.com | (310) 276 - 9269\n8906 W. Pico Blvd, Los Angeles, CA 90035\n​Tax Exempt ID 95-1916023\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nB'nai Mitzvah\nDaily Minyanim\nHigh Holidays\nIsrael\nPesach\nPurim\nShavuot\nTeen\nYoung Professionals\nz - BDJ Babies\nz - BDJ Boomers\nz - Education\nz - Rechov Yeladim\nz - Shirat Chana\nz - Tikkun Olam\nLifecycles\nBar/Bat Mitzvah\nUfrufs\nWeddings\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n8:45am Early Minyan\n9:15am Rechov Yeladim\n9:15am Shacharit\n11:45am Post-Davening Talk with Rachel Lester\n4:25pm Mincha/Maariv\n5:37pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 4:30 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Mincha & Maariv Thu Dec 24 4:30 PM",
+   "Shacharis Fri Dec 25 8:00 AM (Late Shacharit)",
+   "Mincha & Maariv Fri Dec 25 4:30 PM",
+   "Shacharis Sat Dec 26 8:45 AM (Early Minyan)",
+   "Shacharis Sat Dec 26 9:15 AM",
+   "Mincha & Maariv Sat Dec 26 4:20 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:35 PM",
+   "Shacharis Mon Dec 28 6:45 AM",
+   "Mincha & Maariv Mon Dec 28 4:35 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Mincha & Maariv Tue Dec 29 4:35 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Mincha & Maariv Wed Dec 30 4:35 PM",
+   "Shacharis Thu Dec 31 6:45 AM",
+   "Mincha & Maariv Thu Dec 31 4:35 PM",
+   "Shacharis Fri Jan 1 8:00 AM (Late Shacharit)",
+   "Mincha & Maariv Fri Jan 1 4:40 PM",
+   "Shacharis Sat Jan 2 8:45 AM (Early Minyan)",
+   "Shacharis Sat Jan 2 9:15 AM",
+   "Mincha & Maariv Sat Jan 2 4:25 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 4:30 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Mincha & Maariv Thu Dec 24 4:30 PM",
+   "Shacharis Fri Dec 25 8:00 AM (Late Shacharit)",
+   "Mincha & Maariv Fri Dec 25 4:30 PM",
+   "Shacharis Sat Dec 26 8:45 AM (Early Minyan)",
+   "Shacharis Sat Dec 26 9:15 AM",
+   "Mincha & Maariv Sat Dec 26 4:20 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:35 PM",
+   "Shacharis Mon Dec 28 6:45 AM",
+   "Mincha & Maariv Mon Dec 28 4:35 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Mincha & Maariv Tue Dec 29 4:35 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Mincha & Maariv Wed Dec 30 4:35 PM",
+   "Shacharis Thu Dec 31 6:45 AM",
+   "Mincha & Maariv Thu Dec 31 4:35 PM",
+   "Shacharis Fri Jan 1 8:00 AM (Late Shacharit)",
+   "Mincha & Maariv Fri Jan 1 4:40 PM",
+   "Shacharis Sat Jan 2 8:45 AM (Early Minyan)",
+   "Shacharis Sat Jan 2 9:15 AM",
+   "Mincha & Maariv Sat Jan 2 4:25 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

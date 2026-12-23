@@ -1,0 +1,186 @@
+{
+ "id": "17-temple-isaiah",
+ "place": "Temple Isaiah",
+ "url": "https://templeisaiah.com/",
+ "capturedAt": 1798035350444,
+ "communityName": "Temple Isaiah",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-isaiah",
+  "category": "synagogue",
+  "name": "Temple Isaiah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://templeisaiah.com/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-23 (Wed) 10:00 AM–11:30 AM: Daughters of Torah\n2026-12-25 (Fri) 6:15 PM–7:15 PM: Shabbat Services (Online Only)\n2026-12-26 (Sat) 9:30 AM–10:30 AM: Shabbat Morning Torah Study (online only)\n\nJoin links:\n2026-12-25 6:15 PM: https://vimeo.com/event/514848\n\nseperator\nlogin\nSearch\nSearch\nWelcome to Temple Isaiah\nupcoming events\nYour home at the intersection\nof tradition and innovation.\nabout us\nPeople of the Book\nLearn more about People of the Book and explore upcoming events and dates.\nFind Your Community\nExplore all the communities and groups you can join at Temple Isaiah.\nEngage with our schools\nDiscover our preschool and K-12 programs through curriculum, activities, & educators.\nConnect with us\nAt Temple Isaiah, every member feels embraced.\nA warm Jewish community where all are welcome, Judaism is vibrant and meaningful, and we strive to bring more light, healing, justice, joy, love and peace to the world.\nConnect Through Events\nBeing a Jewish Woman Today: Dinner and Conversation with the CEO of Women of Reform Judaism\nThu, Jan 07 06:00 PM - 09:00 PM\nWhat does it mean to be a Jewish woman today, particularly in a world where antisemitism is rising and the challenges facing Jewish communities continue to evolve? How do we navigate this moment while remaining grounded in our values and history? Join Isaiah Women for a special evening of dinner and conversation with Rabbi Liz PG Hirsch, CEO of Women of Reform Judaism. Together, we will explore WRJ's legacy of sisterhood, spirituality and social justice, and discuss how the organization is responding to the issues facing Jewish women today.\n» Read More\nHealing the Soul: A Mussar Journey\nFri, Jan 08 09:30 AM - 10:30 AM\nWe invite you to join us as we co-create a community of practice: Healing the Soul From the Suffering of Grief and Loss. How do we cultivate loving kindness, open-hearted courage, equanimity, and the self-compassion that this requires? Together we’ll learn about Jewish Mussar teachings through guided meditations, inquiry, and conversation. Each community member will receive a copy of With Heart in Mind: Mussar Teachings to Transform Your Life as a textbook for the program. We ask that you show up for yourself, and that you will be an active participant in cultivating this community of care.\nThis program is facilitated by temple member Faithe Raphael Haimer and Isaiah Rabbinic Intern Shayna Dollinger, Friday mornings 9:30-10:30 am, in person and via Zoom.\n» Read More\nview events calendar\nConnect Through Community\nGiving To Isaiah’s Community\nLearn about the meaningful ways to support Isaiah.\ndonate now\nJoining Isaiah Groups\nExplore the wide range of interests and actives within our temple community.\nexplore now\nEngage with Our Schools\nDiscover our preschool and K-12 programs through our curriculum, activities, and dedicated educators.\nlearn more\nConnect Through Livestream & Archives\nConnect Through Social\nMeet The Clergy of Temple Isaiah\nRabbi Dara\nDara Frimmer,\nSenior Rabbi\nRabbi Jaclyn\nJaclyn Cohen,\nAssociate Rabbi\nCantor Randall\nRandall Schloss, Cantor\nRabbi Adam\nAdam Allenberg,\nDirector of K-12 Education & Engagement\nget to know our team\nYour home at the intersection of tradition and innovation.\nAbout\nEducation\nCommunity\nWorship\nContact Us\nTemple isaiah\n10345 W Pico Blvd\nLos Angeles, CA 90064\nMain Office\n(000) 000-0000\nPreschool Office\n(000) 000-0000\nK-12 Office\n(000) 000-0000\n@Copyright Temple Isaiah 2026 – A Jewish Synagogue Located In Los Angeles, CA.\nWebsite design and development by Dream Warrior Group\n#BeingIsaian\nFacebook-f\nInstagram\nVimeo\nPrivacy Policy |\nTerms of Service\nSite by Dream Warrior Group\nAnnual Giving\nAs we look ahead to 2026-2027, you will see the generous donations of our congregation hard at work. From new, engaging programming to upgrades to our physical campus, your generous gift ensures the growth and development of our community as we lead the way into 5787.\nAnnual Giving – Donate Today!\n&times;\nRABBI DARA FRIMMER\nSenior Rabbi\nRabbi Dara Frimmer has served as Senior Rabbi of Temple Isaiah since July 2018, after more than a decade of growing alongside the Isaiah community. She is known for bringing heart, curiosity, and moral clarity to Jewish life—whether in the sanctuary, the classroom, or moments of real-life complexity.\nRabbi Frimmer holds a BA in Feminist Studies and Religious Studies from Stanford University and a Master of Theological Studies from Harvard Divinity School. Before coming to Isaiah, she spent formative years in New York City, where she completed hospital chaplaincy training, taught Introduction to Judaism at the 92nd Street Y, led service-learning trips to Latin America with American Jewish World Service, and served as a rabbinic intern at Congregation Kol Ami in White Plains. She was also selected as a BJ Rabbinic Fellow at Congregation B’nai Jeshurun, where she taught, led services, and helped build Tze’irim, BJ’s community for Jews in their 20s and 30s.\nSince joining Temple Isaiah in 2007—first as Assistant Rabbi and now as Senior Rabbi—Rabbi Frimmer has been deeply involved in every aspect of congregational life. Her work is especially rooted in social justice, Israel, religious education, and helping people find meaning, connection, and belonging across all stages of life.\nOutside the synagogue, Rabbi Frimmer enjoys spending time with family and friends, reading widely, savoring a strong cup of coffee, and cooking meals meant to be shared. At her core, she believes that Judaism is lived not only through prayer and study, but through relationships—showing up for one another, asking hard questions, and building a community grounded in compassion, courage, and hope.\nWRITINGS\nSERMONS\nContact info:\nRabbi Dara Frimmer\nE-mail: [email protected]\nRABBI JACLYN COHEN\nAssociate Rabbi\nRabbi Jaclyn Cohen joined the clergy team of Temple Isaiah in 2018 and today serves as Associate Rabbi. Born and raised in West LA, Rabbi Cohen earned her BA in Religious Studies & Music from UC Davis. She spent two years working as a musician, community builder and educator in several Bay Area synagogues and Jewish organizations before entering Hebrew Union College – Jewish Institute of Religion’s rabbinic program in Los Angeles. During rabbinical school Rabbi Cohen was fortunate to intern at several local congregations including Temple Israel of Hollywood and Kehillat Israel of the Pacific Palisades; additionally, she earned her MA in Jewish Education from HUC-JIR. Following ordination, Rabbi Cohen joined the clergy team of Temple De Hirsch Sinai in Seattle and Bellevue, Washington.\nRabbi Cohen currently oversees our Young(ish) Families initiative, serves as clergy liaison for Small Groups and Isaiah Women, teaches, preaches, and officiates lifecycles for all ages & stages. As a musician, artist, and writer, Rabbi Cohen’s background is eclectic, creative, and representative of a unique kind of 21st-century rabbinate. She is a regular contributor to Jewish online parenting hub Kveller, and since 2019 her collection of joyful Purim and Passover parodies have earned hundreds of thousands of online views. Rabbi Cohen is one third of the musical collaboration project Kosi R’vayah (Hebrew for “my cup overflows”) with composer Gabriel Mann and Cantor Tifani Coyot.\nAs of June 2026, Rabbi Cohen is part of the inaugural cohort of The Deborah Fellowship for rabbis through The Amen Center for Civic & Spiritual Leadership. She is a fierce advocate for birth justice, reproductive freedom, Epilepsy awareness and maternal & mental health. Rabbi Cohen is a certified yoga teacher and aspiring electric guitar soloist. She and her family live in Culver City.\nMY SERMONS\nContact Information:\nRabbi Jaclyn Cohen\n[email protected]\n(000) 000-0000 x 60\nIG: @rabbijfroco\nCANTOR RANDALL SCHLOSS\nCantor\nOriginally from Vancouver, Canada, Cantor Randall Schloss is proud to join Temple Isaiah. Previously, Cantor Schloss served Temple Israel of New Rochelle, NY and Temple Ohabei Shalom in Brookline, MA. Throughout his cantorate, Cantor Schloss has sought to create an environment of engaging, participatory worship through a rich blend of musical traditions, including his own compositions. He is equally at ease chanting our most sacred and traditional High Holy Day melodies, conducting choirs at a soulful Gospel Shabbat, inspiring children in fun family worship, and leading diverse volunteer and professional musical ensembles in joyous and uplifting worship.\nAfter a varied career in music as a classical singer both on the opera stage and in concert, as a teacher of voice and music theory, and as a choral conductor and music director, Cantor Schloss began his journey into the world of Jewish music in 2000 as a singer and composer. His compositions combine traditional liturgy and modern poetry with musical elements of eastern European nusach and chazzanut, Israeli and Sephardic folk music, classical and twentieth century Reform repertoire and contemporary pop and jazz. He writes, “I hope that through a unique blend of styles, my music will engage the congregation as more than singers or listeners, but completely as a praying community.” In 2015 he was chosen for Forward’s Soundtrack of Our Spirit as one of the “best new voices in Jewish Music.” His settings of Elohai N’tsor and Y’varech’cha (B’nei Mitzvah Blessing) have been published by Transcontinental Music and he has been commissioned for three Choral pieces by the Usdan Summer Camp for the Arts.\nCantor Schloss received his Ordination and a Masters Degree in Sacred Music from the Debbie Friedman School of Sacred Music at Hebrew Union College-Jewish Institute of Religion in New York. He also holds a Bachelor of Arts Degree in Music from Cornell University and a Master of Music Degree in Vocal Performance from the New England Conservatory of Music. He has served on the Executive Board of the American Conference of Cantors and currently serves on the ACC Endowment Board of Trustees. In his spare time, he has been known to run the Boston and New York Marathons, to enjoy a round of golf and to hone his amateur barista skills. Most of all, Cantor Schloss enjoys sharing his love of Judaism and music with his wife, soprano Leah Schloss, and their two daughters, Maya and Sonya (also sopranos!).\nRabbi Adam Allenberg\nRabbi Adam M. Allenberg, MAJE (he/him) is our new Director of K-12 Education and Engagement at Temple Isaiah in Los Angeles. Before coming to Isaiah, he served the Hebrew Union College (HUC) for 11 years, ending his tenure there as Senior Director of the Office of Recruitment and Admissions. There, he spent his days recruiting future colleagues and helping them gain the skills and network to thrive as Jewish professionals in all areas of Jewish life (like Jewish camping!). He has been blessed to teach and counsel, advise and agitate at over 20 different Jewish summer camps, dozens of college campus Hillels, and local and national Jewish gatherings all across the West and beyond.\nBefore his professional life at HUC, Rabbi Adam served as the Director of Congregational Learning at Temple Emanu-El in Dallas, Texas and as rabbi and Program Director at Congregation Beth Am in Palo Alto, California. His work in both of these outstanding communities, Rabbi Adam was proud to play a role focused on relationships, community building and lifelong learning. From a campaign to call every member of the synagogue on the same day, to the co-creation of new educational opportunities for K-2 families; from teen-led high holidays to leading group b’nai mitzvah in Israel, Rabbi Adam has relished in building meaningful, rich Jewish experiences for all ages. Rabbi Adam attended the University of Wisconsin and graduated with majors in Philosophy and Modern Hebrew, as well as minors in Judaic Studies and Religious Studies. After graduating he studied at the Hebrew\nUnion College, where he earned his Masters of Hebrew Letters, a Masters in Jewish Education and his rabbinic ordination. Rabbi Adam recently became certified in Permaculture Design — an ethics-based approach to land and esource management, from sky to soil, from bacterial to human culture – by Oregon State University and the Permaculture Institute of North America. Rabbi Adam, his wife Lauren and their two children, ages 8 and 10, live in Santa Monica. The Allenbergs like to hike in the mountains, spend long days at the beach, sing through their growing family songbook and tend to their garden of perennials, herbs, berries, flowers and baby citrus trees. Together, they are slowly and patiently reclaiming traditional food preparation techniques such as pickling, baking with wild yeasts and brewing kombucha, beer and mead.",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-23 (Wed) 10:00 AM–11:30 AM: Daughters of Torah",
+     "2026-12-25 (Fri) 6:15 PM–7:15 PM: Shabbat Services (Online Only)",
+     "2026-12-26 (Sat) 9:30 AM–10:30 AM: Shabbat Morning Torah Study (online only)"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-25",
+      "time": "6:15 PM",
+      "link": "https://vimeo.com/event/514848"
+     }
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": []
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-25",
+     "time": "6:15 PM",
+     "end": "7:15 PM",
+     "url": "https://templeisaiah.com/event/shabbat-services-120/",
+     "title": "Shabbat Services (Online Only)"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:15 PM (until 7:15 PM; Online only)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:15 PM (until 7:15 PM; Online only)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

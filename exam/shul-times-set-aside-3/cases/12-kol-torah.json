@@ -1,0 +1,173 @@
+{
+ "id": "12-kol-torah",
+ "place": "Kol Torah",
+ "url": "https://www.kol-torah.org/zmanim",
+ "capturedAt": 1798035061811,
+ "communityName": "Kol Torah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-kol-torah",
+  "category": "synagogue",
+  "name": "Kol Torah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.kol-torah.org/zmanim",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nHome\nKol Torah Tzedakah Fund\nThe Rav's Shiurim\nHome\nZmanim\nNew Members\nMembership Application (Membership Application)\nInternet Safety Form\nMembership Form - Excel\nMembership Form - PDF\nContact Us\nDonate\nKol Torah Tzedakah Fund\nGeneral Donation\nThe Rav's Shiurim\nHome\nZmanim\nNew Members\nMembership Application (Membership Application)\nInternet Safety Form\nMembership Form - Excel\nMembership Form - PDF\nContact Us\nDonate\nKol Torah Tzedakah Fund\nGeneral Donation\nThe Rav's Shiurim\nHome\nKol Torah Tzedakah Fund\nThe Rav's Shiurim\nHome\n>\nZmanim\nZmanim\nZmanim\n13 Teves 5787\nShabbos Minyanim\nErev Shabbos\nMincha /Maariv 6:45\nShabbos Day\nShacharis 8:30\nMincha 1 3:15\nMincha 2 6:00\nMaariv B'zman - See Bulletin\nWeekday Minyanim\n** Zman may be subject to change for Rosh Chodesh, Bein Hazmanim and Legal Holidays\nShacharis\nSunday\n7:15, 8:15\nMonday, Thurday\n6:15, 6:50, 6:55, 7:20\nTuesday,Wednesday,Friday\n6:30, 6:50, 7:00, 7:20\nMincha\nSunday - Thursday\n2:00, Mincha B'Zman\nMaariv\nSunday - Thursday\n20 minutes after Shkiya, 9:20, 10:05\nHome\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon, Thu 6:15 AM",
+   "Shacharis Tue, Wed, Fri 6:30 AM",
+   "Shacharis Mon–Fri 6:50 AM",
+   "Shacharis Mon, Thu 6:55 AM",
+   "Shacharis Tue, Wed, Fri 7:00 AM",
+   "Shacharis Sun 7:15 AM",
+   "Shacharis Mon–Fri 7:20 AM",
+   "Shacharis Sun 8:15 AM",
+   "Shacharis Sat 8:30 AM",
+   "Mincha Sun–Thu 2:00 PM",
+   "Mincha Sat 3:15 PM (Mincha 1)",
+   "Mincha Sat 6:00 PM (Mincha 2)",
+   "Mincha & Maariv Fri 6:45 PM",
+   "Maariv Sun–Thu 9:20 PM",
+   "Maariv Sun–Thu 10:05 PM",
+   "Maariv Sun–Thu 20 min after Sunset",
+   "Maariv Sat B'zman (See Bulletin)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Mincha Sun–Thu B'Zman"
+  ],
+  "byClaude": [
+   "Shacharis Mon, Thu 6:15 AM",
+   "Shacharis Tue, Wed, Fri 6:30 AM",
+   "Shacharis Mon–Fri 6:50 AM",
+   "Shacharis Mon, Thu 6:55 AM",
+   "Shacharis Tue, Wed, Fri 7:00 AM",
+   "Shacharis Sun 7:15 AM",
+   "Shacharis Mon–Fri 7:20 AM",
+   "Shacharis Sun 8:15 AM",
+   "Shacharis Sat 8:30 AM",
+   "Mincha Sun–Thu 2:00 PM",
+   "Mincha Sat 3:15 PM (Mincha 1)",
+   "Mincha Sat 6:00 PM (Mincha 2)",
+   "Mincha & Maariv Fri 6:45 PM",
+   "Maariv Sun–Thu 9:20 PM",
+   "Maariv Sun–Thu 10:05 PM",
+   "Maariv Sun–Thu 20 min after Sunset",
+   "Maariv Sat B'zman (See Bulletin)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

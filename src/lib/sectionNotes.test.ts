@@ -191,3 +191,13 @@ describe('lines that can’t be a note, whatever the readings chose', () => {
     expect([...standing(new Set([1, 2, 3]), page)]).toEqual([3])
   })
 })
+
+describe('a sentence that only sends the reader round the site (Dec 23, the third set-aside batch)', () => {
+  it('can’t be a note', () => {
+    for (const l of ['Please navigate through our site to make a booking, learn more about mikvah and our mikvah in particular.', 'For current information about the mikvah or for booking details, visit mikvah.example.org/mikvah']) expect(saysNothing(l), l).toBe(true)
+  })
+  it('unless it says how to book as well', () => {
+    for (const l of ['The mikvah is by appointment only; browse our site for more.', 'To book, call 555-0100 or visit mikvah.example.org']) expect(saysNothing(l), l).toBe(false)
+  })
+})
+

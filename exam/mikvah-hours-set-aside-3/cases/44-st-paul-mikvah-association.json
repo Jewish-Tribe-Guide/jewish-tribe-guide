@@ -1,0 +1,194 @@
+{
+ "id": "44-st-paul-mikvah-association",
+ "place": "St Paul Mikvah Association",
+ "url": "https://www.spmikvah.org/",
+ "capturedAt": 1798035228360,
+ "communityName": "St Paul Mikvah Association",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-st-paul-mikvah-association",
+  "category": "mikvah",
+  "name": "St Paul Mikvah Association",
+  "address": "1955 Montreal Avenue, St. Paul, MN 55116",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.spmikvah.org/",
+  "text": "Skip to main content\nMenu\nPress enter to begin your search\nClose Search\nSchedule an appointment\nWhat is a Mikvah?\nMikvah is a ritual pool of water, built to custom specifications, in which Jewish brides and married women immerse. The Mikvah consists of gathered rainwater which is filtered and purified to the highest standard, and then heated to a comfortable temperature.\nJewish tradition teaches that water symbolizes life, purity, and the flowing of G-d’s blessings. As a woman immerses in these living waters, she is able to tap into her spiritual core, joining Jewish women throughout the ages who have cherished this holy tradition since Biblical times.\nImmersing in a Mikvah is essential to the laws of Family Purity, guiding the intimate relationship between husband and wife. For thousands of years, Jewish marriages have been strengthened and enriched through the sacred holiness inherent in the observance of Family Purity.\nLike many Mikvahs around the globe, our Mikvah features a state-of-the-art facility, combining the beauty of Mikvah with luxurious amenities of a modern day spa. Mikvah is, after all, a spa for the soul, allowing one to rejuvenate in a spiritual sense while enveloped in the embracing waters. The Mikvah experience is relaxing, private, revitalizing and uplifting. It is exclusively for women to use in observance of the laws of Family Purity.\nThe Mikvah is available by appointment every evening – the time when women traditionally immerse. It is our hope that the practice of Mikvah will enhance and enrich the dynamics of your relationship, and benefit you and your family.\nVisiting the Mikvah\nWhen a woman visits the Mikvah, a friendly attendant will ensure she has all the items to prepare for her immersion; plush robes and slippers, towels, shampoo, body lotions & top-of-the-line personal care items. Everything needed for the visit will be provided. Our luxurious private preparation rooms include hot tubs and showers to prepare for immersion. The attendant can answer questions and help accommodate specific requests.\nAfter dusk, once she has completed the pre-immersion routine, she is led discreetly by the attendant directly to the Mikvah room – in complete privacy. The attendant guides her through the immersion process, as she says the blessing, immerses in the clear waters, and emerges spiritually revitalized.\nWomen are invited to take a guided tour of the Mikvah facilities prior to setting an appointment to immerse. Private classes are available for those wishing to learn more about the meaningful rituals surrounding Mikvah observance.\nThe Mikvah experience is a cherished and fulfilling practice, and is the core of the Jewish family. It is this privilege and responsibility that maintains the foundation of the Jewish People.\nInsights\nClick on the boxes below to gain a deeper insight into family purity\nA Feminine Connection\nIntimate relationships between husband and wife are sacred, and the observance of Mikvah is essential to forging an eternal matrimonial bond. The laws of Family Purity form the structure that imbues holiness into the relationship.\nPurity of Life\nEach month a woman’s body prepares for the possibility of conception. The uterine lining is built up - rich and replete, ready to serve as a cradle for life - in anticipation of a fertilized ovum. The presence of potential life within fills a woman’s body with sanctity, since the power to nurture life is essentially a quality of the Divine. It is in conception, pregnancy & birth that G-d’s involvement is distinctly manifest.\nSpiritual Waters\nIn the beginning, there was only water. A miraculous compound, the primary source and vivifying factor of all sustenance and, by extension, all life. Yet Judaism teaches that it is more than this. For these very same attributes, a source of energy and sustenance, are mirrored in the spiritual. Water has the power to purify: to restore, sustain and replenish life to our essential, spiritual selves.\nImmersion in the Mikvah waters, following the requisite preparation, causes an essential transformation. Whilst bare, her most natural state, submersion in these waters causes an elevation into spiritual transcendence, becoming totally encompassed by the metaphysical and removed from materialism and worldliness. In doing so, she reconnects with the Divine, fulfilling her soul’s desire to achieve oneness with the source of all life, to return to a primeval unity with G-d. Immersion indicates the abandonment of one form of existence to embrace one infinitely higher. Immersion in the Mikvah is not only a purification, revitalization and rejuvenation, but also, and perhaps primarily, a rebirth.\nSanctified Intimacy\nMarital intimacy is of the holiest deeds one can perform. Being a true embodiment of G-dliness, it bridges the gap between the physical and the Divine, allowing man and wife to partner with the Creator in introducing a new soul into the world.\nFire Fueled by Water\nG-d designed a cycle of union and separation between husband and wife, and Mikvah stands at the vortex of this cycle. The love between husband and wife thrives on withdrawal and reunion, separation and coming together. This course of regulated intimacy is the only way to foster an environment conducive to a truly G-dly matrimony.\nObservance of Family Purity is a means of rejuvenating the marriage and recommitting to each other, stoking the flame of mutual love. It allots time when the husband-wife relationship is expressed without physical intimacy. Liberation from the interference of physical closeness allows for deeper reflection on their kinship, focusing on the enhancement of the emotional, psychological and essential bond.\nUpon completion of the Mikvah process, they re-approach intimacy refreshed, rekindled and refocused, fortified with a deeper appreciation for one another. The subsequent reunion following the period of abstinence, reflection and rededication, holds the highest potential for marital sanctity.\nCome for a visit to see our facilities\nBook a tour Book a tour\nResources\nPERSONAL CALENDAR\nFINDING A MIKVAH\nFURTHER READING\nCONTACT US\nView Larger\nView Larger\nView Larger\nView Larger\nMembership and Donations\nCommunity members pay $226 for an annual membership, in order to support Mikvah expenses.\nPlease note: Membership year goes according to the Jewish calendar, beginning on Rosh Hashana and ending on the last day of the Jewish year. We are currently accepting membership for year 5787: Sept. 11, 2026 – Oct. 1, 2027\nVisitors and first-time users may pay $36 for a single use, payable by credit card, cash or check to the Mikvah attendant.\nWe also accept zelle payments at [email protected]\nPersonal Information\nName\nFirst\nLast\nEmail\nPhone\nMembership & Donation Options\nI would like to pay annual membership: Quantity\nPrice:\n$226.00\nQuantity\nGuest: Quantity\nPrice:\n$36.00\nQuantity\nI would like to make a tax deductible donation:\nBilling & Payment Information\nBilling Address\nStreet Address\nCity\nAlabama Alaska American Samoa Arizona Arkansas California Colorado Connecticut Delaware District of Columbia Florida Georgia Guam Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New Hampshire New Jersey New Mexico New York North Carolina North Dakota Northern Mariana Islands Ohio Oklahoma Oregon Pennsylvania Puerto Rico Rhode Island South Carolina South Dakota Tennessee Texas Utah U.S. Virgin Islands Vermont Virginia Washington West Virginia Wisconsin Wyoming Armed Forces Americas Armed Forces Europe Armed Forces Pacific\nState\nZIP Code\nCredit Card\nTotal\n$0.00\nPAY NOW\nst paul mikvah association\n1955 Montreal Ave\nst paul, MN 55116\n[email protected]\n(000) 000-0000\nFIND US\nPERSONAL CALENDAR\nFINDING A MIKVAH\nFURTHER READING\nBOOK A TOUR\n...\nSign up for our newsletter\nName *\nFirst\nLast\nEmail *\nSubmit\nClose Menu\nAbout Mikvah\nInsights\nResources\nMembership & Donations\nSchedule & Appointments\nContact us\nUtensil Mikvah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The Mikvah is available by appointment every evening – the time when women traditionally immerse. It is our hope that t…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The Mikvah is available by appointment every evening – the time when women traditionally immerse. It is our hope that t…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

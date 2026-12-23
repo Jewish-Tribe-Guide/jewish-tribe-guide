@@ -1,0 +1,142 @@
+{
+ "id": "13-rabbi-velvel-belinsky",
+ "place": "Rabbi Velvel Belinsky",
+ "url": "https://www.arielcenter.org/#utm_source=domain&utm_medium=domain&utm_campaign=arielonline.com",
+ "capturedAt": 1798035139565,
+ "communityName": "Rabbi Velvel Belinsky",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-rabbi-velvel-belinsky",
+  "category": "synagogue",
+  "name": "Rabbi Velvel Belinsky",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.arielcenter.org/#utm_source=domain&utm_medium=domain&utm_campaign=arielonline.com",
+  "text": "Printed from ArielCenter.org\nLanguage: English\nEnglish\nРусский\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Complete List\nView all subscriptions »\nContact\nHome\nAbout\nJewish Center Congregation ARIEL\nVideo Blog in English\nVideo Blog in Russian\nPodcast in English\nPodcast in Russian\nRABBI'S PAGE\nFor Children\nFor Adults\nARIEL Synagogue\nHoliday Programs\nCkids Sunday Clubs\nWinter Camp\nTot Shabbat\nSummer Camp\nMesibat Shabbat!\nJewish Learning Institute\nLunch and Learn\nTorah Class in Russian\nCommunity Garden\nSoul Sisters\nUpcoming JWC Events\nAbout Us\nOur Rabbi\nTree of Life\nOUR PROGRAMS\nMagazine\nParshah (Weekly Torah)\nDaily Study\nMitzvahs & Traditions\nEssentials\nChassidic Thought\nThe Jewish Woman\nCommunity & Family\nTales from the Past\nJewishKids.org\nTexts & Writings\nAudio Classes\nJewish.tv\nThe Ohel\nThe Rebbe\nKnowledge Base\nJewish News\nJudaica Store\nFind Jewish Centers anythere in the world\nCurrent Issue\nPast Issues\nCurrent Parshah\nParshah Text\nHaftarah Text\nParshah in a Nutshell\nHaftorah in a Nutshell\nAliyot Summary\nParshah in Depth\nFrom the Chassidic Masters\nParshah Columnists\nParshah Videos\nParshah Audio Classes\nFamily Parshah\nComplete Parshah List\nAll Parshah in a Nutshells\nChumash with Rashi\nTehillim - Psalms\nTanya\n3 Chapters Rambam\n1 Chapter Rambam\nDaily Mitzvah\nHayom Yom\nAdditional Study Options\nDaily Wisdom\nDaily Talmud\nDaily Study App\nKosher\nShabbat\nTefillin\nMezuzah\nPrayer in Judaism\nBrachot: Blessings for Food & Other Occasions\nTzedakah: Charity\nMikvah\nTallit and Tzitzit\nThe Synagogue\nHonoring Parents\nKiddush Levana: Sanctification of the Moon\nMore Mitzvahs & Traditions\nWhat to Expect at . . .\nThe 613 Commandments (Mitzvot)\nTen Mitzvahs\nMitzvah Minutes\nJewishWoman.org: Acts of Transformation\nHalachah for Life\nThe Rebbe’s Call to Build Holy Home Libraries\nAn Introduction to Jews and Judaism\nMoshiach 101\nIsrael\nHebrew\nThe Holy Temple\nThe Ten Commandments\nJewish Identity\nMaimonides' 13 Principles of Faith\nRambam Daily Study Program\nIssues\nMitzvah Studies\nBuilding Blocks of Jewish Thought\nJudaism Essentials Audio & Video\nRelated Readings\nKey Jewish Facts\nJewish FAQ's\nChabadThink\nBibliaphilia\nYiddish\nThe Seven Laws of Noah\nThe Torah\nChabadThink\nEssays\nInsights & Readings\nAnthologies\nResearch & Scholarship\nSpirituality & the Feminine\nRelationships & Marriage\nBirth & Parenting\nVoices & Inspiration\nHome & Health\nParenting\nRelationships\nHealth & Wellness\nJewish Life\nMoney & Personal Finance\nJewish News\nThe Jewish Woman\nKosher Cooking\nJewishKids.org\nChabad Centers and Synagogue Directory\nSpecialty Sites\nThe Jewish Woman\nJewishKids.org\nJewish News\nKosher Cooking\nFrom the Midrash\nChassidic Stories\nFables & Parables\nSages & Mystics\nIllustrated Stories\nContemporary Stories\nOnce Upon a Chasid\nChildren's Videos\nGames\nHolidays\nFun Stuff\nStory Time\nJewish Music\nFeatures\nTzivos Hashem Club\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nSpirituality\nJewish Practice\nIdeas & Beliefs\nLiving\nLifecycles\nParshah\nTorah Study\nHolidays\nHistory\nMayanot Audio Channel\nRelated\nJewish Music (Audio)\nListen to Liturgy\nChabad.org Live Radio\nThe Rebbe\nChabadU\nParshah\nInspiration\nShort Insights\nLectures\nTorah Classes\nYeshiva\nWomen’s Learning\nDocumentary\nConversations\nKosher Food\nIsrael\nHolidays\nDIY\nInside Chabad-Lubavitch\nKids\nJewish Music\nCTeen Channel\nForeign Language\nLife & Times\nWisdom & Teachings\nMultimedia\nImpact\nSearch\nBrowse by Author\nBrowse by Genre\nGlossary\nChabad.org AI\nHome\nNews\nInsight & Commentary\nObituaries\nNews Photos\nVideos\nIn the Media\nGlobal Directory\nEvent Directory\nCampus Directory\nHebrew Schools\nCamp Directory\nBar Mitzvah Services\nFind a Bat Mitzvah Club\nJEWISH LEARNING\nJewish / Hebrew Date Converter\nJewish Calendar\nCALENDAR\nMake a Payment\nMake a Donation\nPAYMENT CENTER\nDonate\nAbout\nSearch\nContact\nLanguage: English\nEnglish\nРусский\nWinter Camp Monday, December 21 - Friday, January 1\nClick here\nWinter Camp Monday, December 21 - Friday, January 1\nClick here\nMesibat Shabbat! A Shabbat party for the whole family!\nSaturday, January 16\nClick Here\nTot Shabbat A friendly meet-up for moms and littles ages 0–3.\nFriday, January 22\nClick here\nSoul Sisters A Monthly Women's Study Group\nSaturday, January 23\nClick Here\nTree of Life\nClick here\nPrevious Next\n1 2 3 4 5\nI would like to...\nAttend Programs\nRead Magazine\nVisit Russian Site\nDonate\nLatest Photos\nSee More Photos\nWeekly Magazine\n11 Facts About the Jews of Libya\nSome lived in mountain caves. In Tripoli, they celebrated two extra Purims. Today, no Jews are known to live in Libya, but their traditions live on in Israel, Rome, and beyond.\nBy Yehuda Altein\nTake the Ezra Quiz\nFrom the return to Jerusalem to the Torah readings we still hear today, test how much you know about Ezra the Scribe.\nBy Menachem Posner\nHow Was Jacob Embalmed? Is It Against Torah?\n\"Joseph commanded ... to embalm his father, and the physicians embalmed Israel.\"\nBy Yehuda Shurpin\nHow To Thank Your Brothers For Throwing You in a Pit\nWhat if the things we most wish we could undo made our best work possible?\nBy Tzvi Freeman\nHow to Win Against a Chocolate Bar\nLife is easier when you see things inside-out.\nBy Tzvi Freeman\nRead more »\nRabbi Belinsky's Video Blog\nUpcoming Events\nThu, December 24, 2026 - 1:00pm\nLunch and Learn\nFri, December 25, 2026 - 6:30pm\nFriday Night Services\nSat, December 26, 2026 - 10:00am\nShabbat Morning Services\nThu, December 31, 2026 - 1:00pm\nLunch and Learn\nFri, January 1, 2027 - 6:30pm\nFriday Night Services\nView more Upcoming Events\nJoin our mailing list\nFirst Name\nLast Name\nEmail Address\nWeekly articles in your inbox\nJewish Center\n8418 Stevenson Road\nPikesville, MD 21208\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM",
+   "Shacharis Sat Dec 26 10:00 AM",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM",
+   "Shacharis Sat Dec 26 10:00 AM",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

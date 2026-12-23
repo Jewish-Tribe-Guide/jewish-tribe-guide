@@ -1,0 +1,196 @@
+{
+ "id": "46-st-paul-mikvah-association",
+ "place": "St Paul Mikvah Association",
+ "url": "https://www.spmikvah.org/utensil-mikvah/",
+ "capturedAt": 1798035228360,
+ "communityName": "St Paul Mikvah Association",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-st-paul-mikvah-association",
+  "category": "mikvah",
+  "name": "St Paul Mikvah Association",
+  "address": "1955 Montreal Avenue, St. Paul, MN 55116",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.spmikvah.org/utensil-mikvah/",
+  "text": "Skip to main content\nMenu\nPress enter to begin your search\nClose Search\nUtensil Mikvah\nUtensil Mikvah:\nThe rear of the Mikvah building houses a separate Mikvah for the purpose of immersion of new utensils.\nPer Jewish tradition, before dishes and utensils can be used in the kosher kitchen, they must acquire an additional measure of holiness which is conferred through the ritual immersion in a utensil Mikvah.\nUtensils Requiring Immersion with corresponding Blessing\nCertain kitchen or serving utensils, made of metal, glass, corelle or pyrex, that come into direct contact with food or drink, need to be immersed before first use. These include kitchen or serving utensils with which one eats, drinks, cooks, roasts, fries, or heats up water for drinking. Examples of such utensils include corelle dishes, silverware, pots and pans, kettles, and those parts of a mixer or blender which come into direct contact with food. Prior to immersion of such utensils, a blessing is recited.\nUtensils Requiring Immersion without Blessing\nUtensils used in the earlier stages of food preparation (where further preparation would still be required before the food can be cooked) should be immersed without reciting a blessing. Examples include meat grinders and kneading bowls, since they are not used in the final stages of preparation. Storage utensils that are not brought to the table should also be immersed without recital of a blessing, since they are not involved in preparation or consumption of food. Additionally, although earthenware utensils do not require immersion (see below), china or ceramics which have a glazed coating should be immersed without reciting a blessing.\nUtensils not Requiring Immersion\nUtensils that do not require immersion are those made of wood, stone, paper, bone, or unglazed earthenware (china, ceramics etc). Disposables (cups, plates, cutlery or baking pans) which one normally uses one time and then discards also do not require immersion.\nPlastic items technically do not require immersion, though there are those who immerse plastic utensils, out of custom, without reciting a blessing.\nImmersion procedure\nPreparation for immersion involves removal of any substance that would intervene between the water of the Mikvah and the surface of the utensil, such as dirt, rust, stickers, glue from labels, and price markings. Steel wool and/or acetone (nail polish remover) are sometimes needed to remove all traces of surface markings.\nIf immersing a utensil which requires a blessing, recite this blessing prior to immersion:\nבָּרוּך אַתָּה יְיָ אֱלֹהֵינוּ מֱלֶךְ הָעוֹלָם, אֲשֶׁר קִדְשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ עַל טְבִילַת כֶּלִי\nBA-RUCH A-TAH ADO-NOI ELO-HAI-NU ME-LECH HA’O-LAM A-SHER KID-SHA-NU B’-MITZ-VO-TAV V’TZI-VA-NU AL TE-VI-LAT KE-LI\nIf immersing multiple utensils which require a blessing, the wording of the blessing is:\nבָּרוּך אַתָּה יְיָ אֱלֹהֵינוּ מֱלֶךְ הָעוֹלָם, אֲשֶׁר קִדְשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ עַל טְבִילַת כֵּלִים\nBA-RUCH A-TAH ADO-NOI ELO-HAI-NU ME-LECH HA’O-LAM A-SHER KID-SHA-NU B’-MITZ-VO-TAV V’TZI-VA-NU AL TE-VI-LAT KE-LIM\nThe utensil should be completely submerged in the mikvah water. One should loosen their grip slightly, to allow the water to reach the utensil’s entire surface all at once.\nAccessing The Utensil Mikvah\nThe Utensil Mikvah is located in the back room of the building, accessible through the rear door between the garages. Code to enter is 1 & 3 together, 2 & 4 together, followed by 5.\nThe utensil Mikvah is available for use Sunday-Friday 9 am until 1 pm.\nFor further reading on the subject of utensil immersion:\nClick Here\nWhile the use of the utensil Mikvah is free of charge, your contribution would be greatly appreciated!\nName *\nFirst\nLast\nEmail *\nPhone\nBilling Address *\nStreet Address\nCity\nAlabama Alaska American Samoa Arizona Arkansas California Colorado Connecticut Delaware District of Columbia Florida Georgia Guam Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New Hampshire New Jersey New Mexico New York North Carolina North Dakota Northern Mariana Islands Ohio Oklahoma Oregon Pennsylvania Puerto Rico Rhode Island South Carolina South Dakota Tennessee Texas Utah U.S. Virgin Islands Vermont Virginia Washington West Virginia Wisconsin Wyoming Armed Forces Americas Armed Forces Europe Armed Forces Pacific\nState\nZIP Code\nDonation Amount *\nCredit Card *\nAmerican Express\nMasterCard\nVisa\nSupported Credit Cards: American Express, MasterCard, Visa\nCard Number\nMonth 01 02 03 04 05 06 07 08 09 10 11 12\nYear 2026 2027 2028 2029 2030 2031 2032 2033 2034 2035 2036 2037 2038 2039 2040 2041 2042 2043 2044 2045\nExpiration Date\nSecurity Code\nCardholder Name\nTotal\n$0.00\nSubmit\nClose Menu\nAbout Mikvah\nInsights\nResources\nMembership & Donations\nSchedule & Appointments\nContact us\nUtensil Mikvah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Hours, Sun–Fri: 9:00 AM–1:00 PM",
+   "Keilim Notes: The Utensil Mikvah is located in the back room of the building, accessible through the rear door between the garages. C…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Hours, Sun–Fri: 9:00 AM–1:00 PM",
+   "Keilim Notes: The Utensil Mikvah is located in the back room of the building, accessible through the rear door between the garages. C…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}
