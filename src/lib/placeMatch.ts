@@ -203,8 +203,8 @@ const wait = (why: string, offered: GooglePlace[]): Choice => ({ place: null, ho
 // A kosher agency lists what it supervises, and that is more than where a
 // visitor can get food: a bottling plant, a school's kitchen, a
 // university's dining hall. The user, asked whether to show those: counters
-// and caterers yes, wholesale and institutions no, a university's dining
-// waits for a person ("Yes, that way"). The test is whether a visitor can
+// and caterers yes, wholesale and institutions no ("Yes, that way"), and a
+// university's dining hall left off too for now. The test is whether a visitor can
 // get food from it. This says which kind a line is, from the list's own
 // words; what a listing of each kind looks like isn't decided here.
 
@@ -239,11 +239,12 @@ export function listKind(line: Pick<ListLine, 'name' | 'storeType'>): ListKind {
 export function leftOff(kind: ListKind): string | null {
   if (kind === 'wholesale') return 'left off: wholesale or a manufacturer, not somewhere a visitor buys food'
   if (kind === 'institution') return 'left off: an institution, not open to the public'
+  // Left off for now, to add later if wanted (the user, Dec 23: "i say we
+  // leave dining halls off for now"): whether one admits the public isn't
+  // on the list, and a visitor turned away is worse than no listing.
+  if (kind === 'dining') return 'left off: a university’s or Hillel’s dining hall'
   return null
 }
-
-/** What a person is asked of a university's or Hillel's dining hall. */
-export const DINING_QUESTION = 'a university’s or Hillel’s dining: is it open to the public?'
 
 /** Whether Google's place is the kind of place the list means: null when
  *  it is, or why it isn't, for the line a person reads. */
@@ -366,11 +367,9 @@ export function choosePlace(
 ): Choice {
   const all = [...found]
   // The kinds the food page doesn't show are left off before Google's
-  // places are weighed, and a dining hall waits with its own question.
-  const kind = listKind(line)
-  const off = accept === foodPlace ? leftOff(kind) : null
+  // places are weighed.
+  const off = accept === foodPlace ? leftOff(listKind(line)) : null
   if (off) return { place: null, how: off, offered: [] }
-  if (accept === foodPlace && kind === 'dining') return wait(DINING_QUESTION, all)
   if (!all.length) return { place: null, how: 'Google couldn’t find it', offered: [] }
   // What waiting falls back on: the place with the list's phone, if it
   // passes what every taken place must.

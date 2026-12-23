@@ -875,6 +875,11 @@ Also corrected the same day: of the 74 that wait on the tuned lists,
 KCL's 21 have no address on the list at all, and Mekor Habracha's 13
 all have one and wait because most are counters inside other places.
 Claude had said both lists gave names without addresses.
+**Changed a little later: dining halls are left off too** (the user:
+"i say we leave dining halls off for now. if we need to add them later
+we can"). So no question is put to an admin; the 8 on the tuned lists
+join the 7 left off, 15 in all. The lines below say "waits with the
+question" as first built.
 BUILT the same day, the sorting only (`listKind`, `leftOff` in
 `placeMatch.ts`): a line the list calls wholesale or an institution is
 left off before Google's places are weighed; a university's or

@@ -262,8 +262,8 @@ describe('the list’s phone, tried before a place waits', () => {
 })
 
 // Which of a list's places the food page shows (decided Dec 23: counters
-// and caterers yes, wholesale and institutions no, a university's dining
-// waits). Made-up lines, worded as agencies word theirs.
+// and caterers yes; wholesale, institutions and, for now, a university's
+// dining hall no). Made-up lines, worded as agencies word theirs.
 describe('the kind of place a list’s line is', () => {
   it('goes by what the list calls it', async () => {
     const { listKind } = await import('./placeMatch')
@@ -283,7 +283,7 @@ describe('the kind of place a list’s line is', () => {
     expect(listKind({ name: 'Made-up Hebrew Day School' })).toBe('institution')
   })
 
-  it('leaves wholesale and institutions off without weighing Google’s places, and asks about a dining hall', () => {
+  it('leaves wholesale, institutions and dining halls off without weighing Google’s places', () => {
     const place: GooglePlace = { placeId: 'p', name: 'Made-up Foods Inc.', address: '1800 Dock St, Springfield, IL', status: 'OPERATIONAL', types: ['food', 'store'] }
     const opts = { inArea: () => true, areaKnown: true, areaLabel: 'its town' }
     const plant = choosePlace({ name: 'Made-up Foods Inc. (Wholesale – with symbol only)', address: '1800 Dock St, Springfield' }, [place], opts)
@@ -292,8 +292,8 @@ describe('the kind of place a list’s line is', () => {
     expect(plant.offered).toEqual([])
     const hall = choosePlace({ name: 'Kosher Dining at Made-up University', address: '1800 Dock St, Springfield' }, [place], opts)
     expect(hall.place).toBeNull()
-    expect(hall.how).toBe('waits for a person: a university’s or Hillel’s dining: is it open to the public?')
-    expect(hall.offered).toEqual([place])
+    expect(hall.how).toMatch(/^left off: a university’s or Hillel’s dining hall/)
+    expect(hall.offered).toEqual([])
     // A caterer is matched as any place is.
     expect(choosePlace({ name: 'Made-up Foods Catering', address: '1800 Dock St, Springfield', storeType: 'Catering' }, [place], opts).place).toBe(place)
   })
