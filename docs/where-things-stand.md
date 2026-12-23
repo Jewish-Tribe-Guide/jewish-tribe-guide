@@ -892,6 +892,36 @@ or under another name there, 3 closed, 11 other. NOT BUILT: the
 listing of a counter inside its host, and of a caterer as a service,
 which are drawn first; an address for a place whose list gives none.
 
+**A place's address from its own website, by code** (Dec 23; the user,
+of lists with no addresses: "what would a human do if they were looking
+online?", then "Yes, build it"). `ownSiteAddress.ts`: the address in a
+site's structured data or written in its words (number, street, town,
+state), the one its pages give in the list's area; several is a chain
+and none is picked; an address elsewhere is a head office and left out.
+No AI. Six tests on made-up sites. Tried on the 21 saved places whose
+list links their site (`scripts/trial/ownAddress.mts`): where Google's
+place was already taken, the site's address **agrees with Google's 10
+times of 10**; 2 are chains with several; 7 gave none (5 sites refuse
+or don't open, 2 write none); and of the waiting ones **none was
+settled** (the one address read was from a site the list links to the
+wrong place).
+**A correction, Claude's.** Claude told the user the watch doesn't open
+a place's own site for its address. It does: the Dec 21 links step
+(`kosherLinks.mts`) follows a list's link to the place's page, its
+certificate or its site and reads the address there with the AI, and
+the saved cases already carry those addresses. So this is a second,
+cheaper way to do a thing that existed, and it found nothing new for
+the places still waiting.
+**What the check of the lists themselves showed.** KCL's site and its
+"complete listing" PDF are about 200 names and nothing else: no
+address, phone or link. It is Lakewood's agency, on the tuned set as a
+list to practise on, not one Philly's page would use. Many of its names
+that Google has no place for read as order-only businesses run from a
+home ("Babka Bites", "Cake Platter", "Byte Custom Cookies"). Lighthouse
+gives names, each linked to the place's site. So for a list like KCL's
+there is nothing more to read: such a place is listed as an order-only
+service if how to order can be found, or waits. NOT DECIDED.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
