@@ -1149,6 +1149,16 @@ gets lost (the user, Dec 16: "I threw out a lot of things and don't want
 to lose track of them"). Each line points to where it's written up. New
 ones go here the day they're said. Swept from messages Dec 12–16.
 
+- **A stronger AI model for the readers, if it really moves accuracy**
+  (Dec 23, the user: "I'd rather accuracy over money if you think it
+  will really move the needle"; they'd rather not, for cost at scale).
+  An idea, not decided. Claude's answer: measure it on the frozen
+  set-aside exams (`TRIAL_MODEL`) before choosing; and the larger lever
+  is which kind of page a time comes from. Claude's marks on the three
+  fresh batches by kind of page: a shul's calendar 96% of lines right
+  (98% without the "Minḥah" naming bug, since fixed), other pages 89%,
+  PDFs and pictures 75% (only three pages).
+
 
 - Remove the silence on denomination where we can (the user, Dec 23: "I'd
   love to remove the silence if possible"). Claude's ways, none built: the
