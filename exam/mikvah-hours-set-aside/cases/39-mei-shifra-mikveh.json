@@ -1,0 +1,194 @@
+{
+ "id": "39-mei-shifra-mikveh",
+ "place": "Mei Shifra Mikveh",
+ "url": "https://www.bethtefillah.org/keilimmikvah",
+ "capturedAt": 1797996346553,
+ "communityName": "Mei Shifra Mikveh",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mei-shifra-mikveh",
+  "category": "mikvah",
+  "name": "Mei Shifra Mikveh",
+  "address": "5065 Highpoint Road, Atlanta, GA 30342",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethtefillah.org/keilimmikvah",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nCalendar\nAsk\nOur Rabbis\nOur Professional Team\nBoard of Directors\nContact Us\nMembership Application\nRitual\nKaddish\nEruv\nKeilim Mikvah\nMen's Mikvah\nWomen's Mikvah\nConnect\nVisitors\nCandle Lighting Globally\nCare\nSocial Action\nChevra Kaddisha\nChessed\nCemetery\nPartnerships\nFriendship Circle\nChabad of Georgia\nPre-School\nDonate\nDonate Now\nCBT Annual Giving Campaign\nNatural Gas by Stream Energy\nSmile Amazon\nPrograms\nYouth Programs\nHome\nDonate\nHome\n>\nRitual\n>\nKeilim Mikvah\nKeilim Mikvah\nKeilim Mikvah\nBefore dishes and utensils can be used in the kosher kitchen, they must acquire an additional measure of holiness which is conferred through the ritual immersion in a pool of naturally gathered water, or mikvah . The procedure is known as tevilah , or toveling (derived from the Hebrew tovel, to immerse).\nLearn more about tevilah .\nCBT is proud to provide the community with access to a Keilim Mikvah on our campus. Please make arrangements with the office in advanced to ensure access through the security gates.\nTzeddukah for your Mitzvah\nMazel tov on completing the mitzvah of Toivel.\nYour donation in honor of this mitzvah is greatly appreciated.\n12 Teves 5787\nToday's Calendar\nShacharit - Daily Shul : 7:15am\nChassidut : 8:15am\nMincha / Ma'ariv : 5:15pm\nCandle Lighting\nFriday, Dec 25, 5:17pm\nShabbat Ends\nMotzei Shabbos, Dec 26, 6:16pm\nView Calendar\nZmanim\nAlos Hashachar\n6:19am\nEarliest Tallis\n6:49am\nNetz (Sunrise)\n7:39am\nLatest Shema\n10:07am\nZman Tefillah\n10:57am\nChatzos (Midday)\n12:36pm\nMincha Gedola\n1:01pm\nMincha Ketana\n3:29pm\nPlag HaMincha\n4:31pm\nShkiah (Sunset)\n5:33pm\nTzais Hakochavim\n6:14pm\nMore >>\nCBT Pizza\nBe A Kiddush Sponsor!\nOrder a Yahrzeit Plaque\nEruv Status\nCheck out our Eruv Status\nHome\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Notes: CBT is proud to provide the community with access to a Keilim Mikvah on our campus. Please make arrangements with the o…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Notes: CBT is proud to provide the community with access to a Keilim Mikvah on our campus. Please make arrangements with the o…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

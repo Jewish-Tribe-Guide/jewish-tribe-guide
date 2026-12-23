@@ -1,0 +1,198 @@
+{
+ "id": "72-mikvah-united-orthodox-synagogue",
+ "place": "Mikvah: United Orthodox Synagogue",
+ "url": "https://www.uosh.org/mikvah.html",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikvah: United Orthodox Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-united-orthodox-synagogue",
+  "category": "mikvah",
+  "name": "Mikvah: United Orthodox Synagogue",
+  "address": "9001 Greenwillow Street, Houston, TX 77096",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.uosh.org/mikvah.html",
+  "text": "Sign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCalendar Access Notice\n×\n🗓️ Sign-In to Access Calendar\nTo ensure the safety of our community, calendar access is restricted to community members.\nIf you'd like information about upcoming events, please contact name@example.org.\nSign In to Member Portal\nCalendar\nMikvah\nAbout Us\nAbout Us\nOur Team\nCommunity\nBecome A Member\nNew Building\nCommunity Resources\nNeighborhood/Eruv Information\nRobert M. Beren Academy\nShabbat Hospitality Program\nYahrzeit\nPrograms & Services\nCalendar\nEvents\nCommittees and Groups\nYouth Programming\nResources\nLifecycle Events\nMishaberach/Kel Maleh/Kaddish\nCemeteries\nHalachic Community Standards\nMikvah\nTevilah\nHurricane Information\nSupport\nDonate/Online Payments\nLegacy Gifting\nFood Sponsorships\nCalendar\nMikvah\nMikvah\nHome\n>\nResources\n>\nMikvah\nWELCOME TO THE UOS COMMUNITY MIKVAH\nOur Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by appointment only with evenings reserved for women.\nFor dish immersion (toveling), or men's mikvah use, please email the shul office at name@example.org or name@example.org to schedule a weekday daytime appointment.\nFor daytime conversions, please arrange your appointment through your local affiliate synagogue.\nFor women wanting to use the Mikvah please submit a request via our Mikvah Request Form, 48 hours in advance. Questions can be directed to name@example.org.\nPlease note that attendants are generally not scheduled for daytime appointments, but may be available with advance notice.\nQuestions about Mikvah or Taharat Hamishpacha-Niddah? We are here for you! Please email Rabbi Sprung at name@example.org.\nMIKVAH FEES\nTo help cover the ongoing costs of maintaining a clean, safe and comfortable Mikvah the following charges are in place:\nDescription\nFee\nWomen and Men Single Use: Member per 30 minute block\n$ 18.00\nWomen and Men Single Use: Non Member per 30 minute block\n$ 25.00\nAnnual Fee for Women Members (June-May)\n$ 180.00\nAnnual Fee for Women Non Members (June-May)\n$ 250.00\nConversion per 30 minute block\n$ 180.00\nDish Toveling\nFee\nLess Than 15 Minutes (2-3 items)\n$ 10.00\nUp To 30 Minutes\n$ 18.00\nUp to 1 Hour\n$ 36.00\nUp to 1.5 Hours\n$ 45.00\n2 Hours (Recommended for kashering a new kitchen)\n$ 60.00\nAffiliate Synagogue\nFee\nAnnual Fee for Affiliate Synagogue (June-May)\n$ 720.00\nPay online here (click one of the Mikvah options on the drop down menu)\nTHANK YOU TO OUR GENEROUS DONORS\nThe Mikvah is housed at United Orthodox Synagogues, a modern Mikvah facility that was built in 1999 and remodeled in 2013. This work has been supported by many wonderful families in our community, including Ilene and Don Kramer, Barbara and Danny Gold, Susan and Michael Abramowitz and Beverly and Howard Feldman as well as the Jewish Federation of Greater Houston and other congregations across the city.\nPlease consider a donation to help continue our service of the Mikvah.\nUnited Orthodox Synagogues\n9001 Greenwillow St, Houston, TX 77096\n(000) 000-0000\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…",
+   "Men's Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…",
+   "Keilim Notes: For dish immersion (toveling), or men's mikvah use, please email the shul office at name@example.org or donna…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…",
+   "Men's Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…",
+   "Keilim Notes: For dish immersion (toveling), or men's mikvah use, please email the shul office at name@example.org or donna…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

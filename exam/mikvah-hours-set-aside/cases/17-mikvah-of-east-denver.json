@@ -1,0 +1,196 @@
+{
+ "id": "17-mikvah-of-east-denver",
+ "place": "Mikvah Of East Denver",
+ "url": "https://mikvahofeastdenver.org/faqs",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikvah Of East Denver",
+ "where": {
+  "timezone": "America/Denver",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-of-east-denver",
+  "category": "mikvah",
+  "name": "Mikvah Of East Denver",
+  "address": "290 South Leyden Street, Denver, CO 80224",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://mikvahofeastdenver.org/faqs",
+  "text": "Back\nABOUT MOED\nMen's Mikvah\nKeilim Mikvah\nBack\nMOED’s Kosher Mikvah\nArt Installation\nFAQs\nA new community coming to Denver 2021\nFAQs\nMembership FAQs\nIs membership required to use the mikvah? +\nAnyone who enters the building has to register through the site. However, paid membership is NOT required. You can opt for a free membership when you register and can pay per visit. Membership options are flexible and allow for many different types of users. Contact name@example.org if you have additional questions.\nWill my membership renew automatically? +\nWhen you register for membership, the system will ask you if you would like to have this rebill automatically. Even if you choose this option, you will still be notified before you are charged and have the ability to make changes.\nIs there an option to pay for my membership monthly? +\nYes. MOED has a variety of payment plans. Please contact name@example.org to discuss your options.\nIf I am a member, how do I access the men and keilim mikvahs? +\nMost people will choose to use their smartphones for access. MOED can also provide a key card if the smartphone is not an option.\nDoes MOED provide need-based scholarships for usage? +\nAbsolutely! MOED strongly believes that no one should be excluded from the mitzvah of mikvah for an inability to pay. Please contact name@example.org for a confidential conversation.\nWho We Are\nThe Mikvah of East Denver (MOED) is a non-profit organization established by a group of passionate and spiritual Jewish leaders.\nStay in Touch\nSign up with your email address to receive news and updates.\nContact us at (000) 000-0000 or name@example.org\nHalachik Authority- Rabbi Aver Jacobs\nQuick Links\nBecome a Member\nFAQs\nAbout\nDonate\n© 2020 Mikvah of East Denver | All Rights Reserved | Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Notes: Anyone who enters the building has to register through the site. However, paid membership is NOT required. You can opt …",
+   "Keilim Notes: Anyone who enters the building has to register through the site. However, paid membership is NOT required. You can opt …"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Men's Notes: Anyone who enters the building has to register through the site. However, paid membership is NOT required. You can opt …",
+   "Keilim Notes: Anyone who enters the building has to register through the site. However, paid membership is NOT required. You can opt …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

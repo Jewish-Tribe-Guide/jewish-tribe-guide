@@ -1,0 +1,194 @@
+{
+ "id": "38-mei-shifra-mikveh",
+ "place": "Mei Shifra Mikveh",
+ "url": "https://www.bethtefillah.org/womensmikvah",
+ "capturedAt": 1797996346553,
+ "communityName": "Mei Shifra Mikveh",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mei-shifra-mikveh",
+  "category": "mikvah",
+  "name": "Mei Shifra Mikveh",
+  "address": "5065 Highpoint Road, Atlanta, GA 30342",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethtefillah.org/womensmikvah",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nCalendar\nAsk\nOur Rabbis\nOur Professional Team\nBoard of Directors\nContact Us\nMembership Application\nRitual\nKaddish\nEruv\nKeilim Mikvah\nMen's Mikvah\nWomen's Mikvah\nConnect\nVisitors\nCandle Lighting Globally\nCare\nSocial Action\nChevra Kaddisha\nChessed\nCemetery\nPartnerships\nFriendship Circle\nChabad of Georgia\nPre-School\nDonate\nDonate Now\nCBT Annual Giving Campaign\nNatural Gas by Stream Energy\nSmile Amazon\nPrograms\nYouth Programs\nHome\nDonate\nHome\n>\nRitual\n>\nWomen's Mikvah\nWomen's Mikvah\nMei Shifra Women's Mikvah\nOur stunning freestanding mikvah facility features a welcoming Lounge Area, complete with leather sectional seating, a fireplace, and library shelving. A large vestibule leads to two unique, spacious Dressing Rooms, a half bathroom, and - through copper paneled doors - the Immersion Room. One wall of the vestibule exhibits an art project enhanced and curated by Israeli-based artist Andi Arnovitz, containing images created by the women of our community.\nThe Immersion Room highlight is a curved stone wall with a glass tile mosaic of a river flowing out of Gan Eden by local artist Miriam Karp. Dressing Rooms have gracious showers with hand-held and rain shower options, large jacuzzi tubs, and vessel sinks resting on granite counters.\nEach Dressing Room has its own entry door into the Immersion Room. There is a private back hallway and exit, so users will maintain privacy after immersing. Before leaving the building they have the opportunity to wash at a copper pedestal sink, reminiscent of the copper mirrors women donated to Bezalel for construction of the Mishkan.\nAll appointments for the mikvah are now booked online.\nBook your appointment online now !\nYou will be required to create a profile the first time you visit the site. All appointments must be pre-paid at the time you make an appointment.\nIf you have never been to Mei Shifra before or if the ritual of mikvah is new to you, please don’t hesitate to call or email us directly to get a better idea of what a visit to Mei Shifra entails.\nQuestions? Contact us via email or at (000) 000-0000\nBook your appointment online now !\nFrequently Asked Questions\nQ: How do I make an appointment at the Mikvah?\nA: All appointments for the Mikvah are now made online . All appointments in the Mei Shifra Women's Mikvah require pre-payment during the booking process. We appreciate your support of our new state-of-the-art facility.\nQ: How much does the Mikvah cost?\nA: There are two options available when you book an appointment:\nPrepare on-site $40\nPrepare off-site/Mikvah only $30\nKallah celebration $80 (day-time appointments only)\nQ: Can I purchase an annual membership to the Mikvah?\nA: Yes, a membership is available for $360. The membership includes one monthly appointment for 1 year. To purchase a membership, create a profile and email about a membership. We have to process this on the backend for you.\nQ: How do I create a profile?\nA: To make a profile visit our online reservation portal. You will need to input your name, phone and email address. You will also create a personal password and add a credit card for your file. Please reference our Help Guide if you want additional guidance.\nYou will use your email address to login after your profile is created.\nQ: What user ID do I use to log into my account?\nA: Your email address is your user ID when you log into the site.\nQ: Can I make an appointment in any other way other than online?\nA: If you have any issues booking an appointment online please contact us at (000) 000-0000. You must have a profile created before any appointment can be scheduled.\nQ: How far in advance can I book an appointment?\nA: You can book an appointment 9 days in advance the current date.\nQ: How can I book a same day appointment?\nA: Please contact us at (000) 000-0000 to check on the availability for a same day appointment. There is a $10 fee for appointments booked 24 hours or less to the appointment time.\nQ: What do I do if I need to cancel an appointment?\nA: There is a $2 non-refundable fee for your appointment. We recommend you change the date of your appointment to the following month rather than canceling an appointment. If you need help changing your appointment, please contact us via email or at (000) 000-0000.\nQ: How do I know who the attendant is for a specific evening?\nA: Contact us at (000) 000-0000 for this information.\nQ: How many women can be at the Mikvah at one time?\nA: We have two preparation rooms in our Mei Shifra Women's Mikvah. So two women can be in the building at one time preparing.\nQ: What is included in a Kallah Celebration?\nA: Contact us at (000) 000-0000 for more information about our Kallah Celebrations. We look forward to celebrating your milestone.\nQ: Can I use the Mei Shifra Mikvah if I haven't ever used a Mikvah before now?\nA: For all first time Mikvah users, please contact us via email or at (000) 000-0000.\nIf your question isn't answered here, please contact us via email or at (000) 000-0000.\nHome\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: All appointments for the mikvah are now booked online. Book your appointment online now ! You will be required to creat…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: All appointments for the mikvah are now booked online. Book your appointment online now ! You will be required to creat…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "id": "25-mikveh-bess-israel",
+ "place": "Mikveh Bess Israel",
+ "url": "https://www.mikvehbessisrael.org/mens-immersion",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikveh Bess Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikveh-bess-israel",
+  "category": "mikvah",
+  "name": "Mikveh Bess Israel",
+  "address": "61 North Main Street, West Hartford, CT 06107",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.mikvehbessisrael.org/mens-immersion",
+  "text": "Skip to main content\nBook a Visit\nServices\nMen's Immersions\nDaily morning hours, erev Shabbat and Yom Tov — booked online with self-serve building access. Appointments are 15 minutes unless otherwise requested.\nBook on MikvahCloud\nMen's Hours\nSunday mornings\n5:00 AM – 9:00 AM\nMonday – Friday mornings\n5:00 AM – 8:00 AM\nErev Shabbat & Yom Tov\n1:00 PM – 1 hour before candle lighting\nShabbat & Yom Tov mornings\n5:00 AM – 10:00 AM\nFees\nPer immersion\n$18\nErev Yom Tov & high-volume days\n$36\nAnnual membership\n$360\nMembership provides complimentary access during the hours above, including yom tov. Purchase your membership today .\nBuilding Access\n1 After booking, MikvahCloud emails you the door access code automatically. If a shomer is present, simply knock at your appointment time and you'll be welcomed in.\n2 Opt in to reminders: in MikvahCloud, click your name (upper right) → Settings → select \"Yes\" for email or text notifications.\n3 If the code changes before your visit, the coordinator will email you the new one.\nGuidelines\nBring your own towels — we do not provide them for men's immersion.\nUse the toiletries provided; personal toiletries may not be left on the premises.\nLeave the space tidy, clean and dry — clear hair and nails from drains and surfaces, and dispose of trash.\nContinued use of the prep rooms depends on keeping the space clean.\nPlease don't linger on the premises or in the parking lot before or after your appointment.\nA payment method is required to complete your booking.\nReady to book? Questions? Contact the men's coordinator, or text or call Mendel Bernstein.\nBook on MikvahCloud Email name@example.org Copy email address name@example.org (000) 000-0000\nExplore\nHistory\nWomen's Immersion\nBridal Immersion\nMen's Immersion\nTevilat Keilim\nConversion\nAttendant Rotation FAQ\nSupport & More\nPayments & Donations\nAnnual Membership\nSacred Water Society\nEvents\nJoin Our Mailing List\nContact\nPrivacy Policy\nVisit\n61 North Main Street\nWest Hartford, CT 06107\n(000) 000-0000\nname@example.org Copy email address name@example.org\nBook a Visit\nProud beneficiary agency of\nYour visit is handled with complete privacy and dignity. · © 2026 Mikveh Bess Israel of Hartford, Inc. · Privacy Policy\nDonate"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Hours, Sun: 5:00 AM–9:00 AM",
+   "Men's Hours, Mon–Fri: 5:00 AM–8:00 AM",
+   "Men's Hours, Sat: 5:00 AM–10:00 AM",
+   "Men's Notes: Daily morning hours, erev Shabbat and Yom Tov — booked online with self-serve building access. Appointments are 15 minu…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Men's Hours, Sun: 5:00 AM–9:00 AM",
+   "Men's Hours, Mon–Fri: 5:00 AM–8:00 AM",
+   "Men's Hours, Sat: 5:00 AM–10:00 AM",
+   "Men's Notes: Daily morning hours, erev Shabbat and Yom Tov — booked online with self-serve building access. Appointments are 15 minu…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "id": "24-mikveh-bess-israel",
+ "place": "Mikveh Bess Israel",
+ "url": "https://www.mikvehbessisrael.org/womens-immersion",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikveh Bess Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikveh-bess-israel",
+  "category": "mikvah",
+  "name": "Mikveh Bess Israel",
+  "address": "61 North Main Street, West Hartford, CT 06107",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.mikvehbessisrael.org/womens-immersion",
+  "text": "Skip to main content\nBook a Visit\nServices\nWomen's Immersions\nWe want your visit to be as easy, private and comfortable as possible. Towels, preparation supplies, toiletries, slippers and a robe are provided; bring your own if you prefer.\nBook on MikvahCloud\nScheduling\nAn appointment is required\nFor women's immersion, please book through MikvahCloud or email our coordinator at name@example.org .\nShower appointments are 30 minutes\nBath appointments are 60 minutes\nBook by 10:00 PM the evening before — you can always change your appointment if necessary\nPayment\nSimple, flexible payment\n$32 Per immersion\n$360 Annual membership\nPay by cash, check or electronically at the mikveh or electronically through MikvahCloud when scheduling your appointment.\nRegular users may wish to purchase an annual membership for $360, which provides complimentary access to the mikveh. Use this link to purchase your membership today .\nLearn about our policies and attendant rotation — including who can see your appointment and how to request a specific attendant.\nAttendant FAQ\nExplore\nHistory\nWomen's Immersion\nBridal Immersion\nMen's Immersion\nTevilat Keilim\nConversion\nAttendant Rotation FAQ\nSupport & More\nPayments & Donations\nAnnual Membership\nSacred Water Society\nEvents\nJoin Our Mailing List\nContact\nPrivacy Policy\nVisit\n61 North Main Street\nWest Hartford, CT 06107\n(000) 000-0000\nname@example.org Copy email address name@example.org\nBook a Visit\nProud beneficiary agency of\nYour visit is handled with complete privacy and dignity. · © 2026 Mikveh Bess Israel of Hartford, Inc. · Privacy Policy\nDonate"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: An appointment is required For women's immersion, please book through MikvahCloud or email our coordinator at coordinat…"
+  ],
+  "wrong": [],
+  "rightElsewhere": [
+   "Women’s Notes: Book on MikvahCloud An appointment is required For women's immersion, please book through MikvahCloud or email our coor…"
+  ],
+  "byClaude": [
+   "Women’s Notes: Book on MikvahCloud An appointment is required For women's immersion, please book through MikvahCloud or email our coor…",
+   "Women’s Notes: An appointment is required For women's immersion, please book through MikvahCloud or email our coordinator at coordinat…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

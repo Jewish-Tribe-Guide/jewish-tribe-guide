@@ -1,0 +1,194 @@
+{
+ "id": "18-lubavitch-mikvah-new-haven",
+ "place": "Lubavitch Mikvah New Haven",
+ "url": "https://newhavenmikvah.simplybook.me/v2/",
+ "capturedAt": 1797996346553,
+ "communityName": "Lubavitch Mikvah New Haven",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-lubavitch-mikvah-new-haven",
+  "category": "mikvah",
+  "name": "Lubavitch Mikvah New Haven",
+  "address": "16 Colony Road, New Haven, CT 6511",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://newhavenmikvah.simplybook.me/v2/",
+  "text": "Home\nMy Bookings\nLubavitch Womens Mikvah New Haven\nFor current earliest immersion time, click here , look for \"Nightfall (Tzeit Hakochavim)\"\nFee for all appointments: $25\nPayPal: Paypal.me/mikvahnh ● Zelle: name@example.org\nCashapp: Cash.app/$mikvahnh ● Cash: Exact change\nCheck : Made out to Lubavitch Mikvah New Haven\nNo one will be turned away for lack of funds\nContact: (000) 000-0000\nname@example.org\nSend us your feedback here (https://forms.gle/WZsA8WPFX7Xy7kUs7)\nBook now\nBy clicking the Accept button you agree to the use of cookies. Please contact us if you'd like to learn more about how we use cookies.\nI accept only Necessary Cookies\nI accept cookies\n© 2013-2026\nSimplyBook.me"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: For current earliest immersion time, click here , look for \"Nightfall (Tzeit Hakochavim)\" Fee for all appointments: $25…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: For current earliest immersion time, click here , look for \"Nightfall (Tzeit Hakochavim)\" Fee for all appointments: $25…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "id": "48-mikvah-duvid-areyeh",
+ "place": "Mikvah Duvid Areyeh",
+ "url": "https://www.beityitzchak.com/about/amenities/mikvaot",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikvah Duvid Areyeh",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-duvid-areyeh",
+  "category": "mikvah",
+  "name": "Mikvah Duvid Areyeh",
+  "address": "6030 Goodwood Blvd, Norcross, GA 30093",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.beityitzchak.com/about/amenities/mikvaot",
+  "text": "Home About\nEvents Services\nDonations Contact\nBeit Yitzchak Mikvaot\nOur Bukharian synagogue in Norcross, Georgia, is proud to offer two types of mikvaot: the Women's Mikva and the Dishes Mikva. These facilities are integral to maintaining spiritual purity and adherence to tradition within our community.\nThe Women's Mikva\nA Sanctuary for Spiritual Renewal\nOur Women's Mikva is a serene, private space dedicated to the spiritual renewal and purification of Jewish women. Immersion in the mikva, a deeply personal and spiritual experience, is essential for observing family purity laws, known as Taharat HaMishpacha.\nFeatures and Amenities\nPrivacy and Comfort: Designed to provide the utmost privacy and comfort.\nHalachic Compliance: Built with the most stringent halachic requirements that fit all levels of hashgacha.\nHygienic Standards: Maintained with the highest standards of cleanliness.\nSupport and Guidance: Knowledgeable balaniot (attendants) are available to assist.\nImportance\nThe Women's Mikva is a cornerstone of Jewish life, symbolizing purity, renewal, and spiritual elevation. The immersion, or tevilah, is a mitzvah that enhances the spiritual sanctity of the individual and the home.\nBy Appointment Only\nTo schedule: Call Email\nLobby\nMikveh\nPrayer\nLobby7\nSigns\nLobby\nBath\nBath2\nMikveh3\nusa mikveh\nThe Dishes Mikva\nPreserving Kashrut with Care\nOur synagogue also offers a Dishes Mikva, dedicated to the immersion of dishes, utensils, and kitchenware in accordance with Jewish dietary laws (kashrut). This process, known as tevilat keilim, is essential for maintaining a kosher kitchen.\nFeatures and Amenities\nConvenient Access: Easily accessible for community members.\nProper Facilities: Equipped to ensure thorough immersion of utensils.\nCommunity Support: Guidance on correct procedures is available.\nImportance\nThe Dishes Mikva upholds our community's kashrut standards, ensuring our homes remain kosher and our culinary practices pure.\nJoin Us\nLearn more about our mikvaot and their role in our community. Whether seeking spiritual renewal through the Women's Mikva or maintaining kashrut with the Dishes Mikva, our synagogue provides the necessary facilities and support. Experience the profound traditions and commitment to purity at our Bukharian synagogue in Norcross, Georgia. Contact Us\nBeit Yitzchak\nHome About\nEvents Services\nDonations Contact\n© 2025 Beit Yitzchak. All rights reserved. Admin Area Privacy Policy Terms of Service Disclaimer"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: By Appointment Only To schedule: Call Email"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: By Appointment Only To schedule: Call Email"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}
