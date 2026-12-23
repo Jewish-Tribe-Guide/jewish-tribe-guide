@@ -63,7 +63,7 @@ const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
 const { namesOverlap, fetchPlaceSync } = await import('../../src/lib/googlePlaces')
-const { quoteOn, oneOf, contradicted } = await import('../../src/lib/quoteCheck')
+const { readShort } = await import('../../src/lib/shortDescription')
 const model = process.env.TRIAL_MODEL ?? DEFAULT_READER_MODEL
 
 type Item = {
@@ -119,14 +119,6 @@ if (matchTrial) {
 // Style for the draft: what people wrote on our listings, the place's own left out.
 const examples = items.filter((i) => i.group === 'ours' && i.oursShort).map((i) => ({ name: i.name, s: i.oursShort! }))
 
-const PROMPT = `You write the Short Description for a kosher food place's listing on a community guide: a few words shown under its name, at most 27 characters, saying what kind of place it is. Title Case, no period, no "kosher" (every place here is), no city. Examples people wrote:
-{EXAMPLES}
-
-You get the place's name, Google's one-line summary and kinds of place if any, the kind its kosher list gives if any, and the words of its own website. Draft from those only; never from what you know of the place.
-
-Also say whether the place is Meat, Dairy or Parve, only if the website's words say so: "dairy restaurant", "fleishig", "milchig", "cholov Yisroel", "pareve bakery", "a meat restaurant". A menu with cheese or with meat is not enough; the site has to say it. Quote the words.
-
-Answer as JSON: {"short_description":"...","short_from":"which of the inputs it came from, few words","food_type":"Meat"|"Dairy"|"Parve"|"","food_type_quote":"the site's words, or empty"}`
 
 type Got = { how: string; text: string; html: string | null; finalUrl: string } | null
 const renderer = pageRenderer()
@@ -195,41 +187,15 @@ try {
     if (!it.website) summary.noSite++
     else if (!parts.length) summary.unread++
     const examplesText = examples.filter((e) => e.name !== it.name).slice(0, 25).map((e) => `- ${e.name}: ${e.s}`).join('\n')
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: PROMPT.replace('{EXAMPLES}', examplesText) },
-          {
-            role: 'user',
-            content: [
-              `Name: ${it.name}`,
-              `Google's summary: ${it.summary ?? '(none)'}`,
-              `Google's kinds: ${it.kinds.join(', ') || '(none)'}`,
-              `Its kosher list calls it: ${it.listStoreType || '(nothing)'}`,
-              `Website words:\n${parts.join('\n\n---\n\n') || '(no website read)'}`,
-            ].join('\n'),
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(120_000),
-    })
-    const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } }
-    if (!res.ok) throw new Error(body.error?.message ?? String(res.status))
-    const r = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { short_description?: string; short_from?: string; food_type?: string; food_type_quote?: string }
-    // A draft the place's own name or its list contradicts doesn't stand
-    // (quoteCheck.ts): it is left for a person, and the line says why.
-    const drafted = (r.short_description ?? '').trim()
-    const clash = drafted ? contradicted(drafted, { name: it.name, foodType: it.group === 'new' ? it.listFoodType : '' }) : null
-    const short = clash ? '' : drafted
-    if (clash) r.short_from = `not kept: “${drafted}” (${r.short_from || '?'}), but ${clash}`
-    // Meat, Dairy or Parve stands only on words that are on the site, and
-    // only as one of the three (quoteCheck.ts).
-    const said = oneOf(r.food_type, ['Meat', 'Dairy', 'Parve'])
-    const ft = said && quoteOn(r.food_type_quote, parts) === 'on' ? said : ''
+    const ask = { name: it.name, summary: it.summary ?? null, kinds: it.kinds, listStoreType: it.listStoreType || '', listFoodType: it.group === 'new' ? it.listFoodType || '' : '', parts, examples: examplesText }
+    const got = await readShort(ask, { apiKey: apiKey!, model })
+    // What the reader was given, so a judged draft can become an exam case
+    // (scripts/exam/fields.mts). It holds Google's words: never committed.
+    writeFileSync(path.join(dir, 'asked.json'), JSON.stringify(ask))
+    const r = { short_from: got.from, food_type_quote: got.foodTypeQuote }
+    const short = got.short
+    const said = got.foodTypeSaid
+    const ft = got.foodType
     if (said && !ft) summary.foodType.quoteNotOnSite++
     const read = [
       `Short Description: ${short || '(none)'}${short.length > 27 ? ` (${short.length} characters, over 27)` : ''} · from ${r.short_from || '?'}${it.group === 'ours' ? ` · ours: ${it.oursShort || '(empty)'}` : ''}`,

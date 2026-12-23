@@ -246,6 +246,15 @@ describe('a mikvah’s pages, found by the same finder (Dec 20)', () => {
     expect(scheduleLinks(brides, home, '2026-12-20', MIKVAH_LINK_WORDS).map((l) => l.url)).toEqual(['https://www.mikvah.example/hours'])
   })
 
+  // Dec 22: a mikvah whose website is a whole Chabad house. "Times" on
+  // Chabad Natick's and Tucson's sites is the zmanim, candle lighting and
+  // "The Rebbe: Life & Times"; those were read ahead of the mikvah's own
+  // pages and gave nothing.
+  it('never the zmanim, candle lighting or the Rebbe’s Life & Times: a Chabad house’s other "times"', () => {
+    const chabad = `<a href="/calendar/zmanim_cdo/aid/143790/jewish/Zmanim-Halachic-Times.htm">Zmanim - Halachic Times</a><a href="/therebbe/article_cdo/aid/60771/jewish/Life-Times.htm">Life &amp; Times</a><a href="/tools/shared/candlelighting/default_cdo/aid/264483/jewish/Candle-Lighting-Times-on-Your-Website.htm">Candle Lighting Times</a><a href="/library/article_cdo/aid/529865/jewish/About-Lighting-Times.htm">About Lighting Times</a><a href="/mikvah-appointments">Appointments</a><a href="/keilim-mikvah">Keilim Mikvah</a>`
+    expect(scheduleLinks(chabad, home, '2026-12-20', MIKVAH_LINK_WORDS).map((l) => l.url)).toEqual(['https://www.mikvah.example/keilim-mikvah', 'https://www.mikvah.example/mikvah-appointments'])
+  })
+
   it('still ranks a shul’s by a shul’s words when given none', () => {
     expect(scheduleLinks(html, home, '2026-12-20').map((l) => l.url)).toEqual(['https://www.mikvah.example/minyan'])
   })
