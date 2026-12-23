@@ -132,7 +132,7 @@ const OTHERS = process.env.OTHERS?.split(',').filter(Boolean) ?? ['star-k', 'crc
  *  area only. Star-K, cRc, OU and IKC certify everywhere, so none. */
 //  Lighthouse is mostly Rhode Island but not only (Ahimsa, Al-Andalus are in
 //  New York): "Rhode Island" sent those to a therapist and a mosque.
-const AREA: Record<string, string> = { vkm: 'New York, NY', 'vaad-of-the-five-towns': 'Nassau County, NY', 'rcc-los-angeles': 'Los Angeles, CA' }
+const AREA: Record<string, string> = { vkm: 'New York, NY', 'vaad-of-the-five-towns': 'Nassau County, NY', 'rcc-los-angeles': 'Los Angeles, CA', 'kosher-miami': 'Miami, FL', 'cleveland-kosher': 'Cleveland, OH' }
 /** Towns a list's place may be in, when the list is one town's: KCL is
  *  Lakewood (the user, Dec 21); Google sometimes gives the town beside it. */
 const STATES: Record<string, string> = { 'new jersey': 'NJ', 'new york': 'NY', pennsylvania: 'PA', maryland: 'MD', florida: 'FL', california: 'CA', illinois: 'IL', connecticut: 'CT', massachusetts: 'MA', ohio: 'OH', delaware: 'DE' }

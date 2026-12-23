@@ -22,12 +22,19 @@ if (!name || !key) {
   process.exit(1)
 }
 
-/** Cities no trial has read a shul from. */
-const CENTRES = [
+/** Cities no trial has read a shul from. BATCH=2 (Dec 23) is a second,
+ *  fresh set: by then the first had been looked at many times. */
+const SECOND = [
+  { city: 'Chicago', lat: 42.004, lng: -87.699, timezone: 'America/Chicago' },
+  { city: 'Miami', lat: 25.933, lng: -80.163, timezone: 'America/New_York' },
+  { city: 'St. Louis', lat: 38.664, lng: -90.335, timezone: 'America/Chicago' },
+]
+const FIRST = [
   { city: 'Cleveland', lat: 41.4995, lng: -81.5235, timezone: 'America/New_York' },
   { city: 'Boston', lat: 42.3398, lng: -71.1524, timezone: 'America/New_York' },
   { city: 'Detroit', lat: 42.4667, lng: -83.2132, timezone: 'America/Detroit' },
 ]
+const CENTRES = process.env.BATCH === '2' ? SECOND : FIRST
 /** How many shuls a city gives. */
 const EACH = Number(process.env.EACH ?? 8)
 
