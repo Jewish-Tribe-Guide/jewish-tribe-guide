@@ -1,10 +1,10 @@
 {
- "ranAt": "2026-12-23T03:48:56.707Z",
- "commit": "afbbc0b8",
+ "ranAt": "2026-12-23T04:21:56.407Z",
+ "commit": "e06e87ad",
  "cases": {
   "01-mikvah-of-new-rochelle": {
    "read": [
-    "Women’s Notes: In order to enhance the mikvah experience, our facility offers two mikvaot , seven preparation rooms, including two jac…",
+    "Women’s Notes: Walk-in visits are available nightly, with no appointment necessary. Please refer to the nightly hours of service poste…",
     "Men's Notes: Men’s mikvah hours are provided Erev Rosh Hashanah and Erev Yom Kippur ."
    ]
   },
@@ -63,11 +63,11 @@
   },
   "26-aju-community-mikvah": {
    "read": [
+    "Women’s Hours, Sun: 9:00 AM–4:00 PM",
     "Women’s Hours, Mon, Wed: 2:00 PM–7:00 PM",
     "Women’s Hours, Tue, Thu: 4:00 PM–7:00 PM",
     "Women’s Hours, Fri: closed",
-    "Women’s Hours, Sun: 9:00 AM–4:00 PM",
-    "Women’s Notes: *If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.o…"
+    "Women’s Notes: Mikvah hours will be changing on August 24 . Stay tuned for those updates via email and here on the scheduling page. Em…"
    ]
   },
   "27-adat-yeshurun-mikvah": {
@@ -76,9 +76,7 @@
    ]
   },
   "29-adat-yeshurun-mikvah": {
-   "read": [
-    "Women’s Notes: If you’d like to learn more about mikvah or take a refresher course on the laws and procedures, or are just mikvah-curi…"
-   ]
+   "read": []
   },
   "31-beth-jacob-women-s-mikvah-oakland": {
    "read": [

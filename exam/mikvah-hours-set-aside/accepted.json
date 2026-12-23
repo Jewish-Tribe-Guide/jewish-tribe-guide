@@ -1,6 +1,6 @@
 {
- "ranAt": "2026-12-23T03:54:50.356Z",
- "commit": "3fe72eda",
+ "ranAt": "2026-12-23T04:21:57.092Z",
+ "commit": "e06e87ad",
  "cases": {
   "03-mikvah-mei-menachem-of-boulder": {
    "read": [
@@ -13,7 +13,9 @@
    ]
   },
   "12-mikvah-of-east-denver": {
-   "read": []
+   "read": [
+    "Women’s Notes: Schedule a Women’s Appointment"
+   ]
   },
   "13-mikvah-of-east-denver": {
    "read": [
@@ -42,9 +44,9 @@
   },
   "23-mikveh-bess-israel": {
    "read": [
-    "Women’s Notes: Reserve by 10:00 PM the evening before — you can always change it later. Pay electronically through MikvahCloud, or by …",
-    "Men's Notes: Reserve by 10:00 PM the evening before — you can always change it later. Pay electronically through MikvahCloud, or by …",
-    "Keilim Notes: Reserve by 10:00 PM the evening before — you can always change it later. Pay electronically through MikvahCloud, or by …"
+    "Women’s Notes: Book by 10 PM Reserve by 10:00 PM the evening before — you can always change it later.",
+    "Men's Notes: Book by 10 PM Reserve by 10:00 PM the evening before — you can always change it later.",
+    "Keilim Notes: Book by 10 PM Reserve by 10:00 PM the evening before — you can always change it later."
    ]
   },
   "24-mikveh-bess-israel": {
@@ -98,7 +100,9 @@
    ]
   },
   "40-mei-shifra-mikveh": {
-   "read": []
+   "read": [
+    "Women’s Notes: you can book your first appointment."
+   ]
   },
   "44-the-dunwoody-mikvah": {
    "read": [
@@ -117,14 +121,14 @@
   },
   "63-mikvah-divrei-yoel": {
    "read": [
-    "Women’s Notes: The Mikvah is available for use by appointment only. Please contact Mrs. Chana Mandel at (000) 000-0000"
+    "Women’s Notes: The Mikvah is available for use by appointment only. Please contact Mrs. Chana Mandel at (000) 000-0000 Our mikvah is l…"
    ]
   },
   "72-mikvah-united-orthodox-synagogue": {
    "read": [
     "Women’s Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…",
-    "Men's Notes: For dish immersion (toveling), or men's mikvah use, please email the shul office at name@example.org or name@example.or…",
-    "Keilim Notes: For dish immersion (toveling), or men's mikvah use, please email the shul office at name@example.org or name@example.or…"
+    "Men's Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…",
+    "Keilim Notes: Our Mikvah has two preparation rooms, both with everything one needs to prepare at the Mikvah. All immersions are by ap…"
    ]
   },
   "73-mikvah-united-orthodox-synagogue": {
@@ -141,7 +145,6 @@
   "85-san-antonio-community-mikvah": {
    "read": [
     "Women’s Notes: Use of the Chabad Community Mikvah is by appointment only. To schedule your Mikvah experience, please call (000) 000-00…",
-    "Men's Notes: Use of the Chabad Community Mikvah is by appointment only. To schedule your Mikvah experience, please call (000) 000-00…",
     "Keilim Notes: Use of the Chabad Community Mikvah is by appointment only. To schedule your Mikvah experience, please call (000) 000-00…"
    ]
   },

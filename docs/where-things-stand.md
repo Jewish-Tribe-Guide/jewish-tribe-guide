@@ -422,6 +422,23 @@ Meat/Dairy from a site is never wrong and nearly always silent (17 of
 118, 2 of 28): the list has to fill it. Its cases hold Google's words,
 so they stay off the repository.
 
+**Hours by day, rebuilt** (Dec 22, step 3; `src/lib/sectionHours.ts`).
+The notes reader's design: the AI says which of the page's numbered
+lines give a section's hours and the times it sees; code checks the
+times are on that line, reads the days from the line's own words (each
+range on a line its own days), gives "Weekdays" and "Daily" every day
+but one with a line of its own, and keeps a line most of three readings
+gave. The any-field reader is left only for a page with no words (a
+PDF). Hours lines alone, two runs each: old reader 10 and 9 of 10 right
+with B'nai Sephardim wrong on one; rebuilt 10 and 10, none wrong. Set
+aside: 7 of 7 before and after, none wrong. Open, the user's call: a
+line that gives times "by appointment" (Natick's keilim, "by appointment
+Monday through Friday from 9 to 3pm") came as hours on one run of two;
+should such a line be hours, or only a note? Notes still differ from run
+to run on the exam (29 of 31, then 36 and 40 of 42 lines overall): the
+exam reads without the watch's memory of each line, which is what holds
+them still on a watch.
+
 **The 11 set-aside mikvah sites that gave nothing** (Dec 22, step 2).
 Five say nothing a listing could use (two are still being built, and
 say so). Two have a broken security certificate and one refuses every

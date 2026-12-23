@@ -29,7 +29,7 @@ import {
 } from '@/lib/calendarFeed'
 import { dateText, readSchedules, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
 import { buildCatalog, readMessage } from '@/lib/messageReader'
-import { fieldsEdit, readFieldChanges } from '@/lib/fieldChanges'
+import { fieldsEdit, readFieldChanges, type FieldRead } from '@/lib/fieldChanges'
 import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionStore'
 import { TIMES_PART_LABELS, partKey, partLines, readPartSource, splitParts, weekChangesTimes, type PageParts, type PartGiven, type PartReading, type PartSource } from '@/lib/timesParts'
 import { hoursSections, readSectionSource, splitSections, type HoursSection, type SectionSource } from '@/lib/hoursSections'
@@ -39,6 +39,7 @@ import { THEIR_WEBSITE } from '@/lib/sourceNames'
 import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
+import { readSectionHours } from '@/lib/sectionHours'
 import { readSectionNotes } from '@/lib/sectionNotes'
 import { framesMarkup, mayHoldFramedWords } from '@/lib/framedWords'
 import { DEFAULT_READER_MODEL } from '@/lib/readQuestion'
@@ -359,23 +360,33 @@ export async function readPageFor(
   if (reads.kind === 'times') return readShulPage(listing, category, reads.key, { ...source, text }, source.url ?? '', { apiKey, where, now, fetchImpl, others, otherReads, otherPages, watchUrl, waiting, memo })
   // Weekly hours: the any-field reader (messageReader.ts), told only of this
   // listing, and only its hours kept.
-  const intro = hoursNowIntro(listing.name, category, reads.keys, listing, reads.notes)
-  // Only the hours fields it reads are offered (pageReadsFor).
-  const offered = { ...category, detailFields: category.detailFields.filter((f) => f.type !== 'hours' || reads.keys.includes(f.key)) }
-  const reading = await readMessage(
-    {
-      text: text !== null ? `${intro ? `${intro}\n\n` : ''}${listing.name}’s own web page (${source.url ?? ''}), as it reads today:\n\n${text}` : intro ?? '',
-      images: source.pdf ? [{ mime: 'application/pdf', b64: source.pdf }] : [],
-    },
-    buildCatalog([listing], [offered]),
-    { apiKey, communityName, about: listing.id, fetchImpl },
-  )
-  // Each section's notes are built from the page's own lines, not written
-  // by the reading above, so an unchanged page gives the same note every
-  // time (sectionNotes.ts; the user, Dec 22). A page with no words (a PDF),
-  // or a notes reading that failed, keeps the notes the reading gave.
   const sections = hoursSections(category, reads.keys)
-  let read = hoursReads(reading.proposals, listing.id, reads.keys, reads.notes)
+  // Each section's hours come from the page's own lines: the AI says which
+  // lines give them, code reads the days and checks the times
+  // (sectionHours.ts, Dec 22). A page with no words (a PDF), or a reading
+  // that failed, is read the old way: once, by the any-field reader
+  // (messageReader.ts), told only of this listing, and only its hours kept.
+  const asked = sections.flatMap((s) => (s.hours ? [{ key: s.hours, label: s.label }] : []))
+  const fromLines = text && asked.length ? await readSectionHours(listing.name, asked, text, { apiKey, address: listing.address, fetchImpl }).catch(() => null) : null
+  let read: FieldRead[]
+  if (fromLines) read = fromLines
+  else {
+    const intro = hoursNowIntro(listing.name, category, reads.keys, listing, reads.notes)
+    // Only the hours fields it reads are offered (pageReadsFor).
+    const offered = { ...category, detailFields: category.detailFields.filter((f) => f.type !== 'hours' || reads.keys.includes(f.key)) }
+    const reading = await readMessage(
+      {
+        text: text !== null ? `${intro ? `${intro}\n\n` : ''}${listing.name}’s own web page (${source.url ?? ''}), as it reads today:\n\n${text}` : intro ?? '',
+        images: source.pdf ? [{ mime: 'application/pdf', b64: source.pdf }] : [],
+      },
+      buildCatalog([listing], [offered]),
+      { apiKey, communityName, about: listing.id, fetchImpl },
+    )
+    read = hoursReads(reading.proposals, listing.id, reads.keys, reads.notes)
+  }
+  // Each section's notes are built from the page's own lines too, so an
+  // unchanged page gives the same note every time (sectionNotes.ts; the
+  // user, Dec 22).
   const noteSections = sections.flatMap((s) => (s.notes ? [{ key: s.notes, label: s.label }] : []))
   if (text && noteSections.length) {
     // A line's answer is kept with the watch's readings, under the model
