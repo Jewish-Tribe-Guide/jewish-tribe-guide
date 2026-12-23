@@ -413,7 +413,26 @@ and 36 of 42 right lines read. Today's instruction patch to the hours
 reader is out: without it two runs gave 30 and 29 of 31, and 41 and 39
 of 42, the same as two runs differ, and B'nai Sephardim's "Weekdays"
 came back Monday to Friday on one run of two. That page is what the
-rebuild has to get right every time. Short description has no exam yet.
+rebuild has to get right every time. Short description
+(`scripts/exam/short.mts`, 2 readings a place; a draft is right when it
+names the kind of place Claude wrote down for it, a loose bar): the
+guide's 62 places 123 right, 1 wrong ("Vegan Restaurant" for Joy Cafe);
+14 set-aside 26 right, 2 no draft (the withheld "Vegan Cafe"), 0 wrong.
+Meat/Dairy from a site is never wrong and nearly always silent (17 of
+118, 2 of 28): the list has to fill it. Its cases hold Google's words,
+so they stay off the repository.
+
+**The 11 set-aside mikvah sites that gave nothing** (Dec 22, step 2).
+Five say nothing a listing could use (two are still being built, and
+say so). Two have a broken security certificate and one refuses every
+reader: can't be read. One (mikvahrsvp.com) keeps which mikvah you
+picked in the browser, so its Hours page read on its own is empty: it
+would need a reader that opens the mikvah's page first, then Hours.
+Two are Chabad houses where the finder read the zmanim, candle lighting
+and "Life & Times" ahead of the mikvah's pages; the earlier mikvahs
+(Natick, Tucson) had the same fault, fixed from those, and El Paso then
+gave two lines. Not built: the mikvahrsvp reader; "under construction"
+as a sign a place isn't open.
 
 ## For your one review (Dec 22, the end of the fixer-and-judge push)
 

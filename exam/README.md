@@ -138,3 +138,17 @@ npx tsx scripts/exam/match.mts                        # run them: no Google, no 
 Whether a place a kosher list names is the place Google has. The cases
 (Google's answers) are git-ignored: its terms don't let us publish them.
 
+## The other readers (Dec 22)
+
+- `npm run exam -- mikvah-hours` and `mikvah-hours-set-aside`: a mikvah's
+  hours and notes, on saved pages, marked as the minyan exam is. A
+  section's note is compared by its section and how it begins.
+- `npx tsx scripts/exam/fields.mts [readings]`: a shul's denomination,
+  over the saved words of its site (`exam/denomination/`). Right, silent
+  and wrong are counted apart.
+- `npx tsx scripts/exam/short.mts [readings]`: a food place's Short
+  Description and Meat/Dairy. Its cases hold Google's words, so
+  `exam/short-description/` is git-ignored; build them with
+  `short.mts build <trial> <set>` from a trial's `truth.json`.
+
+The set-aside sets are measured, never fixed against.
