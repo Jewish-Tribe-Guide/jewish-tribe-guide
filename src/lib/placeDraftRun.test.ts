@@ -67,6 +67,25 @@ describe('finding what was given', () => {
     expect(other).toMatchObject({ ok: true, found: { place: null, address: '', website: 'https://madeupshul.example/' } })
   })
 
+  it('a place Google has under another web address is taken when this site gives Google’s address, or that address leads here', async () => {
+    const old = { ...shul, website: 'http://www.oldname.example/' }
+    const at = { 'https://madeupshul.example/': `<title>Made-up Shul</title>${words} Join us at 12 Elm Street, Made-up City.` }
+    expect(await findGiven('madeupshul.example', where, reach({ pages: at, places: [old] }))).toMatchObject({ ok: true, found: { place: { placeId: 'p-shul' }, address: '12 Elm St, Made-up City, PA' } })
+    const silent = { 'https://madeupshul.example/': `<title>Made-up Shul</title>${words}` }
+    const follows = reach({ pages: silent, places: [old], follow: vi.fn(async () => 'https://madeupshul.example/welcome') })
+    expect(await findGiven('madeupshul.example', where, follows)).toMatchObject({ ok: true, found: { place: { placeId: 'p-shul' } } })
+    // Its name alone isn't enough: the same name at another address, with a site that leads elsewhere.
+    expect(await findGiven('madeupshul.example', { ...where, page: 'synagogue' }, reach({ pages: silent, places: [old] }))).toMatchObject({ ok: true, found: { place: null } })
+  })
+
+  it('a shul Google files as a church is a shul, by its name', async () => {
+    const church = google({ placeId: 'p-c', name: 'Congregation Made-up', types: ['church', 'place_of_worship'] })
+    expect(await findGiven('Congregation Made-up', where, reach({ places: [church] }))).toMatchObject({ ok: true, found: { kind: 'shul' } })
+    // A church that isn't one is asked about, not guessed.
+    const other = google({ placeId: 'p-o', name: 'Made-up Chapel', types: ['church', 'place_of_worship'] })
+    expect(await findGiven('Made-up Chapel', where, reach({ places: [other] }))).toEqual({ ok: false, why: 'which-page', name: 'Made-up Chapel' })
+  })
+
   it('a website that won’t open, a place that has closed, a Maps link naming nothing', async () => {
     expect(await findGiven('gone.example', where, reach())).toEqual({ ok: false, why: 'wont-open' })
     expect(await findGiven('Made-up Shul', where, reach({ places: [{ ...shul, businessStatus: 'CLOSED_PERMANENTLY' }] }))).toEqual({ ok: false, why: 'closed', name: 'Made-up Shul' })

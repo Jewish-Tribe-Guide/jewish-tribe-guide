@@ -150,3 +150,23 @@ export function agencyChoice(agency: string, options: readonly { value: string; 
   }
   return ''
 }
+
+const STREET_WORD = /^(?:n|s|e|w|ne|nw|se|sw|north|south|east|west|st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|pl|place|ct|court|pike|hwy|highway|pkwy|parkway)\.?$/i
+
+/** Whether a site's own page gives this street address: its number, with
+ *  the street's own name within a few words after it ("1500 Walnut
+ *  Street" for "1500 Walnut St, Philadelphia, PA"). A place Google has
+ *  under another web address is the same place when its own site says
+ *  it's at Google's address. */
+export function pageGivesAddress(pageText: string, address: string | null | undefined): boolean {
+  const first = address?.split(',')[0]?.trim() ?? ''
+  const number = first.match(/^(\d+)/)?.[1]
+  const street = first.replace(/^\d+[a-z]?(?:-\d+[a-z]?)?\s+/i, '').split(/\s+/).find((w) => !STREET_WORD.test(w) && /[a-z]/i.test(w))
+  if (!number || !street) return false
+  const word = street.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const text = pageText.toLowerCase()
+  for (const m of text.matchAll(new RegExp(`\\b${number}\\b`, 'g'))) {
+    if (text.slice(m.index, m.index + 60).replace(/[^a-z0-9 ]/g, '').split(/\s+/).slice(1, 5).includes(word)) return true
+  }
+  return false
+}

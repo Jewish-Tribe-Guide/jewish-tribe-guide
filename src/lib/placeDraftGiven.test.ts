@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { agencyChoice, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
+import { agencyChoice, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
 
 describe('what an admin gave', () => {
   it('tells a website, a Maps link and a name apart', () => {
@@ -52,6 +52,14 @@ describe('a site, by code', () => {
     expect(listNames(list, 'Made-up Bakery')).toBe(false)
     expect(listNames(list, 'Zoe')).toBe(false)
     expect(listNames(list, 'Zoes Kitchen')).toBe(true)
+  })
+
+  it('a page gives an address by its number and its street’s own name', () => {
+    expect(pageGivesAddress('Visit us: 1500 Walnut Street, Suite 206', '1500 Walnut St #206, Made-up City, PA')).toBe(true)
+    expect(pageGivesAddress('Find us at 12 N. Elm Ave.', '12 N Elm Ave, Made-up City, PA')).toBe(true)
+    expect(pageGivesAddress('Founded in 1500. We meet on Walnut Street.'.replace('1500.', '1500, long ago, back in the old country, and since then'), '1500 Walnut St, Made-up City, PA')).toBe(false)
+    expect(pageGivesAddress('Call 215-555-1500 or visit Oak Lane', '1500 Walnut St, Made-up City, PA')).toBe(false)
+    expect(pageGivesAddress('anything', '')).toBe(false)
   })
 
   it('an agency is one of the field’s choices, or none', () => {

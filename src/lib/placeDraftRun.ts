@@ -9,7 +9,7 @@ import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
-import { agencyChoice, FOOD_ABOUT_LINKS, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
+import { agencyChoice, FOOD_ABOUT_LINKS, linkedPages, listNames, mapsName, outLinks, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
 import { saysMessianic } from './saysMessianic'
@@ -96,11 +96,20 @@ export async function findGiven(
     home = await reach.open(given.url)
     if (!home) return { ok: false, why: 'wont-open' }
     name = siteName(home.body) || new URL(given.url).hostname.replace(/^www\./, '').split('.')[0]
-    // Google's place for it: one whose own website is this one. A place
-    // of the same name with another website is another place.
+    // Google's place for it: one whose own website is this one, or goes
+    // to it, or one of its name that this site says is at its address
+    // (Google had Mekor Habracha under an older web address, Dec 24). A
+    // place of the same name somewhere else is another place.
+    const text = htmlToText(home.body)
     for (const c of ((await reach.search(`${name} ${near(where.community)}`)) ?? []).slice(0, 3)) {
       const p = await reach.place(c.placeId)
-      if (p && sameSite(p.website, given.url)) {
+      if (!p) continue
+      const same =
+        sameSite(p.website, given.url) ||
+        sameSite(p.website, home.url) ||
+        (namesOverlap(p.name ?? '', name) && pageGivesAddress(text, p.address)) ||
+        (!!p.website && namesOverlap(p.name ?? '', name) && sameSite(await reach.follow(p.website).catch(() => ''), home.url))
+      if (same) {
         place = p
         break
       }

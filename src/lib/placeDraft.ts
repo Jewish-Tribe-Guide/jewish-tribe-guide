@@ -81,6 +81,10 @@ export function draftFieldsOf(category: Pick<CategoryConfig, 'detailFields'>): D
  *  same list for matching). */
 const FOOD = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery', 'food', 'grocery_or_supermarket', 'supermarket'])
 const SAYS_MIKVAH = /\bmikva(?:h|os|ot)?\b|\bmikveh\b/i
+/** Google files many a shul as a church or just a place of worship
+ *  (Mekor Habracha, Dec 24): it's a shul when its own name says so. */
+const WORSHIP = new Set(['place_of_worship', 'church'])
+const SAYS_SHUL = /\b(?:shul|synagogue|congregation|cong\.|chabad|lubavitch|temple|beth|beit|bais|beis|bnai|b[’']nai|kehill?ah?|kehill?as|minyan|shtiebel|young israel|kollel|khal|k[’']hal|aish|ohr|ohel|anshe[iy]?|adath?|agudath?|agudas|mekor|shaare[iy]?|tiferes|tifereth?)\b/i
 
 /** What a place is, from the place itself (Google's kinds, its name),
  *  never from the page it's put on. */
@@ -97,7 +101,7 @@ export function draftCategory(place: { name: string; types: readonly string[] },
   const live = categories.filter((c) => c.active !== false)
   const of = (kind: DraftKind, category: CategoryConfig | undefined) => (category ? { kind, category } : null)
   if (SAYS_MIKVAH.test(place.name)) return of('mikvah', live.find((c) => draftFieldsOf(c).namedHours.length > 0 && !draftFieldsOf(c).minyanim))
-  if (place.types.includes('synagogue')) return of('shul', live.find((c) => !!draftFieldsOf(c).minyanim && !draftFieldsOf(c).hechsher) ?? live.find((c) => !!draftFieldsOf(c).minyanim))
+  if (place.types.includes('synagogue') || (place.types.some((t) => WORSHIP.has(t)) && SAYS_SHUL.test(place.name))) return of('shul', live.find((c) => !!draftFieldsOf(c).minyanim && !draftFieldsOf(c).hechsher) ?? live.find((c) => !!draftFieldsOf(c).minyanim))
   if (place.types.some((t) => FOOD.has(t))) return of('food', live.find((c) => !!draftFieldsOf(c).hechsher))
   return null
 }
