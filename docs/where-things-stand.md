@@ -1603,6 +1603,12 @@ places. What is settled about the feed stands: a mixture of what's
 happening now, several of each kind as separate posts, logos only, an
 event titled by its name, no Place of the day, the rail for counts.
 How a post looks is open.
+**Decided (the user, Dec 24): Events is a row in Right now**, "like
+how we have food grocery and minyan". On the phone (board J3: "Events
+· Tonight · 3 this week") and in the computer's rail; the feed boards'
+rails had lacked it and now show it. It was noted "for later" on Dec
+16. Not built: it needs approved events, and what the row says when
+there are none (most likely no row, as the others do).
 To settle: how many of each kind and which (drawn: the three nearest
 open, the next two minyanim, three events; it must rest on something
 real, since nothing here is a pick); the phone (J3 stands: one more
