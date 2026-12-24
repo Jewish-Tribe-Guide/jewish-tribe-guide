@@ -2203,6 +2203,24 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **Checked or verified on the rows themselves** (Dec 24): "putting
+  checked/verified on listings in the rows themselves I think. Not
+  saying we should for sure do that but at least talk about where and
+  how to display whether something is up to date." A talk to have, not
+  a decision. It would change Dec 16's call (the checked date beside
+  the fact on the place, not on every row: "on a row it read as a
+  warning").
+- **Events on the computer's middle of the home, and in Right now**
+  (Dec 24): "want to talk about the desktop middle screen and the
+  right now section. I think putting events in both of those could be
+  the cherry on top to fill in a functioning website." To talk
+  through; Dec 16 put events on the place that holds them and in one
+  This week list.
+- **The admin's screens for adding a place or a source** are still
+  the next step after the shipping list (Dec 24: "we also had a next
+  step of some screens, right? Just want to make sure we're still on
+  track for that"). Drawn first, on the whole-listing script.
+
 - **Admins feed a community's lists when it starts** (Dec 23): "it's
   good that we're able to have a functioning product without it but I
   also think it'll be good for admins to feed it to the website when
