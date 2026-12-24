@@ -1217,6 +1217,39 @@ department, a retreat centre. The matching exam after it: 147 of 148
 NOT DONE: a second city; the same frame-following in the live watch's
 page reader; the 26 judged line by line.
 
+**Eruv status in other cities** (Dec 23; the user: "Yes, eruv"). The
+status reader (code only, no AI) tried on ten eruv sites it had never
+read (`scripts/trial/eruvFresh.mts`). How each posts its status:
+- **A sentence on a page, read right:** Denver ("The Eruv is up!",
+  with its date).
+- **A list of weekly posts, newest first:** Los Angeles (its site's
+  Status posts), Berkeley and Highland Park (a Mastodon feed set into
+  the page). The reader said "up" with no date, so last week's post
+  would have shown as "Up for this Shabbos" until Friday's came, and
+  one week down in the list would have made it unclear for weeks.
+  FIXED in `readStatus`: each post's own date is read (right after
+  its sentence, a two-day "December 18-19, 2026" included, or above
+  it), and the newest post is the status. Tests on made-up pages (3 of
+  5 fail on the old code). Los Angeles and Berkeley now read "up,
+  posted Dec 18", which the site shows as "Up last Shabbos".
+- **Last week's only, until Friday:** Fairfax ("Last week, the eruv
+  was up"). The reader rightly says nothing. Its Friday wording is
+  not seen yet.
+- **No status on the web:** Boston and Teaneck (a phone line),
+  Rockland (texts), Dallas (a donation page), Silver Spring (its page
+  didn't open).
+So of ten, four post a status a page can be read for, and all four
+now read right. NOT DONE: Berkeley's and Highland Park's status sits
+in a frame, and the live eruv watch doesn't follow frames (the
+admin would give the feed's address as the status page); finding an
+eruv's status page from its site in a new city; the boundary map.
+**A lead, the user's call:** EruvStatus (eruvstat.us) is a service
+many eruvs post their status through (Skokie, West Rogers Park and
+more), with a documented public list and status feed "for websites,
+apps, and other integrations". It answered Claude with a person
+check, and its robots file turns AI readers away, so Claude stopped
+there. Asking them for access would be the way in.
+
 **Mikvah finding, one city: Atlanta** (Dec 23; the user: "Yes, mikvah
 finding"). Gathered the way a person would, with no AI
 (`scripts/trial/mikvahGather.mts` for the first two).
