@@ -1402,6 +1402,37 @@ certificate a site links or shows as a picture (the certificate
 reader exists, for Philly's listings); the Messianic flag where a
 shul is added on the live site.
 
+**Drawn, not built: the admin's "Add a place or a source"** (Dec 24;
+the user: "Yeah let's start drawing"). Canvas
+https://claude.ai/artifact/Kpmi2x8UcuZEKg4ZzSnS62 (slug
+98700149-b6f9-4d51-b73f-0c61d7c0b05f). Today's three screens were
+photographed on the local site first (pick a kind, find it on Google,
+an empty form with "Needed" rows) and sit above the boards. Six phone
+boards, each measured from a real render:
+- A1, one box: "A place: its website, a Maps link, or its name";
+  under it "Many at once": a list of places, an email we get; and
+  "Fill it in yourself" as a link.
+- A2, reading it: each piece ticks as it comes; "It will be in To do
+  when it's read".
+- A3, a shul drafted: the listing's top marked "Draft · not on the
+  guide yet", then each row with where it came from (Google keeps it;
+  59 times from 3 pages of its site; its site's own words quoted), a
+  blank as a blank with Add, "2 seen on one reading only", and Add to
+  the guide.
+- A4, a restaurant drafted: its certifier with the site's sentence and
+  "on Dallas Kosher's list", Meat or dairy blank, and "Dallas Kosher
+  lists 19 more places".
+- A5, a list read: Ready 26, Needs you 9, "Draft the 26".
+- A6, "Not a shul": it calls itself Messianic; Leave it off.
+What it would change from today, named on the canvas: no "What are
+you adding?" first (board U2, Nov 26); step 3 is a draft to check, not
+an empty form; a list and an email are ways in from the same screen
+(today under Watches); nothing goes live until Add to the guide
+(today Add goes live at once). Example values on the boards (a
+restaurant's hours) are stand-ins. NOT DRAWN: the computer's screens;
+an email as a source; a place the reader can't open. Not built until
+the user says so.
+
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
 test:everything`, on the local seed: unit 9,580 of 9,581 (the one
@@ -2210,12 +2241,19 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
   a decision. It would change Dec 16's call (the checked date beside
   the fact on the place, not on every row: "on a row it read as a
   warning").
+  His reason (Dec 24): "being able to ensure users from the start
+  whether something is up to date or not vs each time they look at a
+  row they're wondering if it is. Not committed to it."
 - **Events on the computer's middle of the home, and in Right now**
   (Dec 24): "want to talk about the desktop middle screen and the
   right now section. I think putting events in both of those could be
   the cherry on top to fill in a functioning website." To talk
   through; Dec 16 put events on the place that holds them and in one
   This week list.
+  Open, in his words (Dec 24): "I'm not sure if middle screen should
+  be events only or all the right now stuff. Also I'm not sure if any
+  of it should be reflected in mobile or leave mobile how it is and
+  just add events to right now like the others."
 - **The admin's screens for adding a place or a source** are still
   the next step after the shipping list (Dec 24: "we also had a next
   step of some screens, right? Just want to make sure we're still on
