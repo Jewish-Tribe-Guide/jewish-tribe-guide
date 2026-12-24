@@ -1527,6 +1527,17 @@ an admin approved; not defined in code); how old before a row is
 marked (drawn as about two months, a guess). The numbers, dates and
 "Google, daily" are stand-ins. F3 would read badly until the watches
 have run: most places on dev say "Not checked yet". Drawn only.
+The user's lean (Dec 24, with a screenshot of Shtetly's rows: a small
+tick and "Checked Oct 11" on a line of its own, in a quieter
+blue-grey): "i think number 1 makes the most sense. but maybe we can
+differentiate it more." Not Claude's pick (F3), and it reverses Dec
+16's "not on every row"; a lean, not yet a decision. Drawn as a
+second row, a date on every row set apart: G1 a tick and a date in its
+own colour, one not checked lately in amber with no tick; G2 the same
+in words (today, yesterday); G3 at the right under the distance, tick
+and date only, so a row keeps three lines. Taken from Shtetly: the
+tick and the separate colour. Not taken: its dates run months old
+under the same tick. Drawn only.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
