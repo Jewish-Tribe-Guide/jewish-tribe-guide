@@ -1550,6 +1550,17 @@ a green tick and grey words, distance where it is, four lines a row.
 Not blue: blue is for Send, main buttons and links in a sentence (Dec
 13). Green isn't on today's Food rows; not checked on every other
 list. Claude's lean: H1. Drawn only.
+**Decided (the user, Dec 24):** H1, on Claude's judgement that it
+isn't too distracting ("H1 feels like the neater answer but part of
+me worries it's too distracting for the eye. If you don't think it is
+then I'd do that one. If not then H2 works"; and "I could rely on
+feedback for it"). So: a checked date with a tick at the top right of
+every row, distance leading the second line, an old date amber with
+no tick. This replaces Dec 16's "the checked date beside the fact on
+the place, not on every row" and Dec 12's distance at the right.
+If people find it busy, the first thing to try is the tick in the
+date's grey; H2 is the fallback. Not built: it waits on what counts
+as checked, how old is old, and the watches having run.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run

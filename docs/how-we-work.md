@@ -88,9 +88,11 @@ work is in `docs/where-things-stand.md`.
   can lose the chevrons and just have hover"). A row is the name, its
   answer and what you'd judge by: distance on every row (minyan board,
   food), "Open now" and the kind of place (food), time and venue
-  (events), as `docs/what-the-site-is.md` models each list. The checked
-  date sits beside the fact on the place, not on every row (Dec 16: on
-  a row it read as a warning). Details live in the listing.
+  (events), as `docs/what-the-site-is.md` models each list. A row's
+  checked date is at its top right with a tick, and distance leads its
+  second line (decided Dec 24, board H1, not built yet; until Dec 24
+  the date was on the place only: "on a row it read as a warning").
+  Details live in the listing.
 - **A wide pill with a circle beside it is Edit listing and Remove's
   alone** (Nov 17: "I just don't want to copy the edit and remove layout").
   Nothing else on a listing takes that shape: a group's Join and Share are
