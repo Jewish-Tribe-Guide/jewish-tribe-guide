@@ -12,6 +12,9 @@ export type SupervisionSaid = { agency: string; quote: string }
  *  words, up to the sentence's end. */
 const NAME = "((?:(?:[A-Z][\\w’'.-]*|of|the|for|and|&|d’|de)\\s+){0,7}[A-Z][\\w’'.-]*)"
 const SAYS = [
+  // The agency ahead of the word: "kosher under Springfield Kosher
+  // supervision" (a Dallas restaurant's site, missed, Dec 23).
+  new RegExp(`\\bunder\\s+(?:the\\s+)?${NAME}\\s+(?:kosher\\s+)?(?:supervision|certification|hashgacha|hashgachah)\\b`),
   new RegExp(`\\bunder\\s+the\\s+(?:strict\\s+|kosher\\s+|rabbinic(?:al)?\\s+|full[- ]time\\s+)*(?:supervision|hashgacha|hashgachah|hashgocho|certification|auspices|kashrus|kashrut)\\s+of\\s+(?:the\\s+)?${NAME}`),
   new RegExp(`\\b(?:certified|supervised)\\s+(?:kosher\\s+)?by\\s+(?:the\\s+)?${NAME}`, 'i'),
   new RegExp(`\\b(?:kosher\\s+)?(?:certification|supervision|hashgacha|hechsher)\\s*(?::|is\\s+(?:provided\\s+)?by|by|from)\\s+(?:the\\s+)?${NAME}`, 'i'),
@@ -28,7 +31,7 @@ export function supervisionSaid(text: string): SupervisionSaid | null {
       const start = sentence.indexOf(m[1], m.index)
       const name = new RegExp(`^${NAME}`).exec(sentence.slice(start))?.[1]
       const agency = (name ?? '').replace(/[.,;:]+$/, '').trim()
-      if (agency && !/^(?:Our|The|A|An|Us|We|Rabbi)$/.test(agency)) return { agency, quote: sentence.trim().slice(0, 240) }
+      if (agency && !/^(?:Our|The|A|An|Us|We|Rabbi|Rabbinic|Rabbinical|Strict|Kosher|Orthodox|Glatt|Full|Constant)$/.test(agency)) return { agency, quote: sentence.trim().slice(0, 240) }
     }
   }
   return null

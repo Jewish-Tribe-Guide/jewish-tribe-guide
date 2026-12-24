@@ -10,6 +10,15 @@ describe('who certifies a place, as its site says', () => {
     expect(supervisionSaid('All food is prepared under the hashgacha of the Springfield Vaad.')?.agency).toBe('Springfield Vaad')
   })
 
+  it('reads the agency when it comes before the word', () => {
+    expect(supervisionSaid('The Olive Tree is proudly kosher under Springfield Kosher supervision.')).toEqual({ agency: 'Springfield Kosher', quote: 'The Olive Tree is proudly kosher under Springfield Kosher supervision.' })
+    expect(supervisionSaid('We are under the Vaad of Springfield certification.')?.agency).toBe('Vaad of Springfield')
+    expect(supervisionSaid('All meat is prepared under strict supervision.')).toBeNull()
+    expect(supervisionSaid('Under Rabbinical supervision at all times.')).toBeNull()
+    expect(supervisionSaid('Always under Rabbinical supervision.')).toBeNull()
+    expect(supervisionSaid('Our kitchen is under Orthodox supervision.')).toBeNull()
+  })
+
   it('says nothing where the site names no one', () => {
     expect(supervisionSaid('Kosher style deli. Our certification is on display by the register.')).toBeNull()
     expect(supervisionSaid('We serve burgers, fries and shakes.')).toBeNull()

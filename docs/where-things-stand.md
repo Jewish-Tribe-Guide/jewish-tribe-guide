@@ -1354,6 +1354,43 @@ them"):
 NOT DONE: an agency's name to its list; any admin screen; the other
 three exams on the time-writing change.
 
+**The whole listing in a second city: Dallas** (Dec 23; the user:
+"Yes, run it"). Ten places in Google's own order
+(`scripts/trial/wholePick.mts`): five "synagogues", four "kosher
+restaurants" with no kosher list behind them, one mikvah. Judged by
+Claude against each place's own site; minyan lines NOT checked one by
+one.
+- **Google**: all ten, with address and phone.
+- **Shuls**: times for three of the four real shuls (Ohr HaTorah 59
+  lines, Shearith Israel 13, Temple Emanu-El 4); Tiferet Israel blank,
+  rightly: its site is suspended by its host. Denomination for all
+  four, each quoted or from the OU's list. Nusach for none.
+- **A Messianic congregation came through as a shul** (Google files
+  it under synagogue): a Shabbat time, a logo, denomination blank.
+  Nothing in the draft says it isn't a Jewish shul. A GAP, and the
+  user's call what the guide does with one.
+- **Restaurants, with no list**: a short description for all four;
+  Meat/Dairy for none (no site says it in words); the certifier for
+  one of four at first read. Olive and Fig's site says "proudly
+  kosher under Dallas Kosher supervision", which the new reader
+  missed (the agency ahead of the word): FIXED, with a test that
+  fails on the old code. The other three don't name it in words:
+  Meat Point links a certificate, Aderet shows its certifier as a
+  picture, SHIYA (Meat Point's sister, next door) says nothing.
+  By a hand search, Dallas Kosher's own listings do cover Meat
+  Point, SHIYA and Aderet: one restaurant's site named the agency,
+  and the agency's list would have given the other three. Not done
+  by the script.
+- **Mikvah**: its keilim hours and its booking rule, both from its
+  page and both sensible.
+- **Logos**: six, four blank, none seen to be wrong (looked at by
+  their addresses, not all by eye).
+Against Atlanta: the same shape. What a list gave Atlanta's
+restaurants (certifier, Meat/Dairy), Dallas's lacked.
+NOT DONE: an agency's name to its list, in code; reading a
+certificate a site links or shows as a picture (the certificate
+reader exists, for Philly's listings); the Messianic case.
+
 **Drawing the eruv in other cities** (Dec 23; the user: "let's go back
 to drawing the eruv"). Fourteen eruv sites never read, each searched
 for its map as Add a place searches it and the map read as the map
