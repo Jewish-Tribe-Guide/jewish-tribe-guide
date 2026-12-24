@@ -73,7 +73,7 @@ test('a drafted place: what to look at first, a blank filled from its row, and A
   // Its row opens in the listing, to fill.
   await look.getByRole('button').click()
   await expect(listing).toBeVisible()
-  await listing.getByRole('button', { name: 'Conservative', exact: true }).click()
+  await listing.getByRole('combobox').selectOption('Conservative')
   await listing.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(head).toContainText('Nothing to look at')
   await expect(look).toHaveCount(0)
