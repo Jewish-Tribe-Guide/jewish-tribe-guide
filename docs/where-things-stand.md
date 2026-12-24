@@ -1402,6 +1402,33 @@ certificate a site links or shows as a picture (the certificate
 reader exists, for Philly's listings); the Messianic flag where a
 shul is added on the live site.
 
+**A restaurant traced to its certifier's list** (Dec 23; the user:
+"any place that has a certification should be able to be traced back
+to that place's certification website", and "Yes, start it"). Three
+steps, the first two by code:
+1. the place's own site names its certifier (`supervisionSaid.ts`);
+2. that name is matched to an agency and its list
+   (`kosherAgencies.ts`: the twelve agencies whose lists the trials
+   have read, each address one that opened; and `listLinksOn`, which
+   finds the list page on an agency's own site by what the site calls
+   it, tried on Dallas Kosher's real home page: its Restaurants page
+   came first);
+3. the list is read once by the general list reader, and every food
+   place of the trial is looked for on it by name and street number
+   (`scripts/trial/kosherChain.mts`).
+**Both cities, eight restaurants: all eight found on their agency's
+list.** Dallas: one site named Dallas Kosher, and its list (20 places
+read) had all four, Meat for two. Atlanta: two sites named the AKC,
+and its list (34 read) had all four, with Meat or Dairy for each. The
+five whose own sites named no one were found because another place's
+site did. One was taken on its name alone, the list giving it no
+address ("SHI-YA").
+NOT DONE: an agency not among the twelve (its site would be looked for
+by name; not built); reading a certificate a site links or shows as a
+picture (left, as the chain covered every restaurant without it); a
+city where no restaurant's site names its certifier; the chain inside
+wholeListing.mts (it is run after it).
+
 **Drawing the eruv in other cities** (Dec 23; the user: "let's go back
 to drawing the eruv"). Fourteen eruv sites never read, each searched
 for its map as Add a place searches it and the map read as the map
