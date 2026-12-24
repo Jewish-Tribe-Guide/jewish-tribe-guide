@@ -23,6 +23,11 @@ async function openScreen(page: Page) {
 }
 
 test('tapping the home box opens the search screen, and Back closes it on the home', { tag: '@mobile' }, async ({ page }) => {
+  // A weekday at lunchtime, pinned: Right now has something to say only
+  // while places are open or minyanim are left. On the real clock this
+  // failed when run at 1:40 in the morning (the full run, Dec 24), and
+  // passed the evening before.
+  await onDay(page, 'tuesday')
   const { community, screen } = await openScreen(page)
   await expect.poll(() => sheetParam(page)).toBe('search')
   // It covers the page: the header and the tab bar are under it.

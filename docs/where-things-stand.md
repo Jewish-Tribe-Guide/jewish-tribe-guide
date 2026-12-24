@@ -1549,6 +1549,15 @@ row said "✓ Checked Dec 23".
 - The commit for the Checked line says 3 of 3 new screen tests fail on
   the old row; it is 2 of 3 (the third checks there is no line on a
   page of dated things, true before and after).
+**Every suite after the build** (`npm run test:everything`, Dec 24,
+about 1:40 AM): unit 9,596 of 9,597 (the one known), e2e 562 of 563,
+integration, cache-roundtrip 6 of 6, form-roundtrip and admin-write
+70 of 70 all passing. The one e2e failure wasn't the build's:
+`search-screen.spec`'s first test ran on the real clock and looked
+for Right now on the search screen, which has nothing to say when
+nothing is open and no minyan is left. It passed the evening before
+and failed at 1:40 in the morning. Pinned to a weekday lunchtime
+(`onDay`), as the file's other day-dependent test is; 14 of 14.
 
 **Drawn, not built: events on the home** (Dec 24; the user: "Yes,
 draw it"; he wasn't sure whether the computer's middle should be
