@@ -1084,6 +1084,26 @@ admin with what Refuah has for it, and found on Google for its address,
 phone and pin; Refuah is checked daily as now. A hospital Refuah lacks
 can still be added by hand. It was the other way only because Philly's
 hospitals were typed in before the watch existed (Oct 6, then Oct 17).
+BUILT the same day (`refuahToSuggest` in refuahMatch.ts;
+`refuahSuggestRun.ts`; a step of the nightly run): Refuah's hospitals
+within 30 miles of the community's centre that the guide doesn't have
+(not matched to one of its hospitals, not given a Refuah page by hand,
+not suggested before) go to the moderation queue as new hospitals, a
+few a night, each with Refuah's entries in "Bikur cholim help",
+Refuah's position, and Google's place when Google's name for it is
+the same; one Google says has closed for good isn't sent; one Refuah
+has nothing for is sent and says so; one right beside a hospital of
+the guide's under another name says so too. Approved, the daily match
+gives it its watch. Tests with Refuah and Google stood in for, and on
+made-up hospitals for the rule.
+**The dry run on Philly's live data** (`scripts/trial/refuahSuggest.mts`,
+read-only, nothing filed): the guide's seven are left out, and eight
+would be suggested: Cooper (Camden), Lankenau, Jefferson Cherry Hill,
+Jefferson Abington, Jefferson Stratford, Virtua Voorhees (nothing on
+Refuah yet), CHOP King of Prussia, Nemours in Wilmington (24 miles).
+NOT DONE: the card an admin sees for one of these, looked at on
+screen; the store-level and admin suites on it; anything live. The
+first night after it ships, Philly's admin gets those eight.
 
 **Philly's shuls as proposals, the dry run** (Dec 23; the user: "Yes,
 run it"). `scripts/trial/phillyProposals.mts`: every Philly shul on the

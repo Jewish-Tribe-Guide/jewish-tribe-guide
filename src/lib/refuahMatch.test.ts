@@ -167,3 +167,32 @@ describe('a hospital next door under another name', () => {
     for (const [guide, theirs] of same) expect(sameHospitalName(guide, { name: theirs, formattedAddress: '1 Main St, Springfield, IL 62701, USA' }), `${guide} / ${theirs}`).toBe(true)
   })
 })
+
+// Hospitals come from Refuah's own list (decided Dec 23). Made-up
+// hospitals around a made-up centre.
+describe('Refuah’s hospitals the guide doesn’t have', () => {
+  const centre = at(40, -75)
+  const r = (name: string, lat: number, lng: number): RefuahListed => ({ _id: name, name, formattedAddress: '1 Main St, Springfield, PA 19000, USA', latitude: lat, longitude: lng })
+  const general = r('Springfield General Hospital', 40.01, -75.0)
+  const childrens = r("Springfield Children's Hospital", 40.0105, -75.0)
+  const county = r('County Memorial Hospital', 40.2, -75.0)
+  const faraway = r('Other City Hospital', 41.0, -75.0)
+
+  it('are suggested nearest first, within reach of the community, and not when the guide has them', async () => {
+    const { refuahToSuggest } = await import('./refuahMatch')
+    const all = [faraway, county, general, childrens]
+    expect(refuahToSuggest(all, [], centre).map((x) => x.name)).toEqual(['Springfield General Hospital', "Springfield Children's Hospital", 'County Memorial Hospital'])
+    // The guide has the general hospital: matched, so it isn't suggested. Its neighbour still is, and says who is beside it.
+    const got = refuahToSuggest(all, [{ id: 'g', name: 'Springfield General', geo: at(40.0101, -75.0) }], centre)
+    expect(got.map((x) => [x.name, x.beside])).toEqual([["Springfield Children's Hospital", 'Springfield General'], ['County Memorial Hospital', null]])
+  })
+
+  it('aren’t suggested twice, nor one given a Refuah page by hand, nor one the guide has by name', async () => {
+    const { refuahToSuggest } = await import('./refuahMatch')
+    const all = [general, childrens, county]
+    expect(refuahToSuggest(all, [], centre, { asked: ['springfield general hospital'] }).map((x) => x.name)).toEqual(["Springfield Children's Hospital", 'County Memorial Hospital'])
+    expect(refuahToSuggest(all, [], centre, { watched: new Set([county._id]) }).map((x) => x.name)).toEqual(['Springfield General Hospital', "Springfield Children's Hospital"])
+    // In the guide under Refuah's own name, its pin somewhere else on the campus.
+    expect(refuahToSuggest(all, [{ id: 'c', name: 'County Memorial Hospital', geo: at(40.21, -75.0) }], centre).map((x) => x.name)).toEqual(['Springfield General Hospital', "Springfield Children's Hospital"])
+  })
+})

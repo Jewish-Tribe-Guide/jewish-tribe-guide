@@ -24,6 +24,8 @@ const mockMenu = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/menuWatchRun', () => ({ syncMenuWatches: mockSyncMenus, runMenuWatch: mockMenu, menuOnPage: async () => null, newMenuReadBudget: () => ({ aiReads: 3 }) }))
 const mockSyncRefuah = vi.hoisted(() => vi.fn(async () => [] as unknown[]))
 vi.mock('@/lib/refuahMatchRun', () => ({ syncRefuahWatches: mockSyncRefuah }))
+// Its own tests are refuahSuggestRun.test.ts; here it suggests nothing.
+vi.mock('@/lib/refuahSuggestRun', () => ({ suggestRefuahHospitalsAll: vi.fn(async () => []) }))
 const mockSyncHours = vi.hoisted(() => vi.fn(async () => [] as unknown[]))
 vi.mock('@/lib/hoursJobRun', () => ({ syncHoursWatches: mockSyncHours }))
 // Not mocked until Nov 18, it failed on every run here for want of a
