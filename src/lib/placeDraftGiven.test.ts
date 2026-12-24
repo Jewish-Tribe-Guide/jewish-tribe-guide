@@ -1,0 +1,64 @@
+import { describe, it, expect } from 'vitest'
+import { agencyChoice, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
+
+describe('what an admin gave', () => {
+  it('tells a website, a Maps link and a name apart', () => {
+    expect(readGiven('madeupshul.example')).toEqual({ kind: 'website', url: 'https://madeupshul.example/' })
+    expect(readGiven(' https://www.madeupgrill.example/menu ')).toEqual({ kind: 'website', url: 'https://www.madeupgrill.example/menu' })
+    expect(readGiven('https://maps.app.goo.gl/AbCd123')?.kind).toBe('maps')
+    expect(readGiven('https://www.google.com/maps/place/Made-up+Grill/@39.9,-75.1,17z')?.kind).toBe('maps')
+    // Google itself, not its maps, is a website like any other.
+    expect(readGiven('https://www.google.com/search?q=x')?.kind).toBe('website')
+    expect(readGiven('Made-up  Grill, 12 Elm St.')).toEqual({ kind: 'name', name: 'Made-up Grill, 12 Elm St.' })
+    expect(readGiven('   ')).toBeNull()
+  })
+
+  it('takes several at once, a line each, the same one once', () => {
+    expect(splitGiven('a.example\n\n Made-up Grill \na.example')).toEqual(['a.example', 'Made-up Grill'])
+    expect(splitGiven(Array.from({ length: 14 }, (_, i) => `place ${i}`).join('\n'))).toHaveLength(10)
+  })
+
+  it('reads the place a Maps link names, and none off coordinates', () => {
+    expect(mapsName('https://www.google.com/maps/place/Made-up+Grill/@39.9,-75.1,17z')).toBe('Made-up Grill')
+    expect(mapsName('https://maps.google.com/?q=Made-up%20Shul')).toBe('Made-up Shul')
+    expect(mapsName('https://www.google.com/maps/place/39.95,-75.16/@39.95,-75.16,17z')).toBeNull()
+    expect(mapsName('https://www.google.com/maps/@39.9,-75.1,17z')).toBeNull()
+  })
+})
+
+describe('a site, by code', () => {
+  it('takes a website’s own name for itself', () => {
+    expect(siteName('<meta property="og:site_name" content="Made-up Shul &amp; Center"><title>Home</title>')).toBe('Made-up Shul & Center')
+    expect(siteName('<title>Home | Made-up Shul</title>')).toBe('Made-up Shul')
+    expect(siteName('<title>Made-up Grill – Kosher Steakhouse</title>')).toBe('Made-up Grill')
+    expect(siteName('<title>Welcome</title>')).toBe('')
+  })
+
+  it('knows the same site, www or not', () => {
+    expect(sameSite('https://www.madeup.example/a', 'http://madeup.example')).toBe(true)
+    expect(sameSite('https://madeup.example', 'https://other.example')).toBe(false)
+    expect(sameSite(null, null)).toBe(false)
+  })
+
+  it('finds the pages for who a place is, on its own site only', () => {
+    const html = '<a href="/about-us">Who we are</a><a href="https://other.example/about">About</a><a href="/files/about.pdf">About</a><a href="/t">Davening Times</a><a href="/about-us">About again</a>'
+    expect(linkedPages(html, 'https://madeup.example/', SHUL_ABOUT_LINKS)).toEqual(['https://madeup.example/about-us', 'https://madeup.example/t'])
+    expect(outLinks(html + '<a href="https://www.ou.org/">OU</a>', 'https://madeup.example/')).toEqual(['other.example', 'www.ou.org'])
+  })
+
+  it('a list names a place by its whole name, and not by a short one inside another', () => {
+    const list = 'Establishments: Made-Up Grill & Bar, 12 Elm St. Zoe’s Kitchen, 4 Oak Ave.'
+    expect(listNames(list, 'Made-up Grill and Bar')).toBe(true)
+    expect(listNames(list, 'Made-up Bakery')).toBe(false)
+    expect(listNames(list, 'Zoe')).toBe(false)
+    expect(listNames(list, 'Zoes Kitchen')).toBe(true)
+  })
+
+  it('an agency is one of the field’s choices, or none', () => {
+    const options = [{ value: 'keystone', label: 'Keystone-K' }, { value: 'Community Kashrus', label: 'Community Kashrus' }]
+    expect(agencyChoice('Keystone-K Kosher Supervision', options)).toBe('keystone')
+    expect(agencyChoice('Community Kashrus', options)).toBe('Community Kashrus')
+    expect(agencyChoice('Atlanta Kashruth Commission', options)).toBe('')
+    expect(agencyChoice('', options)).toBe('')
+  })
+})
