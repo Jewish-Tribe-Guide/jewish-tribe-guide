@@ -1477,6 +1477,29 @@ stood in for the examples; "Yes, draw it"):
 - D3: typing; the examples step aside.
 Replaces C1 and C2. C3 (tap to see it read), C4 (a question) and C5
 (the visitor's side) stand, and the drafts. Still drawn only.
+**The draft, drawn on a page of its own** ("The draft", same canvas;
+the user zoomed out: "what are we trying to show", then "Yes, draw the
+draft"). What the drawings are for: an admin gives one thing and gets
+a finished listing to approve; the box is the easy part and got four
+rounds, the draft is where trust is won and had one. Today's new place
+in To do was photographed first: a few boxes to type in, Approve and
+Reject, "109 of 196". The draft is drawn as that screen:
+- E1: the top line says whether there is anything to look at:
+  "Nothing to look at · 9 facts · from its site and Google", then
+  Approve.
+- E2: "3 to look at" first, each with its reason in a few words (One
+  reading of two saw it; Not on its site; Its page marks none); "The
+  other 8" folded.
+- E3: one reading of two: the page's own line quoted, See it on the
+  page, Keep it or Leave it off.
+- E4: fixing a line: the page's words beside the choices.
+- E5: a blank: fill it, or Leave blank.
+Named as changes: a new place in To do becomes the whole listing
+filled in; "seen on one reading only" becomes "One reading of two saw
+it". Stand-ins: E3's quoted line and the counts. NOT DRAWN: a draft
+whose site couldn't be opened; the computer's version; what Approve
+says after. The Add box's question (the mix, D1–D3) is parked, not
+decided. Drawn only.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
