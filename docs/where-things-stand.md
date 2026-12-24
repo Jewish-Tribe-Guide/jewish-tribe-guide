@@ -2400,6 +2400,13 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **The computer's middle stays a feed, filled with current things**
+  (Dec 24, on boards J1 and J2): "I like the idea of each, but I think
+  I like the framework of what we have today. modeled after twitter
+  and algorithm type scroll type stuff, but the content will be the
+  current things. what do you think about that". A question, not a
+  decision.
+
 - **The admin's Add as a message box, like Tell us** (Dec 24, on
   board B5: "I like B5 a lot. Should B1 be like that?", then "having
   something that messages what they can fill in and then says thanks
