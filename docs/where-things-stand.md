@@ -998,6 +998,30 @@ where it is, however rough (a truck's usual spot, a town), and being
 listed doesn't wait on an exact pin; so the group with no distance
 shrinks to places with no address at all.
 
+**DECIDED: narrow to the middle, and run Philly to find out** (Dec 23;
+the user, after a day of gaps opening on gaps: "I'm a bit deflated on
+whether we can ever truly get this all working reliably. Like is this
+just an impossible battle?", then, to Claude's proposal: "Yes, narrow
+it"). The finish line is not every place found and kept on its own. It
+is the middle done well, with a person approving and "Checked" on every
+fact, and run for real to see what the upkeep costs.
+- **In:** shuls, as proposals to Philly's admin; restaurants that have
+  an address, from a list that gives one; mikvahs with a site to read.
+- **Out for now**, left to an admin's hand and to "Still right?":
+  counters inside a host, caterers and order-only places, places with
+  no address, a list of bare names (KCL), mikvahs with nothing to read,
+  the cross-page check, the reader's restructure.
+- **The measure:** a few weeks of Philly as proposals, counting an
+  admin's minutes a week and the wrong things that get through.
+Parked by this, each recorded above and none lost: the drawing of a
+place with no pin and a counter in its host (drawn, not built); the
+"says it has closed" check (the user said "Yes, build it" an hour
+before; Claude had read the weekly link watch and written nothing);
+the phone rule's measuring; mikvahs gathered from several lists.
+Claude's part in the drift, said to the user: at each edge it offered
+to build for the edge, when the question was whether the edge was
+worth it.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
