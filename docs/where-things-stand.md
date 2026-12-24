@@ -1434,9 +1434,21 @@ readers' work of Dec 21–23:
 After the fixes: layout-shift 10 of 10 from two fresh starts,
 one-sheet 5 of 5, cache-roundtrip 6 of 6, events 9 of 9 twice running.
 NOT DONE: one more whole run of every suite after the last fix (each
-fix was rerun on its own suite); Sentry's two issues of Dec 19
-("Failed to load votes" and "site settings", each an HTML page where
-data was expected, 7 events at one minute) still not looked into.
+fix was rerun on its own suite).
+**Sentry's two issues of Dec 19–20, looked into** (the user: "Yes,
+look into them"). Read from Sentry: both are one thing. A request for
+a community that doesn't exist (a scanner's probe: one "user", in two
+bursts of a few seconds, Dec 19 and Dec 20) had its page read site
+settings and votes with the bad address as the community; Supabase's
+firewall answered with a Cloudflare "Attention Required!" block page,
+and that went to Sentry as "Failed to load site settings" and "Failed
+to load votes". No real visitor's page failed. **It is the fault
+already found on Dec 10 and fixed on this branch on Dec 12**
+(`knownParams`, `abf3e5ca`: a page reads nothing for a community that
+doesn't exist; its test and e2e's unknown-community tests pass, and
+every community page uses it). The live site is main as of Dec 11,
+without the fix, so it will keep happening there, a few events at a
+time, until this branch ships. Nothing to change here.
 
 **A restaurant traced to its certifier's list** (Dec 23; the user:
 "any place that has a certification should be able to be traced back
