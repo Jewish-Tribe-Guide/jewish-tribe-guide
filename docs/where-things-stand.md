@@ -125,17 +125,35 @@ Still to do from that hour:
     "a regular adding page. Like a form, guiding through the add with a
     submit". My answer: agreed, and that page is M2 (what is it, the
     green line, anything we should know, Add it), then M3. So the
-    user's pick is N2, then M2 and M3, with M4 for by hand. Not built.
+    user's pick is N2, then M2 and M3, with M4 for by hand. **BUILT
+    Dec 24** on `claude/add-pages` ("agreed with the N2 M2 M3 thing"):
+    Add opens the two ways; the guide's form says what a thing is taken
+    for before it's sent (a website is opened to tell a list from a
+    place; Google is asked nothing) and keeps "Anything we should
+    know?" with the draft for To do (no reader is given it); by hand
+    lists the pages with their counts. Each screen has its address
+    (`?add=`, `&how=guide`, `&how=hand`).
+    Asked after, not decided: whether "Added today" belongs on the
+    guide's form, with Add it as a button across and its line under it.
   - Add to You on a phone (Y0 today; Y1 to Y3): opens full with shuls
     near you and places opened lately, results as plain rows in the
     sheet, the bookmark fills and the sheet stays. "Opened lately"
     needs the phone to remember what was opened, which it doesn't today.
-    The user, Dec 24: "I really like" it. Liked, not yet told to build.
+    **BUILT Dec 24** on `claude/add-pages` ("I think so"), but for
+    "Opened lately", left out as my call: the user was unsure of it, and
+    it needs the phone to keep what was opened. A phone's sheet opens
+    full with the keyboard down, so the picks show. The boards were
+    drawn dark; the sheet is the site's own white.
   - Set location, asked Dec 24 ("Keep or change"), not decided. My
     answer: keep the panel under the pin; inside it, addresses found as
     rows in the panel (AddressInput's `inlineSuggestions`), not a list
     floating over it; "Use my location" for "Share my live location";
-    the question heading goes; maybe addresses used before. Not drawn.
+    the question heading goes; maybe addresses used before. **Drawn
+    Dec 24** ("I'm fine drawing"), boards S0 (today) to S3 on the same
+    canvas page; not built. "Used before" is the part I'm least sure of.
+    Seen while photographing S0: the addresses found for "1500 Walnut"
+    include Coatesville, Voorhees and Wilmington, so they aren't kept
+    near the community.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
