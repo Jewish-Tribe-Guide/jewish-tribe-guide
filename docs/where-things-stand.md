@@ -1558,8 +1558,11 @@ feedback for it"). So: a checked date with a tick at the top right of
 every row, distance leading the second line, an old date amber with
 no tick. This replaces Dec 16's "the checked date beside the fact on
 the place, not on every row" and Dec 12's distance at the right.
-If people find it busy, the first thing to try is the tick in the
-date's grey; H2 is the fallback. Not built: it waits on what counts
+**The tick is grey** (the user, Dec 24: "should we not make it green
+anymore?", then "Yes, grey tick"): the calm version to start from, the
+amber date the only colour in that column, and no clash if Open is
+ever green. If people miss the ticks, green is the first thing to try;
+H2 is the fallback. Board H1 is redrawn with it. Not built: it waits on what counts
 as checked, how old is old, and the watches having run.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
