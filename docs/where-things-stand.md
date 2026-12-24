@@ -1254,6 +1254,40 @@ NOT DONE: each kept event checked against its page; which place hosts
 each event (the watch's host rule, not tried here); a shared calendar
 and a shul's own page giving the same event twice; a second city.
 
+**A whole listing from one thing given: the first measure** (Dec 23;
+the user: "Yes, run it"). Ten Atlanta places: the first five shuls of
+this morning's batch, the first four restaurants the list calls a
+restaurant, and the community mikvah. Each piece was run by its own
+trial script and the results laid side by side; nothing runs them as
+one yet. 48 fields in all: **35 right, 10 blank, 3 wrong** (Claude's
+judging; descriptions judged as plausible for the place, not checked
+by a visit).
+- **Google** (`scripts/trial/wholeGoogle.mts`): all ten found, each
+  with address and phone, eight with opening hours; a place given
+  with a website was taken only when Google's website is the same
+  site.
+- **Shuls**: minyan times for three of five, all 25 lines right
+  (this morning's marks), two blank (one site wouldn't open, one gave
+  none); denomination for four of five, each with the site's own
+  words quoted; nusach for none (no site says).
+- **Restaurants**: certification and Meat/Dairy for all four, from the
+  agency's list; a short description for all four ("Burger & Grill",
+  "Breakfast & Lunch Café"), drafted from the site's own words.
+- **Mikvah**: WRONG. No hours (it is by appointment), and its notes
+  came back as the page's menu words ("404-… Schedule a Visit Support
+  MACoM"), filed under Men's, Women's and Keilim though the site has
+  no such sections.
+- **Logos**: six right, two blank, two WRONG, both another body's
+  logo: The Temple's page marks its education centre's, and a café
+  inside a conference centre got the centre's (Google's website for
+  the café is the centre's site).
+So the draft is mostly there for shuls and restaurants, and its
+blanks are honest. The three wrongs are two kinds to fix as rules: a
+logo that names another body, and a note that is only a page's menu.
+NOT DONE: one thing that runs the pieces together; an admin screen;
+the fixes; restaurants found from a website alone, without a list
+(certification and Meat/Dairy came from the list here).
+
 **Drawing the eruv in other cities** (Dec 23; the user: "let's go back
 to drawing the eruv"). Fourteen eruv sites never read, each searched
 for its map as Add a place searches it and the map read as the map
