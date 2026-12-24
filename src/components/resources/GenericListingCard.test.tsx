@@ -129,6 +129,41 @@ describe('GenericListingCard — collapsed', () => {
     expect(screen.queryByTestId('new-label')).toBeNull()
   })
 
+  // Board H2 (the user, Dec 24): every row of a page of places says when
+  // its place was checked, after a green tick; an old date or none is
+  // said plainly, with no tick. Not a page of dated things.
+  describe('Checked under the row', () => {
+    const places = makeCategory({ id: 'restaurant', detailFields: [{ key: 'hours', label: 'Hours', type: 'hours' } as CategoryField] })
+    const row = (over: Record<string, unknown>, category = places) =>
+      renderWithProviders(<GenericListingCard item={makeListing({ id: 'p', name: 'Made-up Deli', category: category.id, ...over })} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />, { content: { categories: [category] } })
+
+    it('a place checked lately: a tick and its date', async () => {
+      row({ googleSyncedAt: new Date(Date.now() - 2 * 86_400_000).toISOString() })
+      const line = await screen.findByTestId('row-checked')
+      expect(line).toHaveTextContent(/^Checked [A-Z][a-z]{2} \d{1,2}$/)
+      expect(within(line).getByTestId('row-checked-tick')).toBeInTheDocument()
+      expect(line).not.toHaveAttribute('data-old')
+    })
+
+    it('a place not checked for months, or ever: said, with no tick', async () => {
+      row({ confirmedAt: new Date(Date.now() - 100 * 86_400_000).toISOString() })
+      const line = await screen.findByTestId('row-checked')
+      await vi.waitFor(() => expect(line).toHaveTextContent(/^Not checked since /))
+      expect(within(line).queryByTestId('row-checked-tick')).toBeNull()
+      cleanup()
+      row({})
+      expect(await screen.findByTestId('row-checked')).toHaveTextContent('Not checked yet')
+      // Its own line says so; the row's note doesn't say it again.
+      expect(screen.queryByTestId('row-note')).toBeNull()
+    })
+
+    it('a dated thing isn’t checked, it’s posted: no line', () => {
+      const events = makeCategory({ id: 'events', detailFields: [{ key: 'when', label: 'When', type: 'when' } as CategoryField] })
+      row({ googleSyncedAt: new Date().toISOString() }, events)
+      expect(screen.queryByTestId('row-checked')).toBeNull()
+    })
+  })
+
   // Board H4 (Nov 11): a step bigger on a computer, to sit with the
   // home's bigger cards; a phone's rows stay as they were.
   it('is a step bigger on a computer: an 18px name and a 48px picture', () => {

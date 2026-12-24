@@ -26,6 +26,8 @@ import { useListingActions, type ListingAction } from './useListingActions'
 import SwipeRow, { type SwipeAction } from '@/components/SwipeRow'
 import Chip from './Chip'
 import { initialsOf, listingRowFacts, listingRowNotes, type RowFact, type RowNote } from '@/lib/listingRow'
+import { rowChecked } from '@/lib/rowChecked'
+import { whenFieldOf } from '@/lib/whenField'
 import { StatusRowLines } from './EruvStatus'
 import { photoOnCard, thirdLineFields } from '@/lib/cardLines'
 import { WholeNamesLine } from './WholeNamesLine'
@@ -241,7 +243,13 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // status, and its last line when it was checked (board P3), so no note.
   const hasStatus = !!statusFieldOf(category)
   // Other lists show the admin's note their own way (headerTextFields).
-  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed })).filter((n) => pageRow || n.kind === 'exception')
+  // "Checked <date>" under every row of a page of places (board H2, the
+  // user, Dec 24): not a page with a Status field, whose row says when
+  // its status was checked, nor a page of dated things, which aren't
+  // checked but posted. With it, "Not checked yet" is its line's to say,
+  // not a note's.
+  const checked = pageRow && !hasStatus && !whenFieldOf(category) ? rowChecked(item, clock, timezone) : null
+  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed: flagUnconfirmed && !checked })).filter((n) => pageRow || n.kind === 'exception')
   // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
   // Dec 12): the name with how far it is at the right, then the status
   // and what the place is in its own words, or a grocery's items. The
@@ -549,6 +557,19 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 {note.text}
               </p>
             ))}
+            {checked && (
+              // Its tick is green and its words grey: under the grey facts
+              // the tick's colour is what sets the line apart. An old date,
+              // or none, is amber with no tick.
+              <p className={`flex items-center gap-1 text-[0.84375rem] desktop:text-[0.8125rem] ${checked.old ? 'font-semibold text-soon' : 'text-muted'}`} data-testid="row-checked" data-old={checked.old ? '' : undefined}>
+                {!checked.old && (
+                  <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-green-700">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                )}
+                {checked.text}
+              </p>
+            )}
             {/* A short note an admin opted into the row ("Sit-down glatt
                 kosher steakhouse"). Two lines at most. Left off phones for a
                 no-address category (WhatsApp groups, Networking), where it
