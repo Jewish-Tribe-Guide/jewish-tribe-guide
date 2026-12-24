@@ -1065,6 +1065,48 @@ NOT DONE: what a matched hospital's entries read like against Refuah's
 own page (the comparing was checked on Philly in October, not here);
 anything live.
 
+**Philly's shuls as proposals, the dry run** (Dec 23; the user: "Yes,
+run it"). `scripts/trial/phillyProposals.mts`: every Philly shul on the
+live site (read with the read-only key), the pages the times watch
+would read, each read by today's reader against the listing as it is,
+and what it would propose. Nothing filed. 14 shuls, 13 gave times; 32
+pages read; 17 agree with the listing or give nothing, 15 would propose
+something. 1.1M tokens in, 0.29M out.
+- **What an admin would get, the first time:** about 20 things to look
+  at across 9 shuls. Most are a shul's schedule for this week or next
+  (Rodeph Shalom, the Little Shul, Sons of Israel, Mikveh Israel, Kol
+  Tzedek, Lower Merion, the Shtiebel). Five are changes to usual times.
+  Five shuls agree with their listings throughout (Society Hill, BZBI,
+  Mekor but for one new line).
+- **Held back rightly:** Mekor's and BZBI's home and events pages say
+  "their newsletter usually gives the week, so what this page says of
+  it waits for it"; a page leaves the usual times to the shul's page
+  that speaks for them.
+- **Three faults, each real, none yet fixed:**
+  1. Chabad of the Main Line's schedule is one page at two addresses
+     (`…/aid/1628794/jewish/Schedule.htm` and `article.asp?aid=1628794`).
+     Both were read, each proposed the same things, and each left the
+     usual times to the other, so neither would file them.
+  2. The same page's "Mincha Fri 7:00 PM · Summer" was proposed for
+     Friday, December 25, as "(Summer only)": a summer time on a winter
+     week.
+  3. Kesher Israel: "Changed: shacharis · Shabbos · 9:30am, was 9:30am".
+     What changed is the note ("Ends at 11:30am"); the line doesn't say
+     so, and reads as nothing.
+- **A shul whose own pages disagree:** Mikveh Israel's home page says
+  Mincha Monday to Thursday at 2:00, its calendar 1:30 on every one of
+  those days. The reader proposes each day "at another time, usually
+  2:00". An admin has to say which is right. The cross-page case, on a
+  real shul.
+- **Also seen:** a Friday 4:30 PM on Mikveh Israel's calendar named
+  Other; Leyv Ha-Ir, no page with times found; the "seen on one
+  reading" flag spoke on 3 pages.
+- **On upkeep:** a shul with a calendar gives a new week's schedule
+  every week, so the steady load is about one approval a week for each
+  of those seven or eight shuls, beside the rare change to usual times.
+Claude's marks are not on these: nothing here was judged line by line
+against its page.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
