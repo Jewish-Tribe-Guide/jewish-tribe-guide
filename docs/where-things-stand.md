@@ -1288,6 +1288,54 @@ NOT DONE: one thing that runs the pieces together; an admin screen;
 the fixes; restaurants found from a website alone, without a list
 (certification and Meat/Dairy came from the list here).
 
+**The whole listing, as one script, and the three wrongs fixed** (Dec
+23; the user: "I think this makes sense").
+`scripts/trial/wholeListing.mts` takes places (a kind, a name, where,
+and a website or not) and gives one draft per place: it runs the
+pieces' own trial scripts and lays their answers out together
+(draft.txt). It is the pieces run in turn, not yet one piece of the
+site. Fixed first, each with a test on made-up examples that fails on
+the old code:
+- a site's top bar (its phone, then its buttons' labels) is no note
+  (`isMenuBar`, sectionNotes.ts);
+- a logo outside the header that names another body is left blank
+  (`namesAnother`), and a place whose website is a page inside
+  another's site gets no logo from it (`isHostsPage`), both only when
+  the place's name is given to `findLogo`.
+New: **who certifies a food place, as its own site says**
+(`supervisionSaid.ts`, code, quoting the sentence; the user: "are we
+not able to take the [place] from the website and find the
+certification and then find that list?"). Going from the agency's
+name to its list is still done by hand.
+The ten Atlanta places again, through the one script:
+- the mikvah's notes are now sentences from its page, no menu words.
+  Still doubtful: one mikvah's words are filed under both Men's and
+  Women's, because the category has those sections and this mikvah
+  doesn't;
+- logos: the café in a host's site is blank (was the host's); the
+  burger place's is its real logo (seen); The Temple's is now its
+  site's phone icon, NOT SEEN (the picture wouldn't load here);
+- certification from the site: 2 of 4 restaurants name the Atlanta
+  Kashruth Commission in a sentence, 2 say nothing;
+- two readings of the same shuls disagree with this morning's in two
+  places, NOT settled: Bet Haverim's Thursday evening (8:00 this
+  morning, 6:00 now), and Or VeShalom's denomination (Orthodox from
+  the OU's list this morning, "the site doesn't say" now);
+- The Temple's Friday service is listed twice, written "6:00p" and
+  "6:00 PM": the same time from two pages, not joined.
+**Ahavath Achim "wouldn't open"**: its site answers this computer
+with 403 in a fraction of a second, to a plain request and to the
+browser, and opens normally from another network (its home page gives
+its minyan times). A refusal of this network, not a bot check and not
+the reader. The live watches read from the host's network. Claude
+doesn't route round a refusal; a trial's reads belong where the live
+site runs. **The shul-times trial never ended**: fresh.mts saved its
+result and sat (22 minutes here, all day this morning); it now exits.
+The 28 leftover background commands (old judging pages, finished
+scripts that never ended) were stopped at the user's word.
+NOT DONE: the duplicate and the two disagreements above; an agency's
+name to its list; any admin screen.
+
 **Drawing the eruv in other cities** (Dec 23; the user: "let's go back
 to drawing the eruv"). Fourteen eruv sites never read, each searched
 for its map as Add a place searches it and the map read as the map

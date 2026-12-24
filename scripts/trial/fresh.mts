@@ -128,3 +128,7 @@ try {
 }
 writeFileSync(path.join(root, 'fresh.json'), JSON.stringify(results, null, 1))
 console.log(`\n${results.filter((r) => r.kept.length).length} of ${results.length} shuls gave times; ${n} pages to judge.`)
+// Its work is done and saved; something left open kept it from ending
+// (Dec 23: it sat for 22 minutes after writing its result, and for a day
+// that morning).
+process.exit(0)

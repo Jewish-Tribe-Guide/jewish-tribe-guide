@@ -84,6 +84,30 @@ const THE_LAWS = /\b(?:menstruat\w*|nidd?ah|spotless|seven (?:clean|white) days|
  *  appointment," then "contact the office:"), not a label. */
 const A_PIECE = /[,:;]$|^[a-z]\S*\s+\S/
 
+const PHONE = /\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g
+const SMALL_WORD = /^(?:a|an|the|to|of|for|and|or|us|our|at|in|on|with|&)$/i
+/** A site's top bar, which every page carries: its phone number and then
+ *  its buttons' labels, or the labels alone with their arrows ("555-010-
+ *  0199 Schedule a Visit Support Us", "Contact Us ↗ Schedule a Visit ↗").
+ *  Each came back as a note for the men's, the women's and the keilim
+ *  mikvah of a place with one mikvah (the whole-listing test, Dec 23). A
+ *  phone number made it "something said". Labels are words that each
+ *  start with a capital, with no sentence's punctuation; a number after
+ *  one word that says what to do with it stays ("Call 555-010-0199"). */
+export function isMenuBar(line: string): boolean {
+  const arrows = /[↗→›»]/.test(line)
+  const phones = line.match(PHONE)?.length ?? 0
+  if (!arrows && !phones) return false
+  // Words and then their number is a label for the number ("Women's
+  // Mikvah Appointments 555-010-0199"); a bar leads with the number.
+  if (!arrows && !new RegExp(`^\\s*${PHONE.source}`).test(line)) return false
+  const rest = line.replace(PHONE, ' ').replace(/[↗→›»|·•]/g, ' ').trim()
+  if (/[.,:;!?]/.test(rest)) return false
+  const ws = rest.split(/\s+/).filter(Boolean)
+  if (ws.length < (arrows ? 2 : 3) || ws.length > 12) return false
+  return ws.every((w) => /^[A-Z0-9]/.test(w) || SMALL_WORD.test(w))
+}
+
 /** A line that can't be a note, whatever the readings chose (Dec 23, the
  *  second set-aside batch; told not to, the readings took them all the
  *  same): a button's or a menu's label ("View Hours", "Men's Membership &
@@ -93,6 +117,7 @@ const A_PIECE = /[,:;]$|^[a-z]\S*\s+\S/
  *  which are about the practice and not this place. */
 export function saysNothing(line: string): boolean {
   if (THE_LAWS.test(line)) return true
+  if (isMenuBar(line)) return true
   // A number, an email address or a web address is something said.
   if (SENDS_TO_THE_SITE.test(line) && words(line) < 30 && !BOOKING_FACT.test(line) && !/\d{3}|@/.test(line)) return true
   if (/\d|@|\bwww\.|https?:/.test(line)) return false

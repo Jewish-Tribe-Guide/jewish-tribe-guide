@@ -46,8 +46,44 @@ function imgSrc(tag: string): string {
   return attr(tag, 'src') && !/^data:/i.test(attr(tag, 'src')) ? attr(tag, 'src') : attr(tag, 'data-src') || attr(tag, 'data-lazy-src') || set.split(/,\s+/)[0]?.trim().split(/\s+/)[0] || attr(tag, 'src')
 }
 
+const letters = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean)
+const hostWords = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '').split('.').slice(0, -1).join('') } catch { return '' } }
+/** Words in a logo's file name or alt that say nothing of whose it is. */
+const PLAIN_LOGO_WORD = /^(?:logo|logos|logotype|site|header|footer|main|primary|secondary|final|new|web|color|colour|colors|rgb|cmyk|white|black|dark|light|transparent|horizontal|vertical|centered|stacked|small|large|full|mark|icon|image|img|copy|rev|version|scaled|cropped|png|jpg|jpeg|svg|webp|avif|the|of|and|for|\w*\d\w*|[a-z])$/
+
+/** Whether a picture called a logo, found outside the page's header,
+ *  names somebody else: its file name or alt has words of its own and
+ *  none is in the place's name, its initials or its site's address. The
+ *  Temple's page marks its education centre's ("BEC-Logo-4C-centered"),
+ *  and it was offered as the shul's (the whole-listing test, Dec 23).
+ *  A blank is better than another body's logo. */
+export function namesAnother(tag: string, name: string, pageUrl: string): boolean {
+  const said = letters(`${attr(tag, 'alt')} ${decodeURIComponent(imgSrc(tag).split(/[?#]/)[0].split('/').pop() ?? '').replace(/\.\w+$/, '')}`).filter((w) => !PLAIN_LOGO_WORD.test(w))
+  if (!said.length) return false
+  const own = letters(name).filter((w) => !/^(?:the|of|and)$/.test(w))
+  const initials = own.map((w) => w[0]).join('')
+  const host = hostWords(pageUrl)
+  return !said.some((w) => own.some((o) => o === w || (w.length >= 4 && (o.startsWith(w) || w.startsWith(o)))) || (w.length >= 2 && w === initials) || (w.length >= 4 && host.includes(w)))
+}
+
+/** Whether a place's website is a page inside someone else's site: not
+ *  the site's front page, and the site's address has no word of the
+ *  place's name ("Honey & Challah" at a conference centre's /cafe). */
+export function isHostsPage(name: string, pageUrl: string): boolean {
+  let u: URL
+  try { u = new URL(pageUrl) } catch { return false }
+  if (/^\/?(?:index\.\w+|home\/?)?$/i.test(u.pathname)) return false
+  const host = hostWords(pageUrl)
+  const own = letters(name).filter((w) => w.length >= 4)
+  const initials = letters(name).filter((w) => !/^(?:the|of|and)$/.test(w)).map((w) => w[0]).join('')
+  return !own.some((w) => host.includes(w)) && !(initials.length >= 3 && host.includes(initials))
+}
+
 /** The place's logo as its page marks it, or null. */
-export function findLogo(html: string, pageUrl: string): LogoFound | null {
+export function findLogo(html: string, pageUrl: string, name?: string): LogoFound | null {
+  // A page inside someone else's site (a café's page on the conference
+  // centre's site it sits in) carries that site's logo, not the place's.
+  if (name && isHostsPage(name, pageUrl)) return null
   const imgs = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => ({ tag: m[0], at: m.index ?? 0 }))
   const headerEnd = (() => {
     const m = html.match(/<\/header>|<\/nav>/i)
@@ -79,7 +115,7 @@ export function findLogo(html: string, pageUrl: string): LogoFound | null {
   const top = mine.filter((n) => n.at <= headerEnd)
   const named = mine.filter((i) => saysLogo(i.tag))
   // In the header first: a footer's "logo" is as often a partner's.
-  for (const i of [...top.filter((n) => saysLogo(n.tag)), ...top.filter((n) => linkOf(n.at) === 'home'), ...mine.filter((n) => n.at > headerEnd && linkOf(n.at) === 'home' && n.at < html.length / 2), ...named]) {
+  for (const i of [...top.filter((n) => saysLogo(n.tag)), ...top.filter((n) => linkOf(n.at) === 'home'), ...mine.filter((n) => n.at > headerEnd && linkOf(n.at) === 'home' && n.at < html.length / 2), ...named.filter((n) => !name || !namesAnother(n.tag, name, pageUrl))]) {
     const url = absolute(imgSrc(i.tag), pageUrl)
     if (url) return { url, how: 'img', sure: true }
   }
