@@ -1254,6 +1254,32 @@ NOT DONE: each kept event checked against its page; which place hosts
 each event (the watch's host rule, not tried here); a shared calendar
 and a shul's own page giving the same event twice; a second city.
 
+**Drawing the eruv in other cities** (Dec 23; the user: "let's go back
+to drawing the eruv"). Fourteen eruv sites never read, each searched
+for its map as Add a place searches it and the map read as the map
+watch reads it (`scripts/trial/eruvMapFresh.mts`; code only).
+**Seven of fourteen draw**: Denver, Boston, Fairfax, Highland Park,
+Berkeley straight away, and two after fixes, each with a test on a
+made-up map or site (2 of 3 fail on the old code):
+- **Los Angeles**: its Google My Maps map has an old kind of id whose
+  file answers 404. The map's own page sends on to the id it has now,
+  and the reader follows it (`readLineFile`).
+- **West Hartford**: a shul's site that turns a plain request away
+  (406). The admin's search now draws such a page in a browser, as the
+  watches do (`findOnWebsite`'s `render`, given by the admin route).
+Each drawn map sits over its own city and is a few km across (centre
+and height checked by code). NOT compared by eye with the eruv's own
+map, line by line. All seven keep their map in Google My Maps.
+The seven that don't draw: Teaneck (its boundary is written into its
+own page's map code), Maplewood and Cincinnati (a PDF), Toronto,
+Rockland, Syracuse and La Jolla (no My Maps link found on the page,
+drawn or not; a picture or another tool, not looked into further).
+Their maps have many lines (Boston 35, Denver 11, one named
+"Directions from …"): an admin still chooses which lines show, as in
+Philly. NOT DONE: a boundary read out of a page's own map code
+(Teaneck's kind); a PDF or picture map; `test:admin-write` on the
+route change (needs Docker).
+
 **Eruv status in other cities** (Dec 23; the user: "Yes, eruv"). The
 status reader (code only, no AI) tried on ten eruv sites it had never
 read (`scripts/trial/eruvFresh.mts`). How each posts its status:

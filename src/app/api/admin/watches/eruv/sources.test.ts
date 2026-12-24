@@ -83,7 +83,7 @@ describe("POST /api/admin/watches/eruv { action: 'preview' }", () => {
 
   it('reads links with no place to look up, and saves nothing', async () => {
     const body = await (await POST(req({ action: 'preview', status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] }))).json()
-    expect(m.previewEruv).toHaveBeenCalledWith({ status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] })
+    expect(m.previewEruv).toHaveBeenCalledWith({ status: 'https://e.org/status', maps: ['https://e.org/a.kml'], website: 'https://e.org/', find: ['map', 'phone'] }, { render: expect.any(Function) })
     expect(body).toEqual({ ok: true, ...read })
     expect(m.listEruvimForAdmin).not.toHaveBeenCalled()
     expect(m.updateEruv).not.toHaveBeenCalled()
@@ -91,7 +91,7 @@ describe("POST /api/admin/watches/eruv { action: 'preview' }", () => {
 
   it('keeps only web links, two maps at most, and the things it can look for', async () => {
     await POST(req({ action: 'preview', status: 'file:///etc/passwd', maps: ['https://a.org/1', 'javascript:x', 'https://a.org/2', 'https://a.org/3'], website: 'https://e.org/', find: ['map', 'secrets'] }))
-    expect(m.previewEruv).toHaveBeenCalledWith({ status: undefined, maps: ['https://a.org/1', 'https://a.org/2'], website: 'https://e.org/', find: ['map'] })
+    expect(m.previewEruv).toHaveBeenCalledWith({ status: undefined, maps: ['https://a.org/1', 'https://a.org/2'], website: 'https://e.org/', find: ['map'] }, { render: expect.any(Function) })
   })
 
   it('refuses when there’s nothing to read', async () => {
