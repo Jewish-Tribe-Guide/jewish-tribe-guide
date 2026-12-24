@@ -248,7 +248,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // its status was checked, nor a page of dated things, which aren't
   // checked but posted. With it, "Not checked yet" is its line's to say,
   // not a note's.
-  const checked = pageRow && !hasStatus && !whenFieldOf(category) ? rowChecked(item, clock, timezone) : null
+  const checked = pageRow && !hasStatus && !whenFieldOf(category) ? rowChecked(item, clock, timezone, category) : null
   const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed: flagUnconfirmed && !checked })).filter((n) => pageRow || n.kind === 'exception')
   // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
   // Dec 12): the name with how far it is at the right, then the status

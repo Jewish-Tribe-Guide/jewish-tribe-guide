@@ -1531,8 +1531,25 @@ with the clock set to a weekday afternoon:
 Seen on dev: the feed drew three open places and two minyanim, mixed
 (dev has no approved events this week and no new place); every Food
 row said "✓ Checked Dec 23".
-**To settle, found by building:**
-- **Every Google-matched place says it was checked yesterday.** The
+**The row's date is its main fact's** (the user, Dec 24: "Yes, use main
+fact"; `rowChecked.ts`). By the page's field types: a place with minyan
+times, its times (the weekday, Shabbos and this-week boxes); a place
+with a hechsher, its certification; a place with hours of its own kinds
+(a mikvah), the sections it offers; any other place, the latest of
+anything, Google's included. Checked first, as asked: a watch that reads
+its source and finds it agrees does move those boxes' dates
+(`sourceConfirm.ts`, since Oct 19), so "looked at and unchanged" counts.
+On dev's lists, a weekday afternoon: Food 66 checked, 4 not lately, 2
+never; Synagogues 5, 7, 4; Mikvahs 1, 1, 2; Grocery 4, 17, 0; Hotels 0,
+10, 0. Dev's watches and Google's nightly check are off, so its amber
+rows mostly say that. On live (read key, Dec 24): Food's hechsher field
+is given by 71 of 74 places and 70 of those are dated by a list;
+**Grocery has no hechsher field on live** (Claude had said groceries
+have one, as the reason dev's were amber; not checked, and wrong: they
+fall to the latest of anything, which Google keeps weekly on live).
+Unit 9,600 of 9,601 (the one known); e2e 563 of 563.
+**Found by building, before that change:**
+- **Every Google-matched place said it was checked yesterday.** The
   row's date is the place's latest of anything, and Google refreshes
   each place nightly. That is true of its hours and address, and says
   nothing of its hechsher or its minyan times. The row's "Checked"
