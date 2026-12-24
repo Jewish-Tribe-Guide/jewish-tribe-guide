@@ -386,14 +386,13 @@ describe('Places', () => {
       expect(await screen.findByTestId('lists-row')).toBeInTheDocument()
     })
 
-    it('a calendar is a list too: of events, with its own Add and Remove', async () => {
+    it('a calendar is a list too: of events, with Remove and Undo', async () => {
       const user = userEvent.setup()
       renderFood('', false, [{ id: 'c1', url: 'https://shul.example/calendar', label: 'Made-up Shul’s calendar', active: true, lastRunAt: null, lastError: null, read: 'calendar' }, { id: 'c2', url: 'https://old.example/cal', label: 'A stopped one', active: false, lastRunAt: null, lastError: null, read: null }])
       const row = await screen.findByTestId('lists-row')
       await waitFor(() => expect(row).toHaveTextContent(/^Lists2$/))
       await user.click(within(row).getByRole('button'))
       await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Keystone-KFood · 2 places', 'Made-up Shul’s calendarEvents']))
-      expect(screen.getByRole('button', { name: 'Add a calendar' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: /Made-up Shul’s calendar/ }))
       const head = await screen.findByTestId('one-list')
       expect(within(head).getByRole('link', { name: 'shul.example/calendar' })).toHaveAttribute('href', 'https://shul.example/calendar')
@@ -404,12 +403,11 @@ describe('Places', () => {
       expect(vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ action: 'remove', id: 'c1' }, { action: 'add', url: 'https://shul.example/calendar', label: 'Made-up Shul’s calendar' }])
     })
 
-    it('a guide with no page of events offers no calendar', async () => {
+    it('has no Add of its own: a list or a calendar is added in Add’s box, as a place is', async () => {
       const user = userEvent.setup()
       renderFood()
       await user.click(within(await screen.findByTestId('lists-row')).getByRole('button'))
-      expect(screen.getByRole('button', { name: 'Add a list' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Add a calendar' })).toBeNull()
+      expect(within(screen.getByTestId('lists-screen')).queryByRole('button', { name: /Add/ })).toBeNull()
     })
 
     it('with a search or a filter on, the row is out of the way', async () => {

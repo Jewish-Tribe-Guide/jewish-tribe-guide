@@ -365,7 +365,7 @@ export default function PlacesList({ token }: { token: string }) {
     await Promise.all([reload(), loadCalendars()])
   }
   const oneList = lists ? readLists.find((l) => l.name === lists) : undefined
-  if (lists === '' || (lists && !oneList)) return <ListsScreen lists={readLists} api={api} calendars={eventsPage} onOpen={openLists} onBack={closeLists} onChanged={reloadLists} />
+  if (lists === '' || (lists && !oneList)) return <ListsScreen lists={readLists} onOpen={openLists} onBack={closeLists} />
 
   const rows = oneList?.events ? [] : oneList ? onList(oneList.name).sort((a, b) => a.name.localeCompare(b.name)) : rowsFor(choice)
   const menus = menusFor(choice)

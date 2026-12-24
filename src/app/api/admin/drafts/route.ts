@@ -9,6 +9,16 @@ import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
 import { listPendingSubmissions, submitListingCreate } from '@/lib/submissionStore'
+import { draftList } from '@/lib/placeListDraft'
+import { readPlaceList } from '@/lib/placeListRead'
+import { agencyNamed } from '@/lib/kosherAgencies'
+import { isKosherListWatch } from '@/lib/kosherListWatch'
+import { EVENTS_SOURCE_CREATOR } from '@/lib/eventsSource'
+import { previewEventsSource } from '@/lib/eventsRun'
+import { whenFieldOf } from '@/lib/whenField'
+import { addWatch, listWatches } from '@/lib/watchStore'
+import { runAndRecord } from '@/lib/watchRunner'
+import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
 import type { CategoryConfig } from '@/lib/categories'
 import type { Community } from '@/lib/communityStore'
 
@@ -21,6 +31,16 @@ import type { Community } from '@/lib/communityStore'
 // site, the AI readers; a minute or two) goes on after the answer, and
 // files a new place in To do, for a person to approve: nothing goes on the
 // guide from here. `page`: the page the admin picked, after "which-page".
+//
+// A list or a calendar goes in the same box (the user, Dec 24: "isn't it
+// all just adding one link?"):
+// - a calendar (known by its address) is added as the events reader's
+//   source, and its events arrive in To do as they always have;
+// - a list the nightly job knows how to read (Keystone-K's, Mekor
+//   Habracha's, KCL's) is added for it to read, as Lists' own Add does;
+// - any other list of places is read now, and each place the guide lacks
+//   is drafted (placeListDraft.ts). It isn't read again after that.
+// Both show in Places, under Lists, but for the last.
 //
 // GET: the drafts waiting in To do, for the Add box's "Sent today".
 //
@@ -49,7 +69,12 @@ async function unread(found: FoundPlace, community: Community, reach: DraftReach
   return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
 }
 
-export const POST = adminRead(async (request: Request, { community }) => {
+/** A list's places are read in full until this long after it was given,
+ *  then filed with their own sites unread, and none started after the stop. */
+const LIST_QUICK_MS = 150_000
+const LIST_STOP_MS = 225_000
+
+export const POST = adminRead(async (request: Request, { community, admin }) => {
   const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown } | null
   const given = typeof body?.given === 'string' ? body.given.trim().slice(0, 500) : ''
   if (!given) return Response.json({ ok: false, errors: ['Nothing was given.'] }, { status: 400 })
@@ -72,6 +97,57 @@ export const POST = adminRead(async (request: Request, { community }) => {
   let handed = false
   try {
     const got = await findGiven(given, { community, categories, listed, waiting, page: typeof body?.page === 'string' ? body.page : null }, reach)
+    if (!got.ok && (got.why === 'calendar' || got.why === 'list')) {
+      const url = normalizeWatchUrl(got.why === 'calendar' ? got.url : got.home.url)
+      if (!url) return Response.json({ ok: true, state: 'wont-open' })
+      const { watches } = await listWatches(community.slug)
+      const same = (a: string) => a.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') === url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '')
+      if (watches.some((w) => w.active && same(w.url))) return Response.json({ ok: true, state: 'have-list' })
+      if (got.why === 'calendar') {
+        if (!categories.some((c) => c.active !== false && whenFieldOf(c))) return Response.json({ ok: true, state: 'no-events' })
+        after(async () => {
+          try {
+            const read = await previewEventsSource(community.slug, url)
+            const added = await addWatch(community.slug, { kind: 'website', url, resourceId: null, label: read.ok ? read.title : url, createdBy: EVENTS_SOURCE_CREATOR })
+            if (added) await runAndRecord(added, undefined, undefined, { full: true })
+          } catch (err) {
+            reportServerError('[admin/drafts] could not add the calendar:', err)
+          }
+        })
+        return Response.json({ ok: true, state: 'calendar', given: url })
+      }
+      // A list the nightly job reads with its own tested reader.
+      if (isKosherListWatch({ kind: kindForUrl(url), url })) {
+        after(async () => {
+          try {
+            const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: null, createdBy: admin.email })
+            if (added) await runAndRecord(added, undefined, undefined, { full: true })
+          } catch (err) {
+            reportServerError('[admin/drafts] could not add the list:', err)
+          }
+        })
+        return Response.json({ ok: true, state: 'list-added', name: got.name, given: url })
+      }
+      const who = agencyNamed(`${got.name} ${url}`)?.agency ?? got.name
+      const started = Date.now()
+      const page = got.home
+      handed = true
+      after(async () => {
+        try {
+          await draftList(
+            { who, url, page },
+            { community, categories, listed, waiting },
+            { ...reach, readList: (w, u, text) => readPlaceList(w, u, text, { apiKey }) },
+            { quickAfter: started + LIST_QUICK_MS, stopAfter: started + LIST_STOP_MS, file: async (d) => void (await submitListingCreate(community.slug, d)) },
+          )
+        } catch (err) {
+          reportServerError('[admin/drafts] could not draft the list:', err)
+        } finally {
+          await reach.close?.().catch(() => {})
+        }
+      })
+      return Response.json({ ok: true, state: 'list', name: who, given: url })
+    }
     if (!got.ok) return Response.json({ ok: true, state: got.why, ...('name' in got && got.name ? { name: got.name } : {}), ...('id' in got ? { id: got.id } : {}) })
     const { found } = got
     // Short descriptions people wrote here, for the reader to write like.

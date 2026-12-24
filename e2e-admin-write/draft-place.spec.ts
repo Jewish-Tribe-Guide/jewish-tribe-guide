@@ -98,7 +98,7 @@ test('Add’s box: what was sent says it’s being read, and still does after a 
     return route.fulfill({ json: { ok: true, drafts: [] } })
   })
   await openAdmin(page, `/${TEST_COMMUNITY}/admin/places?add=`)
-  const box = page.getByRole('textbox', { name: 'A website, a Maps link or a name' })
+  const box = page.getByRole('textbox', { name: 'A place, a list or a calendar' })
   await box.fill('madeup.example')
   await page.getByRole('button', { name: 'Send' }).click()
   const row = page.getByTestId('sent-row')

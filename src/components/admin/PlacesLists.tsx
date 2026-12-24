@@ -1,9 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { PlusIcon } from '@/components/icons'
-import { ADMIN_CARD, AdminBack, AdminEmpty, AdminRow, sourceFieldClass } from './AdminUI'
-import { FIELD_BUTTON } from './useSourceFields'
+import { ADMIN_CARD, AdminBack, AdminEmpty, AdminRow } from './AdminUI'
 import type { AdminApi } from '@/lib/adminApi'
 
 // Lists, in Places (boards L3 and L4, Dec 24): the lists of places the
@@ -12,8 +10,8 @@ import type { AdminApi } from '@/lib/adminApi'
 // was added and removed on a Watches job's page (KosherLists); a
 // community's admin has no Watches tab now.
 //
-// Lists: each one's name and how many of the guide's places are on it; a
-// row adds one, by its address. One list: its places, the list itself to
+// Lists: each one's name and how many of the guide's places are on it.
+// One list: its places, the list itself to
 // open, and Remove, with Undo. Nothing says when it was read or
 // that it's being read (the user, Dec 24: "admins don't think or shouldn't
 // think in watch terms… it's all places for them. like we have this list
@@ -43,26 +41,11 @@ export function ListsRow({ lists, onOpen }: { lists: readonly ReadList[]; onOpen
   )
 }
 
-export function ListsScreen({ lists, api, calendars, onOpen, onBack, onChanged }: { lists: readonly ReadList[]; api: AdminApi; /** Whether the guide has a page of events for a calendar to fill. */ calendars: boolean; onOpen: (name: string) => void; onBack: () => void; onChanged: () => Promise<void> }) {
-  const [adding, setAdding] = useState<false | 'list' | 'calendar'>(false)
-  const [url, setUrl] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  async function add() {
-    setBusy(true)
-    setError(null)
-    try {
-      if (adding === 'calendar') await api.post('/api/admin/watches/events', { action: 'add', url: url.trim() }, 'Could not read that calendar.')
-      else await api.post('/api/admin/watches', { action: 'add', url: url.trim(), purpose: 'kosher' }, 'Could not read that list.')
-      setAdding(false)
-      setUrl('')
-      await onChanged()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : adding === 'calendar' ? 'Could not read that calendar.' : 'Could not read that list.')
-    } finally {
-      setBusy(false)
-    }
-  }
+/** The lists added, each a row to its own screen. One is added in Add's
+ *  box, as a place is (the user, Dec 24: "isn't it all just adding one
+ *  link?"); this screen had its own Add a list and Add a calendar for a
+ *  few hours that day, until the box took both. */
+export function ListsScreen({ lists, onOpen, onBack }: { lists: readonly ReadList[]; onOpen: (name: string) => void; onBack: () => void }) {
   return (
     <div className="flex flex-col gap-4" data-testid="lists-screen">
       <AdminBack back={{ label: 'Places', onClick: onBack }} title="Lists" />
@@ -74,37 +57,6 @@ export function ListsScreen({ lists, api, calendars, onOpen, onBack, onChanged }
             <AdminRow key={l.id} onClick={() => onOpen(l.name)} name={l.name} line={l.bad ? <span className="font-semibold text-amber-800">{l.status}</span> : undefined} aside={l.events ? 'Events' : l.page ? `${l.page} · ${plural(l.places)}` : plural(l.places)} />
           ))}
         </section>
-      )}
-      {adding ? (
-        <form
-          className={`${ADMIN_CARD} flex flex-col gap-2 p-4`}
-          onSubmit={(e) => {
-            e.preventDefault()
-            void add()
-          }}
-        >
-          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} aria-label={adding === 'calendar' ? 'The calendar’s address' : 'The list’s address'} placeholder={adding === 'calendar' ? 'The calendar’s address' : 'The list’s address'} inputMode="url" autoCapitalize="none" autoCorrect="off" className={sourceFieldClass} />
-          {error && <p className="m-0 text-sm text-red-700">{error}</p>}
-          <div className="flex gap-2">
-            <button type="submit" disabled={busy || !url.trim()} className={`${FIELD_BUTTON} border border-primary bg-primary text-white`}>
-              {busy ? 'Reading…' : 'Add it'}
-            </button>
-            <button type="button" disabled={busy} onClick={() => setAdding(false)} className={`${FIELD_BUTTON} border border-slate-300 bg-white text-slate-900`}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="flex flex-wrap gap-x-6">
-          <button type="button" onClick={() => setAdding('list')} className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-semibold text-primary">
-            <PlusIcon className="h-4 w-4" /> Add a list
-          </button>
-          {calendars && (
-            <button type="button" onClick={() => setAdding('calendar')} className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-semibold text-primary">
-              <PlusIcon className="h-4 w-4" /> Add a calendar
-            </button>
-          )}
-        </div>
       )}
     </div>
   )

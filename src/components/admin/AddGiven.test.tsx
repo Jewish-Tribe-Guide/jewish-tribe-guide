@@ -48,7 +48,7 @@ afterEach(() => {
 
 const show = () => renderWithProviders(<AddGiven token="t" categories={categories} />)
 const type = async (text: string) => {
-  await userEvent.type(screen.getByRole('textbox', { name: 'A website, a Maps link or a name' }), text)
+  await userEvent.type(screen.getByRole('textbox', { name: 'A place, a list or a calendar' }), text)
   await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 }
 const posts = () => calls.filter((c) => c.method === 'POST')
@@ -88,6 +88,18 @@ describe('Add’s one box', () => {
     expect(posts()[1].body).toEqual({ given: 'Made-up Judaica', page: 'synagogue' })
   })
 
+  it('a calendar and a list it knows are added; a list it reads says how many places have arrived', async () => {
+    answers = [{ state: 'calendar', given: 'https://shul.example/calendar' }, { state: 'list-added', name: 'Keystone-K', given: 'https://keystone.example/list' }, { state: 'list', name: 'Made-up Vaad', given: 'https://vaad.example/list' }]
+    show()
+    await type('shul.example/calendar')
+    await waitFor(() => expect(rows()).toEqual(['shul.example/calendarAdded. Its events will be in To do']))
+    await type('keystone.example/list')
+    await waitFor(() => expect(rows()[0]).toBe('Keystone-KAdded. New places on it will be in To do'))
+    await type('vaad.example/list')
+    await waitFor(() => expect(rows()[0]).toBe('Made-up VaadReading the list'))
+    expect(screen.getAllByTestId('sent-row')[0].dataset.state).toBe('list')
+  })
+
   it('a draft from earlier today is there to open, in To do', async () => {
     drafts = [{ id: 's9', given: 'madeupgrill.example', name: 'Made-up Grill', look: 2, at: new Date().toISOString() }]
     show()
@@ -120,6 +132,14 @@ describe('what was sent, with what has arrived', () => {
     const ready: Sent = { given: 'a.example', state: 'ready', id: 's1', at: now - 60_000 }
     expect(withDrafts([ready], [], now)).toEqual([])
     expect(withDrafts([], [draft('y', 'c.example', 30 * 3_600_000)], now)).toEqual([])
+  })
+
+  it('a list counts the drafts filed under it since it was given, and they aren’t listed again on their own', () => {
+    const list: Sent = { given: 'vaad.example/list', state: 'list', key: 'https://vaad.example/list', name: 'Made-up Vaad', at: now - 60_000 }
+    const got = withDrafts([list], [draft('s1', 'https://vaad.example/list', 30_000), draft('s2', 'https://vaad.example/list', 20_000), draft('old', 'https://vaad.example/list', 3_600_000)], now)
+    expect(got[0]).toMatchObject({ state: 'list', found: 2 })
+    // The one filed before it was given is another sending's.
+    expect(got.map((s) => [s.state, s.id])).toEqual([['list', undefined], ['ready', 'old']])
   })
 
   it('a refusal stays as it was', () => {
