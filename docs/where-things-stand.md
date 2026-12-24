@@ -1506,6 +1506,28 @@ and what needs a look comes first, as E2 draws it. Claude had put the
 other way too: all shown, the flagged ones marked. The rest of the
 draft boards have not been said yes to.
 
+**Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
+the user: "Yes, draw them"; his reason for wanting it: to assure
+people from the start that something is up to date, not leave them
+wondering at each row). Same canvas, page "Checked on rows". Today's
+Food list was photographed first: its rows say nothing about being
+checked; a place says it on its own page (on dev, mostly "Not checked
+yet").
+- F1: a date on every row. Decided against on Dec 16 ("on a row it
+  read as a warning"); drawn again to compare.
+- F2: nothing on a row checked lately, a line only on one that
+  wasn't ("Not checked since Oct 14").
+- F3: one line for the whole list before its rows ("71 of 74 checked
+  this week"), and the exceptions marked. Claude's pick: the
+  reassurance comes first and once.
+- F4: tapping that line says who checks what and how often.
+To settle before any of it could be built: what counts as checked
+this week (the watch read its source and it agreed, or it changed and
+an admin approved; not defined in code); how old before a row is
+marked (drawn as about two months, a guess). The numbers, dates and
+"Google, daily" are stand-ins. F3 would read badly until the watches
+have run: most places on dev say "Not checked yet". Drawn only.
+
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
 test:everything`, on the local seed: unit 9,580 of 9,581 (the one
