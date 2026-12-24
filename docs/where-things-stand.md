@@ -185,6 +185,12 @@ Still to do from that hour:
     and I was wrong to call the panel the standard there; a computer
     should get the same list in a window, as Add to You is on a
     computer (ActionDialog), so one list serves both. Not decided.
+    The user: DoorDash "also shows the address on mobile idk if we
+    should do that or not". My answer: yes, but only once a place is
+    set, as short words in the pin's own button (a computer's pill does
+    this already), never "central Philadelphia" for nothing set, which
+    was taken off on purpose. Whether a phone's header has room on
+    pages with a title is unchecked: draw it first. Not decided.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
