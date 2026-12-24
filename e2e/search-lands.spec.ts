@@ -250,6 +250,7 @@ test('a category’s box: “in Food” only where there’s room, and Add when 
   await expect(card).toContainText(`Nothing in ${category.pluralLabel} for “xqzvplk wobblefrump”.`)
   await expect(card.getByRole('link', { name: 'Search the whole guide' })).toHaveCount(0)
   await card.getByRole('button', { name: 'Add xqzvplk wobblefrump' }).click()
-  // Add to this page (S2), already searching for it.
-  await expect(page.getByRole('dialog', { name: `Add to ${category.pluralLabel}` }).getByPlaceholder('Search by name or address…')).toHaveValue('xqzvplk wobblefrump')
+  // Tell us, with it written in. Until Dec 24 it opened Add to this page
+  // (S2), a form, already searching for it.
+  await expect(page.getByRole('dialog', { name: 'Tell us' }).getByLabel('Your message')).toHaveValue('xqzvplk wobblefrump')
 })

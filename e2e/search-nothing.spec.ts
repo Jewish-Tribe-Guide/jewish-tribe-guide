@@ -48,9 +48,9 @@ test('the map says it found nothing as it is typed, and in the list once searche
 })
 
 // Tracker 115, one path for every Add: the map's nothing-found card gets
-// the same Add as the home's, "Add a place" (S1), where the kind comes
-// first. It had none.
-test('the map’s nothing-found card adds the place, through Add a place', async ({ page }) => {
+// the same Add as the home's. That was "Add a place" (S1), a form, until
+// Dec 24: it is Tell us, with what was searched for written in.
+test('the map’s nothing-found card adds the place, through Tell us', async ({ page }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/map`)
   // React must own the page before the click: Add is a document event the
@@ -61,7 +61,7 @@ test('the map’s nothing-found card adds the place, through Add a place', async
   await box.fill(NOTHING)
   const nothing = page.getByTestId('ask-the-group').filter({ visible: true })
   await nothing.getByRole('button', { name: `Add ${NOTHING}` }).click()
-  await expect(page.getByRole('dialog', { name: 'Add a place' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Tell us' }).getByLabel('Your message')).toHaveValue(NOTHING)
 })
 
 // One look on every search (the user, Dec 15): a category page's had a

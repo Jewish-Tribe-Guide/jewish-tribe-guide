@@ -102,24 +102,40 @@ follow"):
 
 Still to do from that hour:
 
-- **To draw, both said yes to on Dec 24 ("Yes, draw both"), neither
-  built:** the admin's Add page, more guided, with a by-hand path; and
-  Add to You on a phone, where today a sheet holds only an empty search
-  box and the results float over it as a bubble ("too many things on top
-  of things"). My recommendation for the second: results as plain rows
-  in the sheet, a few likely picks before any typing (nearest shuls,
-  places opened lately), full height.
-
-- **"Add a place yourself" comes off the public site** (the user, Dec
-  24: "will anyone ever want to add a place themselves rather than
-  submit in their own words and we/the site does the rest? then it's
-  just one thing for a viewer to see/do"; then "Yes, check and remove").
-  Checked first: a visitor's Tell us message about a new place is filed
-  as a new place with only what the message said (`messageFiling.ts`,
-  `new_place`); it does not start the self-filling draft the admin's box
-  does. So connect the two, then remove the form's row. Edit on a
-  listing stays, for people with a stake in the place.
-
+- **Drawn Dec 24 ("Yes, draw both"), neither built, for the user to
+  react to:** on the canvas, page "Adding - the admin page and Add to
+  You" (https://claude.ai/artifact/Kpmi2x8UcuZEKg4ZzSnS62).
+  - The admin's Add page (M0 today; M1 to M4): the box first, three
+    cards saying what it takes, one green line saying what a thing was
+    taken for before it's sent, "Anything we should know?", what was
+    added today, and by hand as one row at the foot with its own page.
+    M5 is the other way, picking the kind first. My pick is M1.
+    The user's idea, Dec 24, asked as a question, not decided: a first
+    screen choosing "add by hand" or "have the guide add it", then M5
+    for the guide's way. My answer: no chooser screen; M1 with by hand
+    as its foot row, and M5's kinds as M1's three cards.
+    Their second idea, same day, also a question: the chooser screen,
+    then only M2 and M3, the kind worked out from what was typed (no
+    M5). My answer: the second half is M1's flow already; in place of
+    the chooser, by hand as a second card on the box's page.
+    Both drawn Dec 24 ("Draw both"), neither built: N1 (the box, with
+    "Fill it in yourself" as a card under it; my pick) and N2 then N3
+    (a choosing screen, then the box alone). Both drop M5.
+    The user, Dec 24: "I like N2, but I don't like N3", which should be
+    "a regular adding page. Like a form, guiding through the add with a
+    submit". My answer: agreed, and that page is M2 (what is it, the
+    green line, anything we should know, Add it), then M3. So the
+    user's pick is N2, then M2 and M3, with M4 for by hand. Not built.
+  - Add to You on a phone (Y0 today; Y1 to Y3): opens full with shuls
+    near you and places opened lately, results as plain rows in the
+    sheet, the bookmark fills and the sheet stays. "Opened lately"
+    needs the phone to remember what was opened, which it doesn't today.
+    The user, Dec 24: "I really like" it. Liked, not yet told to build.
+  - Set location, asked Dec 24 ("Keep or change"), not decided. My
+    answer: keep the panel under the pin; inside it, addresses found as
+    rows in the panel (AddressInput's `inlineSuggestions`), not a list
+    floating over it; "Use my location" for "Share my live location";
+    the question heading goes; maybe addresses used before. Not drawn.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a

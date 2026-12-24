@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { requestTellUs } from '@/lib/addHere'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -560,120 +560,34 @@ describe('Saw something? Tell us', () => {
     expect(screen.getByLabelText('Your message')).toHaveValue('I’d be surprised if the TJ on Arch has it')
   })
 
-  // Agreed Oct 5: one search for adding and editing, inside the box, with
-  // Back at every step.
-  // Tracker 115: "Add a place yourself", a quiet row under the box, opens
-  // Add a place (board S1), which kind; then "Add to <page>" (S2), what
-  // it's called, the guide's own places marked "In the guide".
-  describe('Add a place yourself', () => {
+  // "Add a place yourself", a row under the box that opened the kinds of
+  // place and then a form to fill in (tracker 115, boards S1 and S2), went
+  // on Dec 24: a new place is sent in words and fills itself in
+  // (messageDraft.ts), so a visitor has one thing to do (the user: "then
+  // it's just one thing for a viewer to see/do").
+  describe('no Add a place yourself', () => {
     const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Groceries', detailFields: [{ key: 'm', label: 'Kosher items', type: 'tags' }] })
-    const shuls = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues' })
-    const tj = makeListing({ id: 'tj', name: 'Trader Joe’s', category: 'grocery', address: '1324 Arch St, Philadelphia' })
-    const yourself = (props: Partial<Parameters<typeof TellUsSheet>[0]> = {}, categories = [grocery, shuls]) => {
-      respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [tj] } : {})
-      renderWithProviders(<TellUsSheet isOpen onClose={() => {}} {...props} />, { community: { slug: 'philly' }, content: { categories } })
-      fireEvent.click(screen.getByRole('button', { name: 'Add a place yourself' }))
-    }
 
-    // Dec 13 (board add-icons-dec13): each kind beside its own coloured
-    // circle, as on the home; "Not sure" an outlined one; no chevrons (Dec 10).
-    it('lists each kind beside its category circle, with no chevron', () => {
-      yourself()
-      const rows = within(screen.getByTestId('pick-kind')).getAllByRole('button')
-      expect(rows.map((r) => r.textContent)).toEqual(['Grocery', 'Synagogue', 'Not sureTell us in your own words'])
-      for (const row of rows) {
-        const icon = within(row).getByTestId('kind-icon')
-        expect(icon.querySelectorAll('svg')).toHaveLength(1)
-        expect(row.querySelectorAll('svg')).toHaveLength(1)
-      }
-      const [grocery, shul, notSure] = rows.map((r) => within(r).getByTestId('kind-icon'))
-      for (const c of [grocery, shul]) {
-        expect(c).toHaveClass('category-circle')
-        expect(c.style.getPropertyValue('--circle-pale')).not.toBe('')
-      }
-      expect(grocery.style.getPropertyValue('--circle-deep')).not.toBe(shul.style.getPropertyValue('--circle-deep'))
-      expect(notSure).not.toHaveClass('category-circle')
+    it('the box is the one way in: no row under it, from the site or from a page', () => {
+      open()
+      expect(screen.getByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
+      expect(screen.queryByTestId('tell-us-yourself')).not.toBeInTheDocument()
+      cleanup()
+      open({ category: grocery })
+      expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
     })
 
-    it('picks the kind, finds a place the guide has and opens its edit, Back stepping out to the box', async () => {
-      yourself()
-      expect(screen.getByRole('dialog', { name: 'Add a place' })).toBeInTheDocument()
-      const kinds = screen.getByTestId('pick-kind')
-      fireEvent.click(within(kinds).getByRole('button', { name: 'Grocery' }))
-      expect(screen.getByRole('dialog', { name: 'Add to Groceries' })).toBeInTheDocument()
-      expect(screen.getByLabelText('What’s it called?')).toBeInTheDocument()
-      fireEvent.change(screen.getByPlaceholderText('Search by name or address…'), { target: { value: 'trader j' } })
-      fireEvent.click(await screen.findByRole('button', { name: /Trader Joe’s/ }))
-      expect(screen.getByRole('dialog', { name: 'Trader Joe’s' })).toBeInTheDocument()
-      expect(screen.getByTestId('editor-list')).toBeInTheDocument()
-      // A row opened where it is: the header keeps its title, and Back
-      // closes the row first.
-      fireEvent.click(screen.getByTestId('editor-row-contact'))
-      expect(screen.getByTestId('editor-open-contact')).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.queryByTestId('editor-open-contact')).not.toBeInTheDocument()
-      // The chevron before the title, in the header.
-      expect(screen.getByRole('heading', { name: 'Trader Joe’s' }).parentElement).toContainElement(screen.getByRole('button', { name: 'Back' }))
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.getByTestId('find-place')).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.getByTestId('pick-kind')).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.getByLabelText('Your message')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
-      expect(calls.filter((c) => c.url.includes('/api/resources'))).toHaveLength(1)
-    })
-
-    it('searches the kinds, and adds by Next once a name is typed, the form starting with it', () => {
-      yourself()
-      fireEvent.change(screen.getByPlaceholderText('Bakery, shul, hotel…'), { target: { value: 'syn' } })
-      const kinds = screen.getByTestId('pick-kind')
-      expect(within(kinds).queryByRole('button', { name: 'Grocery' })).not.toBeInTheDocument()
-      fireEvent.click(within(kinds).getByRole('button', { name: 'Synagogue' }))
-      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
-      fireEvent.change(screen.getByPlaceholderText('Search by name or address…'), { target: { value: 'Kosher Corner' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-      expect(screen.getByRole('dialog', { name: 'Add to Synagogues' })).toBeInTheDocument()
-      expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Kosher Corner')
-    })
-
-    it('says “Not sure” is the box', () => {
-      yourself()
-      fireEvent.click(within(screen.getByTestId('pick-kind')).getByRole('button', { name: /Not sure/ }))
-      expect(screen.getByLabelText('Your message')).toBeInTheDocument()
-    })
-
-    it('on a category page, skips the kind: straight to Add to that page', () => {
-      yourself({ category: grocery })
-      expect(screen.queryByTestId('pick-kind')).not.toBeInTheDocument()
-      expect(screen.getByRole('dialog', { name: 'Add to Groceries' })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.getByLabelText('Your message')).toBeInTheDocument()
-    })
-
-    // Dec 7, the user: WhatsApp Groups' Add asked for a name or address.
-    // A page with no addresses isn't on Google: its Add is the form.
-    it('on a page with no addresses, goes straight to the form, with no search by address', () => {
-      const groups = makeCategory({ id: 'whatsapp', label: 'WhatsApp Group', pluralLabel: 'WhatsApp Groups', hasAddress: false })
-      yourself({ category: groups }, [grocery, groups])
-      expect(screen.getByRole('dialog', { name: 'Add to WhatsApp Groups' })).toBeInTheDocument()
-      expect(screen.queryByPlaceholderText('Search by name or address…')).not.toBeInTheDocument()
-      expect(screen.getByTestId('editor-row-name')).toBeInTheDocument()
-    })
-
-    // Nov 9, the user: "why didn't you just make an add an eruv as an
-    // option within the regular add button just like the other categories".
-    // Tracker 110 (Nov 30): with a listing's form, its Status a field of it.
-    it('offers an eruv as a kind of place where the Eruv page takes additions, with a listing’s form', () => {
-      const eruv = makeCategory({ id: 'eruv', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruvim', hasAddress: false })
-      yourself({}, [grocery, eruv])
-      fireEvent.click(within(screen.getByTestId('pick-kind')).getByRole('button', { name: 'Eruv' }))
-      expect(screen.getByRole('dialog', { name: 'Add to Eruvim' })).toBeInTheDocument()
-      expect(screen.queryByTestId('eruv-adding')).toBeNull()
-      expect(screen.getByTestId('editor-list')).toHaveTextContent('Status')
-      // Back goes to the kinds.
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.getByTestId('pick-kind')).toBeInTheDocument()
+    // A search that found nothing, and a page's own Add: they opened the
+    // form, already searching for what was typed.
+    it('an Add opens the same box, with what was searched for already written in it', () => {
+      open({ add: true, query: 'Corner Market' })
+      const box = screen.getByRole('dialog', { name: 'Tell us' })
+      expect(within(box).getByRole('textbox')).toHaveValue('Corner Market')
+      expect(screen.queryByRole('dialog', { name: /^Add / })).not.toBeInTheDocument()
+      cleanup()
+      open({ add: true, query: 'Corner Market', category: grocery })
+      expect(within(screen.getByRole('dialog', { name: 'Tell us' })).getByRole('textbox')).toHaveValue('Corner Market')
     })
 
     it('leaves the eruv out where the Eruv page takes none, or is hidden', () => {
@@ -705,61 +619,8 @@ describe('Saw something? Tell us', () => {
       ],
     })
     const bagels = makeListing({ id: 'pb', name: 'Philly Bagels', category: 'restaurant', address: '2046 Sansom St, Philadelphia', kosherCert: 'Keystone-K' })
-    const add = (props: Partial<Parameters<typeof TellUsSheet>[0]> = {}) => {
-      renderWithProviders(<TellUsSheet isOpen onClose={() => {}} add {...props} />, { community: { slug: 'philly' }, content: { categories: [food] } })
-    }
     beforeEach(() => {
       respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [bagels] } : url.includes('/read') ? reading : { ok: true, filed: 1, ids: ['s9'] })
-    })
-
-    it('opens on “What’s it called?”, already searching, the guide’s places first, Next the form', async () => {
-      add({ category: food, query: 'Bagel' })
-      expect(screen.getByRole('dialog', { name: 'Add to Food' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue('Bagel')
-      const ours = await screen.findByTestId('in-guide')
-      expect(ours).toHaveTextContent('Philly Bagels2046 Sansom StIn the guide')
-      expect(screen.queryByLabelText('Your message')).not.toBeInTheDocument()
-      // Ours opens its edit.
-      fireEvent.click(ours)
-      expect(screen.getByRole('dialog', { name: 'Philly Bagels' })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(screen.getByRole('dialog', { name: 'Add to Food' })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-      expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Bagel')
-    })
-
-    // Counting Add (the plan's step 1, Nov 28): opened once and from where,
-    // each way taken, and the send, by the way it went.
-    it('counts the open and each way taken on a page', async () => {
-      const counts = () => vi.mocked(track).mock.calls.filter(([e]) => String(e).startsWith('add_'))
-      vi.mocked(track).mockClear()
-      add({ category: food, query: 'Bagel' })
-      fireEvent.click(await screen.findByTestId('in-guide'))
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-      expect(counts()).toEqual([
-        ['add_opened', { from: 'category', searched: true }],
-        ['add_way', { way: 'place_we_have' }],
-        ['add_way', { way: 'by_hand' }],
-      ])
-    })
-
-    it('counts “Not sure” as a post, and its send', async () => {
-      const counts = () => vi.mocked(track).mock.calls.filter(([e]) => String(e).startsWith('add_'))
-      vi.mocked(track).mockClear()
-      respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [bagels] } : url.includes('/api/message/queue') ? { ok: true, id: 'm1' } : { ok: true })
-      add()
-      expect(screen.getByRole('dialog', { name: 'Add a place' })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: /Not sure/ }))
-      fireEvent.change(screen.getByLabelText('Your message'), { target: { value: 'Bagel Factory on 5th is kosher' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
-      await screen.findByTestId('tell-us-sent')
-      expect(counts()).toEqual([
-        ['add_opened', { from: 'site', searched: false }],
-        ['add_way', { way: 'post' }],
-        ['add_sent', { way: 'post' }],
-      ])
     })
 
     it('counts nothing for a listing’s own update box', () => {
@@ -839,26 +700,6 @@ describe('Saw something? Tell us', () => {
       respond = (url) => (url.includes('/api/resources') ? { ok: true, resources: [party, purim] } : { ok: true })
     })
 
-    it('opens on the page’s form, named for what it was searched for, with no Find the place', async () => {
-      // Its "already in the guide" counts events still to come, so the day
-      // is pinned before the party's (it went red on Dec 15, the day after).
-      vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(new Date('2026-12-05T12:00:00-05:00'))
-      onTestFinished(() => { vi.useRealTimers() })
-      vi.mocked(track).mockClear()
-      renderWithProviders(<TellUsSheet isOpen onClose={() => {}} add category={events} query="Chanukah party" />, { community: { slug: 'philly' }, content: { categories: [events] } })
-      expect(screen.getByRole('dialog', { name: 'Add to Events' })).toBeInTheDocument()
-      expect(screen.queryByPlaceholderText('Search by name or address…')).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
-      // One coming up with the same name is pointed out.
-      expect(await screen.findByText('Chanukah party is already in the guide.')).toBeInTheDocument()
-      const counts = vi.mocked(track).mock.calls.filter(([e]) => String(e).startsWith('add_'))
-      expect(counts).toEqual([
-        ['add_opened', { from: 'category', searched: true }],
-        ['add_way', { way: 'by_hand' }],
-      ])
-    })
-
     it('takes only events still to come for one already there', () => {
       expect(lookalikesFor(events, [party, purim], '2026-12-05').map((l) => l.id)).toEqual(['e1'])
       expect(lookalikesFor(events, [party, purim], '2026-12-15').map((l) => l.id)).toEqual([])
@@ -892,27 +733,6 @@ describe('Saw something? Tell us', () => {
       expect(edit).toHaveBeenCalled()
       fireEvent.click(screen.getByRole('button', { name: 'Take it off' }))
       expect(screen.queryByTestId('tell-us-about')).not.toBeInTheDocument()
-    })
-
-    // Dec 7: with the chip off, the box is about nothing in particular, so
-    // its link is the page's own Add, not the listing's editor.
-    it('with the listing taken off, offers Add a place yourself, on the page’s own Add', () => {
-      const edit = vi.fn()
-      const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Groceries', detailFields: [{ key: 'm', label: 'Kosher items', type: 'tags' }] })
-      open({ about: { id: 'arch', name: 'Trader Joe’s' }, category: grocery, onEditYourself: edit })
-      fireEvent.click(screen.getByRole('button', { name: 'Take it off' }))
-      expect(screen.queryByRole('button', { name: 'Edit it yourself' })).not.toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Add a place yourself' }))
-      expect(edit).not.toHaveBeenCalled()
-      expect(screen.getByRole('dialog', { name: 'Add to Groceries' })).toBeInTheDocument()
-    })
-
-    it('from anywhere else, is Tell us, an example to start from, and Add a place yourself', () => {
-      open()
-      expect(screen.getByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
-      expect(screen.getByLabelText('Your message').getAttribute('placeholder')).toMatch(/^e\.g\. /)
-      expect(screen.getByRole('button', { name: 'Add a place yourself' })).toBeInTheDocument()
-      expect(screen.queryByTestId('read-by-ai')).not.toBeInTheDocument()
     })
 
     it('says the reader isn’t answering, keeps what was written, and tries again', async () => {
@@ -984,12 +804,13 @@ describe('SiteAddButton — opened by the search', () => {
     fireEvent(document, new CustomEvent('jpc:open-add'))
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
   })
-  // An Add (tracker 115): the home search's nothing-found card opens Add a
-  // place, with what was typed kept for its name.
-  it('opens on Add a place when an Add asks, and on Tell us from its button', async () => {
+  // A search that found nothing: "Add it" opened the form, on "Add a
+  // place", until Dec 24.
+  it('an Add from a search opens Tell us, with what was searched for in the box', async () => {
     renderWithProviders(<SiteAddButton />, { content: { categories: [makeCategory()] }, community: { slug: 'philly' } })
-    act(() => openSiteAdd('Bagel Factory'))
-    expect(await screen.findByRole('dialog', { name: 'Add a place' })).toBeInTheDocument()
+    act(() => openSiteAdd('sushi near Rittenhouse'))
+    const box = await screen.findByRole('dialog', { name: 'Tell us' })
+    await waitFor(() => expect(within(box).getByRole('textbox')).toHaveValue('sushi near Rittenhouse'))
   })
   // A phone's Tell us is in the header since Dec 11 (board phone-layout-7),
   // so the box draws no floating button of its own, on any screen.

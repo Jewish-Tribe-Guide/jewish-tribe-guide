@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openAddForm, categoryWithListings, defaultCommunity, ready } from './helpers'
+import { openEditForm, categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Content-Security-Policy is enforced (src/lib/csp.ts, since Dec 7), so
@@ -86,7 +86,7 @@ test.describe('content security policy', () => {
     })
   }
 
-  test('a category, a listing and the Add form (Turnstile) trigger no violations', async ({ page, request }) => {
+  test('a category, a listing and its Edit form (Turnstile) trigger no violations', async ({ page, request }) => {
     const violations = await watchForViolations(page)
     const community = await defaultCommunity(page)
     const { category } = await categoryWithListings(request, community)
@@ -94,9 +94,8 @@ test.describe('content security policy', () => {
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
 
-    // Opens the Add form, which is what loads Cloudflare's script and frame.
-    await openAddForm(page)
-    await expect(page.getByRole('dialog')).toBeVisible()
+    // Opens the form, which is what loads Cloudflare's script and frame.
+    await openEditForm(page)
     await quiet(page)
 
     const seen = await violations()
