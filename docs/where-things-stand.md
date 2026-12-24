@@ -1031,6 +1031,40 @@ batch stay Claude's guesses: a children's "Mini Minyan" left in as
 doubtful, a service inside one event's announcement, a page two of a
 shul's pages name differently.
 
+**Bikur cholim, the first expansion: looked at, then tried on fresh
+cities** (Dec 23; the user: "Yes, start it").
+- **What it is today, checked.** The Refuah watch asks Refuah's own
+  data service for each hospital once a day (structured records, no
+  AI), compares what a visitor acts on (is the entry there; its phones,
+  email, website) and files what differs "From Refuah" for an admin. On
+  the live site Philly's hospital page already has the one "Bikur
+  cholim help" field (the six older fields are folded), and all seven
+  hospitals have a Refuah watch, each added by hand in October. So
+  little of "the old way" is left there: only that the watches were
+  given by hand, where the run can now match a hospital on its own.
+- **The fresh test** (`scripts/trial/refuahFresh.mts`; Google, one
+  search a city; Refuah's public data; no AI). 24 hospitals of
+  Baltimore, Chicago and Los Angeles, the largest eight Google gives
+  for each, matched to Refuah by map position as the watch does. 10
+  matched, **2 of them wrong**: Hollywood Presbyterian was given
+  Children's Hospital Los Angeles across the street, and UChicago
+  Medicine the children's hospital on its campus. Position alone works
+  in Philly because every neighbour there is on Refuah too.
+- **FIXED:** a match also needs the names to be one hospital's
+  (`sameHospitalName`): a shared word that says which it is, or one
+  being the other's initials ("CHOP", "HUP"); the town's name doesn't
+  count. One that is near under another name waits, and its line says
+  to give the Refuah page by hand if it is the same hospital. Tests on
+  made-up positions, failing without. After it: 8 matched, all right;
+  3 wait; 13 are not on Refuah. Philly's seven, read from the live
+  site, all still match.
+- **What the test also showed:** only 8 of 24 big hospitals in those
+  cities are on Refuah at all, so its cover outside the cities it
+  knows is thin; and one matched record (Cook County) holds nothing.
+NOT DONE: what a matched hospital's entries read like against Refuah's
+own page (the comparing was checked on Philly in October, not here);
+anything live.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11

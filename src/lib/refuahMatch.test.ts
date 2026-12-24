@@ -100,9 +100,9 @@ describe('wantedRefuahWatches and refuahWatchChanges', () => {
 
 describe('matchLine and givenLine', () => {
   it('says which Refuah hospital it was matched to, by street, and how far, or why not', () => {
-    const m = matchRefuah([{ id: 'pa', name: 'PA', geo: at(39.9451, -75.1556) }], LIST)
+    const m = matchRefuah([{ id: 'pa', name: 'Pennsylvania Hospital', geo: at(39.9451, -75.1556) }], LIST)
     expect(matchLine(m.get('pa'))).toBe('Matched to Refuah’s Pennsylvania Hospital, 800 Spruce St · same spot on the map')
-    const near = matchRefuah([{ id: 'pa', name: 'PA', geo: at(39.9465, -75.1556) }], LIST)
+    const near = matchRefuah([{ id: 'pa', name: 'Pennsylvania Hospital', geo: at(39.9465, -75.1556) }], LIST)
     expect(matchLine(near.get('pa'))).toBe('Matched to Refuah’s Pennsylvania Hospital, 800 Spruce St · 0.1 mi apart on the map')
     expect(matchLine(matchRefuah([{ id: 'f', name: 'F', geo: at(39.9481, -75.2030) }], LIST).get('f'))).toBe(
       'Not found on Refuah. The nearest hospital on Refuah is 0.5 mi away, too far to be this one.',
@@ -131,5 +131,39 @@ describe('Not on Refuah', () => {
   it('nearestRefuah lists the nearest few, nearest first', () => {
     expect(nearestRefuah(at(39.9484, -75.1940), LIST, 2).map((r) => r._id)).toEqual([CHOP._id, HUP._id])
     expect(nearestRefuah(null, LIST)).toEqual([])
+  })
+})
+
+// Position alone matched Philly's seven. On 24 hospitals of three other
+// cities (Dec 23) it gave two of them the hospital next door. Made-up
+// positions; the names are how a guide and Refuah each write theirs.
+describe('a hospital next door under another name', () => {
+  const refuah = (name: string, formattedAddress: string): RefuahListed => ({ _id: name, name, formattedAddress, latitude: 34.0975, longitude: -118.2905 })
+  const here = at(34.0966, -118.2912)
+
+  it('waits for a person, and isn’t matched', async () => {
+    const { sameHospitalName } = await import('./refuahMatch')
+    const list = [refuah("Children's Hospital Los Angeles", '4650 Sunset Blvd, Los Angeles, CA 90027, USA')]
+    const m = matchRefuah([{ id: 'hp', name: 'Hollywood Presbyterian Medical Center', geo: here }], list).get('hp')
+    expect(m?.state).toBe('other_name')
+    expect(matchLine(m)).toMatch(/^Not matched\. Refuah’s Children's Hospital Los Angeles, 4650 Sunset Blvd is .* away under another name/)
+    expect(wantedRefuahWatches([{ id: 'hp', name: 'Hollywood Presbyterian Medical Center', geo: here }], matchRefuah([{ id: 'hp', name: 'Hollywood Presbyterian Medical Center', geo: here }], list), [])).toEqual([])
+    // The town in both names says nothing of which hospital it is.
+    expect(sameHospitalName('Kaiser Permanente Los Angeles Medical Center', list[0])).toBe(false)
+    expect(sameHospitalName('UChicago Medicine', refuah("Comer Children's Hospital", '5721 S Maryland Ave, Chicago, IL 60637, USA'))).toBe(false)
+  })
+
+  it('is still matched when the names are one hospital’s, however each is written', async () => {
+    const { sameHospitalName } = await import('./refuahMatch')
+    const same: [string, string][] = [
+      ['MedStar Union Memorial Hospital', 'Union Memorial Hospital MedStar'],
+      ['Sinai Hospital', 'Baltimore Sinai Hospital'],
+      ['John H. Stroger, Jr. Hospital of Cook County', 'Cook County Medical Center'],
+      ['Rush University Medical Center', 'Rush Medical Center'],
+      ['CHOP - Main Building', "Children's Hospital of Philadelphia"],
+      ['HUP', 'Hospital of the University of Pennsylvania'],
+      ['Cedars-Sinai Medical Center', 'Cedars-Sinai Medical Center'],
+    ]
+    for (const [guide, theirs] of same) expect(sameHospitalName(guide, { name: theirs, formattedAddress: '1 Main St, Springfield, IL 62701, USA' }), `${guide} / ${theirs}`).toBe(true)
   })
 })
