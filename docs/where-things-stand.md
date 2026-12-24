@@ -1538,6 +1538,18 @@ in words (today, yesterday); G3 at the right under the distance, tick
 and date only, so a row keeps three lines. Taken from Shtetly: the
 tick and the separate colour. Not taken: its dates run months old
 under the same tick. Drawn only.
+The user on G3 (the date under the distance): "sort of confuses my
+brain… I'd wonder if we should move distance to the second line. Or
+go with G1/2 but… some way for that to distinguish. Like I think
+Shtetly has a different color." Drawn side by side as a third row:
+H1, the date alone at the top right with a green tick, where a message
+list puts "when", and distance leading line two ("0.3 mi · Open ·
+Parve · IKC"), three lines a row; it would move distance off the
+right, where Dec 12 put it. H2, "Checked Dec 22" on its own line with
+a green tick and grey words, distance where it is, four lines a row.
+Not blue: blue is for Send, main buttons and links in a sentence (Dec
+13). Green isn't on today's Food rows; not checked on every other
+list. Claude's lean: H1. Drawn only.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
