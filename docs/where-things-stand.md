@@ -173,6 +173,13 @@ Still to do from that hour:
     rows), not its look, and not its delivery steps (Home and Work
     labels, apartment and drop-off details, confirming a pin on a map).
     To draw from the real thing I need a screenshot of it from them.
+    They sent one. **Drawn from it Dec 24**, boards T1 to T3 (same
+    canvas page), not built: a sheet from the bottom, the search box
+    first, Nearby with Use current location, then Used before, the one
+    in use tinted and ticked; rows measured from the screenshot. Left
+    out: its pencil, Home and Work, the X (ours says Done). The
+    screenshot shows the user's own addresses, so it is not on the
+    canvas or in the repo.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
