@@ -1562,7 +1562,17 @@ the place, not on every row" and Dec 12's distance at the right.
 anymore?", then "Yes, grey tick"): the calm version to start from, the
 amber date the only colour in that column, and no clash if Open is
 ever green. If people miss the ticks, green is the first thing to try;
-H2 is the fallback. Board H1 is redrawn with it. Not built: it waits on what counts
+H2 is the fallback. Board H1 is redrawn with it.
+**Changed to H2 the same hour** (the user, Dec 24, on H1's bare "✓
+Dec 22": "H1 also has shorthand. will people know what that means or
+is that friction"; Claude: some friction, and the fix would be a line
+above the list, "71 of 74 checked this week"; the user: "I feel like
+I'd rather put it under the rows than have a 71 out of 74"). So, as
+Claude read it: **"✓ Checked Dec 22" spelled out on a line of its own
+under each row**, grey tick and grey words, an old one amber with no
+tick, **distance staying at the right** (Dec 12 stands after all). A
+row is four lines. No line above the list, no count. H1 is marked not
+chosen on the canvas. Still replaces Dec 16's "not on every row". Not built: it waits on what counts
 as checked, how old is old, and the watches having run.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
