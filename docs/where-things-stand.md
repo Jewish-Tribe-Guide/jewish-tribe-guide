@@ -154,6 +154,12 @@ Still to do from that hour:
     Seen while photographing S0: the addresses found for "1500 Walnut"
     include Coatesville, Voorhees and Wilmington, so they aren't kept
     near the community.
+    The user asked what the standard pattern is. My answer, from memory
+    of delivery, maps and travel apps, not measured: one list, "current
+    location" first, then saved or recent places, then what's found as
+    rows in that same list; the place set is said in words where
+    distances show. S1 to S3 are that list. So "Used before" is the
+    standard, and I'd now keep it.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
