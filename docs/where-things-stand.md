@@ -1072,6 +1072,18 @@ the hospital's page, from Refuah, a person approving. What Claude said
 it would want from the watch, for the record: the right help on the
 right hospital, nothing missing that exists, kept current, silent where
 nothing is known, little work for the admin.
+**DECIDED: hospitals come from Refuah, not the other way round** (Dec
+23; the user: "I think I'm just confused why it isn't that we go to
+refuah and essentially put what it has onto our website and we find
+hospitals from that, from google", then, to Claude's "should I build it
+that way?": "I think so. yeah that's exactly what I was worried about.
+doing something one way just because that's how it was when it doesn't
+make sense to do that anymore"). The watch asks Refuah which hospitals
+near the community it has; each one not in the guide is proposed to the
+admin with what Refuah has for it, and found on Google for its address,
+phone and pin; Refuah is checked daily as now. A hospital Refuah lacks
+can still be added by hand. It was the other way only because Philly's
+hospitals were typed in before the watch existed (Oct 6, then Oct 17).
 
 **Philly's shuls as proposals, the dry run** (Dec 23; the user: "Yes,
 run it"). `scripts/trial/phillyProposals.mts`: every Philly shul on the
