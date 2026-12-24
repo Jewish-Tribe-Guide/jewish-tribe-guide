@@ -1500,6 +1500,11 @@ it". Stand-ins: E3's quoted line and the counts. NOT DRAWN: a draft
 whose site couldn't be opened; the computer's version; what Approve
 says after. The Add box's question (the mix, D1–D3) is parked, not
 decided. Drawn only.
+**Decided (the user, Dec 24: "Fold them"):** on a draft, the facts
+with nothing to look at are folded behind one row ("The other 8"),
+and what needs a look comes first, as E2 draws it. Claude had put the
+other way too: all shown, the flagged ones marked. The rest of the
+draft boards have not been said yes to.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
