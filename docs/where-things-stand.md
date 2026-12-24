@@ -168,6 +168,11 @@ Still to do from that hour:
     covered it) went when sheets began growing to full on typing. This
     would change "Set location … stay as they are" (settled earlier the
     same day). Not decided, not drawn as a sheet.
+    The user: "should we just copy door dash?" My answer: copy what it
+    does (the sheet, the box, current location, used before, matches as
+    rows), not its look, and not its delivery steps (Home and Work
+    labels, apartment and drop-off details, confirming a pin on a map).
+    To draw from the real thing I need a screenshot of it from them.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
