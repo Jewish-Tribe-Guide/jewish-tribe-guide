@@ -1506,6 +1506,50 @@ and what needs a look comes first, as E2 draws it. Claude had put the
 other way too: all shown, the flagged ones marked. The rest of the
 draft boards have not been said yes to.
 
+**BUILT Dec 24, on the branch, not live** (the user: "Yes, build
+them"). Four things, each with tests, each looked at on the local site
+with the clock set to a weekday afternoon:
+1. **Events is a row an admin can put in Right now** (`5b124f0c`). A
+   page with a When field answers "events": "Tonight · 3 this week";
+   with none this week, "Next Tue, Jan 5"; with none ahead, "None
+   posted". It stays either way, so nothing under it moves. **It is the
+   admin's to turn on**, on the Right now screen, as Food, Grocery and
+   the minyan are their picks: Philly's settings don't have it yet, on
+   dev or live.
+2. **No Place of the day** (in `ed59b2b6`): gone with the feed's
+   rebuild.
+3. **"Checked <date>" under every row of a page of places, after a
+   green tick** (`0af2f424`, board H2). Older than 60 days, or no date:
+   said in the site's orange with no tick. Not on a page with a Status
+   field or of dated things. The line is drawn before the page knows
+   the time, so a row never changes height.
+4. **The computer home's middle is the feed** (`ed59b2b6`, board K3):
+   posts of what's happening now, mixed, each one thing: up to three
+   events this week, the three nearest open places, the next two
+   minyanim today, one new place. An event is titled with its name,
+   its host under it. It ends "That's it for now".
+Seen on dev: the feed drew three open places and two minyanim, mixed
+(dev has no approved events this week and no new place); every Food
+row said "✓ Checked Dec 23".
+**To settle, found by building:**
+- **Every Google-matched place says it was checked yesterday.** The
+  row's date is the place's latest of anything, and Google refreshes
+  each place nightly. That is true of its hours and address, and says
+  nothing of its hechsher or its minyan times. The row's "Checked"
+  may need to be the date of the row's main fact (the hechsher, the
+  times), as a place's own boxes already date theirs. The user's call.
+- **"Open until 10 PM" on a row is green** (Claude told the user on
+  Dec 24 that Open and Closed were plain; that was a list seen at
+  night, all closed). So the green tick sits two lines under green
+  words. To look at on a preview.
+- The feed's eruv post (drawn on K3) isn't built: its status loads
+  after the page, and a post arriving late would move the ones under
+  it.
+- The counts in the feed (3, 3, 2, 1) and the 60 days are Claude's.
+- The commit for the Checked line says 3 of 3 new screen tests fail on
+  the old row; it is 2 of 3 (the third checks there is no line on a
+  page of dated things, true before and after).
+
 **Drawn, not built: events on the home** (Dec 24; the user: "Yes,
 draw it"; he wasn't sure whether the computer's middle should be
 events only or all the Right now things, nor whether the phone should
