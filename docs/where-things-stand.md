@@ -118,10 +118,14 @@ Still to do from that hour:
     then only M2 and M3, the kind worked out from what was typed (no
     M5). My answer: the second half is M1's flow already; in place of
     the chooser, by hand as a second card on the box's page.
+    Both drawn Dec 24 ("Draw both"), neither built: N1 (the box, with
+    "Fill it in yourself" as a card under it; my pick) and N2 then N3
+    (a choosing screen, then the box alone). Both drop M5.
   - Add to You on a phone (Y0 today; Y1 to Y3): opens full with shuls
     near you and places opened lately, results as plain rows in the
     sheet, the bookmark fills and the sheet stays. "Opened lately"
     needs the phone to remember what was opened, which it doesn't today.
+    The user, Dec 24: "I really like" it. Liked, not yet told to build.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
