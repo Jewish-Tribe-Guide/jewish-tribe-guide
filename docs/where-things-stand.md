@@ -1466,6 +1466,17 @@ a place yourself". So the admin's Add is drawn as that same box:
 No email row: an email is about a place that exists, so it goes on
 that place. The drafts stand as drawn (B4, A4, A5, A6). Still drawn
 only.
+The mix, row D1–D3 (the user asked "is this text screen better than
+what you drew before?"; Claude: the idea yes, the big box no, since it
+asks an admin pasting a link for a message, and an explaining line
+stood in for the examples; "Yes, draw it"):
+- D1: one line ("A place or a list") with a Photo button and Send,
+  the three examples under it, Fill it in yourself. No explaining
+  line.
+- D2: what you sent under it, each with where it is (from C2).
+- D3: typing; the examples step aside.
+Replaces C1 and C2. C3 (tap to see it read), C4 (a question) and C5
+(the visitor's side) stand, and the drafts. Still drawn only.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
