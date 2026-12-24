@@ -1548,6 +1548,20 @@ is given by 71 of 74 places and 70 of those are dated by a list;
 have one, as the reason dev's were amber; not checked, and wrong: they
 fall to the latest of anything, which Google keeps weekly on live).
 Unit 9,600 of 9,601 (the one known); e2e 563 of 563.
+**The feed, longer, and its open places from Right now's pages** (the
+user, Dec 24, on seeing five posts on dev: "should it be everything?";
+then "Yes, raise them" and "Yes, only those"). Up to six open places,
+four minyanim, five events and two new places, still mixed. Not
+everything: 74 places open at a weekday lunchtime on dev would be a
+list of open places. Under "That's it for now" it says what each kind
+left out, as links: "50 more open in Food" (the three pages with the
+most), "N more minyanim today", "All events". Open places, and those
+links, come only from the pages Right now counts as open (the admin's
+picks, or the ready-made two): any page with hours had counted, so a
+hospital, a school or the mikvah could be an "Open now" post. One
+setting now feeds the rail's counts and the feed's posts. Seen on dev:
+ten posts, open places and minyanim by turns. Unit 9,603 of 9,604 (the
+one known); e2e 563 of 563.
 **Found by building, before that change:**
 - **Every Google-matched place said it was checked yesterday.** The
   row's date is the place's latest of anything, and Google refreshes

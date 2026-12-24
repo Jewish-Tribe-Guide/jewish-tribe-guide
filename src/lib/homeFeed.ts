@@ -28,9 +28,13 @@ export type FeedPost =
   | { kind: 'minyan'; slot: MinyanSlot; shul: DirectoryResource | null; category: CategoryConfig | null }
   | { kind: 'new'; item: DirectoryResource; category: CategoryConfig }
 
-/** How many of each kind a feed holds at most: Claude's numbers, as board
- *  K3 drew them, to change with use. */
-export const FEED_LIMITS = { event: 3, open: 3, minyan: 2, new: 1 } as const
+/** How many of each kind a feed holds at most: about a dozen posts and
+ *  more, enough to scroll (the user, Dec 24, on seeing five: "should it
+ *  be everything?"; not everything, since 74 open places would be a list
+ *  of open places, but "Yes, raise them"). What a kind leaves out is
+ *  counted, and the feed's end says so (feedMore). Open places stay the
+ *  fewest for their number, so the other kinds don't run out first. */
+export const FEED_LIMITS = { event: 5, open: 6, minyan: 4, new: 2 } as const
 
 /** What's on from today through the next `days - 1` days, soonest first. */
 export function eventsThisWeek(listings: readonly DirectoryResource[], categories: readonly CategoryConfig[], today: string, days = 7): FeedEvent[] {
@@ -53,9 +57,13 @@ const miles = (from: LatLng | null, item: DirectoryResource) => (from && item.ge
 const placePages = (categories: readonly CategoryConfig[]) => new Map(categories.filter((c) => holdsListings(c) && !whenFieldOf(c)).map((c) => [c.id, c]))
 
 /** Places open now, the nearest first, from the pages whose places say
- *  their hours. */
-export function openNow(listings: readonly DirectoryResource[], categories: readonly CategoryConfig[], now: Date, from: LatLng | null): { item: DirectoryResource; category: CategoryConfig }[] {
-  const pages = placePages(categories)
+ *  their hours; with `only`, from those pages alone. The feed gives it
+ *  the pages Right now counts as open (the admin's picks, or the
+ *  ready-made two), so a hospital or a school, open all day, is never an
+ *  "Open now" post (the user, Dec 24: "Yes, only those"). */
+export function openNow(listings: readonly DirectoryResource[], categories: readonly CategoryConfig[], now: Date, from: LatLng | null, only?: readonly string[]): { item: DirectoryResource; category: CategoryConfig }[] {
+  const all = placePages(categories)
+  const pages = only ? new Map([...all].filter(([id]) => only.includes(id))) : all
   return listings
     .flatMap((item) => {
       const category = pages.get(item.category)
@@ -97,10 +105,32 @@ export function mixed(by: Record<Kind, FeedPost[]>): FeedPost[] {
   }
 }
 
+/** What the feed left out, for its end to say: the open places of each
+ *  page that aren't shown, the minyanim still to come today past the
+ *  ones shown, the events this week past the ones shown. */
+export type FeedMore = { open: { category: CategoryConfig; count: number }[]; minyanim: number; events: number }
+
+export function feedMore({ listings, categories, today, now, from, minyanim = [], openPages }: Parameters<typeof feedPosts>[0]): FeedMore {
+  const all = openNow(listings, categories, now, from, openPages)
+  const shown = new Set(all.slice(0, FEED_LIMITS.open).map((o) => o.item.id))
+  const left = new Map<string, { category: CategoryConfig; count: number }>()
+  for (const o of all) {
+    if (shown.has(o.item.id)) continue
+    const at = left.get(o.category.id) ?? { category: o.category, count: 0 }
+    at.count++
+    left.set(o.category.id, at)
+  }
+  return {
+    open: [...left.values()].sort((a, b) => b.count - a.count),
+    minyanim: Math.max(0, minyanim.length - FEED_LIMITS.minyan),
+    events: Math.max(0, eventsThisWeek(listings, categories, today).length - FEED_LIMITS.event),
+  }
+}
+
 /** The feed: what's happening now, mixed. `minyanim` are the ones still
  *  to come today, soonest first (searchScreen's minyanimLeftRows). */
-export function feedPosts({ listings, categories, today, now, from, minyanim = [] }: { listings: readonly DirectoryResource[]; categories: readonly CategoryConfig[]; today: string; now: Date; from: LatLng | null; minyanim?: readonly MinyanSlot[] }): FeedPost[] {
-  const open = openNow(listings, categories, now, from).slice(0, FEED_LIMITS.open)
+export function feedPosts({ listings, categories, today, now, from, minyanim = [], openPages }: { listings: readonly DirectoryResource[]; categories: readonly CategoryConfig[]; today: string; now: Date; from: LatLng | null; minyanim?: readonly MinyanSlot[]; /** The pages whose open places may be posts: Right now's. All of them when not given. */ openPages?: readonly string[] }): FeedPost[] {
+  const open = openNow(listings, categories, now, from, openPages).slice(0, FEED_LIMITS.open)
   const shown = new Set(open.map((o) => o.item.id))
   const byId = new Map(listings.map((l) => [l.id, l]))
   const pages = new Map(categories.map((c) => [c.id, c]))

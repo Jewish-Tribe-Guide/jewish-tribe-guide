@@ -56,6 +56,17 @@ describe('the computer home’s feed', () => {
     expect(within(screen.getByTestId('feed-end')).getByRole('link')).toHaveTextContent('All events')
   })
 
+  it('shows some of each kind and says how many more there are', () => {
+    const many = [...Array.from({ length: 9 }, (_, i) => makeListing({ id: `d${i}`, name: `Deli ${i}`, category: 'restaurant', hours: allDay })), ...listings.filter((l) => l.category === 'events')]
+    show(many)
+    expect(screen.getAllByTestId('feed-post').filter((p) => p.getAttribute('data-kind') === 'open')).toHaveLength(6)
+    const more = within(screen.getByTestId('feed-more')).getAllByRole('link')
+    expect(more.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['3 more open in Food', '/test-community/restaurant?openNow=1'],
+      ['All events', '/test-community/events'],
+    ])
+  })
+
   it('draws nothing when nothing is on, open or new', () => {
     show([makeListing({ id: 'shut', name: 'Shut', category: 'restaurant', hours: {} })])
     expect(screen.queryByTestId('home-feed')).toBeNull()

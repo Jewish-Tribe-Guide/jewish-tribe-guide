@@ -22,8 +22,9 @@ import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { dayAndMinutesInTimezone } from '@/lib/hours'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { whenTimeText, readHost, hostFieldsOf } from '@/lib/whenField'
-import { feedPosts, type FeedPost } from '@/lib/homeFeed'
+import { feedMore, feedPosts, type FeedPost } from '@/lib/homeFeed'
 import { minyanimLeftRows } from '@/lib/searchScreen'
+import { rightNowChosen } from '@/lib/phoneHome'
 import { TEFILLAH_LABELS } from '@/lib/davening'
 import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import { TONE, milesFrom, photoOf } from '@/components/home/PinnedPlaces'
@@ -41,6 +42,7 @@ export default function HomeFeed({
   now,
   from,
   schedule,
+  choice = null,
 }: {
   listings: DirectoryResource[] | null
   categories: CategoryConfig[]
@@ -50,14 +52,23 @@ export default function HomeFeed({
   from: LatLng
   /** The day's minyanim, as Right now has them; null until they're known. */
   schedule?: MinyanSchedule | null
+  /** The admin's Right now picks (site settings); null for the ready-made ones. */
+  choice?: readonly string[] | null
 }) {
   // Nothing until the page knows the time: every post is about now.
   if (!listings || now === null) return null
   const today = dayInTimezone(timezone, now)
   const nowMinutes = dayAndMinutesInTimezone(now, timezone).minutes
-  const posts = feedPosts({ listings, categories, today, now: new Date(now), from, minyanim: schedule ? (minyanimLeftRows(schedule)?.slots ?? []) : [] })
+  // Every minyan still to come today, so what the feed leaves out can be counted.
+  // Open places come from the pages Right now counts as open, and no others.
+  const openPages = rightNowChosen(categories, listings, choice).filter((p) => p.answer === 'open').map((p) => p.category.id)
+  const asked = { listings, categories, today, now: new Date(now), from, openPages, minyanim: schedule ? (minyanimLeftRows(schedule, 500)?.slots ?? []) : [] }
+  const posts = feedPosts(asked)
   if (posts.length === 0) return null
+  const more = feedMore(asked)
   const events = categories.find((c) => posts.some((p) => p.kind === 'event' && p.category.id === c.id))
+  const minyanPage = schedule?.linkCategoryId
+  const pill = 'rounded-full border border-slate-300 px-3.5 py-1.5 text-[0.875rem] font-semibold text-ink hover:bg-slate-50'
   return (
     <div data-testid="home-feed" className="mt-6 -mx-5">
       {posts.map((post) => (
@@ -65,11 +76,27 @@ export default function HomeFeed({
       ))}
       <div className="flex flex-col items-center gap-3 border-t border-slate-200 px-5 py-5" data-testid="feed-end">
         <p className="text-[0.875rem] text-muted">That’s it for now</p>
-        {events && (
-          <Link href={routes.slug(communitySlug, events.id)} className="rounded-full border border-slate-300 px-3.5 py-1.5 text-[0.875rem] font-semibold text-ink hover:bg-slate-50">
-            All {events.pluralLabel.toLowerCase()}
-          </Link>
-        )}
+        {/* What the feed left out, each a way to all of it: a feed shows
+            some of each kind, and says how many more there are. */}
+        <div className="flex flex-wrap justify-center gap-2" data-testid="feed-more">
+          {/* The three pages with the most left: on dev six pages had
+              something open, and six links is a list of its own. */}
+          {more.open.slice(0, 3).map(({ category, count }) => (
+            <Link key={category.id} href={`${routes.slug(communitySlug, category.id)}?openNow=1`} className={pill}>
+              {count} more open in {category.pluralLabel}
+            </Link>
+          ))}
+          {more.minyanim > 0 && minyanPage && (
+            <Link href={`${routes.slug(communitySlug, minyanPage)}?davening=1`} className={pill}>
+              {more.minyanim} more {more.minyanim === 1 ? 'minyan' : 'minyanim'} today
+            </Link>
+          )}
+          {events && (
+            <Link href={routes.slug(communitySlug, events.id)} className={pill}>
+              All {events.pluralLabel.toLowerCase()}
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   )

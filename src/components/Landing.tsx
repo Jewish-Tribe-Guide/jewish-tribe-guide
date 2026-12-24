@@ -533,7 +533,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
         {!isMobile && (
           <div data-spot="right-now cards card-rightNow" className="hidden desktop:mt-10 desktop:block">
             {narrow && rightNow}
-            <HomeFeed listings={listings} categories={orderedCategories} communitySlug={communitySlug} timezone={timezone} now={clock} from={coords ?? center} schedule={schedule} />
+            <HomeFeed listings={listings} categories={orderedCategories} communitySlug={communitySlug} timezone={timezone} now={clock} from={coords ?? center} schedule={schedule} choice={settings.rightNowCategories} />
           </div>
         )}
 
