@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { agencyChoice, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
+import { agencyChoice, isCalendarAddress, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
 
 describe('what an admin gave', () => {
   it('tells a website, a Maps link and a name apart', () => {
@@ -60,6 +60,11 @@ describe('a site, by code', () => {
     expect(pageGivesAddress('Founded in 1500. We meet on Walnut Street.'.replace('1500.', '1500, long ago, back in the old country, and since then'), '1500 Walnut St, Made-up City, PA')).toBe(false)
     expect(pageGivesAddress('Call 215-555-1500 or visit Oak Lane', '1500 Walnut St, Made-up City, PA')).toBe(false)
     expect(pageGivesAddress('anything', '')).toBe(false)
+  })
+
+  it('a calendar is known by its address, and a home page isn’t one', () => {
+    for (const u of ['https://madeupshul.example/calendar', 'https://madeupshul.example/events/', 'https://madeupshul.example/upcoming-events', 'https://calendar.google.com/calendar/embed?src=x', 'https://madeupshul.example/feed.ics']) expect(isCalendarAddress(u), u).toBe(true)
+    for (const u of ['https://madeupshul.example/', 'https://madeupshul.example/about', 'https://eventspace.example/', 'https://madeupshul.example/prevention']) expect(isCalendarAddress(u), u).toBe(false)
   })
 
   it('an agency is one of the field’s choices, or none', () => {

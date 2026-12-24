@@ -29,6 +29,47 @@ arrives in To do filled in. Update this table as each row closes.
 
 When all four are in the box, the two stopgap buttons come off Lists.
 
+## Dec 24: everything raised, and where each stands
+
+The user: "I feel so nervous that something is going to drop and I'm
+going to forget about something because I'm throwing like 100 things at
+you." One list, so nothing rests on memory. Keep it current; move a line
+when its state changes.
+
+**Built, on the branch:** the Add box for a place; the draft screen in
+To do; the watches' switches on the owner's console; Places without Watch
+and Source, with Not checked; Lists in Places (certifiers' lists and
+calendars) with Remove and Undo; Watches out of the admin's menu;
+Settings' three lines; and from the night before, Checked on every row,
+the home feed, the Events row in Right now.
+
+**Being built:** a list in the box (each place drafted); a calendar in
+the box.
+
+**Wanted, not built:** a newsletter through the box; a photo or flyer in
+the box; adding a first batch of drafts at once; the found logo put on
+the listing; a shul's calendar shown on the shul (board L5); removing the
+old Watches pages, which still open by address; "one reading of two saw
+it" with Keep it / Leave it off (board E3).
+
+**Waiting on the user:** how a post in the home feed looks; the
+visitor's Add box; switching the Events row on for Philly; shipping (the
+pull request). Green tick beside a green "Open", to judge on a preview.
+
+**Held back by the user:** the eruv post in the feed.
+
+**Dropped:** the tab as categories.
+
+**Claude's loose ends:** two test drafts in dev's To do (Young Israel of
+Cherry Hill, The Kibitz Room); every suite once before shipping;
+`sentry:check`; the three shul exams not rerun since `clockText`; the
+canvas still holds superseded boards.
+
+**The path to shipping, agreed in talk:** finish the list and calendar in
+the box; one real list on dev; every suite once; open the pull request
+and fix what CI finds (its first sight of the branch); the user merges.
+A newsletter through the box is left out of this ship.
+
 ## What the site is (the user, Dec 15)
 
 `docs/what-the-site-is.md`: the user's definition of the site, the jobs

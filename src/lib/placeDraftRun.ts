@@ -9,7 +9,8 @@ import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
-import { agencyChoice, FOOD_ABOUT_LINKS, linkedPages, listNames, mapsName, outLinks, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
+import { agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, outLinks, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
+import { looksLikeList } from './placeListRead'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
 import { saysMessianic } from './saysMessianic'
@@ -62,6 +63,10 @@ export type FoundPlace = {
   place: Place | null
   /** Its home page, when finding it opened it. */
   home: Page | null
+  /** The list it was read off, when it came from one: whose list, where,
+   *  and what the list's own words say it is. A certifier's list naming a
+   *  place is the certifier saying so. */
+  fromList?: { who: string; url: string; foodType?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -73,6 +78,11 @@ export type FindAnswer =
   | { ok: false; why: 'listed' | 'waiting'; name: string; id: string }
   /** What it is couldn't be told: the admin says which page. */
   | { ok: false; why: 'which-page'; name: string }
+  /** Not one place: a calendar of events, or a list of places (its page,
+   *  opened, for its reader). The one box takes all three (the user, Dec
+   *  24: "isn't it all just adding one link?"). */
+  | { ok: false; why: 'calendar'; url: string }
+  | { ok: false; why: 'list'; name: string; home: Page }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
 
@@ -81,7 +91,7 @@ const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLab
  *  after "which page". */
 export async function findGiven(
   raw: string,
-  where: { community: Pick<Community, 'region' | 'mapCenterLabel'>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; page?: string | null },
+  where: { community: Pick<Community, 'region' | 'mapCenterLabel'>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; page?: string | null; /** A place off a list: its page is never taken for a list or a calendar itself. */ onePlace?: boolean },
   reach: DraftReach,
 ): Promise<FindAnswer> {
   const given = readGiven(raw)
@@ -93,9 +103,12 @@ export async function findGiven(
 
   if (given.kind === 'website') {
     website = given.url
+    if (!where.onePlace && isCalendarAddress(given.url)) return { ok: false, why: 'calendar', url: given.url }
     home = await reach.open(given.url)
     if (!home) return { ok: false, why: 'wont-open' }
     name = siteName(home.body) || new URL(given.url).hostname.replace(/^www\./, '').split('.')[0]
+    // A page of many places' addresses is a list, each place its own draft.
+    if (!where.onePlace && looksLikeList(htmlToText(home.body))) return { ok: false, why: 'list', name, home }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
     // (Google had Mekor Habracha under an older web address, Dec 24). A
@@ -263,7 +276,12 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     const pages = home ? [home, ...more] : []
     if (f.hechsher) {
       tried.push({ key: f.hechsher.key, label: f.hechsher.label, blankWhy: site('Its site names no certifier') })
-      const said = pages.map((p) => ({ p, said: supervisionSaid(htmlToText(p.body)) })).find((x) => x.said)
+      const said = found.fromList ? undefined : pages.map((p) => ({ p, said: supervisionSaid(htmlToText(p.body)) })).find((x) => x.said)
+      if (found.fromList) {
+        const choice = agencyChoice(found.fromList.who, f.hechsher.options ?? [])
+        if (choice) set(f.hechsher, choice, { from: 'list', url: found.fromList.url })
+        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `On ${found.fromList.who}’s list, which isn’t one of this page’s choices`, kind: 'doubt' })
+      }
       if (said?.said) {
         const { agency, quote } = said.said
         const choice = agencyChoice(agency, f.hechsher.options ?? [])
@@ -299,6 +317,11 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       const type = (f.foodType?.options ?? []).find((o) => [o.value, o.label].some((w) => w.trim().toLowerCase() === (got?.foodType ?? '').toLowerCase() && !!got?.foodType))
       set(f.foodType, type?.value, { from: 'site', quote: got?.foodTypeQuote || undefined, url: home.url })
     }
+    // What the list's own words say it is, where its site didn't.
+    if (found.fromList?.foodType && f.foodType && !details[f.foodType.key]) {
+      const type = (f.foodType.options ?? []).find((o) => [o.value, o.label].some((w) => w.trim().toLowerCase() === found.fromList!.foodType!.toLowerCase()))
+      set(f.foodType, type?.value, { from: 'list', url: found.fromList.url })
+    }
     if (f.short) tried.push({ key: f.short.key, label: f.short.label, blankWhy: site('Nothing to write one from') })
     if (f.foodType) tried.push({ key: f.foodType.key, label: f.foodType.label, blankWhy: site('Its site doesn’t say') })
   }
@@ -324,8 +347,10 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     address: found.address,
     phone: hasPhone ? phone : '',
     details,
-    source: { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
-    draft: { given: found.given, sources, look: [...look, ...blanks], ...(logo ? { logo } : {}), ...(notAShul ? { notAShul } : {}) },
+    source: found.fromList ? { readBy: 'ai', from: `${found.fromList.who}’s list, which you gave`, note: `You gave: ${found.fromList.url}` } : { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
+    // A place off a list is filed under the list, so the box can say how
+    // many of its places have arrived.
+    draft: { given: found.fromList?.url ?? found.given, sources, look: [...look, ...blanks], ...(logo ? { logo } : {}), ...(notAShul ? { notAShul } : {}) },
   }
 }
 

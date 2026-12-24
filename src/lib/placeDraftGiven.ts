@@ -170,3 +170,15 @@ export function pageGivesAddress(pageText: string, address: string | null | unde
   }
   return false
 }
+
+/** Whether an address is a calendar's or an events page's, by what it's
+ *  called: "/calendar", "/events", "/upcoming-events", an .ics file, a
+ *  Google Calendar. A shul's home page with events on it is the shul. */
+export function isCalendarAddress(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return /^calendar\.google\./i.test(u.hostname) || /\.ics$/i.test(u.pathname) || /(^|[/_-])(calendar|events?|upcoming)([/_.-]|$)/i.test(u.pathname)
+  } catch {
+    return false
+  }
+}
