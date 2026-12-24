@@ -39,6 +39,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch
 
 const { htmlToText } = await import('../../src/lib/menuReader')
+const { embeddedFrames } = await import('../../src/lib/embeddedFrames')
 const { pageRenderer, isChallenge } = await import('../../src/lib/renderPage')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { DEFAULT_READER_MODEL } = await import('../../src/lib/readQuestion')
@@ -67,7 +68,21 @@ type Got = { how: 'plain' | 'browser' | 'pdf'; text: string; html: string | null
 
 const renderer = pageRenderer()
 
+/** A list's page, and the words of the frames it embeds under them: an
+ *  agency's list isn't always in its page's own words (embeddedFrames.ts;
+ *  Atlanta's is a table shown in a frame, read as nothing, Dec 23). */
 async function get(url: string, browserOnly = false): Promise<Got> {
+  const got = await getPage(url, browserOnly)
+  if (got.how === 'failed' || !got.html || !renderer.render) return got
+  let text = got.text
+  for (const frame of embeddedFrames(got.html, got.finalUrl).slice(0, 2)) {
+    const drawn = await Promise.race([renderer.render(frame).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 60_000))])
+    if (drawn) text += `\n${htmlToText(drawn.body)}`
+  }
+  return { ...got, text }
+}
+
+async function getPage(url: string, browserOnly = false): Promise<Got> {
   let plainWhy = browserOnly ? 'a plain fetch read no places' : ''
   if (!browserOnly) try {
     const res = await fetch(url, { headers: WATCH_FETCH_HEADERS, redirect: 'follow', signal: AbortSignal.timeout(30_000) })

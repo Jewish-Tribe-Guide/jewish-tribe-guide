@@ -1160,6 +1160,44 @@ the listing, nothing proposed (6 lines before, 3 of them twice). NOT
 RUN on these: the exams (they score what is read, which none of the
 three changes), nor the rest of Philly again.
 
+**Finding one city's kosher lists properly: Atlanta** (Dec 23; the
+user, of the expansion order: "I think we can continue with this path").
+Looked for the way a person would, by hand.
+- **The agencies.** Searches for the city's certification name one
+  local agency, the Atlanta Kashruth Commission (also written Atlanta
+  Kosher Commission), and no second one for restaurants. Its old
+  address, kosheratlanta.org, lands on akckosher.org.
+- **Its list.** "Local Info" has a heading, "Local Establishments",
+  and nothing under it in the page's own words: the list is a table
+  kept in another service and shown in a frame. That is why the third
+  batch's list trial read nothing here and called it the wrong page;
+  it was the right page.
+- **FIXED, in the list reader:** a page's embedded frames are read
+  with it (`embeddedFrames.ts`: a frame that may hold content, late
+  loaded ones too; never a map, a video, a tracker, a sign-in box or
+  a hidden one). Tests on a made-up agency page.
+- **Read:** 35 places, where it was none. The table gives each one's
+  kind, address, phone, website, what is and isn't certified, Meat,
+  Dairy or Pareve, its neighbourhood and its certificate. The three
+  names the trial's own check couldn't find on the page are right:
+  one entry, "Krispy Kreme - Evans St, Ponce, Riverdale, Roswell",
+  with four addresses, read as its four shops. Looked over against
+  the table by Claude, not judged line by line. One place has no
+  street on the list (Kroger City Walk: a phone and a link only).
+- **What the 35 are:** 9 restaurants and cafés, about 9 caterers, 12
+  shops of three bakery chains, 4 supermarket counters, a butcher, a
+  grocery, a retreat centre.
+**How a city's lists are found, as done here:** search the city with
+"kosher certification", "vaad" and "kashruth"; open each agency's
+site and look for what it says to the people who eat, not to the
+companies it certifies ("local", "consumers", "establishments"); where
+that page has a heading with nothing under it, look for a frame or a
+linked file; search once more for a second agency; write down what
+each list gives beside a name.
+NOT DONE: Atlanta's places matched to Google's (some dozens of
+lookups); a second city; the same frame-following in the live watch's
+page reader.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
