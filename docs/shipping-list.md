@@ -75,6 +75,12 @@ the time. It has only been seen on previews.
 4. **The mikvah, events and eruv watches** each have new rules (a
    site's menu bar is no note; a person's own occasion is no event; an
    eruv page of weekly posts gives the newest post's status).
+5. **Add has a box that drafts the place** (Dec 24). Give a website, a
+   Maps link or a name; the place arrives in To do filled in from Google
+   and its own site, with what to look at said first. Each draft asks
+   Google two or three times and the AI a handful (a few cents). It
+   needs `OPENAI_API_KEY` and the Google server key on live, which the
+   watches already use.
 
 ## What it would cost
 
@@ -90,9 +96,9 @@ the time. It has only been seen on previews.
 These are trial scripts and measurements. Shipping the branch carries
 their files along and changes nothing a visitor or admin sees:
 
-- finding places from lists, the whole-listing draft, tracing a
-  restaurant to its certifier's list, mikvah gathering, logos, the
-  Messianic flag, drawing eruvs in other cities;
+- finding places from lists, mikvah gathering, drawing eruvs in other
+  cities (the whole-listing draft, the certifier's list, logos and the
+  Messianic flag are in the product since Dec 24: admin item 5);
 - the exams and their saved pages (`exam/`), about 360 files.
 
 ## How sure we are

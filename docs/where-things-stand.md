@@ -2088,6 +2088,59 @@ and "Life & Times" ahead of the mikvah's pages; the earlier mikvahs
 gave two lines. Not built: the mikvahrsvp reader; "under construction"
 as a sign a place isn't open.
 
+## A place drafts itself (built Dec 24, on the branch)
+
+The user, asked whether to build the draft's look first: "I think I'd
+want to have that full functionality since that really is the product."
+
+**What an admin does now.** Places, Add: a box over the old steps takes
+a website, a Maps link or a name (several, a line each). It answers in
+a few seconds (found, already in the guide, already waiting, not on
+Google Maps, which page?) and the place arrives in To do in about half
+a minute, filled in: address, phone, hours and website from Google; a
+shul's times and denomination, a mikvah's hours, a food place's short
+description, Meat/Dairy and certifier from its own site. Nothing goes
+on the guide until a person taps "Add to the guide".
+
+**In To do** (boards E1, E2, E4): "Nothing to look at · 9 facts" or
+"3 to look at" first; each thing to look at with why ("Its site doesn't
+say"), a tap from its row; the rest folded under "The other 8".
+
+**Rules it keeps.** A fact is written only where a reader found it. A
+hechsher is written only if it is one of the page's own choices, and
+counts as checked only when the agency's own list names the place;
+otherwise it is something to look at. A place that calls itself
+Messianic is flagged and nothing of a shul's is drafted. Google's place
+is taken only when its website is the one given, or leads to it, or the
+site gives Google's address.
+
+**Where it is:** `placeDraft.ts` (shape, what to look at),
+`placeDraftGiven.ts` (what was given, by code), `placeDraftRun.ts`
+(find and fill), `/api/admin/drafts`, `DraftLook.tsx`, `AddGiven.tsx`.
+
+**Tried for real on dev, Dec 24:** a shul by name (Young Israel of
+Cherry Hill): found, read and in To do in 33 seconds, weekday and
+Shabbos times read, denomination left blank ("Its site doesn't say").
+A shul the guide has (Mekor Habracha, by website): "Already in the
+guide". That try found two faults, both fixed: Google files it as a
+church, and has it under another web address.
+
+**Not built, said plainly:**
+- A list given (an agency's page of 35 places) is not read into drafts.
+  The kosher-list watches still do that for the lists they know.
+- A photo or a flyer in the box.
+- "One reading of two saw it" with Keep it / Leave it off (E3): the
+  readers give the draft only what their readings agreed on.
+- The logo is found and shown on the draft; it is not put on the
+  listing (that needs the picture copied into the guide's own storage).
+- The certifier's list is looked through for the place's name by code,
+  on the 12 agencies' lists known in `kosherAgencies.ts` only.
+- The box is for admins. A visitor's Tell us is unchanged.
+
+**Yours to decide:** the box's look (Claude's pick of boards D1 and D2;
+the Add box was parked); the buttons say "Add to the guide" and "Leave
+it" as the rest of To do does, where the board said Approve and Reject.
+
 ## For your one review (Dec 22, the end of the fixer-and-judge push)
 
 Where each reader stands on places it was never tuned on, every mark
@@ -2577,6 +2630,8 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **The admin is places-centric** (Dec 24, your words): "I think it's all going to be places centric now. We add places, and things that help us find information for places… an admin adds places, can change the layout of the site and can approve places." A direction, nothing removed yet.
+- **Take Watches off the admin's main tabs?** (Dec 24, your question, not a decision.) Once a place arrives as a filled draft and the nightly run finds its pages itself, an admin has little reason to visit Watches. Claude's view: move what's left (each kind on or off, when it last ran) under Settings; anything broken already goes to To do. Not drawn, not built.
 - **Google's checks may add up; check only on a change?** (Dec 24):
   "Google checks might add up. is there some way to do the equivalent
   of only check if something changes or not really". Asked while
