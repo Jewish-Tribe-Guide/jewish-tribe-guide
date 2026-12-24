@@ -53,11 +53,6 @@ myself wanting to tell you to add these reader things rather than me
 doing them on the website". Worth asking each time what made telling
 easier than the box, since that gap is what the admin still lacks.
 
-To look into with the phone pass (the user, Dec 24): "it feels like the
-first time I hit search on mobile home search it doesn't work. idk if
-that's just me or it's real". Not reproduced yet. First guess, unchecked:
-a tap that lands before the page's code has loaded does nothing.
-
 Also on this branch (Dec 24, the user: "Just the board", then "You can
 do this too"):
 
@@ -89,26 +84,54 @@ neither from this branch's own changes:
   reopened after a reload 8 times in 8 when watched): it takes
   tomorrow's first minyan now, and a shul with a day that opens.
 
-Sent by the user in the same hour (Dec 24), none built yet:
+A second fast follow, on `claude/phone-fast-follow` (from PR 527's
+branch; built Dec 24, the user: "have these branch off for another fast
+follow"):
 
-- Save to contacts doesn't work, and may be "too extra". To check, then
-  fix or remove (the user leans remove).
-- A listing's "Checked <date>" line: should it have the tick the rows
-  have? (A question.)
-- Schools: take out Hours, "unless you think we should leave it". An
-  admin's field on that page, so a change on the site, not in code.
-- The home feed's "50 more open in Food" read as "50 are open", not
-  "50 besides the three shown". Reword.
+- The home feed's end says "All 53 open in Food", the whole count: "50
+  more open in Food" read as fifty open. "All minyanim today" likewise.
+- A listing's "Checked <date>" has the rows' tick and colour.
+- "Save to contacts" is off the phone row: it didn't save on a phone and
+  the user found it "too extra" (`vcard.ts` deleted;
+  `docs/what-the-site-is.md` job 8 says so).
+- A phone sheet opens full when you type in it, and stays full
+  (MobileSheet, every sheet): Tell us went from 432 to 588 of 664 on a
+  tap in its box. Add to You already opened full. Set location is a
+  panel under the header, not a sheet, so the keyboard never covered
+  it: left as it is. Not seen on a real phone with a keyboard up.
+
+Still to do from that hour:
+
+- **To draw, both said yes to on Dec 24 ("Yes, draw both"), neither
+  built:** the admin's Add page, more guided, with a by-hand path; and
+  Add to You on a phone, where today a sheet holds only an empty search
+  box and the results float over it as a bubble ("too many things on top
+  of things"). My recommendation for the second: results as plain rows
+  in the sheet, a few likely picks before any typing (nearest shuls,
+  places opened lately), full height.
+
+- **"Add a place yourself" comes off the public site** (the user, Dec
+  24: "will anyone ever want to add a place themselves rather than
+  submit in their own words and we/the site does the rest? then it's
+  just one thing for a viewer to see/do"; then "Yes, check and remove").
+  Checked first: a visitor's Tell us message about a new place is filed
+  as a new place with only what the message said (`messageFiling.ts`,
+  `new_place`); it does not start the self-filling draft the admin's box
+  does. So connect the two, then remove the form's row. Edit on a
+  listing stays, for people with a stake in the place.
+
+- Schools: take out Hours. A field on that page, changed in the admin.
+  Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
   guided page (what are you doing, anything more, send), with a path for
-  filling it in by hand.
-- After these, the user wants to work on the data.
+  filling it in by hand. To draw first.
+- First tap on the phone home's search sometimes does nothing: not
+  reproduced yet.
 
-Your ideas to come back to, from the same talk (ideas, not decisions):
-
-- Two searches on a phone don't open as the search screen: You's "add a
-  place", and typing an address in Set location. Should they?
-- Should Tell us and You's add still be half sheets on a phone?
+Asked in the same talk and settled: two searches on a phone (You's add,
+Set location's address) and Tell us stay as they are, sheets and a
+panel, not search screens of their own; a sheet grows to full when
+typed in (above).
 
 ## The plan after shipping (agreed in talk, Dec 24)
 

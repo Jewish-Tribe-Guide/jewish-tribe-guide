@@ -1,7 +1,6 @@
 'use client'
 
 import { NewLabel } from '@/components/NewLabel'
-import { vcardFileName, vcardHref } from '@/lib/vcard'
 import { Fragment, Suspense, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useSheetInAddress } from './useSheetInAddress'
 import dynamic from 'next/dynamic'
@@ -764,16 +763,9 @@ export default function ListingView({ item, category, color, place = null, upvot
           <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink">
             {item.phone}
           </a>
-          {/* Save the number ahead (job 8), as Apple Maps' Add to Contacts. */}
-          <a
-            href={vcardHref({ name: item.name, phone: item.phone!, address: item.address, url: website?.href ?? null })}
-            download={vcardFileName(item.name)}
-            onClick={() => track('listing_action', { action: 'Save to contacts' })}
-            data-testid="save-contact"
-            className="tap-44 ml-3 inline-block text-[0.875rem] font-semibold text-primary"
-          >
-            Save to contacts
-          </a>
+          {/* "Save to contacts" sat here from Dec 16 (job 8) until Dec 24: it
+              didn't save on the user's phone, and beside Call it was one
+              thing too many ("I also think it might be too extra"). */}
         </Row>
       )}
       {website && websiteName && (

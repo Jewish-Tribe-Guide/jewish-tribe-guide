@@ -62,7 +62,8 @@ describe('the computer home’s feed', () => {
     expect(screen.getAllByTestId('feed-post').filter((p) => p.getAttribute('data-kind') === 'open')).toHaveLength(6)
     const more = within(screen.getByTestId('feed-more')).getAllByRole('link')
     expect(more.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['3 more open in Food', '/test-community/restaurant?openNow=1'],
+      // Nine are open and six are shown: the link says all nine, not "3 more".
+      ['All 9 open in Food', '/test-community/restaurant?openNow=1'],
       ['All events', '/test-community/events'],
     ])
   })

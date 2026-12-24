@@ -307,6 +307,27 @@ describe('MobileSheet', () => {
       expect(sheet.style.height).toBe(`${HALF_PX}px`)
     })
 
+    // The user, Dec 24, of Tell us and Add to You on a phone: the keyboard
+    // takes the half a half sheet is in.
+    it('typing in it opens it full; a button or a switch in it does not', () => {
+      render(
+        <MobileSheet isOpen onClose={vi.fn()} title="Tell us" draggable>
+          <button type="button">Photo</button>
+          <input type="checkbox" aria-label="Kosher" />
+          <textarea aria-label="Your note" />
+        </MobileSheet>,
+      )
+      const sheet = document.body.querySelector('[role="dialog"]') as HTMLElement
+      fireEvent.focus(screen.getByRole('button', { name: 'Photo' }))
+      fireEvent.focus(screen.getByRole('checkbox', { name: 'Kosher' }))
+      expect(sheet.style.height).toBe(`${HALF_PX}px`)
+      fireEvent.focus(screen.getByRole('textbox', { name: 'Your note' }))
+      expect(sheet.style.height).toBe(`${FULL_PX}px`)
+      // And stays full once the box is left.
+      fireEvent.blur(screen.getByRole('textbox', { name: 'Your note' }))
+      expect(sheet.style.height).toBe(`${FULL_PX}px`)
+    })
+
     it('tapping the handle (no movement) toggles between half and full', () => {
       render(
         <MobileSheet isOpen onClose={vi.fn()} title="Edit listing" draggable>

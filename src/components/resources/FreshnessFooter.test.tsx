@@ -24,6 +24,21 @@ describe('FreshnessFooter', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  // The user, Dec 24: "should we have a check mark like we do on the rows?"
+  it('marks the date with the rows’ tick in their colour; what is asked after it is not part of the mark', () => {
+    vi.setSystemTime(new Date('2026-09-25T12:00:00.000Z'))
+    render(<FreshnessFooter resourceId="r1" confirmedAt="2026-06-26T12:00:00.000Z" />)
+    const mark = screen.getByTestId('freshness-checked')
+    expect(mark).toHaveClass('text-checked')
+    expect(mark.querySelector('svg')).not.toBeNull()
+    expect(mark).toHaveTextContent(/^Checked Jun 26$/)
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Still right?')
+    cleanup()
+    // Nothing to tick where nothing was checked.
+    render(<FreshnessFooter resourceId="r1" subject="Kosher details" ask={false} />)
+    expect(screen.queryByTestId('freshness-checked')).toBeNull()
+  })
+
   it('asks “Still right?” once the date is 90 days old', () => {
     vi.useFakeTimers({ now: new Date('2026-09-24T12:00:00.000Z') })
     render(<FreshnessFooter resourceId="r1" confirmedAt="2026-06-26T12:00:00.000Z" />)

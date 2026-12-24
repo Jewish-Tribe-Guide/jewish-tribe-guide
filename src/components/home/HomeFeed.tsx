@@ -85,14 +85,16 @@ export default function HomeFeed({
               on screen with the rest of the home, each fetched a whole
               category page on every visit (found Dec 24, when
               intent-prefetch.spec.ts failed at an hour places were open). */}
-          {more.open.slice(0, 3).map(({ category, count }) => (
+          {/* The whole count, not what's left after the ones above: "50 more
+              open in Food" read as fifty open (the user, Dec 24). */}
+          {more.open.slice(0, 3).map(({ category, total }) => (
             <Link key={category.id} href={`${routes.slug(communitySlug, category.id)}?openNow=1`} prefetch={false} className={pill}>
-              {count} more open in {category.pluralLabel}
+              All {total} open in {category.pluralLabel}
             </Link>
           ))}
           {more.minyanim > 0 && minyanPage && (
             <Link href={`${routes.slug(communitySlug, minyanPage)}?davening=1`} prefetch={false} className={pill}>
-              {more.minyanim} more {more.minyanim === 1 ? 'minyan' : 'minyanim'} today
+              All minyanim today
             </Link>
           )}
           {events && (
