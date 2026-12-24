@@ -1217,6 +1217,41 @@ department, a retreat centre. The matching exam after it: 147 of 148
 NOT DONE: a second city; the same frame-following in the live watch's
 page reader; the 26 judged line by line.
 
+**Events in a city never read: Atlanta** (Dec 23; the user: "I'd
+rather do events first"). The events watch, built on Philly's
+sources, run on thirteen Atlanta sites: ten shuls, the JCC, the
+Federation, a community calendar (`scripts/trial/eventsFresh.mts`:
+the home page and its two best events or calendar links, each read as
+the watch reads a source). Two didn't open. Of the eleven read, nine
+gave events: about 60 kept, the Federation's events page (15) and the
+JCC's calendar (12) the richest, as a city's shared calendars would
+be. Three ways a source was read: a calendar feed (2 sites), event
+data in the page (the JCC), words read by the AI (the rest).
+Looked over by Claude, not checked line by line against each page.
+Faults by kind, the first three FIXED as rules with tests on made-up
+entries (3 of 3 fail on the old code):
+- **A time written without am or pm was filed as morning**: the
+  Federation's "7:30" as 7:30 am, "1:30" as 1:30 am. Now it takes the
+  end time's half of the day when the end says it, and is no time at
+  all otherwise (`saidTimes`).
+- **An all-day calendar entry was an event at midnight** ("12:00 AM").
+  Now a date with no time.
+- **What a calendar notes about a day was kept as an event**: the
+  week's parsha, Rosh Chodesh, Shabbat Mevarchim, Christmas Day, a
+  school's Winter Break and "Classes resume", "Abridged Hours". Now
+  left out; a name with more to it stays ("Rosh Chodesh Women's
+  Circle").
+- NOT FIXED: classes several times a week that aren't told as weekly
+  from one page of twelve ("Aikido"); camps listed once a day
+  ("School's Out Camp - 12/28", "- 12/29"); a stray backslash in a
+  name from the JCC's page data; a member's own occasion on a shul's
+  page ("Brit Mitzvah of …", a "Haftorah" by name), which is a
+  person's and not a public event; a committee meeting worded "Va'ad
+  Meeting" that the members-only rule doesn't know.
+NOT DONE: each kept event checked against its page; which place hosts
+each event (the watch's host rule, not tried here); a shared calendar
+and a shul's own page giving the same event twice; a second city.
+
 **Eruv status in other cities** (Dec 23; the user: "Yes, eruv"). The
 status reader (code only, no AI) tried on ten eruv sites it had never
 read (`scripts/trial/eruvFresh.mts`). How each posts its status:
@@ -1916,6 +1951,12 @@ link have run out (14 by the rerun's count); Keystone-K gives
 Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
+
+- **Test drawing the eruv in other cities** (Dec 23: "I do want to come
+  back to that. I'm sure it won't be easy"). Only status was tried on
+  the ten eruv sites. The site draws a Google My Maps map or a KML or
+  GeoJSON file and nothing else; how many eruvs keep their map that
+  way isn't known. Events first, by the user's choice.
 
 Every idea the user has raised and not had built, in one place, so none
 gets lost (the user, Dec 16: "I threw out a lot of things and don't want
