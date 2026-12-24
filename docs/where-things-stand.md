@@ -1217,6 +1217,40 @@ department, a retreat centre. The matching exam after it: 147 of 148
 NOT DONE: a second city; the same frame-following in the live watch's
 page reader; the 26 judged line by line.
 
+**Mikvah finding, one city: Atlanta** (Dec 23; the user: "Yes, mikvah
+finding"). Gathered the way a person would, with no AI
+(`scripts/trial/mikvahGather.mts` for the first two).
+- **mikvah.org:** six in the Atlanta area (Beth Jacob's, Mei Shifra at
+  Beth Tefillah, the Dunwoody Mikvah at Congregation Ariel, Chabad's in
+  Alpharetta and Marietta, Beit Yitzchak's in Norcross), each inside a
+  shul or Chabad house, all by appointment. It gives the host's
+  website for five of the six. (The first run showed five: mikvah.org
+  writes a state as "/ga/" in some links and "/georgia/" in others,
+  and Claude's filter knew one. Found by the hand search below.)
+- **A hand search:** one more, which mikvah.org doesn't have. MACoM,
+  the Metro Atlanta Community Mikvah, is independent and for every
+  denomination, with its own site. So mikvah.org is a list of
+  Orthodox mikvahs, and a city's community mikvah is missed by it.
+  A second list covers those: the Rising Tide Open Waters network's
+  members page (Mayyim Hayyim), by state. Not read yet.
+- **The city's shuls' own sites:** the eight Atlanta shuls of the
+  third batch were searched for a mikvah page. None hosts one (the
+  hosts aren't among those eight), and one false find, an event
+  called "Havdalah Sound Mikvah". As a finder this adds nothing where
+  mikvah.org already names the host; it is the host's site that
+  matters.
+- **A primary page for each:** the live watch's own search, run on
+  each host's site, found a mikvah page on five of six tried: Beth
+  Tefillah's "Women's Mikvah", Ariel's "Mikvah", Chabad of North
+  Fulton's, Beit Yitzchak's, MACoM's "Schedule a Visit". Beth Jacob's
+  site couldn't be reached. Marietta's has no website on mikvah.org.
+So of seven mikvahs, five have a page of their own to read, by what is
+already built: a list names the mikvah and its host, and the host's
+site is the source. **The gap is the second list**, for community
+mikvahs. NOT DONE: reading hours and notes from those five pages (the
+mikvah reader has had three fresh batches; not run here); the Rising
+Tide list read; a second city.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
