@@ -4,7 +4,9 @@ import type { Community } from './communityStore'
 import { contributionsFor } from './uiConfig'
 import { listCategories } from './categoryStore'
 import { listApprovedResources } from './resourceStore'
-import { submitListingCreate, submitListingDelete, submitListingUpdate, withdrawSubmissions } from './submissionStore'
+import { listPendingSubmissions, submitListingCreate, submitListingDelete, submitListingUpdate, withdrawSubmissions } from './submissionStore'
+import { messageDrafter, withSendersWords, type Drafter } from './messageDraft'
+import { knownPlace } from './placeDraftParts'
 import { sendPostLeftNotification, sendSubmissionNotification } from './email'
 import { reportServerError } from './serverError'
 import { eventFilings, type EventsContext } from './messageEvents'
@@ -52,7 +54,7 @@ const BEFORE = 'From a post sent with “+ Add”, read by AI.'
 
 export type Filing =
   | { op: 'update'; listingId: string; submission: ResourceSubmission; note: string }
-  | { op: 'create'; submission: ResourceSubmission; note: string }
+  | { op: 'create'; submission: ResourceSubmission; note: string; /** A new place, as the message named it, for its draft (messageDraft.ts). Not an event. */ place?: { name: string; address?: string; website?: string; category: CategoryConfig } }
   | { op: 'delete'; listingId: string; note: string }
 
 export type FilingPlan = {
@@ -129,6 +131,7 @@ export function planFiling(proposals: Proposal[], ctx: Ctx): FilingPlan {
         op: 'create',
         submission,
         note: ['A new place, from a post sent with “+ Add”, read by AI.', note, maybe.length ? `It may already be in the guide as ${maybe.join(' or ')}.` : ''].filter(Boolean).join('\n\n'),
+        place: { name: p.place.name, address: p.place.address || undefined, website: p.place.website || undefined, category },
       })
       continue
     }
@@ -190,7 +193,16 @@ async function photoOf(url: string, fetchImpl: typeof fetch): Promise<ReadImage 
  *  so it's read once however many times this is called. A read that fails
  *  stays waiting for another try, and after MAX_ATTEMPTS is left for the
  *  admin as unread. Never throws. */
-export async function readAndFile(community: Community, sent: SentMessage, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<'filed' | 'left' | 'retry' | 'taken'> {
+/** How many of a message's new places are drafted: each is a Google
+ *  lookup and a site read, and a message naming five is a list. The rest
+ *  are filed as the words gave them. */
+const DRAFTS_PER_MESSAGE = 1
+
+export async function readAndFile(
+  community: Community,
+  sent: SentMessage,
+  opts: { apiKey: string; fetchImpl?: typeof fetch; /** For tests: the drafter of a new place, in place of the real one. */ drafter?: { draft: Drafter; close: () => Promise<void> } | null },
+): Promise<'filed' | 'left' | 'retry' | 'taken'> {
   const fetchImpl = opts.fetchImpl ?? fetch
   const claimed = await claimRead(sent.id, sent.attempts).catch((err) => {
     reportServerError('[message/file] could not take it:', err)
@@ -227,6 +239,34 @@ export async function readAndFile(community: Community, sent: SentMessage, opts:
 
     const source = messageSource(claimed.text, claimed.photoUrls)
     const by = claimed.email ? { email: claimed.email } : null
+    // A new place fills itself in, as the admin's does (messageDraft.ts):
+    // found on Google and read off its own site. Where it can't be found,
+    // the words are filed as they were.
+    const toDraft = plan.filings.filter((f) => f.op === 'create' && f.place).slice(0, DRAFTS_PER_MESSAGE)
+    const drafter = toDraft.length ? (opts.drafter !== undefined ? opts.drafter : messageDrafter(community, opts.apiKey)) : null
+    try {
+      if (drafter) {
+        const waiting = (await listPendingSubmissions(community.slug))
+          .filter((s) => s.operation === 'create' && s.target_type === 'listing')
+          .map((s) => {
+            const p = s.payload as { name?: string; category?: string; details?: Record<string, unknown> }
+            return knownPlace(s.id, p.name ?? '', p.details, catById.get(p.category ?? ''))
+          })
+        const listed = listings.map((l) => knownPlace(l.id, l.name, l as unknown as Record<string, unknown>, catById.get(l.category)))
+        for (const f of toDraft) {
+          if (f.op !== 'create' || !f.place) continue
+          const { category, ...place } = f.place
+          const got = await drafter.draft({ place, category, categories: live, listed, waiting })
+          if (got && 'draft' in got) {
+            f.submission = withSendersWords(got.draft, f.submission)
+          } else if (got) {
+            f.note = [f.note, got.where === 'listed' ? `It looks to be in the guide already, as ${got.already}.` : `It looks to be waiting in To do already, as ${got.already}.`].join('\n\n')
+          }
+        }
+      }
+    } finally {
+      await drafter?.close()
+    }
     for (const f of plan.filings) {
       if (f.op === 'delete') {
         filed.push(await submitListingDelete(community.slug, f.listingId, f.note, by, { source }))

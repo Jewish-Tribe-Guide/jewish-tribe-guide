@@ -114,6 +114,36 @@ Still to do from that hour:
   24: "will anyone ever want to add a place themselves rather than
   submit in their own words and we/the site does the rest? then it's
   just one thing for a viewer to see/do"; then "Yes, check and remove").
+  - **Built, on `claude/tell-us-one-way`: a visitor's new place fills
+    itself in** (`messageDraft.ts`). A Tell us message that names a new
+    place was filed with only its words; now the place is looked up as
+    the admin's box looks one up, and the filled draft is filed, with
+    what the visitor said kept where the draft found nothing. Not found,
+    or the readers not set up: the words are filed as before. Already in
+    the guide or To do: filed with a line saying so. One draft a
+    message. A real try (Dallas, nothing saved): a name and a street
+    became a draft in 4 seconds, with two things to look at.
+  - Only shuls, food places and mikvahs draft themselves (a page with
+    minyanim, a certification or named hours, `kindOfPage`). A new
+    grocery or school is filed as words, as before.
+  - **Not removed yet:** the row itself. Behind it is the whole by-hand
+    add form, which a search that finds nothing ("Add it") and a
+    category page's own Add also open, and which seven browser test
+    files use to check the form, its spam check and its weight. Edit on
+    a listing stays, for people with a stake in the place.
+
+- **To draw, both said yes to on Dec 24 ("Yes, draw both"), neither
+  built:** the admin's Add page, more guided, with a by-hand path; and
+  Add to You on a phone, where today a sheet holds only an empty search
+  box and the results float over it as a bubble ("too many things on top
+  of things"). My recommendation for the second: results as plain rows
+  in the sheet, a few likely picks before any typing (nearest shuls,
+  places opened lately), full height.
+
+- **"Add a place yourself" comes off the public site** (the user, Dec
+  24: "will anyone ever want to add a place themselves rather than
+  submit in their own words and we/the site does the rest? then it's
+  just one thing for a viewer to see/do"; then "Yes, check and remove").
   Checked first: a visitor's Tell us message about a new place is filed
   as a new place with only what the message said (`messageFiling.ts`,
   `new_place`); it does not start the self-filling draft the admin's box

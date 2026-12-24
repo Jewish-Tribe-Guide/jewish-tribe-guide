@@ -2,9 +2,9 @@ import { after } from 'next/server'
 import { adminRead } from '@/lib/adminRoute'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { canAskGoogle } from '@/lib/googlePlaces'
-import { websiteKeyOf } from '@/lib/googleJob'
 import { draftFieldsOf, readDraft } from '@/lib/placeDraft'
-import { draftReach, fillDraft, findGiven, type DraftReach, type DraftSubmission, type FoundPlace, type KnownPlace } from '@/lib/placeDraftRun'
+import { draftReach, fillDraft, findGiven } from '@/lib/placeDraftRun'
+import { fillDraftUnread as unread, knownPlace as known } from '@/lib/placeDraftParts'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
@@ -21,8 +21,6 @@ import { whenFieldOf } from '@/lib/whenField'
 import { addWatch, listWatches } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
 import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
-import type { CategoryConfig } from '@/lib/categories'
-import type { Community } from '@/lib/communityStore'
 
 // /api/admin/drafts — a whole draft listing from one thing given (Dec 24;
 // placeDraftRun.ts). The user: "an admin gives one thing and approves a
@@ -57,21 +55,6 @@ export const maxDuration = 300
 /** The reading, given this long; then what Google gave is filed alone. */
 const READ_MS = 240_000
 const LIMIT = { limit: 30, windowSec: 600 }
-
-const known = (id: string, name: string, details: Record<string, unknown> | null | undefined, category: CategoryConfig | undefined): KnownPlace => {
-  const d = details ?? {}
-  const key = category ? websiteKeyOf(category) : undefined
-  const placeId = d.verifiedPlaceId ?? d.placeId
-  return { id, name, placeId: typeof placeId === 'string' ? placeId : null, website: key && typeof d[key] === 'string' ? (d[key] as string) : null }
-}
-
-/** The draft with Google's facts alone, when the reading ran out of time:
- *  the site is said to be unread, not to have refused. */
-async function unread(found: FoundPlace, community: Community, reach: DraftReach): Promise<DraftSubmission> {
-  const d = await fillDraft({ ...found, home: null }, { community }, { ...reach, open: async () => null })
-  const said = (why: string) => why.replace('It wouldn’t open, so nothing was read from it', 'Reading it took too long, so nothing was read from it').replace('Its website wouldn’t open', 'Its website took too long to read')
-  return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
-}
 
 /** A list's places are read in full until this long after it was given,
  *  then filed with their own sites unread, and none started after the stop. */

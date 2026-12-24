@@ -16,9 +16,10 @@ const m = vi.hoisted(() => ({
   categories: vi.fn(),
   time: vi.fn(),
   withdraw: vi.fn(),
+  pending: vi.fn(),
 }))
 vi.mock('./sentMessageStore', () => ({ claimRead: m.claim, finishRead: m.finish }))
-vi.mock('./submissionStore', () => ({ submitListingCreate: m.create, submitListingUpdate: m.update, submitListingDelete: m.remove, withdrawSubmissions: m.withdraw }))
+vi.mock('./submissionStore', () => ({ listPendingSubmissions: m.pending, submitListingCreate: m.create, submitListingUpdate: m.update, submitListingDelete: m.remove, withdrawSubmissions: m.withdraw }))
 vi.mock('./email', () => ({ sendSubmissionNotification: m.notify, sendPostLeftNotification: m.left }))
 vi.mock('./resourceStore', () => ({ listApprovedResources: m.listings }))
 vi.mock('./categoryStore', () => ({ listCategories: m.categories }))
@@ -146,6 +147,7 @@ describe('readAndFile', () => {
     m.left.mockResolvedValue(undefined)
     m.finish.mockResolvedValue(true)
     m.withdraw.mockResolvedValue([])
+    m.pending.mockResolvedValue([])
     m.read.mockResolvedValue({ proposals: [items(ACME)], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
   })
 
@@ -164,6 +166,71 @@ describe('readAndFile', () => {
     expect(m.withdraw).toHaveBeenCalledWith('philly', ['s1'])
     expect(m.notify).not.toHaveBeenCalled()
     expect(m.left).not.toHaveBeenCalled()
+  })
+
+  // The user, Dec 24: "will anyone ever want to add a place themselves
+  // rather than submit in their own words and we/the site does the rest?"
+  describe('a new place fills itself in, as the admin’s does', () => {
+    const giant = (extra: Record<string, unknown> = {}): Proposal =>
+      ({ kind: 'new_place', category: 'grocery', place: { name: 'Giant', kind: null, address: 'Columbus Blvd', phone: null, website: null, kosherCert: null, meatDairy: null, notes: null, ...extra }, items: [{ name: 'Challah', availability: 'always', doubt: null }], note: null, maybe: [], ...q }) as Proposal
+    const found = {
+      name: 'Giant Food Stores',
+      category: 'grocery',
+      address: '1403 S Columbus Blvd, Philadelphia, PA',
+      phone: '',
+      details: { website: 'https://giant.example', placeId: 'g1' },
+      source: { readBy: 'automatic', from: 'a name you gave' },
+      draft: { given: 'Giant, Columbus Blvd', sources: { address: { from: 'google' }, website: { from: 'google' } }, look: [{ key: 'phone', label: 'Phone', why: 'Google has none', kind: 'blank' }, { key: 'm', label: 'Kosher items', why: 'Its site lists none', kind: 'blank' }] },
+    }
+    const drafter = (answer: unknown) => ({ draft: vi.fn(async () => answer), close: vi.fn(async () => {}) }) as never as NonNullable<Parameters<typeof readAndFile>[2]['drafter']> & { draft: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }
+
+    it('files the draft: Google’s and its site’s facts, what the visitor said where the draft found none, and the visitor’s words as where it came from', async () => {
+      m.read.mockResolvedValue({ proposals: [giant()], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
+      const d = drafter({ draft: found })
+      expect(await readAndFile(community, sent, { apiKey: 'k', drafter: d })).toBe('filed')
+      expect(d.draft).toHaveBeenCalledWith(expect.objectContaining({ place: { name: 'Giant', address: 'Columbus Blvd', website: undefined }, category: grocery, listed: expect.arrayContaining([expect.objectContaining({ id: ACME })]) }))
+      const [, filed, note] = m.create.mock.calls[0]
+      expect(filed).toMatchObject({ name: 'Giant Food Stores', address: '1403 S Columbus Blvd, Philadelphia, PA', submittedBy: { email: 'me@x.co' } })
+      // The visitor's words, not the admin box's "a name you gave".
+      expect(filed.source).toEqual({ readBy: 'ai', from: 'a message', original: 'ACME has challah now' })
+      // What they said and the draft didn't find: kept, marked as theirs, and no longer a blank to look at.
+      expect(filed.details).toMatchObject({ website: 'https://giant.example', m: ['Challah'] })
+      expect(filed.draft.sources).toMatchObject({ address: { from: 'google' }, m: { from: 'sender' } })
+      expect(filed.draft.look.map((l: { key: string }) => l.key)).toEqual(['phone'])
+      expect(note).toContain('A new place')
+      expect(d.close).toHaveBeenCalledTimes(1)
+    })
+
+    it('files the words as they were when the place can’t be found, or the readers aren’t set up', async () => {
+      m.read.mockResolvedValue({ proposals: [giant()], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
+      for (const d of [drafter(null), null]) {
+        m.create.mockClear()
+        expect(await readAndFile(community, sent, { apiKey: 'k', drafter: d })).toBe('filed')
+        const [, filed] = m.create.mock.calls[0]
+        expect(filed).toMatchObject({ name: 'Giant', address: 'Columbus Blvd' })
+        expect(filed.draft).toBeUndefined()
+      }
+    })
+
+    it('says so when it’s in the guide or To do already, and still files what was sent', async () => {
+      m.read.mockResolvedValue({ proposals: [giant()], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
+      expect(await readAndFile(community, sent, { apiKey: 'k', drafter: drafter({ already: 'Giant Food Stores', where: 'listed' }) })).toBe('filed')
+      expect(m.create.mock.calls[0][2]).toContain('It looks to be in the guide already, as Giant Food Stores.')
+    })
+
+    it('drafts one new place a message, and asks for none when it names no new place', async () => {
+      m.read.mockResolvedValue({ proposals: [giant(), giant({ name: 'Wegmans' })], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
+      const d = drafter({ draft: found })
+      await readAndFile(community, sent, { apiKey: 'k', drafter: d })
+      expect(d.draft).toHaveBeenCalledTimes(1)
+      expect(m.create).toHaveBeenCalledTimes(2)
+      expect(m.create.mock.calls[1][1]).toMatchObject({ name: 'Wegmans' })
+      const none = drafter({ draft: found })
+      m.read.mockResolvedValue({ proposals: [items(ACME)], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
+      await readAndFile(community, sent, { apiKey: 'k', drafter: none })
+      expect(none.draft).not.toHaveBeenCalled()
+      expect(m.pending).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('tells the reader which listing the box was opened from', async () => {
