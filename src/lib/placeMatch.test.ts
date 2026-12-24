@@ -298,3 +298,34 @@ describe('the kind of place a list’s line is', () => {
     expect(choosePlace({ name: 'Made-up Foods Catering', address: '1800 Dock St, Springfield', storeType: 'Catering' }, [place], opts).place).toBe(place)
   })
 })
+
+// Four right places that waited on Atlanta's list (Dec 23). Made-up
+// places, named and addressed the way those were.
+describe('right places that waited', () => {
+  const place = (name: string, address: string, types: string[]): GooglePlace => ({ placeId: name, name, address, status: 'OPERATIONAL', types })
+  const opts = { inArea: () => true, areaKnown: true, areaLabel: 'its town' }
+
+  it('a store under its own name is the store, whatever the list calls its trade', () => {
+    const grocer = place('The Made-up Gourmet', '21 Oak Rd NE, Springfield, IL', ['grocery_or_supermarket', 'food', 'store'])
+    expect(choosePlace({ name: 'Made-up Gourmet', address: '21 Oak Rd, Springfield', storeType: 'Catering' }, [grocer], opts).place).toBe(grocer)
+    const market = place('Tip Top Made-up Market', '22 Oak Rd, Springfield, IL', ['grocery_or_supermarket', 'food', 'store'])
+    expect(choosePlace({ name: 'TipTop Made-up Market', address: '22 Oak Rd, Springfield', storeType: 'Restaurant' }, [market], opts).place).toBe(market)
+    // A counter in a store still waits.
+    const big = place('SuperMart', '30 Oak Rd, Springfield, IL', ['grocery_or_supermarket', 'food', 'store'])
+    expect(choosePlace({ name: 'SuperMart - Oak Road', address: '30 Oak Rd, Springfield', storeType: 'Bakery' }, [big], opts).place).toBeNull()
+  })
+
+  it('a name whose own word is two letters is Google’s when Google’s begins with all of it', () => {
+    const g = place('AB Catering Co. | Kosher Catering | Springfield IL', '52 Elm Dr, Springfield, IL', ['food'])
+    expect(choosePlace({ name: 'AB Catering Co', address: '52 Elm Dr, Springfield' }, [g], opts).place).toBe(g)
+    expect(sharesName('AB Deli', 'CD Deli')).toBe(false)
+  })
+
+  it('a numbered road is one road however it is written', async () => {
+    const { roadNumber } = await import('./placeMatch')
+    expect(sameSpot('6689 Highway 85, Ste 85, Riverdale, GA', '6689 GA-85 Ste 85, Riverdale, GA 30274, USA')).toBe(true)
+    expect(sameSpot('120 Route 9 North, Springfield', '120 US-9, Springfield, NJ')).toBe(true)
+    expect(sameSpot('6689 Highway 85, Riverdale, GA', '6689 GA-138, Riverdale, GA')).toBe(false)
+    expect(roadNumber('15 Main St, Springfield')).toBeNull()
+  })
+})

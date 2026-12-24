@@ -1194,9 +1194,28 @@ companies it certifies ("local", "consumers", "establishments"); where
 that page has a heading with nothing under it, look for a frame or a
 linked file; search once more for a second agency; write down what
 each list gives beside a name.
-NOT DONE: Atlanta's places matched to Google's (some dozens of
-lookups); a second city; the same frame-following in the live watch's
-page reader.
+**Matched to Google** (the user: "Yes, match them"; 35 lookups a
+run, twice). First run: 22 taken, 13 waiting. Four of the 13 were the
+right place and waited for a rule's fault, each now fixed with a test
+on a made-up place:
+- a store under its own name was called a part of itself, because the
+  list gives its trade ("Kosher Gourmet", a caterer; "TipTop Kosher
+  Market Atlanta", a restaurant). Only the very name counts, so a
+  bakery in a GIANT is still the bakery (the exam caught the first,
+  looser form taking the whole GIANT);
+- a name whose own word is two letters shared no word ("EB Catering
+  Co" and Google's "EB Catering Co. | Kosher Catering | Atlanta GA");
+- a numbered road written two ways ("6689 Highway 85", "6689 GA-85").
+Second run: **26 taken, 9 waiting.** The 26, looked over by Claude:
+each is at the list's street number under a name that is plainly the
+same, but for one in doubt (Avenue K Catering taken as "Avenue
+Catering Concepts" at its address). The 9 are all kinds the narrowing
+left out: four supermarket counters, three caterers or a café working
+from someone else's kitchen or building, a hotel's kosher catering
+department, a retreat centre. The matching exam after it: 147 of 148
+(the one is Drexel's café, left off by decision), 39 of 39, 41 of 41.
+NOT DONE: a second city; the same frame-following in the live watch's
+page reader; the 26 judged line by line.
 
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the

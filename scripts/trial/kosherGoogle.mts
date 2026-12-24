@@ -132,7 +132,7 @@ const OTHERS = process.env.OTHERS?.split(',').filter(Boolean) ?? ['star-k', 'crc
  *  area only. Star-K, cRc, OU and IKC certify everywhere, so none. */
 //  Lighthouse is mostly Rhode Island but not only (Ahimsa, Al-Andalus are in
 //  New York): "Rhode Island" sent those to a therapist and a mosque.
-const AREA: Record<string, string> = { vkm: 'New York, NY', 'vaad-of-the-five-towns': 'Nassau County, NY', 'rcc-los-angeles': 'Los Angeles, CA', 'kosher-miami': 'Miami, FL', 'cleveland-kosher': 'Cleveland, OH' }
+const AREA: Record<string, string> = { vkm: 'New York, NY', 'vaad-of-the-five-towns': 'Nassau County, NY', 'rcc-los-angeles': 'Los Angeles, CA', 'kosher-miami': 'Miami, FL', 'cleveland-kosher': 'Cleveland, OH', 'atlanta-kosher-akc': 'Atlanta, GA' }
 /** Towns a list's place may be in, when the list is one town's: KCL is
  *  Lakewood (the user, Dec 21); Google sometimes gives the town beside it. */
 const STATES: Record<string, string> = { 'new jersey': 'NJ', 'new york': 'NY', pennsylvania: 'PA', maryland: 'MD', florida: 'FL', california: 'CA', illinois: 'IL', connecticut: 'CT', massachusetts: 'MA', ohio: 'OH', delaware: 'DE' }
@@ -144,7 +144,8 @@ const earlier = (item: string): Map<string, string> => {
   if (!file || !existsSync(file)) return new Map()
   return new Map((JSON.parse(readFileSync(file, 'utf8')).read as string[]).map((l) => [l.split(' (')[0], l.split(' → ').slice(-1)[0].split('   [')[0]]))
 }
-const SAMPLE = 20
+/** SAMPLE=n takes more of a list than the twenty a trial of many lists does. */
+const SAMPLE = Number(process.env.SAMPLE ?? 20)
 
 /** Every nth, so a sample isn't just the list's first letter. */
 const spread = <T,>(xs: T[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * xs.length) / n)]))

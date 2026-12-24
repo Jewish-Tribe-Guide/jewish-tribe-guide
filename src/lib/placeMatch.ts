@@ -88,7 +88,18 @@ export function streetOf(address: string): string | null {
 export function sameSpot(list: string, google: string): boolean {
   const n = streetNumber(list)
   if (!n || streetNumber(google) !== n) return false
-  return sameStreet(streetOf(list), streetOf(google))
+  if (sameStreet(streetOf(list), streetOf(google))) return true
+  // A numbered road is one road however it's written: a list's "6689
+  // Highway 85" is Google's "6689 GA-85" (Atlanta's list, Dec 23).
+  const road = roadNumber(list)
+  return !!road && road === roadNumber(google)
+}
+
+/** The number of the numbered road an address is on ("Highway 85",
+ *  "GA-85", "Rt 9", "US-1"), or null. */
+export function roadNumber(address: string): string | null {
+  const street = address.split(',')[0]
+  return /\b(?:rt|rte|route|hwy|highway|sr|cr|us|[a-z]{2})\b\.?[\s-]*(\d{1,3})\b/i.exec(street.replace(/^\s*\d+[a-z]?\s+/i, ''))?.[1] ?? null
 }
 
 /** Two streets' own words that are one street: the same, or one written
@@ -165,7 +176,12 @@ export function sameName(list: string, google: string): boolean {
  *  enough alone. */
 export function sharesName(list: string, google: string): boolean {
   const have = nameWords(google)
-  return nameWords(list).some((w) => w.length >= 3 && have.some((h) => like(w, h)))
+  if (nameWords(list).some((w) => w.length >= 3 && have.some((h) => like(w, h)))) return true
+  // A name whose own word is two letters has no word to share, and is
+  // still Google's when Google's begins with all of it: "EB Catering Co"
+  // and "EB Catering Co. | Kosher Catering | Atlanta GA" (Dec 23).
+  const whole = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  return whole(list).length >= 6 && whole(google).startsWith(whole(list))
 }
 
 /** Google's kinds for somewhere a visitor buys food, each a whole kind:
@@ -183,6 +199,14 @@ const HOLDS_OTHERS = new Set(['supermarket', 'grocery_or_supermarket', 'departme
  *  that are only its address ("GIANT - Huntingdon Pike") don't count. */
 export function partOf(line: ListLine, g: GooglePlace): boolean {
   if (!g.types.some((t) => HOLDS_OTHERS.has(t))) return false
+  // The store itself, under its own name, is no part of it: "Kosher
+  // Gourmet", listed as a caterer, is Google's "The Kosher Gourmet", and
+  // "TipTop Kosher Market Atlanta", listed as a restaurant, is "Tip Top
+  // Kosher Market Atlanta" (Atlanta's list, Dec 23: both waited).
+  // Only the very name, a leading "The" and its spacing aside: "GIANT -
+  // Huntingdon Pike", listed as a bakery, is still the bakery in a GIANT.
+  const very = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '').replace(/^the/, '')
+  if (very(line.name) === very(g.name)) return false
   if (line.storeType?.trim()) return true
   const have = nameWords(g.name)
   const where = new Set(`${line.address} ${g.address}`.toLowerCase().split(/[^a-z0-9]+/))
